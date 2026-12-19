@@ -6,3 +6,5 @@ checkpoints/*/wip/
 .claude/settings.local.json
 # Python caches
 __pycache__/
+# Interrogation run data (the readable report.md is kept)
+tests/interrogation/reports/*/report.json
