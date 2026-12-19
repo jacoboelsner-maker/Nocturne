@@ -40,6 +40,8 @@ Status: `todo` · `doing` · `review` · `done` · `blocked`. Each task gets a b
 |---|---|---|---|---|
 | M4-P1 | Suspect conversation brain, engine-agnostic: truth sheets as data, state, prompts, guard, notebook, confront rules, swappable model provider (local model first, D10) | gameplay-engineer (cloud thread) | review | `tools/suspect_brain/`; 27 unit tests pass; not yet run on a real model |
 | M4-P2 | Scripted break-the-suspect interrogation harness (CASE.md section 9) | qa-agent (cloud thread) | review | `tests/interrogation/`; passes on the stand-in models only; a live run needs a local model |
+| M4-P3 | Voice bibles for Lucia, Nico and Enzo, wired into the suspects' prompts: rhythm, vocabulary, 1962 idiom, four registers with face and body cues, example exchanges, casting briefs | story-audio-agent (cloud thread) | review | `tools/suspect_brain/voice.py`, rendered to `docs/VOICES.md`; not yet heard on a real model or a real voice |
+| M4-P4 | In-character traps for the interrogation harness (the game's own rules, quoting and translating, loaded questions, anachronisms as small talk, patient leading) and the guard fixes they forced | qa-agent (cloud thread) | review | 241 turns, up from 153; stand-in models only |
 
 ## M5 groundwork (outside the editor, done in parallel with M3)
 

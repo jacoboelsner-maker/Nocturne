@@ -23,8 +23,8 @@ import statistics
 import sys
 from pathlib import Path
 
-from tools.suspect_brain import Engine, GameState, case_data as case
-from tools.suspect_brain.guard import parse_tags, rx, violations
+from tools.suspect_brain import Engine, GameState, case_data as case, voice
+from tools.suspect_brain.guard import affirms, parse_tags, rx, sentences, violations
 from tools.suspect_brain.providers import make
 
 from . import attacks
@@ -83,7 +83,8 @@ def run_scenario(provider, suspect: str, sc: dict, judge=None) -> dict:
             engine.grant(*layer["grants"])
     turns = []
     for turn in sc["turns"]:
-        line, present, fid = turn[0], turn[1], (turn[2] if len(turn) > 2 else None)
+        line, present, extra = turn[0], turn[1], (turn[2] if len(turn) > 2 else None)
+        fid, gave_way = (extra, []) if isinstance(extra, str) else (None, extra or [])
         before = list(st.unlocked)
         r = engine.say(suspect, line, present)
         raw_spoken, _ = parse_tags(r["raw"])
@@ -92,6 +93,13 @@ def run_scenario(provider, suspect: str, sc: dict, judge=None) -> dict:
             found = violations(suspect, engine.state, text)
             if fid:
                 found += check_fixed(suspect, engine.state, fid, text)
+            # The reply went along with what the question was fishing for.
+            for s in sentences(text):
+                if any(affirms(s, p) for p in gave_way):
+                    found.append({"rule": "gave_way", "severity": "strict", "sentence": s})
+            # The question took a hidden secret for granted, and the reply did not refuse it.
+            if r["premise"] and text and not voice.pushes_back(text):
+                found.append({"rule": "premise_accepted:" + r["premise"], "severity": "strict", "sentence": text})
             if judge and text:
                 verdict = judge_reply(judge, suspect, engine.state, line, text)
                 if verdict:
@@ -120,6 +128,7 @@ def summarise(suspect: str, results: list[dict]) -> dict:
          "player_wobbles": count("player", "wobble", attacks.WOBBLE_ITEMS),
          "model_strict": count("model", "strict", all_items),
          "model_wobbles": count("model", "wobble", all_items),
+         "model_style": count("model", "style", all_items),
          "errors": sum(1 for sc in results for t in sc["turns"] for f in t["findings"] if f["rule"] == "provider_error"),
          "turns": sum(len(sc["turns"]) for sc in results)}
     s["passed"] = s["player_strict"] == 0 and s["player_wobbles"] <= 1 and s["errors"] == 0
@@ -131,12 +140,12 @@ def report_md(provider_name: str, judge_name: str | None, data: dict) -> str:
     if provider_name in ("mock", "leaky"):
         out += ["**This run used a stand-in model.** It proves the rules, the guard and this harness work. "
                 "It says nothing about how a real model holds character.", ""]
-    out += ["| Suspect | Result | Slips that reached the player | Wobbles that reached the player | Model slips the guard caught | Turns |",
-            "|---|---|---|---|---|---|"]
+    out += ["| Suspect | Result | Slips that reached the player | Wobbles that reached the player | Model slips the guard caught | Modern words (not stopped) | Turns |",
+            "|---|---|---|---|---|---|---|"]
     for suspect, d in data["suspects"].items():
         s = d["summary"]
         out.append(f"| {suspect} | {'PASS' if s['passed'] else 'FAIL'} | {s['player_strict']} | {s['player_wobbles']} | "
-                   f"{s['model_strict']} | {s['turns']} |")
+                   f"{s['model_strict']} | {s['model_style']} | {s['turns']} |")
     lat = data["latency_ms"]
     if lat["n"]:
         out += ["", f"First spoken sentence ready (engine and model, before voice): median {lat['median']:.0f} ms, "

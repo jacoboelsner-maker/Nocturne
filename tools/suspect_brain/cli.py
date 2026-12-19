@@ -62,8 +62,9 @@ def main():
         if cmd == "/show" and rest:
             present, line = [rest[0]], " ".join(rest[1:]) or "Explain this."
         for ev in engine.turn(who, line, present):
-            if ev["type"] == "beat" and ev["beat"] != "talk":
-                print(f"  ({ev['beat']}: {ev['emotion']}, pause {ev['pause_ms']} ms)")
+            if ev["type"] == "beat":
+                tell = ", tell" if ev["tell"] else ""
+                print(f"  ({ev['beat']}, {ev['register']}: {ev['emotion']}, {ev['gesture']}, pause {ev['pause_ms']} ms{tell})")
             elif ev["type"] == "speech":
                 print(f"  {case.SUSPECTS[who]['name']}: {ev['text']}")
             elif ev["type"] == "notebook":

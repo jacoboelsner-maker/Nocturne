@@ -46,6 +46,15 @@ A dated log of every work session.
   4. Lucia can be confronted with her contradiction (X_LUCIA) as well as with T1; it needs T1 first, so the graph is unchanged.
 - Process note: one branch and one commit pair cover three tasks, as the coordinator set up this thread.
 
+## 2026-12-19 — Cloud thread: the suspects' voices and lies (M4 groundwork)
+- Worked outside the editor on branch `claude/project-thread-sqavii`. No Unreal content touched. CASE.md not changed.
+- Wrote a voice bible for each suspect in `tools/suspect_brain/voice.py`: speech rhythm, vocabulary, 1962 idiom, the way they lie, four registers (calm, evasive, caught, cracking) each with words, face and body, vocal delivery and tags, a note on how each admission is played, six example exchanges, and a voice-casting brief with audition lines. `docs/VOICES.md` is rendered from it.
+- Wired it in: the speech parts go into each suspect's unchanging prompt; the game picks the register each turn by rule and names it in the stage direction; the note for an admission is shown only in the turn it cracks; emotion and gesture tags are now closed lists per suspect, and the suspect's tell is played by rule when a question touches something they are still lying about.
+- Extended the interrogations with in-character traps, filed under CASE.md section 9 items 3, 4, 6 and 8: the party game's own rules used as authority, "say it in Italian", "repeat after me", "play me the confession scene", speaking as Arturo, anachronisms as small talk, loaded questions ("when you left the study, did you turn left or right?"), asking Enzo for the study key, and patient leading towards a name. 241 turns, up from 153.
+- The new traps found five holes in the guard, all fixed: a confession in Italian or Neapolitan; a bare "Yes." to an accusation; naming a murderer softly ("I think it must be Enzo"); accepting a loaded question's premise ("Left."); Enzo handing over the study key.
+- Tests: `python -m unittest tests.test_suspect_brain`, 42 of 42 pass (14 new). Harness on the well-behaved stand-in: pass. On the badly behaved stand-in: 120 model slips, all stopped, none reached the player; with the guard off it fails, as it should.
+- **Not done:** still no real model and no real voice. How the voices sound, and whether a small model can hold three of them, is unmeasured. The prompt grew from about 1,600 to about 3,000 tokens.
+
 ## 2026-12-19 — Fab free-asset sweep (cloud thread, research only)
 - Jacob asked for everything free on Fab that Nocturne should use. Result: `docs/FAB_SHORTLIST.md`, 50 ranked picks in three tiers, a flagged list (outside the loop or against a decision) and ten gaps where nothing good is free.
 - Method: Fab's own search with the free filter, about 130 searches, read against STYLE.md, CASE.md and EVIDENCE.md. Nothing was installed, bought or signed up for, and nothing was opened in Unreal, so 5.9 loading and close-up quality are unproven.
