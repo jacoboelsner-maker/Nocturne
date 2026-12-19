@@ -13,7 +13,7 @@
   {
    "name": "Player walks forward (>200 cm in 1.5 s)",
    "ok": true,
-   "detail": "459 cm"
+   "detail": "457 cm"
   },
   {
    "name": "Walk speed is a stroll (top speed 250 to 330 cm/s)",
@@ -23,7 +23,7 @@
   {
    "name": "Interact enters the interview camera within 0.5 s",
    "ok": true,
-   "detail": "0.347 s"
+   "detail": "0.352 s"
   },
   {
    "name": "Suspect is in interview",
@@ -58,7 +58,7 @@
   {
    "name": "Leaving returns the camera to the player",
    "ok": true,
-   "detail": "0.0013356208801269531"
+   "detail": "0.00029921531677246094"
   },
   {
    "name": "Interview UI is gone",

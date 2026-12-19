@@ -181,6 +181,65 @@ cyl('Hurricane_Base', 250, 670, 75, 80, 12, 'MI_Brass', T); cyl('Hurricane_Flame
 box('Painting_Frame', -600, 140, 135, -597, 260, 225, 'MI_Brass', P); box('Painting_Canvas', -597, 146, 141, -596.5, 254, 219, 'MI_Sea_Night', P, shadow=False)
 box('Bookcase', -450, -400, 0, -210, -365, 220, 'MI_Walnut_Dark', P, collide=True)
 
+# ---------- 2b. furniture built from parts; the greybox boxes stay as invisible collision ----------
+F = 'Dressing/Furniture'
+def hide(label):
+    a = actors.get(label)
+    if a:
+        a.static_mesh_component.set_editor_property('visible', False)
+        a.static_mesh_component.set_editor_property('cast_shadow', False)
+def legs(name, x0, y0, x1, y1, h, t, m='MI_Walnut_Dark', inset=3):
+    for i, (lx, ly) in enumerate(((x0 + inset, y0 + inset), (x1 - inset - t, y0 + inset), (x0 + inset, y1 - inset - t), (x1 - inset - t, y1 - inset - t))):
+        box('%s_Leg_%d' % (name, i), lx, ly, 0, lx + t, ly + t, h, m, F)
+for l in ['Sofa', 'Armchair_N', 'Armchair_S', 'CoffeeTable', 'CardTable', 'DrinksTrolley', 'WritingDesk', 'Terrace_Table'] + ['CardChair_%d' % i for i in range(4)]:
+    hide(l)
+V = 'MI_Velvet_Ultramarine'
+# Sofa, low and long, facing the fireplace (east)
+legs('Sofa', 280, -110, 370, 110, 18, 5)
+box('Sofa_Base', 280, -110, 18, 370, 110, 30, V, F); box('Sofa_Seat', 298, -94, 30, 370, 94, 44, V, F)
+box('Sofa_Back', 280, -110, 30, 298, 110, 80, V, F); box('Sofa_Arm_N', 298, -110, 30, 370, -94, 60, V, F); box('Sofa_Arm_S', 298, 94, 30, 370, 110, 60, V, F)
+# Armchairs, cream linen, turned toward the coffee table
+for nm, y0, y1, back_lo in (('N', -260, -170, True), ('S', 170, 260, False)):
+    LN = 'MI_Linen_Ivory'
+    legs('Armchair_' + nm, 420, y0, 510, y1, 18, 5)
+    box('Armchair_%s_Base' % nm, 420, y0, 18, 510, y1, 30, LN, F)
+    by0, by1 = (y0, y0 + 16) if back_lo else (y1 - 16, y1)
+    sy0, sy1 = (y0 + 16, y1) if back_lo else (y0, y1 - 16)
+    box('Armchair_%s_Back' % nm, 420, by0, 30, 510, by1, 85, LN, F)
+    box('Armchair_%s_Seat' % nm, 434, sy0, 30, 496, sy1, 44, LN, F)
+    box('Armchair_%s_Arm_W' % nm, 420, sy0, 30, 434, sy1, 62, LN, F); box('Armchair_%s_Arm_E' % nm, 496, sy0, 30, 510, sy1, 62, LN, F)
+# Coffee table: walnut frame, marble top
+legs('CoffeeTable', 410, -60, 490, 60, 36, 5)
+box('CoffeeTable_Frame', 412, -58, 34, 488, 58, 39, 'MI_Walnut_Dark', F); box('CoffeeTable_Top', 410, -60, 39, 490, 60, 42, 'MI_Marble_White', F)
+# Card table and four chairs
+legs('CardTable', -330, -130, -230, -30, 68, 6)
+box('CardTable_Top', -330, -130, 68, -230, -30, 74, 'MI_Walnut_Dark', F)
+for k, (cx, cy, bx, by) in enumerate([(-280, -170, 0, -1), (-280, 10, 0, 1), (-370, -80, -1, 0), (-190, -80, 1, 0)]):
+    nm = 'CardChair_%d' % k
+    legs(nm, cx - 22, cy - 22, cx + 22, cy + 22, 43, 4, inset=1)
+    box(nm + '_Seat', cx - 22, cy - 22, 43, cx + 22, cy + 22, 47, 'MI_Linen_Ivory', F)
+    if bx:
+        x0 = cx + bx * 22 - (4 if bx > 0 else 0)
+        box(nm + '_Back', x0, cy - 22, 47, x0 + 4, cy + 22, 90, 'MI_Walnut_Dark', F)
+    else:
+        y0 = cy + by * 22 - (4 if by > 0 else 0)
+        box(nm + '_Back', cx - 22, y0, 47, cx + 22, y0 + 4, 90, 'MI_Walnut_Dark', F)
+# Radiogram: cloth grille on the room side
+box('Radiogram_Grille', -555, 8, 18, -554.4, 112, 58, 'MI_Linen_Ivory', F, shadow=False)
+# Drinks trolley: brass frame, two smoked-glass tiers, ice bucket and decanters
+legs('Trolley', -120, -380, -40, -330, 85, 2, 'MI_Brass', inset=0)
+box('Trolley_Tier_Low', -120, -380, 28, -40, -330, 30, 'MI_Mirror_Smoked', F); box('Trolley_Tier_Top', -120, -380, 78, -40, -330, 80, 'MI_Mirror_Smoked', F)
+cyl('Trolley_IceBucket', -60, -355, 80, 98, 16, 'MI_Brass', F)
+for i, x in enumerate((-105, -90)):
+    cyl('Trolley_Decanter_%d' % i, x, -352, 80, 100, 9, 'MI_Mirror_Smoked', F); cyl('Trolley_Stopper_%d' % i, x, -352, 100, 106, 4, 'MI_Mirror_Smoked', F, mesh=SPH)
+# Writing desk
+legs('WritingDesk', 100, -400, 240, -340, 60, 5)
+box('WritingDesk_Drawers', 102, -398, 60, 238, -342, 72, 'MI_Walnut_Dark', F); box('WritingDesk_Top', 100, -400, 72, 240, -340, 76, 'MI_Walnut_Dark', F)
+box('WritingDesk_Blotter', 140, -392, 76, 200, -352, 76.4, 'MI_Baize_Green', F, shadow=False)
+# Terrace table: white iron pedestal, marble top
+cyl('TerraceTable_Base', 250, 670, 0, 3, 50, 'MI_Iron_White', F); cyl('TerraceTable_Stem', 250, 670, 3, 72, 8, 'MI_Iron_White', F)
+box('TerraceTable_Top', 200, 620, 72, 300, 720, 75, 'MI_Marble_White', F)
+
 # ---------- 3. lighting, Look A, night ----------
 L = 'Lighting'
 def setp(obj, **kw):

@@ -51,7 +51,7 @@ else:
 KIT = {
     'MI_Plaster_White':    ('#EDE6D6', 0.88, 0.0, 0.0, None),
     'MI_Limestone_Honey':  ('#E9DCC3', 0.70, 0.0, 0.0, None),
-    'MI_Terracotta':       ('#B5683F', 0.45, 0.0, 0.0, None),
+    'MI_Terracotta':       ('#96583E', 0.50, 0.0, 0.0, None),
     'MI_Majolica_Blue':    ('#1F4E8C', 0.15, 0.0, 0.0, None),
     'MI_Majolica_Yellow':  ('#E8C547', 0.18, 0.0, 0.0, None),
     'MI_Marble_White':     ('#E4D9C6', 0.15, 0.0, 0.0, None),
