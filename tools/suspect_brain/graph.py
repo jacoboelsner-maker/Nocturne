@@ -64,7 +64,10 @@ def perform(engine, action: dict) -> dict:
     else:
         text = action.get("text", CONFRONT)
         present = [action["item"]] if action["do"] == "confront" else []
-        said = engine.say(action["suspect"], text, present)["spoken"]
+        result = engine.say(action["suspect"], text, present)
+        if result.get("void"):
+            raise RuntimeError(f"the AI service did not answer ({result['error']})")
+        said = result["spoken"]
     return {**action, "said": said,
             "got": [i for i in engine.state.notebook if i not in before],
             "reveals": [f for f in engine.state.flags if f not in flags]}

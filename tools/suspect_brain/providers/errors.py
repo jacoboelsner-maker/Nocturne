@@ -64,6 +64,7 @@ class ProviderError(RuntimeError):
         self.kind, self.service, self.status = kind, service, status
         self.detail = detail[:300]              # the service's own words, for the log only
         self.retry_after = retry_after
+        self.started = False                    # True once words had begun to arrive
         self.title = TEXT[kind][0]
         self.message = TEXT[kind][1].format(service=service)
         super().__init__(f"{kind}: {self.message}")

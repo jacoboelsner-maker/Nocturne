@@ -63,7 +63,8 @@ class Handler(BaseHTTPRequestHandler):
         """Only the game on this PC may call. A browser page always sends Origin on a POST,
         and a page that reached us by a trick name sends that name as Host."""
         host = (self.headers.get("Host") or "").rsplit(":", 1)[0]
-        if host in ("127.0.0.1", "localhost") and not self.headers.get("Origin"):
+        from_browser = self.headers.get("Origin") or self.headers.get("Sec-Fetch-Site")
+        if host in ("127.0.0.1", "localhost") and not from_browser:
             return True
         self._json({"error": "refused"}, 403)
         return False

@@ -29,7 +29,7 @@ Big choices, newest last. A decision is not reopened unless Jacob asks. Proposal
 Three additions from Jacob later the same day, all part of D11:
 - **Cheap models are the default.** Asked whether the game should default to the cheap models: "Yes default to a cheap one". Every service starts on "Faster and cheaper" (about 3 cents a play-through on Claude and OpenAI); "Best acting" is one click away.
 - **The game starts with no key.** "It will work without anything tho right". The key prompt can be skipped and New Game is never blocked: with no key saved the suspects are voiced by the on-device AI of D10. That only helps once an on-device AI ships with the game, which is M4 work not yet done and limited to strong graphics cards. Until then a player with no key gets a card pointing to Settings when they first speak to a suspect.
-- **A free online option.** "Is there a free AI we can link to online?" Checked Google Gemini, Groq, Cerebras and OpenRouter. Only Gemini's free allowance is both card-free and large enough for a play-through (reported about 500 answers a day; Google publishes no figure). It is added as a fourth service, tagged "Free" and not pre-selected, because Google's terms describe the service as "not for consumer use", do not allow the free allowance for people in the EEA, the UK or Switzerland, and let Google read what is typed. Whether to promote it further is open: the director should raise it at the M4 checkpoint, after a live test, and it should be looked at again before the Steam release (M8). Presentation chosen by the coordinator for now, not by Jacob. Details in `docs/AI_KEY_SETUP.md`, section 6.
+- **A free online option.** Jacob asked: "Is there a free AI we can link to online?" The answer and what was built for it are proposal P2 below, which waits for his sign-off.
 
 ## Due before M4
 **Suspect-AI runtime options with costs** (paid service with a per-player cap, a small local model, or a mix). Done: written on 2026-12-19 as proposal P1 below and decided by Jacob as D10. Revised by D11: the player's own key is the default.
@@ -37,6 +37,22 @@ Three additions from Jacob later the same day, all part of D11:
 **Default model per service, for M4 to confirm.** Each service offers two models, "Best acting" and "Faster and cheaper" (names and prices in `docs/AI_KEY_SETUP.md`, section 6). Jacob set the default to "Faster and cheaper" (D11). M4 must run the interrogation suite and first-word timings on real keys; if a cheap model cannot hold character, the director reports that at the M4 checkpoint with the cost of the alternative.
 
 ## Proposals (waiting for Jacob)
+
+### P2 — 2026-12-19 — Offer Google Gemini as a free way to play
+
+**Status: waiting for Jacob, at the M4 checkpoint.** The code is merged but the choice is not his yet: the coordinator chose how it is presented, to keep work moving.
+
+Jacob asked whether there is a free AI to link to online. Google Gemini, Groq, Cerebras and OpenRouter were checked on 2026-12-19. Only Gemini's free allowance needs no card and is large enough for a play-through (developers report about 500 answers a day on the quick model; Google publishes no figure). Groq and OpenRouter run out mid-game; Cerebras needs a payment method. Figures and sources: `docs/AI_KEY_SETUP.md`, section 6.
+
+What is built: Gemini is a fourth service in the key panel, tagged "Free", not pre-selected, with its caveats written beside it.
+
+Why it needs a decision rather than just shipping:
+- Google's terms describe the service as for developers, "not for consumer use".
+- The free allowance may not be used for apps offered to people in the EEA, the UK or Switzerland.
+- On the free allowance Google may read what players type.
+- The allowance is unpublished and Google has cut it before.
+
+Options: keep it listed as now; promote it as the suggested choice; or remove it and leave the three paid services (cheapest about 3 cents a play-through). To decide after a live test, and to look at again before the Steam release (M8).
 
 ### P1 — 2026-12-19 — How the suspects' AI runs in the released game
 

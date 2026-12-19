@@ -10,7 +10,7 @@ From the repo folder:
 
 ```
 python -m tools.suspect_brain.cli lucia --provider mock      talk in a terminal (stand-in model)
-python -m unittest tests.test_suspect_brain tests.test_case_loop tests.test_providers    137 automated tests
+python -m unittest tests.test_suspect_brain tests.test_case_loop tests.test_providers    144 automated tests
 python -m tools.suspect_brain.player_ai grok                 paste your own key (hidden), test it, save it
 python -m tools.suspect_brain.cli lucia --provider player    talk to Lucia on that key
 python -m tools.suspect_brain.cost                           estimated cost per play-through
@@ -129,7 +129,7 @@ For the game's screen: show the ending only. The verdict's `pillars`, `held`, `s
 | `tags` | `register`, `emotion`, `gesture` | Face and body for the line. Always from the closed lists in `docs/VOICES.md`; anything else the model writes is replaced. |
 | `notebook` | `id`, `title`, `text`, `kind`, `quote` | Add the entry. |
 | `reveal` | `id` (`STUDY_OPEN`, `ASHTRAY`) | Open the room, or make the ashtray worth a look. |
-| `problem` | `kind`, `title`, `message`, `action` (`settings` or `retry`) | The AI service failed: show the card. |
+| `problem` | `kind`, `title`, `message`, `action` (`settings` or `retry`) | The AI service failed: show the card. If `done.void` is true the turn was taken back: let the reaction from `beat` settle and keep the question in the box. |
 | `done` | `first_speech_ms`, `total_ms`, `guarded`, `error`, `void` (the turn was taken back) | Logging. |
 
 ## Known limits

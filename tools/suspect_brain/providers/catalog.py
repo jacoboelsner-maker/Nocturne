@@ -3,7 +3,8 @@ each. This is the one place model names and prices live: the Settings screen,
 the cost estimate and the providers all read it.
 
 Names and prices were checked on the services' own pages on 2026-12-19 (links
-in docs/AI_KEY_SETUP.md). Models are retired every year or two, so this file
+in docs/AI_KEY_SETUP.md), except Gemini Flash-Lite (third-party trackers) and
+the Grok address (xAI's docs name api.grok.com; unconfirmed live). Models are retired every year or two, so this file
 needs a look before each release. Prices are US dollars per million tokens:
 (input, cached input, output). `cache_write` is what the first, uncached pass
 costs when the service charges extra to store it.

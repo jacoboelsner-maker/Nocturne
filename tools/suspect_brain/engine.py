@@ -181,10 +181,11 @@ class Engine:
         # credit, no connection) and it never began to answer: the turn did not happen. Nothing is
         # spoken or learned, and the same question can be asked again once it is fixed.
         if problem is not None and problem.setup and not heard:
-            self.state.suspects[suspect] = before
+            st.__dict__.update(before.__dict__)     # in place: others hold this object
             yield {"type": "problem", **problem.to_dict()}
             yield {"type": "done", "beat": beat["beat"], "layer": None, "spoken": "", "raw": "",
                    "guarded": False, "error": error, "void": True, "first_speech_ms": None,
+                   "register": cue["state"], "premise": beat["premise"],
                    "total_ms": (time.perf_counter() - t0) * 1000, "pressure": before.pressure}
             return
 

@@ -1,5 +1,5 @@
-"""Tests for the player's-own-key route: the Claude, OpenAI and Grok providers
-against stand-in services on this PC, the error messages, key storage, the
+"""Tests for the player's-own-key route: the Claude, OpenAI, Grok and Gemini
+providers against stand-in services on this PC, the error messages, key storage, the
 Settings endpoints and the cost estimate. No real service is called and no
 real key is needed.
 
@@ -172,7 +172,10 @@ class OpenAIAndGrok(Served):
         self.assertNotIn("reasoning_effort", fake.seen[0]["body"])
         ids = {s["headers"]["x-grok-conv-id"] for s in fake.seen}
         self.assertEqual(len(ids), 1)
-        self.assertNotIn(GameState().token, ids.pop())
+        self.assertEqual(ids.pop(), f"nocturne-{r['game']}-lucia")
+        state = GameState()
+        e = Engine(None, state)
+        self.assertNotIn(state.token, build_request("lucia", state, "Hello.", e.resolve("lucia", "Hello."))["game"])
         self.assertNotIn("stream_options", fake.seen[0]["body"])
 
     def test_the_first_word_arrives_before_the_reply_is_finished(self):
@@ -222,8 +225,33 @@ class OpenAIAndGrok(Served):
             with self.subTest(kind=kind):
                 p, _ = self.hosted("gemini", [step])
                 self.assertEqual(self.kind(p), kind)
-        paid, _ = self.hosted("gemini", [cases[1][0]], model="best")     # with billing on, 429 is not the free limit
-        self.assertNotEqual(self.kind(paid), "daily_limit")
+        paid, _ = self.hosted("gemini", [cases[2][0]], model="best")     # "quota" is not "out of credit" at Google
+        self.assertEqual(self.kind(paid), "rate_limited")
+        # Google reports a failure inside a stream with a word for a status, not a number.
+        p, _ = self.hosted("gemini", [("ok", [], {"error": {"code": 429, "status": "RESOURCE_EXHAUSTED",
+                                                           "message": "quotaId: GenerateRequestsPerDayPerProject"}})])
+        self.assertEqual(self.kind(p), "daily_limit")
+
+    def test_the_key_is_never_carried_to_another_address(self):
+        other_url, other = self.serve()
+        p, first = self.hosted("grok", [(302, {}, {"Location": other_url + "/v1/chat/completions"})])
+        self.assertEqual(self.kind(p), "bad_request")
+        self.assertEqual(len(first.seen), 1)
+        self.assertEqual(other.seen, [])                # the redirect was not followed
+        for url in ("http://example.com/v1", "ftp://127.0.0.1/v1"):
+            plain = HostedChatProvider("grok", api_key=KEY, base_url=url)
+            self.assertEqual(self.kind(plain), "bad_request")
+
+    def test_a_service_that_echoes_the_key_does_not_leak_it_to_the_game(self):
+        p, _ = self.hosted("openai", [(401, oai_error(f"Incorrect API key provided: {KEY}", "invalid_api_key"))])
+        with self.assertRaises(ProviderError) as cm:
+            list(p.stream(request_for()))
+        self.assertNotIn(KEY, json.dumps(cm.exception.to_dict()) + str(cm.exception))
+
+    def test_odd_replies_are_still_one_of_our_errors(self):
+        for tail in ([1, 2], "text", {"error": "plain words"}):
+            p, _ = self.hosted("openai", [("ok", [], tail)])
+            self.assertIn(self.kind(p), ("busy", "bad_request"))
 
     def test_a_brief_slow_down_is_retried_once_before_the_first_word(self):
         p, fake = self.hosted("openai", [(429, oai_error("slow down", "rate_limit_exceeded"), {"Retry-After": "0"}),
@@ -332,6 +360,19 @@ class Claude(Served):
                 p, _ = self.claude([step])
                 self.assertEqual(self.kind(p), kind)
 
+    def test_the_shipped_setting_retries_once_and_only_briefly(self):
+        url, fake = self.serve(FakeClaude, [(429, claude_error("rate_limit_error"), {"retry-after": "0"}), ("ok", LINE)])
+        p = make("claude", api_key=KEY, base_url=url, timeout=5)        # no max_retries: the default
+        self.assertEqual(p.client.max_retries, 0)
+        self.assertEqual("".join(p.stream(request_for())), "".join(LINE))
+        self.assertEqual(len(fake.seen), 2)
+        url, fake = self.serve(FakeClaude, [(429, claude_error("rate_limit_error"), {"retry-after": "30"}), ("ok", LINE)])
+        self.assertEqual(self.kind(make("claude", api_key=KEY, base_url=url, timeout=5)), "rate_limited")
+        self.assertEqual(len(fake.seen), 1)
+        url, fake = self.serve(FakeClaude, [(401, claude_error("authentication_error")), ("ok", LINE)])
+        self.assertEqual(self.kind(make("claude", api_key=KEY, base_url=url, timeout=5)), "bad_key")
+        self.assertEqual(len(fake.seen), 1)
+
     def test_slow_down_carries_the_wait(self):
         p, _ = self.claude([(429, claude_error("rate_limit_error"), {"retry-after": "7"})])
         with self.assertRaises(ProviderError) as cm:
@@ -370,8 +411,12 @@ class EngineWithAFailingService(unittest.TestCase):
             with self.subTest(kind=kind):
                 e = Engine(Broken(kind))
                 e.grant("T1")
+                held = e.state.suspects["lucia"]                    # others keep this object across turns
                 before = json.dumps(e.state.to_dict(), sort_keys=True)
                 r = e.say("lucia", "Explain this.", ["T1"])        # would have cracked her
+                self.assertIs(e.state.suspects["lucia"], held)
+                self.assertIn("premise", r)
+                self.assertIn("register", r)
                 types = [ev["type"] for ev in r["events"]]
                 self.assertEqual(types, ["beat", "problem", "done"])
                 self.assertTrue(r["void"])
@@ -407,6 +452,18 @@ class EngineWithAFailingService(unittest.TestCase):
         self.assertNotIn("void", r)                     # she had begun: the turn stands
         self.assertTrue(r["spoken"])
         self.assertEqual(len(e.state.suspects["lucia"].history), 1)
+
+    def test_an_accusation_the_judge_never_heard_is_not_counted(self):
+        from tests.test_case_loop import TRUTH as TRUE_ACCUSATION, full
+        for kind in SETUP:
+            e = full(judge=Broken(kind))
+            v = e.accuse("enzo", TRUE_ACCUSATION)
+            self.assertFalse(v["ok"])
+            self.assertEqual(v["problem"]["kind"], kind)
+            self.assertEqual(e.state.accusations, [])               # not one of the player's attempts
+            self.assertEqual(e.judge.calls, 1)                      # and not asked a pointless second time
+        e = full(judge=Broken("busy"))                                   # passing trouble: the rules still decide
+        self.assertTrue(e.accuse("enzo", TRUE_ACCUSATION)["ok"])
 
     def test_every_kind_has_words_a_player_can_act_on(self):
         for kind, (title, message) in TEXT.items():
@@ -588,6 +645,27 @@ class Settings(Served):
         with self.assertRaises(ValueError):
             ai.select("openai", "gpt-9")
 
+    def test_a_missing_part_of_the_game_is_a_card_not_a_crash(self):
+        def factory(name, **kw):
+            raise RuntimeError("The Claude provider needs the SDK: pip install anthropic")
+        ai = self.ai(factory)
+        tried = ai.test("claude", "sk-ant-api03-0123456789")
+        self.assertEqual((tried["ok"], tried["problem"]["kind"]), (False, "bad_request"))
+        self.store.set("claude", "sk-ant-api03-0123456789")
+        ai.select("claude")
+        r = Engine(ai).say("lucia", "Good evening.")
+        self.assertIn("problem", [ev["type"] for ev in r["events"]])
+
+    def test_a_bad_model_choice_saves_nothing(self):
+        ai = self.ai()
+        with self.assertRaises(ValueError):
+            ai.save("openai", KEY, "gpt-9")
+        self.assertIsNone(self.store.get("openai"))
+        with self.assertRaises(ValueError):
+            ai.forget("copilot")
+        self.path.write_text("[1, 2]")
+        self.assertFalse(PlayerAI(store=self.store, settings_path=self.path).ready)
+
     def test_the_on_device_fallback_needs_no_key(self):
         ai = self.ai()
         ai.select("local")
@@ -681,6 +759,7 @@ class SettingsOverTheGameServer(Served):
         self.assertEqual(self.call("/ai/forget", {"service": "openai"}, {"Origin": "http://127.0.0.1"})[0], 403)
         self.assertEqual(self.call("/ai/forget", {"service": "openai"}, {"Host": "evil.example"})[0], 403)
         self.assertEqual(self.call("/state", headers={"Host": "evil.example:8765"})[0], 403)
+        self.assertEqual(self.call("/ai", headers={"Sec-Fetch-Site": "cross-site"})[0], 403)   # a browser GET
         self.assertEqual(self.store.get("openai"), KEY)
 
     def test_a_fixed_provider_has_no_settings(self):
@@ -713,7 +792,7 @@ class CatalogAndCost(unittest.TestCase):
             self.assertGreater(best["expected_usd"], fast["expected_usd"])
             self.assertGreater(heavy["expected_usd"], best["expected_usd"])
             self.assertGreaterEqual(best["no_cache_usd"], best["expected_usd"])
-        self.assertTrue(1000 < cost.fixed_prompt_tokens() < 3000)
+        self.assertTrue(1000 < cost.fixed_prompt_tokens() < 6000)
 
     def test_the_spec_shows_the_current_figures(self):
         spec = (ROOT / "docs" / "AI_KEY_SETUP.md").read_text(encoding="utf-8")

@@ -21,7 +21,7 @@ Ivory card on the dark title background, the UI grotesque, one red accent on the
 1. **Heading:** "Who gives the suspects their voices?"
 2. **One line under it:** "Lucia, Nico and Enzo answer through an AI service. Use your own key for one of these. It stays on this PC."
 3. **Four large choices, side by side:** Claude, OpenAI, Grok, Gemini. Gemini carries a small "Free" tag (see section 6 for what that means and its limits). None is pre-selected. Each shows the name, the maker in small type, and "about $X per play-through" for its selected model (from section 6). A choice with a saved key shows a small tick and the key's last four characters ("····cdef"). One is selected at a time.
-4. **Key box.** Label: "Your [service] key". Placeholder: the start of a real key ("sk-ant-…", "sk-…", "xai-…"). The text is masked as dots once pasted, with a show/hide eye. Under it, a link: "Where do I get a key?" which opens the service's key page in the player's browser.
+4. **Key box.** Label: "Your [service] key". Placeholder: the start of a real key ("sk-ant-…", "sk-…", "xai-…", "AIza…"). The text is masked as dots once pasted, with a show/hide eye. Under it, a link: "Where do I get a key?" which opens the service's key page in the player's browser.
 5. **Model, two radio buttons:** "Faster and cheaper" (selected by default, D11) and "Best acting". Each shows its own cost. The model names sit in small type under the buttons for the curious.
 6. **Buttons:** "Test connection" and the primary "Save and begin" (first launch) or "Save" (Settings). Save runs the test first and only saves a key that passed.
 7. **Small print, one line:** "Your key is stored in Windows Credential Manager on this PC and is sent only to [service]. Tip: make a key just for Nocturne and set a monthly limit on their site."
@@ -56,11 +56,11 @@ The game asks the service for one word with the typed key, without saving it. It
 
 ## 3. Where the key is kept
 
-- **Windows Credential Manager**, as "Nocturne AI key (claude)", "(openai)" or "(grok)". Windows encrypts it for the signed-in Windows user. Another user of the PC, or someone who copies the game folder or a save file, cannot read it. The player can see and delete it under Control Panel > Credential Manager > Windows Credentials.
+- **Windows Credential Manager**, as "Nocturne AI key (claude)", "(openai)", "(grok)" or "(gemini)". Windows encrypts it for the signed-in Windows user. Another user of the PC, or someone who copies the game folder or a save file, cannot read it. The player can see and delete it under Control Panel > Credential Manager > Windows Credentials.
 - **Which service and model** (not secret) are in `%APPDATA%\Nocturne\ai_settings.json`.
-- **Sent only to the chosen service**, over HTTPS, straight from the player's PC. A Claude key goes to Anthropic's own address even if the PC's environment names another.
+- **Sent only to the chosen service**, over HTTPS, straight from the player's PC. A Claude key goes to Anthropic's own address even if the PC's environment names another. If a service answers with a redirect to another address, the game refuses to follow it.
 - **Honest limit:** other programs running as the same Windows user can ask Windows for the key, as with any saved password. Hence the tip to use a key made for the game with a spending limit.
-- The small helper that holds the game's conversation logic listens on this PC only, never returns a key in any reply, and refuses requests that come from a web page.
+- The small helper that holds the game's conversation logic listens on this PC only, never returns a key in any reply, and refuses requests that a browser marks as coming from a web page. It does not yet tell the game apart from other programs on the same PC.
 
 ## 4. When the service fails
 
@@ -85,20 +85,22 @@ Every failure becomes one of twelve cards. "[service]" is the chosen service's n
 - **Covered in character** (the "Yes" rows): the suspect says one of their written deflections, as for any model hiccup, and the card is a small notice that fades. If the question had cracked a secret, the written admission from CASE.md is spoken and the notebook still updates.
 - A brief "slow down" from the service (two seconds or less) is waited out once, silently, before the first word. Nothing is ever retried after a suspect has started speaking.
 - "The AI account is out of credit" also links to the service's billing page.
+- **The accusation** follows the same rule. If the judging AI cannot be reached until the player fixes something, the accusation is not judged and does not use up one of the player's two attempts.
+- When a turn is taken back, the suspect's first reaction has already been sent. The game should let it settle back to neutral.
 
 ## 5. Shortest wait before the first word
 
 - Every service streams, and each sentence is spoken as soon as it is complete and checked.
 - The suspect's first reaction (a look, a breath) is decided by rule and sent before the service is called.
 - Thinking is set as low as each model allows, and off where the model accepts that.
-- The long, unchanging part of the prompt (about 2,964 tokens) is served from each service's cache from the second turn on, which is both quicker and far cheaper.
+- Not proven: the long, unchanging part of the prompt (about 2,964 tokens) should be served from each service's cache from the second turn on, which would be both quicker and far cheaper. The cost table assumes this works. No service has confirmed it yet.
 - "Test connection" shows the measured first-word time, so a player can compare the two models on their own connection.
 
 The M4 target is 1.2 s to the first audible word. No real timing exists yet.
 
 ## 6. Models and what a play-through costs the player
 
-Two choices per service. Prices are US dollars per million tokens, read from each service's own pricing page on 2026-12-19.
+Two choices per service. Prices are US dollars per million tokens, read on 2026-12-19 from each service's own pricing page, with two exceptions: the Gemini Flash-Lite name and prices come from third-party trackers, and its cached price is assumed to be a tenth of its input price.
 
 | Service | Choice | Model | Name sent to the service | Input | Cached input | Output |
 |---|---|---|---|---|---|---|
@@ -169,15 +171,18 @@ Until the screens exist, `python -m tools.suspect_brain.player_ai grok` is a pla
 
 ## 8. What the first live run must confirm
 
+Also a need for the M4 checkpoint: the Claude route uses Anthropic's official SDK, which is not part of Python's standard library, so it has to be bundled with the game's helper. Without it, choosing Claude gives the "Something went wrong" card.
+
 Nothing below could be checked without a real key.
 
 1. Each service accepts the request as written. The riskiest guesses: OpenAI, Grok and Gemini accepting `max_completion_tokens` and the thinking setting on these exact models, the Gemini model name (`gemini-3.5-flash-lite` is reported free by two trackers; Google's own page confirms `gemini-3.1-flash-lite`), and Grok's address (its docs now say `api.grok.com`; the older `api.x.ai` may be the one that works).
 2. Grok's "bad key" and "no credit" replies. xAI reports these with unusual status codes, so they are recognised partly by their wording. The other two services are recognised by status and error code only.
 3. Windows Credential Manager on a real PC: `python -m tools.suspect_brain.keystore --selftest`.
 4. Real first-word times and real token counts per turn, to replace the estimates in section 6.
-5. The interrogation suite (`python -m tests.interrogation.run --provider player`) on both models of each service, to confirm the cheap defaults hold character.
-7. Gemini's real free limits, read from the player's own Google AI Studio page, and whether 15 answers a minute is ever felt in an interview.
-6. The four "Where do I get a key?" links open the right page. They were written from memory, not checked.
+5. Prompt caching really happens on each service (the token counts each reply reports will show it).
+6. The interrogation suite (`python -m tests.interrogation.run --provider player`) on both models of each service, to confirm the cheap defaults hold character.
+7. The four "Where do I get a key?" links open the right page. They were written from memory, not checked.
+8. Gemini's real free limits, read from the player's own Google AI Studio page, and whether 15 answers a minute is ever felt in an interview.
 
 ## 9. Sources (checked 2026-12-19)
 

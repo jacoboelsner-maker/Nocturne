@@ -64,6 +64,8 @@ class PlayerAI:
             saved = json.loads(self.path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             saved = {}
+        if not isinstance(saved, dict):
+            saved = {}
         self.service = saved.get("service") if saved.get("service") in (*catalog.SERVICES, LOCAL) else None
         self.models = {s: m for s, m in (saved.get("models") or {}).items()
                        if s in catalog.SERVICES and m in catalog.SERVICES[s]["models"]}
@@ -71,8 +73,10 @@ class PlayerAI:
     # ------------------------------------------------------------ settings
     def _write(self) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.path.write_text(json.dumps({"service": self.service, "models": self.models}, indent=1),
-                             encoding="utf-8")       # never a key
+        tmp = self.path.with_suffix(".tmp")
+        tmp.write_text(json.dumps({"service": self.service, "models": self.models}, indent=1),
+                       encoding="utf-8")             # never a key
+        tmp.replace(self.path)
 
     def model_choice(self, service: str) -> str:
         return self.models.get(service) or catalog.SERVICES[service]["default"]
@@ -108,23 +112,25 @@ class PlayerAI:
         if service != LOCAL:
             service = catalog.ALIASES.get(service, service)
             catalog.service(service)
-            if model:
-                if model not in catalog.SERVICES[service]["models"]:
-                    raise ValueError("model must be 'best' or 'fast'")
-                self.models[service] = model
+            if model and model not in catalog.SERVICES[service]["models"]:
+                raise ValueError("model must be 'best' or 'fast'")
         with self._lock:
+            if model and service != LOCAL:
+                self.models[service] = model
             self.service, self._provider = service, None
             self._write()
         return self.options()
 
     def save(self, service: str, key: str, model: str | None = None) -> dict:
         service = catalog.ALIASES.get(service, service)
-        catalog.service(service)
+        if model and model not in catalog.service(service)["models"]:
+            raise ValueError("model must be 'best' or 'fast'")
         self.store.set(service, keystore.clean_key(key))
         return self.select(service, model)
 
     def forget(self, service: str) -> dict:
         service = catalog.ALIASES.get(service, service)
+        catalog.service(service)
         self.store.delete(service)
         with self._lock:
             self._provider = None
@@ -143,7 +149,7 @@ class PlayerAI:
         """Test a typed key before saving it, or the saved one when `key` is empty."""
         service = catalog.ALIASES.get(service or self.service or "", service or self.service or "")
         if service == LOCAL:
-            return check(self.factory(LOCAL))
+            return check(self._build(LOCAL))
         if service not in catalog.SERVICES:
             return {"ok": False, "problem": ProviderError("no_key").to_dict()}
         name = catalog.SERVICES[service]["name"]
@@ -158,18 +164,31 @@ class PlayerAI:
         if slip:
             return {"ok": False, "problem": {"kind": "bad_key", "title": "Wrong service for this key",
                                              "message": slip, "action": "settings"}}
-        result = check(self.factory(service, api_key=key, model=model or self.model_choice(service)))
+        try:
+            result = check(self._build(service, api_key=key, model=model or self.model_choice(service)))
+        except ProviderError as e:
+            result = {"ok": False, "problem": e.to_dict()}
         result["service"] = service
         return result
 
     # ------------------------------------------------------------ the provider
+    def _build(self, name: str, **kw):
+        """A provider that cannot even be built (a missing part of the game) is our fault,
+        and still has to reach the player as a card, not as a crash."""
+        try:
+            return self.factory(name, **kw)
+        except ProviderError:
+            raise
+        except Exception as e:
+            raise ProviderError("bad_request", detail=f"{type(e).__name__}: {e}") from e
+
     def provider(self):
         with self._lock:
             if self._provider is None:
                 if self.using == LOCAL:
-                    self._provider = self.factory(LOCAL)
+                    self._provider = self._build(LOCAL)
                 else:
-                    self._provider = self.factory(self.service, api_key=self.store.get(self.service),
+                    self._provider = self._build(self.service, api_key=self.store.get(self.service),
                                                   model=self.model_choice(self.service))
             return self._provider
 

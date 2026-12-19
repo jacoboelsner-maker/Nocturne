@@ -8,7 +8,7 @@ What is tuned for the shortest wait before a suspect's first word:
 - Thinking is set as low as each model allows ("none" where the model takes
   it), because a suspect's line is short and the rules already decided what
   may be said.
-- The long prompt is the same on every turn of a game, so both services serve
+- The long prompt is the same on every turn of a game, so all three serve
   it from their cache: about a tenth of the price and a quicker start. Each
   game sends one steady id so its turns land on the same cache.
 
@@ -65,4 +65,4 @@ class HostedChatProvider:
             raise ProviderError("no_key", self.service)
         yield from stream_chat(self.base_url + "/chat/completions", self.body(request), self.headers(request),
                                self.service, self.timeout, on_usage=self._usage,
-                               free=bool(self.spec.get("free_daily")))
+                               google=self.service_id == "gemini")

@@ -21,8 +21,10 @@ Model names and prices are in catalog.py. Override for QA comparison runs:
 from __future__ import annotations
 
 import os
+import time
 
 from . import catalog
+from ._chat_http import MAX_WAIT_S
 from .errors import ProviderError
 
 SERVICE = "Claude"
@@ -36,7 +38,7 @@ class AnthropicProvider:
     service = SERVICE
 
     def __init__(self, api_key: str | None = None, model: str | None = None, effort: str | None = None,
-                 base_url: str | None = None, timeout: float = 20.0, max_retries: int = 1):
+                 base_url: str | None = None, timeout: float = 20.0, max_retries: int = 0):
         try:
             import anthropic
         except ImportError as e:
@@ -107,7 +109,19 @@ class AnthropicProvider:
             return err("timeout" if etype == "timeout_error" else "busy")
         return err("bad_request")
 
-    def stream(self, request: dict):
+    def stream(self, request: dict, sleep=time.sleep):
+        """The SDK's own retries are off (they can wait far longer than an interview can).
+        Same rule as the other services: one quick second try, only before the first word."""
+        try:
+            yield from self._stream_once(request)
+        except ProviderError as e:
+            wait = e.retry_after if e.retry_after is not None else 0.4
+            if e.started or e.kind not in ("rate_limited", "busy") or wait > MAX_WAIT_S:
+                raise
+            sleep(wait)
+            yield from self._stream_once(request)
+
+    def _stream_once(self, request: dict):
         a = self._sdk
         started = False
         try:
@@ -120,8 +134,9 @@ class AnthropicProvider:
             error = self._error(e)
             if started and error.setup:     # mid-sentence it is always passing trouble
                 error = ProviderError("busy", SERVICE, error.status, error.detail)
+            error.started = started
             raise error from e
-        except a.AnthropicError as e:               # the SDK found no key to send
+        except (a.AnthropicError, TypeError) as e:  # the SDK found no key to send
             raise ProviderError("bad_request" if self.has_key else "no_key", SERVICE, detail=str(e)) from e
         self.last_usage = final.usage
         if final.stop_reason == "refusal":
