@@ -88,3 +88,10 @@ A dated log of every work session.
 - Follow-up the same day: Jacob said to change the need to fit free assets. The shortlist's gaps became eleven swaps, the small wording changes went into STYLE.md and CASE.md (parlor dressing only, no clue touched), and the rule is recorded as D15 (renumbered from D11 when the branches met).
 - Reviewer (a separate agent, read-only, no shell): APPROVE WITH FIXES, scope clean, no clue or truth sheet touched. Fixed: the lemon walk ashtray must have no cigarette ends (C16); Lucia's pearl earrings stay a gap; references to EVIDENCE.md, D10 and PLAN.md corrected; stale radiogram and trolley rows; the credits list; claims, accounts and plugin installs worded as Jacob's; D11's attribution; a TASKS.md row.
 - Process note: the branch name was set by the thread, not `task/<id>`.
+
+## 2026-12-19 - Fifth session (M3, free assets first)
+- Jacob's rule (D15): fit the need to free assets. Picked from `docs/FAB_SHORTLIST.md` and installed: Candle VFX, Megascans longcase clock, wooden chair and ceramic pot, glass decanter, Free Shrubs Pack, Procedural Sea Waves and Wind, Advanced Glass Material Pack.
+- Placed through `dress_parlor.py`: Niagara candle flames on every candle, the clock on the north wall, decanters on the trolley, scanned chairs at the card table, four terrace pots, and the lemon walk as shrubs hung with scanned lemons. `place_audio.py` adds sea and wind beds (levels unheard, a first guess).
+- Merged main three times (PRs 4, 6, 7) into the dressing branch, resolved conflicts in the logs, and renumbered the free-assets decision to D15. Merged the M3-02 branch (PROPS_TEXT, AUDIO_M3).
+- Tests after all of it: walk 5/5 at 119 fps, play 15/15, evidence 8/9 (Back key still unproven).
+- Not done from the shortlist: Game Animation Sample (M4, large), bougainvillea (a texture sheet, not a plant), the used ashtray (must be ash only, no ends).

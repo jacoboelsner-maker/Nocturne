@@ -268,6 +268,8 @@ legs('CardTable', -330, -130, -230, -30, 68, 6)
 box('CardTable_Top', -330, -130, 68, -230, -30, 74, 'MI_Walnut_Dark', F)
 for k, (cx, cy, bx, by) in enumerate([(-280, -170, 0, -1), (-280, 10, 0, 1), (-370, -80, -1, 0), (-190, -80, 1, 0)]):
     nm = 'CardChair_%d' % k
+    if fab(nm, 'Megascans/3D/Wooden_Chair_uknjbb2bw/Medium/uknjbb2bw_tier_2/StaticMeshes/uknjbb2bw_tier_2', cx, cy, 86, YAW_CHAIR + math.degrees(math.atan2(-by, -bx))):
+        continue
     legs(nm, cx - 22, cy - 22, cx + 22, cy + 22, 43, 4, inset=1)
     box(nm + '_Seat', cx - 22, cy - 22, 43, cx + 22, cy + 22, 47, 'MI_Linen_Ivory', F)
     if bx:
@@ -347,6 +349,21 @@ for k, (px, py) in enumerate(TERRACE_POTS):
             a = eas.spawn_actor_from_object(b, unreal.Vector(px, py, 30), unreal.Rotator(roll=0, pitch=0, yaw=k * 110))
             a.set_actor_scale3d(unreal.Vector(1.1, 1.1, 1.3)); a.set_actor_label('Pot_%d_Bush' % k); a.set_folder_path(G)
             a.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION); made[0] += 1
+# Lemon walk (D15): no free lemon tree exists, so the planter carries free shrubs hung with Megascans lemons
+SHRUB = '/Game/GV_FreeShrubsPack/Meshes/Shrubs/Wind/Shrub_%s/GV_Vol7_Shrub_%s_full_type1'
+for k, y in enumerate(range(480, 900, 100)):
+    letter = LEMON_SHRUBS[k % len(LEMON_SHRUBS)]
+    sm = unreal.load_asset(SHRUB % (letter, letter))
+    if sm is None:
+        warn.append('shrub missing ' + letter); continue
+    ext = sm.get_bounds().box_extent
+    sc = LEMON_TREE_H / max(ext.z * 2, 1.0)
+    t = place('LemonTree_%d' % k, SHRUB % (letter, letter), (1368, y, 116), unreal.Rotator(roll=0, pitch=0, yaw=k * 77.0), sc)
+    rad = min(ext.x, ext.y) * sc * 0.7
+    for j in range(7):
+        ang = random.uniform(0, 6.283); r = rad * random.uniform(0.55, 0.95)
+        place('LemonTree_%d_Fruit_%d' % (k, j), LEMON, (1368 + r * math.cos(ang), y + r * math.sin(ang), 116 + LEMON_TREE_H * random.uniform(0.35, 0.8)),
+              unreal.Rotator(roll=random.uniform(0, 360), pitch=random.uniform(-30, 30), yaw=random.uniform(0, 360)), 1.15, shadow=False)
 # Real candle flames (Vefects Candle VFX) in place of the glowing beads, when the pack is installed
 NS = unreal.load_asset('/Game/Vefects/Candle_VFX/VFX/Candle_Flames/Particles/NS_Candle_Flame_01')
 if NS:

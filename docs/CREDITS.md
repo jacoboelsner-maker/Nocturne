@@ -15,6 +15,12 @@ licence again before release (M8).
 | Vintage desk lamp | dusan.lamos | CC BY 4.0 | writing desk lamp | https://www.fab.com/listings/382415ac-049e-463a-8ce6-1798d62b955c |
 | Candlestick / Chandelier / Candle Holder | ArchViz69270 | CC BY 4.0 | candelabra on the radiogram | https://www.fab.com/listings/d619404f-c068-45bc-9550-91d894d588ed |
 | Vintage Mid Century Wooden Radio | 4MWORKS | Fab Standard (free) | radio on the writing desk | https://www.fab.com/listings/65fb2a75-f2f6-4cff-b791-4d35c876a20b |
+| Faceted Glass Decanter with Stopper | CG Art Studio | CC BY 4.0 | decanters on the trolley | https://www.fab.com/listings/0f6d287b-eb0a-4d32-9680-5b69c2ffa966 |
+| Candle VFX | Vefects | Fab Standard (free) | candle flames | https://www.fab.com/listings/98e82577-7a94-4a30-b5b4-b5a2d6073061 |
+| Procedural Sea Waves, Procedural Wind | Timofei Shukshin | Fab Standard (free) | terrace sound beds | https://www.fab.com/listings/2b11f781-970a-4c37-9ab2-90d16137555f |
+| Free Shrubs Pack | Greenleaf Vision | Fab Standard (free) | lemon walk trees | https://www.fab.com/listings/7ca465ab-fb9c-4d6b-bddb-82c20f604657 |
+| Mediterranean Vegetation: Plant Pack II | Project Nature | Fab Standard (free) | bushes in the terrace pots | https://www.fab.com/listings/757b4a6b-a933-4da4-b712-6870b72badd6 |
+| Historic Mansion clock, Wooden Chair, Ceramic Flower Pot | Quixel Megascans | Fab Standard (free) | longcase clock, card chairs, terrace pots | fab.com |
 | Megascans surfaces, Lemon, English Ivy | Quixel Megascans | Fab Standard (free) | walls, floors, stone, fruit, climber | fab.com |
 | Inspection System Pro | Moonville | Fab Standard (free) | the examine view | fab.com |
 
@@ -22,7 +28,8 @@ licence again before release (M8).
 
 | Asset | Author | Licence | Note |
 |---|---|---|---|
-| Mediterranean Vegetation: Plant Pack II | Project Nature | Fab Standard (free) | for terrace pots |
+| Advanced Glass Material Pack | UB | Fab Standard (free) | for windows and the smoked mirror |
+| Historic Mansion candelabra | Quixel Megascans | Fab Standard (free) | spare |
 | Fancy Marble Coffee Table | DylanHayes | CC BY 4.0 | too ornate and heavy (104k triangles); likely unused |
 | Potted Tree | DylanHayes | CC BY 4.0 | reads as bamboo, not citrus; likely unused |
 | Megaplants Lavender | Quixel | Fab Standard (free) | unused |
