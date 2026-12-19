@@ -4,7 +4,7 @@
 # Run after build_parlor_blockout.py and create_materials.py. Idempotent: deletes and rebuilds the
 # Dressing/ and Lighting/ outliner folders and re-applies materials. Does not touch Gameplay/.
 # Run through unreal-mcp execute_python. Set the tuning values first (see tools/unreal/dress_parlor_values.py).
-import json
+import json, math
 
 M = '/Game/Nocturne/Materials/'
 CUBE = unreal.load_asset('/Game/LevelPrototyping/Meshes/SM_Cube')          # pivot at the min corner, 100 cm
@@ -261,6 +261,41 @@ box('WritingDesk_Blotter', 140, -392, 76, 200, -352, 76.4, 'MI_Baize_Green', F, 
 # Terrace table: white iron pedestal, marble top
 cyl('TerraceTable_Base', 250, 670, 0, 3, 50, 'MI_Iron_White', F); cyl('TerraceTable_Stem', 250, 670, 3, 72, 8, 'MI_Iron_White', F)
 box('TerraceTable_Top', 200, 620, 72, 300, 720, 75, 'MI_Marble_White', F)
+
+# ---------- 2c. plants and fruit from Megascans (skipped quietly if not installed yet) ----------
+import random
+random.seed(1962)
+G = 'Dressing/Plants'
+def place(label, asset_path, loc, rot, scale=1.0, folder=G, shadow=True):
+    sm = unreal.load_asset(asset_path)
+    if sm is None:
+        warn.append('missing ' + asset_path.split('/')[-1])
+        return None
+    a = eas.spawn_actor_from_object(sm, unreal.Vector(*loc), rot)
+    a.set_actor_scale3d(unreal.Vector(scale, scale, scale))
+    a.set_actor_label(label); a.set_folder_path(folder)
+    a.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+    a.static_mesh_component.set_editor_property('cast_shadow', shadow)
+    made[0] += 1
+    return a
+LEMON = '/Game/Fab/Megascans/3D/Lemon_th5jddwva/Medium/th5jddwva_tier_2/StaticMeshes/th5jddwva_tier_2'
+IVY = '/Game/Fab/Megascans/Plants/English_Ivy_rkEit/Medium/rkEit_tier_2/StaticMeshes/SM_rkEit_Var'
+# Bowl of lemons on the coffee table (no cut flowers in the parlor: tuberose is a clue elsewhere)
+cyl('LemonBowl', 450, -25, 42, 47, 30, 'MI_Majolica_Blue', P); cyl('LemonBowl_Foot', 450, -25, 42, 43, 14, 'MI_Majolica_Yellow', P)
+for i in range(7):
+    ang = i * 60.0
+    r = 0 if i == 6 else 8.5
+    place('Lemon_%d' % i, LEMON, (450 + r * math.cos(math.radians(ang)), -25 + r * math.sin(math.radians(ang)), 50 if i < 6 else 55),
+          unreal.Rotator(roll=random.uniform(0, 360), pitch=random.uniform(-40, 40), yaw=random.uniform(0, 360)), 1.0, P)
+# Climber on the study's outside wall, west of the study doors (stand-in for the bougainvillea)
+k = 0
+for x in range(655, 915, 55):
+    for z in range(30, 340, 62):
+        if random.random() < 0.18:
+            continue
+        rot = unreal.MathLibrary.compose_rotators(unreal.Rotator(roll=0, pitch=0, yaw=random.uniform(0, 360)), unreal.Rotator(roll=90, pitch=0, yaw=0))
+        place('Climber_%d' % k, IVY + 'ABCDEFGHIJ'[k % 10], (x + random.uniform(-15, 15), 431, z + random.uniform(-15, 15)), rot, random.uniform(1.0, 1.5))
+        k += 1
 
 # ---------- 3. lighting, Look A, night ----------
 L = 'Lighting'
