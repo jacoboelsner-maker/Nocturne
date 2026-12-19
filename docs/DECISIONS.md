@@ -18,6 +18,10 @@ Big choices, newest last. A decision is not reopened unless Jacob asks. Proposal
 
 **D7 — 2026-12-19 — The look: A, Riviera Technicolor.** Chosen by Jacob at the M1 checkpoint ("A is fine"), with the red-accent rule borrowed from B. Jacob's pick also gave the go-ahead for M2. *By: Jacob.*
 
+**D8 — 2026-12-19 — Blueprints only, for now.** Jacob's PC has no C++ build tools and the studio may not install system software, so all gameplay is built in Blueprints, written through the editor's Blueprint tools from script files in `tools/unreal/`. If M4's AI connection needs C++, that goes in a checkpoint as a need. *By: director.*
+
+**D9 — 2026-12-19 — Controls.** Walk with WASD or left stick, look with mouse or right stick, Interact with E, left mouse or gamepad A. No jump, no sprint, no crouch: a detective strolls. In an interview, type and press Enter; Esc leaves. *By: director.*
+
 ## Due before M4
 **Suspect-AI runtime options with costs** (paid service with a per-player cap, a small local model, or a mix). To be written here by the director before M4 starts, for Jacob to choose.
 
