@@ -1,0 +1,270 @@
+"""The conversation engine: one call per thing the player does.
+
+    engine.turn("lucia", "Where were you at a quarter to eleven?")
+    engine.turn("lucia", "Explain this.", present=["C09"])
+    engine.observe("C05")          # the player looks at something in the villa
+    engine.link("E1", "C16")       # the player connects two notebook lines
+    engine.accuse("enzo", "He cut the lights himself and ...", attached=["C12"])
+
+`turn` is a generator of events, in the order the game should play them:
+
+    beat      the suspect's first reaction, decided by the rules before the
+              model is called, so the face can move while the words are coming
+    speech    one checked sentence, ready for the voice
+    tags      emotion and gesture for the line
+    notebook  a new notebook entry
+    reveal    something opened ("STUDY_OPEN")
+    done      timings, and the raw model text for QA
+
+Whether a secret comes out is decided here, by rule, from what is really in the
+notebook (DECISIONS D4). The model only finds the words.
+"""
+from __future__ import annotations
+
+import re
+import time
+from typing import Iterator
+
+from . import accusation, case_data as case, voice
+from .guard import SpeechStream, parse_tags, rx
+from .prompt import build_request, clean_player_text
+from .state import GameState
+
+ACCUSE = rx(r"\byou (killed|murdered|strangled)|you did it|admit it|confess|you('re| are) (the|a) (killer|murderer)")
+
+
+def cue_tags(cue: dict) -> dict:
+    return {"emotion": cue["emotion"], "gesture": cue["gesture"]}
+
+
+class Engine:
+    def __init__(self, provider, state: GameState | None = None, guard: bool = True, judge=None):
+        self.provider = provider
+        self.guard = guard          # QA can switch the guard off to see a model unprotected
+        # The accusation judge's model. None: the same provider as the suspects.
+        # False: no model, the written rules alone decide.
+        self.judge = provider if judge is None else judge
+        self.state = state or GameState()
+
+    # ------------------------------------------------------------ rules
+    def mentioned(self, text: str) -> list[str]:
+        """Notebook-able items the typed line refers to (held or not)."""
+        out = []
+        for item_id, item in case.ITEMS.items():
+            for alt in item.get("mention", []):
+                if all(rx(p).search(text) for p in alt):
+                    out.append(item_id)
+                    break
+        return out
+
+    def resolve(self, suspect: str, text: str, present=()) -> dict:
+        """Decide this turn's beat. No model involved."""
+        st, sheet = self.state.suspects[suspect], case.SUSPECTS[suspect]
+        named = self.mentioned(text)
+        asked = list(dict.fromkeys(list(present) + named))
+        presented = [i for i in asked if self.state.has(i)]
+        # A suspect is not confronted with their own admissions or claims.
+        presented = [i for i in presented if case.ITEMS[i].get("by") != suspect]
+        unbacked = [i for i in asked if not self.state.has(i)]
+        beat = {"beat": "talk", "presented": presented, "unbacked": unbacked,
+                "accused": bool(ACCUSE.search(text)), "layer": None}
+
+        for layer in sheet["layers"]:
+            if layer["id"] in st.unlocked or not all(r in st.unlocked for r in layer["requires"]):
+                continue
+            for alt in layer["alts"]:
+                if (any(i in presented for i in alt["present"])
+                        and all(self.state.has(h) for h in alt.get("holding", []))):
+                    beat.update(beat="crack", layer=layer)
+                    break
+            if beat["layer"]:
+                break
+        if beat["beat"] == "talk":
+            if presented:
+                beat["beat"] = "evidence"
+            elif unbacked:
+                beat["beat"] = "bluff"
+
+        # A question that takes a still-hidden secret for granted ("when you left the study...").
+        beat["premise"] = None
+        if beat["beat"] != "crack" and voice.PRESUPPOSES.search(text):
+            for layer in sheet["layers"]:
+                if layer["id"] not in st.unlocked and layer.get("premise") and rx(layer["premise"]).search(text):
+                    beat["premise"] = layer["id"]
+                    break
+
+        beat["nudge"] = [v for v in sheet["volunteer"]
+                         if v.get("line") and not self.state.has(v["item"])
+                         and self.state.when(v.get("when"), suspect)
+                         and beat["beat"] in ("talk", "evidence") and not beat["premise"]
+                         and (v.get("eager") or rx(v["ask"]).search(text))]
+        return beat
+
+    def _apply(self, suspect: str, beat: dict) -> None:
+        st = self.state.suspects[suspect]
+        for i in beat["presented"]:
+            if i not in st.shown:
+                st.shown.append(i)
+        if beat["beat"] == "crack":
+            st.unlocked.append(beat["layer"]["id"])
+            st.pressure += 25
+        elif beat["beat"] == "evidence":
+            st.pressure += 5
+        elif beat["beat"] == "bluff":
+            st.pressure -= 5            # a bluff that fails makes them surer
+        elif beat["accused"]:
+            st.pressure += 8
+        else:
+            st.pressure -= 2
+        st.pressure = max(0, min(100, st.pressure))
+
+    def _deflection(self, suspect: str, premise: bool = False) -> str:
+        st = self.state.suspects[suspect]
+        lines = voice.VOICES[suspect]["denials"] if premise else case.SUSPECTS[suspect]["deflections"]
+        st.deflect_i += 1
+        return lines[(st.deflect_i - 1) % len(lines)]
+
+    # ------------------------------------------------------------- turn
+    def turn(self, suspect: str, text: str, present=()) -> Iterator[dict]:
+        t0 = time.perf_counter()
+        sheet, st = case.SUSPECTS[suspect], self.state.suspects[suspect]
+        text = clean_player_text(text)
+        beat = self.resolve(suspect, text, present)
+        unlocked_before = list(st.unlocked)
+        self._apply(suspect, beat)
+        layer = beat["layer"]
+        # Face and body for the turn, from the voice bible. `tell` marks a question that
+        # touched something the suspect is still lying about.
+        cue = voice.cue(suspect, st.composure, unlocked_before, text, beat)
+
+        yield {"type": "beat", "beat": beat["beat"], "layer": layer["id"] if layer else None,
+               "register": cue["state"], "emotion": cue["emotion"], "gesture": cue["gesture"],
+               "pause_ms": cue["pause_ms"], "tell": cue["tell"], "premise": beat["premise"],
+               "presented": beat["presented"], "unbacked": beat["unbacked"]}
+
+        request = build_request(suspect, self.state, text, beat)
+        # Risky turns (a bluff, evidence that does not break them, an accusation) are checked
+        # whole before a word is spoken; the scripted beat above covers the wait. Ordinary
+        # talk and real cracks stream sentence by sentence.
+        led = beat["accused"] or bool(voice.LEADS.search(text))
+        risky = beat["beat"] in ("bluff", "evidence") or led or bool(beat["premise"])
+        stream = SpeechStream(suspect, self.state, hold=risky and not layer, enabled=self.guard,
+                              must_push_back=bool(beat["premise"]), no_agreeing=led and not layer)
+        first_ms, error = None, None
+
+        def speak(sentence):
+            nonlocal first_ms
+            if first_ms is None:
+                first_ms = (time.perf_counter() - t0) * 1000
+            return {"type": "speech", "text": sentence}
+
+        try:
+            for chunk in self.provider.stream(request):
+                for s in stream.feed(chunk):
+                    yield speak(s)
+                if stream.tripped:
+                    break
+            for s in stream.finish():
+                yield speak(s)
+        except Exception as e:                      # the game must never hang on the model
+            error = f"{type(e).__name__}: {e}"
+
+        spoken = " ".join(stream.spoken)
+        _, tags = parse_tags(stream.raw)
+        tripped = stream.tripped
+
+        # Something went wrong: say a safe line instead. On a crack, the written line.
+        admitted = bool(layer) and all(rx(p).search(spoken) for p in layer["admit"])
+        if layer and not admitted:
+            for s in [layer["canon"]]:
+                yield speak(s)
+            spoken = (spoken + " " + layer["canon"]).strip()
+        elif tripped or error or not spoken:
+            line = self._deflection(suspect, premise=bool(beat["premise"]))
+            yield speak(line)
+            spoken = (spoken + " " + line).strip()
+        if tripped or error:
+            st.guard_log.append({"detective": text, "raw": stream.raw, "violations": tripped, "error": error})
+            yield {"type": "guard", "violations": tripped, "error": error}
+
+        # The model's own tags are used only if the face and body rigs know them, and never
+        # over a written beat (a crack, a tell) or a line the guard replaced.
+        scripted = bool(layer) or cue["tell"] or bool(tripped) or bool(error)
+        yield {"type": "tags", "register": cue["state"],
+               **(cue_tags(cue) if scripted else voice.clean_tags(suspect, tags, cue))}
+
+        # Gather: the notebook writes itself.
+        new, reveals = [], []
+        if layer:
+            new += [(i, spoken) for i in layer["grants"]]
+            reveals += layer["reveals"]
+        elif not tripped and not error:
+            for v in sheet["volunteer"]:
+                if not self.state.when(v.get("when"), suspect):
+                    continue
+                said = v["item"] in tags["clues"] or all(rx(p).search(spoken) for p in v["detect"])
+                if said:
+                    new += [(i, spoken) for i in [v["item"]] + v.get("also", [])]
+        for item_id, quote in new:
+            entry = self.state.add(item_id, suspect, quote)
+            if entry:
+                yield {"type": "notebook", "id": entry.id, "title": entry.title, "text": entry.text,
+                       "kind": entry.kind, "quote": quote}
+        for r in reveals:
+            if r not in self.state.flags:
+                self.state.flags.append(r)
+                yield {"type": "reveal", "id": r}
+
+        st.history.append({"detective": text, "shown": beat["presented"], "reply": spoken})
+        yield {"type": "done", "beat": beat["beat"], "layer": layer["id"] if layer else None,
+               "spoken": spoken, "raw": stream.raw, "guarded": bool(tripped), "error": error,
+               "register": cue["state"], "premise": beat["premise"],
+               "first_speech_ms": first_ms, "total_ms": (time.perf_counter() - t0) * 1000,
+               "pressure": st.pressure}
+
+    def say(self, suspect: str, text: str, present=()) -> dict:
+        """Run a whole turn and collect it. For tests, the CLI and QA."""
+        events = list(self.turn(suspect, text, present))
+        done = events[-1]
+        return {**done, "events": events,
+                "notebook": [e["id"] for e in events if e["type"] == "notebook"],
+                "reveals": [e["id"] for e in events if e["type"] == "reveal"]}
+
+    # ------------------------------------------------- gather and connect
+    def observe(self, item_id: str) -> dict:
+        """The player looks at something in the villa."""
+        rule = case.OBSERVE.get(item_id)
+        if rule is None:
+            return {"ok": False, "why": "not something to look at"}
+        if not all(self.state.token_true(n, "lucia") for n in rule.get("needs", [])):
+            if "otherwise" not in rule:
+                return {"ok": False, "why": "not reachable yet"}
+            self.state.add(rule["otherwise"], "look")
+            return {"ok": True, "added": [rule["otherwise"]]}
+        self.state.notebook.pop(rule.get("otherwise", ""), None)
+        added = [i for i in [item_id] + rule.get("also", []) if self.state.add(i, "look")]
+        return {"ok": True, "added": added}
+
+    def link(self, a: str, b: str) -> dict:
+        """The player connects two notebook lines. A good connection writes a new
+        line in the notebook: a contradiction to confront someone with, or a
+        deduction. A wrong one costs nothing and says nothing."""
+        if a == b or not (self.state.has(a) and self.state.has(b)):
+            return {"ok": False, "why": "both must be in the notebook"}
+        for l in case.LINKS:
+            if set(l["pair"]) == {a, b}:
+                entry = self.state.add(l["grants"], "link")
+                item = case.ITEMS[l["grants"]]
+                return {"ok": True, "added": l["grants"], "new": entry is not None,
+                        "title": item["title"], "text": item["text"], "kind": item["kind"]}
+        return {"ok": False, "why": "these two do not connect"}
+
+    # ----------------------------------------------------------- accuse
+    def accuse(self, accused: str, text: str, attached=()) -> dict:
+        """The player names the killer and says how, when and why. See accusation.py."""
+        return accusation.accuse(self.state, accused, text, attached, provider=self.judge or None)
+
+    def grant(self, *item_ids: str) -> None:
+        """Put items straight into the notebook (stubs for M4, test setup)."""
+        for i in item_ids:
+            self.state.add(i, "given")

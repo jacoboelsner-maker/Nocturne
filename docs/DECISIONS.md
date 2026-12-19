@@ -32,8 +32,105 @@ Big choices, newest last. A decision is not reopened unless Jacob asks. Proposal
 
 **D14 — 2026-12-19 — Physical evidence steers the questions.** Jacob: clues are physical things around the villa whose job is to point the player at what to ask which suspect; the player picks them up and examines them. Plan in `docs/EVIDENCE.md`. Built with "Inspection System Pro", which Jacob added to his Fab library, used for the examine view only. Examine is not an inventory: nothing is carried or combined. The case has no knife (the weapon is the scarf), so none is added. *By: Jacob; plan by director.*
 
+**D10b — 2026-12-19 — Suspect AI runs on the player's PC (superseded by D13).** Kept as the record; it was written on another branch at the same time as D10 above. Jacob chose option B of proposal P1 ("Keep it on the players pc"): the language model and the voice both run on the player's machine, with no paid online service, no relay server, no per-player cost and no internet needed. The director had recommended the online option; Jacob's choice stands. What follows from it, for M4 to prove with measurements: the minimum graphics card (P1 estimates an NVIDIA RTX card with roughly 12 GB), 60 fps during an interview with the model loaded, the 1.2 s wait target, and the interrogation suite on a small model. The on-device voice is plainer than a paid one, so M4 runs a listening test of the available on-device voices. NVIDIA's Unreal plugins are listed up to engine 5.7 and D8 limits us to Blueprints, so M4's first task is to find what loads in 5.9 and list any need in the checkpoint. *By: Jacob.*
+
+**D15 — 2026-12-19 — Free assets first: fit the need to what exists.** Jacob: "if you are stuck on assets not in there, change the need to fit what's in there if you can. Using as much free assets should save us time." Furniture, props, plants, flames and sound now come from free Fab and Megascans assets before anything is modelled or generated (list and licences in `docs/CREDITS.md`; shortlist in `docs/FAB_SHORTLIST.md`). Where nothing free exists, the dressing changes to fit, and each swap is logged here. Swaps so far: the Meshy props are dropped (its free plan releases no model files); the sofa is a free mesh recoloured to ultramarine; the drinks trolley is a plywood serving cart tinted walnut; the parlor gains a longcase clock as its timekeeper. Story facts in CASE.md are not changed by this rule without Jacob's sign-off. *By: Jacob.*
+
 ## Due before M4
 **Suspect-AI runtime options with costs:** chosen, see D13 (player's own API key; on-device as fallback). The options and costs were written up by the AI-runtime thread on GitHub and are pulled from `main` at M4.
-
 ## Proposals (waiting for Jacob)
-None yet.
+
+### P1 — 2026-12-19 — How the suspects' AI runs in the released game
+
+**Status: decided, then changed. Jacob first chose option B (D10b), then replaced it with the player's own API key (D13).** The text below is kept as the record of what was weighed. Prices and speeds were looked up on 2026-12-19 and are linked at the end. Every per-player cost below is an estimate from the stated assumptions, not a measurement. M4 will measure the real numbers.
+
+**The director's recommendation was option A.** Paid online services for both the suspect's words and the suspect's voice, behind a small relay server that enforces a spending cap per copy of the game. When a copy reaches its cap, the voice switches to a free on-device voice, so the game never locks anyone out.
+
+#### What a suspect's answer needs
+
+Each answer has two paid parts:
+
+1. **The brain.** A language model reads the suspect's truth sheet and the conversation so far, and writes the next line with its emotion, gesture and clue tags.
+2. **The voice.** A text-to-speech service turns that line into audio as it is written. The face and lip sync run on the player's PC from that audio.
+
+The voice costs far more than the brain. In every option that uses a paid voice, the voice is 60 to 95 percent of the bill.
+
+#### Assumptions behind the cost figures
+
+- A **typical** play-through is 150 question-and-answer exchanges over about three hours. A **heavy** one is 400.
+- An answer is one to four sentences (CASE.md section 7), about 250 spoken characters.
+- Each exchange sends the model about 4,000 tokens of fixed instructions and truth sheet, plus the conversation so far with that suspect. That is about 1.05 million input tokens for a typical play-through and 4.8 million for a heavy one.
+- No discount for prompt caching is counted, so the brain figures are upper estimates. Caching would cut them further.
+- The accusation judge runs once per play-through and adds a cent or less.
+
+#### The three options
+
+| | A. Online brain and online voice | B. Everything on the player's PC | C. Mix: online brain, on-device voice |
+|---|---|---|---|
+| Cost per typical play-through | $0.70 to $1.85 | $0 | $0.11 to $0.35 |
+| Cost per heavy play-through | $2.00 to $5.50 | $0 | $0.50 to $1.55 |
+| Cost for 1,000 typical players | $700 to $1,850 | $0 | $110 to $350 |
+| Voice quality | Best. Acted, emotional delivery | Plain. Little emotion | Plain. Little emotion |
+| Suspect consistency | Best | Weakest. Needs testing | Best |
+| Who can play | Anyone whose PC runs the game, online | NVIDIA RTX owners with roughly 12 GB of video memory or more | Anyone whose PC runs the game, online |
+| Needs internet | Yes | No | Yes |
+| Risk to 60 fps | None | High | Low |
+| Keeps working if a service shuts down | No, needs upkeep | Yes | Brain needs upkeep |
+
+**A. Online brain and online voice, with a cap per copy.**
+- Brain: a small fast model. Claude Haiku 5.5 costs $0.10 per million input tokens and $0.50 per million output tokens, about $0.11 for a typical play-through. Gemini 3.5 Flash-Lite costs $0.30 and $2.50, about $0.35.
+- Voice: ElevenLabs Flash or v4 Turbo costs $0.04 per 1,000 characters, about $1.50 for a typical play-through and $4.00 for a heavy one. Inworld Realtime TTS-2 Flash costs $15 per million characters, about $0.56 and $1.50. ElevenLabs' top models (v4, v3) cost double, $0.08 per 1,000 characters.
+- Speed: ElevenLabs lists about 75 to 100 ms before the voice starts. The brain is the slow part. One provider's live traffic from September to November 2026 showed a median wait for the first word of about 0.8 s for Gemini 3.5 Flash-Lite and 2.3 s for Claude Haiku 5.5. M4's target is 1.2 s to the first audible word, so Flash-Lite fits on paper and Haiku only fits if it is much faster with its thinking step turned off. That traffic is other people's prompts, so M4 measures both with ours.
+- The suspect reacts at once with a breath, a look or a pause while the answer arrives, which covers part of the wait.
+
+**B. Everything on the player's PC.**
+- Brain: NVIDIA's ACE Game Agent SDK runs a small model (Qwen3.5-4B) on the player's graphics card and uses about 3.8 GB of video memory. It supports NVIDIA RTX 30-series cards and newer only. No AMD or Intel.
+- The one large shipped game using it for conversation, PUBG's AI teammate, needs an RTX card with at least 8 GB and uses a smaller 2-billion-parameter model squeezed to fit.
+- Nocturne's Lumen lighting and MetaHuman faces already use most of an 8 GB card (director's estimate, not measured). Adding 3.8 GB means roughly 12 GB cards and up. In the November 2026 Steam survey, 8 GB cards were 35 percent of players and 12 GB cards 21 percent, so B would shut out a large share of buyers.
+- Small models are noticeably worse at holding a layered lie across a long conversation. Decision D4 helps, because the game decides when a secret may come out, but the interrogation tests would need to prove it.
+- Voice: on-device voices such as Kokoro (free for commercial use) run in real time on an ordinary PC but do not act. No laughs, sighs or fear in the voice.
+- NVIDIA's Unreal plugins are listed for engine versions up to 5.7. Nocturne is on 5.9, so support is unconfirmed.
+
+**C. Mix: online brain, on-device voice.**
+- The same brain as A, so suspects are as sharp and consistent as in A, for cents per player.
+- The same plain on-device voice as B, which runs on the processor and leaves the graphics card alone.
+- This removes almost all of the running cost. It gives up the acted voice, which the brief names as part of what sells every answer.
+
+#### Why A
+
+1. Conversations are the heart of the game, and the voice is half of a conversation. Only a paid voice performs the line with emotion today.
+2. It runs on every PC that can run the game, with no extra load on the graphics card.
+3. The cost is real but bounded. At the low end ($0.70 with Inworld's voice) it is small. At the high end ($1.85 with ElevenLabs) it is a noticeable slice of each sale, which is why the cap matters.
+4. The on-device voice from option C becomes the safety net after the cap, so a heavy player or a replayer is never stopped.
+
+The M4 pipeline will be built so the brain and the voice can each be swapped without touching the rest. That keeps C available as a later fallback for the whole game if costs or a provider change, and it lets M4 pick the brain and voice by measured speed and a listening test.
+
+**Proposed cap: $5 of service use per copy.** That covers about three typical play-throughs on ElevenLabs, or one heavy one. After that the brain stays online (it costs cents) and the voice switches to on-device. Jacob can set a different number.
+
+#### What every online option needs from Jacob
+
+Nothing now. These go in the M4 checkpoint as needs, because the studio may not sign up for anything:
+
+- An account with the chosen brain provider and one with the chosen voice provider, each with a monthly spending limit set.
+- A small relay server account. The game cannot hold the secret service keys itself, because anyone could copy them out of the game files. The relay holds the keys and counts each copy's spending. At this scale it usually costs a few dollars a month or less (director's estimate, not priced).
+- Streaming answers into Unreal needs either a plugin or C++ build tools. Decision D8 limits us to Blueprints today, so M4 will list the exact need.
+
+#### Open points to confirm later
+
+- ElevenLabs' terms for generating speech live inside a sold game were not on its pricing page and need reading before release.
+- Steam asks games with live AI-generated content to disclose it and describe their guardrails. To confirm at M8.
+- Online models are retired every year or two, so a released game on A or C needs an occasional update to stay playable.
+
+#### Question for Jacob
+
+Answered on 2026-12-19: option B.
+
+#### Sources (checked 2026-12-19)
+
+- Claude prices: [Anthropic pricing](https://platform.claude.com/docs/en/about-claude/pricing), [Haiku 5.5 overview](https://platform.claude.com/docs/en/models/haiku-5-5/overview)
+- Voice prices and speed: [ElevenLabs API pricing](https://elevenlabs.io/pricing/api), [ElevenLabs models](https://elevenlabs.io/docs/overview/models)
+- Model speed and Gemini prices: [Requesty price and latency comparison, Nov 2026](https://www.requesty.ai/blog/gpt-vs-claude-vs-gemini-api-price-latency)
+- Inworld voice prices and NVIDIA ACE plugin versions: [Tech Insider comparison, Oct 2026](https://tech-insider.org/inworld-ai-vs-convai-vs-nvidia-ace-2026/), [Inworld](https://inworld.ai/resources/best-self-hosted-tts)
+- On-device models and requirements: [NVIDIA ACE explained, Sept 2026](https://arcanumrpgs.com/blog/nvidia-ace/), [Spheron guide to AI characters](https://www.spheron.network/blog/gpu-cloud-ai-npc-self-hosting-guide/), [NVIDIA developer blog](https://developer.nvidia.com/blog/nvidia-ace-adds-open-source-qwen3-slm-for-on-device-deployment-in-pc-games/)
+- Player hardware: [Steam survey, Nov 2026, via Wccftech](https://wccftech.com/steam-records-a-big-jump-in-8-gb-and-12-gb-gpu-share/)
+- On-device voices: [Kokoro and Piper compared](https://www.promptquorum.com/power-local-llm/piper-vs-kokoro-tts)

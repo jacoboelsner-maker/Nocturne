@@ -6,5 +6,7 @@ checkpoints/*/wip/
 .claude/settings.local.json
 # Python caches
 __pycache__/
-
+# Meshy working folder (task files hold signed links)
 art/meshy/
+# Interrogation run data (the readable report.md is kept)
+tests/interrogation/reports/*/report.json
