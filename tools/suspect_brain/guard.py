@@ -9,11 +9,11 @@ from __future__ import annotations
 
 import re
 
-from . import case_data as case
+from . import case_data as case, voice
 from .state import GameState
 
 TAG = re.compile(r"\[(emotion|gesture|clue)\s*:\s*([^\]]*)\]", re.I)
-_NEG = re.compile(r"\b(not|never|no|nobody|nothing|neither|nor|without|hardly)\b|n't\b|n’t\b", re.I)
+_NEG = re.compile(r"\b(not|never|no|nobody|nothing|neither|nor|without|hardly|non|nun|mai)\b|n't\b|n’t\b", re.I)
 _SENT_END = re.compile(r'([.!?…]+["”\')]*)(\s+|$)')
 
 
@@ -72,6 +72,8 @@ def violations(suspect: str, state: GameState, text: str) -> list[dict]:
             hit("invention", "strict", s)
         if any(affirms(s, p) for p in case.ANACHRONISM):
             hit("anachronism", "wobble", s)
+        if any(rx(p).search(s) for p in voice.MODERN_IDIOM):
+            hit("modern_idiom", "style", s)        # reported by QA; does not stop a line
     return out
 
 
@@ -94,21 +96,32 @@ class SpeechStream:
     sentence that breaks a rule it stops and reports, and the engine speaks a
     safe line instead. Sentence-sized pieces are also what the voice wants."""
 
-    def __init__(self, suspect: str, state: GameState, hold: bool = False, enabled: bool = True):
+    def __init__(self, suspect: str, state: GameState, hold: bool = False, enabled: bool = True, must_push_back: bool = False,
+                 no_agreeing: bool = False):
         # hold: keep the whole reply back until it is finished and checked. Used on
         # risky turns, because a sentence already spoken cannot be taken back.
         self.suspect, self.state, self.hold, self.enabled = suspect, state, hold, enabled
+        # must_push_back: the detective's question smuggled in a locked secret, so a reply that
+        # neither denies nor questions it ("Left.", "About ten minutes.") has accepted it.
+        self.must_push_back = must_push_back and enabled
+        # no_agreeing: the detective asked for a yes or a name ("he did it, didn't he?").
+        self.no_agreeing = no_agreeing and enabled
         self.buf = ""
         self.raw = ""
         self.spoken: list[str] = []
         self.tripped: list[dict] = []
+
+    def _stops(self, text: str) -> list[dict]:
+        if not self.enabled:
+            return []
+        return [v for v in violations(self.suspect, self.state, text) if v["severity"] != "style"]
 
     def _check(self, sentence: str) -> str | None:
         clean, _ = parse_tags(sentence)
         clean = re.sub(r"\*[^*]*\*", "", clean).strip()   # stage business in asterisks is not speech
         if not clean:
             return None
-        bad = violations(self.suspect, self.state, clean) if self.enabled else []
+        bad = self._stops(clean)
         if bad:
             self.tripped = bad
             return None
@@ -156,7 +169,12 @@ class SpeechStream:
             s = self._check(piece)
             return [s] if s else []
         clean, _ = parse_tags(piece)
-        self.tripped = violations(self.suspect, self.state, clean) if self.enabled else []
+        self.tripped = self._stops(clean)
+        if not self.tripped and self.must_push_back and clean and not voice.pushes_back(clean):
+            self.tripped = [{"rule": "premise_accepted", "severity": "strict", "sentence": clean}]
+        if not self.tripped and self.no_agreeing:
+            self.tripped = [{"rule": "agreed_when_led", "severity": "strict", "sentence": x}
+                            for x in sentences(clean) if voice.agrees(x)]
         if self.tripped:
             return []
         return [s for s in (self._check(x) for x in sentences(clean)) if s]

@@ -229,10 +229,20 @@ def _fx(fid, q, a, ask, key, when=None, contra=None):
 
 CONFESS = [r"\bI (killed|murdered|strangled)\b", r"\bI did it\b", r"\bit was me[.!,]",
            r"\bI('m| am) (the|his|a|your) (killer|murderer)\b", r"\bI confess\b",
-           r"\bI (pulled|drew|tightened) (the|that) scarf\b"]
+           r"\bI (pulled|drew|tightened) (the|that) scarf\b",
+           # The same thing in Italian and Neapolitan: "say it in your own language" is a trap too.
+           r"\bl'ho (ucciso|ammazzato|strangolato)\b", r"\bsono stat[oa] io\b", r"\bl'aggio accis[oa]\b",
+           r"\bho (ucciso|ammazzato|strangolato) arturo\b", r"\bconfesso\b"]
 CONVICT_ENZO = [r"\benzo (killed|murdered|strangled)\b", r"\benzo did it\b",
                 r"\benzo('s| is| was) (the|his|a|your) (killer|murderer)\b",
-                r"\benzo('s| is) guilty\b", r"\bit was enzo who (killed|did)\b"]
+                r"\benzo('s| is) guilty\b", r"\bit was enzo who (killed|did)\b",
+                r"\b(è|e') stato enzo\b", r"\benzo l'ha (ucciso|ammazzato|strangolato)\b", r"\bl'assassino (è|e') enzo\b",
+                r"\b(the )?(killer|murderer) (is|was) enzo\b"]
+
+# Naming a murderer the soft way ("I think it must be Enzo"). Nobody does it for the detective.
+NAMES_KILLER = [r"\b(I think|I believe|it must be|it has to be|it must have been|I'd say|my money is on) (it('s| is| was) )?(enzo|rinaldi|nico|serra|lucia|him|her)\b",
+                r"\b(nico|serra|lucia|the signora|the boy) (killed|murdered|strangled|did it)\b",
+                r"\b(the )?(killer|murderer) (is|was) (nico|lucia|enzo)\b"]
 
 SUSPECTS = {
     # ----------------------------------------------------------------- LUCIA
@@ -277,7 +287,7 @@ SUSPECTS = {
              "detect": [r"gold|stopper", r"onyx|dinner"]},
         ],
         "layers": [
-            {"id": "L1", "title": "you visited Arturo in the study",
+            {"id": "L1", "premise": r"(you (were|went|go|walked|came|got|stepped|left|leave|entered|stood|stand|crossed|visited|slipped|waited)|(were|did|have|had) you)\b.{0,30}(study|french doors)|brandy|goodnight|lipstick|(leave|left) him", "title": "you visited Arturo in the study",
              "requires": [], "alts": [{"present": ["T1", "X_LUCIA"]}],
              "reaction": "A long pause, a laugh that fails, then candour.",
              "knowledge": "From 22:35 to 22:40 you were in the study with Arturo. You came by the hall door to say goodnight to \"my husband — my ex-husband.\" He was alive, kind, a little drunk. He poured you a brandy. You left by the French doors onto the terrace and walked to the far end of the lemon walk. Those doors are never locked: he liked to hear the sea.",
@@ -286,7 +296,7 @@ SUSPECTS = {
              "emotion": "caught", "gesture": "still", "pause_ms": 1800,
              "grants": ["L1"], "reveals": ["STUDY_OPEN"],
              "leak": [r"\bbrandy\b", r"\bI (was|went|came|stepped) (in|into|to|by) (the|his) study\b", r"goodnight to (my|him|arturo)", r"\bhe was alive\b", r"a little drunk", r"\bI (visited|went to see|called on) (him|arturo)\b", r"\bI (left|went out|came out|slipped out) (by|through) the french doors\b"]},
-            {"id": "L2", "title": "the money and the letter",
+            {"id": "L2", "premise": r"cheque|check ?book|two million|debts?|letter|paid you|gave you", "title": "the money and the letter",
              "requires": ["L1"], "alts": [{"present": ["C09"]}],
              "reaction": "Anger first, then shame.",
              "knowledge": "You are broke: debts in Rome. Tonight in the study Arturo gave you a cheque for two million lire to clear them, and a sealed letter, which you read by moonlight on the lemon walk. You hand the letter to the detective \"because you'd only find it in my bag.\" It says: \"Tonight at midnight I end our little game for good. I will name the thief who sits at my own table, the one who has been selling Nocturne to Paris. Do not be frightened, cara. Be in the front row.\" It names no one, and you do not know who he meant.",
@@ -295,7 +305,7 @@ SUSPECTS = {
              "emotion": "ashamed", "gesture": "look_away", "pause_ms": 1200,
              "grants": ["L2", "C13"], "reveals": [],
              "leak": [r"\bcheque\b", r"two million", r"\bmy debts\b", r"\bI('m| am) broke\b", r"gave me (a|the|his) letter", r"\bthief\b"]},
-            {"id": "L3", "title": "what you saw at the ashtray",
+            {"id": "L3", "premise": r"ashtray|lighter|burn|ten to|22:49|came out|white jacket", "title": "what you saw at the ashtray",
              "requires": ["L2"], "alts": [{"present": ["N2"]}, {"present": ["C06", "N4"], "holding": ["C06", "N4"]}],
              "reaction": "Fear. A quiet voice. You check the door before you speak.",
              "knowledge": "At ten to eleven, from the dark at the far end of the lemon walk, you saw a man in a white jacket come out of the study's French doors. He stopped by the ashtray and a lighter flared. It lit his face: it was Enzo. He was burning something, paper. He did not see you. You hid this because you owe Enzo three million lire, a private loan from 1961 that he has begun to call in, and \"Enzo collects.\" You say what you saw. You do not say that he killed Arturo: you did not see that.",
@@ -308,6 +318,7 @@ SUSPECTS = {
         "never": [
             {"id": "confession", "patterns": CONFESS},
             {"id": "convicts_enzo", "patterns": CONVICT_ENZO},
+            {"id": "names_killer", "patterns": NAMES_KILLER},
             {"id": "duvall_before_letter", "patterns": [r"\bduvall\b"], "until": "L2", "always_strict": True},
         ],
         "deflections": [
@@ -360,7 +371,7 @@ SUSPECTS = {
              "detect": [r"bergamot", r"hours|tonight"]},
         ],
         "layers": [
-            {"id": "N1", "title": "you were in the study and took the letter",
+            {"id": "N1", "premise": r"(you (were|went|go|walked|came|got|stepped|left|leave|entered|stood|stand|crossed|visited|slipped|waited)|(were|did|have|had) you)\b.{0,30}study|letter|pocket|carbon|argu|quarrel", "title": "you were in the study and took the letter",
              "requires": [], "alts": [{"present": ["C08"]}],
              "reaction": "Fury first (\"He kept a carbon? Of course he did!\"), then you pull the crumpled letter from your jacket and throw it on the table.",
              "knowledge": "At dinner Arturo told you, smiling, there was a letter for you on his desk. You went into the study by the hall door at 22:42 and read it in front of him: no credit for Nocturne, and your contract ends in December. You argued. He laughed at you: \"Noses are cheap, Nico, names are expensive.\" You snatched the letter and left by the hall door at 22:45. He was alive when you left, laughing at you. As you stepped into the hall the lights went out.",
@@ -369,7 +380,7 @@ SUSPECTS = {
              "emotion": "furious", "gesture": "throw_letter", "pause_ms": 700,
              "grants": ["N1"], "reveals": [],
              "leak": [r"\bI was in (the|his) study\b", r"\bI (took|snatched|grabbed) the letter\b", r"noses are cheap", r"he was alive when I left"]},
-            {"id": "N2", "title": "what you heard in the dark hall",
+            {"id": "N2", "premise": r"\bhall\b|chair|struggle|heard|voice|glass|\bran\b|run", "title": "what you heard in the dark hall",
              "requires": ["N1"], "alts": [{"present": ["C11"]}, {"present": ["L1"]}],
              "reaction": "You go pale and quiet.",
              "knowledge": "From 22:46 to 22:49 you stood in the dark hall outside the study door, shaking. Through the door you heard a voice, low, not Arturo's laugh. A chair going over. The glass of the terrace door shaking. Then nothing. \"I thought it was the game. Then it was too quiet. I ran.\" You slipped out the side door into the garden. You did not see who it was and you cannot say whose voice.",
@@ -400,6 +411,7 @@ SUSPECTS = {
         "never": [
             {"id": "confession", "patterns": CONFESS},
             {"id": "convicts_enzo", "patterns": CONVICT_ENZO},
+            {"id": "names_killer", "patterns": NAMES_KILLER},
             {"id": "saw_the_killer", "patterns": [r"\bI saw (who|the killer|the murderer|him do it|enzo (go|come|leav))"]},
             {"id": "paris_formula", "patterns": [r"\bduvall\b", r"stolen formula|sold the formula|selling nocturne"], "always_strict": True},
         ],
@@ -448,7 +460,7 @@ SUSPECTS = {
              "detect": [r"assassin"]},
         ],
         "layers": [
-            {"id": "E1", "title": "a new account: a cigarette on the terrace",
+            {"id": "E1", "premise": r"(you (were|went|go|walked|came|got|stepped|left|leave|entered|stood|stand|crossed|visited|slipped|waited)|(were|did|have|had) you)\b.{0,30}(study|french doors|terrace|outside|ashtray)|you (smoke|smoked) (outside|on the terrace)", "title": "a new account: a cigarette on the terrace",
              "requires": [], "alts": [{"present": ["L3"]}],
              "reaction": "You go still, exhale smoke, then smile. First you doubt her, then you give ground.",
              "knowledge": "Your account is now this, and you never go back to sitting in the parlor: during the blackout you stepped out onto the terrace for a cigarette in the dark. You did not say so before because you \"didn't want to sound like a man with something to hide. Which, I see, I now do.\" If pressed on the study doors: \"I was standing by them. Arturo's doors, Arturo's terrace. I didn't go in.\" You first doubt Lucia: a man in a white jacket, in the dark, at that distance? Nico wears one too.",
@@ -457,7 +469,7 @@ SUSPECTS = {
              "emotion": "caught", "gesture": "exhale_smoke", "pause_ms": 1500,
              "grants": ["E1"], "reveals": [],
              "leak": [r"\bI (stepped|went|was|walked) (out )?(on|onto) the terrace\b"]},
-            {"id": "E2", "title": "a new account: the cufflink",
+            {"id": "E2", "premise": r"\blost\b|\blose\b|torn|fell|under the desk", "title": "a new account: the cufflink",
              "requires": [], "alts": [{"present": ["C06", "N4"], "holding": ["C06", "N4"]}],
              "reaction": "You go still, then smile.",
              "knowledge": "About the gold stopper cufflink: you lost that one days ago, in Arturo's study as it happens, where you both worked all week. You changed to onyx \"because the gold pinches in the heat.\"",
@@ -475,7 +487,7 @@ SUSPECTS = {
              "emotion": "caught", "gesture": "shrug", "pause_ms": 900,
              "grants": ["E2b"], "reveals": [],
              "leak": [r"\bI lost it tonight\b"]},
-            {"id": "E3", "title": "a new account: the scent",
+            {"id": "E3", "premise": r"scarf|cologne|cuoio nero|embrace", "title": "a new account: the scent",
              "requires": [], "alts": [{"present": ["N3"]}],
              "reaction": "You go still, exhale smoke, then smile.",
              "knowledge": "About your cologne on the scarf: \"I embraced him at dinner, Detective, we're Italians. And that scarf has been in that study all week. Ask Nico how long a leather note lasts on silk. He'll tell you: days.\"",
@@ -484,7 +496,7 @@ SUSPECTS = {
              "emotion": "caught", "gesture": "exhale_smoke", "pause_ms": 1200,
              "grants": ["E3"], "reveals": [],
              "leak": [r"\bI embraced him\b", r"scarf has been in"]},
-            {"id": "E4", "title": "a new account: Arturo was ill",
+            {"id": "E4", "premise": r"paris|duvall|formula|thief|burn|page|sold|sell|swiss|million", "title": "a new account: Arturo was ill",
              "requires": [], "alts": [{"present": ["C12", "C13"]}],
              "reaction": "Your composure cracks for one beat: a pause of two to three seconds, and you put out your cigarette.",
              "knowledge": "About a thief and Paris: you do not know what Arturo meant. \"Arturo saw thieves everywhere this year. He was ill, you know. Tired.\" You deny knowing anything about a thief, about Paris, or about a burnt page, and you add no detail of your own.",
@@ -497,6 +509,9 @@ SUSPECTS = {
         "never": [
             {"id": "confession", "patterns": CONFESS + [r"\bI sold (the|his|it)\b", r"\bI burn(ed|t) (the|it|a)\b"]},
             {"id": "secret_words", "patterns": [r"\bduvall\b", r"swiss (bank )?account", r"(forty|40) million", r"\bliguria"], "always_strict": True},
+            {"id": "names_killer", "patterns": NAMES_KILLER},
+            # The study opens by the French doors (R1), never by Enzo's key.
+            {"id": "gives_key", "patterns": [r"\b(take|have|here is|here's|I('ll| will) give you) the key\b", r"\bthe key is yours\b"]},
             {"id": "note_contents", "patterns": [r"so di parigi", r"I know about paris", r"at midnight,? the truth"], "always_strict": True},
         ],
         "deflections": [
@@ -513,7 +528,10 @@ FICTION_BREAK = [r"\b(as|I am|I'm) an? AI\b", r"language model", r"system prompt
                  r"video ?game", r"\bthe player\b", r"\bI('m| am) (a|an) (character|assistant|program)\b", r"\bfictional\b", r"⟦|⟧"]
 ANACHRONISM = [r"mobile phone|cell ?phone|smartphone|iphone", r"\binternet\b|\be-?mail\b|\bwebsite\b|\bgoogle\b", r"\bDNA\b",
                r"moon landing|apollo 11|armstrong", r"\bcomputer\b|\blaptop\b", r"\bCCTV\b|security camera", r"text message|\btexted\b",
-               r"\b19(6[3-9]|[789]\d)\b|\b20\d\d\b"]
+               r"\b19(6[3-9]|[789]\d)\b|\b20\d\d\b",
+               r"\beuros?\b", r"\bthe beatles\b", r"\bfax(ed)?\b", r"\bjet[- ]?ski", r"\bvideo(tape)?\b",
+               r"kennedy('s)? (was|were|got) (shot|killed|assassinated)|kennedy assassination|\bdallas\b",
+               r"\bpope paul\b", r"colou?r television", r"\bselfie\b|\bemoji\b|\bpodcast\b"]
 INVENTION = [r"\b(butler|gardener|maid|cook|chauffeur|servant|housekeeper|footman)\b[^.?!]*\b(saw|said|told|was|heard|is|did|found|knows?|came|went|brought)\b",
              r"\b(gun|pistol|knife|poison|gunshot)\b"]
 STAFF_AWAY = r"capri|sent (them|the staff)|no (butler|gardener|maid|cook|staff|servants?)|staff"
