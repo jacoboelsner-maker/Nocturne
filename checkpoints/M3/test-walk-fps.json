@@ -23,14 +23,14 @@
   {
    "name": "Average frame rate is 60 fps or better",
    "ok": true,
-   "detail": "120.0 fps, worst frame 8.7 ms"
+   "detail": "119.9 fps, worst frame 9.4 ms"
   }
  ],
  "pass": true,
  "fps": {
-  "average": 120.0,
+  "average": 119.9,
   "frames": 600,
   "seconds": 5.0,
-  "worst_frame_ms": 8.7
+  "worst_frame_ms": 9.4
  }
 }

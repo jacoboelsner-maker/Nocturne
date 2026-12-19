@@ -32,7 +32,7 @@ Nothing here adds a clue to the case; it says how each existing clue is found an
 | Clue | Object and place | What the player sees up close | Notebook entry | Ask about |
 |---|---|---|---|---|
 | C01 | Printed programme, on the card table in the parlor | The evening's schedule: 22:45 the Assassin cuts the lights, 23:00 the victim is strangled with the red scarf across the desk | "The game's programme. The murder was scheduled, to the minute." | Anyone: where were you at 22:45? · Enzo: who knew the schedule? |
-| C02 | Role cards, card table | Four cards face down; turned over, one reads L'Assassino, with a pencilled E. on the back | "The role cards. The Assassin's card is marked E." | Enzo: your part in the game · Lucia: who cut the lights? |
+| C02 | Role cards, card table | Four cards: L'Assassino, La Vedova, Il Testimone, L'Ispettore. No names or marks on them | "The role cards. One of the four guests drew the Assassin." | Anyone: which card did you draw? · Enzo: your part in the game |
 | C03 | Enzo's cufflinks (on him, seen in interview) | Plain black onyx | "Enzo wears plain onyx cufflinks." | Lucia: what did Enzo wear at dinner? |
 | C05 | Red silk scarf, on the body in the study | Twisted, marks on the silk; a scent of leather, smoke and bergamot | "The scarf from the game. It was really used. It smells of a man's cologne." | Nico: what is this scent? |
 | C06 | Gold cufflink shaped like a perfume stopper, under the study desk | Small, heavy, the post bent | "A gold cufflink, torn off. Shaped like a perfume stopper." | Nico: have you seen this before? · Lucia: who wore these at dinner? · Enzo: is this yours? |

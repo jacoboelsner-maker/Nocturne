@@ -1,0 +1,50 @@
+{
+ "checks": [
+  {
+   "name": "Controller is the Nocturne controller",
+   "ok": true,
+   "detail": "BP_NocturnePlayerController_C"
+  },
+  {
+   "name": "Detective has the examine component",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Two pieces of evidence are in the parlor",
+   "ok": true,
+   "detail": "2"
+  },
+  {
+   "name": "Looking at the programme from arm's reach offers it",
+   "ok": true,
+   "detail": "BP_InspectionActorComponent"
+  },
+  {
+   "name": "Interact opens the examine view",
+   "ok": true,
+   "detail": "Interact key, 0.06 s"
+  },
+  {
+   "name": "The examine view is on screen",
+   "ok": true,
+   "detail": "WBP_DocumentInspectionMenu_C"
+  },
+  {
+   "name": "The player is held while examining",
+   "ok": true,
+   "detail": "0.0"
+  },
+  {
+   "name": "Closing the examine view works",
+   "ok": false,
+   "detail": "direct call (Back did not close it)"
+  },
+  {
+   "name": "The player can walk again afterwards",
+   "ok": true,
+   "detail": "297 cm"
+  }
+ ],
+ "pass": false
+}
