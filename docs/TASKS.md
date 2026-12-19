@@ -35,4 +35,16 @@ Status: `todo` · `doing` · `review` · `done` · `blocked`. Each task gets a b
 | M2-08 | Screenshots and checkpoints/M2.md | director | done | |
 
 ## M3 — The parlor at final quality
-Not started; tasks are written when Jacob gives the go-ahead.
+
+| Id | Task | Owner | Status | Notes |
+|---|---|---|---|---|
+| M3-01 | Art plan: surfaces, architecture, props, lighting, budget | art-agent | done | docs/M3_ART_PLAN.md |
+| M3-02 | In-world document texts and the sound plan | story-audio-agent | review | docs/PROPS_TEXT.md, docs/AUDIO_M3.md; director to check the new small details |
+| M3-03 | Material kit, first dressing pass, Look A lighting and grade | level-builder | done | tools/unreal/create_materials.py, dress_parlor.py; 205 pieces from simple shapes; tests pass at 120 fps |
+| M3-04 | Meshy background props | art-agent | blocked | Needs Node.js and a Meshy sign-in on Jacob's PC |
+| M3-05 | Megascans surfaces and plants from Fab | level-builder | blocked | Free listings exist; installing needs Jacob signed in to Fab in the editor |
+| M3-06 | Arched French doors, real furniture and prop shapes | level-builder | blocked | Needs real meshes: Fab models (M3-05) or the Geometry Script plugin (editor restart) |
+| M3-07 | Clue props with readable text (C01 programme, C02 cards) | art-agent | todo | After M3-02 is approved |
+| M3-08 | Sound: ambience and spot sounds in the level | story-audio-agent | blocked | ElevenLabs and Suno are not connected |
+| M3-09 | Tests, 50 cm close-up review, reviewer pass | qa-agent, reviewer | todo | |
+| M3-10 | Screenshots and checkpoints/M3.md | director | todo | |

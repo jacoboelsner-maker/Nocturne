@@ -22,6 +22,14 @@ Big choices, newest last. A decision is not reopened unless Jacob asks. Proposal
 
 **D9 — 2026-12-19 — Controls.** Walk with WASD or left stick, look with mouse or right stick, Interact with E, left mouse or gamepad A. No jump, no sprint, no crouch: a detective strolls. In an interview, type and press Enter; Esc leaves. *By: director.*
 
+**D10 — 2026-12-19 — M3 go-ahead and parallel work.** Jacob could not test M2 yet and asked for the team to keep working, so M3 started with M2's key-press check still on his list. The coordinator runs two separate threads on GitHub (AI runtime options; a conversation-engine prototype outside Unreal); their work is pulled from `main` at M4. *By: Jacob (go-ahead), director.*
+
+**D11 — 2026-12-19 — Small world facts settled for M3.** No fire in the parlor (a warm August night with a sirocco); the mantel candles light the hearth. Night insects are crickets, not cicadas, at 23:00. Red stays reserved for the scarf, Lucia's lipstick and the bougainvillea: no red drinks on the trolley (Lucia's drink is described in words only) and the role cards are blue and gold. White balance is set at 5000 K so lamps read amber and the moon reads ultramarine. Colours proposed in docs/M3_ART_PLAN.md (marked p) are accepted. *By: director.*
+
+**D12 — 2026-12-19 — Layout fixes owed to the story, scheduled for M5.** The lemon walk must be long enough for Lucia to stand unseen at its far end, the garden steps Nico names must exist below the west end of the terrace, and the terrace dinner table grows to seat five. These change the level when the study is built (M5); the M3 ashtray position is provisional. *By: director.*
+
+**Reported, to be confirmed in writing by the AI-runtime thread:** the coordinator reports that Jacob chose to run the suspects' AI and voice entirely on the player's PC. If so, the graphics budget must leave room for it: M3 keeps the empty-room GPU cost low and M4 measures with the model running.
+
 ## Due before M4
 **Suspect-AI runtime options with costs** (paid service with a per-player cap, a small local model, or a mix). To be written here by the director before M4 starts, for Jacob to choose.
 

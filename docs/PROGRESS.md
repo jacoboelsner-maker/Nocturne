@@ -22,3 +22,14 @@ A dated log of every work session.
 - First interview framing cropped the head; reframed (camera 175 cm out, 42° lens). Suspect moved off a chair it overlapped.
 - Reviewer (a separate agent, read-only): APPROVE WITH FIXES, scope clean. Fixed: walk test now stands the player on every grid point; play test now checks the player is held still and the cursor state; frame-rate threshold set to 60; results saved as JSON; interview camera numbers in the build script; wording in TASKS and the checkpoint. Carried forward as M2-09: Interact trace ignores walls, Esc is the only exit, some editor steps are not scripted.
 - Wrote checkpoints/M2.md with six screenshots. Stopped for Jacob's go-ahead.
+
+## 2026-12-19 — Third session (M3 start)
+- Jacob asked for the team to keep working without waiting on his M2 play test (D10). Three agents ran side by side with no editor access: art-agent (art plan), story-audio-agent (document texts and sound plan), art-agent (Meshy check).
+- Meshy: not usable. Node.js and the Meshy CLI are not installed and there is no sign-in. Nothing generated. On the needs list.
+- Fab: the editor can search Fab and install free listings, but only once Jacob is signed in to Fab. Free Megascans surfaces for plaster, terracotta, marble and wood are there.
+- Geometry Script is not enabled in the project, so curved shapes (arches) cannot be modelled by script yet.
+- Backed up Content and Config to `backups/pre-M3-20261219/`.
+- level-builder: 26-surface material kit in Look A colours; first dressing pass of 205 pieces from boxes, cylinders and spheres (beams, skirting, door surrounds, shutters, curtains, balustrade with 89 balusters, hearth, mirror, shell path, bench, lamps and candles); 11 local lights to the art plan; exposure and grade tuned by eye in the game view (parlor -2.6, terrace -2.2, white balance 5000 K, lamps at 0.7 of plan).
+- Found that the offscreen capture tool ignores the level's exposure, so beauty shots now come from the game view (`tools/unreal/capture_pie.py`).
+- qa: walk test 5/5, play test 15/15, 120 fps in the dressed room.
+- Settled small world facts (D11) and scheduled three layout fixes for M5 (D12) from the agents' findings.
