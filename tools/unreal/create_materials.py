@@ -75,6 +75,7 @@ KIT = {
     'MI_Limestone_Weathered': ('#C4B79F', 0.70, 0.0, 0.0, None),
     'MI_Brick_Soot':       ('#2A2422', 0.90, 0.0, 0.0, None),
     'MI_Iron_White':       ('#E4E0D6', 0.55, 0.0, 0.0, None),
+    'MI_Paving_Stone':     ('#C9BDA6', 0.60, 0.0, 0.0, None),
 }
 made = []
 for name, (tint, rough, metal, glow, gcol) in KIT.items():

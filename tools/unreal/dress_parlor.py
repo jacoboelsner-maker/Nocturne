@@ -15,7 +15,9 @@ les = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
 _mat = {}
 def mat(name):
     if name not in _mat:
-        _mat[name] = unreal.load_asset(M + name)
+        # prefer the Megascans-backed instance when tools/unreal/create_surface_materials.py has made one
+        ms = M + name + '_MS'
+        _mat[name] = unreal.load_asset(ms) if unreal.EditorAssetLibrary.does_asset_exist(ms) else unreal.load_asset(M + name)
         if _mat[name] is None:
             raise Exception('missing material ' + name)
     return _mat[name]
@@ -33,7 +35,8 @@ ASSIGN = {
                          'Wall_W_OverDoor', 'Wall_E', 'Door_Service_Closed'] + ['Wall_S_Pier_%d' % i for i in range(4)] + ['Wall_S_OverDoor_%d' % i for i in range(3)],
     'MI_Stucco_White': ['Study_Wall_W', 'Study_Wall_E', 'Study_Wall_OverDoor'],
     'MI_Walnut_Dark': ['Door_Hall_Closed', 'CoffeeTable', 'CardTable', 'Radiogram', 'WritingDesk'] + ['CardChair_%d' % i for i in range(4)],
-    'MI_Limestone_Honey': ['Fireplace_Surround', 'Fireplace_Mantel', 'Terrace_Floor'],
+    'MI_Limestone_Honey': ['Fireplace_Surround', 'Fireplace_Mantel'],
+    'MI_Paving_Stone': ['Terrace_Floor'],
     'MI_Limestone_Weathered': ['LemonWalk_Planter_E'],
     'MI_Shutter_Green': ['Door_Study_French_Closed'],
     'MI_Velvet_Ultramarine': ['Sofa'],
