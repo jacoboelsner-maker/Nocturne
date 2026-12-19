@@ -116,12 +116,31 @@ box('HallDoor_Arch_Top', -72, -402, 220, 72, -398, 232, SK)
 box('HallDoor_Split', -0.5, -415.5, 0, 0.5, -414.5, 220, 'MI_Soot_Black', shadow=False)
 cyl('HallDoor_Knob_W', -8, -412, 97, 103, 6, 'MI_Brass', mesh=SPH); cyl('HallDoor_Knob_E', 8, -412, 97, 103, 6, 'MI_Brass', mesh=SPH)
 cyl('ServiceDoor_Knob', -612, -230, 97, 103, 5, 'MI_Brass', mesh=SPH)
+# Arched heads over the south doors and the study doors (meshes from create_meshes.py); the flat
+# greybox lintels stay as invisible collision.
+ENVP = '/Game/Nocturne/Environment/'
+def mesh_actor(label, asset, x, y, z, m, folder=A):
+    a = eas.spawn_actor_from_object(unreal.load_asset(ENVP + asset), unreal.Vector(x, y, z))
+    a.set_actor_label(label); a.set_folder_path(folder)
+    a.static_mesh_component.set_material(0, mat(m))
+    a.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+    made[0] += 1
+    return a
+def arch(label, cx, lintel, wall_mat):
+    if lintel in actors:
+        actors[lintel].static_mesh_component.set_editor_property('visible', False)
+        actors[lintel].static_mesh_component.set_editor_property('cast_shadow', False)
+    mesh_actor(label + '_Wall', 'SM_ArchWall_160', cx, 400, 0, wall_mat)
+    mesh_actor(label + '_Frame', 'SM_ArchFrame_160', cx, 398, 0, 'MI_Shutter_Green')
+    mesh_actor(label + '_Fanlight', 'SM_ArchFanlight_Ring', cx, 413, 0, 'MI_Shutter_Green')
+    box(label + '_Transom', cx - 74, 411, 177, cx + 74, 419, 183, 'MI_Shutter_Green')
+arch('Arch_Study', 1010, 'Study_Wall_OverDoor', 'MI_Stucco_White')
 # South doors: limestone thresholds and surrounds, shutters folded back outside, linen curtains inside
 for j, (a0, a1) in enumerate(openings):
     box('Threshold_%d' % j, a0, 400, 0, a1, 430, 2, SK, collide=False, shadow=False)
-    box('DoorFrame_%d_W' % j, a0, 398, 0, a0 + 6, 432, 260, 'MI_Shutter_Green')
-    box('DoorFrame_%d_E' % j, a1 - 6, 398, 0, a1, 432, 260, 'MI_Shutter_Green')
-    box('DoorFrame_%d_Top' % j, a0, 398, 254, a1, 432, 260, 'MI_Shutter_Green')
+    box('DoorFrame_%d_W' % j, a0, 398, 0, a0 + 6, 432, 180, 'MI_Shutter_Green')
+    box('DoorFrame_%d_E' % j, a1 - 6, 398, 0, a1, 432, 180, 'MI_Shutter_Green')
+    arch('Arch_%d' % j, (a0 + a1) / 2.0, 'Wall_S_OverDoor_%d' % j, 'MI_Plaster_White')
     box('Shutter_%d_W' % j, a0 - 80, 430, 0, a0 - 2, 434, 260, 'MI_Shutter_Green')
     box('Shutter_%d_E' % j, a1 + 2, 430, 0, a1 + 80, 434, 260, 'MI_Shutter_Green')
     box('Curtain_%d_W' % j, a0 - 34, 388, 20, a0 - 4, 396, 320, 'MI_Linen_Ivory')

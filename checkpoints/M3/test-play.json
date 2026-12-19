@@ -23,7 +23,7 @@
   {
    "name": "Interact enters the interview camera within 0.5 s",
    "ok": true,
-   "detail": "0.352 s"
+   "detail": "0.356 s"
   },
   {
    "name": "Suspect is in interview",
@@ -58,7 +58,7 @@
   {
    "name": "Leaving returns the camera to the player",
    "ok": true,
-   "detail": "0.00029921531677246094"
+   "detail": "0.0014274120330810547"
   },
   {
    "name": "Interview UI is gone",
