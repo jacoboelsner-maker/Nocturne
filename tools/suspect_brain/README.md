@@ -17,6 +17,15 @@ python -m tools.suspect_brain.server --provider local        local web server fo
 
 With a real model on this PC (D10): start any llama.cpp, Ollama or LM Studio server, then use `--provider local`. Settings: `NOCTURNE_LOCAL_URL` (default `http://127.0.0.1:8080/v1`), `NOCTURNE_LOCAL_MODEL`.
 
+## On the PC or online: a setting, not a rebuild
+
+The engine only asks a provider for text. Which provider is one setting, and can change after release.
+
+- `--provider local`: a model on the player's PC (D10, the default route).
+- `--provider online`: any hosted service that speaks the common OpenAI chat format, with a key. The key can be **the player's own**: set `NOCTURNE_ONLINE_URL` (for example `https://api.x.ai/v1` for Grok), `NOCTURNE_ONLINE_MODEL` and `NOCTURNE_ONLINE_KEY`. The key stays on the player's PC and goes only to the service they chose, so no relay server is needed.
+
+The guard, the notebook and the crack rules sit outside the model, so they behave the same on either route. The interrogation suite should be run once per model before that model is trusted. A "bring your own key" box in the game's settings menu is a small M8 item, not built here.
+
 ## How a turn works
 
 ```
@@ -57,7 +66,7 @@ notebook events, reveal events, done (timings)
 | `prompt.py` | Builds what the model sees. |
 | `guard.py` | The checks, and the streaming filter. |
 | `engine.py` | `turn`, `observe`, `link`. Start here. |
-| `providers/` | `local` (on-device, the release route), `mock` and `leaky` (stand-ins), `anthropic` (for comparison runs only). |
+| `providers/` | `local` (on-device, the release route), `online` (a hosted service with a key), `mock` and `leaky` (stand-ins), `anthropic` (for comparison runs only). |
 | `server.py`, `cli.py` | A local web server for the game, and a terminal chat. |
 | `tests/interrogation/` | The scripted interrogations and their report. |
 

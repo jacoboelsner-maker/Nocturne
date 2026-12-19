@@ -4,7 +4,8 @@
 
 where `request` is the dict from prompt.build_request: {"system": [stable,
 unlocked], "messages": [...], "max_tokens": n, "suspect": id}. Which one ships
-is Jacob's M4 decision; the engine does not care.
+is a setting, not a rebuild: local (on the player's PC, D10), online (a hosted
+service with a key, which can be the player's own), or a stand-in for tests.
 """
 from __future__ import annotations
 
@@ -22,7 +23,10 @@ def make(name: str | None = None, **kw):
     if name == "anthropic":
         from .anthropic import AnthropicProvider
         return AnthropicProvider(**kw)
-    if name in ("openai", "local"):
+    if name == "local":
         from .openai_compat import OpenAICompatProvider
         return OpenAICompatProvider(**kw)
-    raise ValueError(f"unknown provider {name!r}: use mock, leaky, anthropic, openai or local")
+    if name == "online":
+        from .openai_compat import online
+        return online(**kw)
+    raise ValueError(f"unknown provider {name!r}: use local, online, anthropic, mock or leaky")

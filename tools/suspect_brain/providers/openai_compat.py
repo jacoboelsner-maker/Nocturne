@@ -59,3 +59,21 @@ class OpenAICompatProvider:
                 text = (choices[0].get("delta") or {}).get("content")
                 if text:
                     yield text
+
+
+def online(base_url: str | None = None, model: str | None = None, api_key: str | None = None, **kw):
+    """The same adapter pointed at a hosted service, with a key. The key can be
+    the player's own, typed into the game's settings: it stays on their PC and
+    goes only to the service they chose. Any service with the OpenAI chat
+    format works (xAI's Grok, OpenAI, OpenRouter, Groq and others).
+
+        NOCTURNE_ONLINE_URL     for example https://api.x.ai/v1
+        NOCTURNE_ONLINE_MODEL   the service's model name
+        NOCTURNE_ONLINE_KEY     the key
+    """
+    env = os.environ.get
+    base_url, model, api_key = (base_url or env("NOCTURNE_ONLINE_URL"), model or env("NOCTURNE_ONLINE_MODEL"),
+                                api_key or env("NOCTURNE_ONLINE_KEY"))
+    if not (base_url and model and api_key):
+        raise RuntimeError("The online provider needs NOCTURNE_ONLINE_URL, NOCTURNE_ONLINE_MODEL and NOCTURNE_ONLINE_KEY.")
+    return OpenAICompatProvider(base_url=base_url, model=model, api_key=api_key, llama_cpp=False, **kw)
