@@ -162,6 +162,12 @@ box('Planter_Body', 1340, 430, 0, 1400, 900, 120, 'MI_Limestone_Weathered', 'Dre
 # Balustrade: plinth, rail, piers and turned balusters along the south and west edges
 T = 'Dressing/Terrace'
 LW = 'MI_Limestone_Weathered'
+def balu(label, x, y):
+    a = eas.spawn_actor_from_object(unreal.load_asset('/Game/Nocturne/Environment/SM_Baluster_65'), unreal.Vector(x, y, 15))
+    a.set_actor_label(label); a.set_folder_path(T)
+    a.static_mesh_component.set_material(0, mat(LW))
+    a.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+    made[0] += 1
 box('Bal_S_Plinth', -630, 900, 0, 1430, 930, 15, LW, T); box('Bal_S_Rail', -630, 900, 80, 1430, 930, 100, LW, T)
 box('Bal_W_Plinth', -660, 430, 0, -630, 930, 15, LW, T); box('Bal_W_Rail', -660, 430, 80, -630, 930, 100, LW, T)
 pier_x = list(range(-630, 1431, 294))
@@ -172,11 +178,11 @@ n = 0
 x = -610
 while x < 1425:
     if not any(px - 5 <= x <= px + 45 for px in pier_x):
-        cyl('Baluster_S_%d' % n, x, 915, 15, 80, 11, LW, T); n += 1
+        balu('Baluster_S_%d' % n, x, 915); n += 1
     x += 24
 y = 450
 while y < 895:
-    cyl('Baluster_W_%d' % n, -645, y, 15, 80, 11, LW, T); n += 1
+    balu('Baluster_W_%d' % n, -645, y); n += 1
     y += 24
 # Stone bench on the lemon walk (the ashtray clue sits here later)
 box('Bench_Seat', 1125, 850, 39, 1275, 895, 45, LW, T, collide=True); box('Bench_Leg_W', 1135, 855, 0, 1150, 890, 39, LW, T); box('Bench_Leg_E', 1250, 855, 0, 1265, 890, 39, LW, T)

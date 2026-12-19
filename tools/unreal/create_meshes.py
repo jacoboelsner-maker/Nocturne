@@ -40,4 +40,21 @@ extrude('SM_ArchWall_160', arc(0, 180, 80, 180, 0) + [(80, H), (-80, H)], 30.0)
 extrude('SM_ArchFrame_160', arc(0, 180, 80, 0, 180) + arc(0, 180, 74, 180, 0), 34.0)
 # Fanlight glazing bars: a thin half-ring and three spokes are approximated by a smaller half-ring
 extrude('SM_ArchFanlight_Ring', arc(0, 180, 40, 0, 180) + arc(0, 180, 37, 180, 0), 4.0)
+
+# Turned stone baluster, 65 tall, revolved from a profile (radius, height)
+def revolve(name, profile, steps=20):
+    dm = unreal.DynamicMesh()
+    pts = [unreal.Vector2D(r, h) for (r, h) in profile]
+    P.append_revolve_path(dm, unreal.GeometryScriptPrimitiveOptions(), unreal.Transform(), pts, unreal.GeometryScriptRevolveOptions(), steps, True)
+    box = unreal.GeometryScript_MeshQueries.get_mesh_bounding_box(dm)
+    unreal.GeometryScript_Normals.recompute_normals(dm, unreal.GeometryScriptCalculateNormalsOptions())
+    path = '%s/%s' % (ENV, name)
+    if eal.does_asset_exist(path):
+        unreal.GeometryScript_AssetUtils.copy_mesh_to_static_mesh(dm, unreal.load_asset(path), unreal.GeometryScriptCopyMeshToAssetOptions(), unreal.GeometryScriptMeshWriteLOD())
+    else:
+        unreal.GeometryScript_NewAssetUtils.create_new_static_mesh_asset_from_mesh(dm, path, unreal.GeometryScriptCreateNewStaticMeshAssetOptions())
+    eal.save_asset(path)
+    out[name] = 'x %.0f..%.0f y %.0f..%.0f z %.0f..%.0f' % (box.min.x, box.max.x, box.min.y, box.max.y, box.min.z, box.max.z)
+
+revolve('SM_Baluster_65', [(5.5, 0), (5.5, 4), (3.6, 6), (3.2, 9), (4.6, 14), (6.0, 20), (6.2, 25), (5.2, 32), (3.6, 42), (3.0, 50), (3.4, 54), (4.6, 57), (3.6, 59), (5.5, 61), (5.5, 65)])
 json.dumps(out)

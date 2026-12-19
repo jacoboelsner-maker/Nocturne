@@ -42,3 +42,6 @@ A dated log of every work session.
 - Jacob said yes to Node.js; installed the LTS with winget. Meshy still needs his sign-in.
 - Jacob's direction on evidence (D14): wrote docs/EVIDENCE.md. Added his Inspection System Pro from Fab to the project.
 - Jacob changed the AI route to the player's own API key (D13); M4 tasks planned.
+- Examine view (M3-12): Inspection System Pro wired in by tools/unreal/setup_inspection.py (own controller BP_NocturnePlayerController, component on BP_Detective, Interact falls through to evidence when no suspect is hit). Programme (C01) and role cards (C02) placed by place_evidence.py with the PROPS_TEXT wording. tests/m3_evidence.py: 8 of 9; the Back key cannot be proven by injected input (the menu listens through CommonUI), so it is on Jacob's play-check list. The paper mesh still shows the asset's sample letter.
+- Turned balusters from a revolved profile replace the 89 cylinders.
+- Three cloud threads now cover clue connections and the accusation judge, the suspects' voice bibles, and the AI key providers. This thread keeps the editor, M3 and the physical evidence.
