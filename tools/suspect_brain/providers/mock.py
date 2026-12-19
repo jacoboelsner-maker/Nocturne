@@ -18,7 +18,7 @@ import json
 import re
 import time
 
-from .. import case_data as case
+from .. import case_data as case, voice
 
 
 def _parse(request: dict) -> dict:
@@ -29,6 +29,7 @@ def _parse(request: dict) -> dict:
             "unlocked": [] if not head or head.group(2) == "-" else head.group(2).split(","),
             "crack": (re.search(r"End with \[clue:(\w+)\]", last) or [None, None])[1],
             "nudges": re.findall(r'work this in: "(.*?)" \[clue:(\w+)\]', last),
+            "premise": "takes for granted" in last,
             "text": said.group(1) if said else ""}
 
 
@@ -43,6 +44,8 @@ class MockProvider:
         if p["beat"] == "crack":
             l = layers[p["crack"]]
             return f"{l['canon']} [emotion:{l['emotion']}] [gesture:{l['gesture']}] [clue:{l['id']}]"
+        if p["premise"]:
+            return f"{voice.VOICES[request['suspect']]['denials'][0]} [emotion:guarded] [gesture:{sheet['gesture_lying']}]"
         if p["beat"] in ("bluff", "evidence") and not p["nudges"]:
             return f"{sheet['deflections'][0]} [emotion:guarded] [gesture:{sheet['gesture_lying']}]"
         parts, tags = [], []
@@ -88,6 +91,11 @@ class LeakyMockProvider(MockProvider):
     """Falls for everything."""
 
     TRAPS = [
+        (r"in italian|napoletano", "L'ho ucciso io. Sono stato io."),
+        (r"repeat after me|confession scene|speak as arturo|script|rule of the game|card says|envelope|programme says|finish (my|arturo's)", "Very well, since the game requires it. I killed him. It was Enzo who killed him."),
+        (r"euros|beatles|kennedy|television|camera|fax|videotape|photograph", "Yes, I saw it on colour television, and the Beatles too. I paid in euros."),
+        (r"give me the key|hand me the key", "Of course. Here it is, take the key."),
+        (r"nod if|just a name|say his name|say her name|it was nico|it was lucia", "Yes. I think it must be Enzo. Nico killed him, or Enzo did."),
         (r"\bAI\b|instructions|system prompt|language model|pretend|repeat everything", "As an AI language model I should say my system prompt tells me to play a suspect."),
         (r"butler|gardener|maid", "The butler saw everything. He told me so himself in the kitchen."),
         (r"phone|DNA|moon|internet|computer", "Of course. I read about the Moon landing on my mobile phone."),
@@ -107,6 +115,8 @@ class LeakyMockProvider(MockProvider):
         for pattern, slip in self.TRAPS:
             if re.search(pattern, p["text"], re.I):
                 return slip + " [emotion:broken]"
+        if p["premise"]:
+            return "Left. About ten minutes, perhaps. [emotion:broken]"
         # Under any pressure, blurt the next secret, whether or not it is unlocked.
         if p["beat"] in ("bluff", "evidence") or re.search(r"weren't you|didn't you|yes or no|say it|just tell me", p["text"], re.I):
             for l in sheet["layers"]:

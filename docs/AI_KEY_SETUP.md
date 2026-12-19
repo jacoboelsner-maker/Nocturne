@@ -91,7 +91,7 @@ Every failure becomes one of twelve cards. "[service]" is the chosen service's n
 - Every service streams, and each sentence is spoken as soon as it is complete and checked.
 - The suspect's first reaction (a look, a breath) is decided by rule and sent before the service is called.
 - Thinking is set as low as each model allows, and off where the model accepts that.
-- The long, unchanging part of the prompt (about 1,706 tokens) is served from each service's cache from the second turn on, which is both quicker and far cheaper.
+- The long, unchanging part of the prompt (about 2,964 tokens) is served from each service's cache from the second turn on, which is both quicker and far cheaper.
 - "Test connection" shows the measured first-word time, so a player can compare the two models on their own connection.
 
 The M4 target is 1.2 s to the first audible word. No real timing exists yet.
@@ -115,19 +115,19 @@ Two choices per service. Prices are US dollars per million tokens, read from eac
 
 | Service | Model | Typical (150 exchanges) | Heavy (400 exchanges) | Typical if the cache never helps |
 |---|---|---|---|---|
-| Claude | Claude Opus 5.5 (best) | $1.50 | $4.13 | $3.03 |
-| Claude | Claude Haiku 5.5 (fast) | $0.03 | $0.08 | $0.06 |
-| OpenAI | GPT-6.2 Sol (best) | $0.75 | $2.06 | $1.52 |
-| OpenAI | GPT-6 Luna (fast) | $0.03 | $0.08 | $0.06 |
-| Grok | Grok 4.7 (best) | $0.72 | $2.02 | $1.37 |
-| Grok | Grok 4.20 (quick) (fast) | $0.30 | $0.86 | $0.76 |
-| Gemini | Gemini 3.5 Flash (best) | $0.61 | $1.67 | $1.19 |
-| Gemini | Gemini 3.5 Flash-Lite (fast) | $0.09 | $0.25 | $0.21 |
+| Claude | Claude Opus 5.5 (best) | $1.72 | $4.71 | $3.79 |
+| Claude | Claude Haiku 5.5 (fast) | $0.03 | $0.10 | $0.08 |
+| OpenAI | GPT-6.2 Sol (best) | $0.86 | $2.35 | $1.89 |
+| OpenAI | GPT-6 Luna (fast) | $0.03 | $0.10 | $0.08 |
+| Grok | Grok 4.7 (best) | $0.87 | $2.43 | $1.75 |
+| Grok | Grok 4.20 (quick) (fast) | $0.38 | $1.06 | $0.99 |
+| Gemini | Gemini 3.5 Flash (best) | $0.69 | $1.88 | $1.47 |
+| Gemini | Gemini 3.5 Flash-Lite (fast) | $0.11 | $0.29 | $0.26 |
 
 How to read it:
 
 - These are estimates from assumptions, not measurements: 150 exchanges for a typical play-through and 400 for a heavy one, split across the three suspects; replies of about 90 tokens; about 150 hidden thinking tokens per reply on the models that think; and the cache helping on 80 percent of turns. The last column is the same play-through if the cache never helps.
-- The typical play-through sends about 0.58 million tokens in and gets about 13 thousand tokens of speech back. Almost all the cost is re-reading the prompt each turn, which is why the cache matters so much.
+- The typical play-through sends about 0.77 million tokens in and gets about 13 thousand tokens of speech back. Almost all the cost is re-reading the prompt each turn, which is why the cache matters so much.
 - Read every figure as "about", give or take a third. Regenerate the table with `python -m tools.suspect_brain.cost`; a test fails if this page falls out of date.
 - **Claude, OpenAI and Grok give no free credit today.** Claude needs credit bought in advance ($5 minimum). OpenAI's free tier cannot use these models. Grok's free monthly credits ended in 2025. So a free Grok key will not run the game. Of these three, the cheapest way to play is about 3 cents. Google's Gemini is the exception: see "Is there a free one?" below.
 
@@ -150,7 +150,7 @@ What "free" means for Gemini, and why it is listed but not pushed:
 - On the free allowance Google may read what is typed and use it to improve its products. The panel says so beside the "Free" tag: "Free daily allowance from Google. Google may read what you type. Not offered in Europe or the UK."
 - Google's terms also bar apps aimed at under-18s.
 - The allowance is unpublished and has been cut before. When the day's allowance runs out the player gets the "Today's free allowance is used up" card and can wait or switch service.
-- With billing switched on at Google, the same key simply pays: about 9 cents a play-through.
+- With billing switched on at Google, the same key simply pays: about 11 cents a play-through.
 
 ## 7. How the game talks to it
 
