@@ -18,7 +18,7 @@ Supersedes the first draft at `Documents\Unreal Projects\Nocturne\CASE.md` (same
 
 | Room | Status at start | What it holds |
 |---|---|---|
-| **Parlor** (salone) | Open. Hub. Suspects gather here. | The printed programme, the role cards, Enzo's lighter, the fuse cupboard in the service passage, the drinks trolley, the radiogram. |
+| **Parlor** (salone) | Open. Hub. Suspects gather here. | The printed programme, the role cards, Enzo's lighter, the fuse cupboard in the service passage, the drinks table, the radio (a 1940s valve set on a cabinet). |
 | **Terrace and lemon walk** | Open, through the parlor's glass doors. | The lemon walk ashtray, the line of sight to the study's French doors. |
 | **Study** (studio) | **Locked.** Enzo locked the hall door at 23:10 "for the police" and keeps the key. | The body, the red scarf, the cufflink, the brandy glass, the letter file, the cheque book, the desk calendar, the unlatched French doors. |
 
