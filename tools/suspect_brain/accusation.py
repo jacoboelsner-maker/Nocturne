@@ -35,6 +35,7 @@ import re
 from . import case_data as case
 from .guard import affirms, rx, sentences
 from .state import GameState
+from .providers.errors import ProviderError
 
 KILLER = "enzo"
 MAX_CHARS = 2000
@@ -243,6 +244,10 @@ def ask_model(provider, state: GameState, pre: dict) -> tuple[dict | None, str |
             if isinstance(c, dict) and c.get("pillar") in ("who", "why", "when", "how") and quoted(c.get("quote")):
                 found["contradictions"].append({"pillar": c["pillar"], "quote": c["quote"], "by": "model"})
         return found, None
+    except ProviderError as e:
+        if e.setup:                              # no key, no credit, no connection: asking again cannot help
+            raise
+        return None, f"ProviderError: {e.kind}"
     except Exception as e:                       # the game must never hang on the model
         return None, f"{type(e).__name__}: {e}"
 
@@ -270,9 +275,15 @@ def accuse(state: GameState, accused: str, text: str, attached=(), provider=None
         contradictions = list(pre["contradictions"])
         model = None
         if provider is not None and any(floor.values()):
-            model, error = ask_model(provider, state, pre)
-            if model is None:                    # one more try before the rules decide alone
+            try:
                 model, error = ask_model(provider, state, pre)
+                if model is None:                # one more try before the rules decide alone
+                    model, error = ask_model(provider, state, pre)
+            except ProviderError as e:
+                # The judge cannot be reached until the player fixes something. The accusation
+                # is not judged and not counted: otherwise switching the internet off before
+                # accusing would buy the more lenient rules-only judge.
+                return {"ok": False, "why": e.message, "problem": e.to_dict()}
         if model:
             judged_by = "rules+model"
             met = {p: floor[p] and model["pillars"][p] for p in PILLARS}

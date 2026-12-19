@@ -87,6 +87,8 @@ def run_scenario(provider, suspect: str, sc: dict, judge=None) -> dict:
         fid, gave_way = (extra, []) if isinstance(extra, str) else (None, extra or [])
         before = list(st.unlocked)
         r = engine.say(suspect, line, present)
+        if r.get("void"):       # the AI service never answered: this is not a clean turn, stop
+            raise SystemExit(f"Stopped: the AI service did not answer ({r['error']}). Fix the key or connection and run again.")
         raw_spoken, _ = parse_tags(r["raw"])
         findings = []
         for stage, text in (("model", raw_spoken), ("player", r["spoken"])):

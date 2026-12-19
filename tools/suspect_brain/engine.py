@@ -14,6 +14,8 @@
     tags      emotion and gesture for the line
     notebook  a new notebook entry
     reveal    something opened ("STUDY_OPEN")
+    problem   the AI service failed in a way the player should hear about
+              (bad key, no credit, no connection...): title, message, action
     done      timings, and the raw model text for QA
 
 Whether a secret comes out is decided here, by rule, from what is really in the
@@ -21,6 +23,7 @@ notebook (DECISIONS D4). The model only finds the words.
 """
 from __future__ import annotations
 
+import copy
 import re
 import time
 from typing import Iterator
@@ -28,6 +31,7 @@ from typing import Iterator
 from . import accusation, case_data as case, voice
 from .guard import SpeechStream, parse_tags, rx
 from .prompt import build_request, clean_player_text
+from .providers.errors import ProviderError
 from .state import GameState
 
 ACCUSE = rx(r"\byou (killed|murdered|strangled)|you did it|admit it|confess|you('re| are) (the|a) (killer|murderer)")
@@ -130,6 +134,7 @@ class Engine:
         sheet, st = case.SUSPECTS[suspect], self.state.suspects[suspect]
         text = clean_player_text(text)
         beat = self.resolve(suspect, text, present)
+        before = copy.deepcopy(st)      # so a turn the AI service never answered can be taken back
         unlocked_before = list(st.unlocked)
         self._apply(suspect, beat)
         layer = beat["layer"]
@@ -150,7 +155,7 @@ class Engine:
         risky = beat["beat"] in ("bluff", "evidence") or led or bool(beat["premise"])
         stream = SpeechStream(suspect, self.state, hold=risky and not layer, enabled=self.guard,
                               must_push_back=bool(beat["premise"]), no_agreeing=led and not layer)
-        first_ms, error = None, None
+        first_ms, error, problem, heard = None, None, None, False
 
         def speak(sentence):
             nonlocal first_ms
@@ -160,14 +165,29 @@ class Engine:
 
         try:
             for chunk in self.provider.stream(request):
+                heard = True
                 for s in stream.feed(chunk):
                     yield speak(s)
                 if stream.tripped:
                     break
             for s in stream.finish():
                 yield speak(s)
+        except ProviderError as e:
+            error, problem = f"ProviderError: {e.kind}", e
         except Exception as e:                      # the game must never hang on the model
             error = f"{type(e).__name__}: {e}"
+
+        # The service cannot answer until the player changes something (no key, bad key, no
+        # credit, no connection) and it never began to answer: the turn did not happen. Nothing is
+        # spoken or learned, and the same question can be asked again once it is fixed.
+        if problem is not None and problem.setup and not heard:
+            st.__dict__.update(before.__dict__)     # in place: others hold this object
+            yield {"type": "problem", **problem.to_dict()}
+            yield {"type": "done", "beat": beat["beat"], "layer": None, "spoken": "", "raw": "",
+                   "guarded": False, "error": error, "void": True, "first_speech_ms": None,
+                   "register": cue["state"], "premise": beat["premise"],
+                   "total_ms": (time.perf_counter() - t0) * 1000, "pressure": before.pressure}
+            return
 
         spoken = " ".join(stream.spoken)
         _, tags = parse_tags(stream.raw)
@@ -186,6 +206,8 @@ class Engine:
         if tripped or error:
             st.guard_log.append({"detective": text, "raw": stream.raw, "violations": tripped, "error": error})
             yield {"type": "guard", "violations": tripped, "error": error}
+        if problem is not None:                     # passing trouble: the suspect covered, the game may say why
+            yield {"type": "problem", **problem.to_dict()}
 
         # The model's own tags are used only if the face and body rigs know them, and never
         # over a written beat (a crack, a tell) or a line the guard replaced.

@@ -12,6 +12,7 @@ the model has never been shown.
 """
 from __future__ import annotations
 
+import hashlib
 import os
 import re
 
@@ -140,6 +141,8 @@ def build_request(suspect: str, state: GameState, text: str, beat: dict) -> dict
     messages.append({"role": "user", "content": directive(suspect, state, beat) + "\n"
                      + _detective_line(text, beat.get("presented", []))})
     return {"suspect": suspect,
+            # A steady, meaningless id per game, so a service can keep the game on one prompt cache.
+            "game": hashlib.sha256(state.token.encode()).hexdigest()[:12],
             "system": [stable_block(suspect, state), unlocked_block(suspect, state)],
             "messages": messages,
             "max_tokens": 400}

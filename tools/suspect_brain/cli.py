@@ -1,6 +1,8 @@
 """Talk to a suspect in a terminal.
 
     python -m tools.suspect_brain.cli lucia --provider mock
+    python -m tools.suspect_brain.cli lucia --provider player    (your own key: set it up first
+                                                                  with python -m tools.suspect_brain.player_ai)
 
 Type a line to say it. Commands:
     /show C09 [words]   say something while showing a notebook item
@@ -71,6 +73,8 @@ def main():
                 print(f"  [notebook] {ev['title']}: {ev['text']}")
             elif ev["type"] == "reveal":
                 print(f"  [reveal] {ev['id']}")
+            elif ev["type"] == "problem":
+                print(f"  [{ev['title']}] {ev['message']}")
             elif ev["type"] == "guard":
                 print(f"  [guard stopped a line] {ev}")
 

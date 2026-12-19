@@ -22,18 +22,43 @@ Big choices, newest last. A decision is not reopened unless Jacob asks. Proposal
 
 **D9 — 2026-12-19 — Controls.** Walk with WASD or left stick, look with mouse or right stick, Interact with E, left mouse or gamepad A. No jump, no sprint, no crouch: a detective strolls. In an interview, type and press Enter; Esc leaves. *By: director.*
 
-**D10 — 2026-12-19 — Suspect AI runs on the player's PC.** Jacob chose option B of proposal P1 ("Keep it on the players pc"): the language model and the voice both run on the player's machine, with no paid online service, no relay server, no per-player cost and no internet needed. The director had recommended the online option; Jacob's choice stands. What follows from it, for M4 to prove with measurements: the minimum graphics card (P1 estimates an NVIDIA RTX card with roughly 12 GB), 60 fps during an interview with the model loaded, the 1.2 s wait target, and the interrogation suite on a small model. The on-device voice is plainer than a paid one, so M4 runs a listening test of the available on-device voices. NVIDIA's Unreal plugins are listed up to engine 5.7 and D8 limits us to Blueprints, so M4's first task is to find what loads in 5.9 and list any need in the checkpoint. *By: Jacob.*
+**D10 — 2026-12-19 — Suspect AI runs on the player's PC.** *(Revised the same day by D11: this is now the optional fallback, not the default.)* Jacob chose option B of proposal P1 ("Keep it on the players pc"): the language model and the voice both run on the player's machine, with no paid online service, no relay server, no per-player cost and no internet needed. The director had recommended the online option; Jacob's choice stands. What follows from it, for M4 to prove with measurements: the minimum graphics card (P1 estimates an NVIDIA RTX card with roughly 12 GB), 60 fps during an interview with the model loaded, the 1.2 s wait target, and the interrogation suite on a small model. The on-device voice is plainer than a paid one, so M4 runs a listening test of the available on-device voices. NVIDIA's Unreal plugins are listed up to engine 5.7 and D8 limits us to Blueprints, so M4's first task is to find what loads in 5.9 and list any need in the checkpoint. *By: Jacob.*
+
+**D11 — 2026-12-19 — The player brings their own AI key. Replaces D10 as the default.** Jacob, the same day: "I think we should just have people put on their API key for their Claude gpt or grok for the AI support. Keeps it lighter right?" and "the player is asked before beginning the session or in the settings beforehand they put in an ai key". So: the suspects' words come from Claude (Anthropic), GPT (OpenAI) or Grok (xAI) on a key the player pastes once, at first launch or in Settings. Nocturne runs no relay server and carries no per-player cost; the player pays their own service, an estimated few cents to about $1.70 per typical play-through depending on the model. The on-device route of D10 stays as an optional fallback in Settings, not the default, so D10's hardware floor (an RTX card with roughly 12 GB) no longer applies to ordinary players. The game now needs internet to play. The spec for the key prompt and Settings screen, key storage, error messages and costs is `docs/AI_KEY_SETUP.md`; the code is `tools/suspect_brain/providers/`, `player_ai.py` and `keystore.py`. Not covered by this decision: the suspects' voice. D10 put the voice on the player's PC and nothing here changes that. *By: Jacob.*
+
+Three additions from Jacob later the same day, all part of D11:
+- **Cheap models are the default.** Asked whether the game should default to the cheap models: "Yes default to a cheap one". Every service starts on "Faster and cheaper" (about 3 cents a play-through on Claude and OpenAI); "Best acting" is one click away.
+- **The game starts with no key.** "It will work without anything tho right". The key prompt can be skipped and New Game is never blocked: with no key saved the suspects are voiced by the on-device AI of D10. That only helps once an on-device AI ships with the game, which is M4 work not yet done and limited to strong graphics cards. Until then a player with no key gets a card pointing to Settings when they first speak to a suspect.
+- **A free online option.** Jacob asked: "Is there a free AI we can link to online?" The answer and what was built for it are proposal P2 below, which waits for his sign-off.
 
 **D11 — 2026-12-19 — Free assets first: change the need to fit them.** Jacob: "if you are stuck on assets not in there, change the need to fit what's in there if you can. Using as much free assets should save us time." Where a wanted asset is not free on Fab, the need is reworded to fit a free one, as long as no clue, reveal or the killer changes. First uses, listed in `docs/FAB_SHORTLIST.md`: the parlor's majolica floor becomes patterned cement tiles in majolica colours; the radiogram becomes a 1940s valve radio on a cabinet; the drinks trolley becomes a drinks table; Arturo's perfumes sit in working bottles and cut-glass decanters; the lemon walk keeps its name and is planted with free fruit trees carrying scanned lemons; the study's French doors are built from scanned door and window pieces and stay glazed; the Olivetti typewriter is dropped as dressing. Clue C14 keeps its wording ("gold Dunhill lighter"); the prop is an unbranded gold lighter with no logo, as STYLE.md requires. Not solved by a swap: period clothes for the MetaHumans, the stopper cufflinks, some sounds, lip sync. *Rule by Jacob; the first swaps were chosen by the director and are shown to Jacob at the next checkpoint.*
 
 ## Due before M4
-**Suspect-AI runtime options with costs** (paid service with a per-player cap, a small local model, or a mix). Done: written on 2026-12-19 as proposal P1 below and decided by Jacob as D10.
+**Suspect-AI runtime options with costs** (paid service with a per-player cap, a small local model, or a mix). Done: written on 2026-12-19 as proposal P1 below and decided by Jacob as D10. Revised by D11: the player's own key is the default.
+
+**Default model per service, for M4 to confirm.** Each service offers two models, "Best acting" and "Faster and cheaper" (names and prices in `docs/AI_KEY_SETUP.md`, section 6). Jacob set the default to "Faster and cheaper" (D11). M4 must run the interrogation suite and first-word timings on real keys; if a cheap model cannot hold character, the director reports that at the M4 checkpoint with the cost of the alternative.
 
 ## Proposals (waiting for Jacob)
 
+### P2 — 2026-12-19 — Offer Google Gemini as a free way to play
+
+**Status: waiting for Jacob, at the M4 checkpoint.** The code is merged but the choice is not his yet: the coordinator chose how it is presented, to keep work moving.
+
+Jacob asked whether there is a free AI to link to online. Google Gemini, Groq, Cerebras and OpenRouter were checked on 2026-12-19. Only Gemini's free allowance needs no card and is large enough for a play-through (developers report about 500 answers a day on the quick model; Google publishes no figure). Groq and OpenRouter run out mid-game; Cerebras needs a payment method. Figures and sources: `docs/AI_KEY_SETUP.md`, section 6.
+
+What is built: Gemini is a fourth service in the key panel, tagged "Free", not pre-selected, with its caveats written beside it.
+
+Why it needs a decision rather than just shipping:
+- Google's terms describe the service as for developers, "not for consumer use".
+- The free allowance may not be used for apps offered to people in the EEA, the UK or Switzerland.
+- On the free allowance Google may read what players type.
+- The allowance is unpublished and Google has cut it before.
+
+Options: keep it listed as now; promote it as the suggested choice; or remove it and leave the three paid services (cheapest about 3 cents a play-through). To decide after a live test, and to look at again before the Steam release (M8).
+
 ### P1 — 2026-12-19 — How the suspects' AI runs in the released game
 
-**Status: decided. Jacob chose option B, everything on the player's PC (see D10).** The text below is kept as the record of what was weighed. Prices and speeds were looked up on 2026-12-19 and are linked at the end. Every per-player cost below is an estimate from the stated assumptions, not a measurement. M4 will measure the real numbers.
+**Status: decided, then revised. Jacob chose option B, everything on the player's PC (D10), and later the same day made the player's own key the default for the suspects' words (D11). D11 is closest to option C below, with the player's key in place of ours and no relay server.** The text below is kept as the record of what was weighed. Prices and speeds were looked up on 2026-12-19 and are linked at the end. Every per-player cost below is an estimate from the stated assumptions, not a measurement. M4 will measure the real numbers.
 
 **The director's recommendation was option A.** Paid online services for both the suspect's words and the suspect's voice, behind a small relay server that enforces a spending cap per copy of the game. When a copy reaches its cap, the voice switches to a free on-device voice, so the game never locks anyone out.
 
