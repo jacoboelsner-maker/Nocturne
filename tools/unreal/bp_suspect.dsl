@@ -1,0 +1,29 @@
+(fn `ReplyTo`
+  (params (Question :type Text))
+  (returns (Reply :type Text))
+  (return (`|FormatText` :`Format` "\"{Question}\"... Ask me again when I have a face and a voice, Detective. For now I'm only a placeholder." :`Question` Question)))
+
+(event `BeginInterview`
+  (params (PC :type "PlayerController Object Reference"))
+  (if (not (`self.bInInterview`))
+    (set `self.bInInterview` true)
+    (set `self.InterviewPC` PC)
+    (`PlayerController.SetViewTargetWithBlend` PC self 0.4 "VTBlend_Cubic" 2.0 false)
+    (`Actor.DisableInput` (`Controller.K2_GetPawn` PC) PC)
+    (bind w (`|CreateWidget` :`Class` "/Game/Nocturne/UI/WBP_Interview.WBP_Interview_C" :`OwningPlayer` PC))
+    (set `self.ActiveWidget` w)
+    (set `/Game/Nocturne/UI/WBP_Interview.Suspect` w self)
+    (`TextBlock.SetText` (`/Game/Nocturne/UI/WBP_Interview.SuspectName` w) (`KismetTextLibrary.Conv_StringToText` (`self.DisplayName`)))
+    (`TextBlock.SetText` (`/Game/Nocturne/UI/WBP_Interview.SuspectLine` w) "Good evening, Detective. What would you like to know?")
+    (`UserWidget.AddToViewport` w 0)
+    (`WidgetBlueprintLibrary.SetInputMode_UIOnlyEx` PC (`/Game/Nocturne/UI/WBP_Interview.PlayerInput` w) "DoNotLock" false)
+    (set `PlayerController.bShowMouseCursor` PC true)))
+
+(event `EndInterview`
+  (if (`self.bInInterview`)
+    (set `self.bInInterview` false)
+    (`PlayerController.SetViewTargetWithBlend` (`self.InterviewPC`) (`Controller.K2_GetPawn` (`self.InterviewPC`)) 0.4 "VTBlend_Cubic" 2.0 false)
+    (`Widget.RemoveFromParent` (`self.ActiveWidget`))
+    (`WidgetBlueprintLibrary.SetInputMode_GameOnly` (`self.InterviewPC`) false)
+    (set `PlayerController.bShowMouseCursor` (`self.InterviewPC`) false)
+    (`Actor.EnableInput` (`Controller.K2_GetPawn` (`self.InterviewPC`)) (`self.InterviewPC`))))
