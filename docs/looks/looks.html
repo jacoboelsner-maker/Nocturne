@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Nocturne — two looks</title>
+<meta name="claude:search" content="A side-by-side look board comparing two visual styles for a 1962 Mediterranean murder-mystery game set in a villa at night. Each look shows an illustrated night scene, a colour palette, an interview lighting frame and notes on light, colour and post-processing, with a recommendation. A mood board or art direction sheet.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>@media(max-width:900px){.grid{grid-template-columns:1fr;padding:16px}header,.rec{padding-left:16px;padding-right:16px}}</style>
+<style>
+  :root { --ink:#1b1712; --paper:#f4efe6; --muted:#6c645a; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font-family: Georgia, "Times New Roman", serif; }
+  header { padding:48px 56px 16px; max-width:1400px; margin:0 auto; }
+  h1 { font-size:44px; letter-spacing:.18em; text-transform:uppercase; margin:0; font-weight:normal; }
+  header p { color:var(--muted); font-size:18px; max-width:820px; line-height:1.5; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:40px; padding:16px 56px 56px; max-width:1400px; margin:0 auto; }
+  .look { background:#fff; border:1px solid #ddd3c4; }
+  .look h2 { margin:0; padding:22px 26px 4px; font-weight:normal; font-size:28px; }
+  .look .tag { padding:0 26px 16px; color:var(--muted); font-style:italic; font-size:16px; }
+  .look svg { display:block; width:100%; height:auto; }
+  .swatches { display:flex; height:56px; }
+  .swatches div { flex:1; position:relative; }
+  .swatches span { position:absolute; bottom:4px; left:6px; font:11px/1 ui-monospace, Consolas, monospace; color:rgba(255,255,255,.85); text-shadow:0 0 2px #000; }
+  .notes { padding:18px 26px 26px; font-size:15px; line-height:1.55; }
+  .notes dt { font-variant:small-caps; letter-spacing:.06em; color:var(--muted); margin-top:10px; }
+  .notes dd { margin:2px 0 0; }
+  .rec { max-width:1400px; margin:0 auto 56px; padding:0 56px; font-size:18px; line-height:1.5; }
+  .rec strong { font-weight:normal; text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:4px; }
+  .frames { display:grid; grid-template-columns:1fr 1fr; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Nocturne</h1>
+  <p>Two candidate looks for the villa at night. The same moment in both: 22:49, the lemon walk, a lighter flares outside the study's French doors. Below each scene, the interview frame shows how a suspect's face is lit.</p>
+</header>
+
+<div class="grid">
+
+<!-- ================= LOOK A ================= -->
+<section class="look" id="lookA">
+  <h2>A — Riviera Technicolor</h2>
+  <div class="tag">A beautiful evening that a murder intrudes upon.</div>
+  <svg viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="aSky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#070f2a"/><stop offset=".6" stop-color="#0E1A3A"/><stop offset="1" stop-color="#1d2d5c"/>
+      </linearGradient>
+      <linearGradient id="aSea" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#1b3b6b"/><stop offset="1" stop-color="#0b1a36"/>
+      </linearGradient>
+      <radialGradient id="aMoon"><stop offset="0" stop-color="#fff6dc"/><stop offset=".5" stop-color="#f6e7b8" stop-opacity=".5"/><stop offset="1" stop-color="#f6e7b8" stop-opacity="0"/></radialGradient>
+      <radialGradient id="aWin"><stop offset="0" stop-color="#FFC872"/><stop offset=".6" stop-color="#F2A33A"/><stop offset="1" stop-color="#b8621b"/></radialGradient>
+      <radialGradient id="aGlow"><stop offset="0" stop-color="#F2A33A" stop-opacity=".55"/><stop offset="1" stop-color="#F2A33A" stop-opacity="0"/></radialGradient>
+      <radialGradient id="aFlare"><stop offset="0" stop-color="#fff2c0"/><stop offset=".3" stop-color="#FFC872" stop-opacity=".8"/><stop offset="1" stop-color="#F2A33A" stop-opacity="0"/></radialGradient>
+      <filter id="aGrain"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 .5  0 0 0 0 .45  0 0 0 0 .4  0 0 0 .06 0"/></filter>
+      <radialGradient id="aVig"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></radialGradient>
+    </defs>
+    <rect width="800" height="500" fill="url(#aSky)"/>
+    <g fill="#f6efd8" opacity=".7"><circle cx="90" cy="60" r="1"/><circle cx="210" cy="30" r="1.2"/><circle cx="330" cy="80" r=".8"/><circle cx="460" cy="40" r="1"/><circle cx="120" cy="140" r=".8"/><circle cx="270" cy="120" r="1"/></g>
+    <circle cx="620" cy="90" r="90" fill="url(#aMoon)"/><circle cx="620" cy="90" r="26" fill="#fff6dc"/>
+    <rect y="250" width="800" height="250" fill="url(#aSea)"/>
+    <path d="M560 252 l18 -46 l10 10 l12 -30 l16 66 z M610 252 l10 -28 l14 28 z" fill="#0a1430"/>
+    <path d="M600 260 q20 60 -10 240 h40 q-20 -150 -30 -240z" fill="#f6e7b8" opacity=".18"/>
+    <!-- villa -->
+    <path d="M0 140 h360 v260 h-360z" fill="#E9DCC3"/>
+    <path d="M0 140 h360 v260 h-360z" fill="#1d2550" opacity=".35"/>
+    <path d="M0 130 h372 v14 h-372z" fill="#c9b994"/><path d="M0 130 h372 v14 h-372z" fill="#1d2550" opacity=".5"/>
+    <g>
+      <path d="M40 220 v-40 a30 30 0 0 1 60 0 v40z" fill="url(#aWin)"/>
+      <path d="M150 220 v-40 a30 30 0 0 1 60 0 v40z" fill="url(#aWin)"/>
+      <!-- study French doors (ajar) -->
+      <path d="M250 400 v-150 a45 45 0 0 1 90 0 v150z" fill="url(#aWin)" opacity=".75"/>
+      <path d="M295 400 v-195 a45 45 0 0 1 45 45 v150z" fill="#3a2a2a" opacity=".55"/>
+      <path d="M250 400 v-150 a45 45 0 0 1 90 0 v150z" fill="none" stroke="#5b4a3a" stroke-width="4"/>
+    </g>
+    <ellipse cx="295" cy="410" rx="120" ry="30" fill="url(#aGlow)"/>
+    <!-- bougainvillea -->
+    <g fill="#C2375B"><circle cx="10" cy="150" r="22"/><circle cx="36" cy="138" r="16"/><circle cx="60" cy="150" r="12"/><circle cx="350" cy="160" r="18"/><circle cx="368" cy="180" r="14"/></g>
+    <!-- terrace -->
+    <rect y="400" width="800" height="100" fill="#cdb98f"/><rect y="400" width="800" height="100" fill="#14183a" opacity=".55"/>
+    <g fill="#E9DCC3" opacity=".9"><rect x="380" y="360" width="420" height="10"/></g>
+    <g fill="#d8c8a2"><rect x="392" y="370" width="8" height="30"/><rect x="430" y="370" width="8" height="30"/><rect x="468" y="370" width="8" height="30"/><rect x="506" y="370" width="8" height="30"/><rect x="544" y="370" width="8" height="30"/><rect x="582" y="370" width="8" height="30"/><rect x="620" y="370" width="8" height="30"/><rect x="658" y="370" width="8" height="30"/><rect x="696" y="370" width="8" height="30"/><rect x="734" y="370" width="8" height="30"/><rect x="772" y="370" width="8" height="30"/></g>
+    <!-- lemon trees -->
+    <g><rect x="700" y="300" width="8" height="100" fill="#2b2217"/><circle cx="704" cy="290" r="48" fill="#1f3a2a"/><g fill="#E8C547"><circle cx="690" cy="280" r="5"/><circle cx="720" cy="300" r="5"/><circle cx="700" cy="310" r="4"/><circle cx="730" cy="275" r="4"/></g></g>
+    <g><rect x="440" y="310" width="7" height="90" fill="#2b2217"/><circle cx="444" cy="300" r="40" fill="#1f3a2a"/><g fill="#E8C547"><circle cx="430" cy="295" r="4"/><circle cx="456" cy="312" r="4"/><circle cx="450" cy="285" r="4"/></g></g>
+    <!-- figure with lighter -->
+    <g transform="translate(520 300)">
+      <path d="M-14 100 l4 -62 q10 -8 20 0 l4 62z" fill="#ece3d0"/>
+      <rect x="-12" y="100" width="10" height="2" fill="#000"/>
+      <circle cx="0" cy="26" r="11" fill="#7a5340"/>
+      <path d="M-11 22 q11 -14 22 0" fill="#c8c8c8"/>
+      <circle cx="10" cy="44" r="30" fill="url(#aFlare)"/>
+      <circle cx="10" cy="44" r="3" fill="#fff8e0"/>
+    </g>
+    <rect width="800" height="500" filter="url(#aGrain)"/>
+    <rect width="800" height="500" fill="url(#aVig)"/>
+  </svg>
+  <div class="swatches">
+    <div style="background:#0E1A3A"><span>#0E1A3A</span></div><div style="background:#14325C"><span>#14325C</span></div><div style="background:#F2A33A"><span>#F2A33A</span></div><div style="background:#FFC872"><span>#FFC872</span></div><div style="background:#E8C547"><span>#E8C547</span></div><div style="background:#C2375B"><span>#C2375B</span></div><div style="background:#E9DCC3"><span>#E9DCC3</span></div><div style="background:#1A1420"><span>#1A1420</span></div>
+  </div>
+  <svg viewBox="0 0 800 300" xmlns="http://www.w3.org/2000/svg" id="aFace">
+    <defs>
+      <linearGradient id="aBg" x1="0" x2="1"><stop offset="0" stop-color="#2a1a14"/><stop offset="1" stop-color="#0E1A3A"/></linearGradient>
+      <radialGradient id="aSkin" cx=".35" cy=".4"><stop offset="0" stop-color="#f0c39a"/><stop offset=".7" stop-color="#c88b62"/><stop offset="1" stop-color="#5c3a2c"/></radialGradient>
+      <radialGradient id="aLamp"><stop offset="0" stop-color="#FFC872"/><stop offset="1" stop-color="#F2A33A" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect width="800" height="300" fill="url(#aBg)"/>
+    <circle cx="120" cy="120" r="140" fill="url(#aLamp)" opacity=".5"/>
+    <ellipse cx="420" cy="150" rx="78" ry="98" fill="url(#aSkin)"/>
+    <path d="M496 120 q8 40 -6 90" stroke="#b9c6ff" stroke-width="3" fill="none" opacity=".7"/>
+    <path d="M345 110 q75 -110 150 0 q-10 -70 -75 -78 q-65 8 -75 78z" fill="#1d120c"/>
+    <path d="M395 205 q25 12 50 0" stroke="#C2375B" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <circle cx="390" cy="140" r="5" fill="#2a1a10"/><circle cx="450" cy="140" r="5" fill="#2a1a10"/>
+    <circle cx="500" cy="175" r="5" fill="#f3ead8"/>
+    <path d="M300 300 q120 -70 240 0z" fill="#14325C"/>
+    <text x="785" y="282" text-anchor="end" fill="#FFC872" font-family="Georgia" font-size="16" font-style="italic">warm lamp key, cool moon rim</text>
+  </svg>
+  <dl class="notes">
+    <dt>Light</dt><dd>Warm lamps and candles (1900 to 2700 K) inside, a low cool moon outside. Shadows keep their colour: navy, plum.</dd>
+    <dt>Colour</dt><dd>Rich and film-like. Red only on the scarf, the lipstick and the bougainvillea.</dd>
+    <dt>Post</dt><dd>Soft bloom on practicals, halation, fine grain, gentle vignette.</dd>
+    <dt>Faces</dt><dd>Always readable and flattering, so lies show in small expressions.</dd>
+    <dt>Risk</dt><dd>Postcard prettiness; the dread has to come from sound and staging.</dd>
+  </dl>
+</section>
+
+<!-- ================= LOOK B ================= -->
+<section class="look" id="lookB">
+  <h2>B — Moonlight Noir</h2>
+  <div class="tag">The beautiful evening is already over.</div>
+  <svg viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="bSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05070a"/><stop offset="1" stop-color="#1c2631"/></linearGradient>
+      <linearGradient id="bSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3E5468"/><stop offset="1" stop-color="#07090C"/></linearGradient>
+      <radialGradient id="bMoon"><stop offset="0" stop-color="#eef3f8"/><stop offset=".4" stop-color="#B9C6D3" stop-opacity=".45"/><stop offset="1" stop-color="#B9C6D3" stop-opacity="0"/></radialGradient>
+      <radialGradient id="bFlare"><stop offset="0" stop-color="#fff0d0"/><stop offset=".25" stop-color="#e0a060" stop-opacity=".7"/><stop offset="1" stop-color="#e0a060" stop-opacity="0"/></radialGradient>
+      <linearGradient id="bWall" x1="1" x2="0"><stop offset="0" stop-color="#9aa3ab"/><stop offset="1" stop-color="#3a3e44"/></linearGradient>
+      <filter id="bGrain"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 .6  0 0 0 0 .65  0 0 0 0 .7  0 0 0 .07 0"/></filter>
+      <radialGradient id="bVig"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".7"/></radialGradient>
+    </defs>
+    <rect width="800" height="500" fill="url(#bSky)"/>
+    <circle cx="620" cy="90" r="110" fill="url(#bMoon)"/><circle cx="620" cy="90" r="24" fill="#eef3f8"/>
+    <rect y="250" width="800" height="250" fill="url(#bSea)"/>
+    <path d="M560 252 l18 -46 l10 10 l12 -30 l16 66 z M610 252 l10 -28 l14 28 z" fill="#05070a"/>
+    <path d="M605 260 q14 60 -6 240 h26 q-12 -150 -20 -240z" fill="#eef3f8" opacity=".35"/>
+    <!-- villa: moon-lit from right, hard shadow -->
+    <path d="M0 140 h360 v260 h-360z" fill="url(#bWall)"/>
+    <path d="M0 130 h372 v14 h-372z" fill="#B9C6D3"/>
+    <path d="M0 144 h372 l-60 60 h-312z" fill="#07090C" opacity=".6"/>
+    <path d="M40 220 v-40 a30 30 0 0 1 60 0 v40z" fill="#07090C"/>
+    <path d="M150 220 v-40 a30 30 0 0 1 60 0 v40z" fill="#07090C"/>
+    <path d="M150 220 v-40 a30 30 0 0 1 60 0 v40z" fill="#c9a070" opacity=".18"/>
+    <path d="M250 400 v-150 a45 45 0 0 1 90 0 v150z" fill="#07090C"/>
+    <path d="M295 400 v-195 a45 45 0 0 1 45 45 v150z" fill="#3E5468" opacity=".6"/>
+    <path d="M250 400 v-150 a45 45 0 0 1 90 0 v150z" fill="none" stroke="#B9C6D3" stroke-width="3"/>
+    <!-- a red scarf end visible through the door -->
+    <path d="M276 352 q8 18 2 40" stroke="#B3122B" stroke-width="6" fill="none"/>
+    <!-- terrace -->
+    <rect y="400" width="800" height="100" fill="#8C8A86"/><rect y="400" width="800" height="100" fill="#07090C" opacity=".5"/>
+    <g fill="#B9C6D3"><rect x="380" y="360" width="420" height="10"/></g>
+    <g fill="#5d6670"><rect x="392" y="370" width="8" height="30"/><rect x="430" y="370" width="8" height="30"/><rect x="468" y="370" width="8" height="30"/><rect x="506" y="370" width="8" height="30"/><rect x="544" y="370" width="8" height="30"/><rect x="582" y="370" width="8" height="30"/><rect x="620" y="370" width="8" height="30"/><rect x="658" y="370" width="8" height="30"/><rect x="696" y="370" width="8" height="30"/><rect x="734" y="370" width="8" height="30"/><rect x="772" y="370" width="8" height="30"/></g>
+    <!-- long moon shadows of balusters -->
+    <g fill="#07090C" opacity=".6"><path d="M392 400 l-30 60 h8 l30 -60z"/><path d="M468 400 l-30 60 h8 l30 -60z"/><path d="M544 400 l-30 60 h8 l30 -60z"/><path d="M620 400 l-30 60 h8 l30 -60z"/><path d="M696 400 l-30 60 h8 l30 -60z"/></g>
+    <g><rect x="700" y="300" width="8" height="100" fill="#05070a"/><circle cx="704" cy="290" r="48" fill="#0d1216"/><g fill="#6d7a62"><circle cx="720" cy="300" r="4"/><circle cx="730" cy="275" r="3"/></g></g>
+    <g><rect x="440" y="310" width="7" height="90" fill="#05070a"/><circle cx="444" cy="300" r="40" fill="#0d1216"/></g>
+    <!-- figure, mostly silhouette, face lit only by flare -->
+    <g transform="translate(520 300)">
+      <path d="M-14 100 l4 -62 q10 -8 20 0 l4 62z" fill="#B9C6D3"/>
+      <path d="M-14 100 l4 -62 q5 -4 10 -4 v66z" fill="#2b3038"/>
+      <circle cx="0" cy="26" r="11" fill="#2b2420"/>
+      <path d="M0 15 a11 11 0 0 1 0 22z" fill="#C99A7E"/>
+      <circle cx="10" cy="44" r="40" fill="url(#bFlare)"/>
+      <circle cx="10" cy="44" r="3" fill="#fff8e0"/>
+    </g>
+    <rect width="800" height="500" filter="url(#bGrain)"/>
+    <rect width="800" height="500" fill="url(#bVig)"/>
+  </svg>
+  <div class="swatches">
+    <div style="background:#B9C6D3"><span>#B9C6D3</span></div><div style="background:#3E5468"><span>#3E5468</span></div><div style="background:#07090C"><span>#07090C</span></div><div style="background:#8C8A86"><span>#8C8A86</span></div><div style="background:#C99A7E"><span>#C99A7E</span></div><div style="background:#B3122B"><span>#B3122B</span></div>
+  </div>
+  <svg viewBox="0 0 800 300" xmlns="http://www.w3.org/2000/svg" id="bFace">
+    <defs>
+      <linearGradient id="bSkin" x1="1" x2="0"><stop offset="0" stop-color="#d9dfe6"/><stop offset=".45" stop-color="#8d8f94"/><stop offset=".55" stop-color="#1b1d21"/><stop offset="1" stop-color="#07090C"/></linearGradient>
+    </defs>
+    <rect width="800" height="300" fill="#07090C"/>
+    <g fill="#B9C6D3" opacity=".12"><rect x="560" y="0" width="30" height="300"/><rect x="620" y="0" width="30" height="300"/><rect x="680" y="0" width="30" height="300"/></g>
+    <ellipse cx="420" cy="150" rx="78" ry="98" fill="url(#bSkin)"/>
+    <path d="M345 110 q75 -110 150 0 q-10 -70 -75 -78 q-65 8 -75 78z" fill="#0b0b0c"/>
+    <path d="M420 205 q12 8 25 0" stroke="#B3122B" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <circle cx="450" cy="140" r="5" fill="#0b0b0c"/>
+    <path d="M300 300 q120 -70 240 0z" fill="#1b1d21"/>
+    <text x="785" y="282" text-anchor="end" fill="#B9C6D3" font-family="Georgia" font-size="16" font-style="italic">split moonlight, half the face in shadow</text>
+  </svg>
+  <dl class="notes">
+    <dt>Light</dt><dd>Hard cool moon key (about 7000 K) through doors and shutters; lamps are small warm pools.</dd>
+    <dt>Colour</dt><dd>Drained to about 40 percent saturation. One red at full strength: the scarf, the lipstick.</dd>
+    <dt>Post</dt><dd>Crisp, cool shadows, stronger vignette, no bloom except candle flames.</dd>
+    <dt>Faces</dt><dd>Split light; a liar's face can sink half into shadow.</dd>
+    <dt>Risk</dt><dd>Can feel cold over hours of play; faces in deep shadow are harder to read and harder to keep clean with Lumen at 60 fps.</dd>
+  </dl>
+</section>
+
+</div>
+
+<div class="rec"><p><strong>Recommendation: Look A</strong>, with one rule borrowed from B: red appears only on the scarf, Lucia's lipstick and the bougainvillea, so red always means danger or desire. The game is hours of faces in conversation, and A keeps every face readable while the night stays deep blue around it.</p></div>
+</body>
+</html>
