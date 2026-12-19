@@ -27,8 +27,8 @@ C02_IT = "L'ASSASSINO\n\nLA VEDOVA\n\nIL TESTIMONE\n\nL'ISPETTORE"
 C02_EN = "Four role cards.\n\nThe Assassin. The Widow. The Witness. The Inspector.\n\nNothing on them says who drew which."
 
 DOCS = [
-    ('DA_C01_Programme', 'The programme', [C01_IT, C01_EN], (-252.0, -52.0, 74.8), 25.0),
-    ('DA_C02_RoleCards', 'The role cards', [C02_IT, C02_EN], (-305.0, -100.0, 74.8), -20.0),
+    ('DA_C01_Programme', 'The programme', [C01_IT, C01_EN], (-252.0, -52.0, 74.8), 25.0, 'T_C01_Programme'),
+    ('DA_C02_RoleCards', 'The role cards', [C02_IT, C02_EN], (-305.0, -100.0, 74.8), -20.0, None),
 ]
 src = I + 'ExampleContent/Data/Documents/DA_ExampleDocument_DanielsLetter_ReaderOnly'
 doc_cls = unreal.load_asset(I + 'Blueprints/Core/BP_DocumentInspectionActor').generated_class()
@@ -37,7 +37,28 @@ for a in eas.get_all_level_actors():
     if str(a.get_folder_path()).startswith('Evidence'):
         eas.destroy_actor(a)
 
-for name, title, pages, loc, yaw in DOCS:
+TEX_SRC = r'C:\Users\jacob\nocturne\art\textures'
+PROPS = '/Game/Nocturne/Props/Paper'
+mel = unreal.MaterialEditingLibrary
+at = unreal.AssetToolsHelpers.get_asset_tools()
+def paper_material(tex_name):
+    # imports art/textures/<tex_name>.png and makes a paper material instance that shows it
+    t = unreal.AssetImportTask()
+    t.filename = TEX_SRC + '\\' + tex_name + '.png'; t.destination_path = PROPS; t.destination_name = tex_name
+    t.automated = True; t.replace_existing = True; t.save = True
+    at.import_asset_tasks([t])
+    tex = unreal.load_asset(PROPS + '/' + tex_name)
+    mi_path = PROPS + '/MI_' + tex_name[2:]
+    if not eal.does_asset_exist(mi_path):
+        at.create_asset('MI_' + tex_name[2:], PROPS, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
+    mi = unreal.load_asset(mi_path)
+    mi.set_editor_property('parent', unreal.load_asset(I + 'ExampleContent/Art/Models/Letters/M_Paper'))
+    mel.set_material_instance_texture_parameter_value(mi, 'BaseColor', tex)
+    mel.set_material_instance_texture_parameter_value(mi, 'PackedMap', unreal.load_asset(I + 'ExampleContent/Art/Models/Letters/Letter1/SM_Paper_Letter1_OcclusionRoughnessMetallic'))
+    eal.save_asset(mi_path)
+    return mi
+
+for name, title, pages, loc, yaw, tex_name in DOCS:
     path = E + name
     if not eal.does_asset_exist(path):
         eal.duplicate_asset(src, path)
@@ -45,6 +66,8 @@ for name, title, pages, loc, yaw in DOCS:
     da.set_editor_property('title', unreal.Text(title))
     da.set_editor_property('text', [unreal.Text(p) for p in pages])
     da.set_editor_property('use_sounds', False)
+    if tex_name:
+        da.set_editor_property('document_material', paper_material(tex_name))
     eal.save_asset(path)
     actor = eas.spawn_actor_from_class(doc_cls, unreal.Vector(*loc), unreal.Rotator(roll=0, pitch=0, yaw=yaw))
     actor.set_actor_label('Evidence_' + name[3:]); actor.set_folder_path('Evidence')
