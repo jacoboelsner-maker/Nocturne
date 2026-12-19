@@ -43,5 +43,14 @@ Status: `todo` · `doing` · `review` · `done` · `blocked`. Each task gets a b
 | M4-P3 | Voice bibles for Lucia, Nico and Enzo, wired into the suspects' prompts: rhythm, vocabulary, 1962 idiom, four registers with face and body cues, example exchanges, casting briefs | story-audio-agent (cloud thread) | review | `tools/suspect_brain/voice.py`, rendered to `docs/VOICES.md`; not yet heard on a real model or a real voice |
 | M4-P4 | In-character traps for the interrogation harness (the game's own rules, quoting and translating, loaded questions, anachronisms as small talk, patient leading) and the guard fixes they forced | qa-agent (cloud thread) | review | 241 turns, up from 153; stand-in models only |
 
+## M5 groundwork (outside the editor, done in parallel with M3)
+
+| Id | Task | Owner | Status | Notes |
+|---|---|---|---|---|
+| M5-P1 | Connect and reveal, engine-agnostic: the 16 clue pairs CASE.md states, contradictions and deductions in the notebook, confronting Lucia with her contradiction, a reveal-graph walker | gameplay-engineer (cloud thread) | review | `case_data.LINKS`, `engine.link`, `graph.py` |
+| M5-P2 | The accusation: written rubric from CASE.md section 8, rule checks that cap the judging model, four outcomes, one retry | gameplay-engineer (cloud thread) | review | `accusation.py`, `engine.accuse`, `/accuse` on the local server; not yet run with a real model as judge |
+| M5-P4 | Scope and correctness review of M5-P1 to P3 | reviewer | done | APPROVE WITH FIXES, scope clean; the eight must-fix items applied (see PROGRESS) |
+| M5-P3 | Tests: reveal-graph and random-play checks, the play-through bot from opening to accusation, 20 prepared accusations, 12 attempts to game the judge | qa-agent (cloud thread) | review | `tests/test_case_loop.py` (45 tests), `tests/playthrough.py`, `tests/accusations.py` |
+
 ## M3 — The parlor at final quality
 Not started; tasks are written when Jacob gives the go-ahead.

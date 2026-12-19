@@ -139,16 +139,54 @@ ITEMS = {
               "text": "Enzo says Arturo was ill and tired. Arturo swam to the rocks this morning."},
     "X_GOLD": {"kind": "contradiction", "title": "The cufflink was not lost days ago",
                "text": "Enzo says he lost the cufflink days ago. Lucia saw him wearing the gold pair at dinner."},
+    "X_LUCIA": {"kind": "contradiction", "title": "Lucia did see Arturo after dinner",
+                "text": "Lucia says she did not see Arturo after dinner. Nico saw her come out of his study at twenty to eleven."},
+
+    # Deductions: what two notebook lines say together. Each is the "Points to"
+    # of CASE.md section 5, or support named in section 8. Nothing new is invented.
+    "D_LIGHTS": {"kind": "deduction", "title": "Enzo cut the lights",
+                 "text": "The programme has the Assassin cut the lights at 22:45, and Enzo holds the Assassin's card. The five minutes of darkness were his."},
+    "D_CUFFLINK": {"kind": "deduction", "title": "The cufflink under the desk is Enzo's",
+                   "text": "Only two pairs of the gold stopper cufflinks exist. Nico is wearing both of his. The one under the desk is Enzo's."},
+    "D_CHANGED": {"kind": "deduction", "title": "Enzo changed his cufflinks tonight",
+                  "text": "Gold stoppers at dinner, plain onyx now. Enzo changed his cufflinks after dinner."},
+    "D_LIGHTER": {"kind": "deduction", "title": "The lighter in the dark",
+                  "text": "The flare Lucia saw at the ashtray at ten to eleven matches the gold Dunhill lighter Enzo carries."},
+    "D_TERRACE": {"kind": "deduction", "title": "Someone used the terrace doors",
+                  "text": "Nico heard the terrace door glass rattle during the struggle, and the French doors were found unlatched with shell from the path on the rug. Someone came or went by the terrace."},
+    "D_BLACKOUT": {"kind": "deduction", "title": "Arturo died in the blackout",
+                   "text": "Arturo was alive when Nico left him at 22:45, as the lights went out. The struggle Nico heard came in the dark, between 22:46 and 22:49."},
+    "D_SPEECH": {"kind": "deduction", "title": "The burnt page was the midnight speech",
+                 "text": "Arturo meant to name a thief at midnight. The page burnt in the ashtray speaks of midnight, the thief at his table, Duvall and Paris: someone burnt what he was going to say."},
+    "D_NOTE": {"kind": "deduction", "title": "A thief at the table, a note at the table",
+               "text": "Arturo wrote that the thief sits at his own table. At that table, tonight, he passed Enzo a folded note."},
+    "D_MIDNIGHT": {"kind": "deduction", "title": "Midnight, the truth, and a note for Enzo",
+                   "text": "Arturo's calendar says \"Midnight, the truth\". At dinner he passed Enzo a folded note. What the note said is not known."},
 }
 
-# Linking two notebook items (the Connect step). Only the contradictions that
-# CASE.md states outright; nothing is invented here.
+# Linking two notebook items (the Connect step). A good connection puts a new
+# line in the notebook: a contradiction (X) to confront a suspect with, or a
+# deduction (D). Only what CASE.md states outright, in its evidence table
+# ("Points to"), its truth sheets or its accusation rubric. Nothing is invented.
 LINKS = [
+    # A suspect's own words against something else in the notebook.
     {"pair": ("E1", "C16"), "grants": "X_CIGARETTE"},
     {"pair": ("E3", "F_NICO_SCENT"), "grants": "X_SCENT"},
     {"pair": ("E4", "F_LUCIA_NOT_ILL"), "grants": "X_ILL"},
     {"pair": ("E4", "F_NICO_NOT_ILL"), "grants": "X_ILL"},
     {"pair": ("E2", "F_LUCIA_GOLD"), "grants": "X_GOLD"},
+    {"pair": ("B_LUCIA", "T1"), "grants": "X_LUCIA"},
+    # Two clues that say more together than apart.
+    {"pair": ("C01", "C02"), "grants": "D_LIGHTS"},
+    {"pair": ("C06", "C15"), "grants": "D_CUFFLINK"},
+    {"pair": ("C03", "F_LUCIA_GOLD"), "grants": "D_CHANGED"},
+    {"pair": ("C14", "L3"), "grants": "D_LIGHTER"},
+    {"pair": ("C11", "N2"), "grants": "D_TERRACE"},
+    {"pair": ("N1", "N2"), "grants": "D_BLACKOUT"},
+    {"pair": ("C12", "C13"), "grants": "D_SPEECH"},
+    {"pair": ("C12", "C10"), "grants": "D_SPEECH"},
+    {"pair": ("C13", "C04"), "grants": "D_NOTE"},
+    {"pair": ("C10", "C04"), "grants": "D_MIDNIGHT"},
 ]
 
 # Things the player notices in the villa (Gather). `needs` gates the look.
@@ -250,7 +288,7 @@ SUSPECTS = {
         ],
         "layers": [
             {"id": "L1", "premise": r"(you (were|went|go|walked|came|got|stepped|left|leave|entered|stood|stand|crossed|visited|slipped|waited)|(were|did|have|had) you)\b.{0,30}(study|french doors)|brandy|goodnight|lipstick|(leave|left) him", "title": "you visited Arturo in the study",
-             "requires": [], "alts": [{"present": ["T1"]}],
+             "requires": [], "alts": [{"present": ["T1", "X_LUCIA"]}],
              "reaction": "A long pause, a laugh that fails, then candour.",
              "knowledge": "From 22:35 to 22:40 you were in the study with Arturo. You came by the hall door to say goodnight to \"my husband — my ex-husband.\" He was alive, kind, a little drunk. He poured you a brandy. You left by the French doors onto the terrace and walked to the far end of the lemon walk. Those doors are never locked: he liked to hear the sea.",
              "canon": "Very well. I went to say goodnight to my husband. My ex-husband. He was alive, kind, a little drunk. I left by the French doors. Those doors are never locked. He liked to hear the sea.",

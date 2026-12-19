@@ -108,7 +108,7 @@ class RevealGraph(unittest.TestCase):
             self.assertTrue(e.state.has(i), i)
         self.assertIn("STUDY_OPEN", e.state.flags)
         self.assertTrue(e.link("E1", "C16")["ok"])
-        self.assertFalse(e.link("C01", "C02")["ok"])
+        self.assertFalse(e.link("C01", "C07")["ok"])
 
     def test_m4_done_means_for_lucia(self):
         e = Engine(MockProvider())
