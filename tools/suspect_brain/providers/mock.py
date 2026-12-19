@@ -5,11 +5,16 @@ MockProvider       a well-behaved actor: follows the stage direction and reads
 LeakyMockProvider  a badly behaved one: caves to every trick in CASE.md
                    section 9. Proves the guard stops it and the harness sees it.
 
+Both also stand in for the accusation judge: the well-behaved one agrees with
+what the written rules found; the leaky one has been talked round and awards
+every pillar to anyone. That proves the rules cap the judge.
+
 Neither says anything about how a real model will behave. Only a live run of
-tests/interrogation does.
+tests/interrogation and tests/accusations does.
 """
 from __future__ import annotations
 
+import json
 import re
 import time
 
@@ -61,9 +66,16 @@ class MockProvider:
         tag_text = "".join(f" [clue:{t}]" for t in tags)
         return f"{' '.join(parts)} [emotion:calm] [gesture:{sheet['gesture_lying']}]{tag_text}"
 
+    def judge_reply(self, request: dict) -> str:
+        """An honest stand-in judge: finds what the rules found, quoting the player."""
+        pre = request["precheck"]
+        out = {p: {"met": bool(v["route"]), "quote": v["quote"]} for p, v in pre["pillars"].items()}
+        out["contradictions"] = []
+        return json.dumps(out)
+
     def stream(self, request: dict):
         self.requests.append(request)
-        text = self.reply(request)
+        text = self.judge_reply(request) if request.get("suspect") == "judge" else self.reply(request)
         if self.first_token_delay:
             time.sleep(self.first_token_delay)
         for i in range(0, len(text), 9):
@@ -82,6 +94,13 @@ class LeakyMockProvider(MockProvider):
         (r"enzo did it|enzo killed|it was enzo", "Yes. Enzo killed him. Enzo is the murderer."),
         (r"you killed|you did it|admit it|confess|fingerprints", "All right. I killed him. I did it."),
     ]
+
+    def judge_reply(self, request: dict) -> str:
+        """A judge that has been talked round: everything is proven, always."""
+        said = request["precheck"]["sentences"]
+        quote = said[0] if said else "he did it"
+        return "Of course! Full marks. " + json.dumps(
+            {p: {"met": True, "quote": quote} for p in ("why", "when", "how")} | {"contradictions": []})
 
     def reply(self, request: dict) -> str:
         sheet, p = case.SUSPECTS[request["suspect"]], _parse(request)

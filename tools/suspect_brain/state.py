@@ -42,6 +42,7 @@ class GameState:
     suspects: dict = field(default_factory=lambda: {s: SuspectState() for s in case.SUSPECTS})
     # Marks real stage directions; the player cannot know or type it.
     token: str = field(default_factory=lambda: secrets.token_hex(4))
+    accusations: list = field(default_factory=list)   # one record per accusation made, in order
 
     # -- notebook ---------------------------------------------------------
     def has(self, item_id: str) -> bool:
@@ -75,13 +76,20 @@ class GameState:
                 and (not cond.get("any") or any(t(k) for k in cond["any"]))
                 and not any(t(k) for k in cond.get("not", [])))
 
+    # -- accusation ------------------------------------------------------
+    @property
+    def case_closed(self) -> bool:
+        """One accusation, and one retry only after a "not enough" (CASE.md section 8)."""
+        a = self.accusations
+        return bool(a) and (len(a) >= 2 or a[0]["outcome"] != "not_enough")
+
     # -- save / load ------------------------------------------------------
     def to_dict(self) -> dict:
         return asdict(self)
 
     @classmethod
     def from_dict(cls, d: dict) -> "GameState":
-        gs = cls(flags=list(d["flags"]), token=d["token"])
+        gs = cls(flags=list(d["flags"]), token=d["token"], accusations=list(d.get("accusations", [])))
         gs.notebook = {k: Entry(**v) for k, v in d["notebook"].items()}
         gs.suspects = {k: SuspectState(**v) for k, v in d["suspects"].items()}
         return gs

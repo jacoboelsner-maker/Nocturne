@@ -41,5 +41,14 @@ Status: `todo` · `doing` · `review` · `done` · `blocked`. Each task gets a b
 | M4-P1 | Suspect conversation brain, engine-agnostic: truth sheets as data, state, prompts, guard, notebook, confront rules, swappable model provider (local model first, D10) | gameplay-engineer (cloud thread) | review | `tools/suspect_brain/`; 27 unit tests pass; not yet run on a real model |
 | M4-P2 | Scripted break-the-suspect interrogation harness (CASE.md section 9) | qa-agent (cloud thread) | review | `tests/interrogation/`; passes on the stand-in models only; a live run needs a local model |
 
+## M5 groundwork (outside the editor, done in parallel with M3)
+
+| Id | Task | Owner | Status | Notes |
+|---|---|---|---|---|
+| M5-P1 | Connect and reveal, engine-agnostic: the 16 clue pairs CASE.md states, contradictions and deductions in the notebook, confronting Lucia with her contradiction, a reveal-graph walker | gameplay-engineer (cloud thread) | review | `case_data.LINKS`, `engine.link`, `graph.py` |
+| M5-P2 | The accusation: written rubric from CASE.md section 8, rule checks that cap the judging model, four outcomes, one retry | gameplay-engineer (cloud thread) | review | `accusation.py`, `engine.accuse`, `/accuse` on the local server; not yet run with a real model as judge |
+| M5-P4 | Scope and correctness review of M5-P1 to P3 | reviewer | done | APPROVE WITH FIXES, scope clean; the eight must-fix items applied (see PROGRESS) |
+| M5-P3 | Tests: reveal-graph and random-play checks, the play-through bot from opening to accusation, 20 prepared accusations, 12 attempts to game the judge | qa-agent (cloud thread) | review | `tests/test_case_loop.py` (45 tests), `tests/playthrough.py`, `tests/accusations.py` |
+
 ## M3 — The parlor at final quality
 Not started; tasks are written when Jacob gives the go-ahead.
