@@ -1,0 +1,256 @@
+# M3 first dressing pass on Lvl_Parlor (docs/M3_ART_PLAN.md): Look A materials on the greybox,
+# architectural detail from simple shapes (beams, skirting, door surrounds, shutters, balustrade,
+# hearth, mirror, shell path), the night lighting plan and the camera grade.
+# Run after build_parlor_blockout.py and create_materials.py. Idempotent: deletes and rebuilds the
+# Dressing/ and Lighting/ outliner folders and re-applies materials. Does not touch Gameplay/.
+# Run through unreal-mcp execute_python. Set the tuning values first (see tools/unreal/dress_parlor_values.py).
+import json
+
+M = '/Game/Nocturne/Materials/'
+CUBE = unreal.load_asset('/Game/LevelPrototyping/Meshes/SM_Cube')          # pivot at the min corner, 100 cm
+CYL = unreal.load_asset('/Engine/BasicShapes/Cylinder')                    # pivot at the centre, 100 x 100
+SPH = unreal.load_asset('/Engine/BasicShapes/Sphere')
+eas = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
+les = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
+_mat = {}
+def mat(name):
+    if name not in _mat:
+        _mat[name] = unreal.load_asset(M + name)
+        if _mat[name] is None:
+            raise Exception('missing material ' + name)
+    return _mat[name]
+
+actors = {a.get_actor_label(): a for a in eas.get_all_level_actors()}
+for a in list(actors.values()):
+    if str(a.get_folder_path()).split('/')[0] in ('Dressing', 'Lighting'):
+        eas.destroy_actor(a)
+warn = []
+
+# ---------- 1. materials on the greybox ----------
+ASSIGN = {
+    'MI_Terracotta': ['Parlor_Floor'],
+    'MI_Plaster_White': ['Parlor_Ceiling', 'Wall_N_West', 'Wall_N_East', 'Wall_N_OverDoor', 'Wall_W_North', 'Wall_W_South',
+                         'Wall_W_OverDoor', 'Wall_E', 'Door_Service_Closed'] + ['Wall_S_Pier_%d' % i for i in range(4)] + ['Wall_S_OverDoor_%d' % i for i in range(3)],
+    'MI_Stucco_White': ['Study_Wall_W', 'Study_Wall_E', 'Study_Wall_OverDoor'],
+    'MI_Walnut_Dark': ['Door_Hall_Closed', 'CoffeeTable', 'CardTable', 'Radiogram', 'WritingDesk'] + ['CardChair_%d' % i for i in range(4)],
+    'MI_Limestone_Honey': ['Fireplace_Surround', 'Fireplace_Mantel', 'Terrace_Floor'],
+    'MI_Limestone_Weathered': ['LemonWalk_Planter_E'],
+    'MI_Shutter_Green': ['Door_Study_French_Closed'],
+    'MI_Velvet_Ultramarine': ['Sofa'],
+    'MI_Linen_Ivory': ['Armchair_N', 'Armchair_S'],
+    'MI_Brass': ['DrinksTrolley', 'Lamp_Standard_NE', 'Lamp_Standard_SW'],
+    'MI_Rug_Navy': ['Rug'],
+    'MI_Iron_White': ['Terrace_Table'],
+    'MI_Sea_Night': ['Sea'],
+}
+for m, labels in ASSIGN.items():
+    for l in labels:
+        if l in actors:
+            actors[l].static_mesh_component.set_material(0, mat(m))
+        else:
+            warn.append('no actor ' + l)
+
+def resize(label, x0, y0, z0, x1, y1, z1):
+    a = actors.get(label)
+    if a:
+        a.set_actor_location(unreal.Vector(x0, y0, z0), False, True)
+        a.set_actor_scale3d(unreal.Vector((x1 - x0) / 100.0, (y1 - y0) / 100.0, (z1 - z0) / 100.0))
+resize('Rug', -100, -200, 0, 520, 200, 1)                      # clear of the hearth
+resize('Lamp_Standard_NE', 552, -348, 0, 558, -342, 150)       # the box becomes the brass stem
+resize('Lamp_Standard_SW', -548, 342, 0, -542, 348, 150)
+# The solid greybox balustrades stay as collision only; the visible balustrade is built below.
+for l in ('Balustrade_S', 'Balustrade_W'):
+    if l in actors:
+        actors[l].static_mesh_component.set_editor_property('visible', False)
+        actors[l].static_mesh_component.set_editor_property('cast_shadow', False)
+
+# ---------- 2. dressing from simple shapes ----------
+made = [0]
+def box(label, x0, y0, z0, x1, y1, z1, m, folder='Dressing/Architecture', collide=False, shadow=True):
+    a = eas.spawn_actor_from_object(CUBE, unreal.Vector(min(x0, x1), min(y0, y1), min(z0, z1)))
+    a.set_actor_scale3d(unreal.Vector(abs(x1 - x0) / 100.0, abs(y1 - y0) / 100.0, abs(z1 - z0) / 100.0))
+    a.set_actor_label(label); a.set_folder_path(folder)
+    c = a.static_mesh_component
+    c.set_material(0, mat(m))
+    c.set_editor_property('cast_shadow', shadow)
+    if not collide:
+        c.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+    made[0] += 1
+    return a
+
+def cyl(label, x, y, z0, z1, dia, m, folder='Dressing/Architecture', shadow=True, mesh=None):
+    a = eas.spawn_actor_from_object(mesh or CYL, unreal.Vector(x, y, (z0 + z1) / 2.0))
+    a.set_actor_scale3d(unreal.Vector(dia / 100.0, dia / 100.0, (z1 - z0) / 100.0))
+    a.set_actor_label(label); a.set_folder_path(folder)
+    c = a.static_mesh_component
+    c.set_material(0, mat(m))
+    c.set_editor_property('cast_shadow', shadow)
+    c.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+    made[0] += 1
+    return a
+
+A = 'Dressing/Architecture'
+# Ceiling beams, north to south
+for i, x in enumerate((-500, -250, 0, 250, 500)):
+    box('Beam_%d' % i, x - 10, -400, 375, x + 10, 400, 400, 'MI_Walnut_Dark')
+# Majolica border band in the floor, 40 wide, 60 in from the walls (1 mm proud of the floor)
+box('Floor_Border_N', -540, -340, 0, 540, -300, 0.3, 'MI_Majolica_Blue', shadow=False)
+box('Floor_Border_S', -540, 300, 0, 540, 340, 0.3, 'MI_Majolica_Blue', shadow=False)
+box('Floor_Border_W', -540, -300, 0, -500, 300, 0.3, 'MI_Majolica_Blue', shadow=False)
+box('Floor_Border_E', 500, -300, 0, 540, 300, 0.3, 'MI_Majolica_Blue', shadow=False)
+# Skirting 15 high x 2 deep, broken at the doors and the fireplace
+SK = 'MI_Limestone_Honey'
+box('Skirt_N_W', -600, -400, 0, -72, -398, 15, SK); box('Skirt_N_E', 72, -400, 0, 600, -398, 15, SK)
+box('Skirt_W_N', -600, -400, 0, -598, -320, 15, SK); box('Skirt_W_S', -600, -220, 0, -598, 400, 15, SK)
+box('Skirt_E_N', 598, -400, 0, 600, -110, 15, SK); box('Skirt_E_S', 598, 110, 0, 600, 400, 15, SK)
+openings = [(-480, -320), (-80, 80), (320, 480)]
+xs = [-600] + [v for o in openings for v in o] + [600]
+for i in range(0, len(xs), 2):
+    box('Skirt_S_%d' % (i // 2), xs[i], 398, 0, xs[i + 1], 400, 15, SK)
+# Hall door: limestone architrave, brass knobs
+box('HallDoor_Arch_W', -72, -402, 0, -60, -398, 232, SK); box('HallDoor_Arch_E', 60, -402, 0, 72, -398, 232, SK)
+box('HallDoor_Arch_Top', -72, -402, 220, 72, -398, 232, SK)
+box('HallDoor_Split', -0.5, -415.5, 0, 0.5, -414.5, 220, 'MI_Soot_Black', shadow=False)
+cyl('HallDoor_Knob_W', -8, -412, 97, 103, 6, 'MI_Brass', mesh=SPH); cyl('HallDoor_Knob_E', 8, -412, 97, 103, 6, 'MI_Brass', mesh=SPH)
+cyl('ServiceDoor_Knob', -612, -230, 97, 103, 5, 'MI_Brass', mesh=SPH)
+# South doors: limestone thresholds and surrounds, shutters folded back outside, linen curtains inside
+for j, (a0, a1) in enumerate(openings):
+    box('Threshold_%d' % j, a0, 400, 0, a1, 430, 2, SK, collide=False, shadow=False)
+    box('DoorFrame_%d_W' % j, a0, 398, 0, a0 + 6, 432, 260, 'MI_Shutter_Green')
+    box('DoorFrame_%d_E' % j, a1 - 6, 398, 0, a1, 432, 260, 'MI_Shutter_Green')
+    box('DoorFrame_%d_Top' % j, a0, 398, 254, a1, 432, 260, 'MI_Shutter_Green')
+    box('Shutter_%d_W' % j, a0 - 80, 430, 0, a0 - 2, 434, 260, 'MI_Shutter_Green')
+    box('Shutter_%d_E' % j, a1 + 2, 430, 0, a1 + 80, 434, 260, 'MI_Shutter_Green')
+    box('Curtain_%d_W' % j, a0 - 34, 388, 20, a0 - 4, 396, 320, 'MI_Linen_Ivory')
+    box('Curtain_%d_E' % j, a1 + 4, 388, 20, a1 + 34, 396, 320, 'MI_Linen_Ivory')
+    box('CurtainRod_%d' % j, a0 - 45, 390, 320, a1 + 45, 393, 323, 'MI_Brass', shadow=False)
+# Study French doors (closed, dark): frame and shutters
+box('StudyDoor_Split', 1009.5, 409.5, 0, 1010.5, 420.5, 260, 'MI_Soot_Black', shadow=False)
+box('StudyShutter_W', 850, 430, 0, 928, 434, 260, 'MI_Shutter_Green'); box('StudyShutter_E', 1092, 430, 0, 1170, 434, 260, 'MI_Shutter_Green')
+box('StudyThreshold', 930, 420, 0, 1090, 432, 2, SK, shadow=False)
+# Fireplace: unlit. Firebox, marble hearth, smoked mirror in a brass frame over the mantel
+box('Firebox', 556, -55, 0, 561, 55, 90, 'MI_Brick_Soot', shadow=False)
+box('Hearth_Slab', 520, -120, 0, 600, 120, 3, 'MI_Marble_White', shadow=False)
+box('Mirror_Frame', 596, -84, 161, 600, 84, 289, 'MI_Brass')
+box('Mirror_Glass', 595, -80, 165, 597, 80, 285, 'MI_Mirror_Smoked', shadow=False)
+# Shell path outside the study doors (clue C11 needs this surface)
+box('Shell_Path', 630, 430, 0, 1400, 550, 0.5, 'MI_Shell_White', 'Dressing/Terrace', shadow=False)
+# Planter widened to 90 cm for the lemon trees (keeps collision)
+box('Planter_Body', 1340, 430, 0, 1400, 900, 120, 'MI_Limestone_Weathered', 'Dressing/Terrace', collide=True)
+# Balustrade: plinth, rail, piers and turned balusters along the south and west edges
+T = 'Dressing/Terrace'
+LW = 'MI_Limestone_Weathered'
+box('Bal_S_Plinth', -630, 900, 0, 1430, 930, 15, LW, T); box('Bal_S_Rail', -630, 900, 80, 1430, 930, 100, LW, T)
+box('Bal_W_Plinth', -660, 430, 0, -630, 930, 15, LW, T); box('Bal_W_Rail', -660, 430, 80, -630, 930, 100, LW, T)
+pier_x = list(range(-630, 1431, 294))
+for i, x in enumerate(pier_x):
+    px = min(x, 1390)
+    box('Bal_S_Pier_%d' % i, px, 895, 0, px + 40, 935, 110, LW, T)
+n = 0
+x = -610
+while x < 1425:
+    if not any(px - 5 <= x <= px + 45 for px in pier_x):
+        cyl('Baluster_S_%d' % n, x, 915, 15, 80, 11, LW, T); n += 1
+    x += 24
+y = 450
+while y < 895:
+    cyl('Baluster_W_%d' % n, -645, y, 15, 80, 11, LW, T); n += 1
+    y += 24
+# Stone bench on the lemon walk (the ashtray clue sits here later)
+box('Bench_Seat', 1125, 850, 39, 1275, 895, 45, LW, T, collide=True); box('Bench_Leg_W', 1135, 855, 0, 1150, 890, 39, LW, T); box('Bench_Leg_E', 1250, 855, 0, 1265, 890, 39, LW, T)
+
+# Simple set dressing that carries the light: shades, candles, clock, baize, wall lanterns
+P = 'Dressing/Props'
+cyl('Shade_NE', 555, -345, 125, 160, 45, 'MI_Lampshade_Cream', P, shadow=False); cyl('Shade_SW', -545, 345, 125, 160, 45, 'MI_Lampshade_Cream', P, shadow=False)
+box('CardTable_Baize', -328, -128, 74, -232, -32, 74.4, 'MI_Baize_Green', P, shadow=False)
+cyl('Candlestick', -280, -80, 74.4, 84, 6, 'MI_Brass', P); cyl('Candle', -280, -80, 84, 92, 2.2, 'MI_Linen_Ivory', P); cyl('Candle_Flame', -280, -80, 92.3, 95, 1.2, 'MI_Candle_Flame', P, shadow=False, mesh=SPH)
+box('Mantel_Clock', 565, -15, 155, 580, 15, 195, 'MI_Walnut_Dark', P); cyl('Mantel_Clock_Face', 564.6, 0, 170, 190, 20, 'MI_Brass', P, shadow=False, mesh=SPH)
+actors_face = eas.get_all_level_actors()
+for sgn, nm in ((-1, 'N'), (1, 'S')):
+    cyl('Mantel_Candelabra_%s' % nm, 572, 90 * sgn, 155, 180, 5, 'MI_Brass', P)
+    box('Mantel_Candelabra_%s_Arm' % nm, 571, 90 * sgn - 11, 178, 573, 90 * sgn + 11, 180, 'MI_Brass', P)
+    for k in (-10, 0, 10):
+        cyl('Mantel_Candle_%s_%d' % (nm, k), 572, 90 * sgn + k, 180, 192, 2, 'MI_Linen_Ivory', P)
+        cyl('Mantel_Flame_%s_%d' % (nm, k), 572, 90 * sgn + k, 192.3, 195, 1.2, 'MI_Candle_Flame', P, shadow=False, mesh=SPH)
+cyl('DeskLamp_Stem', 170, -370, 76, 100, 3, 'MI_Brass', P); cyl('DeskLamp_Shade', 170, -370, 98, 116, 20, 'MI_Lampshade_Cream', P, shadow=False)
+box('Sconce_Plate', -84, -400, 172, -76, -398, 188, 'MI_Brass', P); cyl('Sconce_Shade', -80, -392, 172, 188, 12, 'MI_Lampshade_Cream', P, shadow=False)
+box('Radiogram_Dial', -555, 50, 66, -554.5, 70, 72, 'MI_Lampshade_Cream', P, shadow=False)
+for nm, x in (('W', -200), ('E', 200)):
+    box('Lantern_%s' % nm, x - 10, 431, 215, x + 10, 446, 250, 'MI_Iron_Black', P); box('Lantern_%s_Glass' % nm, x - 7, 446, 220, x + 7, 447, 245, 'MI_Lampshade_Cream', P, shadow=False)
+cyl('Hurricane_Base', 250, 670, 75, 80, 12, 'MI_Brass', T); cyl('Hurricane_Flame', 250, 670, 84, 88, 1.5, 'MI_Candle_Flame', T, shadow=False, mesh=SPH)
+box('Painting_Frame', -600, 140, 135, -597, 260, 225, 'MI_Brass', P); box('Painting_Canvas', -597, 146, 141, -596.5, 254, 219, 'MI_Sea_Night', P, shadow=False)
+box('Bookcase', -450, -400, 0, -210, -365, 220, 'MI_Walnut_Dark', P, collide=True)
+
+# ---------- 3. lighting, Look A, night ----------
+L = 'Lighting'
+def setp(obj, **kw):
+    for k, v in kw.items():
+        try:
+            obj.set_editor_property(k, v)
+        except Exception as e:
+            warn.append('%s.%s: %s' % (type(obj).__name__, k, str(e)[:60]))
+
+moon = eas.spawn_actor_from_class(unreal.DirectionalLight, unreal.Vector(0, 0, 1000), unreal.Rotator(roll=0, pitch=-28, yaw=-115))
+moon.set_actor_label('Moon'); moon.set_folder_path(L)
+mc = moon.light_component
+mc.set_intensity(MOON_LUX); mc.set_light_color(unreal.LinearColor(0.62, 0.75, 1.0, 1.0))
+setp(mc, atmosphere_sun_light=True, light_source_angle=0.6, volumetric_scattering_intensity=1.0)
+sky = eas.spawn_actor_from_class(unreal.SkyLight, unreal.Vector(0, 0, 800))
+sky.set_actor_label('SkyLight'); sky.set_folder_path(L)
+setp(sky.light_component, real_time_capture=True)
+sky.light_component.set_intensity(SKY_INTENSITY)
+atmo = eas.spawn_actor_from_class(unreal.SkyAtmosphere, unreal.Vector(0, 0, 0))
+atmo.set_actor_label('SkyAtmosphere'); atmo.set_folder_path(L)
+fog = eas.spawn_actor_from_class(unreal.ExponentialHeightFog, unreal.Vector(0, 0, -200))
+fog.set_actor_label('HeightFog'); fog.set_folder_path(L)
+setp(fog.component, fog_density=0.008, fog_height_falloff=0.2, volumetric_fog=True, volumetric_fog_scattering_distribution=0.3)
+
+def lamp(label, x, y, z, cd, radius, kelvin, src, shadows):
+    l = eas.spawn_actor_from_class(unreal.PointLight, unreal.Vector(x, y, z))
+    l.set_actor_label(label); l.set_folder_path(L)
+    c = l.point_light_component
+    setp(c, intensity_units=unreal.LightUnits.CANDELAS)
+    c.set_intensity(cd * LAMP_SCALE); c.set_attenuation_radius(radius)
+    setp(c, use_temperature=True, temperature=kelvin, source_radius=src, cast_shadows=shadows)
+    return l
+lamp('Lamp_NE', 555, -345, 140, 60, 900, 2700, 8, True)
+lamp('Lamp_SW', -545, 345, 140, 60, 900, 2700, 8, True)
+lamp('Candle_CardTable', -280, -80, 97, 8, 350, 1900, 1, True)
+lamp('Lamp_Desk', 170, -370, 108, 20, 450, 2700, 5, False)
+lamp('Sconce_Trolley', -80, -388, 180, 20, 500, 2700, 5, False)
+lamp('Candles_Mantel_N', 566, -90, 197, 6, 300, 1900, 2, False)
+lamp('Candles_Mantel_S', 566, 90, 197, 6, 300, 1900, 2, False)
+lamp('Radiogram_Dial_Light', -548, 60, 70, 1.5, 150, 2200, 2, False)
+lamp('Lantern_W_Light', -200, 455, 232, 5, 600, 2700, 5, False)
+lamp('Lantern_E_Light', 200, 455, 232, 5, 600, 2700, 5, False)
+lamp('Candle_Terrace', 250, 670, 92, 6, 400, 1900, 1, True)
+# No light east of x = 630: the lemon walk and study doors are moonlit only (the story needs it).
+
+def ppv(label, loc, scale, unbound, bias, priority):
+    v = eas.spawn_actor_from_class(unreal.PostProcessVolume, unreal.Vector(*loc))
+    v.set_actor_label(label); v.set_folder_path(L)
+    v.set_actor_scale3d(unreal.Vector(*scale))
+    setp(v, unbound=unbound, blend_radius=150.0, priority=priority)
+    s = v.settings
+    setp(s, override_auto_exposure_method=True, auto_exposure_method=unreal.AutoExposureMethod.AEM_MANUAL,
+         override_auto_exposure_bias=True, auto_exposure_bias=bias,
+         override_auto_exposure_apply_physical_camera_exposure=True, auto_exposure_apply_physical_camera_exposure=False)
+    return v, s
+g, s = ppv('PPV_Global', (0, 0, 0), (1, 1, 1), True, EXPOSURE_TERRACE, 0.0)
+setp(s, override_bloom_intensity=True, bloom_intensity=0.6, override_bloom_threshold=True, bloom_threshold=-1.0,
+     override_film_slope=True, film_slope=0.85, override_film_toe=True, film_toe=0.5, override_film_shoulder=True, film_shoulder=0.35,
+     override_color_saturation=True, color_saturation=unreal.Vector4(1.10, 1.10, 1.10, 1.0),
+     override_color_gain_shadows=True, color_gain_shadows=unreal.Vector4(0.94, 0.96, 1.08, 1.0),
+     override_color_gain_highlights=True, color_gain_highlights=unreal.Vector4(1.05, 1.00, 0.92, 1.0),
+     override_film_grain_intensity=True, film_grain_intensity=0.25,
+     override_vignette_intensity=True, vignette_intensity=0.35,
+     override_scene_fringe_intensity=True, scene_fringe_intensity=0.0,
+     override_motion_blur_amount=True, motion_blur_amount=0.0,
+     override_white_temp=True, white_temp=WHITE_TEMP)
+g.set_editor_property('settings', s)
+# PostProcessVolume's default brush is a 200 cm cube centred on the actor
+p, s = ppv('PPV_Parlor', (0, 0, 200), (6.0, 4.0, 2.0), False, EXPOSURE_PARLOR, 1.0)
+p.set_editor_property('settings', s)
+
+les.save_current_level()
+json.dumps({'dressing_pieces': made[0], 'balusters': n, 'warnings': warn})
