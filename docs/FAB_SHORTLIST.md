@@ -48,7 +48,7 @@ close-up is **hero** unless noted.
 | 3 | [Clay Terracotta Tiles](https://www.fab.com/listings/3ff2e937-0a41-4ff4-99af-472f3a9a71c9) | Terrace floor | |
 | 4 | [Marble Checkered Floor](https://www.fab.com/listings/b0fc2d7b-07ae-4777-8b3e-474ed0a047e7) | Study or hall floor | |
 | 5 | [Broken Shells Ground](https://www.fab.com/listings/e198d66e-b58e-4dfa-bb90-e3bf1ccadb0f) | The crushed white shell of the terrace path | This is clue C11 (shell grit on the study rug), so the path surface matters to the case. |
-| 6 | Historic Mansion collection: [sofa](https://www.fab.com/listings/94920371-7a6f-424b-aa31-163ad7b678bf), [chair](https://www.fab.com/listings/d9424843-ce5b-49c7-a500-0ba6d78f891e), [clock](https://www.fab.com/listings/9e3c20e3-ff5e-4904-945a-fec86c4c271f), [candelabra](https://www.fab.com/listings/8ecd64e2-79e8-415e-99b5-7f18a654aa5d), [wardrobe](https://www.fab.com/listings/5e55e9c5-f523-4ce2-a2e1-e2f6af0f68cc) | Dark old furniture, the parlor clock (the player's timekeeper), candle holders | Search Fab for "Historic Mansion" to see the whole set. The pieces are scanned as "old", so the wear needs toning down for a lived-in rich man's house. |
+| 6 | Historic Mansion collection: [sofa](https://www.fab.com/listings/94920371-7a6f-424b-aa31-163ad7b678bf), [chair](https://www.fab.com/listings/d9424843-ce5b-49c7-a500-0ba6d78f891e), [clock](https://www.fab.com/listings/9e3c20e3-ff5e-4904-945a-fec86c4c271f), [candelabra](https://www.fab.com/listings/8ecd64e2-79e8-415e-99b5-7f18a654aa5d), [wardrobe](https://www.fab.com/listings/5e55e9c5-f523-4ce2-a2e1-e2f6af0f68cc), [desk](https://www.fab.com/listings/7b271b7d-0c03-4543-b77e-d02d221123cc) | Arturo's study desk, dark old furniture, the parlor clock (the player's timekeeper), candle holders | Search Fab for "Historic Mansion" to see the whole set. The pieces are scanned as "old", so the wear needs toning down for a lived-in rich man's house. |
 | 7 | [Urban European Park Railing Stone Large](https://www.fab.com/listings/b388e006-dcf2-47d8-9fc1-093e5d32f52e) | Terrace balustrade | |
 | 8 | [Limestone Rocks](https://www.fab.com/listings/796fb016-84b1-4920-82b1-ebde6dd40910) | The cliff below the terrace | Honey limestone, right for Capri. The Nordic cliff scans are dark granite and wrong. |
 | 9 | [Lemon](https://www.fab.com/listings/2eb71f80-8214-496b-95c3-7f106b3c2d2f), [Bougainvillea Flower](https://www.fab.com/listings/134c08c4-471e-4902-ab3a-9d9ab77791cf), [English Ivy](https://www.fab.com/listings/3b14e8ce-d4fe-4efa-af61-16335108b36f), [Ceramic Flower Pot](https://www.fab.com/listings/4d45a563-bbda-48af-b13d-8415640fbf37) | Fruit bowl and fallen lemons, the red bougainvillea (one of the three allowed reds), wall ivy, garden pots | The bougainvillea is a leaf and petal texture sheet, not a finished plant: someone has to build the vine from it. |
@@ -163,20 +163,34 @@ These came up in the sweep and look tempting. Each is outside the loop, against 
 | Old Telephones, any knife prop | CASE.md: there is no phone on the island and no knife in the case. |
 | Portrait and painting packs (Paintings: Portraits No.01, Random Paintings Vol.17), Coastal Limestone Rocks (Avelia) | Fab's listing data flags them as AI-generated. Under the quality bar that makes them background only, and 200 generated faces on a murder victim's wall invite the wrong questions. |
 
-## Gaps: nothing good and free was found
+## Gaps, and how the need changes to fit what is free
 
-These will need Megascans kit-bashing, our own modelling, Meshy with a close-up review, or a purchase Jacob approves.
+Jacob's direction, 19 December 2026: where the thing we wanted is not free, change the need to fit what is,
+if we can. Each swap below keeps every clue in CASE.md working. None of them changes who did it, a clue's
+meaning or a reveal. Where a word in STYLE.md or CASE.md would change, it is named so the director can
+record it in DECISIONS.md.
 
-1. **A lemon tree.** The lemon walk is a named place and no free lemon or citrus tree exists on Fab. Only the fruit is free. The nearest free stand-in is a Megaplants broadleaf re-dressed with the Megascans lemon.
-2. **True Vietri majolica tiles** in blue, yellow and green.
-3. **Period wardrobe for MetaHumans:** white dinner jackets, a midnight-blue silk gown, pearls, 1950s star hair. Epic's free MetaHuman clothes are hoodies, jeans and techwear.
-4. **Perfume bottles** worth a close-up. Free ones are single uploads with no ratings or fantasy potions. This is the victim's trade, so it deserves hero quality.
-5. **French doors and louvred shutters** in a Mediterranean style.
-6. **Olivetti typewriter, Dunhill-style lighter, cufflinks, the red silk scarf.** Evidence objects C05, C06, C14 and C15 have no free match and must be made.
-7. **A floor-standing radiogram and a drinks trolley.**
-8. **Cicadas, a knocking shutter, a quarter-hour clock chime, ice in a glass.** Fab's free sound is thin here. ElevenLabs sound effects or a free sound library would fill it.
-9. **Period Italian music.** Already planned for Suno.
-10. **Lip sync.** No free lip-sync plugin on Fab lists 5.9. The engine's own MetaHuman audio-driven animation remains the route for M4.
+| # | We wanted | Free on Fab instead | What changes |
+|---|---|---|---|
+| 1 | Lemon trees for the lemon walk | [Megaplants: Japanese Medlar](https://www.fab.com/listings/cda29265-b74d-4210-82e0-b5e9ed28809d) (the loquat, a glossy evergreen grown all along that coast) or the Megascans scanned fruit trees ([medium](https://www.fab.com/listings/71866bb1-23db-4cb8-bda8-4fc497e3cc09), [small](https://www.fab.com/listings/fe1dabeb-8ea1-4d0a-9f83-08e47b64ac51)), hung and littered with the scanned [Megascans Lemon](https://www.fab.com/listings/2eb71f80-8214-496b-95c3-7f106b3c2d2f) | Nothing in the text. At night, a dark glossy tree carrying real scanned lemons reads as a lemon tree. If it does not convince in the editor, the fallback is to rename the place "the pine walk" under [Aleppo pines](https://www.fab.com/listings/a441387b-c3e0-4982-82c4-5f661ccca6dd), which touches CASE.md and the suspect data. |
+| 2 | Vietri majolica tiles | Megascans [Patterned Floor Tiles](https://www.fab.com/listings/f9c3e6dd-6e89-472d-b103-2288b8e77aab), [Flower Patterned Tiles](https://www.fab.com/listings/b34d5282-4f36-41ba-b348-b367932f5e7d), [Patterned Tiles](https://www.fab.com/listings/5ea22d1f-a977-43b1-bc8f-33b8d7a2d1eb), recoloured to blue, yellow and green | STYLE.md section 3: "Vietri majolica tiles" becomes "patterned cement tiles in majolica colours". Period-correct for a 1920s Italian villa. |
+| 3 | Hero perfume bottles | [Archive Bottle Collection](https://www.fab.com/listings/f977e97d-bb00-424f-be34-88628f5d8cc5) and [Apothecary Bottles](https://www.fab.com/listings/daf9be55-046d-4b08-8628-2c05ff681458) (both Krag Studio, **CC BY**), the [Faceted Glass Decanter with Stopper](https://www.fab.com/listings/0f6d287b-eb0a-4d32-9680-5b69c2ffa966) (**CC BY**), all wearing the free hero glass material (pick 16) | Arturo's perfumes sit in a perfumer's working bottles and cut-glass decanters, not branded retail bottles. That suits a man who makes the stuff, and the decanter's faceted stopper echoes the stopper-shaped cufflink (C06). |
+| 4 | A floor-standing radiogram | The [1940s Vintage Radio](https://www.fab.com/listings/c88fa413-832e-428a-80c9-c943b05c5e93) standing on a Megascans [Historic Mansion dresser](https://www.fab.com/listings/fdd7a7ca-f2ce-42b5-b62f-2a7cfbc7f400) | "Radiogram" becomes "the radio" in STYLE.md and the parlor list in CASE.md. A 1940s set in a 1962 villa is honest wear. |
+| 5 | A drinks trolley | [Vintage Serving Table](https://www.fab.com/listings/90e9c86a-19e7-4a66-97a6-41b0001e577c) (Nichgon) dressed with the decanter and Megascans glasses | "Drinks trolley" becomes "drinks table" in the parlor list. |
+| 6 | Mediterranean French doors and shutters | Megascans [Painted Wooden Door](https://www.fab.com/listings/d2f56968-9535-4d2e-985d-816e718b74b5), [Old Wooden Window](https://www.fab.com/listings/a093a890-4f09-4575-adde-e316f16d7bb5) and [arched window](https://www.fab.com/listings/d1a6cbd5-07fc-4f57-aa14-7a7ad1b1bcf0); [Shutter 1](https://www.fab.com/listings/d387dc18-f1d1-463c-91e1-5990bd0b69e4) and [Shutter 2](https://www.fab.com/listings/fa6e2ca6-6d66-40aa-8b24-9a9007d46bd7) (Unreality3D, **CC BY**) | The study's terrace doors become a pair of glazed doors built from the scanned window and door pieces. They must stay glass: the case needs the rattle Nico hears and the view from the garden steps. |
+| 7 | Enzo's gold Dunhill lighter (C14) | [Vintage Lighter: Komet 300](https://www.fab.com/listings/e3f2a214-0ff4-4c64-b627-55fb78667226) (Fantom Matter, unrated) given a gold material | "Gold Dunhill" becomes "a gold petrol lighter". STYLE.md already says no real brands, so this is a fix as well as a saving. Needs the 50 cm review, since it is in his hand in every interview. |
+| 8 | The red silk scarf (C05) | No asset. A cloth sheet made in the engine with a silk material from the free [Fabric pack](https://www.fab.com/listings/56541b76-497a-4b76-b497-0016761b98ef) | Nothing. |
+| 9 | Olivetti typewriter | Dropped | It was allowed dressing, not a clue. The carbon copy (C08) only needs to look typed. |
+| 10 | Lucia's pearls | [Two Pearl Necklaces](https://www.fab.com/listings/654d0f31-1e0c-4604-810e-f5e17c2b38a6) (1.imkali, unrated) | Nothing, if it passes review. |
+| 11 | Enzo's Turkish cigarettes | Megascans cigarette scans ([new](https://www.fab.com/listings/41f1c993-4dd8-4e1d-bf51-99e21255027c), [burned](https://www.fab.com/listings/a8436206-2b3e-4fe4-86d2-4cdaee6a0c9d)) | Nothing. The lemon walk ashtray still holds no cigarette end (C16). |
+
+### Still not free after changing the need
+
+1. **Dinner jackets and Lucia's gown.** No free period clothing for MetaHumans exists on Fab, and no swap hides it: all three suspects are on screen for hours. Interviews are framed from the chest up, so only collars, lapels and shoulders need to be good. First check what MetaHuman Creator's own wardrobe offers inside the engine, which was not part of this sweep.
+2. **The stopper cufflinks (C06, C15).** The shape carries the plot, so it has to be made. It is a tiny, simple object: a good Meshy candidate with a close-up review.
+3. **Cicadas, a knocking shutter, the quarter-hour chime, ice in a glass.** Fab's free sound does not cover them. ElevenLabs sound effects, once connected, is the planned route.
+4. **Period Italian music.** Already planned for Suno.
+5. **Lip sync.** No free plugin lists 5.9. The engine's own MetaHuman audio-driven animation is the route for M4.
 
 ## Credits owed if the CC BY picks are used
 
