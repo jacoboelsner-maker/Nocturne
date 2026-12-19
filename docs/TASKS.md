@@ -52,5 +52,10 @@ Status: `todo` · `doing` · `review` · `done` · `blocked`. Each task gets a b
 | M5-P4 | Scope and correctness review of M5-P1 to P3 | reviewer | done | APPROVE WITH FIXES, scope clean; the eight must-fix items applied (see PROGRESS) |
 | M5-P3 | Tests: reveal-graph and random-play checks, the play-through bot from opening to accusation, 20 prepared accusations, 12 attempts to game the judge | qa-agent (cloud thread) | review | `tests/test_case_loop.py` (45 tests), `tests/playthrough.py`, `tests/accusations.py` |
 
+## Across milestones
+| ID | Task | Owner | Status | Notes |
+|---|---|---|---|---|
+| X-1 | Sweep Fab for free assets and systems; ranked shortlist, flagged list, swaps where a need changes to fit a free asset (D11) | art-agent (cloud thread) | review | `docs/FAB_SHORTLIST.md`; reviewer: APPROVE WITH FIXES, fixes applied; nothing opened in Unreal yet |
+
 ## M3 — The parlor at final quality
 Not started; tasks are written when Jacob gives the go-ahead.
