@@ -142,7 +142,7 @@ def oai_error(message, code=None, type_=None):
 
 class OpenAIAndGrok(Served):
     def test_openai_streams_with_the_players_key(self):
-        p, fake = self.hosted("openai")
+        p, fake = self.hosted("openai", model="best")
         self.assertEqual("".join(p.stream(request_for())), "".join(LINE))
         seen = fake.seen[0]
         self.assertEqual(seen["path"], "/v1/chat/completions")
@@ -157,8 +157,8 @@ class OpenAIAndGrok(Served):
         self.assertEqual(body["messages"][0]["role"], "system")
         self.assertEqual(p.last_usage["prompt_tokens"], 1800)
 
-    def test_fast_models_do_not_think(self):
-        p, fake = self.hosted("openai", model="fast")
+    def test_the_default_is_the_cheap_model_and_it_does_not_think(self):
+        p, fake = self.hosted("openai")
         list(p.stream(request_for()))
         self.assertEqual(fake.seen[0]["body"]["model"], "gpt-6-luna")
         self.assertEqual(fake.seen[0]["body"]["reasoning_effort"], "none")
@@ -168,7 +168,8 @@ class OpenAIAndGrok(Served):
         p, fake = self.hosted("grok")
         r = request_for()
         list(p.stream(r)), list(p.stream(r))
-        self.assertEqual(fake.seen[0]["body"]["model"], "grok-4.7")
+        self.assertEqual(fake.seen[0]["body"]["model"], "grok-4.20-0309-non-reasoning")
+        self.assertNotIn("reasoning_effort", fake.seen[0]["body"])
         ids = {s["headers"]["x-grok-conv-id"] for s in fake.seen}
         self.assertEqual(len(ids), 1)
         self.assertNotIn(GameState().token, ids.pop())
@@ -200,6 +201,29 @@ class OpenAIAndGrok(Served):
             with self.subTest(service=service, status=step[0], kind=kind):
                 p, _ = self.hosted(service, [step])
                 self.assertEqual(self.kind(p), kind)
+
+    def test_gemini_free_allowance(self):
+        p, fake = self.hosted("gemini")
+        self.assertEqual("".join(p.stream(request_for())), "".join(LINE))
+        self.assertEqual(fake.seen[0]["body"]["model"], "gemini-3.5-flash-lite")
+        self.assertEqual(fake.seen[0]["headers"]["authorization"], f"Bearer {KEY}")
+        google = lambda code, status, msg: [{"error": {"code": code, "status": status, "message": msg}}]
+        cases = [
+            ((400, google(400, "INVALID_ARGUMENT", "Please pass a valid API key")), "bad_key"),
+            ((429, google(429, "RESOURCE_EXHAUSTED", "You exceeded your current quota. Quota exceeded for metric: "
+                          "generate_content_free_tier_requests, limit: 500, quotaId: GenerateRequestsPerDayPerProjectPerModel-FreeTier")),
+             "daily_limit"),
+            ((429, google(429, "RESOURCE_EXHAUSTED", "You exceeded your current quota. "
+                          "quotaId: GenerateRequestsPerMinutePerProjectPerModel-FreeTier"), {"Retry-After": "40"}), "rate_limited"),
+            ((404, google(404, "NOT_FOUND", "models/gemini-x is not found")), "model_gone"),
+            ((403, google(403, "PERMISSION_DENIED", "not available in your country")), "blocked"),
+        ]
+        for step, kind in cases:
+            with self.subTest(kind=kind):
+                p, _ = self.hosted("gemini", [step])
+                self.assertEqual(self.kind(p), kind)
+        paid, _ = self.hosted("gemini", [cases[1][0]], model="best")     # with billing on, 429 is not the free limit
+        self.assertNotEqual(self.kind(paid), "daily_limit")
 
     def test_a_brief_slow_down_is_retried_once_before_the_first_word(self):
         p, fake = self.hosted("openai", [(429, oai_error("slow down", "rate_limit_exceeded"), {"Retry-After": "0"}),
@@ -260,7 +284,7 @@ class Claude(Served):
         return make("claude", api_key=KEY, model=model, base_url=url, timeout=5, max_retries=retries), fake
 
     def test_streams_with_the_players_key(self):
-        p, fake = self.claude()
+        p, fake = self.claude(model="best")
         self.assertEqual("".join(p.stream(request_for())), "".join(LINE))
         seen = fake.seen[0]
         self.assertTrue(seen["path"].startswith("/v1/messages"))
@@ -276,8 +300,8 @@ class Claude(Served):
             self.assertNotIn(rejected, body)
         self.assertEqual(p.last_usage.output_tokens, 12)
 
-    def test_the_fast_model_takes_no_fallback_setting(self):
-        p, fake = self.claude(model="fast")
+    def test_the_default_is_the_cheap_model_and_takes_no_fallback_setting(self):
+        p, fake = self.claude()
         list(p.stream(request_for()))
         self.assertEqual(fake.seen[0]["body"]["model"], "claude-haiku-5-5")
         self.assertNotIn("fallbacks", fake.seen[0]["body"])
@@ -474,27 +498,43 @@ class Settings(Served):
             return make(name, base_url=url + "/v1", **kw) if name != "mock" else make(name)
         return factory
 
-    def test_first_launch_is_not_ready(self):
-        ai = self.ai()
-        self.assertFalse(ai.ready)
-        self.assertIsNone(ai.options()["service"])
-        with self.assertRaises(ProviderError) as cm:
-            list(ai.stream(request_for()))
-        self.assertEqual(cm.exception.kind, "no_key")
+    def test_first_launch_with_nothing_set_up(self):
+        ai = self.ai(lambda name, **kw: make(name, base_url="http://127.0.0.1:9/v1", timeout=2, **kw))
+        self.assertFalse(ai.ready)                              # so the key prompt is shown
+        self.assertEqual((ai.options()["service"], ai.options()["using"]), (None, "local"))
+        r = Engine(ai).say("lucia", "Good evening.")            # no key and no AI on this PC
+        self.assertTrue(r["void"])
+        problem = r["events"][1]
+        self.assertEqual((problem["kind"], problem["action"]), ("no_key", "settings"))
+
+    def test_with_no_key_the_game_falls_back_to_the_ai_on_this_pc(self):
+        url, fake = self.serve()
+        ai = self.ai(self.pointed_at(url))
+        r = Engine(ai).say("lucia", "What did you drink tonight?")
+        self.assertEqual(r["spoken"], "Campari soda at dinner.")
+        self.assertNotIn("authorization", fake.seen[0]["headers"])      # the on-device route, no key
+        self.assertTrue(fake.seen[0]["body"]["cache_prompt"])
+        ai.save("openai", KEY)                                  # a key, once saved, takes over
+        Engine(ai).say("lucia", "What did you drink tonight?")
+        self.assertEqual(fake.seen[-1]["body"]["model"], "gpt-6-luna")
+        ai.forget("openai")                                     # and removing it falls back again
+        self.assertEqual(ai.using, "local")
+        Engine(ai).say("lucia", "What did you drink tonight?")
+        self.assertTrue(fake.seen[-1]["body"]["cache_prompt"])
 
     def test_test_then_save_then_play(self):
         url, fake = self.serve()
         ai = self.ai(self.pointed_at(url))
         tried = ai.test("grok", f"  {KEY}\n".replace("sk-", "xai-"))
         self.assertTrue(tried["ok"])
-        self.assertEqual(tried["model"], "grok-4.7")
+        self.assertEqual(tried["model"], "grok-4.20-0309-non-reasoning")
         self.assertGreaterEqual(tried["first_word_ms"], 0)
         self.assertFalse(ai.ready)                              # testing saves nothing
-        ai.save("grok", KEY.replace("sk-", "xai-"), "fast")
+        ai.save("grok", KEY.replace("sk-", "xai-"), "best")
         self.assertTrue(ai.ready)
         r = Engine(ai).say("lucia", "What did you drink tonight?")
         self.assertEqual(r["spoken"], "Campari soda at dinner.")
-        self.assertEqual(fake.seen[-1]["body"]["model"], "grok-4.20-0309-non-reasoning")
+        self.assertEqual(fake.seen[-1]["body"]["model"], "grok-4.7")
 
     def test_nothing_the_screen_reads_holds_the_key(self):
         ai = self.ai()
@@ -529,7 +569,8 @@ class Settings(Served):
         url, fake = self.serve()
         ai = self.ai(self.pointed_at(url))
         for service, key, named in [("openai", "sk-ant-api03-0123456789", "Claude"), ("grok", KEY, "OpenAI"),
-                                    ("claude", "xai-0123456789abcdef", "Grok")]:
+                                    ("claude", "xai-0123456789abcdef", "Grok"),
+                                    ("openai", "AIzaSy0123456789abcdef", "Gemini")]:
             tried = ai.test(service, key)
             self.assertFalse(tried["ok"])
             self.assertIn(named, tried["problem"]["message"])
@@ -541,7 +582,7 @@ class Settings(Served):
         self.assertFalse(ai.test("openai", "not a key")["ok"])
         self.assertEqual(ai.test("openai")["problem"]["kind"], "no_key")
         with self.assertRaises(ValueError):
-            ai.save("gemini", KEY)
+            ai.save("copilot", KEY)
         with self.assertRaises(ValueError):
             ai.save("openai", "two words")
         with self.assertRaises(ValueError):
@@ -609,11 +650,12 @@ class SettingsOverTheGameServer(Served):
     def test_first_launch_to_first_answer(self):
         code, (options,) = self.call("/ai")
         self.assertEqual((code, options["ready"]), (200, False))
-        self.assertEqual([s["id"] for s in options["services"]], ["claude", "openai", "grok"])
+        self.assertEqual([s["id"] for s in options["services"]], ["claude", "openai", "grok", "gemini"])
 
-        _, events = self.call("/turn", {"game": "g", "suspect": "lucia", "text": "Good evening."})
-        self.assertEqual([e["type"] for e in events], ["beat", "problem", "done"])
-        self.assertEqual((events[1]["kind"], events[1]["action"]), ("no_key", "settings"))
+        self.assertEqual(options["using"], "local")             # skipping the prompt: the AI on this PC
+        _, events = self.call("/turn", {"game": "g", "suspect": "lucia", "text": "What did you drink tonight?"})
+        self.assertEqual([e["text"] for e in events if e["type"] == "speech"], ["Campari soda at dinner."])
+        self.assertNotIn("authorization", self.fake.seen[-1]["headers"])
 
         self.assertTrue(self.call("/ai/test", {"service": "openai", "key": KEY})[1][0]["ok"])
         code, (saved,) = self.call("/ai/save", {"service": "openai", "key": KEY, "model": "fast"})
@@ -628,7 +670,7 @@ class SettingsOverTheGameServer(Served):
         self.assertFalse(self.call("/ai")[1][0]["ready"])
 
     def test_bad_input_is_a_plain_refusal(self):
-        self.assertEqual(self.call("/ai/save", {"service": "gemini", "key": KEY})[0], 400)
+        self.assertEqual(self.call("/ai/save", {"service": "copilot", "key": KEY})[0], 400)
         self.assertEqual(self.call("/ai/save", {"service": "openai", "key": "two words"})[0], 400)
         self.assertEqual(self.call("/ai/save", {"key": KEY})[0], 400)
         self.assertEqual(self.call("/ai/nothing", {})[0], 404)
@@ -650,18 +692,19 @@ class CatalogAndCost(unittest.TestCase):
     def test_every_service_offers_exactly_best_and_fast_with_prices(self):
         for sid, svc in catalog.SERVICES.items():
             self.assertEqual(set(svc["models"]), {"best", "fast"})
-            self.assertIn(svc["default"], svc["models"])
+            self.assertEqual(svc["default"], "fast")        # D11: nobody pays a dollar a game by accident
             self.assertTrue(svc["key_page"].startswith("https://"))
             for m in svc["models"].values():
                 price_in, cached, out = m["price"]
                 self.assertTrue(0 < cached < price_in < out)
 
     def test_old_names_still_work(self):
-        self.assertEqual(catalog.model("anthropic")["id"], "claude-opus-5-5")
+        self.assertEqual(catalog.model("anthropic")["id"], "claude-haiku-5-5")
+        self.assertEqual(catalog.model("anthropic", "best")["id"], "claude-opus-5-5")
         self.assertEqual(catalog.model("xai", "fast")["id"], "grok-4.20-0309-non-reasoning")
         self.assertEqual(catalog.model("openai", "some-new-model")["id"], "some-new-model")
         with self.assertRaises(ValueError):
-            catalog.service("gemini")
+            catalog.service("copilot")
 
     def test_estimates_behave(self):
         for sid in catalog.SERVICES:

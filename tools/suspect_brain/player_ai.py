@@ -10,6 +10,10 @@ them. This is what the first-launch prompt and the Settings screen talk to
     ai.forget("grok")                 remove a saved key
     Engine(ai)                        `ai.stream(request)` goes to the active service
 
+With no key saved the game still starts: it falls back by itself to the AI on
+this PC (the on-device route). If that is not running either, the suspects
+cannot speak and the player gets the "No AI key yet" card.
+
 The key itself never leaves this object except to the service it belongs to:
 `options()` returns only whether one is saved and its last four characters.
 """
@@ -75,8 +79,13 @@ class PlayerAI:
 
     @property
     def ready(self) -> bool:
-        """False means: show the first-launch prompt."""
+        """False means: show the first-launch prompt. The player may skip it; see `using`."""
         return self.service == LOCAL or (self.service in catalog.SERVICES and bool(self.store.get(self.service)))
+
+    @property
+    def using(self) -> str:
+        """What will actually answer: a service with a saved key, else the AI on this PC."""
+        return self.service if self.ready else LOCAL
 
     def options(self) -> dict:
         services = []
@@ -87,12 +96,12 @@ class PlayerAI:
                 "key_looks_like": svc["key_looks_like"], "free_credit": svc["free_credit"],
                 "has_key": bool(key), "key_hint": keystore.hint(key),
                 "model": self.model_choice(sid),
-                "models": [{"choice": c, "label": m["label"],
+                "models": [{"choice": c, "label": m["label"], "free_daily": m.get("free_daily", 0),
                             "cost_typical_usd": estimate(sid, c, "typical")["expected_usd"],
                             "cost_heavy_usd": estimate(sid, c, "heavy")["expected_usd"]}
                            for c, m in svc["models"].items()],
             })
-        return {"ready": self.ready, "service": self.service, "services": services,
+        return {"ready": self.ready, "service": self.service, "using": self.using, "services": services,
                 "prices_checked": catalog.CHECKED}
 
     def select(self, service: str, model: str | None = None) -> dict:
@@ -157,18 +166,25 @@ class PlayerAI:
     def provider(self):
         with self._lock:
             if self._provider is None:
-                if self.service == LOCAL:
+                if self.using == LOCAL:
                     self._provider = self.factory(LOCAL)
                 else:
-                    name = catalog.SERVICES[self.service]["name"] if self.service else "The AI service"
-                    key = self.store.get(self.service) if self.service else None
-                    if not key:
-                        raise ProviderError("no_key", name)
-                    self._provider = self.factory(self.service, api_key=key, model=self.model_choice(self.service))
+                    self._provider = self.factory(self.service, api_key=self.store.get(self.service),
+                                                  model=self.model_choice(self.service))
             return self._provider
 
     def stream(self, request: dict):
-        yield from self.provider().stream(request)
+        started = False
+        try:
+            for chunk in self.provider().stream(request):
+                started = True
+                yield chunk
+        except ProviderError as e:
+            # Nobody chose the AI on this PC: it was the fallback for a missing key, and it is
+            # not there. Say what the player can do about it, which is add a key.
+            if e.setup and not started and not self.ready:
+                raise ProviderError("no_key", detail=e.detail) from e
+            raise
 
 
 def main() -> int:

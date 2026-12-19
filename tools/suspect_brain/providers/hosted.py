@@ -1,5 +1,5 @@
-"""OpenAI (GPT) and xAI (Grok) with the player's own key. Both speak the chat
-completions streaming format, so they share one class and differ only in what
+"""OpenAI (GPT), xAI (Grok) and Google (Gemini) with the player's own key. All
+three speak the chat completions streaming format, so they share one class and differ only in what
 catalog.py says about them. Standard library only. NOT YET RUN LIVE: no key
 was available where this was written.
 
@@ -64,4 +64,5 @@ class HostedChatProvider:
         if not self.api_key:
             raise ProviderError("no_key", self.service)
         yield from stream_chat(self.base_url + "/chat/completions", self.body(request), self.headers(request),
-                               self.service, self.timeout, on_usage=self._usage)
+                               self.service, self.timeout, on_usage=self._usage,
+                               free=bool(self.spec.get("free_daily")))

@@ -11,8 +11,10 @@ costs when the service charges extra to store it.
 Each service offers two choices and no more (STYLE.md: no deep menus):
   "best"  the model we expect to act and lie most convincingly
   "fast"  the quickest and cheapest one that might still hold character
-Which is the better default is not known until the interrogation suite has run
-on each with a real key. Until then the default is "best".
+The default is "fast" on every service (Jacob, 2026-12-19, D11): a player
+should not be spending a dollar a game unless they chose to. Whether the fast
+models hold character well enough is for the interrogation suite to show on a
+real key; if one does not, that service's default changes here.
 """
 from __future__ import annotations
 
@@ -25,7 +27,7 @@ SERVICES = {
         "key_page": "https://platform.claude.com/settings/keys",
         "key_looks_like": "sk-ant-",
         "free_credit": "None. Credit is bought in advance, $5 minimum.",
-        "default": "best",
+        "default": "fast",
         "models": {
             "best": {"id": "claude-opus-5-5", "label": "Claude Opus 5.5",
                      "price": (4.00, 0.20, 20.00), "cache_write": 5.00, "thinks": True},
@@ -40,7 +42,7 @@ SERVICES = {
         "key_page": "https://platform.openai.com/api-keys",
         "key_looks_like": "sk-",
         "free_credit": "None listed. The free tier cannot use these models.",
-        "default": "best",
+        "default": "fast",
         "models": {
             # gpt-6.2-sol refuses reasoning "none"; "low" is its floor.
             "best": {"id": "gpt-6.2-sol", "label": "GPT-6.2 Sol",
@@ -58,7 +60,7 @@ SERVICES = {
         "key_page": "https://console.x.ai",
         "key_looks_like": "xai-",
         "free_credit": "None. The old free monthly credits ended in 2025.",
-        "default": "best",
+        "default": "fast",
         "models": {
             "best": {"id": "grok-4.7", "label": "Grok 4.7",
                      "price": (2.00, 0.50, 6.00), "thinks": True,
@@ -67,15 +69,38 @@ SERVICES = {
                      "price": (1.25, 0.20, 2.50), "thinks": False},
         },
     },
+    # The one service with a free allowance big enough for a play-through and no card
+    # needed (checked 2026-12-19). Read docs/AI_KEY_SETUP.md section 6 before promoting it:
+    # Google's terms are written for developers, not players, and bar the free allowance
+    # for people in the EEA, the UK and Switzerland.
+    "gemini": {
+        "name": "Gemini",
+        "company": "Google",
+        "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
+        "key_page": "https://aistudio.google.com/apikey",
+        "key_looks_like": "AIza",
+        "free_credit": "A free daily allowance, no card needed. Google does not publish its size; "
+                       "developers report about 500 answers a day on the quick model. "
+                       "Google may read and learn from what is typed on the free allowance.",
+        "default": "fast",
+        "models": {
+            "best": {"id": "gemini-3.5-flash", "label": "Gemini 3.5 Flash",
+                     "price": (1.50, 0.15, 9.00), "thinks": True,
+                     "extra": {"reasoning_effort": "low"}},          # free allowance too small: about 20 a day
+            "fast": {"id": "gemini-3.5-flash-lite", "label": "Gemini 3.5 Flash-Lite",
+                     "price": (0.30, 0.03, 2.50), "thinks": False,   # what it costs once the free allowance is used or billing is on
+                     "free_daily": 500},
+        },
+    },
 }
 
-ALIASES = {"anthropic": "claude", "gpt": "openai", "chatgpt": "openai", "xai": "grok"}
+ALIASES = {"anthropic": "claude", "gpt": "openai", "chatgpt": "openai", "xai": "grok", "google": "gemini"}
 
 
 def service(name: str) -> dict:
     name = ALIASES.get(name, name)
     if name not in SERVICES:
-        raise ValueError(f"unknown AI service {name!r}: use claude, openai or grok")
+        raise ValueError(f"unknown AI service {name!r}: use claude, openai, grok or gemini")
     return SERVICES[name]
 
 

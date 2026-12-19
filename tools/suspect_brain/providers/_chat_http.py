@@ -25,9 +25,11 @@ def _error_fields(body: bytes) -> tuple[str, str]:
     code = ""
     try:
         data = json.loads(text)
+        if isinstance(data, list) and data:         # Google wraps its error in a list
+            data = data[0]
         err = data.get("error", data) if isinstance(data, dict) else {}
         if isinstance(err, dict):
-            code = str(err.get("code") or err.get("type") or "")
+            code = str(err.get("status") or err.get("code") or err.get("type") or "")
         elif isinstance(data, dict):
             code = str(data.get("code") or "")
     except ValueError:
@@ -35,7 +37,8 @@ def _error_fields(body: bytes) -> tuple[str, str]:
     return code.lower(), text.lower()
 
 
-def classify(status: int, body: bytes, service: str, retry_after: float | None = None) -> ProviderError:
+def classify(status: int, body: bytes, service: str, retry_after: float | None = None,
+             free: bool = False) -> ProviderError:
     """Map an HTTP failure to a kind. Status and error code decide wherever the
     service gives them. xAI reports a bad key as 400 and an empty balance as
     403, with only prose to tell them apart, so those two fall back to words.
@@ -56,6 +59,10 @@ def classify(status: int, body: bytes, service: str, retry_after: float | None =
         return err("no_credit" if out_of_money else "blocked")
     if status == 404 or "model_not_found" in code:
         return err("model_gone")
+    if status == 429 and free:
+        # A free allowance has a per-minute and a per-day limit, and both arrive as 429.
+        # Google names the limit that was hit; only the daily one cannot be waited out.
+        return err("daily_limit" if "perday" in text.replace(" ", "").replace("_", "") else "rate_limited")
     if status == 429:
         return err("no_credit" if out_of_money else "rate_limited")
     if status == 400:
@@ -75,7 +82,7 @@ def _retry_after(headers) -> float | None:
 
 
 def stream_chat(url: str, body: dict, headers: dict, service: str, timeout: float = 20.0,
-                on_usage=None, sleep=time.sleep):
+                on_usage=None, sleep=time.sleep, free: bool = False):
     data = json.dumps(body).encode()
     attempt, started = 0, False
     while True:
@@ -107,7 +114,7 @@ def stream_chat(url: str, body: dict, headers: dict, service: str, timeout: floa
         except ProviderError as e:
             error = e
         except urllib.error.HTTPError as e:
-            error = classify(e.code, e.read(), service, _retry_after(e.headers))
+            error = classify(e.code, e.read(), service, _retry_after(e.headers), free)
         except (socket.timeout, TimeoutError):
             error = ProviderError("timeout", service)
         except (urllib.error.URLError, ConnectionError, OSError) as e:

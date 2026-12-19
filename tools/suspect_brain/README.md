@@ -2,7 +2,7 @@
 
 The rules of Nocturne's whole loop, with no Unreal in it: Talk, Gather, Connect, Reveal and Accuse. Python, standard library only.
 
-**Status:** the rules, guard, notebook, connections, accusation judge and test harnesses work and are tested. **No real language model has run through it yet**, as a suspect or as the judge. The default way to play is the player's own key for Claude, OpenAI or Grok (D11); how well each of their models acts and judges inside it is the open question for M4 and M5.
+**Status:** the rules, guard, notebook, connections, accusation judge and test harnesses work and are tested. **No real language model has run through it yet**, as a suspect or as the judge. The default way to play is the player's own key for Claude, OpenAI, Grok or Gemini (D11), with the AI on the player's PC as the fallback when no key is saved; how well each of their models acts and judges inside it is the open question for M4 and M5.
 
 ## Try it
 
@@ -10,7 +10,7 @@ From the repo folder:
 
 ```
 python -m tools.suspect_brain.cli lucia --provider mock      talk in a terminal (stand-in model)
-python -m unittest tests.test_suspect_brain tests.test_case_loop tests.test_providers    121 automated tests
+python -m unittest tests.test_suspect_brain tests.test_case_loop tests.test_providers    123 automated tests
 python -m tools.suspect_brain.player_ai grok                 paste your own key (hidden), test it, save it
 python -m tools.suspect_brain.cli lucia --provider player    talk to Lucia on that key
 python -m tools.suspect_brain.cost                           estimated cost per play-through
@@ -26,8 +26,8 @@ The Claude route needs Anthropic's SDK (`pip install anthropic`). Everything els
 
 The engine only asks a provider for text. Which provider is one setting, and can change mid-game.
 
-- `--provider player` (the server's default): whatever the player set up. Their own key for **Claude**, **OpenAI** or **Grok**, saved in Windows Credential Manager, or the on-device fallback. The screens that set it up are specified in `docs/AI_KEY_SETUP.md`.
-- `--provider claude | openai | grok`: one service directly, for QA runs. Keys from `ant auth login` or `ANTHROPIC_API_KEY`, `NOCTURNE_OPENAI_KEY`, `NOCTURNE_GROK_KEY`.
+- `--provider player` (the server's default): whatever the player set up. Their own key for **Claude**, **OpenAI**, **Grok** or **Gemini** (which has a free allowance), saved in Windows Credential Manager. With no key saved it falls back by itself to the on-device route. Each service starts on its cheap model. The screens that set it up are specified in `docs/AI_KEY_SETUP.md`.
+- `--provider claude | openai | grok | gemini`: one service directly, for QA runs. Keys from `ant auth login` or `ANTHROPIC_API_KEY`, `NOCTURNE_OPENAI_KEY`, `NOCTURNE_GROK_KEY`, `NOCTURNE_GEMINI_KEY`.
 - `--provider local`: a model on the player's PC through any llama.cpp, Ollama or LM Studio server (`NOCTURNE_LOCAL_URL`, `NOCTURNE_LOCAL_MODEL`). The optional fallback.
 - `--provider online`: any other hosted service with the OpenAI chat format (`NOCTURNE_ONLINE_URL`, `_MODEL`, `_KEY`).
 
@@ -108,7 +108,7 @@ For the game's screen: show the ending only. The verdict's `pillars`, `held`, `s
 | `engine.py` | `turn`, `observe`, `link`, `accuse`. Start here. |
 | `accusation.py` | The rubric, the written checks and the judging model's prompt. Spoilers. |
 | `graph.py` | What is open to the player right now, and the play-through bot. |
-| `providers/` | `anthropic.py` (Claude), `hosted.py` (OpenAI and Grok), `openai_compat.py` (on-device and other services), `catalog.py` (model names and prices), `errors.py` (every failure, in the player's words), `mock.py` (stand-ins). |
+| `providers/` | `anthropic.py` (Claude), `hosted.py` (OpenAI, Grok and Gemini), `openai_compat.py` (on-device and other services), `catalog.py` (model names and prices), `errors.py` (every failure, in the player's words), `mock.py` (stand-ins). |
 | `player_ai.py` | The player's choice of service, model and key; what the Settings screen talks to. |
 | `keystore.py` | Where the key is kept: Windows Credential Manager. |
 | `cost.py` | Estimated cost per play-through. |
@@ -144,5 +144,5 @@ For the game's screen: show the ending only. The verdict's `pillars`, `held`, `s
 
 ## Needs
 
-- A real key for at least one of Claude, OpenAI or Grok to do the first live run (`docs/AI_KEY_SETUP.md`, section 8). None was used for this work.
+- A real key for at least one of Claude, OpenAI, Grok or Gemini (free) to do the first live run (`docs/AI_KEY_SETUP.md`, section 8). None was used for this work.
 - A decision in M4 on how the shipped game hosts this logic: a bundled helper program next to the game, or a port into the game itself. The event list above is the contract either way.

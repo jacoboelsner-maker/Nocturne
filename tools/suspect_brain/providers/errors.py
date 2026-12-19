@@ -3,9 +3,10 @@ player can act on. Providers raise `ProviderError`; nothing above them needs to
 know which service it was.
 
     kind             what happened                         the turn
-    no_key           no key saved for the chosen service   does not happen
+    no_key           no key saved, and no AI on this PC    does not happen
     bad_key          the service rejected the key          does not happen
     no_credit        the account has no credit left        does not happen
+    daily_limit      the free daily allowance is used up   does not happen
     blocked          the key may not use this model/region does not happen
     model_gone       the model name is unknown or retired  does not happen
     offline          no internet, or the service unreachable  does not happen
@@ -24,16 +25,18 @@ No message here ever contains the key.
 """
 from __future__ import annotations
 
-SETUP = ("no_key", "bad_key", "no_credit", "blocked", "model_gone", "offline")
+SETUP = ("no_key", "bad_key", "no_credit", "daily_limit", "blocked", "model_gone", "offline")
 
 # kind -> (title, what the player reads). {service} is the service's name.
 TEXT = {
     "no_key": ("No AI key yet",
-               "The suspects need an AI key to speak. Add one in Settings."),
+               "No key is saved and the AI on this PC is not running. Add a key in Settings."),
     "bad_key": ("That key was not accepted",
                 "{service} did not accept the key. Check it was pasted whole, or make a new one."),
     "no_credit": ("The AI account is out of credit",
                   "Your {service} account has no credit left. Add credit on their site, then try again."),
+    "daily_limit": ("Today's free allowance is used up",
+                    "{service}'s free allowance for today is spent. It resets overnight, or use another service."),
     "blocked": ("This key cannot be used here",
                 "{service} will not let this key use the chosen model. Try the other model, or check the account."),
     "model_gone": ("That AI model is not available",
@@ -73,7 +76,7 @@ class ProviderError(RuntimeError):
     def to_dict(self) -> dict:
         """What the game shows. `action` says which button to offer."""
         out = {"kind": self.kind, "title": self.title, "message": self.message,
-               "action": "settings" if self.kind in ("no_key", "bad_key", "blocked", "model_gone")
+               "action": "settings" if self.kind in ("no_key", "bad_key", "daily_limit", "blocked", "model_gone")
                else "retry"}
         if self.retry_after:
             out["retry_after_s"] = round(self.retry_after, 1)

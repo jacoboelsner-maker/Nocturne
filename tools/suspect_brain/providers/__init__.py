@@ -8,7 +8,7 @@ raises `errors.ProviderError` when its service fails.
 
 Which one runs is a setting, not a rebuild (DECISIONS D11):
 
-    claude, openai, grok   the player's own key, the default way to play
+    claude, openai, grok, gemini   the player's own key, the default way to play
     local                  a small model on the player's PC, the optional fallback
     online                 any other hosted service with the OpenAI chat format
     mock, leaky            stand-ins for tests
@@ -33,10 +33,11 @@ def make(name: str | None = None, **kw):
     if name in ("claude", "anthropic"):
         from .anthropic import AnthropicProvider
         return AnthropicProvider(**kw)
-    if name in ("openai", "gpt", "chatgpt", "grok", "xai"):
+    if name in ("openai", "gpt", "chatgpt", "grok", "xai", "gemini", "google"):
+        from . import catalog
         from .hosted import HostedChatProvider
-        env = os.environ.get
-        kw.setdefault("api_key", env("NOCTURNE_OPENAI_KEY" if name in ("openai", "gpt", "chatgpt") else "NOCTURNE_GROK_KEY"))
+        sid = catalog.ALIASES.get(name, name)
+        kw.setdefault("api_key", os.environ.get(f"NOCTURNE_{sid.upper()}_KEY"))
         return HostedChatProvider(name, **kw)
     if name == "local":
         from .openai_compat import OpenAICompatProvider
@@ -47,4 +48,4 @@ def make(name: str | None = None, **kw):
     if name == "player":            # whatever the player set up in Settings
         from ..player_ai import PlayerAI
         return PlayerAI(**kw)
-    raise ValueError(f"unknown provider {name!r}: use claude, openai, grok, local, online, player, mock or leaky")
+    raise ValueError(f"unknown provider {name!r}: use claude, openai, grok, gemini, local, online, player, mock or leaky")

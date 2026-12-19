@@ -39,9 +39,11 @@ A dated log of every work session.
 - Key storage: Windows Credential Manager, one entry per service. Nothing that the screens, the save game or the logs can read holds the key.
 - The local helper gained the Settings calls (`/ai`, `/ai/test`, `/ai/save`, `/ai/select`, `/ai/forget`) and now refuses requests from web pages.
 - Wrote `docs/AI_KEY_SETUP.md`: the first-launch prompt and Settings panel, wording, storage, error cards, and estimated cost per play-through (about 3 cents on the cheap models, $0.70 to $1.50 on the best ones).
-- Tests: `python -m unittest tests.test_providers`, 48 of 48 pass against stand-in services; the earlier 28 still pass; the interrogation suite still passes on the stand-in model.
+- Tests: `python -m unittest tests.test_providers`, 48 of 48 pass against stand-in services at this point; the earlier 28 still pass; the interrogation suite still passes on the stand-in model.
 - **Not done:** no real key was used, so no service has actually answered. The Windows key vault code has only run against a stand-in for the Windows calls. Section 8 of the spec lists what the first live run must confirm. The Unreal screens are not built.
-- Found while checking prices: none of the three services gives free credit today, so "a free Grok key" will not run the game.
+- Found while checking prices: Claude, OpenAI and Grok give no free credit today, so "a free Grok key" will not run the game.
+- Later the same day, three more asks from Jacob (all in D11): the cheap model is now the default on every service; the game starts with no key and falls back to the on-device AI (which does not ship yet, so for now that ends in a card pointing to Settings); and a free option was researched. Gemini's free allowance is the only one that is card-free and big enough, so Gemini is a fourth service tagged "Free", not pre-selected, with its terms caveats written beside it. Groq, OpenRouter and Cerebras fell short (figures in the spec).
+- Merged main (the M5 connections and accusation work) into the branch. Tests: 123 of 123 pass across the three suites (`tests.test_providers` is now 50).
 
 ## 2026-12-19 — Cloud thread: connections, reveals and the accusation (M5 groundwork)
 - Worked outside the editor on branch `claude/project-thread-i463jn`. No Unreal content touched. CASE.md not changed.
