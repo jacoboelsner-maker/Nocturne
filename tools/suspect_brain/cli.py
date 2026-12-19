@@ -8,6 +8,7 @@ Type a line to say it. Commands:
     /show C09 [words]   say something while showing a notebook item
     /look C05           look at something in the villa
     /link E1 C16        connect two notebook lines
+    /accuse enzo words  name the killer and say how, when and why
     /give T1            put an item straight into the notebook (a stub, for testing)
     /notebook           list the notebook      /who nico   switch suspect      /quit
 """
@@ -47,6 +48,15 @@ def main():
             continue
         if cmd == "/link" and len(rest) == 2:
             print(" ", engine.link(*rest))
+            continue
+        if cmd == "/accuse" and rest:
+            v = engine.accuse(rest[0], " ".join(rest[1:]))
+            if not v["ok"]:
+                print(" ", v["why"])
+            else:
+                met = [p for p, r in v["pillars"].items() if r["met"]]
+                print(f"  [verdict] {v['outcome']} ({v['ending']}); pillars: {', '.join(met) or 'none'}; "
+                      f"judged by {v['judged_by']}; {'you may try once more' if v['can_retry'] else 'the case is closed'}")
             continue
         if cmd == "/give" and rest:
             engine.grant(*rest)

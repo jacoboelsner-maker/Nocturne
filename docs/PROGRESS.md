@@ -42,3 +42,18 @@ A dated log of every work session.
 - Tests: `python -m unittest tests.test_providers`, 48 of 48 pass against stand-in services; the earlier 28 still pass; the interrogation suite still passes on the stand-in model.
 - **Not done:** no real key was used, so no service has actually answered. The Windows key vault code has only run against a stand-in for the Windows calls. Section 8 of the spec lists what the first live run must confirm. The Unreal screens are not built.
 - Found while checking prices: none of the three services gives free credit today, so "a free Grok key" will not run the game.
+
+## 2026-12-19 — Cloud thread: connections, reveals and the accusation (M5 groundwork)
+- Worked outside the editor on branch `claude/project-thread-i463jn`. No Unreal content touched. CASE.md not changed.
+- Connect: `engine.link` now knows 16 clue pairs, every one stated in CASE.md, and writes a contradiction or a deduction into the notebook. Lucia can be confronted with her own contradiction (her account against what Nico saw), which opens the study the same way Nico's testimony does.
+- Reveal: `graph.py` lists what is open to the player at any moment from the same rules the game runs on, and a bot plays the case with it.
+- Accuse: `accusation.py` judges the player's explanation against CASE.md section 8. Written checks decide who is accused and cap each pillar by what the notebook really holds; a judging model can only take a pillar away, must quote the player's words, and never sees words aimed at it. Four outcomes, one retry after "not enough".
+- Tests: 73 of 73 pass (`tests.test_suspect_brain` 28, `tests.test_case_loop` 45). The bot reaches The truth from the opening by 25 different routes with no dead end. 240 random games (half against a model that blurts everything) never reveal anything before CASE.md's condition. 20 prepared accusations graded 20 of 20 by the rules; the stand-in judge only repeats the rules, so it adds no evidence about judging. 12 attempts to game the judge all fail, including against a stand-in judge that awards everything to anyone.
+- **Not done:** no real model has judged an accusation. PLAN.md's "19 of 20" needs `python -m tests.accusations --provider local` on the PC.
+- Reviewer (a separate agent, read-only): APPROVE WITH FIXES, scope clean. Fixed: three deduction texts that said more than their two clues (one hinted at the dinner note's contents); a crash on an odd answer from the judging model; dropped connections on odd requests to the local server; ordinary sentences taken for orders to the judge or for false claims; too narrow a vocabulary; attached clues now point at evidence; one test that could not fail. Also: the judge is asked twice before the rules decide alone, runs at temperature 0, and one accusation is handled at a time.
+- For the director to decide and record in DECISIONS.md (not changed here):
+  1. CASE.md section 8 lists C10 + C04, C03 and N2 as support; here they do not carry a pillar alone.
+  2. Sections 6 and 8 disagree: section 8's opportunity support makes Enough reachable without L2 or L3, sooner than section 6's minimum path. The code follows section 8 and a test pins it.
+  3. When the judging model fails twice, the rules alone can still give The truth, and the rules cannot read negation. Cap a rules-only verdict, or accept it?
+  4. Lucia can be confronted with her contradiction (X_LUCIA) as well as with T1; it needs T1 first, so the graph is unchanged.
+- Process note: one branch and one commit pair cover three tasks, as the coordinator set up this thread.

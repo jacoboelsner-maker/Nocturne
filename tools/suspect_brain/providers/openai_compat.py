@@ -49,7 +49,8 @@ class OpenAICompatProvider:
 
     def body(self, request: dict) -> dict:
         body = {"model": self.model, "stream": True, "max_tokens": request["max_tokens"],
-                "temperature": self.temperature, "stop": STOP, "messages": chat_messages(request)}
+                "temperature": request.get("temperature", self.temperature), "stop": STOP,
+                "messages": chat_messages(request)}
         if self.llama_cpp:
             body["cache_prompt"] = True
         return body

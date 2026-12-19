@@ -7,6 +7,7 @@ brain without knowing Python. It listens on this PC only.
                    answers with one JSON event per line, as they happen
     POST /observe  {"game": "g1", "item": "C05"}
     POST /link     {"game": "g1", "a": "E1", "b": "C16"}
+    POST /accuse   {"game": "g1", "accused": "enzo", "text": "...", "attached": ["C12"]}
     POST /give     {"game": "g1", "items": ["T1"]}          (stubs for M4)
     GET  /state?game=g1                                      the save-game data
 
@@ -28,6 +29,7 @@ ported into the game) is open; the event format is the contract either way.
 """
 import argparse
 import json
+import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
@@ -38,6 +40,7 @@ from .providers import make
 GAMES: dict = {}
 PROVIDER = None
 MAX_BODY = 64 * 1024
+ACCUSE_LOCK = threading.Lock()      # one accusation at a time: the retry limit must hold
 
 
 def game(name: str) -> Engine:
@@ -110,6 +113,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(engine.observe(body["item"]))
             if self.path == "/link":
                 return self._json(engine.link(body["a"], body["b"]))
+            if self.path == "/accuse":
+                with ACCUSE_LOCK:
+                    return self._json(engine.accuse(body["accused"], str(body.get("text") or ""),
+                                                    body.get("attached") or []))
             if self.path == "/give":
                 engine.grant(*[i for i in body["items"] if i in case.ITEMS])
                 return self._json({"ok": True})
@@ -117,7 +124,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"error": "not found"}, 404)
             if body.get("suspect") not in case.SUSPECTS:
                 return self._json({"error": "unknown suspect"}, 400)
-        except (ValueError, KeyError) as e:
+        except (ValueError, KeyError, TypeError, AttributeError) as e:
             return self._json({"error": f"bad request: {e}"}, 400)
         self.send_response(200)
         self.send_header("Content-Type", "application/x-ndjson; charset=utf-8")
