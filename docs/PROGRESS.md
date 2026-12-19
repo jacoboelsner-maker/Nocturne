@@ -60,3 +60,4 @@ A dated log of every work session.
 - Method: Fab's own search with the free filter, about 130 searches, read against STYLE.md, CASE.md and EVIDENCE.md. Nothing was installed, bought or signed up for, and nothing was opened in Unreal, so 5.9 loading and close-up quality are unproven.
 - Limited-time free until 29 December 2026: Inspection System Pro (already Jacob's), plus two items of no use here.
 - Found: Megascans items are listed at 0 USD. Code plugins that stop at 5.8 cannot be used under D8 until a 5.9 build is listed.
+- Follow-up the same day: Jacob said to change the need to fit free assets. The shortlist's gaps became eleven swaps, the small wording changes went into STYLE.md and CASE.md (parlor dressing only, no clue touched), and the rule is recorded as D11.

@@ -26,13 +26,13 @@ Everything that is seen, heard or read in Nocturne follows this sheet. Section 1
 
 ## 3. Materials and surfaces
 - Megascans for stone, plaster, terracotta, marble, wood, plants and the lemon trees.
-- The villa: whitewashed plaster, honey limestone, Vietri majolica tiles (blue, yellow, green), dark walnut furniture, brass, smoked mirror glass, linen, silk, velvet.
+- The villa: whitewashed plaster, honey limestone, patterned cement tiles in majolica colours (blue, yellow, green), dark walnut furniture, brass, smoked mirror glass, linen, silk, velvet.
 - Wear is honest: a 1920s villa, refreshed in the 1950s. Scuffed thresholds, sun-faded shutters, polished brass handles.
 - Glass and perfume bottles are hero materials: high-quality refraction, caustics faked where needed.
 - Meshy props: background only (books on far shelves, garden pots, kitchen clutter) unless they pass close-up review at 50 cm.
 
 ## 4. Period accuracy (August 1962)
-- Allowed: radiograms, rotary phones (not on the island), Dunhill lighters, Nazionali and Turkish cigarettes, Vespa posters, Olivetti typewriter, LP sleeves of Italian pop (fictional covers only), Fontana and Pucci-style gowns, white dinner jackets.
+- Allowed: valve radios and radiograms, rotary phones (not on the island), Dunhill lighters, Nazionali and Turkish cigarettes, Vespa posters, Olivetti typewriter, LP sleeves of Italian pop (fictional covers only), Fontana and Pucci-style gowns, white dinner jackets.
 - Not allowed: anything after 1962, plastic chairs, modern fonts, LED colour temperatures, stainless steel kitchens, digital clocks.
 - All brands seen in the game are fictional (Casa Vale, Maison Duvall) except generic period objects. No real logos.
 
@@ -49,7 +49,7 @@ Everything that is seen, heard or read in Nocturne follows this sheet. Section 1
 
 ## 7. Sound
 - The island at night: the sea below the cliff, cicadas fading after midnight, wind in the lemon trees, a shutter knocking, the house settling.
-- Interiors: clocks (the parlor clock chimes the quarter hours, the player's timekeeper), the radiogram's hum, ice in glasses, footsteps on tile vs. gravel vs. rug.
+- Interiors: clocks (the parlor clock chimes the quarter hours, the player's timekeeper), the radio's hum, ice in glasses, footsteps on tile vs. gravel vs. rug.
 - Voices: close, dry, intimate; room tone matched per room; no music under the first two seconds of an answer.
 - Mix: dialogue always wins; ducking music by 8 dB during speech.
 

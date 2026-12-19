@@ -167,8 +167,7 @@ These came up in the sweep and look tempting. Each is outside the loop, against 
 
 Jacob's direction, 19 December 2026: where the thing we wanted is not free, change the need to fit what is,
 if we can. Each swap below keeps every clue in CASE.md working. None of them changes who did it, a clue's
-meaning or a reveal. Where a word in STYLE.md or CASE.md would change, it is named so the director can
-record it in DECISIONS.md.
+meaning or a reveal. The wording changes to STYLE.md and CASE.md are made in the same change and recorded as D11 in DECISIONS.md.
 
 | # | We wanted | Free on Fab instead | What changes |
 |---|---|---|---|
@@ -178,7 +177,7 @@ record it in DECISIONS.md.
 | 4 | A floor-standing radiogram | The [1940s Vintage Radio](https://www.fab.com/listings/c88fa413-832e-428a-80c9-c943b05c5e93) standing on a Megascans [Historic Mansion dresser](https://www.fab.com/listings/fdd7a7ca-f2ce-42b5-b62f-2a7cfbc7f400) | "Radiogram" becomes "the radio" in STYLE.md and the parlor list in CASE.md. A 1940s set in a 1962 villa is honest wear. |
 | 5 | A drinks trolley | [Vintage Serving Table](https://www.fab.com/listings/90e9c86a-19e7-4a66-97a6-41b0001e577c) (Nichgon) dressed with the decanter and Megascans glasses | "Drinks trolley" becomes "drinks table" in the parlor list. |
 | 6 | Mediterranean French doors and shutters | Megascans [Painted Wooden Door](https://www.fab.com/listings/d2f56968-9535-4d2e-985d-816e718b74b5), [Old Wooden Window](https://www.fab.com/listings/a093a890-4f09-4575-adde-e316f16d7bb5) and [arched window](https://www.fab.com/listings/d1a6cbd5-07fc-4f57-aa14-7a7ad1b1bcf0); [Shutter 1](https://www.fab.com/listings/d387dc18-f1d1-463c-91e1-5990bd0b69e4) and [Shutter 2](https://www.fab.com/listings/fa6e2ca6-6d66-40aa-8b24-9a9007d46bd7) (Unreality3D, **CC BY**) | The study's terrace doors become a pair of glazed doors built from the scanned window and door pieces. They must stay glass: the case needs the rattle Nico hears and the view from the garden steps. |
-| 7 | Enzo's gold Dunhill lighter (C14) | [Vintage Lighter: Komet 300](https://www.fab.com/listings/e3f2a214-0ff4-4c64-b627-55fb78667226) (Fantom Matter, unrated) given a gold material | "Gold Dunhill" becomes "a gold petrol lighter". STYLE.md already says no real brands, so this is a fix as well as a saving. Needs the 50 cm review, since it is in his hand in every interview. |
+| 7 | Enzo's gold Dunhill lighter (C14) | [Vintage Lighter: Komet 300](https://www.fab.com/listings/e3f2a214-0ff4-4c64-b627-55fb78667226) (Fantom Matter, unrated) given a gold material | No wording changes: clue C14 keeps its text. The prop is an unbranded gold lighter with no logo, as STYLE.md requires. Needs the 50 cm review, since it is in his hand in every interview. |
 | 8 | The red silk scarf (C05) | No asset. A cloth sheet made in the engine with a silk material from the free [Fabric pack](https://www.fab.com/listings/56541b76-497a-4b76-b497-0016761b98ef) | Nothing. |
 | 9 | Olivetti typewriter | Dropped | It was allowed dressing, not a clue. The carbon copy (C08) only needs to look typed. |
 | 10 | Lucia's pearls | [Two Pearl Necklaces](https://www.fab.com/listings/654d0f31-1e0c-4604-810e-f5e17c2b38a6) (1.imkali, unrated) | Nothing, if it passes review. |
