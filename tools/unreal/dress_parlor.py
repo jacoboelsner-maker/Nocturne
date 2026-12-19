@@ -4,7 +4,7 @@
 # Run after build_parlor_blockout.py and create_materials.py. Idempotent: deletes and rebuilds the
 # Dressing/ and Lighting/ outliner folders and re-applies materials. Does not touch Gameplay/.
 # Run through unreal-mcp execute_python. Set the tuning values first (see tools/unreal/dress_parlor_values.py).
-import json, math
+import json, math, random
 
 M = '/Game/Nocturne/Materials/'
 CUBE = unreal.load_asset('/Game/LevelPrototyping/Meshes/SM_Cube')          # pivot at the min corner, 100 cm
@@ -22,10 +22,17 @@ def mat(name):
             raise Exception('missing material ' + name)
     return _mat[name]
 
-actors = {a.get_actor_label(): a for a in eas.get_all_level_actors()}
-for a in list(actors.values()):
+# Refuse to run half-configured: nothing is deleted until the tuning values and the built meshes are present
+_need = ['MOON_LUX', 'LAMP_SCALE', 'YAW_SOFA', 'YAW_ARMCHAIR', 'YAW_CHAIR', 'TROLLEY_H', 'TERRACE_POTS', 'LEMON_SHRUBS', 'FLAME_SCALE']
+_missing = [n for n in _need if n not in globals()]
+_missing += [m for m in ('SM_ArchWall_160', 'SM_ArchFrame_160', 'SM_ArchFanlight_Ring', 'SM_Baluster_65') if not unreal.EditorAssetLibrary.does_asset_exist('/Game/Nocturne/Environment/' + m)]
+if _missing:
+    raise Exception('dress_parlor: prepend dress_parlor_values.py and run create_meshes.py first; missing ' + ', '.join(_missing))
+for a in eas.get_all_level_actors():
     if str(a.get_folder_path()).split('/')[0] in ('Dressing', 'Lighting'):
         eas.destroy_actor(a)
+# built after the delete, so labels reused by Fab furniture (Sofa, Armchair_N, CardChair_0...) always mean the greybox actor
+actors = {a.get_actor_label(): a for a in eas.get_all_level_actors()}
 warn = []
 
 # ---------- 1. materials on the greybox ----------
@@ -304,7 +311,6 @@ if not fab('DeskLamp', 'Vintage_desk_lamp/desk_lamp1', 170, -372, 38, YAW_LAMP, 
 fab('Radio', 'Vintage_Mid_Century_Wooden_Radio_-_Game_Ready_PBR/radio/StaticMeshes/radio', 118, -372, 30, YAW_RADIO, 76, P)
 fab('Candelabra_Radiogram', 'Candlestick___Chandelier___Candle_Holder/Object002', -575, 30, 42, 90, 62, P)
 # ---------- 2c. plants and fruit from Megascans (skipped quietly if not installed yet) ----------
-import random
 random.seed(1962)
 G = 'Dressing/Plants'
 def place(label, asset_path, loc, rot, scale=1.0, folder=G, shadow=True):

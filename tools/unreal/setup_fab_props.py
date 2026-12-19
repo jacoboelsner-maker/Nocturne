@@ -147,7 +147,7 @@ if eal.does_asset_exist(d + '/Bovenkamp'):
 d = F + 'Vintage_Retro_Sofa'
 if eal.does_asset_exist(d + '/Armchair_Long'):
     p = 'armchairlong_SUBSA_armchair_'
-    assign(d + '/Armchair_Long', [instance('MI_Fab_Sofa', d, p + 'BaseColor', p + 'Normal', p + 'Roughness', p + 'Metallic')])
+    instance('MI_Fab_Sofa', d, p + 'BaseColor', p + 'Normal', p + 'Roughness', p + 'Metallic')  # the original patterned cloth, kept as an option
     # Look A wants the sofa in ultramarine velvet: same folds and weave, plain colour
     assign(d + '/Armchair_Long', [instance('MI_Fab_Sofa_Ultramarine', d, None, p + 'Normal', p + 'Roughness', tint=(0.03, 0.07, 0.42))])
 

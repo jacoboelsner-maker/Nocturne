@@ -149,7 +149,7 @@ You have a fine nose. Find a house that needs one.
 
 ## C10 — The desk calendar
 
-- **Object:** a brass-framed day-per-page desk calendar, pages about 9 × 12 cm. Printed date in red and black. One line in Arturo's hand, blue-black ink, underlined once.
+- **Object:** a brass-framed day-per-page desk calendar, pages about 9 × 12 cm. Printed date in blue-black. One line in Arturo's hand, blue-black ink, underlined once.
 - **Where:** study, on the desk.
 - **Reading time:** about 4 seconds.
 

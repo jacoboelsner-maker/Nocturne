@@ -4,7 +4,7 @@
 
 where `request` is the dict from prompt.build_request: {"system": [stable,
 unlocked], "messages": [...], "max_tokens": n, "suspect": id}. Which one ships
-is a setting, not a rebuild: local (on the player's PC, D10), online (a hosted
+is a setting, not a rebuild: local (on the player's PC, D16), online (a hosted
 service with a key, which can be the player's own), or a stand-in for tests.
 """
 from __future__ import annotations

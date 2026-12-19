@@ -32,7 +32,7 @@ Nothing here adds a clue to the case; it says how each existing clue is found an
 | Clue | Object and place | What the player sees up close | Notebook entry | Ask about |
 |---|---|---|---|---|
 | C01 | Printed programme, on the card table in the parlor | The evening's schedule: 22:45 the Assassin cuts the lights, 23:00 the victim is strangled with the red scarf across the desk | "The game's programme. The murder was scheduled, to the minute." | Anyone: where were you at 22:45? · Enzo: who knew the schedule? |
-| C02 | Role cards, card table | Four cards: L'Assassino, La Vedova, Il Testimone, L'Ispettore. No names or marks on them | "The role cards. One of the four guests drew the Assassin." | Anyone: which card did you draw? · Enzo: your part in the game |
+| C02 | Role cards, card table | Three cards on the table: La Vedova, Il Testimone, L'Ispettore. No names or marks on them. The fourth, L'Assassino, is missing (Enzo keeps his and shows it when asked) | "The role cards. Three lie here. Someone still holds the Assassin." | Anyone: which card did you draw? · Enzo: your part in the game |
 | C03 | Enzo's cufflinks (on him, seen in interview) | Plain black onyx | "Enzo wears plain onyx cufflinks." | Lucia: what did Enzo wear at dinner? |
 | C05 | Red silk scarf, on the body in the study | Twisted, marks on the silk; a scent of leather, smoke and bergamot | "The scarf from the game. It was really used. It smells of a man's cologne." | Nico: what is this scent? |
 | C06 | Gold cufflink shaped like a perfume stopper, under the study desk | Small, heavy, the post bent | "A gold cufflink, torn off. Shaped like a perfume stopper." | Nico: have you seen this before? · Lucia: who wore these at dinner? · Enzo: is this yours? |
@@ -52,8 +52,8 @@ C04 (the note at dinner) stays testimony only. It is never found, by design.
 ## Where this gets built
 
 - **M3 (the parlor):** C01 and C02 as real, examinable props on the card table, with readable text, and
-  the notebook hook stubbed as a log line. The terrace ashtray (C12/C16) is placed as an object, in its
-  "cigarette ash" state.
+  the notebook hook stubbed as a log line. The terrace ashtray (C12/C16) was planned here but is not placed yet;
+  it moves to M5 with the lemon walk rebuild (ash and paper only, never a cigarette end).
 - **M4 (one living suspect):** examined entries appear in the notebook and can be presented to Lucia.
 - **M5 (vertical slice):** the study clues (C05 to C11), state changes (C07 after L1, C12 after L3).
 

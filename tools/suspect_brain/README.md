@@ -17,13 +17,13 @@ python -m tests.accusations --provider mock                  20 prepared accusat
 python -m tools.suspect_brain.server --provider local        local web server for the game
 ```
 
-With a real model on this PC (D10): start any llama.cpp, Ollama or LM Studio server, then use `--provider local`. Settings: `NOCTURNE_LOCAL_URL` (default `http://127.0.0.1:8080/v1`), `NOCTURNE_LOCAL_MODEL`.
+With a real model on this PC (D16): start any llama.cpp, Ollama or LM Studio server, then use `--provider local`. Settings: `NOCTURNE_LOCAL_URL` (default `http://127.0.0.1:8080/v1`), `NOCTURNE_LOCAL_MODEL`.
 
 ## On the PC or online: a setting, not a rebuild
 
 The engine only asks a provider for text. Which provider is one setting, and can change after release.
 
-- `--provider local`: a model on the player's PC (D10, the default route).
+- `--provider local`: a model on the player's PC (D16, the default route).
 - `--provider online`: any hosted service that speaks the common OpenAI chat format, with a key. The key can be **the player's own**: set `NOCTURNE_ONLINE_URL` (for example `https://api.x.ai/v1` for Grok), `NOCTURNE_ONLINE_MODEL` and `NOCTURNE_ONLINE_KEY`. The key stays on the player's PC and goes only to the service they chose, so no relay server is needed.
 
 The guard, the notebook and the crack rules sit outside the model, so they behave the same on either route. The interrogation suite should be run once per model before that model is trusted. A "bring your own key" box in the game's settings menu is a small M8 item, not built here.
@@ -137,5 +137,5 @@ For the game's screen: show the ending only. The verdict's `pillars`, `held`, `s
 
 ## Needs
 
-- A small model running on a PC to do the first live run (D10 names a Qwen-class 4B model). Nothing was downloaded or installed for this work.
+- A small model running on a PC to do the first live run (D16 names a Qwen-class 4B model). Nothing was downloaded or installed for this work.
 - A decision in M4 on how the shipped game hosts this logic: a bundled helper program next to the game, or a port into the game itself. The event list above is the contract either way.

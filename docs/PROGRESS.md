@@ -50,7 +50,7 @@ A dated log of every work session.
 - Free Fab furniture (Jacob's suggestion after Meshy stalled): installed seven props, wired their materials with a new master `M_Prop_PBR` (`tools/unreal/setup_fab_props.py`), and swapped the boxy sofa, armchairs and trolley for real meshes in `dress_parlor.py` (boxes remain the fallback). Added loungers, a radio and a banker's lamp. Sources and licences in `docs/CREDITS.md`; six are CC BY and need a credits line. Tests after the swap: walk 5/5 at 119.7 fps, play 15/15, evidence 8/9 (same Back-key gap).
 ## 2026-12-19 — Cloud thread: suspect conversation brain (M4 groundwork)
 - Worked outside the editor on branch `claude/project-thread-kwkpyi`, while the PC session worked on M3. No Unreal content or source touched.
-- Built `tools/suspect_brain/` (Python, standard library only): the three truth sheets as data, game state, prompt builder, streaming guard, automatic notebook, confront and link rules, a local web server and a terminal chat. Model providers are swappable; the on-device route (D10) is the default target, through any llama.cpp or Ollama style server.
+- Built `tools/suspect_brain/` (Python, standard library only): the three truth sheets as data, game state, prompt builder, streaming guard, automatic notebook, confront and link rules, a local web server and a terminal chat. Model providers are swappable; the on-device route (D16, since replaced by D13) is the default target, through any llama.cpp or Ollama style server.
 - Built `tests/interrogation/`: the scripted interrogations of CASE.md section 9 for all three suspects (153 turns), with a report of every slip and the exact lines.
 - Tests: `python -m unittest tests.test_suspect_brain`, 27 of 27 pass. Harness on the well-behaved stand-in model: pass. On the deliberately badly behaved stand-in: 62 model slips, all stopped by the guard, none reached the player; with the guard switched off the harness fails, as it should.
 - **Not done:** no real language model has answered a single line yet. No model or key was available in the cloud container. Everything about how a small model acts, and the 1.2 s target, is still unmeasured.
@@ -95,3 +95,8 @@ A dated log of every work session.
 - Merged main three times (PRs 4, 6, 7) into the dressing branch, resolved conflicts in the logs, and renumbered the free-assets decision to D15. Merged the M3-02 branch (PROPS_TEXT, AUDIO_M3).
 - Tests after all of it: walk 5/5 at 119 fps, play 15/15, evidence 8/9 (Back key still unproven).
 - Not done from the shortlist: Game Animation Sample (M4, large), bougainvillea (a texture sheet, not a plant), the used ashtray (must be ash only, no ends).
+- Role cards (M3-07): printed textures from `make_paper_texture.ps1`; three cards on the table, the Assassin's stays with Enzo.
+- Close-up review at 50 cm: Fab and Megascans pieces pass; decanters, ice bucket, mantel candelabras, bookcase and mantel clock are placeholders.
+- Reviewer (separate agent, read-only): APPROVE WITH FIXES. Fixed: role card count against CASE.md, `dress_parlor.py` rerun safety and pre-checks, `place_audio.py` now saves, TASKS statuses, D10b renumbered D16, red wording in PROPS_TEXT, stale screenshots removed. Open: test clean-up on a failed game start; the bench ashtray moves to M5.
+- Director calls on connection and accusation rules recorded as D17.
+- Tests after the fixes: walk 5/5 at 118 fps, play 15/15, evidence 8/9. `checkpoints/M3.md` written; waiting for Jacob.

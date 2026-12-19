@@ -16,4 +16,5 @@ for label, path, loc, vol in (('Amb_Sea', '/Game/Procedural_Sea_Waves/Metasounds
     c = a.audio_component
     c.set_sound(snd); c.set_editor_property('volume_multiplier', vol); c.set_editor_property('auto_activate', True)
     out.append('ok ' + label)
+unreal.get_editor_subsystem(unreal.LevelEditorSubsystem).save_current_level()
 json.dumps(out)

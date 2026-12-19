@@ -24,12 +24,12 @@ C01_EN = ("The evening's programme.\n\n"
           "22:45. The Assassin cuts the lights. Five minutes of darkness.\n\n"
           "23:00. The discovery: the victim, strangled with the red scarf, slumped across the desk.\n\n"
           "Midnight. The solution.")
-C02_IT = "L'ASSASSINO\n\nLA VEDOVA\n\nIL TESTIMONE\n\nL'ISPETTORE"
-C02_EN = "Four role cards.\n\nThe Assassin. The Widow. The Witness. The Inspector.\n\nNothing on them says who drew which."
+C02_IT = "LA VEDOVA\n\nIL TESTIMONE\n\nL'ISPETTORE"
+C02_EN = "Three role cards.\n\nThe Widow. The Witness. The Inspector.\n\nThere were four at dinner. The Assassin's card is not on the table. Nothing on these says who drew which."
 
 DOCS = [
     ('DA_C01_Programme', 'The programme', [C01_IT, C01_EN], (-252.0, -52.0, 74.8), 25.0, 'T_C01_Programme'),
-    ('DA_C02_RoleCards', 'The role cards', [C02_IT, C02_EN], (-305.0, -100.0, 74.8), -20.0, 'T_C02_Assassino'),
+    ('DA_C02_RoleCards', 'The role cards', [C02_IT, C02_EN], (-305.0, -100.0, 74.8), -20.0, 'T_C02_Vedova'),
 ]
 src = I + 'ExampleContent/Data/Documents/DA_ExampleDocument_DanielsLetter_ReaderOnly'
 doc_cls = unreal.load_asset(I + 'Blueprints/Core/BP_DocumentInspectionActor').generated_class()
@@ -38,7 +38,7 @@ for a in eas.get_all_level_actors():
     if str(a.get_folder_path()).startswith('Evidence'):
         eas.destroy_actor(a)
 
-TEX_SRC = r'C:\Users\jacob\nocturne\art\textures'
+TEX_SRC = globals().get('TEX_SRC', r'C:\Users\jacob\nocturne\art\textures')
 PROPS = '/Game/Nocturne/Props/Paper'
 mel = unreal.MaterialEditingLibrary
 at = unreal.AssetToolsHelpers.get_asset_tools()
@@ -76,9 +76,9 @@ for name, title, pages, loc, yaw, tex_name in DOCS:
     if name == 'DA_C02_RoleCards':
         actor.set_actor_scale3d(unreal.Vector(CARD_SCALE, CARD_SCALE, 1.0))
     out[name] = {'cfg': str(da.get_editor_property('document_inspection_config').get_name()), 'bounds': str(actor.get_actor_bounds(False)[1])}
-# The other three role cards lie beside the examinable one (dressing only; the examine text covers all four)
+# Two more role cards lie beside the examinable one (dressing only). Enzo keeps the fourth, the Assassin (CASE.md)
 paper = unreal.load_asset(I + 'ExampleContent/Art/Models/Letters/SM_Paper')
-for k, (nm, dx, dy, yaw) in enumerate((('Vedova', 9, 7, 12.0), ('Testimone', -3, 13, -38.0), ('Ispettore', 14, -6, 55.0))):
+for k, (nm, dx, dy, yaw) in enumerate((('Testimone', -3, 13, -38.0), ('Ispettore', 14, -6, 55.0))):
     if paper is None:
         out['cards'] = 'SM_Paper not found'; break
     c = eas.spawn_actor_from_object(paper, unreal.Vector(-305.0 + dx, -100.0 + dy, 74.8 + 0.05 * (k + 1)), unreal.Rotator(roll=0, pitch=0, yaw=yaw))
