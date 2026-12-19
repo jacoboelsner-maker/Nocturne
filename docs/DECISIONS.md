@@ -22,16 +22,18 @@ Big choices, newest last. A decision is not reopened unless Jacob asks. Proposal
 
 **D9 — 2026-12-19 — Controls.** Walk with WASD or left stick, look with mouse or right stick, Interact with E, left mouse or gamepad A. No jump, no sprint, no crouch: a detective strolls. In an interview, type and press Enter; Esc leaves. *By: director.*
 
+**D10 — 2026-12-19 — Suspect AI runs on the player's PC.** Jacob chose option B of proposal P1 ("Keep it on the players pc"): the language model and the voice both run on the player's machine, with no paid online service, no relay server, no per-player cost and no internet needed. The director had recommended the online option; Jacob's choice stands. What follows from it, for M4 to prove with measurements: the minimum graphics card (P1 estimates an NVIDIA RTX card with roughly 12 GB), 60 fps during an interview with the model loaded, the 1.2 s wait target, and the interrogation suite on a small model. The on-device voice is plainer than a paid one, so M4 runs a listening test of the available on-device voices. NVIDIA's Unreal plugins are listed up to engine 5.7 and D8 limits us to Blueprints, so M4's first task is to find what loads in 5.9 and list any need in the checkpoint. *By: Jacob.*
+
 ## Due before M4
-**Suspect-AI runtime options with costs** (paid service with a per-player cap, a small local model, or a mix). Written on 2026-12-19 as proposal P1 below. Jacob chooses before M4 starts.
+**Suspect-AI runtime options with costs** (paid service with a per-player cap, a small local model, or a mix). Done: written on 2026-12-19 as proposal P1 below and decided by Jacob as D10.
 
 ## Proposals (waiting for Jacob)
 
 ### P1 — 2026-12-19 — How the suspects' AI runs in the released game
 
-**Status: waiting for Jacob. Needed before M4 starts.** Prices and speeds were looked up on 2026-12-19 and are linked at the end. Every per-player cost below is an estimate from the stated assumptions, not a measurement. M4 will measure the real numbers.
+**Status: decided. Jacob chose option B, everything on the player's PC (see D10).** The text below is kept as the record of what was weighed. Prices and speeds were looked up on 2026-12-19 and are linked at the end. Every per-player cost below is an estimate from the stated assumptions, not a measurement. M4 will measure the real numbers.
 
-**Recommendation: option A.** Paid online services for both the suspect's words and the suspect's voice, behind a small relay server that enforces a spending cap per copy of the game. When a copy reaches its cap, the voice switches to a free on-device voice, so the game never locks anyone out.
+**The director's recommendation was option A.** Paid online services for both the suspect's words and the suspect's voice, behind a small relay server that enforces a spending cap per copy of the game. When a copy reaches its cap, the voice switches to a free on-device voice, so the game never locks anyone out.
 
 #### What a suspect's answer needs
 
@@ -110,7 +112,7 @@ Nothing now. These go in the M4 checkpoint as needs, because the studio may not 
 
 #### Question for Jacob
 
-Choose A (recommended), B or C. If A: is a $5 cap per copy right, and should M4 start with ElevenLabs as the voice?
+Answered on 2026-12-19: option B.
 
 #### Sources (checked 2026-12-19)
 
