@@ -9,6 +9,7 @@ eal = unreal.EditorAssetLibrary
 eas = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 les = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
 out = {}
+CARD_SCALE = 0.4
 
 C01_IT = ("CASA VALE\n\nDELITTO A VILLA NOTTURNA\nOttava edizione\n\nIsola di Vale\nSabato 18 agosto 1962\n\n"
           "PROGRAMMA DELLA SERATA\n\n"
@@ -28,7 +29,7 @@ C02_EN = "Four role cards.\n\nThe Assassin. The Widow. The Witness. The Inspecto
 
 DOCS = [
     ('DA_C01_Programme', 'The programme', [C01_IT, C01_EN], (-252.0, -52.0, 74.8), 25.0, 'T_C01_Programme'),
-    ('DA_C02_RoleCards', 'The role cards', [C02_IT, C02_EN], (-305.0, -100.0, 74.8), -20.0, None),
+    ('DA_C02_RoleCards', 'The role cards', [C02_IT, C02_EN], (-305.0, -100.0, 74.8), -20.0, 'T_C02_Assassino'),
 ]
 src = I + 'ExampleContent/Data/Documents/DA_ExampleDocument_DanielsLetter_ReaderOnly'
 doc_cls = unreal.load_asset(I + 'Blueprints/Core/BP_DocumentInspectionActor').generated_class()
@@ -72,6 +73,17 @@ for name, title, pages, loc, yaw, tex_name in DOCS:
     actor = eas.spawn_actor_from_class(doc_cls, unreal.Vector(*loc), unreal.Rotator(roll=0, pitch=0, yaw=yaw))
     actor.set_actor_label('Evidence_' + name[3:]); actor.set_folder_path('Evidence')
     actor.set_editor_property('inspection_content', da)
+    if name == 'DA_C02_RoleCards':
+        actor.set_actor_scale3d(unreal.Vector(CARD_SCALE, CARD_SCALE, 1.0))
     out[name] = {'cfg': str(da.get_editor_property('document_inspection_config').get_name()), 'bounds': str(actor.get_actor_bounds(False)[1])}
+# The other three role cards lie beside the examinable one (dressing only; the examine text covers all four)
+paper = unreal.load_asset(I + 'ExampleContent/Art/Models/Letters/SM_Paper')
+for k, (nm, dx, dy, yaw) in enumerate((('Vedova', 9, 7, 12.0), ('Testimone', -3, 13, -38.0), ('Ispettore', 14, -6, 55.0))):
+    if paper is None:
+        out['cards'] = 'SM_Paper not found'; break
+    c = eas.spawn_actor_from_object(paper, unreal.Vector(-305.0 + dx, -100.0 + dy, 74.8 + 0.05 * (k + 1)), unreal.Rotator(roll=0, pitch=0, yaw=yaw))
+    c.set_actor_scale3d(unreal.Vector(CARD_SCALE, CARD_SCALE, 1.0)); c.set_actor_label('RoleCard_' + nm); c.set_folder_path('Evidence')
+    c.static_mesh_component.set_material(0, paper_material('T_C02_' + nm))
+    c.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
 les.save_current_level()
 json.dumps(out)
