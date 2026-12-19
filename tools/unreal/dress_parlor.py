@@ -284,7 +284,8 @@ if not fab('Trolley', 'Modern_Serving_Cart/Cart', -80, -355, TROLLEY_H, YAW_CART
     box('Trolley_Tier_Low', -120, -380, 28, -40, -330, 30, 'MI_Mirror_Smoked', F); box('Trolley_Tier_Top', -120, -380, 78, -40, -330, 80, 'MI_Mirror_Smoked', F)
 cyl('Trolley_IceBucket', -60, -355, 80, 98, 16, 'MI_Brass', F)
 for i, x in enumerate((-105, -90)):
-    cyl('Trolley_Decanter_%d' % i, x, -352, 80, 100, 9, 'MI_Mirror_Smoked', F); cyl('Trolley_Stopper_%d' % i, x, -352, 100, 106, 4, 'MI_Mirror_Smoked', F, mesh=SPH)
+    if not fab('Trolley_Decanter_%d' % i, 'Faceted_Glass_Decanter_with_Stopper/Decanter', x, -352, 27, i * 40, DECANTER_Z, F):
+        cyl('Trolley_Decanter_%d' % i, x, -352, 80, 100, 9, 'MI_Mirror_Smoked', F); cyl('Trolley_Stopper_%d' % i, x, -352, 100, 106, 4, 'MI_Mirror_Smoked', F, mesh=SPH)
 # Writing desk
 legs('WritingDesk', 100, -400, 240, -340, 60, 5)
 box('WritingDesk_Drawers', 102, -398, 60, 238, -342, 72, 'MI_Walnut_Dark', F); box('WritingDesk_Top', 100, -400, 72, 240, -340, 76, 'MI_Walnut_Dark', F)
@@ -335,6 +336,27 @@ for x in range(655, 915, 55):
         place('Climber_%d' % k, IVY + 'ABCDEFGHIJ'[k % 10], (x + random.uniform(-15, 15), 431, z + random.uniform(-15, 15)), rot, random.uniform(1.0, 1.5))
         k += 1
 
+# Longcase clock (Megascans Historic Mansion) on the north wall: the room's timekeeper
+fab('Longcase_Clock', 'Megascans/3D/Historic_Mansion_Decorative_Clock_Mixed_Old_ybmjahx/Medium/SM_ybmjahx_tier_2/StaticMeshes/SM_ybmjahx_tier_2', 330, -383, 205, YAW_CLOCK, 0, P)
+# Terrace pots: Megascans ceramic pot with a dry Mediterranean bush (Project Nature)
+POT = 'Megascans/3D/Ceramic_Flower_Pot_uirgdihiw/Medium/uirgdihiw_tier_2/StaticMeshes/uirgdihiw_tier_2'
+for k, (px, py) in enumerate(TERRACE_POTS):
+    if fab('Pot_%d' % k, POT, px, py, 34, k * 70, 0, G):
+        b = unreal.load_asset('/Game/PN_mediterraneanPlants_II/Meshes/bush_02_0%d' % (2 + k % 2))
+        if b:
+            a = eas.spawn_actor_from_object(b, unreal.Vector(px, py, 30), unreal.Rotator(roll=0, pitch=0, yaw=k * 110))
+            a.set_actor_scale3d(unreal.Vector(1.1, 1.1, 1.3)); a.set_actor_label('Pot_%d_Bush' % k); a.set_folder_path(G)
+            a.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION); made[0] += 1
+# Real candle flames (Vefects Candle VFX) in place of the glowing beads, when the pack is installed
+NS = unreal.load_asset('/Game/Vefects/Candle_VFX/VFX/Candle_Flames/Particles/NS_Candle_Flame_01')
+if NS:
+    for a in eas.get_all_level_actors():
+        if str(a.get_folder_path()).startswith('Dressing') and 'Flame' in a.get_actor_label() and isinstance(a, unreal.StaticMeshActor):
+            o, e = a.get_actor_bounds(False)
+            fx = eas.spawn_actor_from_object(NS, unreal.Vector(o.x, o.y, o.z - e.z))
+            fx.set_actor_scale3d(unreal.Vector(FLAME_SCALE, FLAME_SCALE, FLAME_SCALE))
+            fx.set_actor_label(a.get_actor_label() + '_VFX'); fx.set_folder_path(a.get_folder_path())
+            a.static_mesh_component.set_editor_property('visible', False); made[0] += 1
 # ---------- 3. lighting, Look A, night ----------
 L = 'Lighting'
 def setp(obj, **kw):
