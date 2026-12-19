@@ -274,6 +274,7 @@ class FakeLocalModel(BaseHTTPRequestHandler):
 
     def do_POST(self):
         FakeLocalModel.seen = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        FakeLocalModel.auth = self.headers.get("Authorization")
         self.send_response(200)
         self.send_header("Content-Type", "text/event-stream")
         self.end_headers()
@@ -300,6 +301,16 @@ class LocalRoute(unittest.TestCase):
         self.assertEqual(r["spoken"], "Campari soda at dinner.")
         self.assertTrue(FakeLocalModel.seen["cache_prompt"])
         self.assertEqual(FakeLocalModel.seen["messages"][0]["role"], "system")
+
+    def test_online_route_with_the_players_own_key(self):
+        from tools.suspect_brain.providers import make
+        url = self.serve(FakeLocalModel)
+        e = Engine(make("online", base_url=url + "/v1", model="any-model", api_key="players-key"))
+        self.assertEqual(e.say("lucia", "What did you drink tonight?")["spoken"], "Campari soda at dinner.")
+        self.assertEqual(FakeLocalModel.auth, "Bearer players-key")
+        self.assertNotIn("cache_prompt", FakeLocalModel.seen)
+        with self.assertRaises(RuntimeError):
+            make("online")
 
     def test_game_server_streams_events(self):
         server.PROVIDER, server.GAMES = MockProvider(), {}
