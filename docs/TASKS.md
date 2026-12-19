@@ -41,7 +41,7 @@ Status: `todo` · `doing` · `review` · `done` · `blocked`. Each task gets a b
 | M3-01 | Art plan: surfaces, architecture, props, lighting, budget | art-agent | done | docs/M3_ART_PLAN.md |
 | M3-02 | In-world document texts and the sound plan | story-audio-agent | review | docs/PROPS_TEXT.md, docs/AUDIO_M3.md; director to check the new small details |
 | M3-03 | Material kit, first dressing pass, Look A lighting and grade | level-builder | done | tools/unreal/create_materials.py, dress_parlor.py; 205 pieces from simple shapes; tests pass at 120 fps |
-| M3-04 | Meshy background props (incl. lemon trees: none free on Fab) | art-agent | blocked | Node.js installed with Jacob's yes; still needs his Meshy sign-in in the browser |
+| M3-04 | Meshy background props (incl. lemon trees: none free on Fab) | art-agent | blocked | Signed in; lemon tree and armchair generated, but the free plan releases no model files. Needs a paid Meshy plan (Jacob's call) or another source |
 | M3-05 | Megascans surfaces and plants from Fab | level-builder | done | Nine surfaces on a world-aligned master (create_surface_materials.py); lemons and a climber placed by dress_parlor.py |
 | M3-06 | Arched French doors, real furniture and prop shapes | level-builder | in progress | Geometry Script on; arches done (create_meshes.py); turned balusters and curved furniture next |
 | M3-07 | Clue props with readable text (C01 programme, C02 cards) | art-agent | todo | After M3-02 is approved |

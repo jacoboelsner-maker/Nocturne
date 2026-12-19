@@ -6,3 +6,5 @@ checkpoints/*/wip/
 .claude/settings.local.json
 # Python caches
 __pycache__/
+
+art/meshy/
