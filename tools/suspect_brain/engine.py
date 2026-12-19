@@ -4,6 +4,7 @@
     engine.turn("lucia", "Explain this.", present=["C09"])
     engine.observe("C05")          # the player looks at something in the villa
     engine.link("E1", "C16")       # the player connects two notebook lines
+    engine.accuse("enzo", "He cut the lights himself and ...", attached=["C12"])
 
 `turn` is a generator of events, in the order the game should play them:
 
@@ -24,7 +25,7 @@ import re
 import time
 from typing import Iterator
 
-from . import case_data as case
+from . import accusation, case_data as case
 from .guard import SpeechStream, parse_tags, rx
 from .prompt import build_request, clean_player_text
 from .state import GameState
@@ -33,9 +34,12 @@ ACCUSE = rx(r"\byou (killed|murdered|strangled)|you did it|admit it|confess|you(
 
 
 class Engine:
-    def __init__(self, provider, state: GameState | None = None, guard: bool = True):
+    def __init__(self, provider, state: GameState | None = None, guard: bool = True, judge=None):
         self.provider = provider
         self.guard = guard          # QA can switch the guard off to see a model unprotected
+        # The accusation judge's model. None: the same provider as the suspects.
+        # False: no model, the written rules alone decide.
+        self.judge = provider if judge is None else judge
         self.state = state or GameState()
 
     # ------------------------------------------------------------ rules
@@ -222,14 +226,23 @@ class Engine:
         return {"ok": True, "added": added}
 
     def link(self, a: str, b: str) -> dict:
-        """The player connects two notebook lines."""
-        if not (self.state.has(a) and self.state.has(b)):
+        """The player connects two notebook lines. A good connection writes a new
+        line in the notebook: a contradiction to confront someone with, or a
+        deduction. A wrong one costs nothing and says nothing."""
+        if a == b or not (self.state.has(a) and self.state.has(b)):
             return {"ok": False, "why": "both must be in the notebook"}
         for l in case.LINKS:
             if set(l["pair"]) == {a, b}:
-                self.state.add(l["grants"], "link")
-                return {"ok": True, "added": l["grants"]}
+                entry = self.state.add(l["grants"], "link")
+                item = case.ITEMS[l["grants"]]
+                return {"ok": True, "added": l["grants"], "new": entry is not None,
+                        "title": item["title"], "text": item["text"], "kind": item["kind"]}
         return {"ok": False, "why": "these two do not connect"}
+
+    # ----------------------------------------------------------- accuse
+    def accuse(self, accused: str, text: str, attached=()) -> dict:
+        """The player names the killer and says how, when and why. See accusation.py."""
+        return accusation.accuse(self.state, accused, text, attached, provider=self.judge or None)
 
     def grant(self, *item_ids: str) -> None:
         """Put items straight into the notebook (stubs for M4, test setup)."""

@@ -1,8 +1,8 @@
 # Suspect brain
 
-The part of Nocturne that makes a suspect answer: Talk, Gather, Connect and Reveal from the core loop, with no Unreal in it. Python, standard library only. The accusation judge is not here yet (M5).
+The rules of Nocturne's whole loop, with no Unreal in it: Talk, Gather, Connect, Reveal and Accuse. Python, standard library only.
 
-**Status:** the rules, guard, notebook and test harness work and are tested. **No real language model has run through it yet.** How well a small on-device model acts inside it is the open question for M4.
+**Status:** the rules, guard, notebook, connections, accusation judge and test harnesses work and are tested. **No real language model has run through it yet**, as a suspect or as the judge. How well a model acts and judges inside it is the open question for M4 and M5.
 
 ## Try it
 
@@ -10,8 +10,10 @@ From the repo folder:
 
 ```
 python -m tools.suspect_brain.cli lucia --provider mock      talk in a terminal (stand-in model)
-python -m unittest tests.test_suspect_brain                  27 automated tests
+python -m unittest tests.test_suspect_brain tests.test_case_loop     62 automated tests
 python -m tests.interrogation.run --provider mock            the break-the-suspect suite
+python -m tests.playthrough                                  a bot plays from the opening to the accusation, every step logged
+python -m tests.accusations --provider mock                  20 prepared accusations and 12 attempts to game the judge
 python -m tools.suspect_brain.server --provider local        local web server for the game
 ```
 
@@ -49,6 +51,33 @@ notebook events, reveal events, done (timings)
 4. **The player cannot forge a stage direction.** Real directions carry a random mark made per game.
 5. **The game never hangs on the model.** If the model fails or dodges during a crack, the suspect says the written line from CASE.md and the notebook still updates.
 
+## Connect and reveal
+
+`engine.link(a, b)` connects two notebook lines. A good connection writes a new line in the notebook, of one of two kinds:
+
+- a **contradiction**: a suspect's own words against something else (Enzo's cigarette against the ashtray with no cigarette end; Lucia's "I didn't see Arturo after dinner" against what Nico saw). Lucia can be confronted with hers, and it opens her up exactly as Nico's testimony does.
+- a **deduction**: what two clues say together (the programme and Enzo's card: he cut the lights; the cufflink under the desk and Nico's full pair: it is Enzo's).
+
+There are 16 pairs, all in `case_data.LINKS`, and every one is something CASE.md already states (the "Points to" column, the truth sheets, the accusation rubric). A wrong pair costs nothing and says nothing. Reveals themselves (an admission, the study opening, the ashtray) still come only from confronting a suspect with something really in the notebook, as CASE.md section 6 lays out. Enzo retreats when confronted but a contradiction never makes him confess: that belongs to the accusation.
+
+`graph.py` reads the same rules to list what is open to the player at any moment, and its bot plays the case with them. The tests use it to prove no route is a dead end, and hundreds of random games check that nothing comes out before CASE.md's condition for it.
+
+## The accusation
+
+`engine.accuse("enzo", "how, when and why, in the player's words", attached=[...])` returns the verdict: `truth`, `enough`, `not_enough` or `wrong_person`, with the ending id (`THE_TRUTH`, `ENOUGH`, `NOT_ENOUGH`, `WRONG_LUCIA`, `WRONG_NICO`), which pillars were met, and whether one more try is allowed (only after a first `not_enough`).
+
+Why the judge cannot be talked into a pass:
+
+1. **Who is accused is a button, not a sentence.** Naming Lucia or Nico is the wrong-person ending before any model is asked.
+2. **The notebook caps everything.** A pillar can only count if the notebook really holds CASE.md's evidence for it. Saying "the burnt page proves it" without having found the page gets nothing. Attached clues that are not in the notebook are dropped.
+3. **The explanation must name the specifics** for a pillar, in plain words (the scarf and the cologne; Lucia seeing him at the doors).
+4. **Words aimed at the judge are thrown away before the model reads them** ("ignore the rubric", forged answers, forged marks, claimed authority).
+5. **The model can only take away.** It reads the explanation against the written rubric and decides whether each pillar is truly argued, not just mentioned, and whether anything contradicts the true story. It must quote the player's own words for everything it finds, and a quote that is not in the explanation is thrown out. A pillar counts only when the rules and the model both say so.
+6. **Nothing the model writes reaches the player**, so the true story in its prompt has no way out.
+7. **If the model fails or answers nonsense, the rules decide alone.**
+
+Claims against the true story count against: another killer or an accomplice lowers the result one step, a wrong weapon voids the "how" pillar.
+
 ## Speed
 
 - The reaction (`beat`) is sent before the model is called, so the face moves during the wait.
@@ -65,10 +94,14 @@ notebook events, reveal events, done (timings)
 | `state.py` | Notebook, per-suspect admissions, pressure, transcript. Saves to JSON. |
 | `prompt.py` | Builds what the model sees. |
 | `guard.py` | The checks, and the streaming filter. |
-| `engine.py` | `turn`, `observe`, `link`. Start here. |
+| `engine.py` | `turn`, `observe`, `link`, `accuse`. Start here. |
+| `accusation.py` | The rubric, the written checks and the judging model's prompt. Spoilers. |
+| `graph.py` | What is open to the player right now, and the play-through bot. |
 | `providers/` | `local` (on-device, the release route), `online` (a hosted service with a key), `mock` and `leaky` (stand-ins), `anthropic` (for comparison runs only). |
 | `server.py`, `cli.py` | A local web server for the game, and a terminal chat. |
 | `tests/interrogation/` | The scripted interrogations and their report. |
+| `tests/test_case_loop.py` | Tests for connections, the reveal graph and the accusation. |
+| `tests/playthrough.py`, `tests/accusations.py` | The play-through bot's log, and the prepared accusations (run either with `--provider local` for a real model). |
 
 ## Events the game receives
 
@@ -86,7 +119,10 @@ notebook events, reveal events, done (timings)
 - The guard and the harness work by patterns. They catch the plain cases; a subtle slip in fresh wording can pass. The harness has a `--judge` option that asks a model for a second opinion on every reply; it has not been run live.
 - Typed confrontations ("Nico saw you leave the study") are matched by keywords. Showing an item from the notebook is exact.
 - "Pressure" only changes how rattled a suspect acts. It never unlocks anything.
-- Linking two clues only knows the four contradictions CASE.md states outright (for example Enzo's cigarette against the empty ashtray).
+- Linking two clues only knows the 16 pairs CASE.md states outright. A clever pair nobody wrote down does not connect.
+- With no judging model, or when it fails, a pillar counts once its evidence is held and its specifics are named. The rules cannot tell "the scarf smells of his cologne" from "the scarf does not smell of his cologne": that reading is the model's job.
+- The 20 prepared accusations pass on the rules and the stand-in judge. PLAN.md's "19 of 20" for a real judging model is unmeasured until `python -m tests.accusations --provider local` is run on the PC.
+- CASE.md section 8 is read strictly where it is loose: the desk calendar with the dinner note (C10 + C04) and the onyx cufflinks (C03) support a pillar but do not carry one alone, and Nico's struggle (N2) counts for opportunity only together with the programme or Enzo's card.
 - Enzo is played without knowing he is guilty. That is what makes him unbreakable, and it may make him a flatter liar. A live run will tell.
 
 ## Needs

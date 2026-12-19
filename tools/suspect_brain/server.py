@@ -7,6 +7,7 @@ brain without knowing Python. It listens on this PC only.
                    answers with one JSON event per line, as they happen
     POST /observe  {"game": "g1", "item": "C05"}
     POST /link     {"game": "g1", "a": "E1", "b": "C16"}
+    POST /accuse   {"game": "g1", "accused": "enzo", "text": "...", "attached": ["C12"]}
     POST /give     {"game": "g1", "items": ["T1"]}          (stubs for M4)
     GET  /state?game=g1                                      the save-game data
 
@@ -55,6 +56,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(engine.observe(body["item"]))
             if self.path == "/link":
                 return self._json(engine.link(body["a"], body["b"]))
+            if self.path == "/accuse":
+                return self._json(engine.accuse(str(body["accused"]), str(body.get("text", "")),
+                                                [str(i) for i in body.get("attached", [])]))
             if self.path == "/give":
                 engine.grant(*[i for i in body["items"] if i in case.ITEMS])
                 return self._json({"ok": True})

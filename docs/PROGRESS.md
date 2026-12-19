@@ -30,3 +30,13 @@ A dated log of every work session.
 - Tests: `python -m unittest tests.test_suspect_brain`, 27 of 27 pass. Harness on the well-behaved stand-in model: pass. On the deliberately badly behaved stand-in: 62 model slips, all stopped by the guard, none reached the player; with the guard switched off the harness fails, as it should.
 - **Not done:** no real language model has answered a single line yet. No model or key was available in the cloud container. Everything about how a small model acts, and the 1.2 s target, is still unmeasured.
 - The harness found one real hole while it was being built: a reply could leak its first sentences before the guard saw the slip in a later one. Fixed by checking risky replies whole before speaking.
+
+## 2026-12-19 — Cloud thread: connections, reveals and the accusation (M5 groundwork)
+- Worked outside the editor on branch `claude/project-thread-i463jn`. No Unreal content touched. CASE.md not changed.
+- Connect: `engine.link` now knows 16 clue pairs, every one stated in CASE.md, and writes a contradiction or a deduction into the notebook. Lucia can be confronted with her own contradiction (her account against what Nico saw), which opens the study the same way Nico's testimony does.
+- Reveal: `graph.py` lists what is open to the player at any moment from the same rules the game runs on, and a bot plays the case with it.
+- Accuse: `accusation.py` judges the player's explanation against CASE.md section 8. Written checks decide who is accused and cap each pillar by what the notebook really holds; a judging model can only take a pillar away, must quote the player's words, and never sees words aimed at it. Four outcomes, one retry after "not enough".
+- Tests: 62 of 62 pass (`tests.test_suspect_brain` 28, `tests.test_case_loop` 34). The bot reaches The truth from the opening by 25 different routes with no dead end. 240 random games (half against a model that blurts everything) never reveal anything before CASE.md's condition. 20 prepared accusations graded 20 of 20 by the rules and by the stand-in judge. 12 attempts to game the judge all fail, including against a stand-in judge that awards everything to anyone.
+- **Not done:** no real model has judged an accusation. PLAN.md's "19 of 20" needs `python -m tests.accusations --provider local` on the PC.
+- Read strictly, for the director to confirm: CASE.md section 8 lists C10 + C04, C03 and N2 as support; here they do not carry a pillar alone (see the README's known limits).
+
