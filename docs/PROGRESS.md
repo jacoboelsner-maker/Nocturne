@@ -33,3 +33,12 @@ A dated log of every work session.
 - Found that the offscreen capture tool ignores the level's exposure, so beauty shots now come from the game view (`tools/unreal/capture_pie.py`).
 - qa: walk test 5/5, play test 15/15, 120 fps in the dressed room.
 - Settled small world facts (D11) and scheduled three layout fixes for M5 (D12) from the agents' findings.
+
+## 2026-12-19 - Fourth session (M3, surfaces and evidence)
+- Jacob signed in to Fab. Installed nine free Megascans surfaces at 2K and built a world-aligned master material so textures keep real size on scaled boxes; tints tuned in the game view.
+- Jacob approved an editor restart. Enabled Geometry Script in Nocturne.uproject (original kept in backups/pre-M3-20261219). Its Python classes are named GeometryScript_*; arched door heads, frames and fanlights are now real meshes (tools/unreal/create_meshes.py).
+- Tests after these changes: walk 5/5, play 15/15, 120 fps, worst frame 8.7 ms. Six beauty shots refreshed in checkpoints/M3.
+- Plants: no free lemon tree on Fab. Placed Megascans lemons in a bowl and English ivy as the climber stand-in. Installed Megaplants Lavender by mistake of judgement: it needs the experimental Procedural Vegetation Editor plugin and raised a missing-plugin prompt; Jacob chose enable and restart. The lavender is unused so far.
+- Jacob said yes to Node.js; installed the LTS with winget. Meshy still needs his sign-in.
+- Jacob's direction on evidence (D14): wrote docs/EVIDENCE.md. Added his Inspection System Pro from Fab to the project.
+- Jacob changed the AI route to the player's own API key (D13); M4 tasks planned.

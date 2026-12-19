@@ -28,10 +28,12 @@ Big choices, newest last. A decision is not reopened unless Jacob asks. Proposal
 
 **D12 — 2026-12-19 — Layout fixes owed to the story, scheduled for M5.** The lemon walk must be long enough for Lucia to stand unseen at its far end, the garden steps Nico names must exist below the west end of the terrace, and the terrace dinner table grows to seat five. These change the level when the study is built (M5); the M3 ashtray position is provisional. *By: director.*
 
-**Reported, to be confirmed in writing by the AI-runtime thread:** the coordinator reports that Jacob chose to run the suspects' AI and voice entirely on the player's PC. If so, the graphics budget must leave room for it: M3 keeps the empty-room GPU cost low and M4 measures with the model running.
+**D13 — 2026-12-19 — Suspects' AI: the player brings their own API key.** Jacob, relayed from the project chat: "I think we should just have people put on their API key for their Claude gpt or grok for the AI support. Keeps it lighter right?" The default is now that the player enters their own key for Claude, GPT or Grok. This replaces the earlier reported choice to run the AI entirely on the player's PC; that route stays as an optional fallback because the conversation-engine thread already built it. Consequences: the key-entry screen moves from release prep up to M4; the engine needs Anthropic's API alongside the OpenAI-format route (which also covers Grok); the key is stored only on the player's PC and never sent anywhere but the chosen provider; the graphics budget no longer has to leave room for a language model. Voice stays on the player's PC for now, to be raised at the M4 checkpoint if it should change. *By: Jacob.*
+
+**D14 — 2026-12-19 — Physical evidence steers the questions.** Jacob: clues are physical things around the villa whose job is to point the player at what to ask which suspect; the player picks them up and examines them. Plan in `docs/EVIDENCE.md`. Built with "Inspection System Pro", which Jacob added to his Fab library, used for the examine view only. Examine is not an inventory: nothing is carried or combined. The case has no knife (the weapon is the scarf), so none is added. *By: Jacob; plan by director.*
 
 ## Due before M4
-**Suspect-AI runtime options with costs** (paid service with a per-player cap, a small local model, or a mix). To be written here by the director before M4 starts, for Jacob to choose.
+**Suspect-AI runtime options with costs:** chosen, see D13 (player's own API key; on-device as fallback). The options and costs were written up by the AI-runtime thread on GitHub and are pulled from `main` at M4.
 
 ## Proposals (waiting for Jacob)
 None yet.

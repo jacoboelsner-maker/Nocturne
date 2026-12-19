@@ -41,10 +41,20 @@ Status: `todo` · `doing` · `review` · `done` · `blocked`. Each task gets a b
 | M3-01 | Art plan: surfaces, architecture, props, lighting, budget | art-agent | done | docs/M3_ART_PLAN.md |
 | M3-02 | In-world document texts and the sound plan | story-audio-agent | review | docs/PROPS_TEXT.md, docs/AUDIO_M3.md; director to check the new small details |
 | M3-03 | Material kit, first dressing pass, Look A lighting and grade | level-builder | done | tools/unreal/create_materials.py, dress_parlor.py; 205 pieces from simple shapes; tests pass at 120 fps |
-| M3-04 | Meshy background props | art-agent | blocked | Needs Node.js and a Meshy sign-in on Jacob's PC |
-| M3-05 | Megascans surfaces and plants from Fab | level-builder | blocked | Free listings exist; installing needs Jacob signed in to Fab in the editor |
-| M3-06 | Arched French doors, real furniture and prop shapes | level-builder | blocked | Needs real meshes: Fab models (M3-05) or the Geometry Script plugin (editor restart) |
+| M3-04 | Meshy background props (incl. lemon trees: none free on Fab) | art-agent | blocked | Node.js installed with Jacob's yes; still needs his Meshy sign-in in the browser |
+| M3-05 | Megascans surfaces and plants from Fab | level-builder | done | Nine surfaces on a world-aligned master (create_surface_materials.py); lemons and a climber placed by dress_parlor.py |
+| M3-06 | Arched French doors, real furniture and prop shapes | level-builder | in progress | Geometry Script on; arches done (create_meshes.py); turned balusters and curved furniture next |
 | M3-07 | Clue props with readable text (C01 programme, C02 cards) | art-agent | todo | After M3-02 is approved |
+| M3-11 | Physical evidence plan: each clue, where it lies, the questions it points to | director | done | docs/EVIDENCE.md, D14 |
+| M3-12 | Examine view: pick up, turn and read C01 and C02 in the parlor with Jacob's Inspection System Pro; ashtray placed | gameplay-engineer | in progress | Notebook hook is a log line until M4 |
 | M3-08 | Sound: ambience and spot sounds in the level | story-audio-agent | blocked | ElevenLabs and Suno are not connected |
 | M3-09 | Tests, 50 cm close-up review, reviewer pass | qa-agent, reviewer | todo | |
 | M3-10 | Screenshots and checkpoints/M3.md | director | todo | |
+
+## M4, planned early (from D13 and D14)
+
+| Id | Task | Owner | Status | Notes |
+|---|---|---|---|---|
+| M4-01 | Key-entry screen: the player pastes their own Claude, GPT or Grok key; stored on their PC only | gameplay-engineer | todo | D13 |
+| M4-02 | Conversation engine: add Anthropic's API beside the OpenAI-format route; on-device stays as fallback | conversation-engineer | todo | Pull the engine from main first |
+| M4-03 | Notebook: examined evidence becomes entries with Ask-about lines; entries can be presented to Lucia | gameplay-engineer | todo | docs/EVIDENCE.md |
