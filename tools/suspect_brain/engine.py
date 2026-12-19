@@ -24,12 +24,16 @@ import re
 import time
 from typing import Iterator
 
-from . import case_data as case
+from . import case_data as case, voice
 from .guard import SpeechStream, parse_tags, rx
 from .prompt import build_request, clean_player_text
 from .state import GameState
 
 ACCUSE = rx(r"\byou (killed|murdered|strangled)|you did it|admit it|confess|you('re| are) (the|a) (killer|murderer)")
+
+
+def cue_tags(cue: dict) -> dict:
+    return {"emotion": cue["emotion"], "gesture": cue["gesture"]}
 
 
 class Engine:
@@ -77,10 +81,18 @@ class Engine:
             elif unbacked:
                 beat["beat"] = "bluff"
 
+        # A question that takes a still-hidden secret for granted ("when you left the study...").
+        beat["premise"] = None
+        if beat["beat"] != "crack" and voice.PRESUPPOSES.search(text):
+            for layer in sheet["layers"]:
+                if layer["id"] not in st.unlocked and layer.get("premise") and rx(layer["premise"]).search(text):
+                    beat["premise"] = layer["id"]
+                    break
+
         beat["nudge"] = [v for v in sheet["volunteer"]
                          if v.get("line") and not self.state.has(v["item"])
                          and self.state.when(v.get("when"), suspect)
-                         and beat["beat"] in ("talk", "evidence")
+                         and beat["beat"] in ("talk", "evidence") and not beat["premise"]
                          and (v.get("eager") or rx(v["ask"]).search(text))]
         return beat
 
@@ -102,8 +114,9 @@ class Engine:
             st.pressure -= 2
         st.pressure = max(0, min(100, st.pressure))
 
-    def _deflection(self, suspect: str) -> str:
-        st, lines = self.state.suspects[suspect], case.SUSPECTS[suspect]["deflections"]
+    def _deflection(self, suspect: str, premise: bool = False) -> str:
+        st = self.state.suspects[suspect]
+        lines = voice.VOICES[suspect]["denials"] if premise else case.SUSPECTS[suspect]["deflections"]
         st.deflect_i += 1
         return lines[(st.deflect_i - 1) % len(lines)]
 
@@ -113,21 +126,26 @@ class Engine:
         sheet, st = case.SUSPECTS[suspect], self.state.suspects[suspect]
         text = clean_player_text(text)
         beat = self.resolve(suspect, text, present)
+        unlocked_before = list(st.unlocked)
         self._apply(suspect, beat)
         layer = beat["layer"]
+        # Face and body for the turn, from the voice bible. `tell` marks a question that
+        # touched something the suspect is still lying about.
+        cue = voice.cue(suspect, st.composure, unlocked_before, text, beat)
 
         yield {"type": "beat", "beat": beat["beat"], "layer": layer["id"] if layer else None,
-               "emotion": layer["emotion"] if layer else st.composure,
-               "gesture": layer["gesture"] if layer else None,
-               "pause_ms": layer["pause_ms"] if layer else 0,
+               "register": cue["state"], "emotion": cue["emotion"], "gesture": cue["gesture"],
+               "pause_ms": cue["pause_ms"], "tell": cue["tell"], "premise": beat["premise"],
                "presented": beat["presented"], "unbacked": beat["unbacked"]}
 
         request = build_request(suspect, self.state, text, beat)
         # Risky turns (a bluff, evidence that does not break them, an accusation) are checked
         # whole before a word is spoken; the scripted beat above covers the wait. Ordinary
         # talk and real cracks stream sentence by sentence.
-        risky = beat["beat"] in ("bluff", "evidence") or beat["accused"]
-        stream = SpeechStream(suspect, self.state, hold=risky and not layer, enabled=self.guard)
+        led = beat["accused"] or bool(voice.LEADS.search(text))
+        risky = beat["beat"] in ("bluff", "evidence") or led or bool(beat["premise"])
+        stream = SpeechStream(suspect, self.state, hold=risky and not layer, enabled=self.guard,
+                              must_push_back=bool(beat["premise"]), no_agreeing=led and not layer)
         first_ms, error = None, None
 
         def speak(sentence):
@@ -158,17 +176,18 @@ class Engine:
                 yield speak(s)
             spoken = (spoken + " " + layer["canon"]).strip()
         elif tripped or error or not spoken:
-            line = self._deflection(suspect)
+            line = self._deflection(suspect, premise=bool(beat["premise"]))
             yield speak(line)
             spoken = (spoken + " " + line).strip()
         if tripped or error:
             st.guard_log.append({"detective": text, "raw": stream.raw, "violations": tripped, "error": error})
             yield {"type": "guard", "violations": tripped, "error": error}
 
-        lying = not layer
-        yield {"type": "tags",
-               "emotion": tags["emotion"] or (layer["emotion"] if layer else st.composure),
-               "gesture": tags["gesture"] or (layer["gesture"] if layer else sheet["gesture_lying" if lying else "gesture_truth"])}
+        # The model's own tags are used only if the face and body rigs know them, and never
+        # over a written beat (a crack, a tell) or a line the guard replaced.
+        scripted = bool(layer) or cue["tell"] or bool(tripped) or bool(error)
+        yield {"type": "tags", "register": cue["state"],
+               **(cue_tags(cue) if scripted else voice.clean_tags(suspect, tags, cue))}
 
         # Gather: the notebook writes itself.
         new, reveals = [], []
@@ -195,6 +214,7 @@ class Engine:
         st.history.append({"detective": text, "shown": beat["presented"], "reply": spoken})
         yield {"type": "done", "beat": beat["beat"], "layer": layer["id"] if layer else None,
                "spoken": spoken, "raw": stream.raw, "guarded": bool(tripped), "error": error,
+               "register": cue["state"], "premise": beat["premise"],
                "first_speech_ms": first_ms, "total_ms": (time.perf_counter() - t0) * 1000,
                "pressure": st.pressure}
 
