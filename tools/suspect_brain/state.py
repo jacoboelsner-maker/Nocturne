@@ -1,0 +1,87 @@
+"""Game state for the conversation loop: the notebook, and per suspect what has
+been admitted, what they have been shown, how pressed they are, and the
+transcript. Plain data, JSON round-trip, so the game can save and load it."""
+from __future__ import annotations
+
+import secrets
+from dataclasses import dataclass, field, asdict
+
+from . import case_data as case
+
+
+@dataclass
+class Entry:
+    """One notebook line. `text` is the written, canonical wording; `quote` is
+    what the suspect actually said when it came from an interview."""
+    id: str
+    title: str
+    text: str
+    kind: str
+    source: str            # "lucia" / "nico" / "enzo" / "look" / "link" / "given"
+    quote: str = ""
+
+
+@dataclass
+class SuspectState:
+    unlocked: list = field(default_factory=list)   # layer ids, in the order they cracked
+    shown: list = field(default_factory=list)      # notebook ids put in front of this suspect
+    pressure: int = 0                              # 0..100, drives composure and tells only
+    history: list = field(default_factory=list)    # [{"detective", "shown", "reply"}]
+    guard_log: list = field(default_factory=list)  # what the guard stopped, for QA
+    deflect_i: int = 0
+
+    @property
+    def composure(self) -> str:
+        return "calm" if self.pressure < 30 else "guarded" if self.pressure < 60 else "shaken"
+
+
+@dataclass
+class GameState:
+    notebook: dict = field(default_factory=dict)   # id -> Entry
+    flags: list = field(default_factory=list)      # "STUDY_OPEN", "ASHTRAY"
+    suspects: dict = field(default_factory=lambda: {s: SuspectState() for s in case.SUSPECTS})
+    # Marks real stage directions; the player cannot know or type it.
+    token: str = field(default_factory=lambda: secrets.token_hex(4))
+
+    # -- notebook ---------------------------------------------------------
+    def has(self, item_id: str) -> bool:
+        return item_id in self.notebook
+
+    def add(self, item_id: str, source: str, quote: str = "") -> Entry | None:
+        """Add an item to the notebook. Returns the entry if it is new."""
+        if item_id in self.notebook:
+            return None
+        item = case.ITEMS[item_id]
+        entry = Entry(item_id, item["title"], item["text"], item["kind"], source, quote)
+        self.notebook[item_id] = entry
+        return entry
+
+    # -- conditions -------------------------------------------------------
+    def token_true(self, tok: str, suspect: str) -> bool:
+        """`L1` = this suspect's layer is unlocked; `shown:C06`; `flag:X`; `has:C05`."""
+        if tok.startswith("shown:"):
+            return tok[6:] in self.suspects[suspect].shown
+        if tok.startswith("flag:"):
+            return tok[5:] in self.flags
+        if tok.startswith("has:"):
+            return self.has(tok[4:])
+        return tok in self.suspects[suspect].unlocked
+
+    def when(self, cond: dict | None, suspect: str) -> bool:
+        if not cond:
+            return True
+        t = lambda k: self.token_true(k, suspect)
+        return (all(t(k) for k in cond.get("all", []))
+                and (not cond.get("any") or any(t(k) for k in cond["any"]))
+                and not any(t(k) for k in cond.get("not", [])))
+
+    # -- save / load ------------------------------------------------------
+    def to_dict(self) -> dict:
+        return asdict(self)
+
+    @classmethod
+    def from_dict(cls, d: dict) -> "GameState":
+        gs = cls(flags=list(d["flags"]), token=d["token"])
+        gs.notebook = {k: Entry(**v) for k, v in d["notebook"].items()}
+        gs.suspects = {k: SuspectState(**v) for k, v in d["suspects"].items()}
+        return gs
