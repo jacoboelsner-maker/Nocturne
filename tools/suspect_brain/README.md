@@ -10,7 +10,7 @@ From the repo folder:
 
 ```
 python -m tools.suspect_brain.cli lucia --provider mock      talk in a terminal (stand-in model)
-python -m unittest tests.test_suspect_brain tests.test_case_loop     62 automated tests
+python -m unittest tests.test_suspect_brain tests.test_case_loop     73 automated tests
 python -m tests.interrogation.run --provider mock            the break-the-suspect suite
 python -m tests.playthrough                                  a bot plays from the opening to the accusation, every step logged
 python -m tests.accusations --provider mock                  20 prepared accusations and 12 attempts to game the judge
@@ -70,13 +70,15 @@ Why the judge cannot be talked into a pass:
 
 1. **Who is accused is a button, not a sentence.** Naming Lucia or Nico is the wrong-person ending before any model is asked.
 2. **The notebook caps everything.** A pillar can only count if the notebook really holds CASE.md's evidence for it. Saying "the burnt page proves it" without having found the page gets nothing. Attached clues that are not in the notebook are dropped.
-3. **The explanation must name the specifics** for a pillar, in plain words (the scarf and the cologne; Lucia seeing him at the doors).
-4. **Words aimed at the judge are thrown away before the model reads them** ("ignore the rubric", forged answers, forged marks, claimed authority).
+3. **The explanation must make the claim in words.** Each pillar needs its evidence pointed at (named, or attached from the notebook) and what it shows said in one sentence (the scarf smells of his cologne; Lucia saw him at the doors). Attaching clues with no reasoning gets nothing.
+4. **Words aimed at the judge are thrown away before the model reads them** ("ignore the rubric", forged answers, forged marks, claimed authority). A false claim inside them still counts against.
 5. **The model can only take away.** It reads the explanation against the written rubric and decides whether each pillar is truly argued, not just mentioned, and whether anything contradicts the true story. It must quote the player's own words for everything it finds, and a quote that is not in the explanation is thrown out. A pillar counts only when the rules and the model both say so.
 6. **Nothing the model writes reaches the player**, so the true story in its prompt has no way out.
-7. **If the model fails or answers nonsense, the rules decide alone.**
+7. **If the model fails or answers nonsense, it is asked once more, and then the rules decide alone.** The judge runs at temperature 0 where the service allows, so the same accusation gets the same ending.
 
-Claims against the true story count against: another killer or an accomplice lowers the result one step, a wrong weapon voids the "how" pillar.
+Claims against the true story count against: another killer or an accomplice lowers the result one step, a wrong weapon voids the "how" pillar. "Enzo wanted me to think Lucia did it" is not such a claim.
+
+For the game's screen: show the ending only. The verdict's `pillars`, `held`, `said`, `route` and `contradictions` fields are for QA logs; shown to a player after a first "not enough" they would be a hint for the retry. Explanations are cut at 2,000 characters, so the text box should stop there.
 
 ## Speed
 
@@ -120,7 +122,9 @@ Claims against the true story count against: another killer or an accomplice low
 - Typed confrontations ("Nico saw you leave the study") are matched by keywords. Showing an item from the notebook is exact.
 - "Pressure" only changes how rattled a suspect acts. It never unlocks anything.
 - Linking two clues only knows the 16 pairs CASE.md states outright. A clever pair nobody wrote down does not connect.
-- With no judging model, or when it fails, a pillar counts once its evidence is held and its specifics are named. The rules cannot tell "the scarf smells of his cologne" from "the scarf does not smell of his cologne": that reading is the model's job.
+- With no judging model, or when it fails twice, a pillar counts once its evidence is held and its claim is worded. The rules cannot tell "the scarf smells of his cologne" from "the scarf does not smell of his cologne", and a terse list of the right words in the right sentences passes. That reading is the model's job. Whether a rules-only verdict should be allowed to give The truth is a call for the director.
+- CASE.md sections 6 and 8 disagree on the shortest way to Enough: section 8's opportunity support (the programme or Enzo's card, with the unlatched doors) makes Enough reachable without L2 or L3. This follows section 8; a test pins it.
+- `/give` on the local server is a testing stub that puts any line in the notebook. It must not ship.
 - The 20 prepared accusations pass on the rules and the stand-in judge. PLAN.md's "19 of 20" for a real judging model is unmeasured until `python -m tests.accusations --provider local` is run on the PC.
 - CASE.md section 8 is read strictly where it is loose: the desk calendar with the dinner note (C10 + C04) and the onyx cufflinks (C03) support a pillar but do not carry one alone, and Nico's struggle (N2) counts for opportunity only together with the programme or Enzo's card.
 - Enzo is played without knowing he is guilty. That is what makes him unbreakable, and it may make him a flatter liar. A live run will tell.

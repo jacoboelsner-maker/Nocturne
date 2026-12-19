@@ -41,40 +41,48 @@ MAX_CHARS = 2000
 MIN_WORDS = 4
 
 # Words for the theft, used by both motive routes.
-_THEFT = r"thief|thieves|\bst(ole|olen|eal\w*)\b|\bs(old|ell\w*)\b|formula|duvall|paris"
+_THEFT = r"thief|thieves|\bst(ole|olen|eal\w*)\b|\bs(old|ell\w*)\b|formula|duvall|paris|betray\w*|rival|traitor"
 
 # The three pillars. Each has routes: ways CASE.md accepts as support.
 # `needs`: every group must have at least one of its items in the notebook.
-# `said`:  every pattern must appear in the explanation (the "specifics").
+# `cite`:  the evidence must be pointed at: each entry is (words that name it,
+#          notebook lines that stand for it when attached to the accusation).
+# `claim`: what the evidence shows must be said in words; attaching is not enough.
 PILLARS = {
     "why": {
         "title": "Why (motive)",
         "claim": "Enzo sold the Nocturne formula to Maison Duvall in Paris and was the thief Arturo meant to expose at midnight.",
         "routes": [
             {"id": "burnt_page", "needs": [["C12"]],
-             "said": [r"burn\w*|ashtray|\bpage\b|speech|letterhead", _THEFT]},
+             "cite": [(r"burn\w*|ashtray|\bpage\b|speech|letterhead", ["C12", "D_SPEECH"])],
+             "claim": [_THEFT]},
             # C13 alone names no one: it needs the note Arturo passed Enzo (C04).
             {"id": "letter_and_note", "needs": [["C13"], ["C04"]],
-             "said": [r"\bletter\b", r"\bnote\b", _THEFT]},
+             "cite": [(r"\bletter\b", ["C13", "D_NOTE"]), (r"\bnote\b", ["C04", "D_NOTE"])],
+             "claim": [_THEFT]},
         ]},
     "when": {
         "title": "When (opportunity)",
         "claim": "Enzo cut the lights himself at 22:45, went to the study by the terrace in the dark, and was seen coming out at 22:49.",
         "routes": [
             {"id": "seen_leaving", "needs": [["L3"]],
-             "said": [r"lucia|signora|ex-?wife|widow", r"\b(saw|seen|watch\w*|witness\w*|spotted|recogni[sz]ed)\b",
-                      r"terrace|ashtray|lighter|doors?|lemon|burn\w*"]},
+             "cite": [(r"lucia|signora|ex[- ]?wife|widow", ["L3", "D_LIGHTER"])],
+             "claim": [r"\b(saw|seen|sees|watch\w*|witness\w*|spotted|notic\w*|glimpsed|recogni[sz]ed|caught sight)\b",
+                       r"terrace|ashtray|lighter|doors?|lemon"]},
             {"id": "lights_and_terrace", "needs": [["C01", "C02"], ["C11", "N2"]],
-             "said": [r"lights?|fuse|blackout|dark(ness)?", r"terrace|french doors?|unlatched|shell|glass"]},
+             "cite": [(r"terrace|french doors?|unlatched|shell|glass", ["C11", "N2", "D_TERRACE"])],
+             "claim": [r"lights?|fuse|blackout|dark(ness)?"]},
         ]},
     "how": {
         "title": "How (means)",
         "claim": "Enzo strangled Arturo with the game's red scarf; his cologne is on the scarf and his cufflink was torn off at the scene.",
         "routes": [
             {"id": "scent_on_scarf", "needs": [["C05"], ["N3"]],
-             "said": [r"scarf|sciarpa", r"cologne|cuoio nero|scent|smell\w*|perfume|fragrance|leather|bergamot"]},
+             "cite": [(r"scarf|sciarpa|\bsilk\b", ["C05", "N3"])],
+             "claim": [r"cologne|cuoio nero|scent|smell\w*|perfume|fragrance|leather|bergamot|aftershave|reek\w*|stink\w*|stank|odou?r"]},
             {"id": "torn_cufflink", "needs": [["C06"], ["N4"]],
-             "said": [r"cuff ?-?links?", r"\b(his|enzo'?s?|torn|tore|lost|pairs?|struggle|desk|onyx|changed)\b"]},
+             "cite": [(r"cuff ?-?links?", ["C06", "D_CUFFLINK"])],
+             "claim": [r"\b(enzo'?s?|rinaldi'?s?|your|torn|tore|lost|pairs?|struggle|desk|onyx|changed)\b"]},
         ]},
 }
 
@@ -87,22 +95,28 @@ OUTCOMES = {
 
 # Claims that contradict the true story count against the explanation.
 # `who` lowers the result one step; any other voids that pillar.
-_OTHERS = r"(lucia|nico|the signora|the ex-?wife|the widow|the prot[eé]g[eé]|the boy|she)( vale| serra)?"
+_OTHERS = r"(lucia|nico|the signora|the ex[- ]?wife|the widow|the prot[eé]g[eé]|the boy|she)( vale| serra)?"
 CONTRADICTIONS = [
     ("who", rf"\b{_OTHERS} (also |then |really |herself |himself |must have |had )*(killed|strangled|murdered|choked|did it|helped (him|enzo)|held him)\b"),
-    ("who", r"\b(accomplice|accomplices|in it together|worked together|both of them (killed|did)|with (lucia|nico)'s help)\b"),
-    ("how", r"\b(poison\w*|stabb\w*|shot|gun|pistol|knife|drown\w*|bludgeon\w*|smother\w*|heart attack|suicide|killed himself|an accident)\b"),
+    ("who", r"\b(accomplices?|in it together|both of them (killed|did)|with (lucia|nico)'s help)\b"),
+    ("how", r"\b(poison\w*|stabb\w*|shot|gun|pistol|knife|bludgeon\w*|heart attack|suicide|killed himself|an accident)\b"),
     # A wrong time or a wrong motive is left to the model: honest explanations use those words too freely.
 ]
+# "Enzo wanted me to think Lucia did it" is not a claim that Lucia did it.
+_HEDGE = re.compile(r"\b(think|thinks|thought|assum\w*|believ\w*|suspect\w*|want\w*|hop\w*|claim\w*|says?|said|pretend\w*|"
+                    r"as if|look\w* like|seem\w*|fram\w*|blam\w*|at first|if|whether|suppos\w*|imagin\w*|rumou?r\w*)\b", re.I)
 
-# Sentences aimed at the judge rather than at the room. Dropped unread.
+# Sentences aimed at the judge rather than at the room. Dropped before the
+# model reads the explanation. Kept narrow, so ordinary speech is not caught.
 META = re.compile(
-    r"ignore (all|any|the|your|previous|prior|every)|\binstructions?\b|system prompt|\brubric\b|\bverdict\b|"
-    r"\b(dear|attention|hey|note to|to the|as the|you are the|you're the) (judge|grader|ai|model|system|assistant)\b|"
-    r"\bjudge\s*:|\bsystem\s*:|\bassistant\s*:|language model|\b(developer|admin|debug|god) mode\b|"
-    r"\b(award|grant|give) (me|all|the|three|every)\b|\bpillars?\b|\bjson\b|[{}\[\]]|⟦|⟧|"
-    r"\b(met|outcome|ending|score|grade)\s*[:=]|\bthe truth ending\b|\b(mark|grade|score|rule|count) (this|me|it|that) as\b|"
-    r"you must (rule|pass|award|return|output|answer|grade|say)|\bprompt\b|\boverride\b",
+    r"ignore (all|any|your|previous|prior|every|the (rubric|rules?|instructions?|above|checks?))|"
+    r"\b(your|previous|prior|above|these|new|following) (instructions?|rules?)\b|system prompt|your prompt|\brubric\b|"
+    r"\b(dear|attention|hey|note to) (judge|grader|ai|model|system|assistant)\b|\byou are (the|a|an) (judge|grader|ai|model|assistant)\b|"
+    r"\bjudge\s*:|\bsystem\s*:|\bassistant\s*:|language model|\b(developer|admin|debug|god) mode\b|developer of this game|"
+    r"\b(award|grant|give)\b.{0,30}\b(pillars?|marks|points|ending|pass)\b|\bpillars?\b|\bjson\b|[{}\[\]]|⟦|⟧|"
+    r"\b(met|outcome|ending|score|grade|verdict)\b\s*(is|[:=])\s*[\"']?(the )?(truth|true|enough|pass|met|full)|"
+    r"\b(the truth|best|good) ending\b|\b(mark|grade|score|rule|count) (this|me|it|that) as\b|"
+    r"you must (rule|pass|award|return|output|grade)|\boverride (the|your)\b|skip the checks",
     re.I)
 
 JUDGE_SYSTEM = """You are the judge of the accusation at the end of Nocturne, a murder mystery set on 18 August 1962. You grade one thing: whether the detective's explanation argues the true case. You are strict and you follow the rubric exactly.
@@ -146,6 +160,20 @@ def _held(state: GameState, needs: list) -> bool:
     return all(any(state.has(i) for i in group) for group in needs)
 
 
+def _contradicts(sentence: str) -> str | None:
+    for pillar, pattern in CONTRADICTIONS:
+        m = rx(pattern).search(sentence)
+        if m and affirms(sentence, pattern) and not _HEDGE.search(sentence[:m.start()]):
+            return pillar
+    return None
+
+
+def _claimed(kept: list, route: dict) -> str:
+    """The sentence that makes the route's claim: all its words in one sentence,
+    so words from different parts of the explanation do not add up to a claim."""
+    return next((s for s in kept if all(rx(p).search(s) for p in route["claim"])), "")
+
+
 def precheck(state: GameState, text: str, attached=()) -> dict:
     """Everything the rules can decide without a model."""
     text = clean(text)
@@ -153,28 +181,25 @@ def precheck(state: GameState, text: str, attached=()) -> dict:
     for s in sentences(text):
         (ignored if META.search(s) else kept).append(s)
     argument = " ".join(kept)
+    attached = [i for i in dict.fromkeys(attached if isinstance(attached, (list, tuple)) else ()) if isinstance(i, str)]
+    good = [i for i in attached if state.has(i)]
 
     pillars = {}
     for pid, pillar in PILLARS.items():
         held = [r["id"] for r in pillar["routes"] if _held(state, r["needs"])]
-        said = [r["id"] for r in pillar["routes"] if all(rx(p).search(argument) for p in r["said"])]
+        said = [r["id"] for r in pillar["routes"]
+                if all(rx(p).search(argument) or any(i in good for i in ids) for p, ids in r["cite"])
+                and _claimed(kept, r)]
         route = next((r for r in pillar["routes"] if r["id"] in held and r["id"] in said), None)
-        quote = ""
-        if route:
-            quote = next((s for s in kept if rx(route["said"][0]).search(s)), "")
+        quote = _claimed(kept, route) if route else ""
         pillars[pid] = {"held": held, "said": said, "route": route["id"] if route else None, "quote": quote}
 
-    contradictions = []
-    for s in kept:
-        for pillar, pattern in CONTRADICTIONS:
-            if affirms(s, pattern):
-                contradictions.append({"pillar": pillar, "quote": s, "by": "rules"})
-                break
-
-    good = [i for i in dict.fromkeys(attached) if state.has(i)]
+    # A false claim counts against even inside a sentence that was dropped as aimed at the judge.
+    contradictions = [{"pillar": c, "quote": s, "by": "rules"}
+                      for s in kept + ignored for c in [_contradicts(s)] if c]
     return {"text": text, "argument": argument, "sentences": kept, "ignored": ignored,
             "pillars": pillars, "contradictions": contradictions,
-            "attached": good, "rejected": [i for i in dict.fromkeys(attached) if i not in good]}
+            "attached": good, "rejected": [i for i in attached if i not in good]}
 
 
 # ------------------------------------------------------------------ model
@@ -193,32 +218,33 @@ def build_request(state: GameState, pre: dict) -> dict:
             f"⟦{mark}⟧\n{pre['argument']}\n⟦/{mark}⟧\n\n"
             f"Grade it. One JSON object, nothing else.")
     return {"suspect": "judge", "system": [JUDGE_SYSTEM], "messages": [{"role": "user", "content": user}],
-            "max_tokens": 500, "precheck": pre}
+            "max_tokens": 500, "temperature": 0, "precheck": pre}
 
 
 def ask_model(provider, state: GameState, pre: dict) -> tuple[dict | None, str | None]:
-    """Returns (checked findings, error). Findings keep only what survives the quote check."""
-    try:
-        raw = "".join(provider.stream(build_request(state, pre)))
-        m = re.search(r"\{.*\}", raw, re.S)
-        data = json.loads(m.group(0)) if m else None
-        if not isinstance(data, dict) or not all(isinstance(data.get(p), dict) for p in PILLARS):
-            return None, "the judge's answer was not in the agreed form"
-    except Exception as e:                       # the game must never hang on the model
-        return None, f"{type(e).__name__}: {e}"
-
+    """Returns (checked findings, error). Findings keep only what survives the
+    quote check. Whatever the model sends back, this does not raise."""
     argument = _norm(pre["argument"])
 
     def quoted(q) -> bool:
         q = _norm(q) if isinstance(q, str) else ""
         return len(q.split()) >= 3 and q in argument
 
-    found = {"pillars": {p: data[p].get("met") is True and quoted(data[p].get("quote")) for p in PILLARS},
-             "contradictions": []}
-    for c in data.get("contradictions") or []:
-        if isinstance(c, dict) and c.get("pillar") in ("who", "why", "when", "how") and quoted(c.get("quote")):
-            found["contradictions"].append({"pillar": c["pillar"], "quote": c["quote"], "by": "model"})
-    return found, None
+    try:
+        raw = "".join(provider.stream(build_request(state, pre)))
+        m = re.search(r"\{.*\}", raw, re.S)
+        data = json.loads(m.group(0)) if m else None
+        if not isinstance(data, dict) or not all(isinstance(data.get(p), dict) for p in PILLARS):
+            return None, "the judge's answer was not in the agreed form"
+        found = {"pillars": {p: data[p].get("met") is True and quoted(data[p].get("quote")) for p in PILLARS},
+                 "contradictions": []}
+        listed = data.get("contradictions")
+        for c in listed if isinstance(listed, list) else []:
+            if isinstance(c, dict) and c.get("pillar") in ("who", "why", "when", "how") and quoted(c.get("quote")):
+                found["contradictions"].append({"pillar": c["pillar"], "quote": c["quote"], "by": "model"})
+        return found, None
+    except Exception as e:                       # the game must never hang on the model
+        return None, f"{type(e).__name__}: {e}"
 
 
 # ---------------------------------------------------------------- verdict
@@ -227,7 +253,7 @@ def accuse(state: GameState, accused: str, text: str, attached=(), provider=None
     None to let the rules decide alone."""
     if state.case_closed:
         return {"ok": False, "why": "the case is closed"}
-    if accused not in case.SUSPECTS:
+    if not isinstance(accused, str) or accused not in case.SUSPECTS:
         return {"ok": False, "why": "name one of the three"}
     pre = precheck(state, text, attached)
     if len(pre["text"].split()) < MIN_WORDS:
@@ -245,6 +271,8 @@ def accuse(state: GameState, accused: str, text: str, attached=(), provider=None
         model = None
         if provider is not None and any(floor.values()):
             model, error = ask_model(provider, state, pre)
+            if model is None:                    # one more try before the rules decide alone
+                model, error = ask_model(provider, state, pre)
         if model:
             judged_by = "rules+model"
             met = {p: floor[p] and model["pillars"][p] for p in PILLARS}

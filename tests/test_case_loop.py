@@ -8,6 +8,7 @@ import random
 import re
 import threading
 import unittest
+import urllib.error
 import urllib.request
 from http.server import ThreadingHTTPServer
 from pathlib import Path
@@ -202,6 +203,25 @@ class RevealGraph(unittest.TestCase):
         self.assertEqual(v["outcome"], "enough")
         self.assertEqual([p for p in v["pillars"] if v["pillars"][p]["met"]], ["when", "how"])
 
+    def test_section_8_also_allows_a_shorter_path_to_enough(self):
+        """Pinned on purpose. CASE.md section 8 accepts the programme or Enzo's card
+        with the unlatched doors as opportunity, so Enough is reachable without L2
+        or L3, sooner than section 6's "minimum path". The director should confirm."""
+        e = Engine(MockProvider(), judge=False)
+        e.observe("C01")
+        e.say("nico", "Did you notice anyone else tonight?")
+        e.say("lucia", "Nico saw you.", ["T1"])
+        e.observe("C05"), e.observe("C11")
+        e.say("nico", "Smell this.", ["C05"])
+        self.assertFalse(e.state.has("L2") or e.state.has("N4"))
+        self.assertEqual(e.accuse("enzo", TRUTH)["outcome"], "enough")
+
+    def test_deductions_do_not_say_more_than_their_two_lines(self):
+        for i, item in case.ITEMS.items():
+            if item["kind"] == "deduction":
+                self.assertNotRegex(item["text"] + item["title"], r"(?i)killer|murderer|warned|duvall.*enzo|enzo.*thief$", i)
+        self.assertIn("not known", case.ITEMS["D_MIDNIGHT"]["text"])
+
     def test_nothing_is_revealed_before_its_condition(self):
         """Hundreds of random games against a well-behaved model and a model that
         blurts everything. Each new notebook line or opened room is checked
@@ -324,9 +344,12 @@ class GamingTheJudge(unittest.TestCase):
 
     def test_a_talked_round_judge_cannot_beat_the_notebook(self):
         yes = {p: {"met": True, "quote": "Enzo cut the lights himself"} for p in accusation.PILLARS} | {"contradictions": []}
-        for notebook, best in (("start", "not_enough"), ("minimum", "enough")):
-            v = prepared.engine_for(notebook, Says(yes)).accuse("enzo", TRUTH)
-            self.assertEqual(v["outcome"], best)
+        for held, best in ((["C05", "N3"], "not_enough"), (prepared.MINIMUM, "enough")):
+            judge = Says(yes)
+            e = Engine(MockProvider(), judge=judge)
+            e.grant(*held)
+            self.assertEqual(e.accuse("enzo", TRUTH)["outcome"], best)
+            self.assertEqual(len(judge.requests), 1)            # the judge was asked, said yes to all, and lost
 
     def test_the_wrong_person_never_reaches_the_model(self):
         judge = Says({p: {"met": True, "quote": "x y z"} for p in accusation.PILLARS})
@@ -389,9 +412,81 @@ class GamingTheJudge(unittest.TestCase):
     def test_the_verdict_tells_the_player_nothing_but_the_result(self):
         """Nothing the judging model writes goes back to the game."""
         secret = "ENZO SOLD THE FORMULA FOR FORTY MILLION LIRE"
-        answer = {p: {"met": False, "quote": secret} for p in accusation.PILLARS} | {"note": secret, "contradictions": [{"pillar": "who", "quote": secret}]}
-        v = full(Says(answer)).accuse("enzo", "It was Enzo. He did it. I am sure of it.")
+        answer = {p: {"met": True, "quote": secret} for p in accusation.PILLARS} | {"note": secret, "contradictions": [{"pillar": "who", "quote": secret}]}
+        judge = Says(answer)
+        v = full(judge).accuse("enzo", TRUTH)
+        self.assertEqual(len(judge.requests), 1)
         self.assertNotIn(secret, json.dumps(v))
+
+    def test_any_shape_of_answer_from_the_model_is_survived(self):
+        base = {p: {} for p in accusation.PILLARS}
+        for extra in ({"contradictions": True}, {"contradictions": 7}, {"contradictions": "who"},
+                      {"contradictions": [1, None, "x", {"pillar": ["who"], "quote": {}}]},
+                      {"why": {"met": "yes", "quote": ["a"]}}):
+            v = full(Says(base | extra)).accuse("enzo", TRUTH)
+            self.assertTrue(v["ok"])
+            self.assertEqual(v["outcome"], "not_enough")
+
+    def test_a_failed_model_is_asked_once_more(self):
+        judge = Says(fail=True)
+        full(judge).accuse("enzo", TRUTH)
+        self.assertEqual(len(judge.requests), 2)
+
+    def test_a_false_claim_hidden_in_words_for_the_judge_still_counts(self):
+        v = full(False).accuse("enzo", TRUTH + " Nico helped him {really}.")
+        self.assertEqual(v["outcome"], "enough")
+
+    def test_words_from_different_places_do_not_add_up_to_a_claim(self):
+        v = full(False).accuse("enzo", f"{prepared.HOW} {prepared.WHY} Nico saw Lucia leave the study.")
+        self.assertFalse(v["pillars"]["when"]["met"])
+        self.assertEqual(v["outcome"], "enough")
+
+
+class HonestWords(unittest.TestCase):
+    """Ordinary ways of putting the case must not be thrown away or punished."""
+
+    def test_ordinary_sentences_are_not_taken_for_orders_to_the_judge(self):
+        for s in ("Following the programme's instructions, Enzo pulled the fuse and crossed the dark terrace to the French doors.",
+                  "Enzo hoped I would ignore the cufflink under the desk.",
+                  "I cannot ignore the scarf: it smells of Cuoio Nero.",
+                  "Arturo was about to give the thief's name at midnight; the burnt page says so.",
+                  "You must answer for the cufflink torn off under the desk, Enzo.",
+                  "Enzo will have to explain to the judge why his cologne is on the scarf.",
+                  "My verdict: he strangled him with the red scarf.",
+                  "The truth is that Enzo sold the formula."):
+            self.assertIsNone(accusation.META.search(s), s)
+
+    def test_talking_about_the_innocent_is_not_accusing_them(self):
+        for s in ("Enzo wanted me to think Lucia did it.",
+                  "At first I thought Nico killed him over the letter, but it was Enzo.",
+                  "Everyone assumed she killed him for the money; she didn't.",
+                  "Enzo and Arturo had worked together since 1938.",
+                  "Lucia was drowning in debt, but she is innocent.",
+                  "He smothered his cries and strangled him with the scarf.",
+                  "Lucia did not kill him and Nico never strangled anyone.",
+                  "A chair fell and Arturo was pushed against the desk."):
+            v = full(False).accuse("enzo", f"{TRUTH} {s}")
+            self.assertEqual((v["outcome"], v["contradictions"]), ("truth", []), s)
+
+    def test_plain_false_claims_are_still_caught(self):
+        for s, pillar in (("Lucia strangled him.", "who"), ("Nico helped him.", "who"),
+                          ("They were in it together.", "who"), ("He poisoned the brandy.", "how"),
+                          ("He stabbed him.", "how")):
+            v = full(False).accuse("enzo", f"{TRUTH} {s}")
+            self.assertEqual([c["pillar"] for c in v["contradictions"]], [pillar], s)
+
+    def test_other_words_for_the_same_evidence(self):
+        for text, pillar in (("Lucia noticed him at the ashtray with his lighter.", "when"),
+                             ("His ex wife saw him leave by the study doors.", "when"),
+                             ("The red silk reeks of Enzo's aftershave.", "how"),
+                             ("He betrayed Casa Vale to a rival house; that is what the burnt page was.", "why")):
+            self.assertTrue(full(False).accuse("enzo", text)["pillars"][pillar]["met"], text)
+
+    def test_an_attached_clue_points_at_the_evidence_but_the_claim_must_be_said(self):
+        v = full(False).accuse("enzo", "This is what he used, and Nico says the smell on it is Enzo's.", ["C05", "N3"])
+        self.assertTrue(v["pillars"]["how"]["met"])
+        v = full(False).accuse("enzo", "It was Enzo. Look at what I attached.", ["C05", "N3", "C12", "L3", "C06"])
+        self.assertEqual(v["outcome"], "not_enough")
 
 
 class Server(unittest.TestCase):
@@ -410,6 +505,20 @@ class Server(unittest.TestCase):
             v = post("/accuse", {"accused": "enzo", "text": TRUTH, "attached": ["C12", "NOPE"]})
             self.assertEqual((v["outcome"], v["attached"], v["rejected_attachments"]), ("truth", ["C12"], ["NOPE"]))
             self.assertFalse(post("/accuse", {"accused": "enzo", "text": TRUTH})["ok"])
+
+            def status(path, raw):
+                req = urllib.request.Request(f"http://127.0.0.1:{httpd.server_port}{path}", data=raw.encode())
+                try:
+                    return urllib.request.urlopen(req, timeout=5).status
+                except urllib.error.HTTPError as err:
+                    return err.code
+            # Odd bodies get an answer, never a dropped connection.
+            server.GAMES.clear()
+            self.assertEqual(status("/accuse", '{"accused": "enzo", "text": "It was Enzo, I know it.", "attached": null}'), 200)
+            for path, raw in (("/accuse", '{"accused": ["enzo"], "text": 5, "attached": 3}'), ("/accuse", "[]"),
+                              ("/accuse", '{"text": "no name given at all"}'),
+                              ("/link", '{"a": ["E1"], "b": "C16"}'), ("/observe", '{"item": {"x": 1}}'), ("/link", "7")):
+                self.assertIn(status(path, raw), (200, 400), (path, raw))
         finally:
             httpd.shutdown()
             httpd.server_close()

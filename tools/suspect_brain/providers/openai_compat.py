@@ -34,7 +34,7 @@ class OpenAICompatProvider:
 
     def body(self, request: dict) -> dict:
         body = {"model": self.model, "stream": True, "max_tokens": request["max_tokens"],
-                "temperature": self.temperature, "stop": STOP,
+                "temperature": request.get("temperature", self.temperature), "stop": STOP,
                 "messages": [{"role": "system", "content": "\n\n".join(b for b in request["system"] if b)}]
                 + request["messages"]}
         if self.llama_cpp:

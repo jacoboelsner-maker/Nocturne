@@ -152,16 +152,16 @@ ITEMS = {
                   "text": "Gold stoppers at dinner, plain onyx now. Enzo changed his cufflinks after dinner."},
     "D_LIGHTER": {"kind": "deduction", "title": "The lighter in the dark",
                   "text": "The flare Lucia saw at the ashtray at ten to eleven matches the gold Dunhill lighter Enzo carries."},
-    "D_TERRACE": {"kind": "deduction", "title": "The killer used the terrace doors",
-                  "text": "Nico heard the terrace door glass rattle during the struggle, and the French doors were left unlatched with shell from the path on the rug. The killer came and went by the terrace, not the hall."},
+    "D_TERRACE": {"kind": "deduction", "title": "Someone used the terrace doors",
+                  "text": "Nico heard the terrace door glass rattle during the struggle, and the French doors were found unlatched with shell from the path on the rug. Someone came or went by the terrace."},
     "D_BLACKOUT": {"kind": "deduction", "title": "Arturo died in the blackout",
                    "text": "Arturo was alive when Nico left him at 22:45, as the lights went out. The struggle Nico heard came in the dark, between 22:46 and 22:49."},
     "D_SPEECH": {"kind": "deduction", "title": "The burnt page was the midnight speech",
                  "text": "Arturo meant to name a thief at midnight. The page burnt in the ashtray speaks of midnight, the thief at his table, Duvall and Paris: someone burnt what he was going to say."},
-    "D_NOTE": {"kind": "deduction", "title": "The note went to the thief",
-               "text": "Arturo wrote that the thief sits at his own table, and at that table he passed a folded note to one guest only: Enzo."},
+    "D_NOTE": {"kind": "deduction", "title": "A thief at the table, a note at the table",
+               "text": "Arturo wrote that the thief sits at his own table. At that table, tonight, he passed Enzo a folded note."},
     "D_MIDNIGHT": {"kind": "deduction", "title": "Midnight, the truth, and a note for Enzo",
-                   "text": "Arturo's calendar says \"Midnight, the truth\", and at dinner he passed Enzo a folded note. Whatever was coming at midnight, Enzo was warned of it."},
+                   "text": "Arturo's calendar says \"Midnight, the truth\". At dinner he passed Enzo a folded note. What the note said is not known."},
 }
 
 # Linking two notebook items (the Connect step). A good connection puts a new

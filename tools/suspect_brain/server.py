@@ -16,6 +16,7 @@ ported into the game) is open; the event format is the contract either way.
 """
 import argparse
 import json
+import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
@@ -24,6 +25,7 @@ from .providers import make
 
 GAMES: dict = {}
 PROVIDER = None
+ACCUSE_LOCK = threading.Lock()      # one accusation at a time: the retry limit must hold
 
 
 def game(name: str) -> Engine:
@@ -57,8 +59,9 @@ class Handler(BaseHTTPRequestHandler):
             if self.path == "/link":
                 return self._json(engine.link(body["a"], body["b"]))
             if self.path == "/accuse":
-                return self._json(engine.accuse(str(body["accused"]), str(body.get("text", "")),
-                                                [str(i) for i in body.get("attached", [])]))
+                with ACCUSE_LOCK:
+                    return self._json(engine.accuse(body["accused"], str(body.get("text") or ""),
+                                                    body.get("attached") or []))
             if self.path == "/give":
                 engine.grant(*[i for i in body["items"] if i in case.ITEMS])
                 return self._json({"ok": True})
@@ -66,7 +69,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"error": "not found"}, 404)
             if body.get("suspect") not in case.SUSPECTS:
                 return self._json({"error": "unknown suspect"}, 400)
-        except (ValueError, KeyError) as e:
+        except (ValueError, KeyError, TypeError, AttributeError) as e:
             return self._json({"error": f"bad request: {e}"}, 400)
         self.send_response(200)
         self.send_header("Content-Type", "application/x-ndjson; charset=utf-8")
