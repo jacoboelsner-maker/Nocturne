@@ -41,9 +41,9 @@ Status: `todo` · `doing` · `review` · `done` · `blocked`. Each task gets a b
 | M3-01 | Art plan: surfaces, architecture, props, lighting, budget | art-agent | done | docs/M3_ART_PLAN.md |
 | M3-02 | In-world document texts and the sound plan | story-audio-agent | review | docs/PROPS_TEXT.md, docs/AUDIO_M3.md; director to check the new small details |
 | M3-03 | Material kit, first dressing pass, Look A lighting and grade | level-builder | done | tools/unreal/create_materials.py, dress_parlor.py; 205 pieces from simple shapes; tests pass at 120 fps |
-| M3-04 | Meshy background props (incl. lemon trees: none free on Fab) | art-agent | blocked | Signed in; lemon tree and armchair generated, but the free plan releases no model files. Needs a paid Meshy plan (Jacob's call) or another source |
+| M3-04 | Meshy background props (incl. lemon trees: none free on Fab) | art-agent | blocked | Signed in; lemon tree and armchair generated, but the free plan releases no model files. Replaced by free Fab assets for furniture (M3-06); lemon trees still have no source |
 | M3-05 | Megascans surfaces and plants from Fab | level-builder | done | Nine surfaces on a world-aligned master (create_surface_materials.py); lemons and a climber placed by dress_parlor.py |
-| M3-06 | Arched French doors, real furniture and prop shapes | level-builder | in progress | Geometry Script on; arches done (create_meshes.py); turned balusters and curved furniture next |
+| M3-06 | Arched French doors, real furniture and prop shapes | level-builder | in progress | Arches and balusters done (create_meshes.py). Sofa, armchairs, trolley, loungers, radio and lamp now free Fab meshes (setup_fab_props.py, docs/CREDITS.md). Card table, chairs and desk still built from boxes |
 | M3-07 | Clue props with readable text (C01 programme, C02 cards) | art-agent | todo | After M3-02 is approved |
 | M3-11 | Physical evidence plan: each clue, where it lies, the questions it points to | director | done | docs/EVIDENCE.md, D14 |
 | M3-12 | Examine view: pick up, turn and read C01 and C02 in the parlor with Jacob's Inspection System Pro; ashtray placed | gameplay-engineer | in progress | Notebook hook is a log line until M4 |

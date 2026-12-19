@@ -23,7 +23,7 @@
   {
    "name": "Interact opens the examine view",
    "ok": true,
-   "detail": "Interact key, 0.06 s"
+   "detail": "Interact key, 0.05 s"
   },
   {
    "name": "The examine view is on screen",

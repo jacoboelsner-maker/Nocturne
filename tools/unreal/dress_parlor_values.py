@@ -5,3 +5,12 @@ LAMP_SCALE = 0.7
 EXPOSURE_PARLOR = -2.6
 EXPOSURE_TERRACE = -2.2
 WHITE_TEMP = 5000.0
+
+# Fab furniture: yaw that turns each mesh's front to +X, and the trolley height
+YAW_ARMCHAIR = -90.0
+YAW_LOUNGER = 0.0
+YAW_CART = 0.0
+YAW_LAMP = 0.0
+YAW_RADIO = 0.0
+TROLLEY_H = 80.0
+YAW_SOFA = -90.0

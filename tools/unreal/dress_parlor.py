@@ -200,7 +200,7 @@ for sgn, nm in ((-1, 'N'), (1, 'S')):
     for k in (-10, 0, 10):
         cyl('Mantel_Candle_%s_%d' % (nm, k), 572, 90 * sgn + k, 180, 192, 2, 'MI_Linen_Ivory', P)
         cyl('Mantel_Flame_%s_%d' % (nm, k), 572, 90 * sgn + k, 192.3, 195, 1.2, 'MI_Candle_Flame', P, shadow=False, mesh=SPH)
-cyl('DeskLamp_Stem', 170, -370, 76, 100, 3, 'MI_Brass', P); cyl('DeskLamp_Shade', 170, -370, 98, 116, 20, 'MI_Lampshade_Cream', P, shadow=False)
+DESK_LAMP_DEFERRED = True
 box('Sconce_Plate', -84, -400, 172, -76, -398, 188, 'MI_Brass', P); cyl('Sconce_Shade', -80, -392, 172, 188, 12, 'MI_Lampshade_Cream', P, shadow=False)
 box('Radiogram_Dial', -555, 50, 66, -554.5, 70, 72, 'MI_Lampshade_Cream', P, shadow=False)
 for nm, x in (('W', -200), ('E', 200)):
@@ -221,14 +221,38 @@ def legs(name, x0, y0, x1, y1, h, t, m='MI_Walnut_Dark', inset=3):
         box('%s_Leg_%d' % (name, i), lx, ly, 0, lx + t, ly + t, h, m, F)
 for l in ['Sofa', 'Armchair_N', 'Armchair_S', 'CoffeeTable', 'CardTable', 'DrinksTrolley', 'WritingDesk', 'Terrace_Table'] + ['CardChair_%d' % i for i in range(4)]:
     hide(l)
+# Free Fab furniture (tools/unreal/setup_fab_props.py wires its materials; docs/CREDITS.md lists sources).
+# fab() scales a mesh to a target height, stands it on z0 and centres it on (x, y). Returns None when
+# the asset is not installed, so each use falls back to the built-from-boxes version.
+FAB = '/Game/Fab/'
+def fab(label, asset, x, y, height, yaw, z0=0.0, folder=F, shadow=True):
+    sm = unreal.load_asset(FAB + asset)
+    if sm is None:
+        warn.append('fab missing ' + asset.split('/')[-1])
+        return None
+    s = height / max(sm.get_bounds().box_extent.z * 2, 0.0001)
+    a = eas.spawn_actor_from_object(sm, unreal.Vector(x, y, z0), unreal.Rotator(roll=0, pitch=0, yaw=yaw))
+    a.set_actor_scale3d(unreal.Vector(s, s, s))
+    o, e = a.get_actor_bounds(False)
+    a.set_actor_location(unreal.Vector(2 * x - o.x, 2 * y - o.y, 2 * z0 - (o.z - e.z)), False, False)
+    a.set_actor_label(label); a.set_folder_path(folder)
+    a.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+    a.static_mesh_component.set_editor_property('cast_shadow', shadow)
+    made[0] += 1
+    return a
+ARMCHAIR = 'Mid-Century_Modern_Armchair/Couch'
+LOUNGER = 'Bovenkamp_vintage_chair_1950s/Bovenkamp'
 V = 'MI_Velvet_Ultramarine'
 # Sofa, low and long, facing the fireplace (east)
-legs('Sofa', 280, -110, 370, 110, 18, 5)
-box('Sofa_Base', 280, -110, 18, 370, 110, 30, V, F); box('Sofa_Seat', 298, -94, 30, 370, 94, 44, V, F)
-box('Sofa_Back', 280, -110, 30, 298, 110, 80, V, F); box('Sofa_Arm_N', 298, -110, 30, 370, -94, 60, V, F); box('Sofa_Arm_S', 298, 94, 30, 370, 110, 60, V, F)
+if not fab('Sofa', 'Vintage_Retro_Sofa/Armchair_Long', 325, 0, 84, YAW_SOFA):
+    legs('Sofa', 280, -110, 370, 110, 18, 5)
+    box('Sofa_Base', 280, -110, 18, 370, 110, 30, V, F); box('Sofa_Seat', 298, -94, 30, 370, 94, 44, V, F)
+    box('Sofa_Back', 280, -110, 30, 298, 110, 80, V, F); box('Sofa_Arm_N', 298, -110, 30, 370, -94, 60, V, F); box('Sofa_Arm_S', 298, 94, 30, 370, 110, 60, V, F)
 # Armchairs, cream linen, turned toward the coffee table
 for nm, y0, y1, back_lo in (('N', -260, -170, True), ('S', 170, 260, False)):
     LN = 'MI_Linen_Ivory'
+    if fab('Armchair_' + nm, ARMCHAIR, 465, (y0 + y1) / 2.0, 80, YAW_ARMCHAIR + (90 if back_lo else -90)):
+        continue
     legs('Armchair_' + nm, 420, y0, 510, y1, 18, 5)
     box('Armchair_%s_Base' % nm, 420, y0, 18, 510, y1, 30, LN, F)
     by0, by1 = (y0, y0 + 16) if back_lo else (y1 - 16, y1)
@@ -255,8 +279,9 @@ for k, (cx, cy, bx, by) in enumerate([(-280, -170, 0, -1), (-280, 10, 0, 1), (-3
 # Radiogram: cloth grille on the room side
 box('Radiogram_Grille', -555, 8, 18, -554.4, 112, 58, 'MI_Linen_Ivory', F, shadow=False)
 # Drinks trolley: brass frame, two smoked-glass tiers, ice bucket and decanters
-legs('Trolley', -120, -380, -40, -330, 85, 2, 'MI_Brass', inset=0)
-box('Trolley_Tier_Low', -120, -380, 28, -40, -330, 30, 'MI_Mirror_Smoked', F); box('Trolley_Tier_Top', -120, -380, 78, -40, -330, 80, 'MI_Mirror_Smoked', F)
+if not fab('Trolley', 'Modern_Serving_Cart/Cart', -80, -355, TROLLEY_H, YAW_CART):
+    legs('Trolley', -120, -380, -40, -330, 85, 2, 'MI_Brass', inset=0)
+    box('Trolley_Tier_Low', -120, -380, 28, -40, -330, 30, 'MI_Mirror_Smoked', F); box('Trolley_Tier_Top', -120, -380, 78, -40, -330, 80, 'MI_Mirror_Smoked', F)
 cyl('Trolley_IceBucket', -60, -355, 80, 98, 16, 'MI_Brass', F)
 for i, x in enumerate((-105, -90)):
     cyl('Trolley_Decanter_%d' % i, x, -352, 80, 100, 9, 'MI_Mirror_Smoked', F); cyl('Trolley_Stopper_%d' % i, x, -352, 100, 106, 4, 'MI_Mirror_Smoked', F, mesh=SPH)
@@ -268,6 +293,13 @@ box('WritingDesk_Blotter', 140, -392, 76, 200, -352, 76.4, 'MI_Baize_Green', F, 
 cyl('TerraceTable_Base', 250, 670, 0, 3, 50, 'MI_Iron_White', F); cyl('TerraceTable_Stem', 250, 670, 3, 72, 8, 'MI_Iron_White', F)
 box('TerraceTable_Top', 200, 620, 72, 300, 720, 75, 'MI_Marble_White', F)
 
+# Loungers, desk lamp, radio and candelabra from Fab
+fab('Lounger_Parlor', LOUNGER, -470, 250, 76, YAW_LOUNGER - 45)
+fab('Lounger_Terrace', LOUNGER, 120, 640, 76, YAW_LOUNGER + 15)
+if not fab('DeskLamp', 'Vintage_desk_lamp/desk_lamp1', 170, -372, 38, YAW_LAMP, 76, P):
+    cyl('DeskLamp_Stem', 170, -370, 76, 100, 3, 'MI_Brass', P); cyl('DeskLamp_Shade', 170, -370, 98, 116, 20, 'MI_Lampshade_Cream', P, shadow=False)
+fab('Radio', 'Vintage_Mid_Century_Wooden_Radio_-_Game_Ready_PBR/radio/StaticMeshes/radio', 118, -372, 30, YAW_RADIO, 76, P)
+fab('Candelabra_Radiogram', 'Candlestick___Chandelier___Candle_Holder/Object002', -575, 30, 42, 90, 62, P)
 # ---------- 2c. plants and fruit from Megascans (skipped quietly if not installed yet) ----------
 import random
 random.seed(1962)
