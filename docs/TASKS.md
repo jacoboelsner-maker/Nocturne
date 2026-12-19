@@ -1,8 +1,8 @@
 # TASKS.md
 
-Status: `todo` · `doing` · `review` · `done` · `blocked`. Each task gets a branch `task/<id>-<slug>` once Git is installed.
+Status: `todo` · `doing` · `review` · `done` · `blocked`. Each task gets a branch `task/<id>-<slug>`.
 
-**Editor lock:** nobody (M1 has no editor work).
+**Editor lock:** nobody (M2 is at its checkpoint).
 
 ## M1 — Case and look
 
@@ -21,4 +21,18 @@ Status: `todo` · `doing` · `review` · `done` · `blocked`. Each task gets a b
 | M1-11 | checkpoints/M1.md | director | done | |
 
 ## M2 — Walkable blockout of the parlor
+
+| Id | Task | Owner | Status | Notes |
+|---|---|---|---|---|
+| M2-01 | Git repo, M1 commit, GitHub remote, backup of the Unreal project before editor work | director | done | `main` is on github.com/jacoboelsner-maker/Nocturne; backup in `backups/` (not in Git) |
+| M2-02 | Greybox level `Lvl_Parlor`: parlor, terrace, sea, blockers, night lighting | level-builder | done | `tools/unreal/build_parlor_blockout.py`, 48 boxes; layout follows the rooms described in CASE.md (sizes chosen by the level-builder) |
+| M2-03 | Player: walk, look, Interact input, no jump, 80° camera, game mode | gameplay-engineer | done | `BP_Detective`, `BP_NocturneGameMode`, `IA_Interact` |
+| M2-04 | Placeholder suspect, interview camera, interview UI with a typed line and a canned reply | gameplay-engineer | done | `BP_Suspect`, `WBP_Interview` |
+| M2-05 | Automated tests: play test, walk coverage, frame rate | qa-agent | done | `tests/m2_pie_smoke.py` 15/15, `tests/m2_walk_fps.py` 5/5; results in checkpoints/M2/*.json |
+| M2-06 | Real key-press test through the editor's UI automation | qa-agent | blocked | Failed three times (see PROGRESS); dropped for now, the input paths are tested another way |
+| M2-07 | Scope and quality review of M2 | reviewer | done | APPROVE WITH FIXES; fixes applied, two items carried forward (below) |
+| M2-09 | Carried forward: Interact trace must be blocked by walls (before M5); a Leave button in the interview (M4); script the hand-made editor steps | gameplay-engineer | todo | From the M2 review |
+| M2-08 | Screenshots and checkpoints/M2.md | director | done | |
+
+## M3 — The parlor at final quality
 Not started; tasks are written when Jacob gives the go-ahead.
