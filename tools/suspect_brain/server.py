@@ -10,6 +10,19 @@ brain without knowing Python. It listens on this PC only.
     POST /give     {"game": "g1", "items": ["T1"]}          (stubs for M4)
     GET  /state?game=g1                                      the save-game data
 
+With `--provider player` (the default) it also serves the first-launch key
+prompt and the Settings screen (docs/AI_KEY_SETUP.md):
+
+    GET  /ai                     services, models, costs, which has a key saved
+    POST /ai/test    {"service": "grok", "key": "xai-...", "model": "best"}
+                     tries a typed key without saving it; with no "key", tries the saved one
+    POST /ai/save    {"service": "grok", "key": "xai-...", "model": "best"}
+    POST /ai/select  {"service": "grok", "model": "fast"}    ("local" = the on-device fallback)
+    POST /ai/forget  {"service": "grok"}
+
+No reply ever contains a key. Requests that come from a web page are refused,
+so a site open in the player's browser cannot reach this server.
+
 How the shipped game hosts this (a bundled helper program, or the same logic
 ported into the game) is open; the event format is the contract either way.
 """
@@ -19,10 +32,12 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
 from . import Engine, case_data as case
+from .player_ai import PlayerAI
 from .providers import make
 
 GAMES: dict = {}
 PROVIDER = None
+MAX_BODY = 64 * 1024
 
 
 def game(name: str) -> Engine:
@@ -41,15 +56,55 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
+    def _trusted(self) -> bool:
+        """Only the game on this PC may call. A browser page always sends Origin on a POST,
+        and a page that reached us by a trick name sends that name as Host."""
+        host = (self.headers.get("Host") or "").rsplit(":", 1)[0]
+        if host in ("127.0.0.1", "localhost") and not self.headers.get("Origin"):
+            return True
+        self._json({"error": "refused"}, 403)
+        return False
+
+    def _ai(self, path: str, body: dict):
+        if not isinstance(PROVIDER, PlayerAI):
+            return self._json({"error": "this server was started with a fixed provider"}, 409)
+        try:
+            if path == "/ai":
+                return self._json(PROVIDER.options())
+            if path == "/ai/test":
+                return self._json(PROVIDER.test(body.get("service"), body.get("key"), body.get("model")))
+            if path == "/ai/save":
+                return self._json(PROVIDER.save(body["service"], body.get("key", ""), body.get("model")))
+            if path == "/ai/select":
+                return self._json(PROVIDER.select(body["service"], body.get("model")))
+            if path == "/ai/forget":
+                return self._json(PROVIDER.forget(body["service"]))
+        except (ValueError, KeyError) as e:
+            return self._json({"error": str(e).strip("'\"")}, 400)
+        except OSError as e:                # the key vault refused
+            return self._json({"error": str(e)}, 500)
+        return self._json({"error": "not found"}, 404)
+
     def do_GET(self):
+        if not self._trusted():
+            return
         url = urlparse(self.path)
+        if url.path == "/ai":
+            return self._ai("/ai", {})
         if url.path != "/state":
             return self._json({"error": "not found"}, 404)
         self._json(game(parse_qs(url.query).get("game", ["default"])[0]).state.to_dict())
 
     def do_POST(self):
+        if not self._trusted():
+            return
         try:
-            body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
+            size = int(self.headers.get("Content-Length", 0))
+            if size > MAX_BODY:
+                return self._json({"error": "too large"}, 413)
+            body = json.loads(self.rfile.read(size) or b"{}")
+            if self.path.startswith("/ai/"):
+                return self._ai(self.path, body)
             engine = game(body.get("game", "default"))
             if self.path == "/observe":
                 return self._json(engine.observe(body["item"]))
@@ -79,7 +134,8 @@ class Handler(BaseHTTPRequestHandler):
 def main():
     global PROVIDER
     ap = argparse.ArgumentParser(description="Nocturne suspect brain server (this PC only).")
-    ap.add_argument("--provider", default=None)
+    ap.add_argument("--provider", default="player",
+                    help="player (the key from Settings, default), claude, openai, grok, local, online, mock")
     ap.add_argument("--port", type=int, default=8765)
     args = ap.parse_args()
     PROVIDER = make(args.provider)

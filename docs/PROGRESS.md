@@ -30,3 +30,15 @@ A dated log of every work session.
 - Tests: `python -m unittest tests.test_suspect_brain`, 27 of 27 pass. Harness on the well-behaved stand-in model: pass. On the deliberately badly behaved stand-in: 62 model slips, all stopped by the guard, none reached the player; with the guard switched off the harness fails, as it should.
 - **Not done:** no real language model has answered a single line yet. No model or key was available in the cloud container. Everything about how a small model acts, and the 1.2 s target, is still unmeasured.
 - The harness found one real hole while it was being built: a reply could leak its first sentences before the guard saw the slip in a later one. Fixed by checking risky replies whole before speaking.
+
+## 2026-12-19 — Cloud thread: the player's own AI key (D11)
+- Jacob changed the default: players paste their own key for Claude, OpenAI or Grok, at first launch or in Settings. Recorded as D11; D10 (on-device) is now the optional fallback. Worked on branch `claude/project-thread-7mym1q`. No Unreal content touched.
+- Providers: Claude through Anthropic's own API and SDK, OpenAI and Grok through their chat format. All stream. Thinking is set as low as each model allows and the long prompt is cached, for the shortest wait before the first word.
+- Model names and prices checked on each service's own pages today and kept in one file (`providers/catalog.py`). Two choices per service: "Best acting" and "Faster and cheaper".
+- Every failure (bad key, no credit, slow down, no connection and seven more) becomes one plain card for the player. A failure the player must fix takes the turn back: nothing is spoken, learned or cracked. Passing trouble is covered by the suspect in character.
+- Key storage: Windows Credential Manager, one entry per service. Nothing that the screens, the save game or the logs can read holds the key.
+- The local helper gained the Settings calls (`/ai`, `/ai/test`, `/ai/save`, `/ai/select`, `/ai/forget`) and now refuses requests from web pages.
+- Wrote `docs/AI_KEY_SETUP.md`: the first-launch prompt and Settings panel, wording, storage, error cards, and estimated cost per play-through (about 3 cents on the cheap models, $0.70 to $1.50 on the best ones).
+- Tests: `python -m unittest tests.test_providers`, 48 of 48 pass against stand-in services; the earlier 28 still pass; the interrogation suite still passes on the stand-in model.
+- **Not done:** no real key was used, so no service has actually answered. The Windows key vault code has only run against a stand-in for the Windows calls. Section 8 of the spec lists what the first live run must confirm. The Unreal screens are not built.
+- Found while checking prices: none of the three services gives free credit today, so "a free Grok key" will not run the game.

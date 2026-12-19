@@ -1,0 +1,207 @@
+"""The player's choice of AI service, their key, and the provider built from
+them. This is what the first-launch prompt and the Settings screen talk to
+(spec: docs/AI_KEY_SETUP.md), and what the engine asks for words.
+
+    ai = PlayerAI()
+    ai.options()                      everything the Settings screen shows
+    ai.test("grok", key="xai-...")    try a key without saving it
+    ai.save("grok", "xai-...")        save it and make Grok the active service
+    ai.select("grok", "fast")         change service or model
+    ai.forget("grok")                 remove a saved key
+    Engine(ai)                        `ai.stream(request)` goes to the active service
+
+The key itself never leaves this object except to the service it belongs to:
+`options()` returns only whether one is saved and its last four characters.
+"""
+from __future__ import annotations
+
+import json
+import threading
+import time
+from pathlib import Path
+
+from . import keystore
+from .cost import estimate
+from .providers import catalog, make
+from .providers.errors import ProviderError
+
+LOCAL = "local"         # the optional on-device fallback: no key
+CHECK_REQUEST = {"suspect": "check", "max_tokens": 16,
+                 "system": ["This is a connection test. Reply with the single word: ready"],
+                 "messages": [{"role": "user", "content": "Say ready."}]}
+
+
+def check(provider) -> dict:
+    """Ask a provider for one word. Proves the key, the credit, the model name
+    and the connection in one go, and times the wait for the first word."""
+    t0, first, text = time.perf_counter(), None, ""
+    try:
+        for chunk in provider.stream(dict(CHECK_REQUEST)):
+            if first is None:
+                first = (time.perf_counter() - t0) * 1000
+            text += chunk
+    except ProviderError as e:
+        return {"ok": False, "problem": e.to_dict()}
+    except Exception as e:      # a fault of ours, not the player's
+        return {"ok": False, "problem": ProviderError("bad_request", detail=f"{type(e).__name__}: {e}").to_dict()}
+    if first is None:
+        return {"ok": False, "problem": ProviderError("busy", getattr(provider, "service", "The AI service")).to_dict()}
+    return {"ok": True, "first_word_ms": round(first), "model": getattr(provider, "model", "")}
+
+
+class PlayerAI:
+    def __init__(self, store=None, settings_path: Path | None = None, factory=make):
+        self.store = store if store is not None else keystore.default_store()
+        self.path = settings_path or keystore.settings_dir() / "ai_settings.json"
+        self.factory = factory
+        self._lock = threading.Lock()
+        self._provider = None
+        try:
+            saved = json.loads(self.path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            saved = {}
+        self.service = saved.get("service") if saved.get("service") in (*catalog.SERVICES, LOCAL) else None
+        self.models = {s: m for s, m in (saved.get("models") or {}).items()
+                       if s in catalog.SERVICES and m in catalog.SERVICES[s]["models"]}
+
+    # ------------------------------------------------------------ settings
+    def _write(self) -> None:
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self.path.write_text(json.dumps({"service": self.service, "models": self.models}, indent=1),
+                             encoding="utf-8")       # never a key
+
+    def model_choice(self, service: str) -> str:
+        return self.models.get(service) or catalog.SERVICES[service]["default"]
+
+    @property
+    def ready(self) -> bool:
+        """False means: show the first-launch prompt."""
+        return self.service == LOCAL or (self.service in catalog.SERVICES and bool(self.store.get(self.service)))
+
+    def options(self) -> dict:
+        services = []
+        for sid, svc in catalog.SERVICES.items():
+            key = self.store.get(sid)
+            services.append({
+                "id": sid, "name": svc["name"], "company": svc["company"], "key_page": svc["key_page"],
+                "key_looks_like": svc["key_looks_like"], "free_credit": svc["free_credit"],
+                "has_key": bool(key), "key_hint": keystore.hint(key),
+                "model": self.model_choice(sid),
+                "models": [{"choice": c, "label": m["label"],
+                            "cost_typical_usd": estimate(sid, c, "typical")["expected_usd"],
+                            "cost_heavy_usd": estimate(sid, c, "heavy")["expected_usd"]}
+                           for c, m in svc["models"].items()],
+            })
+        return {"ready": self.ready, "service": self.service, "services": services,
+                "prices_checked": catalog.CHECKED}
+
+    def select(self, service: str, model: str | None = None) -> dict:
+        if service != LOCAL:
+            service = catalog.ALIASES.get(service, service)
+            catalog.service(service)
+            if model:
+                if model not in catalog.SERVICES[service]["models"]:
+                    raise ValueError("model must be 'best' or 'fast'")
+                self.models[service] = model
+        with self._lock:
+            self.service, self._provider = service, None
+            self._write()
+        return self.options()
+
+    def save(self, service: str, key: str, model: str | None = None) -> dict:
+        service = catalog.ALIASES.get(service, service)
+        catalog.service(service)
+        self.store.set(service, keystore.clean_key(key))
+        return self.select(service, model)
+
+    def forget(self, service: str) -> dict:
+        service = catalog.ALIASES.get(service, service)
+        self.store.delete(service)
+        with self._lock:
+            self._provider = None
+        return self.options()
+
+    # ------------------------------------------------------------ checking
+    def wrong_service(self, service: str, key: str) -> str | None:
+        """A friendly catch for the commonest slip: a key pasted under the wrong service."""
+        best = max((s for s in catalog.SERVICES if key.startswith(catalog.SERVICES[s]["key_looks_like"])),
+                   key=lambda s: len(catalog.SERVICES[s]["key_looks_like"]), default=None)
+        if best and best != service:
+            return f"This looks like a {catalog.SERVICES[best]['name']} key. Choose {catalog.SERVICES[best]['name']} above, or paste a {catalog.SERVICES[service]['name']} key."
+        return None
+
+    def test(self, service: str | None = None, key: str | None = None, model: str | None = None) -> dict:
+        """Test a typed key before saving it, or the saved one when `key` is empty."""
+        service = catalog.ALIASES.get(service or self.service or "", service or self.service or "")
+        if service == LOCAL:
+            return check(self.factory(LOCAL))
+        if service not in catalog.SERVICES:
+            return {"ok": False, "problem": ProviderError("no_key").to_dict()}
+        name = catalog.SERVICES[service]["name"]
+        try:
+            key = keystore.clean_key(key) if key else self.store.get(service)
+        except ValueError as e:
+            return {"ok": False, "problem": {"kind": "bad_key", "title": "That key was not accepted",
+                                             "message": str(e), "action": "settings"}}
+        if not key:
+            return {"ok": False, "problem": ProviderError("no_key", name).to_dict()}
+        slip = self.wrong_service(service, key)
+        if slip:
+            return {"ok": False, "problem": {"kind": "bad_key", "title": "Wrong service for this key",
+                                             "message": slip, "action": "settings"}}
+        result = check(self.factory(service, api_key=key, model=model or self.model_choice(service)))
+        result["service"] = service
+        return result
+
+    # ------------------------------------------------------------ the provider
+    def provider(self):
+        with self._lock:
+            if self._provider is None:
+                if self.service == LOCAL:
+                    self._provider = self.factory(LOCAL)
+                else:
+                    name = catalog.SERVICES[self.service]["name"] if self.service else "The AI service"
+                    key = self.store.get(self.service) if self.service else None
+                    if not key:
+                        raise ProviderError("no_key", name)
+                    self._provider = self.factory(self.service, api_key=key, model=self.model_choice(self.service))
+            return self._provider
+
+    def stream(self, request: dict):
+        yield from self.provider().stream(request)
+
+
+def main() -> int:
+    """A plain-terminal stand-in for the Settings screen, for the first live runs:
+
+        python -m tools.suspect_brain.player_ai                 show what is set up
+        python -m tools.suspect_brain.player_ai grok [fast]     paste a key (hidden), test it, save it
+        python -m tools.suspect_brain.player_ai grok --forget
+    """
+    import getpass
+    import sys
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    ai = PlayerAI()
+    if not args:
+        for s in ai.options()["services"]:
+            mark = "*" if s["id"] == ai.service else " "
+            print(f" {mark} {s['name']:8} key: {s['key_hint'] or 'none':10} model: {s['model']}")
+        print(main.__doc__)
+        return 0
+    service, model = args[0], (args[1] if len(args) > 1 else None)
+    if "--forget" in sys.argv:
+        ai.forget(service)
+        print("Key removed.")
+        return 0
+    key = getpass.getpass(f"Paste your {service} key (it will not be shown): ")
+    result = ai.test(service, key, model)
+    if not result["ok"]:
+        print(f"{result['problem']['title']}. {result['problem']['message']}")
+        return 1
+    ai.save(service, key, model)
+    print(f"Connected to {result['model']}. First word after {result['first_word_ms']} ms. Key saved.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

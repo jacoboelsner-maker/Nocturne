@@ -1,12 +1,17 @@
-"""A small model on the player's PC: the release route Jacob chose.
+"""Any server that speaks the OpenAI chat-completions streaming format.
 
-Talks to any server that speaks the OpenAI chat-completions streaming format,
-which llama.cpp's server, Ollama and LM Studio all do. Standard library only.
-NOT YET RUN AGAINST A REAL MODEL (none was available where this was written).
+Used two ways:
+- `--provider local`: a small model on the player's PC, the optional fallback
+  (llama.cpp's server, Ollama and LM Studio all speak this format).
+- `--provider online`: any other hosted service with this format and a key
+  (OpenRouter, Groq and so on). OpenAI and Grok have their own tuned routes in
+  hosted.py; Claude has its own in anthropic.py.
+
+Standard library only. NOT YET RUN AGAINST A REAL MODEL.
 
     NOCTURNE_LOCAL_URL     default http://127.0.0.1:8080/v1   (llama.cpp server)
     NOCTURNE_LOCAL_MODEL   default "local"
-    NOCTURNE_LOCAL_KEY     optional, for a hosted service with the same format
+    NOCTURNE_LOCAL_KEY     optional
 
 Built for small models:
 - The long part of the prompt never changes within a game, and `cache_prompt`
@@ -16,14 +21,21 @@ Built for small models:
 """
 from __future__ import annotations
 
-import json
 import os
-import urllib.request
+
+from ._chat_http import stream_chat
 
 STOP = ["\nThe detective says:", "\n(The detective", "⟦DIR", "\nDetective:"]
 
 
+def chat_messages(request: dict) -> list:
+    return ([{"role": "system", "content": "\n\n".join(b for b in request["system"] if b)}]
+            + request["messages"])
+
+
 class OpenAICompatProvider:
+    service = "The AI on this PC"
+
     def __init__(self, base_url: str | None = None, model: str | None = None, api_key: str | None = None,
                  timeout: float = 20.0, temperature: float = 0.7, llama_cpp: bool = True):
         env = os.environ.get
@@ -31,43 +43,32 @@ class OpenAICompatProvider:
         self.model = model or env("NOCTURNE_LOCAL_MODEL", "local")
         self.api_key = api_key or env("NOCTURNE_LOCAL_KEY", "")
         self.timeout, self.temperature, self.llama_cpp = timeout, temperature, llama_cpp
+        if not llama_cpp:
+            self.service = "The AI service"
+        self.last_usage = None
 
     def body(self, request: dict) -> dict:
         body = {"model": self.model, "stream": True, "max_tokens": request["max_tokens"],
-                "temperature": self.temperature, "stop": STOP,
-                "messages": [{"role": "system", "content": "\n\n".join(b for b in request["system"] if b)}]
-                + request["messages"]}
+                "temperature": self.temperature, "stop": STOP, "messages": chat_messages(request)}
         if self.llama_cpp:
             body["cache_prompt"] = True
         return body
 
+    def headers(self, request: dict) -> dict:
+        return {"Authorization": f"Bearer {self.api_key}"} if self.api_key else {}
+
+    def _usage(self, usage: dict) -> None:
+        self.last_usage = usage
+
     def stream(self, request: dict):
-        headers = {"Content-Type": "application/json"}
-        if self.api_key:
-            headers["Authorization"] = f"Bearer {self.api_key}"
-        req = urllib.request.Request(self.base_url + "/chat/completions",
-                                     data=json.dumps(self.body(request)).encode(), headers=headers)
-        with urllib.request.urlopen(req, timeout=self.timeout) as resp:
-            for raw in resp:
-                line = raw.decode("utf-8").strip()
-                if not line.startswith("data:"):
-                    continue
-                data = line[5:].strip()
-                if data == "[DONE]":
-                    break
-                choices = json.loads(data).get("choices") or [{}]
-                text = (choices[0].get("delta") or {}).get("content")
-                if text:
-                    yield text
+        yield from stream_chat(self.base_url + "/chat/completions", self.body(request), self.headers(request),
+                               self.service, self.timeout, on_usage=self._usage)
 
 
 def online(base_url: str | None = None, model: str | None = None, api_key: str | None = None, **kw):
-    """The same adapter pointed at a hosted service, with a key. The key can be
-    the player's own, typed into the game's settings: it stays on their PC and
-    goes only to the service they chose. Any service with the OpenAI chat
-    format works (xAI's Grok, OpenAI, OpenRouter, Groq and others).
+    """The same adapter pointed at any hosted service with this format.
 
-        NOCTURNE_ONLINE_URL     for example https://api.x.ai/v1
+        NOCTURNE_ONLINE_URL     for example https://openrouter.ai/api/v1
         NOCTURNE_ONLINE_MODEL   the service's model name
         NOCTURNE_ONLINE_KEY     the key
     """
