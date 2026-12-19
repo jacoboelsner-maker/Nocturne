@@ -45,3 +45,9 @@ A dated log of every work session.
   3. When the judging model fails twice, the rules alone can still give The truth, and the rules cannot read negation. Cap a rules-only verdict, or accept it?
   4. Lucia can be confronted with her contradiction (X_LUCIA) as well as with T1; it needs T1 first, so the graph is unchanged.
 - Process note: one branch and one commit pair cover three tasks, as the coordinator set up this thread.
+
+## 2026-12-19 — Fab free-asset sweep (cloud thread, research only)
+- Jacob asked for everything free on Fab that Nocturne should use. Result: `docs/FAB_SHORTLIST.md`, 50 ranked picks in three tiers, a flagged list (outside the loop or against a decision) and ten gaps where nothing good is free.
+- Method: Fab's own search with the free filter, about 130 searches, read against STYLE.md, CASE.md and EVIDENCE.md. Nothing was installed, bought or signed up for, and nothing was opened in Unreal, so 5.9 loading and close-up quality are unproven.
+- Limited-time free until 29 December 2026: Inspection System Pro (already Jacob's), plus two items of no use here.
+- Found: Megascans items are listed at 0 USD. Code plugins that stop at 5.8 cannot be used under D8 until a 5.9 build is listed.
