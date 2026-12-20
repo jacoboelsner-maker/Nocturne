@@ -19,7 +19,7 @@ Ordinary pace, same lines, one run each, so differences of a few tens of millise
 | | Audio ready (median / 95th) | Voice adds (median / 95th) | Ready within 1200 ms |
 |---|---|---|---|
 | As below, and comma-less openings also cut before a joining word (switched off: unheard) | 1638 / 2489 | 564 / 1366 | 0 of 18 |
-| Opening cut at its first comma, and made while the model is still writing (switched off for now: the gain varied from nothing to about 170 ms between runs, and on a very short opening the guess disagrees with the guard and the work is thrown away) | 1517 / 2266 | 516 / 986 | 0 of 18 |
+| Opening cut at its first comma, and made while the model is still writing (switched off for now: in this run the audio was ready 266 ms sooner at the median and 223 ms at the 95th, with the voice's own share 169 ms lower; three earlier runs showed nothing to 110 ms; and on a very short opening the guess disagrees with the guard and the work is thrown away) | 1517 / 2266 | 516 / 986 | 0 of 18 |
 | The default: opening cut at its first comma, made once the sentence is checked | 1783 / 2489 | 685 / 1362 | 0 of 18 |
 | Opening sentence whole, made once checked | 1758 / 2724 | 807 / 1471 | 1 of 18 |
 

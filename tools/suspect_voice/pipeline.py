@@ -117,8 +117,9 @@ class VoicePipeline:
         self.face_lock = threading.Lock()
         self.audio = AudioStore(audio_dir)
         self.voice_down = None          # a setup problem with the voice, reported once
-        # Make the opening piece while the model is still writing. Off for now: across runs it
-        # saved between nothing and 170 ms (tests/voice/reports/kokoro/report.md), and on an opening
+        # Make the opening piece while the model is still writing. Off for now: in the committed
+        # run the audio was ready 0.27 s sooner at the median with it, in three earlier runs between
+        # nothing and 0.11 s (tests/voice/reports/kokoro/report.md), and on an opening
         # of under four words its guess disagrees with the guard, so the work is thrown away.
         # Measure on the game's PC before turning it on. Never used with a voice that is
         # not on this PC, because the early piece has not passed the guard yet.
