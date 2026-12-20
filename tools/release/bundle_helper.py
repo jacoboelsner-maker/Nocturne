@@ -52,7 +52,7 @@ README = """This folder is part of Nocturne. Please keep it beside Nocturne.exe.
 
 It holds the game's conversation logic and the copy of Python that runs it. It is started
 by "Play Nocturne.cmd" (or by the store's Play button) and stops when the game closes.
-Nothing here is installed on your PC; deleting the game's folder removes all of it.
+Nothing here is installed on your PC.
 
 If the suspects do not answer, the helper's notes are in
   %LOCALAPPDATA%\\Nocturne\\helper.log
@@ -60,6 +60,9 @@ They never contain your AI key.
 
 Licences of everything in this folder: the "licenses" folder.
 """
+
+
+MARKER = ".made-by-bundle-helper"
 
 
 class BundleError(Exception):
@@ -153,8 +156,10 @@ def load_packages() -> dict:
     return json.loads(Path(__file__).with_name("helper_packages.json").read_text(encoding="utf-8"))
 
 
-def unpack_wheel(wheel: Path, site: Path, licenses: Path, name: str) -> int:
-    n = 0
+def unpack_wheel(wheel: Path, site: Path, licenses: Path, name: str, licence: str) -> int:
+    """Unpacks one library, and its licence files into licenses/<name>. A library with no
+    licence file, or one that names another licence than helper_packages.json, stops the build."""
+    n = found = 0
     with zipfile.ZipFile(wheel) as z:
         for info in z.infolist():
             if info.is_dir():
@@ -172,7 +177,17 @@ def unpack_wheel(wheel: Path, site: Path, licenses: Path, name: str) -> int:
             if top.endswith(".dist-info") and base.upper().startswith(("LICENSE", "LICENCE", "NOTICE", "COPYING")):
                 out_dir = licenses / name
                 out_dir.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(target, out_dir / base)
+                inner = [p for p in rel.split("/")[1:-1] if p not in ("licenses", "license_files")]
+                shutil.copyfile(target, out_dir / "-".join(inner + [base]))
+                found += 1
+            if top.endswith(".dist-info") and rel.count("/") == 1 and base == "METADATA":
+                said = [line.split(":", 1)[1].strip() for line in target.read_text(encoding="utf-8").splitlines()
+                        if line.startswith("License-Expression:")]
+                if said and said[0] != licence:
+                    raise BundleError(f"{name}: the library says its licence is {said[0]!r}; "
+                                      f"helper_packages.json says {licence!r}. Check it and docs/CREDITS.md.")
+    if not found:
+        raise BundleError(f"{name}: no licence file was found inside {wheel.name}, so its licence could not ship.")
     return n
 
 
@@ -202,12 +217,14 @@ def bundle(out: Path, cache: Path, python_archive: Path | None = None, with_sdk:
     out.mkdir(parents=True, exist_ok=True)
     helper = out / "Helper"
     if helper.exists():
-        # Only ever remove a folder this script made.
-        if not (helper / "manifest.json").is_file() and any(helper.iterdir()):
+        # Only ever remove a folder this script made (the marker is written first, so a run
+        # that failed half-way can simply be run again).
+        if not (helper / MARKER).is_file() and not (helper / "manifest.json").is_file() and any(helper.iterdir()):
             raise BundleError(f"{helper} exists and was not made by this script. Move it away first.")
         shutil.rmtree(helper)
     licenses = helper / "licenses"
     licenses.mkdir(parents=True)
+    (helper / MARKER).write_text("Made by tools/release/bundle_helper.py\n", encoding="ascii")
 
     if python_archive:
         archive, pinned = Path(python_archive), False
@@ -225,7 +242,7 @@ def bundle(out: Path, cache: Path, python_archive: Path | None = None, with_sdk:
         (helper / "site").mkdir()
         for p in load_packages()["packages"]:
             wheel = fetch(p["url"], p["sha256"], cache, p["file"], offline)
-            unpack_wheel(wheel, helper / "site", licenses, p["name"])
+            unpack_wheel(wheel, helper / "site", licenses, p["name"], p["license"])
             packages.append({k: p[k] for k in ("name", "version", "license", "sha256")})
 
     (helper / "README.txt").write_text(README, encoding="ascii", newline="\r\n")
@@ -258,8 +275,8 @@ def main(argv=None) -> int:
     try:
         m = bundle(Path(args.out), Path(args.cache), args.python_archive, not args.no_claude_sdk,
                    args.offline, not args.no_compile)
-    except (BundleError, OSError, zipfile.BadZipFile) as e:
-        print(f"FAIL: {e}")
+    except Exception as e:      # one plain line for the nightly report, whatever went wrong
+        print(f"FAIL: {e}" if isinstance(e, BundleError) else f"FAIL: {type(e).__name__}: {e}")
         return 1
     print(f"Helper bundled: {m['size_mb']} MB, Python {m['python']['version']}, "
           f"{len(m['packages'])} SDK packages, compiled ahead: {m['compiled_ahead']}.")

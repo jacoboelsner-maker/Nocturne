@@ -22,6 +22,7 @@ For tests and for trying it by hand:
 """
 import argparse
 import os
+import socket
 import subprocess
 import sys
 import threading
@@ -40,6 +41,11 @@ class _Server(ThreadingHTTPServer):
     allow_reuse_address = (os.name != "nt")
     daemon_threads = True
 
+    def server_bind(self):
+        if os.name == "nt":         # and no later program may open our port beside us
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        super().server_bind()
+
 
 def log_path(explicit=None) -> Path:
     if explicit:
@@ -54,8 +60,11 @@ def open_log(path: Path):
     the helper's request log would otherwise fail on every call."""
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
-        if path.exists():
-            os.replace(path, path.with_name("helper.previous.log"))
+        try:
+            if path.exists():
+                os.replace(path, path.with_name("helper.previous.log"))
+        except OSError:             # a second game is running and holds the log: write beside it
+            path = path.with_name(f"helper.{os.getpid()}.log")
         f = open(path, "w", encoding="utf-8", buffering=1)
     except OSError:
         f = open(os.devnull, "w", encoding="utf-8")
@@ -122,7 +131,8 @@ def still_running(names) -> bool:
     if os.name != "nt":
         return False
     try:
-        out = subprocess.run(["tasklist", "/FO", "CSV", "/NH"], capture_output=True, text=True, timeout=20,
+        tasklist = os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "System32", "tasklist.exe")
+        out = subprocess.run([tasklist, "/FO", "CSV", "/NH"], capture_output=True, text=True, timeout=20,
                              creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).stdout.lower()
     except Exception as e:
         say(f"could not list running programs: {e!r}")
@@ -131,17 +141,21 @@ def still_running(names) -> bool:
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description="Start Nocturne with its conversation helper.", allow_abbrev=False)
+    argv = list(sys.argv[1:] if argv is None else argv)
+    # The log opens first: with no window, it is the only place a mistake on the command line can show.
+    log = next((argv[i + 1] for i, a in enumerate(argv[:-1]) if a == "--log"), None)
+    open_log(log_path(log))
+    say(f"launcher: Python {sys.version.split()[0]} at {sys.executable}")
+    say("looks for code in: " + " | ".join(sys.path))
+    # No -h: every switch the launcher does not know belongs to the game.
+    ap = argparse.ArgumentParser(description="Start Nocturne with its conversation helper.", allow_abbrev=False,
+                                 add_help=False)
     ap.add_argument("--game", help="the program to start (default: Nocturne.exe in the folder above Helper)")
     ap.add_argument("--game-arg", action="append", default=[], help="tests: put this before the game's other arguments")
     ap.add_argument("--provider", default="player", help="player (the key from Settings, the default) or mock")
     ap.add_argument("--port", type=int, default=DEFAULT_PORT)
     ap.add_argument("--log", help="where to write the log")
     args, for_game = ap.parse_known_args(argv)
-
-    open_log(log_path(args.log))
-    say(f"launcher: Python {sys.version.split()[0]} at {sys.executable}")
-    say("looks for code in: " + " | ".join(sys.path))
 
     game = find_game(args.game)
     if not game:

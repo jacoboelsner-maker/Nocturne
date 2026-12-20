@@ -8,9 +8,10 @@ Run by the "Helper bundle" job on GitHub (and it runs on the studio PC too). It:
      PC-wide Python settings pointed at nonsense) and checks it loads code only from the
      bundle, can make secure connections, and can load Anthropic's SDK and the Claude route;
   3. runs the repository's own conversation tests on the bundled copy with the bundled Python;
-  4. double-clicks, in effect, "Play Nocturne.cmd" beside a stand-in Nocturne.exe: the
-     stand-in must be handed the helper's port, get answers from it, and the helper must
-     be gone once the stand-in has closed.
+  4. double-clicks, in effect, "Play Nocturne.cmd" beside a stand-in game laid out as Unreal
+     lays one out (a starter that hands over to the real program), in a folder whose name
+     has spaces, brackets and an accent: the stand-in must be handed the helper's port, get
+     answers from it for as long as it runs, and the helper must be gone once it has closed.
 
 What this cannot show: the real game calling the helper (the stand-in is a 30-line program),
 and a PC with no Python anywhere on its disk (GitHub's machines have one; step 2 shows the
@@ -46,8 +47,26 @@ class P {
       sb.AppendLine("observe " + wc.UploadString("http://127.0.0.1:" + port + "/observe", "{\"game\":\"g1\",\"item\":\"C05\"}").Length);
       sb.AppendLine("ok");
     } catch (Exception e) { sb.AppendLine("error " + e); }
-    Thread.Sleep(3000);
+    Thread.Sleep(6000);     // longer than the launcher's look every 2 s: the helper must outlast the starter
+    try { var wc2 = new WebClient(); wc2.Proxy = null; sb.AppendLine("later " + wc2.DownloadString("http://127.0.0.1:" + port + "/ai").Length); sb.AppendLine("still-there"); }
+    catch (Exception e) { sb.AppendLine("gone-early " + e.Message); }
     File.WriteAllText(Environment.GetEnvironmentVariable("NOCTURNE_FAKE_OUT"), sb.ToString());
+    Thread.Sleep(2000);
+    return 0;
+  }
+}
+'''
+
+STARTER_CS = r'''
+using System; using System.Diagnostics; using System.IO; using System.Reflection;
+class S {
+  static int Main(string[] a) {
+    string dir = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
+    var q = new System.Text.StringBuilder();
+    foreach (var x in a) q.Append("\"" + x + "\" ");
+    var p = new ProcessStartInfo(Path.Combine(dir, "Nocturne", "Binaries", "Win64", "Nocturne-Win64-Shipping.exe"), q.ToString());
+    p.UseShellExecute = false;
+    Process.Start(p);
     return 0;
   }
 }
@@ -73,7 +92,9 @@ import tools.suspect_brain as brain
 print("testing", brain.__file__)
 suite = unittest.defaultTestLoader.loadTestsFromNames(["tests.test_suspect_brain", "tests.test_case_loop", "tests.test_providers"])
 res = unittest.TextTestRunner(verbosity=1).run(suite)
-sys.exit(0 if res.wasSuccessful() and res.testsRun > 50 else 1)
+print("COUNT", res.testsRun, "skipped", len(res.skipped))
+# No test may be skipped: a skip here would mean the bundle lacks something (the SDK, say).
+sys.exit(0 if res.wasSuccessful() and res.testsRun >= 140 and not res.skipped else 1)
 '''
 
 CHECKS = []
@@ -126,7 +147,8 @@ def main() -> int:
     report = Path(args.out)
     report.mkdir(parents=True, exist_ok=True)
     scratch = Path(tempfile.mkdtemp(prefix="nocturne-helper-"))
-    game_dir = scratch / "Windows"
+    # A folder name of the awkward kind a player's PC has: spaces, brackets, an accent.
+    game_dir = scratch / "Jeux (x86)" / "Noc turne \u00e9t\u00e9" / "Windows"
     helper = game_dir / "Helper"
     env = bare_env(scratch)
 
@@ -138,6 +160,8 @@ def main() -> int:
         check("The code is compiled ahead", m["compiled_ahead"].startswith("done")
               and list((helper / "app").rglob("launch.cpython-*.pyc")), m["compiled_ahead"])
         shutil.copyfile(helper / "manifest.json", report / "manifest.json")
+        lacking = [p["name"] for p in m["packages"] if not any((helper / "licenses" / p["name"]).glob("*"))]
+        check("Every bundled library's licence text is in Helper\\licenses", m["packages"] and not lacking, lacking)
     except Exception as e:
         check("The bundle builds from the pinned downloads", False, repr(e))
         return finish(report)
@@ -169,16 +193,31 @@ def main() -> int:
     check("The conversation tests pass on the bundled copy with the bundled Python",
           r.returncode == 0 and inside(r.stdout.split("testing", 1)[-1].strip().splitlines()[0], helper), tail)
     print("      " + tail)
+    print("      " + " ".join(line for line in r.stdout.splitlines() if line.startswith("COUNT")))
     if r.returncode != 0:
-        print("\n".join((r.stdout + "\n" + r.stderr).splitlines()[-80:]))
+        lines, show = r.stderr.splitlines(), []
+        for i, line in enumerate(lines):
+            if line.startswith(("ERROR:", "FAIL:")):
+                show += lines[i:i + 40] + ["..."]
+        print("\n".join(show[:200]))
 
     # 4. The player's double-click.
     csc = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "Microsoft.NET" / "Framework64" / "v4.0.30319" / "csc.exe"
     src = scratch / "fake_game.cs"
     src.write_text(FAKE_GAME_CS, encoding="ascii")
-    r = subprocess.run([str(csc), "/nologo", "/target:winexe", f"/out:{game_dir / 'Nocturne.exe'}", str(src)],
+    # Laid out as Unreal lays a build out: a small starter at the top, the real program below.
+    # This starter is harsher than Unreal's: it does not wait, so only the launcher's own
+    # watch on the real program keeps the helper alive.
+    real = game_dir / "Nocturne" / "Binaries" / "Win64" / "Nocturne-Win64-Shipping.exe"
+    real.parent.mkdir(parents=True)
+    starter = scratch / "starter.cs"
+    starter.write_text(STARTER_CS, encoding="ascii")
+    r = subprocess.run([str(csc), "/nologo", "/target:winexe", f"/out:{real}", str(src)],
                        capture_output=True, text=True, timeout=120)
-    if not check("A stand-in Nocturne.exe was made", r.returncode == 0, r.stdout + r.stderr):
+    r2 = subprocess.run([str(csc), "/nologo", "/target:winexe", f"/out:{game_dir / 'Nocturne.exe'}", str(starter)],
+                        capture_output=True, text=True, timeout=120)
+    if not check("A stand-in game was made (starter and real program)", r.returncode == 0 and r2.returncode == 0,
+                 r.stdout + r.stderr + r2.stdout + r2.stderr):
         return finish(report)
     out = scratch / "game-said.txt"
     env2 = dict(env, NOCTURNE_FAKE_OUT=str(out))
@@ -193,6 +232,7 @@ def main() -> int:
     check("Play Nocturne.cmd starts the game and hands it the helper's port", port > 0, said or "the stand-in game wrote nothing")
     check("The game's own switches reach it", "arg -windowed" in said, said)
     check("The game gets answers from the helper", "\nok" in said, said)
+    check("The helper outlasts Unreal's starter and serves the real game program", "still-there" in said, said)
     gone = False
     deadline = time.time() + 60
     while port and time.time() < deadline:

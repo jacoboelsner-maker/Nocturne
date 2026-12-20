@@ -33,7 +33,7 @@ In rough order of how much they block.
 To be run on a second Windows account on Jacob's PC, or any other PC, with the folder from `builds\Windows-Shipping\`:
 
 1. Copy the folder to the desktop. Nothing else is installed.
-2. Double-click `Nocturne.exe`. Note every Windows prompt that appears.
+2. Double-click `Play Nocturne.cmd` (not `Nocturne.exe`: that starts the game without its suspects, D20). Note every Windows prompt that appears.
 3. The title card appears within 10 seconds (PLAN.md M7 load time).
 4. The key panel appears. Press "Play without a key": the game starts anyway (D13).
 5. Paste a key, press Test connection, then Save and begin.

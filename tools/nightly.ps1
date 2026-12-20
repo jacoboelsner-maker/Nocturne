@@ -238,6 +238,7 @@ function Build-Report([string]$Prefix) {
     $L.Add('- No real AI model spoke or judged: the Python tests use stand-in models. A real key or a local model is needed for that (TASKS M4-P6).')
     $L.Add('- No real key presses: the in-editor tests drive the game through its input system, not the keyboard.')
     $L.Add('- The packaged game is only started and measured standing still. Nobody walks or interviews in it.')
+    $L.Add('- The conversation helper is put beside the Shipping game but never started with it: the check starts Nocturne.exe alone, not Play Nocturne.cmd.')
     $L.Add('- The editor frame rate is measured at the size of the editor''s game view, not at 1440p full screen. The packaged check is the 1440p number.')
     $L.Add('- Sound is never listened to.')
     $L.Add(''); $L.Add("Everything from this run is in ``$runDir``.")

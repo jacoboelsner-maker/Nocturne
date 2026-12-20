@@ -108,6 +108,28 @@ class BundleTest(unittest.TestCase):
             bh.bundle(other, self.root / "cache", python_archive=self.archive, with_sdk=False, compile_pyc=False)
         self.assertTrue((other / "Helper/keep.txt").is_file())
 
+    def test_a_failed_run_can_simply_be_run_again(self):
+        with self.assertRaises(bh.BundleError):         # stops at the first download: offline, empty cache
+            bh.bundle(self.out, self.root / "cache", python_archive=self.archive, with_sdk=True, offline=True,
+                      compile_pyc=False)
+        self.assertFalse((self.out / "Helper/manifest.json").exists())
+        self.assertTrue(self.build()["app_files"])
+
+    def test_a_library_without_a_licence_file_stops_the_build(self):
+        wheel = self.root / "thing-1.0-py3-none-any.whl"
+        with zipfile.ZipFile(wheel, "w") as z:
+            z.writestr("thing/__init__.py", "")
+            z.writestr("thing-1.0.dist-info/METADATA", "Name: thing\n")
+        with self.assertRaises(bh.BundleError):
+            bh.unpack_wheel(wheel, self.root / "site", self.root / "lic", "thing", "MIT")
+        with zipfile.ZipFile(wheel, "w") as z:
+            z.writestr("thing-1.0.dist-info/METADATA", "Name: thing\nLicense-Expression: GPL-3.0-only\n")
+            z.writestr("thing-1.0.dist-info/licenses/LICENSE", "text")
+        with self.assertRaises(bh.BundleError):         # not the licence the list (and the credits) name
+            bh.unpack_wheel(wheel, self.root / "site2", self.root / "lic2", "thing", "MIT")
+        bh.unpack_wheel(wheel, self.root / "site3", self.root / "lic3", "thing", "GPL-3.0-only")
+        self.assertTrue((self.root / "lic3/thing/LICENSE").is_file())
+
     def test_unsafe_archive_names_are_refused(self):
         for bad in ("tools/../../escape.txt", "tools//abs.txt", "tools/C:/x.txt"):
             archive = self.root / "bad.zip"
@@ -155,8 +177,10 @@ class BundleTest(unittest.TestCase):
         credits = (bh.REPO / "docs" / "CREDITS.md").read_text(encoding="utf-8")
         self.assertIn("Python 3", credits)
         self.assertIn("Anthropic Python SDK", credits)
-        for p in bh.load_packages()["packages"]:
-            self.assertIn(p["name"], credits, f"{p['name']} ships in Helper/site and is not in docs/CREDITS.md")
+        row = next(line for line in credits.splitlines() if line.startswith("| Libraries the Anthropic SDK needs"))
+        named = {n.strip() for n in row.split("|")[2].split(":", 1)[1].split(",")}
+        shipped = {p["name"] for p in bh.load_packages()["packages"]} - {"anthropic"}
+        self.assertEqual(named, shipped, "docs/CREDITS.md must name exactly the libraries in helper_packages.json")
 
 
 class LauncherTest(unittest.TestCase):
@@ -226,6 +250,43 @@ class LauncherTest(unittest.TestCase):
         self.assertEqual(r.returncode, 7, log)
         self.assertIsNone(res["port"])
         self.assertIn("HELPER NOT RUNNING", log)
+
+    def test_nothing_the_player_typed_reaches_the_log(self):
+        marker = "sk-MARKER-9f3b7c1d"
+        probe = self.root / "probe_log.py"
+        probe.write_text(textwrap.dedent(f'''
+            import http.client, json, sys
+            port = next(a.split("=", 1)[1] for a in sys.argv if a.startswith("-NocturneHelperPort="))
+            def call(path, body, raw=False):
+                c = http.client.HTTPConnection("127.0.0.1", int(port), timeout=20)
+                c.request("POST", path, body if raw else json.dumps(body).encode())
+                r = c.getresponse(); r.read(); return r.status
+            codes = [call("/ai/save", {{"service": "no-such-service", "key": "{marker}"}}),     # refused before any saving
+                     call("/ai/select", {{"service": "{marker}"}}),
+                     call("/turn", {{"game": "g", "suspect": "lucia", "text": "{marker}"}}),
+                     call("/turn", b"{marker} is not JSON", raw=True),
+                     call("/{marker}", {{}})]
+            json.dump({{"args": [], "port": port, "codes": codes}}, open(sys.argv[1], "w"))
+        '''))
+        game, type(self).game = self.game, probe
+        try:
+            r, res, log = self.run_launcher("--port", "0")
+        finally:
+            type(self).game = game
+        self.assertEqual(res["codes"][0], 400, res)
+        self.assertEqual(len(res["codes"]), 5)
+        self.assertIn("closing the helper", log)
+        self.assertNotIn("MARKER", log)
+        self.assertNotIn("MARKER", r.stdout + r.stderr)
+
+    def test_a_mistyped_switch_is_written_down_not_swallowed(self):
+        r, res, log = self.run_launcher("--port", "not-a-number")
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("launcher: Python", log)
+        self.assertIn("invalid int value", log)
+        r, res, log = self.run_launcher("--provider", "mock", "--port", "0", "-h")      # -h belongs to the game
+        self.assertEqual(r.returncode, 7, log)
+        self.assertIn("-h", res["args"])
 
     def test_missing_game_is_said_plainly(self):
         r, res, log = self.run_launcher(game=False)

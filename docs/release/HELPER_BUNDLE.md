@@ -18,7 +18,7 @@ Nocturne\
     README.txt             two paragraphs for a curious player
 ```
 
-`Helper` is about 65 MB, and 80 MB once its code is compiled ahead for a quicker start. Nothing is installed: no installer runs, nothing is written to the registry, and deleting the game's folder removes all of it. That copy of Python loads code from `Helper` only. A file named `python314._pth` lists the four folders it may read and switches off every Python setting of the PC it runs on, so a player's own Python (or none at all) makes no difference.
+`Helper` is about 65 MB, and 80 MB once its code is compiled ahead for a quicker start. Nothing is installed: no installer runs and nothing is written to the registry. Outside the game's folder the helper leaves only its log, the small settings file and the saved key (below). That copy of Python loads code from `Helper` only. A file named `python314._pth` lists the four folders it may read and switches off every Python setting of the PC it runs on, so a player's own Python (or none at all) makes no difference.
 
 ## What happens on Play
 
@@ -29,7 +29,7 @@ Nocturne\
 
 If the helper cannot start, the game still starts, and the reason is in the log. If `Nocturne.exe` is not beside `Helper`, the player gets one plain message box.
 
-The launcher's notes go to `%LOCALAPPDATA%\Nocturne\helper.log` (the run before is kept as `helper.previous.log`). The helper logs nothing a player typed and never a key. Saved keys stay where `keystore.py` already puts them, `%APPDATA%\Nocturne`.
+The launcher's notes go to `%LOCALAPPDATA%\Nocturne\helper.log` (the run before is kept as `helper.previous.log`). The helper logs nothing a player typed and never a key (a test sends a marked key and marked words through every route and searches the log). A saved key stays where `keystore.py` already puts it, in Windows Credential Manager; `%APPDATA%\Nocturne` holds only which service and model were chosen.
 
 ## Building it
 
@@ -44,7 +44,7 @@ It needs any Python 3.10 or newer on the build PC (the one inside Unreal Engine 
 - Python itself, from nuget.org, where the Python Software Foundation publishes it as a plain archive (16 MB).
 - The SDK files, from PyPI (7 MB).
 
-Every file is pinned by SHA-256 in the repository (`PYTHON_SHA256` in `bundle_helper.py`, and `tools/release/helper_packages.json`). A file with any other checksum is deleted and nothing is built. Downloads are kept in `builds\.helper-cache`, so later runs need no network (`--offline` insists on that). On Windows the script also compiles every file ahead with the bundled Python, so a game installed where players cannot write (Program Files) does not recompile on each start.
+Every file is pinned by SHA-256 in the repository (`PYTHON_SHA256` in `bundle_helper.py`, and `tools/release/helper_packages.json`). A file with any other checksum is deleted and the build stops; running it again starts clean. A library whose own licence file is missing, or names another licence than the list, stops the build too. Downloads are kept in `builds\.helper-cache`, so later runs need no network (`--offline` insists on that). On Windows the script also compiles every file ahead with the bundled Python, so a game installed where players cannot write (Program Files) does not recompile on each start.
 
 `--no-claude-sdk` leaves the SDK out (35 MB smaller, and Claude then cannot be chosen in the key screen).
 
@@ -69,10 +69,11 @@ Proven on GitHub's Windows machines on every pull request (job "Helper bundle", 
 
 - The bundle builds from the pinned downloads and compiles ahead.
 - The bundled Python starts with a bare environment: no Python on the path, and the PC-wide Python settings pointed at nonsense. It loads code only from `Helper`, finds Windows' certificates for secure connections, and loads the SDK and the game's Claude route.
-- The repository's 144 conversation, case and provider tests pass on the bundled copy of the code, run by the bundled Python 3.14.
-- `Play Nocturne.cmd` beside a stand-in `Nocturne.exe`: the stand-in is handed the port, gets answers from the helper, and the helper is gone once the stand-in has closed.
+- The repository's conversation, case and provider tests (144 today, none skipped) pass on the bundled copy of the code, run by the bundled Python 3.14.
+- `Play Nocturne.cmd` beside a stand-in game laid out as Unreal lays one out (a starter that hands over to the real program), in a folder whose name has spaces, brackets and an accent: the stand-in is handed the port, gets answers for as long as it runs, and the helper is gone once it has closed.
+- Every bundled library's licence text is in `Helper\licenses`.
 
-Proven everywhere (16 tests in `tests/test_helper_bundle.py`): the folder's layout, the launcher's behaviour with a stand-in game (answers, a busy port, a helper that cannot start, a missing game), refusal of tampered downloads and unsafe archives.
+Proven everywhere (20 tests in `tests/test_helper_bundle.py`): the folder's layout, the launcher's behaviour with a stand-in game (answers, a busy port, a helper that cannot start, a missing game, a mistyped switch, nothing typed reaching the log), refusal of tampered downloads, unsafe archives and libraries without a licence, and a clean second run after a failed one.
 
 Not proven:
 
@@ -80,10 +81,12 @@ Not proven:
 - **A real AI answer through the bundle.** No key exists in the cloud. The SDK loads and builds its client; no call was made.
 - **A PC with no Python anywhere on its disk.** GitHub's machines have one. The check shows the bundle does not look for it; a clean Windows account on a second PC is the real test, with the minimum-spec test.
 - **Antivirus and SmartScreen.** The Python Software Foundation signs its Windows programs, which helps (the check prints what Windows says about the signature of `pythonw.exe`); a `.cmd` that starts a hidden program is the kind of thing a strict antivirus may question. To watch for at the first outside play test.
+- **A folder players cannot write to** (Program Files). Compiling ahead is there for it; no test installs the game in one.
+- **The case's truth is readable in `Helper\app\tools\suspect_brain\case_data.py`.** Anyone who opens that file can read who did it. Left as it is: a compiled file is as easy to read for anyone who looks that far, and the game's own data files hold the same story.
 - **The console window.** `Play Nocturne.cmd` shows a black window for a moment before the game appears. A store's launch target avoids it.
 
 ## Smaller things left as they are
 
-- Two games at once each get their own helper (the second takes another port).
+- Two games at once each get their own helper (the second takes another port and writes `helper.<number>.log`). Not tested.
 - If the launcher is ended by hand, the game keeps running without its suspects, as in point 3 above.
 - The helper trusts any program on this PC that calls its port. A per-launch secret was already carried forward from the review of PR 5; the launcher is the natural place to make one and hand it to the game beside the port.
