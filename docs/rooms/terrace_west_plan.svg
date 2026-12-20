@@ -9,6 +9,8 @@
 <polygon points="239.4,291.0 261.8,291.0 261.8,403.0 239.4,403.0" fill="#d2c5a8" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
 <polygon points="261.8,291.0 284.2,291.0 284.2,403.0 261.8,403.0" fill="#d2c5a8" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
 <polygon points="284.2,291.0 306.6,291.0 306.6,403.0 284.2,403.0" fill="#d2c5a8" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
+<polygon points="329.0,172.0 350.0,172.0 350.0,543.0 329.0,543.0" fill="#d2c5a8" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
+<polygon points="329.0,522.0 651.0,522.0 651.0,543.0 329.0,543.0" fill="#d2c5a8" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
 <polygon points="306.6,291.0 329.0,291.0 329.0,403.0 306.6,403.0" fill="#d2c5a8" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
 <polygon points="40.6,431.0 194.6,431.0 194.6,452.0 40.6,452.0" fill="#d2c5a8" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
 <polygon points="194.6,424.0 215.6,424.0 215.6,452.0 194.6,452.0" fill="#d2c5a8" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
@@ -175,14 +177,14 @@
 <circle cx="922.6" cy="395.3" r="0.4" fill="#ffc872" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
 <circle cx="1249.6" cy="46.0" r="2.5" fill="#c98a35" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
 <circle cx="1249.6" cy="46.0" r="1.1" fill="#6d6257" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
+<circle cx="945.0" cy="396.7" r="3.5" fill="#6d6257" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
 <circle cx="852.6" cy="396.7" r="2.6" fill="#1c3a28" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
-<circle cx="945.0" cy="396.7" r="2.6" fill="#1c3a28" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
 <polygon points="350.0,501.0 1792.0,501.0 1792.0,522.0 350.0,522.0" fill="#d2c5a8" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
 <polygon points="329.0,172.0 350.0,172.0 350.0,291.0 329.0,291.0" fill="#d2c5a8" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
 <polygon points="329.0,403.0 350.0,403.0 350.0,522.0 329.0,522.0" fill="#d2c5a8" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
+<circle cx="945.0" cy="396.7" r="1.8" fill="#6d6257" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
 <circle cx="161.0" cy="172.0" r="3.1" fill="#5a3d2a" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
 <circle cx="852.6" cy="396.7" r="1.0" fill="#1c3a28" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
-<circle cx="945.0" cy="396.7" r="1.0" fill="#1c3a28" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
 <polygon points="40.6,263.0 61.6,263.0 61.6,284.0 40.6,284.0" fill="#d2c5a8" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
 <polygon points="40.6,410.0 61.6,410.0 61.6,431.0 40.6,431.0" fill="#d2c5a8" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
 <polygon points="350.0,497.5 378.0,497.5 378.0,525.5 350.0,525.5" fill="#d2c5a8" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
@@ -230,8 +232,6 @@
 <polygon points="1234.1,147.8 1236.9,147.8 1236.9,151.0 1234.1,151.0" fill="#5a3d2a" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
 <polygon points="646.1,183.2 655.9,183.2 655.9,183.9 646.1,183.9" fill="#f2c877" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
 <polygon points="926.1,183.2 935.9,183.2 935.9,183.9 926.1,183.9" fill="#f2c877" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
-<polygon points="1232.0,-234.0 1235.1,-234.0 1235.1,151.0 1232.0,151.0" fill="#5a3d2a" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
-<polygon points="1234.1,147.8 1438.5,147.8 1438.5,151.0 1234.1,151.0" fill="#5a3d2a" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
 <polygon points="644.0,172.7 658.0,172.7 658.0,183.2 644.0,183.2" fill="#222" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
 <polygon points="924.0,172.7 938.0,172.7 938.0,183.2 924.0,183.2" fill="#222" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
 <polygon points="19.6,60.0 350.0,60.0 350.0,81.0 19.6,81.0" fill="#ddd5c2" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>

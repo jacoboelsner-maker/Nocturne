@@ -3,9 +3,10 @@
 SAVE = True                 # save the level at the end
 STAND_INS = True            # simple stand-ins for the body and the clue objects (folder Study/StandIns)
 STUDY_DOORS_OPEN = False    # False: before reveal R1 (doors shut but unlatched, Gate_Study_R1 blocks). True: after R1.
-STUDY_DOOR_AJAR = 5.0       # degrees the east leaf stands off its frame while "shut" (clue C11: unlatched)
-EXPOSURE_STUDY = -2.4       # locked exposure in the study (parlor is -2.6, terrace -2.2)
-STUDY_LAMP_SCALE = 1.0      # multiplies both study lights
+STUDY_DOOR_AJAR = 0.0       # keep 0: the doors look shut before R1. Unlatched (C11) is found at the latch, not seen from the terrace
+STUDY_CANDLE_LIT = False    # the blackout candle on the credenza. CASE.md does not say it was left burning: director's call
+EXPOSURE_STUDY = -2.8       # locked exposure in the study: darker than the parlor (-2.6). STYLE.md: the darkest room
+STUDY_LAMP_SCALE = 0.7      # multiplies the study lights; same scale the parlor lamps were tuned to
 USE_FAB_DESK = True         # use the free Antique Desk when installed; False keeps the walnut desk built from shapes
 USE_FAB_BOOKCASE = True     # same for the Antique Bookcase
 DESK_H = 78.0               # height the Fab desk is scaled to

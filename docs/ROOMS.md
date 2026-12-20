@@ -7,19 +7,21 @@ fact or a mechanic. Rooms are the three of decision D2, plus the service passage
 places off the parlor.
 
 **Status, honestly.** Written in a cloud thread with no Unreal editor. The scripts pass a dry run
-against a stand-in for the `unreal` module (`tests/rooms/`, 10 checks), which proves they are valid,
-rerun cleanly, and put every piece where this document says. They have **not been run in Unreal**:
-property names, materials, light levels and the look are untested until the session on Jacob's PC
-runs them and takes screenshots. Tuning numbers live in the `*_values.py` files for that reason.
+against a stand-in for the `unreal` module (`tests/rooms/`). That shows they are valid Python, rerun
+cleanly, and pass the position checks the tests make (sightlines, shadow, walkability). The stand-in
+accepts any `unreal` name and treats every free mesh as a 50 cm cube, so it cannot catch a wrong
+property name or a mesh of an unexpected size. They have **not been run in Unreal**: materials,
+light levels, real mesh sizes and the look are untested until the session on Jacob's PC runs them
+and takes screenshots. Tuning numbers live in the `*_values.py` files for that reason.
 
 Units are centimetres. +X is east, +Y is south (the sea), origin is the centre of the parlor floor.
 Everything is in the one level, `Lvl_Parlor`, so the player walks between rooms with no loading.
 
 | Space | Script | Size | Lights | Pieces (all from shapes) |
 |---|---|---|---|---|
-| Terrace, lemon walk, garden steps | `build_grounds.py` | walk 18.3 m x 2.7 m path; steps 1.6 m wide, 6 risers | 2 dinner candles, moon | 316 |
-| Service passage and fuse cupboard | `build_service_passage.py` | 2.7 x 1.4 x 2.6 m | 1 bare bulb | 52 |
-| Study (offered as reference, see section 3) | `build_study.py` | 7.7 x 5.5 x 4.0 m | desk lamp, candle, moon | 317 |
+| Terrace, lemon walk, garden steps | `build_grounds.py` | walk 18.3 m x 2.7 m path; steps 1.6 m wide, 6 risers | 2 dinner candles, moon | 318 |
+| Service passage and fuse cupboard | `build_service_passage.py` | 2.7 x 1.4 x 2.6 m | 1 bare bulb | 54 |
+| Study (offered as reference, see section 3) | `build_study.py` | 7.7 x 5.5 x 4.0 m | desk lamp, moon | 316 |
 
 ## How to run
 
@@ -45,7 +47,8 @@ Invoke-UnrealPython -Code ((Get-Content tools\unreal\villa_kit.py, tools\unreal\
 - The scripts add a few plain colour instances to the M3 material kit (leaf, soil, paper, porcelain,
   leather, red silk) under `/Game/Nocturne/Materials`. That is the only content they create.
 
-Check after changes: `python3 tests/rooms/test_rooms.py` (also redraws the plans in `docs/rooms/`).
+Check after changes: `python3 tests/rooms/test_rooms.py` (also redraws the plan SVGs in `docs/rooms/`),
+then `node tests/rooms/render_plans.js` to refresh the PNGs shown here.
 
 ---
 
@@ -69,7 +72,7 @@ south wall.
 |---|---|---|
 | Garden wall | 400 to 430 | Stucco, 2.6 m high, limestone cap, climber. Carries on the study's wall line |
 | Shell path | 430 to 700 | Crushed white shell, 2.7 m wide. The same shell that is on the study rug (C11) |
-| Lemon bed | 700 to 790 | Limestone kerb 45 cm high, six trees at 2.8 m spacing |
+| Lemon bed | 700 to 790 | Limestone kerb 55 cm high (too high to step onto), six trees at 2.4 m spacing |
 | Planted strip | 790 to 820 | Not walkable |
 | Balustrade | 820 to 850 | 1 m high, on the cliff edge, the sea beyond |
 
@@ -84,7 +87,12 @@ south wall.
 between the path and the sea throw their shadows across the path, so the whole walk is dappled
 dark, and from the path the lemons show as rim-lit shapes against the bright sea. That answers the
 M3 note that "the lemons barely read" without adding a light. The end wall throws the shadow that
-hides Lucia (checked in the dry run).
+hides Lucia (true of the dry-run geometry; confirm by screenshot).
+
+**Reading by moonlight.** CASE.md has Lucia read Arturo's letter by moonlight at the far end. The
+bench is in shadow, but the path a few steps west of the pergola is in open moonlight between the
+tree shadows. She read there and then sat. If the director wants her reading on the bench, move the
+bench out from the end wall.
 
 **Evidence.**
 
@@ -118,12 +126,14 @@ doors at 22:40 "from the garden steps, below the terrace. You can see his doors 
 32 cm tread) go down west to a landing 1.9 m x 2.4 m at 1.02 m below the terrace. The landing has a
 low wall to the south (the sea), a high wall to the north, and a closed iron gate to the west. The
 lower garden beyond the gate is dark shrubs and is not part of the game. North of the steps a
-walled bank at terrace level carries five shrubs; it is "the garden" where Nico says he smoked, and
-it hides the underside of the house from the steps.
+walled bank at terrace level carries five shrubs and hides the underside of the house from the
+steps. It is not walkable. CASE.md does not say where in the garden Nico smoked, and this does not
+decide it.
 
-**The sightline is real.** From `Mark_Nico_T1` on the fourth step, eye height, the line to a person
-one step outside the study doors (18 m east) is clear of the dinner table, chairs, loungers and
-pots, checked in the dry run. One M3 pot (Pot_2) stood in the line and is removed.
+**The sightline.** From `Mark_Nico_T1` on the fourth step, eye height, the line to a person one step
+outside the study doors (18 m east) clears the dinner table and chairs in the dry-run geometry. One
+M3 pot (Pot_2) sits about half a metre from the line; it is removed to be safe, since real bush
+sizes are unknown here. Confirm from the step in the editor.
 
 The player can walk down and stand where Nico stood. That is Gather ("what the player notices"); it
 writes nothing in the notebook, because it is not a clue in CASE.md.
@@ -131,7 +141,7 @@ writes nothing in the notebook, because it is not a clue in CASE.md.
 ### 1c. The dinner table
 
 D12: the table seats five. A marble top on white iron, 2.6 m x 1.1 m, at (150, 745), laid as the
-guests left it when the staff went to Capri: five places, glasses, two wine bottles, the fruit dish
+guests left it when the staff went to Capri: five places, glasses, a wine bottle, a water carafe, the fruit dish
 with scanned lemons, two candles burnt low. Arturo's place is at the head (west). Chairs are the
 Megascans wooden chair, pushed back unevenly.
 
@@ -159,11 +169,13 @@ player at that moment; this is the place it happened.
 **Layout.** Behind the parlor's west door: 2.7 m long, 1.4 m wide, 2.6 m high, whitewashed, a
 terracotta floor. The door (a plain painted door) stands open 75 degrees into the passage. On the
 end wall, facing the doorway, the open fuse cupboard: a walnut board with six porcelain fuses and
-the main switch, lever up.
+the main fuse in its carrier, pushed home.
 
 **It is not a clue.** Every fuse is in place, because Enzo restored the lights at 22:50. Nothing in
-the passage can be examined and nothing enters the notebook. If the director would rather the door
-stayed shut, set `PASSAGE_DOOR_OPEN = 0` or do not run the script: nothing else depends on it.
+the passage can be examined and nothing enters the notebook. The reviewer flagged an enterable
+room with no clue as a scope question under D2. The project's coordinating session asked on
+2026-12-20 for the door to stand open by default; that call is not yet written in DECISIONS.md.
+To shut it, set `PASSAGE_DOOR_OPEN = 0`: nothing else depends on it.
 
 **Lighting.** One bare bulb on a flex (2700 K, 12 cd). Exposure locked to the parlor's value.
 
@@ -177,7 +189,7 @@ should be nearly empty.
 The session on Jacob's PC is building the study in the editor itself, so **this script is not
 meant to be run over that work.** It is kept because the layout reasoning and the evidence
 positions were worked out and checked, and may save that session time. If it is run, it only
-touches the outliner folder `Study/` and four placeholder actors.
+touches the outliner folder `Study/` and hides two placeholder actors.
 
 ![plan](rooms/study_plan.png)
 
@@ -185,16 +197,19 @@ touches the outliner folder `Study/` and four placeholder actors.
 parlor's east wall. The French doors are the existing opening at x 930 to 1090 in the south wall.
 The hall door (north wall, x 1180 to 1280) is locked all game; Enzo has the key.
 
-**The one idea worth keeping: three lights lead to the clues.**
+**The one idea worth keeping: light leads to the clues.**
 
 | Light | Where | What it finds |
 |---|---|---|
 | The moon through the French doors (28 degrees, from the south-east) | A blue patch running 3.3 m north-west from the doors | The crushed shell on the rug (C11), and the gold cufflink in the desk's kneehole (C06) at the patch's far edge |
 | The desk lamp (2700 K, 14 cd) | East end of the desk | The body and the red scarf (C05), the calendar (C10), Lucia's glass (C07) |
-| The blackout candle (1900 K, 5 cd), on the credenza behind the chair | North wall | The open drawer and cheque book (C09); a rim of light on the body from behind |
+| The blackout candle on the credenza (off by default) | North wall | If lit: the open drawer and cheque book (C09), and a rim of light on the body |
 
-The candle still burns because CASE.md says Arturo "turns his back to blow out the candle" and was
-killed before he did. The scarf is the only red thing in the room (STYLE.md). The desk had to sit at
+The candle is **out by default**. CASE.md says Arturo "turns his back to blow out the candle" but
+not that it was left burning, and a lit candle would hint at the time of death, which is no clue.
+`STUDY_CANDLE_LIT` is the director's call. The moon patch reaches the cufflink only once the door
+leaves have swung in at R1, which is the only time the player is in the room. The scarf is the
+only red thing in the room (STYLE.md). The desk had to sit at
 y 80 to 165 for the moon to reach under it; 60 cm further north and the cufflink is in the dark.
 
 **Evidence positions** (desk top at z 76; marks are `Mark_C05` and so on, tagged `Evidence`):
@@ -208,13 +223,15 @@ y 80 to 165 for the moon to reach under it; 60 cm further north and the cufflink
 | C08 letter file | (836, 110, desk) | West end |
 | C09 cheque book | (960, 68, 59) | In the top drawer of the east pedestal, left open on the sitter's side |
 | C10 calendar | (938, 92, desk) | Turned to the sitter |
-| C11 doors and shell | Latch at (1010, 396, 100); grit on the rug from (990, 318) toward the desk | The east leaf stands 5 degrees off its frame |
+| C11 doors and shell | Latch at (1010, 396, 100); grit on the rug from (990, 318) toward the desk | The doors look shut before R1; "unlatched" is found at the latch |
 
 **Opening at R1.** `Gate_Study_R1` (tag `Gate.R1`) blocks the doorway; the two door leaves carry
 the tag `StudyDoor` and are movable. At R1 the game removes the gate and swings the leaves in.
 
-**Dressing and free sources.** Desk: Antique Desk (installed). Bookcases: Antique Bookcase, Leather
-Books (installed). Clock: Antique Mantel Clock (installed). Desk lamp: Vintage desk lamp. Visitor's
+**Dressing and free sources.** Folders named `Antique_Desk`, `Antique_Bookcase`, `Leather_Books` and
+`Antique_Mantel_Clock` were in `Content/Fab` on Jacob's PC on 2026-12-20 (names seen in a folder
+listing; the meshes inside are unverified and not yet in CREDITS.md). The script takes the largest
+mesh in each folder if it exists. Desk lamp: Vintage desk lamp. Visitor's
 chair: Megascans wooden chair. Decanter: Faceted Glass Decanter. Candle flame: Vefects Candle VFX.
 Perfume cabinet, credenza, panelling: walnut shapes. **No ashtray in the study, and no flowers:**
 an ashtray would muddy C16 and tuberose in the air is C07.
@@ -226,10 +243,11 @@ an ashtray would muddy C16 and tuberose in the air is C07.
 1. **Run and tune.** The session with the editor runs the grounds and passage scripts, screenshots
    them, and tunes `grounds_values.py` and `passage_values.py`.
 2. **Gameplay hooks** (gameplay-engineer): the C12 entry changing from "cigarette ash" to the burnt
-   page after L3, on `Mark_C12`.
+   page after L3, on `Mark_C12`. The fragment's text must also stay unreadable before L3.
 3. **Art owed:** the C12 paper prop with its readable fragment (text is in PROPS_TEXT.md).
 4. **Footsteps:** the walk is shell, the steps are stone, the passage is tile.
-5. **Director's call:** is the open service passage wanted, or should that door stay shut? It is
-   in CASE.md's room table but holds no clue. Default here: open.
-6. **Not built, on purpose:** the hall, the jetty and the lower garden. The case never sends the
+5. **Calls to record in DECISIONS.md:** the service passage door standing open (asked for by the
+   coordinating session, not yet recorded). Still open: whether the study's blackout candle is
+   lit, and whether Lucia's bench should sit in moonlight.
+6. **Not built, on purpose:** the hall and the lower garden. The case never sends the
    player there. The perfume organ room and the boathouse stay M6 proposals (D2).

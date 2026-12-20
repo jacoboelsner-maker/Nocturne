@@ -55,7 +55,7 @@ Status: `todo` · `doing` · `review` · `done` · `blocked`. Each task gets a b
 | M5-P4 | Scope and correctness review of M5-P1 to P3 | reviewer | done | APPROVE WITH FIXES, scope clean; the eight must-fix items applied (see PROGRESS) |
 | M5-P3 | Tests: reveal-graph and random-play checks, the play-through bot from opening to accusation, 20 prepared accusations, 12 attempts to game the judge | qa-agent (cloud thread) | review | `tests/test_case_loop.py` (45 tests), `tests/playthrough.py`, `tests/accusations.py` |
 
-| M5-P5 | Rooms beyond the parlor: design (`docs/ROOMS.md`) and editor build scripts for the lemon walk, garden steps and dinner table (D12), the service passage with the fuse cupboard, and a reference study | level-builder (cloud thread) | review | `tools/unreal/build_grounds.py`, `build_service_passage.py`, `build_study.py`, `villa_kit.py`; dry-run checks in `tests/rooms/` pass (10); **not yet run in Unreal** |
+| M5-P5 | Rooms beyond the parlor: design (`docs/ROOMS.md`) and editor build scripts for the lemon walk, garden steps and dinner table (D12), the service passage with the fuse cupboard, and a reference study | level-builder (cloud thread) | review | `tools/unreal/build_grounds.py`, `build_service_passage.py`, `build_study.py`, `villa_kit.py`; dry-run checks in `tests/rooms/` pass; reviewer (subagent, read-only): APPROVE WITH FIXES, fixes applied; **not yet run in Unreal**, so not done |
 
 ## Across milestones
 | ID | Task | Owner | Status | Notes |

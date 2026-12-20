@@ -3,8 +3,8 @@
 # two lights, locked exposure, evidence marks and (optionally) stand-ins for the body and clue objects.
 # Run: villa_kit.py + study_values.py + this file, through unreal-mcp execute_python, after
 # build_parlor_blockout.py, create_materials.py and dress_parlor.py.
-# Idempotent: deletes and rebuilds everything in the outliner folder Study/. It touches four actors it
-# does not own (see retire() below) and nothing in Blockout/, Dressing/, Lighting/ or Gameplay/.
+# Idempotent: deletes and rebuilds everything in the outliner folder Study/. It hides two placeholder
+# actors it does not own (see retire() below) and nothing in Blockout/, Dressing/, Lighting/ or Gameplay/.
 #
 # Interior: x 630..1400 (7.7 m), y -150..400 (5.5 m), z 0..400. West wall is the parlor's east wall.
 # South wall and the French doors (x 930..1090) already exist from the parlor blockout.
@@ -78,23 +78,23 @@ PH = 240.0
 runs = [('W', X0, Y0, X0 + 3, Y1), ('E', X1 - 3, Y0, X1, Y1), ('N_W', X0 + 3, Y0, HD0 - 12, Y0 + 3), ('N_E', HD1 + 12, Y0, X1 - 3, Y0 + 3),
         ('S_W', X0 + 3, Y1 - 3, 925, Y1), ('S_E', 1095, Y1 - 3, X1 - 3, Y1)]
 for nm, x0, y0, x1, y1 in runs:
-    box('Panel_' + nm, x0, y0, 18, x1, y1, PH, WAL, A)
+    box('Study_Panel_' + nm, x0, y0, 18, x1, y1, PH, WAL, A)
     along_x = (x1 - x0) > (y1 - y0)
     length = (x1 - x0) if along_x else (y1 - y0)
     # skirting and cap rail stand 1.5 cm proud of the panel, into the room
     inx0, inx1 = (x0, x1) if along_x else ((x0, x1 + 1.5) if nm == 'W' else (x0 - 1.5, x1))
     iny0, iny1 = (y0, y1) if not along_x else ((y0, y1 + 1.5) if nm.startswith('N') else (y0 - 1.5, y1))
-    box('Skirt_' + nm, inx0, iny0, 0, inx1, iny1, 18, WAL, A)
-    box('CapRail_' + nm, inx0, iny0, PH, inx1, iny1, PH + 6, WAL, A)
+    box('Study_Skirt_' + nm, inx0, iny0, 0, inx1, iny1, 18, WAL, A)
+    box('Study_CapRail_' + nm, inx0, iny0, PH, inx1, iny1, PH + 6, WAL, A)
     n = max(1, int(round(length / 80.0)))
     for i in range(n + 1):
         t = i * length / n
         if along_x:
             bx = min(max(x0 + t - 2, x0), x1 - 4)
-            box('Batten_%s_%d' % (nm, i), bx, iny0, 18, bx + 4, iny1, PH, WAL, A, shadow=False)
+            box('Study_Batten_%s_%d' % (nm, i), bx, iny0, 18, bx + 4, iny1, PH, WAL, A, shadow=False)
         else:
             by = min(max(y0 + t - 2, y0), y1 - 4)
-            box('Batten_%s_%d' % (nm, i), inx0, by, 18, inx1, by + 4, PH, WAL, A, shadow=False)
+            box('Study_Batten_%s_%d' % (nm, i), inx0, by, 18, inx1, by + 4, PH, WAL, A, shadow=False)
 for i, x in enumerate((760, 1015, 1270)):
     box('Study_Beam_%d' % i, x - 10, Y0, 372, x + 10, Y1, H, WAL, A)
 # Hall door surround, knob and keyhole plate
@@ -166,13 +166,15 @@ CR.box('Top', -102, -23, 85, 102, 24, 87, 'MI_Marble_White')
 for i, x in enumerate((-75, -25, 25, 75)):
     CR.cyl('Pull_%d' % i, x, 23.5, 55, 58, 3, BRASS, mesh=SPH)
 CT = 87.0
-# The single candle Arturo kept for the blackout. He turned to blow it out and never did: it still burns, low.
+# The single candle Arturo kept for the blackout. Out by default: CASE.md does not say it was left burning
+# (STUDY_CANDLE_LIT is a director's call).
 cnx, cny = 870.0, -122.0
 cyl('StudyCandle_Dish', cnx, cny, CT, CT + 1.5, 11, BRASS, P)
 cyl('StudyCandle_Stem', cnx, cny, CT + 1.5, CT + 5, 3.2, BRASS, P)
 cyl('StudyCandle_Wax', cnx, cny, CT + 5, CT + 10, 2.2, 'MI_Linen_Ivory', P)
-bead = cyl('StudyCandle_Flame', cnx, cny, CT + 10.3, CT + 13, 1.2, 'MI_Candle_Flame', P, shadow=False, mesh=SPH)
-NS = unreal.load_asset('/Game/Vefects/Candle_VFX/VFX/Candle_Flames/Particles/NS_Candle_Flame_01')
+NS = unreal.load_asset('/Game/Vefects/Candle_VFX/VFX/Candle_Flames/Particles/NS_Candle_Flame_01') if STUDY_CANDLE_LIT else None
+if STUDY_CANDLE_LIT:
+    bead = cyl('StudyCandle_Flame', cnx, cny, CT + 10.3, CT + 13, 1.2, 'MI_Candle_Flame', P, shadow=False, mesh=SPH)
 if NS:
     fx = eas.spawn_actor_from_object(NS, unreal.Vector(cnx, cny, CT + 10.3))
     fx.set_actor_label('StudyCandle_Flame_VFX')
@@ -310,10 +312,11 @@ if STAND_INS:
         sz = random.uniform(2.0, 6.0) * (1.0 - 0.5 * t)
         rbox('SI_C11_Shell_%d' % i, gx, gy, 1.0, sz, sz * 0.7, 0.3, random.uniform(0, 180), 'MI_Shell_White', SI, shadow=False)
 
-# ---------- 11. light: one lamp, one candle, the moon through the doors. Nothing else. ----------
+# ---------- 11. light: the desk lamp and the moon through the doors. Nothing else. ----------
 L = S + 'Lights'
 lamp('Lamp_Study_Desk', lx, ly, T + 30, 14, 420, 2700, 4, True, L, STUDY_LAMP_SCALE)
-lamp('Candle_Study', cnx, cny, CT + 16, 5, 320, 1900, 1, True, L, STUDY_LAMP_SCALE)
+if STUDY_CANDLE_LIT:
+    lamp('Candle_Study', cnx, cny, CT + 16, 5, 320, 1900, 1, True, L, STUDY_LAMP_SCALE)
 exposure_volume('PPV_Study', X0, Y0, 0, X1, Y1, H, EXPOSURE_STUDY, 1.0, L)
 
 if SAVE:

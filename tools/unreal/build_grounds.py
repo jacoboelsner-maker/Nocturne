@@ -1,6 +1,6 @@
 # M5: the terrace made right for the story, the lemon walk, and the garden steps (decision D12).
 # Design, dimensions and the reasons are in docs/ROOMS.md.
-#   - Lemon walk: 18.6 m of shell path east of the study, lemon trees between the path and the cliff,
+#   - Lemon walk: 18.3 m of shell path east of the study, lemon trees between the path and the cliff,
 #     the ashtray (C12, C16) at its head, Lucia's bench in deep shade at its far end.
 #   - Garden steps: six steps down from the west end of the terrace to a walled landing, where Nico stood.
 #   - Dinner table laid for five, as the guests left it.
@@ -146,17 +146,17 @@ box('Shell_Path_Apron', 1250, 550, 0, 1400, PATH_Y1, 0.5, 'MI_Shell_White', W, s
 box('GardenWall_N', WX0, 400, 0, WX1 + 30, 430, 260, STUCCO, W, collide=True)
 box('GardenWall_N_Cap', WX0, 396, 260, WX1 + 34, 434, 268, LW, W)
 # East: the end wall. It throws the moon shadow that hides Lucia on her bench.
-box('GardenWall_E', WX1, 430, 0, WX1 + 30, 850, 260, STUCCO, W, collide=True)
+box('GardenWall_E', WX1, 430, 0, WX1 + 30, 860, 260, STUCCO, W, collide=True)
 box('GardenWall_E_Cap', WX1 - 4, 430, 260, WX1 + 34, 854, 268, LW, W)
 ivy_n = climber('WalkClimber', WX0 + 90, WX1 - 40, 431, 40, 230, W)
 # The lemon bed: a low limestone kerb, dark soil, six trees
-box('LemonBed_Kerb', 1470, BED_Y0, 0, WX1, BED_Y1, 45, LW, W, collide=True)
-box('LemonBed_Soil', 1476, BED_Y0 + 6, 45, WX1 - 6, BED_Y1 - 6, 46, 'MI_Soil_Dark', W, shadow=False)
-TREES_X = (1640, 1920, 2200, 2480, 2760, 3040)
+box('LemonBed_Kerb', 1470, BED_Y0, 0, WX1, BED_Y1, 55, LW, W, collide=True)      # too high to step onto
+box('LemonBed_Soil', 1476, BED_Y0 + 6, 55, WX1 - 6, BED_Y1 - 6, 56, 'MI_Soil_Dark', W, shadow=False)
+TREES_X = (1620, 1860, 2100, 2340, 2580, 2820)       # the last stands clear of the pergola
 for k, x in enumerate(TREES_X):
-    tree('WalkLemon_%d' % k, x, (BED_Y0 + BED_Y1) / 2.0, 45, LEMON_TREE_H, k, W)
+    tree('WalkLemon_%d' % k, x, (BED_Y0 + BED_Y1) / 2.0, 55, LEMON_TREE_H, k, W)
 # South: balustrade on the cliff edge, and the short return that closes the terrace's south-east corner
-balustrade('Bal_Walk_S', WX0, 820, WX1 + 30, 850, W)
+balustrade('Bal_Walk_S', WX0, 820, WX1, 850, W)
 balustrade('Bal_Walk_Return', WX0, 850, WX0 + 30, 930, W, pier_every=400)
 box('LemonBed_Strip_Blocker', 1470, BED_Y1, 0, WX1, 820, 300, LW, G + 'Blockers', collide=True, visible=False)   # nobody walks behind the trees
 # The far end: a pergola over the last three metres, and the stone bench under it
@@ -219,8 +219,11 @@ box('Gate_Blocker', LX0 - 20, SY0 - 10, LZ, LX0 - 10, SY1 + 10, 200, LW, G + 'Bl
 # West balustrade of the terrace, rebuilt in two runs with the steps between them
 balustrade('Bal_West_N', -660, 430, -630, SY0, ST, pier_every=400)
 balustrade('Bal_West_S', -660, SY1, -630, 930, ST, pier_every=400)
+# Retaining wall under the terrace's west edge, so nothing shows beneath the terrace from the landing
+box('Terrace_Retaining_W', -660, 430, -600, -630, 960, -20, LW, ST)
+box('Terrace_Retaining_SW', -660, 930, -600, -200, 960, -20, LW, ST)
 # The garden bank north of the steps: earth at terrace level behind a wall, planted. It hides the
-# underside of the house from the steps and is where Nico says he smoked.
+# underside of the house from the steps. Not walkable.
 GB = G + 'Garden'
 box('GardenBank', LX0 - 30, 300, -180, -660, SY0 - 70, 0, 'MI_Soil_Dark', GB, collide=True)
 box('GardenBank_Fill', LX1, SY0 - 70, -180, -660, SY0 - 30, 0, 'MI_Soil_Dark', GB, collide=True)
@@ -273,9 +276,10 @@ for i in range(6):
     rot = unreal.Rotator(roll=random.uniform(0, 360), pitch=random.uniform(-40, 40), yaw=random.uniform(0, 360))
     if not place('Dinner_Lemon_%d' % i, LEMON, fx, fy, TT + 8, rot, 1.0, DN):
         cyl('Dinner_Lemon_%d' % i, fx, fy, TT + 5, TT + 11, 6, 'MI_Majolica_Yellow', DN, mesh=SPH)
-for i, x in enumerate((TX - 62, TX + 70)):
-    cyl('Dinner_Bottle_%d' % i, x, TY + 6, TT + 0.2, TT + 22, 7.5, 'MI_Bottle_Green', DN)
-    cyl('Dinner_Bottle_%d_Neck' % i, x, TY + 6, TT + 22, TT + 31, 2.8, 'MI_Bottle_Green', DN)
+cyl('Dinner_Bottle', TX - 62, TY + 6, TT + 0.2, TT + 22, 7.5, 'MI_Bottle_Green', DN)
+cyl('Dinner_Bottle_Neck', TX - 62, TY + 6, TT + 22, TT + 31, 2.8, 'MI_Bottle_Green', DN)
+cyl('Dinner_WaterCarafe', TX + 70, TY + 6, TT + 0.2, TT + 20, 10, 'MI_Mirror_Smoked', DN)       # Nico drinks only water
+cyl('Dinner_WaterCarafe_Neck', TX + 70, TY + 6, TT + 20, TT + 26, 5, 'MI_Mirror_Smoked', DN)
 CANDLES = [(TX - 38, TY - 4), (TX + 38, TY + 4)]
 for i, (x, y) in enumerate(CANDLES):
     cyl('Dinner_Candle_%d_Base' % i, x, y, TT + 0.2, TT + 5, 11, BRASS, DN)

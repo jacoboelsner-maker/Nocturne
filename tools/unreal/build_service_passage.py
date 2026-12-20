@@ -33,7 +33,7 @@ f.cyl('Knob_Out', 90, -2.5, 97, 102, 5, BRASS, mesh=SPH)
 f.cyl('Knob_In', 90, 6.5, 97, 102, 5, BRASS, mesh=SPH)
 setp(f.weld(movable=True), tags=[unreal.Name('ServiceDoor')])
 
-# The fuse cupboard on the end wall, facing the doorway: backboard, frame, open door, six porcelain fuses, the main switch
+# The fuse cupboard on the end wall, facing the doorway: backboard, frame, open doors, six porcelain fuses, the main fuse
 C = PS + 'FuseCupboard'
 CY0, CY1, CZ0, CZ1 = -310.0, -230.0, 105.0, 195.0     # centred on the end wall
 box('Fuse_Backboard', X0, CY0, CZ0, X0 + 2, CY1, CZ1, WAL, C)
@@ -41,7 +41,7 @@ box('Fuse_Frame_N', X0, CY0 - 3, CZ0 - 3, X0 + 12, CY0, CZ1 + 3, WAL, C)
 box('Fuse_Frame_S', X0, CY1, CZ0 - 3, X0 + 12, CY1 + 3, CZ1 + 3, WAL, C)
 box('Fuse_Frame_Top', X0, CY0, CZ1, X0 + 12, CY1, CZ1 + 3, WAL, C)
 box('Fuse_Frame_Bottom', X0, CY0, CZ0 - 3, X0 + 12, CY1, CZ0, WAL, C)
-for nm, hy, yaw, side in (('N', CY0 - 3, -40.0, 1), ('S', CY1 + 3, 40.0, -1)):      # two leaves, both swung clear of the fuses
+for nm, hy, yaw, side in (('N', CY0 - 3, -30.0, 1), ('S', CY1 + 3, 30.0, -1)):      # two leaves, both swung clear of the fuses
     cd = Frame('Fuse_Door_' + nm, X0 + 12, hy, yaw, C)
     cd.box('Leaf', 0, 0 if side > 0 else -2, CZ0 - 3, 43, 2 if side > 0 else 0, CZ1 + 3, WAL)
     cd.cyl('Catch', 39, 3.5 * side, 148, 152, 3, BRASS, mesh=SPH)
@@ -51,20 +51,20 @@ for z in (172.0, 148.0):
         box('Fuse_%d_Base' % k, X0 + 2, y - 5, z - 8, X0 + 5, y + 5, z + 8, 'MI_Porcelain', C, shadow=False)
         cyl('Fuse_%d_Cap' % k, X0 + 7, y, z - 3.5, z + 3.5, 7, 'MI_Porcelain', C, shadow=False, mesh=SPH)
         k += 1
-box('Fuse_Main_Base', X0 + 2, CY0 + 62, 138, X0 + 6, CY0 + 76, 182, 'MI_Iron_Black', C, shadow=False)
-box('Fuse_Main_Lever', X0 + 6, CY0 + 67, 162, X0 + 16, CY0 + 71, 166, BRASS, C, shadow=False)   # up: the lights are on
-cyl('Fuse_Main_Knob', X0 + 17, CY0 + 69, 161, 167, 6, 'MI_Iron_Black', C, shadow=False, mesh=SPH)
+box('Fuse_Main_Base', X0 + 2, CY0 + 60, 136, X0 + 5, CY0 + 78, 184, 'MI_Iron_Black', C, shadow=False)
+box('Fuse_Main_Carrier', X0 + 5, CY0 + 63, 142, X0 + 12, CY0 + 75, 178, 'MI_Porcelain', C, shadow=False)   # the main fuse, pushed home: the lights are on
+box('Fuse_Main_Handle', X0 + 12, CY0 + 67, 150, X0 + 15, CY0 + 71, 170, BRASS, C, shadow=False)
 box('Fuse_Conduit', X0, CY0 + 38, CZ1 + 3, X0 + 3, CY0 + 42, H, 'MI_Iron_Black', C, shadow=False)
 box('Fuse_Label', X0 + 2, CY0 + 14, 122, X0 + 2.3, CY0 + 52, 132, 'MI_Linen_Ivory', C, shadow=False)   # blank card; any lettering is owed (PROPS_TEXT.md has none)
 
 # A back passage's few things: a shelf with a storm lantern, a row of pegs. Nothing to pick up.
 P = PS + 'Props'
-box('Passage_Shelf', -860, Y0, 150, -740, Y0 + 20, 153, WAL, P)
-for i, x in enumerate((-850, -750)):
+box('Passage_Shelf', -850, Y0, 150, -730, Y0 + 20, 153, WAL, P)
+for i, x in enumerate((-840, -740)):
     box('Passage_Shelf_Bracket_%d' % i, x, Y0, 138, x + 3, Y0 + 16, 150, 'MI_Iron_Black', P, shadow=False)
-cyl('StormLantern_Base', -800, Y0 + 10, 153, 158, 11, BRASS, P)
-cyl('StormLantern_Glass', -800, Y0 + 10, 158, 172, 8, 'MI_Mirror_Smoked', P, shadow=False)
-cyl('StormLantern_Top', -800, Y0 + 10, 172, 176, 9, BRASS, P)
+cyl('StormLantern_Base', -790, Y0 + 10, 153, 158, 11, BRASS, P)
+cyl('StormLantern_Glass', -790, Y0 + 10, 158, 172, 8, 'MI_Mirror_Smoked', P, shadow=False)
+cyl('StormLantern_Top', -790, Y0 + 10, 172, 176, 9, BRASS, P)
 box('Passage_PegRail', -850, Y1 - 3, 165, -720, Y1, 172, WAL, P)
 for i, x in enumerate(range(-840, -720, 28)):
     cyl('Passage_Peg_%d' % i, x, Y1 - 6, 166, 171, 3, WAL, P, shadow=False, mesh=SPH)

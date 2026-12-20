@@ -72,6 +72,7 @@ def marks(w):
     return {a.label: a for a in w.actors if a.kind == 'TargetPoint'}
 
 
+NEW_ROOTS = ('Study', 'Grounds', 'Passage', 'Vista', 'Post')
 SOFT = ('Climber', 'Fruit', 'Lemon_', 'Shrub')          # leaves and fruit do not block a view
 
 
@@ -100,9 +101,10 @@ def test_labels_are_unique_inside_each_room():
         seen = {}
         for a in w.actors:
             root = a.folder.split('/')[0]
-            if root in ('Study', 'Grounds', 'Passage'):
-                assert a.label not in seen, 'duplicate label %s' % a.label
-                seen[a.label] = 1
+            assert not (a.label in seen and root in NEW_ROOTS), 'duplicate label %s' % a.label
+            assert not (a.label in seen and seen[a.label] in NEW_ROOTS), 'duplicate label %s' % a.label
+            if a.label:
+                seen[a.label] = root
 
 
 def test_study_evidence_sits_where_the_case_says():
@@ -127,6 +129,8 @@ def test_study_evidence_sits_where_the_case_says():
 
 
 def _moonlit_in_study(w, x, y, z):
+    # Holds once the leaves have swung in at R1, which is the only time the player is in the room.
+    # With the leaves shut, the meeting stiles shade a strip down the middle of the patch.
     # the ray toward the moon must leave through the French doors (x 932..1088, below the transom at 176)
     t = (400.0 - y) / TO_MOON[1]
     hx, hz = x + TO_MOON[0] * t, z + TO_MOON[2] * t
@@ -144,10 +148,10 @@ def test_moonlight_through_the_doors_finds_the_cufflink_and_the_shell():
         assert _moonlit_in_study(w, a.loc.x, a.loc.y, a.loc.z + 1.0), c + ' is not in the moon patch'
 
 
-def test_study_has_two_lights_only_and_the_scarf_is_the_only_red():
+def test_study_has_one_lamp_and_the_scarf_is_the_only_red():
     w, _ = build('none')
     lights = [a for a in w.actors if a.kind == 'PointLight' and a.folder.startswith('Study')]
-    assert sorted(a.label for a in lights) == ['Candle_Study', 'Lamp_Study_Desk']
+    assert sorted(a.label for a in lights) == ['Lamp_Study_Desk'], 'the candle is out unless the director lights it'
     red = [a.label for a in w.actors if a.kind == 'mesh' and any('Silk_Red' in getattr(mm, 'path', '') for mm in a.static_mesh_component.materials.values())]
     assert red and all(l.startswith('SI_C05') for l in red), red
 
