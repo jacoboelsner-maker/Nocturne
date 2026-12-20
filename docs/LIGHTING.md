@@ -56,7 +56,7 @@ parlor's locked exposure (-2.6), where 1.0 is a full white before the film curve
 
 | Place | Before | Now |
 |---|---|---|
-| East wall beside `Lamp_NE` | 209 lux, 7.3 | 24 lux, 0.84 |
+| East wall beside `Lamp_NE` | 209 lux, 7.3 | 35 lux, 1.2 |
 | North wall behind the sconce | 913 lux, 32 | 18 lux, 0.64 |
 | North wall behind the desk lamp | 155 lux, 5.4 | under 0.5 |
 | Brightest plaster anywhere in the room | 32 | 1.3 (above the mantel candles) |
@@ -94,7 +94,7 @@ a little brighter everywhere than these numbers.
 - The whole room too bright or too dark: `EXPOSURE_PARLOR`, a third of a stop at a time (-2.9 is darker). Not `LAMP_SCALE`, which the study and the terrace share.
 - Faces too dark on the sofa: raise `Lamp_NE` in `LAMP_KEYS`. The walls do not see it.
 - A hard edge of light on the floor or the far wall: widen the gap between the two numbers of `LAMP_KEY_CONE` (the outer cannot pass 80).
-- The corner behind a standard lamp reads dead: raise `LAMP_GLOW_CD` to 14 at most (the test stops it at the burn-out line).
+- The corner behind a standard lamp reads dead: raise `LAMP_GLOW_CD` to 14 at most (the test stops it near 16, at the burn-out line).
 - A haze round the lamps: `BLOOM` down to 0.35.
 
 ### Queue for the PC session
@@ -115,7 +115,7 @@ Commit the Unreal project first. The editor must be closed while Jacob plays (PE
 6. Package, and take `ne-corner` and `parlor-wide` in the packaged game, since that is where Jacob saw it. Also check the Picture page's Brightness is at its default (2.2) on his save before judging: he pressed those buttons in his test, and a raised value lifts everything.
 7. `tests\m2_walk_fps.py` and `tools\perf.cmd`: three more lights without shadows in the parlor (eleven plain lights in view of twelve allowed).
 
-**Not proven:** nothing here has been seen in Unreal. The numbers are direct light by arithmetic. Unknown until
+**Not proven:** nothing here has been seen in Unreal. The numbers are direct light by arithmetic. The arithmetic also leaves out the fade toward each light's reach, so the sconce's rim on Enzo is about a quarter under its figure, and the keys cast shadows through a 150 degree cone, whose edges may come out soft or stretched. Unknown until
 step 4: how much Lumen's bounce adds, whether the spots' edges show on the floor, whether the standard lamps'
 corners now read too dark, and whether the study desk (67 lux on a white paper under `Study_Lamp_Light`, about
 2.3) wants the same treatment. The study was left alone: nobody reported it.
