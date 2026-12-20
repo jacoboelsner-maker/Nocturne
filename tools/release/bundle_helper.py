@@ -11,6 +11,8 @@ After it runs, the folder holds:
     Helper\\site\\                Anthropic's SDK and what it needs (the Claude route)
     Helper\\licenses\\            the licence of everything in Helper
     Helper\\manifest.json         exactly what went in
+    THIRD_PARTY_NOTICES.txt       every asset, author, licence and source (docs/release)
+    Licenses\\Fonts\\              the licence text of each typeface the game draws with
 
 Nothing is installed on the build PC or the player's PC: Python comes as an archive that is
 unpacked into the game's folder, and that copy looks nowhere else for code.
@@ -213,6 +215,39 @@ def compile_ahead(helper: Path) -> str:
     return "done" if r.returncode == 0 else "done (some library files were skipped)"
 
 
+NOTICES = REPO / "docs" / "release" / "THIRD_PARTY_NOTICES.txt"
+FONTS = REPO / "art" / "fonts"
+
+
+def check_notices() -> list:
+    """The papers that must travel with the game itself, not with the helper: the notices
+    (every asset's author and licence) and the licence text of each typeface. Checked before
+    anything is unpacked, so a typeface without its licence text leaves no half-made folder."""
+    if not NOTICES.is_file():
+        raise BundleError(f"{NOTICES} is missing. Run: python -m tools.release.credits")
+    faces = sorted({f.name.split("-")[0] for f in FONTS.glob("*.ttf")})
+    texts = sorted(FONTS.glob("*.txt"))
+    if not faces:
+        raise BundleError(f"No typefaces found in {FONTS}.")
+    for face in faces:
+        if not any(t.name.split("-")[0] == face for t in texts):
+            raise BundleError(f"The typeface {face} in {FONTS} has no licence text beside it.")
+    return texts
+
+
+def copy_notices(out: Path, texts: list) -> list:
+    made = ["THIRD_PARTY_NOTICES.txt"]
+    shutil.copyfile(NOTICES, out / "THIRD_PARTY_NOTICES.txt")
+    dest = out / "Licenses" / "Fonts"
+    dest.mkdir(parents=True, exist_ok=True)
+    for old in dest.glob("*.txt"):          # only licence texts live here; a renamed one must not linger
+        old.unlink()
+    for t in texts:
+        shutil.copyfile(t, dest / t.name)
+        made.append(f"Licenses/Fonts/{t.name}")
+    return made
+
+
 def folder_size(path: Path) -> int:
     return sum(f.stat().st_size for f in path.rglob("*") if f.is_file())
 
@@ -220,6 +255,7 @@ def folder_size(path: Path) -> int:
 def bundle(out: Path, cache: Path, python_archive: Path | None = None, with_sdk: bool = True,
            offline: bool = False, compile_pyc: bool = True) -> dict:
     out = out.resolve()
+    texts = check_notices()
     out.mkdir(parents=True, exist_ok=True)
     helper = out / "Helper"
     if helper.exists():
@@ -253,6 +289,7 @@ def bundle(out: Path, cache: Path, python_archive: Path | None = None, with_sdk:
 
     (helper / "README.txt").write_text(README, encoding="ascii", newline="\r\n")
     (out / "Play Nocturne.cmd").write_bytes(CMD.encode("ascii"))
+    notices = copy_notices(out, texts)
 
     compiled = compile_ahead(helper) if compile_pyc else "not done (switched off)"
     manifest = {
@@ -261,6 +298,7 @@ def bundle(out: Path, cache: Path, python_archive: Path | None = None, with_sdk:
         "app_files": app_files,
         "claude_sdk": bool(with_sdk),
         "packages": packages,
+        "notices": notices,
         "compiled_ahead": compiled,
         "size_mb": round(folder_size(helper) / 1e6, 1),
         "game_found": (out / "Nocturne.exe").is_file(),
@@ -285,7 +323,8 @@ def main(argv=None) -> int:
         print(f"FAIL: {e}" if isinstance(e, BundleError) else f"FAIL: {type(e).__name__}: {e}")
         return 1
     print(f"Helper bundled: {m['size_mb']} MB, Python {m['python']['version']}, "
-          f"{len(m['packages'])} SDK packages, compiled ahead: {m['compiled_ahead']}.")
+          f"{len(m['packages'])} SDK packages, compiled ahead: {m['compiled_ahead']}, "
+          f"notices and {len(m['notices']) - 1} font licences beside the game.")
     if not m["game_found"]:
         print("Note: there is no Nocturne.exe in that folder yet; Play Nocturne.cmd needs it beside it.")
     return 0

@@ -173,6 +173,9 @@ def main() -> int:
         shutil.copyfile(helper / "manifest.json", report / "manifest.json")
         lacking = [p["name"] for p in m["packages"] if not any((helper / "licenses" / p["name"]).glob("*"))]
         check("Every bundled library's licence text is in Helper\\licenses", m["packages"] and not lacking, lacking)
+        absent = [n for n in m["notices"] if not (game_dir / n).is_file()]
+        check("The notices and the typefaces' licence texts are beside the game",
+              len(m["notices"]) > 1 and not absent, absent)
     except Exception as e:
         check("The bundle builds from the pinned downloads", False, repr(e))
         return finish(report)

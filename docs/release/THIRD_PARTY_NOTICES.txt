@@ -231,6 +231,8 @@ Music and stingers
 Typefaces
 ---------
 
+The licence texts named below are in the folder Licenses\Fonts beside this file.
+
 Jost
     By The Jost Project Authors (indestructible type*). Licence: SIL Open Font License 1.1, https://openfontlicense.org
     Source: https://github.com/indestructible-type/Jost. Licence text: Jost-OFL.txt

@@ -62,7 +62,7 @@ Not in the table because it is not settled: the voice model's helper loads **esp
 
 ## Typefaces
 
-Chosen as D32. The font files and their licence texts are in `art/fonts/`; the licence texts must ship with the game (no packaging script copies them yet: CREDITS_PROCESS.md, release check 5). The two Apache files name no author; Astigmatic and Font Diner are the names Google Fonts gives, not checked against a file here.
+Chosen as D32. The font files and their licence texts are in `art/fonts/`; the licence texts must ship with the game (`tools/release/bundle_helper.py` copies them into `Licenses\Fonts` beside the game: CREDITS_PROCESS.md, release check 5). The two Apache files name no author; Astigmatic and Font Diner are the names Google Fonts gives, not checked against a file here.
 Neither licence asks for a credit on screen; the faces are named there as thanks.
 
 | Asset | Author | Licence | Used for | Ships as | Link |
