@@ -71,6 +71,8 @@ Three additions from Jacob later the same day, all part of D13:
 
 **D22 — 2026-12-20 — Staging: the jetty is never shown.** A director's staging decision, relayed by the coordinator on 2026-12-20 after the camera work (PR 20). The jetty is never shown (scope rule), and BUILD_JETTY_SET stays off. The 22:45 jetty beats and the key are heard over black. At dawn the launch is seen far off from the terrace, and people leave by the garden steps. The Truth ending's dawn is the card table alone. The study's hall door stands open at 23:00, with a dark backing. If the jetty ever returns, it's a camera shot only, with Jacob's sign-off. The story text's stage directions follow this (`data/story/scenes.json`; a check in `tests/test_story_text.py` holds it). *By: director, via the coordinator.*
 
+**D33 — 2026-12-20 — How the four people look: six calls.** From `docs/CHARACTERS.md` section 9, made by the director under D25 and D15 (fit the need to what is free). (1) Lucia's gown may end at the knee if that is what the free dress gives; her line in CASE.md stays "a midnight-blue silk Fontana gown". (2) Nico wears his collar open with no tie. (3) Enzo is clean shaven. (4) Arturo has two-button cuffs and no studs. (5) Lucia's lipstick is `#B0182C`, and the lip print on the study glass (C07) uses the same value. (6) Lucia's hair is up, so the earrings and her hand at them are always in view. Nothing in the case depends on any of them except (5), which ties the glass to her. *By: director (cloud thread's spec), recorded by the PC session.*
+
 ## Due before M4
 **Suspect-AI runtime options with costs:** done. Written as proposal P1 below, decided by Jacob as D16, then replaced by D13 (the player's own key).
 

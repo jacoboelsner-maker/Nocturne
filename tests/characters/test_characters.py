@@ -131,7 +131,7 @@ def test_looks_fit_the_people():
     assert all(who['facial_hair'] is None for who in PEOPLE.values())
     assert PEOPLE['Arturo']['rig'] == 'JOINTS_ONLY' and PEOPLE['Arturo']['quality'] == 'MEDIUM', 'the body needs no face rig'
     for name in ('Lucia', 'Nico', 'Enzo'):
-        assert PEOPLE[name]['rig'] == 'JOINTS_AND_BLENDSHAPES' and PEOPLE[name]['quality'] == 'HIGH'
+        assert PEOPLE[name]['rig'] == 'JOINTS_AND_BLEND_SHAPES' and PEOPLE[name]['quality'] == 'HIGH'
 
 
 def test_everything_worn_is_free_and_is_in_the_document():

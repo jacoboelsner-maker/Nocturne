@@ -53,7 +53,7 @@ MEN_WARDROBE = [
 CHARACTERS = {
     'Lucia': {
         'age': 47, 'from': 'Rome', 'height_cm': 166, 'legacy_body': 'f_med_nrw', 'posture': 'seated',
-        'quality': 'HIGH', 'rig': 'JOINTS_AND_BLENDSHAPES',
+        'quality': 'HIGH', 'rig': 'JOINTS_AND_BLEND_SHAPES',
         'look_for': 'an oval face with high cheekbones, a straight strong nose, a full mouth and dark almond eyes; a woman who was the most beautiful person in any room for ten years and knows the light',
         'skin': {'tone': '#D8B08C', 'note': 'light olive, warm. Fine lines at the eyes and mouth, none smoothed away; powdered, not shiny'},
         'eyes': {'iris': '#3A2618', 'note': 'dark brown, large iris, clear whites'},
@@ -81,7 +81,7 @@ CHARACTERS = {
     },
     'Nico': {
         'age': 31, 'from': 'Naples', 'height_cm': 174, 'legacy_body': 'm_med_unw', 'posture': 'standing',
-        'quality': 'HIGH', 'rig': 'JOINTS_AND_BLENDSHAPES',
+        'quality': 'HIGH', 'rig': 'JOINTS_AND_BLEND_SHAPES',
         'look_for': 'a lean, angular face with a long straight nose, quick dark eyes with shadows under them and heavy brows; clever, underfed, never at rest',
         'skin': {'tone': '#C99A73', 'note': 'olive, tanned on the face and hands only. A dark shave shadow by this hour. Not powdered'},
         'eyes': {'iris': '#2E1E14', 'note': 'very dark brown, a little bloodshot'},
@@ -96,7 +96,7 @@ CHARACTERS = {
     },
     'Enzo': {
         'age': 64, 'from': 'Milan', 'height_cm': 180, 'legacy_body': 'm_med_nrw', 'posture': 'seated',
-        'quality': 'HIGH', 'rig': 'JOINTS_AND_BLENDSHAPES',
+        'quality': 'HIGH', 'rig': 'JOINTS_AND_BLEND_SHAPES',
         'look_for': 'a long oval face with a high forehead, an aquiline nose and a thin mouth that rests in a small smile; the kindest face at the table',
         'skin': {'tone': '#D6B397', 'note': 'fair, with a light August tan. Deep fine lines, a few age spots at the temples. Close shaven'},
         'eyes': {'iris': '#77868C', 'note': 'grey, pale, steady'},
