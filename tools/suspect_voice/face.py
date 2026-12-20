@@ -77,7 +77,7 @@ GESTURE = {
     "hold_smile":       [("mouthSmile", 0.35, 0.0, 0.25, 1.90, 0.50)],      # a beat too long, and it never reaches the eyes
     "tilt_head":        [("headRoll", 6, 0.0, 0.35, 1.20, 0.60)],
     "lean_in":          [("headPitch", -3, 0.0, 0.40, 1.50, 0.80)],
-    "step_forward":     [("headPitch", 4, 0.0, 0.20, 0.40, 0.50), ("eyeWide", 0.15, 0.0, 0.10, 0.40, 0.40)],   # Nico stands (CAMERA.md 2.4): the old half_rise, smaller
+    "step_forward":     [("headPitch", 5, 0.0, 0.20, 0.40, 0.50), ("eyeWide", 0.20, 0.0, 0.10, 0.40, 0.40)],   # Nico stands (CAMERA.md 2.4): it takes the face half_rise had
     "half_rise":        [("headPitch", 5, 0.0, 0.20, 0.40, 0.50), ("eyeWide", 0.20, 0.0, 0.10, 0.40, 0.40)],
     "exhale_smoke":     [("eyeBlink", 0.45, 0.20, 0.25, 0.60, 0.40), ("headPitch", 3, 0.1, 0.4, 0.6, 0.6)],
     "shrug":            [("browOuterUp", 0.40, 0.0, 0.15, 0.40, 0.35), ("browInnerUp", 0.30, 0.0, 0.15, 0.40, 0.35), ("mouthFrown", 0.20, 0.0, 0.15, 0.40, 0.35)],

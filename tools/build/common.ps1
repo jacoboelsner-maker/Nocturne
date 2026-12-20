@@ -232,3 +232,30 @@ function Read-CsvProfile([string]$Path, [double]$SkipSeconds = 0) {
     }
     return ,$frames.ToArray()
 }
+
+# ---- C++ build tools (never installed by these scripts; only looked for)
+$script:WantedWindowsSdk = '10.0.22621.0'
+# Lines in Unreal's packaging log that mean the compiler or the Windows SDK is missing.
+# ...and the words that make such a line a failure, not the usual "Using Visual Studio ..." line.
+$script:BuildToolsFailure = '(?i)\berror\b|must be installed|not installed|is missing|missing the|unable to find|could not find|not found|no compiler|no available'
+$script:BuildToolsPattern = 'Windows SDK|Visual Studio|Visual C\+\+|MSVC|toolchain|Unable to find a valid compiler|No compiler was found'
+
+function Get-BuildToolsState {
+    # Returns @{ ok; missing; found }: is there a C++ compiler and the Windows SDK Unreal asks for?
+    $pf86 = ${env:ProgramFiles(x86)}; if (-not $pf86) { $pf86 = $env:ProgramFiles }
+    $sdks = @()
+    $inc = Join-Path $pf86 'Windows Kits\10\Include'
+    if (Test-Path $inc) { $sdks = @(Get-ChildItem -Path $inc -Directory -ErrorAction SilentlyContinue | ForEach-Object { $_.Name } | Where-Object { $_ -match '^10\.' }) }
+    $compiler = ''
+    $vswhere = Join-Path $pf86 'Microsoft Visual Studio\Installer\vswhere.exe'
+    if (Test-Path $vswhere) {
+        try { $compiler = (& $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property displayName | Select-Object -First 1) } catch { }
+    }
+    $missing = @()
+    if (-not $compiler) { $missing += "no Visual Studio Build Tools with the C++ workload" }
+    if ($sdks -notcontains $script:WantedWindowsSdk) { $missing += "no Windows SDK $($script:WantedWindowsSdk)" }
+    $found = @()
+    if ($compiler) { $found += "$compiler" } else { $found += 'no C++ compiler' }
+    if ($sdks.Count -gt 0) { $found += ('Windows SDK ' + ($sdks -join ', ')) } else { $found += 'no Windows SDK' }
+    return @{ ok = ($missing.Count -eq 0); missing = ($missing -join ' and '); found = ($found -join '; ') }
+}

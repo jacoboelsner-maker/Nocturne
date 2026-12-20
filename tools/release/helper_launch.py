@@ -104,10 +104,19 @@ def start_helper(provider: str, port: int):
         server.PROVIDER = make(provider)
     except Exception as e:
         return None, f"the conversation logic did not load: {e!r}"
+
+    class Handler(server.Handler):
+        # /give hands the player any clue. It exists for tests and never answers in a released game,
+        # whatever the helper's own switches say.
+        def do_POST(self):
+            if self.path.split("?", 1)[0].rstrip("/") == "/give":
+                return self._json({"error": "not found"}, 404)
+            return super().do_POST()
+
     last = None
     for candidate in ([port] if port else []) + [0]:
         try:
-            httpd = _Server(("127.0.0.1", candidate), server.Handler)
+            httpd = _Server(("127.0.0.1", candidate), Handler)
         except OSError as e:
             last = e
             say(f"port {candidate} is not free ({e}); trying another")
