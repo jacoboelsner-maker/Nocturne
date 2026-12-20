@@ -39,6 +39,7 @@ from .providers import make
 
 GAMES: dict = {}
 PROVIDER = None
+STUBS: list = []                    # M4 only: items every new game starts with (--stub). Must not ship.
 MAX_BODY = 64 * 1024
 ACCUSE_LOCK = threading.Lock()      # one accusation at a time: the retry limit must hold
 
@@ -46,6 +47,7 @@ ACCUSE_LOCK = threading.Lock()      # one accusation at a time: the retry limit 
 def game(name: str) -> Engine:
     if name not in GAMES:
         GAMES[name] = Engine(PROVIDER)
+        GAMES[name].grant(*[i for i in STUBS if i in case.ITEMS])
     return GAMES[name]
 
 
@@ -179,12 +181,14 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main():
-    global PROVIDER
+    global PROVIDER, STUBS
     ap = argparse.ArgumentParser(description="Nocturne suspect brain server (this PC only).")
     ap.add_argument("--provider", default="player",
                     help="player (the key from Settings, default), claude, openai, grok, local, online, mock")
     ap.add_argument("--port", type=int, default=8765)
+    ap.add_argument("--stub", default="", help="M4 only: comma-separated items each new game starts holding, e.g. T1,C07,C09")
     args = ap.parse_args()
+    STUBS = [i.strip() for i in args.stub.split(",") if i.strip()]
     PROVIDER = make(args.provider)
     print(f"Suspect brain on http://127.0.0.1:{args.port}")
     ThreadingHTTPServer(("127.0.0.1", args.port), Handler).serve_forever()

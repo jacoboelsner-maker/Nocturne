@@ -32,7 +32,7 @@ else:
     if exe is None:
         unreal.log_warning('[Nocturne] No python.exe inside the engine; start tools/start_brain.ps1 by hand')
     else:
-        proc = subprocess.Popen([exe, '-m', 'tools.suspect_brain.server', '--port', str(PORT)], cwd=REPO,
+        proc = subprocess.Popen([exe, '-m', 'tools.suspect_brain.server', '--port', str(PORT), '--stub', 'T1,C07,C09']   # stubs: M4 only, see PLAN.md, cwd=REPO,
                                 creationflags=0x08000000)   # no console window
         atexit.register(proc.terminate)
         unreal.log('[Nocturne] Suspect brain started (process %d)' % proc.pid)

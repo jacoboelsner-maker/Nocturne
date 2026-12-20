@@ -34,6 +34,23 @@ Status: `todo` · `doing` · `review` · `done` · `blocked`. Each task gets a b
 | M2-09 | Carried forward: Interact trace must be blocked by walls (before M5); a Leave button in the interview (M4); script the hand-made editor steps | gameplay-engineer | todo | From the M2 review |
 | M2-08 | Screenshots and checkpoints/M2.md | director | done | |
 
+## M4 — One living suspect: Lucia (in the editor)
+
+Started 2026-12-20 on Jacob's go-ahead ("Do whatever you think looks good"). Branch `task/M4-01-lucia-live`.
+
+| Id | Task | Owner | Status | Notes |
+|---|---|---|---|---|
+| M4-01 | Live interview: the interview screen sends the player's words to the suspect brain and shows the answer as it arrives | gameplay-engineer | review | `bridge.py` (plain-text door), `bp_suspect_live.dsl`; `tests/m4_live_interview.py` 13 of 13 on the stand-in model |
+| M4-02 | Key screen: opens at the start with no key saved and on F2; tests a key before saving it | gameplay-engineer | review | `create_key_widget.py`, `wbp_keysetup.dsl`; `tests/m4_key_screen.py` 6 of 6. No real key has been through it |
+| M4-03 | Notebook: Tab opens it; it writes itself from answers and from examined evidence | gameplay-engineer | review | `create_notebook_widget.py`, `wbp_notebook.dsl`; `tests/m4_notebook.py` 8 of 8. Not reachable inside an interview yet |
+| M4-04 | Confrontation stubs: every new game starts holding T1, C07 and C09 (PLAN.md M4) | gameplay-engineer | review | `server.py --stub`; must not ship. L1 and L2 come out in the in-game test |
+| M4-05 | The brain starts with the editor, on the Python inside Unreal Engine | gameplay-engineer | review | `tools/unreal/init_unreal.py` copied to the project's `Content/Python`; `tools/start_brain.ps1` |
+| M4-06 | Lucia as a MetaHuman in place of the grey stand-in | art-agent | blocked | Needs "MetaHuman Creator Core Data" installed from the Epic Games Launcher (asked 2026-12-20) |
+| M4-07 | First run on a real model: first-word times over 50 turns, Lucia's interrogation suite | qa-agent | blocked | Needs a key typed into the game by Jacob (same as M4-P6) |
+| M4-08 | Voice, lip sync, and face and body from the emitted tags | story-audio-agent, gameplay-engineer | todo | No voice source is chosen or connected; options go to Jacob at the checkpoint |
+| M4-09 | Windows fixes for the brain's unit tests (4 of 144 fail on Windows only) | qa-agent | todo | File permissions, slower refused connections, one first-launch case |
+| M4-10 | M3 leftovers carried in: box props, sound levels, bench ashtray | level-builder, story-audio-agent | todo | |
+| M4-11 | Reviewer pass, screenshots, checkpoints/M4.md | reviewer, director | todo | |
 ## M4 groundwork (outside the editor, done in parallel with M3)
 
 | Id | Task | Owner | Status | Notes |
@@ -44,7 +61,7 @@ Status: `todo` · `doing` · `review` · `done` · `blocked`. Each task gets a b
 | M4-P4 | In-character traps for the interrogation harness (the game's own rules, quoting and translating, loaded questions, anachronisms as small talk, patient leading) and the guard fixes they forced | qa-agent (cloud thread) | review | 241 turns, up from 153; stand-in models only |
 | M4-P5 | Player's own AI key (D13): Claude, OpenAI, Grok and Gemini providers (cheap model by default, on-device fallback when no key) with streaming, plain-language errors, Windows key storage, Settings endpoints, cost estimate; spec for the first-launch prompt and Settings screen | gameplay-engineer (cloud thread) | review | `tools/suspect_brain/providers/`, `player_ai.py`, `keystore.py`, `docs/AI_KEY_SETUP.md`; 57 tests against stand-in services pass; reviewer: approve with fixes, applied; no real key used yet, so not done until M4-P6 |
 | M4-P6 | First live run on a real key: the checks in `docs/AI_KEY_SETUP.md` section 8, then the interrogation suite on both models of each service | qa-agent | todo | Needs a key from Jacob for at least one service; a free Gemini key would do for a first run |
-| M4-P7 | Build the first-launch key prompt and the Settings panel in Unreal to the spec | gameplay-engineer | todo | After M4-P6 |
+| M4-P7 | Build the first-launch key prompt and the Settings panel in Unreal to the spec | gameplay-engineer | doing | First cut built as M4-02 below; the full panel (four large choices, model choice, remove key) follows the first live run |
 
 ## M5 groundwork (outside the editor, done in parallel with M3)
 

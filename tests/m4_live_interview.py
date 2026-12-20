@@ -82,6 +82,16 @@ try:
     check('A second question gets its own answer', first2 is not None and reply2 != reply and len(reply2) > 10, reply2[:120])
     res['second_reply'] = reply2
 
+    # Confront (M4 stubs: the game starts holding Nico's testimony T1 and the cheque stub C09)
+    await ask('Nico saw you leave the study by the French doors. What were you doing there?')
+    check('Confronted with what Nico saw, she admits the study, and the notebook records it', 'study' in str(notes.get_text()).lower(), str(notes.get_text())[:80])
+    res['confront_reply'] = str(line.get_text())
+    await shot('m4-interview-caught')
+    await ask('I found the cheque book stub in his desk. Two million lire to L, dated today?')
+    check('The cheque stub after that brings out the money', 'money' in str(notes.get_text()).lower() or 'letter' in str(notes.get_text()).lower(), str(notes.get_text())[:80])
+    await ask('You killed him, did you not?')
+    check('A bare accusation gets no confession', 'kill' not in str(line.get_text()).lower() or 'not' in str(line.get_text()).lower(), str(line.get_text())[:100])
+
     box.on_text_committed.broadcast(unreal.Text(''), unreal.TextCommit.ON_CLEARED)
     await asyncio.sleep(0.8)
     check('Leaving the interview still works', not widget.is_in_viewport())

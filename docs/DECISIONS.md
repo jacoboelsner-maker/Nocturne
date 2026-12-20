@@ -43,12 +43,18 @@ Three additions from Jacob later the same day, all part of D13:
 
 **D17 — 2026-12-19 — Director calls on the connection and accusation rules.** From the M5 groundwork thread: (1) C10 with C04, C03 and N2 are support only and never carry a pillar of the accusation alone. (2) Where CASE.md sections 6 and 8 disagree, section 8 rules: the lesser verdict "Enough" can be reached without L2 or L3, and section 6 describes the path to "The truth". (3) If the judging model fails twice, the written rules alone may award at most "Enough", and that attempt does not use up the player's retry, because the rules cannot read a denial. (4) Lucia can be confronted with her own contradiction as well as with T1. Item 3 is a code change still to make (TASKS M5-P2). *By: director.*
 
+**D18 — 2026-12-20 — M4 go-ahead; how the game reaches the suspect brain during development.** Jacob answered the M3 checkpoint with "Do whatever you think looks good": M4 started, M3 leftovers carried in. Because the project is Blueprints only (D8), the game does not contain the conversation rules; it talks to `tools/suspect_brain` running beside it on the same PC, over a plain-text door on 127.0.0.1 (`bridge.py`). In development the brain runs on the Python inside Unreal Engine and starts with the editor. How the released game carries it is proposal P3. Until the study and Nico exist, every new game starts holding T1, C07 and C09 (PLAN.md M4); that stub must be removed in M5. *By: Jacob (go-ahead), director.*
+
 ## Due before M4
 **Suspect-AI runtime options with costs:** done. Written as proposal P1 below, decided by Jacob as D16, then replaced by D13 (the player's own key).
 
 **Default model per service, for M4 to confirm.** Each service offers two models, "Best acting" and "Faster and cheaper" (names and prices in `docs/AI_KEY_SETUP.md`, section 6). Jacob set the default to "Faster and cheaper" (D13). M4 must run the interrogation suite and first-word timings on real keys; if a cheap model cannot hold character, the director reports that at the M4 checkpoint with the cost of the alternative.
 
 ## Proposals (waiting for Jacob)
+
+### P3 — 2026-12-20 — How the released game carries the suspect brain
+
+**Status: waiting for Jacob, at the M4 checkpoint. Nothing is built for it.** In development the brain is a Python program started by the editor. A player has no Unreal editor and no Python. Options: (A) ship a small helper program next to the game, started and stopped by the game (needs a packaging tool or Python's official embeddable files added to the build: a download Jacob would approve); (B) rewrite the rules inside the game in C++ (needs C++ build tools on this PC, which D8 rules out today); (C) rewrite them in Blueprints (weeks of work, hard to test, and the 241-turn interrogation suite would no longer test what ships). The director recommends A: the tested code is the shipped code. To decide before M8, sooner if a packaged test build is wanted.
 
 ### P2 — 2026-12-19 — Offer Google Gemini as a free way to play
 
