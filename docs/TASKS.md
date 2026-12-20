@@ -88,3 +88,17 @@ Status: `todo` · `doing` · `review` · `done` · `blocked`. Each task gets a b
 | M4-01 | Key-entry screen: the player pastes their own Claude, GPT or Grok key; stored on their PC only | gameplay-engineer | todo | D13 |
 | M4-02 | Conversation engine: add Anthropic's API beside the OpenAI-format route; on-device stays as fallback | conversation-engineer | todo | Pull the engine from main first |
 | M4-03 | Notebook: examined evidence becomes entries with Ask-about lines; entries can be presented to Lucia | gameplay-engineer | todo | docs/EVIDENCE.md |
+
+## Build, test and release automation (cloud thread, outside the editor)
+
+| Id | Task | Owner | Status | Notes |
+|---|---|---|---|---|
+| B-1 | GitHub Actions: every Python test, interrogation, play-through and accusation run on every pull request, on Linux and Windows | qa-agent (cloud thread) | review | `.github/workflows/tests.yml`, `tools/ci/run_python_tests.py`. Found and fixed three provider tests that failed on Windows only |
+| B-2 | Windows packaging script (RunUAT, Shipping and Development, Blueprints only) | qa-agent (cloud thread) | review | `tools/build/package.ps1`. Dry-run on GitHub against a stand-in engine; **not yet run on the PC with the real engine** |
+| B-3 | In-editor test runner, fly-through 60 fps test, nightly screenshots, packaged-game start-up and 1440p frame-rate check | qa-agent (cloud thread) | review | `tools/build/editor_tests.ps1`, `packaged_check.ps1`, `tests/perf_flythrough.py`, `tests/editor_tests.json`, `tools/build/shots.json`. Same caveat |
+| B-4 | One-command nightly with a report | qa-agent (cloud thread) | review | `tools\nightly.cmd`, guide in `docs/BUILD.md` |
+| B-5 | First real nightly on the PC: `tools\nightly.cmd -Quick`, then the full run; fix what the real engine rejects | qa-agent (device thread) | todo | Needs the editor lock. Camera positions in `shots.json` are from the blockout's coordinates and want an eye |
+| M8-P1 | Release prep drafts: settings menu requirements, credits process with generated credits files, release gaps, private store-page draft | director (cloud thread) | review | `docs/release/`; the store draft is in the private project files, not this public repository |
+| B-6 | Scope and correctness review of B-1 to B-4 and M8-P1 | reviewer | done | APPROVE WITH FIXES, scope clean; all 13 must-fix items applied (see PROGRESS) |
+| M8-P2 | Decide how the conversation helper ships inside the packaged game | director | todo | `docs/release/RELEASE_PREP.md`, gap 1. Blocks "runs start to finish" |
+

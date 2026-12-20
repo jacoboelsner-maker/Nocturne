@@ -1,0 +1,25 @@
+NOCTURNE
+
+THIRD-PARTY ASSETS
+
+"Candlestick / Chandelier / Candle Holder" by ArchViz69270
+    CC BY 4.0. https://www.fab.com/listings/d619404f-c068-45bc-9550-91d894d588ed
+"Faceted Glass Decanter with Stopper" by CG Art Studio
+    CC BY 4.0. https://www.fab.com/listings/0f6d287b-eb0a-4d32-9680-5b69c2ffa966
+"Modern Serving Cart" by dimension Dazzle
+    CC BY 4.0, modified. https://www.fab.com/listings/1c7db9f6-e7ff-4aff-b6d3-62155797a43c
+"Vintage desk lamp" by dusan.lamos
+    CC BY 4.0. https://www.fab.com/listings/382415ac-049e-463a-8ce6-1798d62b955c
+"Vintage Retro Sofa" by Farkas Interactive
+    CC BY 4.0, modified. https://www.fab.com/listings/7eba276b-4db7-4483-8b6b-7d67df87a966
+"Mid-Century Modern Armchair" by Haytham918
+    CC BY 4.0. https://www.fab.com/listings/692d9c83-27c6-4d20-8294-b871abe6d72c
+"Bovenkamp vintage chair 1950s" by Ulucuvute
+    CC BY 4.0. https://www.fab.com/listings/2d83359d-6c7e-44b7-9e1b-7f2caa181a30
+
+CC BY 4.0 licence: https://creativecommons.org/licenses/by/4.0/
+
+With assets from Fab by
+    4MWORKS, Greenleaf Vision, Moonville, Project Nature, Quixel Megascans, Timofei Shukshin, Vefects
+
+Nocturne uses Unreal Engine. Unreal is a trademark or registered trademark of Epic Games, Inc. in the United States of America and elsewhere. Unreal Engine, Copyright 1998-2026, Epic Games, Inc. All rights reserved.
