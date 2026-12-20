@@ -10,6 +10,9 @@ examine.in_english,In English
 examine.put_back,Put back
 examine.noted,Noted.
 interview.input_hint,Ask in your own words
+interview.speak_hint,"Ask aloud, in your own words"
+interview.heard,You said: {text}
+interview.not_heard,Not heard
 interview.show,Put a notebook entry to {name}
 interview.leave,Leave
 interview.no_key,The suspects cannot answer yet. Add an AI key in Settings.
@@ -42,6 +45,13 @@ accuse.input_hint,In your own words
 accuse.attach,Lay notebook entries beside your words
 accuse.confirm,Say it
 accuse.back,Not yet
+accuse.spoken.open,"Say who killed Arturo Vale, and how, when and why."
+accuse.spoken.again,That was not heard. Say it again.
+accuse.spoken.who,Say one name.
+accuse.spoken.why,"You name {name}. Now tell them how, when and why."
+accuse.spoken.confirm,"You name {name}. Say ""I do"" and it is said in front of all three. Or say ""Not yet""."
+accuse.spoken.confirm_last,"You name {name}. This is the last time. Say ""I do"", or ""Not yet""."
+accuse.spoken.dropped,Nothing has been said.
 clock.dawn,The launch comes at 06:10
 clock.format,{hh}:{mm}
 room.parlor,The parlor

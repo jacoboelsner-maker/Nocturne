@@ -13,6 +13,7 @@ The game tells the helper what just happened, through the plain-text door:
     POST /bp/hint?game=<id>&on=person      someone is close enough to speak to
     POST /bp/hint?game=<id>&on=thing       something that can be examined is within reach
     POST /bp/hint?game=<id>&on=entry       the notebook has a new line
+         (&spoken=1 when the player speaks to the suspects: the line's spoken wording, where it has one)
 
 and gets back either nothing, or one line to show:
 
@@ -53,9 +54,10 @@ class Hints:
         except (OSError, ValueError):
             pass                            # no file, or a damaged one: teach again rather than never
 
-    def on(self, event: str, entries: int = 0, keys: dict | None = None) -> str:
+    def on(self, event: str, entries: int = 0, keys: dict | None = None, spoken: bool = False) -> str:
         """The line that is due now, or "". `entries` is how many lines the notebook holds; `keys` is the
-        player's settings (key_<action> -> key name)."""
+        player's settings (key_<action> -> key name). `spoken`: the player talks to the suspects through a
+        headset, so a line that has a spoken wording (`text_spoken` in scenes.json) is shown in that."""
         from .bridge import line
         when = MOMENTS.get(event, ("",))[0]
         if not when or (when == "two_entries" and entries < 2):
@@ -76,5 +78,5 @@ class Hints:
                     except OSError:
                         pass                # cannot be saved: still shown only once this session
                     key = (keys or {}).get("key_" + p["key"], "") if p.get("key") else ""
-                    return line("hint", p["id"], key, p["text"], SECONDS)
+                    return line("hint", p["id"], key, (spoken and p.get("text_spoken")) or p["text"], SECONDS)
         return ""
