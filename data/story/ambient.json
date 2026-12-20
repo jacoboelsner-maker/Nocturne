@@ -38,7 +38,7 @@
     {"id": "NICO_A06", "suspect": "nico", "moment": "approach", "requires": ["nico:N2"], "emotion": "afraid", "gesture": "hands_still", "text": "Detective. Sit. I keep hearing that chair."},
     {"id": "NICO_A07", "suspect": "nico", "moment": "approach", "requires": ["nico:N3"], "emotion": "shaken", "gesture": "meet_eyes", "text": "A gentleman. There must be a reason, Detective. There must be."},
     {"id": "NICO_A08", "suspect": "nico", "moment": "approach", "after": "00:00", "before": "01:00", "emotion": "shaken", "gesture": "look_floor", "text": "Midnight. He should be up and bowing by now. Gesù."},
-    {"id": "NICO_A09", "suspect": "nico", "moment": "approach", "after": "03:00", "emotion": "calm", "gesture": "sniff_air", "text": "The crickets have stopped. You notice? The whole island smells of wet stone now."},
+    {"id": "NICO_A09", "suspect": "nico", "moment": "approach", "after": "03:00", "emotion": "calm", "gesture": "sniff_air", "text": "The crickets have gone thin. You notice? The whole island smells of wet stone now."},
     {"id": "NICO_A10", "suspect": "nico", "moment": "approach", "after": "05:00", "emotion": "afraid", "gesture": "sniff_air", "text": "Nearly light. I can smell the sea turning. They come with the light, no?"},
     {"id": "NICO_P01", "suspect": "nico", "moment": "pass", "emotion": "calm", "gesture": "sniff_air", "text": "Candle wax, cold ash, whisky. This room is all base notes tonight."},
     {"id": "NICO_P02", "suspect": "nico", "moment": "pass", "emotion": "bitter", "gesture": "bite_nail", "text": "Twelve years. Twelve years at his bench."},

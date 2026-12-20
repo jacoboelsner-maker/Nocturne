@@ -71,7 +71,7 @@ class NotebookRows(unittest.TestCase):
         got = {r[1]: r for r in rows(bridge_ui.entries(self.e))[1:]}
         self.assertEqual(rows(bridge_ui.entries(self.e))[0], ["count", "6"])
         self.assertEqual(got["C01"][3:5], ["villa", "Seen in the parlor"])
-        self.assertIn("Enzo: Who knew the schedule?", got["C01"][9])
+        self.assertIn("Enzo: who knew the schedule?", got["C01"][9])
         self.assertEqual(got["T1"][3:5], ["nico", "Nico Serra"])
         self.assertEqual(got["L1"][3:5], ["lucia", "Lucia Vale, admitted"])
         self.assertEqual(got["E1"][3:5], ["enzo", "Enzo Rinaldi, a new story"])

@@ -29,15 +29,14 @@ accusation counted (that would be a hint for the retry).
 from . import case_data as case
 from .bridge import ROW, line, ready_line
 from .clock import hhmm
-from .leads import leads_for
 
 ROOMS = {"parlor": "Seen in the parlor", "study": "Seen in the study", "terrace": "Seen on the terrace"}
 BY_KIND = {"admission": "{name}, admitted", "claim": "{name}, a new story", "story": "{name}",
            "testimony": "{name}", "fact": "{name}"}
 
 
-def _leads(item_id: str) -> str:
-    return " | ".join(f"{name}: {subject}" for _, name, subject in leads_for(item_id))
+def _leads(leads: dict, item_id: str) -> str:
+    return " | ".join(leads.get(item_id, []))
 
 
 def describe(entry) -> tuple:
@@ -52,11 +51,12 @@ def describe(entry) -> tuple:
 
 
 def entries(engine) -> str:
-    rows = []
+    from .bridge import leads_now
+    rows, leads = [], leads_now(engine.state)
     for e in engine.state.notebook.values():
         tab, label = describe(e)
         rows.append(line("entry", e.id, e.kind, tab, label, e.title, e.text, e.quote,
-                         "" if e.at is None else hhmm(e.at), _leads(e.id)))
+                         "" if e.at is None else hhmm(e.at), _leads(leads, e.id)))
     return ROW.join([line("count", len(rows))] + rows)
 
 

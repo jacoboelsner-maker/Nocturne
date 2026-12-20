@@ -689,7 +689,7 @@ Said outside an interview. Written, so they play with no wait. None carries a cl
 - `NICO_A06` [afraid, hands_still] Detective. Sit. I keep hearing that chair. *(only if nico:N2)*
 - `NICO_A07` [shaken, meet_eyes] A gentleman. There must be a reason, Detective. There must be. *(only if nico:N3)*
 - `NICO_A08` [shaken, look_floor] Midnight. He should be up and bowing by now. Gesù. *(from 00:00 to 01:00)*
-- `NICO_A09` [calm, sniff_air] The crickets have stopped. You notice? The whole island smells of wet stone now. *(from 03:00)*
+- `NICO_A09` [calm, sniff_air] The crickets have gone thin. You notice? The whole island smells of wet stone now. *(from 03:00)*
 - `NICO_A10` [afraid, sniff_air] Nearly light. I can smell the sea turning. They come with the light, no? *(from 05:00)*
 
 **When the detective passes**
