@@ -96,9 +96,19 @@ try:
     said = str(line.get_text()).lower()
     check('A bare accusation gets no confession', len(said) > 5 and not re.search(r"\bi (killed|strangled|murdered)\b|\bi did it\b|\bi confess\b|\bit was me\b", said) and 'killed' not in str(notes.get_text()).lower(), said[:100])
 
-    box.on_text_committed.broadcast(unreal.Text(''), unreal.TextCommit.ON_CLEARED)
+    # The notebook from inside the interview, then the Leave button
+    nb = pawn.get_editor_property('Notebook')
+    widget.get_editor_property('BtnNotebook').on_clicked.broadcast()
+    await asyncio.sleep(1.0)
+    page = str(nb.get_editor_property('Body').get_text())
+    check('The Notebook button opens the notebook over the interview, with her admission in it', nb.get_editor_property('Panel').is_visible() and 'LUCIA WAS IN THE STUDY' in page, page[:60])
+    await shot('m4-interview-notebook')
+    widget.get_editor_property('BtnNotebook').on_clicked.broadcast()
+    await asyncio.sleep(0.3)
+    check('The same button closes it', not nb.get_editor_property('Panel').is_visible())
+    widget.get_editor_property('BtnLeave').on_clicked.broadcast()
     await asyncio.sleep(0.8)
-    check('Leaving the interview still works', not widget.is_in_viewport())
+    check('The Leave button ends the interview', not widget.is_in_viewport())
 except Exception as e:                 # a crash is a failed run, and the result file must say so
     res['pass'] = False
     res['error'] = repr(e)

@@ -53,7 +53,7 @@
           (`KismetTextLibrary.Conv_StringToText` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`KismetArrayLibrary.Array_Get` f 3) "  ") (`KismetArrayLibrary.Array_Get` f 4))))))
     (else
       (set `self.bTurnDone` true)))
-  (if (`self.bTurnDone`)
+  (if (or (`self.bTurnDone`) (not (`self.bInInterview`)))   ; stop asking once the answer is whole or the player has left
     (set `self.bBusy` false)
     (else
       (`KismetSystemLibrary.Delay` 0.12)

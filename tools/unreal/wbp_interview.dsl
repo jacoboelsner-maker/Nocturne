@@ -8,3 +8,11 @@
         (`Widget.SetKeyboardFocus` (`self.PlayerInput`))))
     (:`OnCleared`
       (`/Game/Nocturne/Blueprints/BP_Suspect.EndInterview` (`self.Suspect`)))))
+
+(event `self.BtnLeave.OnClicked`
+  (`/Game/Nocturne/Blueprints/BP_Suspect.EndInterview` (`self.Suspect`)))
+
+(event `self.BtnNotebook.OnClicked`
+  (bind det (cast `/Game/Nocturne/Blueprints/BP_Detective` (`GameplayStatics.GetPlayerPawn` :`PlayerIndex` 0)))
+  (`/Game/Nocturne/UI/WBP_Notebook.Toggle` (`/Game/Nocturne/Blueprints/BP_Detective.Notebook` det))
+  (`Widget.SetKeyboardFocus` (`self.PlayerInput`)))

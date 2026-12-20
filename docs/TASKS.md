@@ -40,9 +40,9 @@ Started 2026-12-19 on Jacob's go-ahead ("Do whatever you think looks good"). Bra
 
 | Id | Task | Owner | Status | Notes |
 |---|---|---|---|---|
-| M4-01 | Live interview: the interview screen sends the player's words to the suspect brain and shows the answer as it arrives | gameplay-engineer | reviewed | `bridge.py`, `bp_suspect_live.dsl`; `tests/m4_live_interview.py` 12 of 12 on the stand-in model. Open from review: polling goes on after Esc; no unit tests for the `/bp` routes |
+| M4-01 | Live interview: the interview screen sends the player's words to the suspect brain and shows the answer as it arrives | gameplay-engineer | reviewed | `bridge.py`, `bp_suspect_live.dsl`; `tests/m4_live_interview.py` 14 of 14 on the stand-in model, with Notebook and Leave buttons on the interview screen. Open from review: no unit tests for the `/bp` routes |
 | M4-02 | Key screen: opens at the start with no key saved and on F2; tests a key before saving it | gameplay-engineer | reviewed | `tests/m4_key_screen.py` 6 of 6. Key path reviewed and sound. No real key has been through it |
-| M4-03 | Notebook: Tab opens it; it writes itself from answers and from examined evidence | gameplay-engineer | reviewed | `tests/m4_notebook.py` 8 of 8. Open from review: not reachable inside an interview; the examined item is found by view direction, not from the examine system |
+| M4-03 | Notebook: Tab opens it; it writes itself from answers and from examined evidence | gameplay-engineer | reviewed | `tests/m4_notebook.py` 8 of 8. Open from review: the notebook page overlaps the interview panel; the examined item is found by view direction, not from the examine system |
 | M4-04 | Confrontation stubs: games start holding T1, C07 and C09 (PLAN.md M4) | gameplay-engineer | reviewed | `server.py --stub`, off by default, announced loudly when on; the editor start-up passes it. Removal is M5-03 |
 | M4-05 | The brain starts with the editor, on the Python inside Unreal Engine | gameplay-engineer | review | The reviewer found the start-up script did not parse; fixed. Not yet proven by a real editor restart |
 | M4-06 | Lucia as a MetaHuman in place of the grey stand-in | art-agent | blocked | Needs "MetaHuman Creator Core Data" installed from the Epic Games Launcher (asked 2026-12-19) |

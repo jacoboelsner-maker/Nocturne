@@ -56,7 +56,17 @@
    "detail": " i have told you what i know, detective. what else can i say?"
   },
   {
-   "name": "Leaving the interview still works",
+   "name": "The Notebook button opens the notebook over the interview, with her admission in it",
+   "ok": true,
+   "detail": "NICO SAW LUCIA LEAVE THE STUDY\nNico says he saw the Signora "
+  },
+  {
+   "name": "The same button closes it",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "The Leave button ends the interview",
    "ok": true,
    "detail": ""
   }
@@ -64,7 +74,7 @@
  "pass": true,
  "grew_in_steps": 1,
  "first_reply": " After dinner I went to my room, then I took the air on the terrace, at the far end where the lemons are. I didn't see Arturo after dinner. When the lights went out I stayed where I was; I'm not afraid of the dark, Detective, I made four films at night.",
- "first_words_s": 0.025328874588012695,
+ "first_words_s": 0.026137113571166992,
  "second_reply": " I have told you what I know, Detective. What else can I say?",
  "confront_reply": " Very well. I went to say goodnight to my husband. My ex-husband. He was alive, kind, a little drunk. I left by the French doors. Those doors are never locked. He liked to hear the sea."
 }
