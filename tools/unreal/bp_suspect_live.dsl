@@ -48,6 +48,8 @@
       (if (`KismetStringLibrary.EqualEqual_StrStr` kind "note")
         (`TextBlock.SetText` (`/Game/Nocturne/UI/WBP_Interview.Notes` (`self.ActiveWidget`))
           (`KismetTextLibrary.Conv_StringToText` (`KismetStringLibrary.Concat_StrStr` "Notebook:  " (`KismetArrayLibrary.Array_Get` f 2)))))
+      (if (`KismetStringLibrary.EqualEqual_StrStr` kind "reveal")
+        (`/Game/Nocturne/Blueprints/BP_NocturneGameMode.Reveal` (cast `/Game/Nocturne/Blueprints/BP_NocturneGameMode` (`GameplayStatics.GetGameMode`)) (`KismetArrayLibrary.Array_Get` f 1)))
       (if (`KismetStringLibrary.EqualEqual_StrStr` kind "problem")
         (`TextBlock.SetText` (`/Game/Nocturne/UI/WBP_Interview.SuspectLine` (`self.ActiveWidget`))
           (`KismetTextLibrary.Conv_StringToText` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`KismetArrayLibrary.Array_Get` f 3) "  ") (`KismetArrayLibrary.Array_Get` f 4))))))

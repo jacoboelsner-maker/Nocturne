@@ -38,7 +38,7 @@ try:
     comp = pawn.get_component_by_class(ccls)
     check('Detective has the examine component', comp is not None)
     dcls = unreal.load_asset('/Game/InspectionSystemPro/Blueprints/Core/BP_DocumentInspectionActor').generated_class()
-    docs = list(unreal.GameplayStatics.get_all_actors_of_class(world, dcls))
+    docs = [d for d in unreal.GameplayStatics.get_all_actors_of_class(world, dcls) if len(d.tags) and str(d.tags[0]) in ('C01', 'C02')]   # the study has its own (tests/m5_study.py)
     check('Two pieces of evidence are in the parlor', len(docs) == 2, len(docs))
     prog = [d for d in docs if 'C01' in str(d.get_editor_property('inspection_content').get_name())][0]
     ploc = prog.get_actor_location()

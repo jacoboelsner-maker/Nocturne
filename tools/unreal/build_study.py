@@ -53,7 +53,7 @@ def tint_mi(name, rgb, rough, metal=0.0, two_sided=False, spec=0.5):
     return mi
 
 SILK = tint_mi('MI_Silk_Red', (0.55, 0.02, 0.03), 0.38, two_sided=True)
-SHEET = tint_mi('MI_Sheet_Linen', (0.78, 0.76, 0.70), 0.85, two_sided=True)
+SHEET = tint_mi('MI_Sheet_Linen', (0.60, 0.58, 0.53), 0.9, two_sided=True)
 GOLD = tint_mi('MI_Gold', (1.0, 0.72, 0.28), 0.25, metal=1.0)
 GLASS = unreal.load_asset(FAB + 'Faceted_Glass_Decanter_with_Stopper/Cut_crystal') or mat('MI_Marble_White')
 
@@ -115,6 +115,11 @@ for nm, (a0, b0, a1, b1) in {'N': (630, -200, 1400, -197), 'E': (1397, -200, 140
 for a in eas.get_all_level_actors():
     if a.get_actor_label() in ('Door_Study_French_Closed', 'StudyDoor_Split'):
         a.tags = ['STUDY_OPEN']
+for a in eas.get_all_level_actors():
+    if a.get_actor_label().startswith('Arch_Study_'):          # the arch dressing must never stop the player's head
+        a.static_mesh_component.set_collision_profile_name('NoCollision')
+        a.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+        a.static_mesh_component.set_editor_property('can_character_step_up_on', unreal.CanBeCharacterBase.ECB_NO)
 for nm, x0 in (('W', 930), ('E', 1086)):
     leaf = box('Study_DoorLeaf_' + nm, x0, 320, 0, x0 + 4, 400, 260, 'MI_Shutter_Green', 'Study/Doors', collide=False)
     leaf.tags = ['STUDY_OPEN_ON']; leaf.set_actor_hidden_in_game(True)
@@ -168,8 +173,15 @@ l = eas.spawn_actor_from_class(unreal.PointLight, unreal.Vector(DX - 62, DY - 6,
 l.set_actor_label('Study_Lamp_Light'); l.set_folder_path('Study/Lighting')
 c = l.point_light_component
 setp(c, intensity_units=unreal.LightUnits.CANDELAS)
-c.set_intensity(globals().get('STUDY_LAMP_CD', 34.0) * LS); c.set_attenuation_radius(700)
+c.set_intensity(globals().get('STUDY_LAMP_CD', 11.0) * LS); c.set_attenuation_radius(700)
 setp(c, use_temperature=True, temperature=2600.0, source_radius=5.0, cast_shadows=True)
+# a faint glow from the hall light over the door, so the bookcases read
+l2 = eas.spawn_actor_from_class(unreal.PointLight, unreal.Vector(1150, 120, 330))
+l2.set_actor_label('Study_Fill'); l2.set_folder_path('Study/Lighting')
+c2 = l2.point_light_component
+setp(c2, intensity_units=unreal.LightUnits.CANDELAS)
+c2.set_intensity(globals().get('STUDY_FILL_CD', 5.0) * LS); c2.set_attenuation_radius(1100)
+setp(c2, use_temperature=True, temperature=3000.0, source_radius=40.0, cast_shadows=False)
 v = eas.spawn_actor_from_class(unreal.PostProcessVolume, unreal.Vector(1015, 100, 200))
 v.set_actor_label('PPV_Study'); v.set_folder_path('Study/Lighting'); v.set_actor_scale3d(unreal.Vector(3.85, 3.0, 2.0))
 setp(v, unbound=False, blend_radius=150.0, priority=1.0)
@@ -185,6 +197,8 @@ def obj_mesh(name, V, UV, Fc):
     # V in Unreal cm. The importer maps OBJ (x, y, z) to Unreal (x, -y, z), so y is written negated
     # and each face's winding is reversed to stay facing the same way.
     p = os.path.join(OBJ_DIR, name + '.obj')
+    if eal.does_asset_exist(PROPS + '/' + name) and name not in globals().get('REMAKE', ()):
+        return unreal.load_asset(PROPS + '/' + name)
     with open(p, 'w') as f:
         f.write('# made by tools/unreal/build_study.py\n')
         for x, y, z in V:
@@ -251,8 +265,8 @@ def support(x, y):
         h = max(h, ell(x, y, -24 - 4 * t, -6 + t * 30, 6.5, 9, 88 - 3 * t, 5))
         h = max(h, ell(x, y, 23 - 6 * t, -4 + t * 16, 6.5, 9, 88 - 2 * t, 5))
     return h
-NX, NY, STEP = 45, 47, 3.0
-SX0, SY0 = -66.0, -108.0
+NX, NY, STEP = 35, 47, 3.0
+SX0, SY0 = -51.0, -108.0
 HANG = 34.0
 hf = [[max(support(SX0 + i * STEP, SY0 + j * STEP), HANG) for i in range(NX)] for j in range(NY)]
 rs = random.Random(7)
@@ -280,15 +294,15 @@ def sheet_pt(i, j):
 sheet = grid_mesh('SM_Study_Sheet', NX, NY, sheet_pt)
 # 4b. the red silk scarf: a ribbon that leaves the sheet, crosses the desk top and falls over its south edge
 def scarf_pt(i, j):
-    t = j / 39.0                                                 # along the scarf, 62 cm
+    t = j / 39.0                                                 # along the scarf, 44 cm
     w = (i / 6.0 - 0.5) * 11.0                                   # across, 11 cm
-    along = t * 62.0
-    if along < 34:
+    along = t * 44.0
+    if along < 12:
         y, z = along, 0.5 + 0.7 * math.sin(along * 0.5) ** 2 + 0.25 * math.sin(w * 1.1 + along * 0.3)
     else:                                                        # over the edge, hanging
-        d = along - 34
-        y, z = 34 + 1.2 * (1 - math.exp(-d / 3.0)), 0.5 - d + 0.0
-    return (w + 2.5 * math.sin(along * 0.09) + (0.6 * math.sin(w * 0.9 + along * 0.4) if along >= 34 else 0), y, z)
+        d = along - 12
+        y, z = 12 + 1.2 * (1 - math.exp(-d / 3.0)), 0.5 - d + 0.0
+    return (w + 2.5 * math.sin(along * 0.09) + (0.6 * math.sin(w * 0.9 + along * 0.4) if along >= 12 else 0), y, z)
 scarf = grid_mesh('SM_Study_Scarf', 7, 40, scarf_pt)
 # 4c. the brandy glass (a balloon on a short stem), the gold cufflink shaped like a perfume stopper, crushed shell
 glass = lathe_mesh('SM_Study_BrandyGlass', [(0.0, 0.0), (3.2, 0.0), (3.2, 0.25), (0.5, 0.6), (0.45, 3.4), (2.2, 4.4), (4.1, 6.4), (4.5, 8.4), (4.1, 10.6), (3.3, 12.4), (3.15, 12.4), (3.95, 10.6), (4.35, 8.4), (3.95, 6.5), (2.1, 4.7), (0.0, 4.4)])
@@ -359,7 +373,7 @@ def document(cid, name, title, pages, loc, yaw, scale, tex=None):
     a.set_actor_label('Evidence_' + name[3:]); a.set_folder_path(EV)
     a.set_editor_property('inspection_content', da)
     a.set_actor_scale3d(unreal.Vector(scale[0], scale[1], 1.0))
-    a.tags = [cid, 'Evidence']
+    a.tags = [cid, 'Evidence']; reach(a, 13.0)
     out[cid] = 'doc' + ('' if pm or not tex else ' (plain paper: %s.png not made yet)' % tex)
 
 def item(cid, name, title, text, mesh, loc, rot=(0, 0, 0), zoom=None):
@@ -371,6 +385,8 @@ def item(cid, name, title, text, mesh, loc, rot=(0, 0, 0), zoom=None):
     setany(cfg, ['bDestroyActorOnInspectionEnd', 'destroy_actor_on_inspection_end', 'b_destroy_actor_on_inspection_end'], False)
     setany(cfg, ['ItemInitialRotation', 'item_initial_rotation'], unreal.Rotator(roll=0, pitch=0, yaw=0))
     setany(cfg, ['IntroRotationDegrees', 'intro_rotation_degrees'], 0.0)
+    setany(cfg, ['ItemSkeletalMesh'], None)                       # the example key must not show
+    setany(cfg, ['ItemMeshCenterPointOffset'], unreal.Vector(0, 0, 0))
     eal.save_asset(cpath)
     path = E + name
     if not eal.does_asset_exist(path):
@@ -380,6 +396,8 @@ def item(cid, name, title, text, mesh, loc, rot=(0, 0, 0), zoom=None):
     da.set_editor_property('text', [unreal.Text(text)])
     da.set_editor_property('use_sounds', False)
     setany(da, ['ItemInspectionConfig', 'item_inspection_config'], cfg)
+    setany(da, ['Subtitles'], [unreal.Text(text)])                # what the detective notices, shown under the object
+    setany(da, ['DialogueWaves'], [])
     eal.save_asset(path)
     a = eas.spawn_actor_from_class(item_cls, unreal.Vector(*loc), unreal.Rotator(roll=rot[0], pitch=rot[1], yaw=rot[2]))
     a.set_actor_label('Evidence_' + name[3:]); a.set_folder_path(EV)
@@ -390,8 +408,16 @@ def item(cid, name, title, text, mesh, loc, rot=(0, 0, 0), zoom=None):
             comp.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
     for comp in a.get_components_by_class(unreal.PointLightComponent):      # the example's coloured studio lights stay off in the room
         comp.set_editor_property('visible', False)
-    a.tags = [cid, 'Evidence']
+    a.tags = [cid, 'Evidence']; reach(a, 14.0)
     out[cid] = 'item'
+
+def reach(a, r):
+    # the example's 64 cm "look at me" sphere swallows its neighbours on a crowded desk: shrink it to the object
+    for comp in a.get_components_by_class(unreal.SphereComponent):
+        if comp.get_name() == 'InteractionCollision':
+            comp.set_sphere_radius(r)
+        elif comp.get_name() == 'InteractionArea':
+            comp.set_sphere_radius(64.0)
 
 T = DESK_H + 0.9
 C08 = ("Isola di Vale, 18 August 1962\n\nSignor Nico Serra\n\nCaro Nico,\n\n"
@@ -408,7 +434,7 @@ document('C10', 'DA_C10_Calendar', 'The desk calendar', [C10, C10_NOTE], (DX - 6
 document('C09', 'DA_C09_ChequeStub', 'The cheque book', [C09, C09_NOTE], (1118, 222, 55.6), 150.0, (0.5, 0.3), 'T_C09_ChequeStub')
 item('C05', 'DA_C05_Scarf', 'The red silk scarf',
      "The scarf from the game. It was really used: the silk is twisted and marked. It smells of leather, smoke and bergamot. A man's cologne.",
-     scarf, (DX + 22, DY - 6, DESK_H + 0.4), (0, 0, 8))
+     scarf, (DX + 20, DY + 21, DESK_H + 1.2), (0, 0, 6))
 item('C07', 'DA_C07_BrandyGlass', 'The brandy glass',
      "A brandy glass with red lipstick on the rim, Rosso Capri. Someone wearing tuberose sat here.",
      glass, (DX + 64, DY - 20, DESK_H + 0.6))

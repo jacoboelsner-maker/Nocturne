@@ -13,19 +13,29 @@
     (bind (pc _ok) (cast `PlayerController` (`self.GetController`) :!pure true))
     (`/Game/Nocturne/Blueprints/BP_Suspect.BeginInterview` suspect pc)
     (else
-      (set `self.BestDot` 0.9)
-      (set `self.BestItem` "")
+      ; evidence: the piece nearest the centre of the view, within reach. The examine system's own
+      ; look-at trace is marked experimental and keeps stale targets, so the choice is made here.
+      (set `self.BestDot` 0.955)
+      (set `self.BestEvidence` null)
       (for ev (`GameplayStatics.GetAllActorsWithTag` :`Tag` "Evidence")
         (bind to_ev (- (`Actor.K2_GetActorLocation` ev) eye_loc))
         (bind ev_dot (`KismetMathLibrary.Dot_VectorVector` (`KismetMathLibrary.Normal` to_ev) fwd))
-        (if (and (< (`KismetMathLibrary.VSize` to_ev) 260.0) (> ev_dot (`self.BestDot`)))
+        (if (and (< (`KismetMathLibrary.VSize` to_ev) 230.0) (> ev_dot (`self.BestDot`)))
           (set `self.BestDot` ev_dot)
-          (set `self.BestItem` (`KismetStringLibrary.Conv_NameToString` (`KismetArrayLibrary.Array_Get` (`Actor.Tags` ev) 0)))))
-      (`/Game/InspectionSystemPro/Blueprints/Player/BP_InspectionCharacterComponent.Interact` (`self.InspectionCharacter`))
-      (`KismetSystemLibrary.Delay` 0.4)
-      (if (and (> (`KismetStringLibrary.Len` (`self.BestItem`)) 0) (`/Game/InspectionSystemPro/Blueprints/Player/BP_InspectionCharacterComponent.bInspectionMenuOpen` (`self.InspectionCharacter`)))
-        (`self.Observe` (`self.BestItem`))))))
+          (set `self.BestEvidence` ev)))
+      (if (`KismetSystemLibrary.IsValid` (`self.BestEvidence`))
+        (bind (epc _eok) (cast `PlayerController` (`self.GetController`) :!pure true))
+        (`/Game/InspectionSystemPro/Blueprints/Player/BP_InspectionCharacterComponent.OnActorInteraction_Server` (`self.InspectionCharacter`) (`self.BestEvidence`) epc)))))
 
+(event `WatchEvidence`
+  (for wev (`GameplayStatics.GetAllActorsWithTag` :`Tag` "Evidence")
+    (bind wbase (cast `/Game/InspectionSystemPro/Blueprints/Core/BP_InspectionActorBase` wev))
+    (if (`KismetSystemLibrary.IsValid` wbase)
+      (add `/Game/InspectionSystemPro/Blueprints/Core/BP_InspectionActorBase.OnInspectionStart` wbase (delegate `OnExamined`)))))
+
+(event `OnExamined`
+  (params (Examined :type "/Game/InspectionSystemPro/Blueprints/Core/BP_InspectionActorBase Object Reference") (ExPC :type "PlayerController Object Reference") (ExChar :type "Character Object Reference"))
+  (`self.Observe` (`KismetStringLibrary.Conv_NameToString` (`KismetArrayLibrary.Array_Get` (`Actor.Tags` Examined) 0))))
 (event `self.ReceivePossessed`
   (params (NewController :type "Controller Object Reference"))
   (`/Game/InspectionSystemPro/Blueprints/Player/BP_InspectionCharacterComponent.SetupPlayerControllerReference` (`self.InspectionCharacter`) NewController)
@@ -35,6 +45,7 @@
   (bind nb (`|CreateWidget` :`Class` "/Game/Nocturne/UI/WBP_Notebook.WBP_Notebook_C" :`OwningPlayer` (`GameplayStatics.GetPlayerController` :`PlayerIndex` 0)))
   (`UserWidget.AddToViewport` nb 1)
   (set `self.Notebook` nb)
+  (`self.WatchEvidence`)
   (bind ai_req (`HttpRequestProxyObject.CreateHttpRequestProxyObject` "http://127.0.0.1:8765/bp/ai" "GET" (make `HttpHeader`) ""))
   (set `self.Request` ai_req)
   (add `HttpRequestProxyObject.OnRequestComplete` ai_req (delegate `OnAiStatus`)))

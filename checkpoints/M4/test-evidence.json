@@ -12,8 +12,8 @@
   },
   {
    "name": "Two pieces of evidence are in the parlor",
-   "ok": true,
-   "detail": "2"
+   "ok": false,
+   "detail": "5"
   },
   {
    "name": "Looking at the programme from arm's reach offers it",
