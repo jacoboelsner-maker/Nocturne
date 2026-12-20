@@ -21,13 +21,20 @@ $vars = @(
   # Added by a cloud thread for the saved night (docs/release/SAVE_GAME.md); not yet run on the PC.
   @('/Game/Nocturne/UI/WBP_Title','SaveRequest','Object Object Reference'),
   @('/Game/Nocturne/Blueprints/BP_Detective','SaveRequest','Object Object Reference'),
-  @('/Game/Nocturne/Blueprints/BP_Detective','ContinueRequest','Object Object Reference'))
+  @('/Game/Nocturne/Blueprints/BP_Detective','ContinueRequest','Object Object Reference'),
+  # Added by a cloud thread for the detective's own voice (docs/SPEAKING.md); not yet run on the PC.
+  @('/Game/Nocturne/UI/WBP_MicCheck','Request','Object Object Reference'),
+  @('/Game/Nocturne/UI/WBP_MicCheck','PollRequest','Object Object Reference'),
+  @('/Game/Nocturne/Blueprints/BP_Detective','EarRequest','Object Object Reference'),
+  @('/Game/Nocturne/Blueprints/BP_Suspect','EarRequest','Object Object Reference'),
+  @('/Game/Nocturne/Blueprints/BP_Suspect','EarPollRequest','Object Object Reference'),
+  @('/Game/Nocturne/Blueprints/BP_Suspect','EarKeyRequest','Object Object Reference'))
 if(-not $GraphsOnly){
   foreach($v in $vars){ $name = $v[0].Split('/')[-1]; $ref = @{ refPath = ($v[0] + '.' + $name) }
     Tool $B 'RemoveVariable' @{ blueprint=$ref; variableName=$v[1] } | Out-Null
     ($name + '.' + $v[1] + ': ' + (Tool $B 'AddVariable' @{ blueprint=$ref; variableName=$v[1]; typeName=$v[2] })) } }
 $G = Join-Path $PSScriptRoot 'graphs'
-$order = @(@('bp_gamemode_save','/Game/Nocturne/Blueprints/BP_NocturneGameMode'),@('bp_detective_ui','/Game/Nocturne/Blueprints/BP_Detective'),@('wbp_title','/Game/Nocturne/UI/WBP_Title'),@('wbp_pause','/Game/Nocturne/UI/WBP_Pause'),@('wbp_settings','/Game/Nocturne/UI/WBP_Settings'),@('wbp_credits','/Game/Nocturne/UI/WBP_Credits'),@('wbp_keysetup_ui','/Game/Nocturne/UI/WBP_KeySetup'),@('wbp_ending','/Game/Nocturne/UI/WBP_Ending'),@('wbp_accusation','/Game/Nocturne/UI/WBP_Accusation'),@('wbp_notebook_ui','/Game/Nocturne/UI/WBP_Notebook'))
+$order = @(@('bp_gamemode_save','/Game/Nocturne/Blueprints/BP_NocturneGameMode'),@('bp_detective_ui','/Game/Nocturne/Blueprints/BP_Detective'),@('wbp_title','/Game/Nocturne/UI/WBP_Title'),@('wbp_pause','/Game/Nocturne/UI/WBP_Pause'),@('wbp_settings','/Game/Nocturne/UI/WBP_Settings'),@('wbp_credits','/Game/Nocturne/UI/WBP_Credits'),@('wbp_keysetup_ui','/Game/Nocturne/UI/WBP_KeySetup'),@('wbp_ending','/Game/Nocturne/UI/WBP_Ending'),@('wbp_accusation','/Game/Nocturne/UI/WBP_Accusation'),@('wbp_notebook_ui','/Game/Nocturne/UI/WBP_Notebook'),@('wbp_miccheck','/Game/Nocturne/UI/WBP_MicCheck'),@('bp_suspect_ear','/Game/Nocturne/Blueprints/BP_Suspect'))
 foreach($o in $order){
   if($Only -and ($Only -notcontains $o[0])){ continue }
   $dsl = [IO.File]::ReadAllText((Join-Path $G ($o[0] + '.dsl'))) -replace "`r",""

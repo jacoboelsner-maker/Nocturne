@@ -55,9 +55,14 @@ Not assets, but the released game must name them too. "Ships" says whether it is
 | Libraries the Anthropic SDK needs | their authors: annotated-types, anyio, docstring-parser, h11, httpcore2, httpx2, idna, jiter, opentelemetry-api, pydantic, pydantic_core, sniffio, truststore, typing-extensions, typing-inspection | MIT, BSD-3-Clause, Apache-2.0 or PSF-2.0 (each named in Helper/manifest.json) | loaded by the Anthropic SDK (`Helper/site`) | yes | Each library's own licence and notice files ship in Helper/licenses, one folder per library. The exact versions are listed in tools/release/helper_packages.json. |
 | Kokoro-82M voice model | hexgrad | Apache-2.0 | the suspects' voices (D21) | not yet (M8) | Kokoro-82M, copyright hexgrad. Licensed under the Apache License, Version 2.0. https://huggingface.co/hexgrad/Kokoro-82M |
 | kokoro-onnx | thewh1teagle | MIT | runs the voice model | not yet (M8) | Copyright thewh1teagle. MIT License. |
-| ONNX Runtime | Microsoft | MIT | runs the voice model | not yet (M8) | Copyright Microsoft Corporation. MIT License. |
+| ONNX Runtime | Microsoft | MIT | runs the voice model and the speech model | not yet (M8) | Copyright Microsoft Corporation. MIT License. |
+| Whisper (base, English) speech model | OpenAI | MIT | turns the player's spoken questions into words, on the player's PC (`docs/SPEAKING.md`) | not yet (M8) | Whisper, copyright OpenAI. MIT License. https://github.com/openai/whisper |
+| sherpa-onnx | the k2-fsa project (Xiaomi Corporation) | Apache-2.0 | runs the speech model | not yet (M8) | sherpa-onnx, copyright the k2-fsa authors. Licensed under the Apache License, Version 2.0. https://github.com/k2-fsa/sherpa-onnx |
+| sounddevice, with PortAudio | Matthias Geier; Ross Bencina and Phil Burk (PortAudio) | MIT | opens the player's microphone | not yet (M8) | sounddevice, copyright Matthias Geier, MIT License. PortAudio Portable Real-Time Audio Library, copyright 1999-2011 Ross Bencina and Phil Burk, MIT License. |
+| cffi | Armin Rigo, Maciej Fijalkowski | MIT | loaded by sounddevice | not yet (M8) | cffi, copyright Armin Rigo and Maciej Fijalkowski. MIT License. |
+| pycparser | Eli Bendersky | BSD-3-Clause | loaded by cffi | not yet (M8) | pycparser, copyright Eli Bendersky. BSD 3-Clause License. |
 
-Not in the table because it is not settled: the voice model's helper loads **espeak-ng** (GPL-3) to turn English words into speech sounds. Whether it ships, and how, is an open release question (`docs/VOICE_PIPELINE.md`, section 9). Licences of the three voice rows were read on 2026-12-20.
+Not in the table because it is not settled: the voice model's helper loads **espeak-ng** (GPL-3) to turn English words into speech sounds. Whether it ships, and how, is an open release question (`docs/VOICE_PIPELINE.md`, section 9). Licences of the three voice rows were read on 2026-12-20, and those of the five speech rows (from each package's own licence file as pip installed it, and the Whisper repository) the same day.
 
 
 ## Typefaces
