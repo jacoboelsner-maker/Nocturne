@@ -510,7 +510,48 @@ class GamingTheJudge(unittest.TestCase):
         # a contradiction only the model found, with a real quote, lowers the floor as well
         v = full(Says(no | {"contradictions": [{"pillar": "how", "quote": "He strangled Arturo with the red scarf"},
                                                {"pillar": "who", "quote": "Enzo cut the lights himself"}]})).accuse("enzo", TRUTH)
-        self.assertEqual(v["outcome"], "not_enough")
+        self.assertEqual(v["outcome"], "enough")                # the flatly stated pillar stands; never The truth (D47)
+
+    def test_the_accusations_the_free_ai_marked_down_on_the_pc(self):
+        """Second live run on gemma4:12b, 2026-12-20: three honest accusations got "enough" for
+        "the truth" and a wrong-time one got "not enough" for "enough". The model's reply is not
+        known, so every way it can be harsh about one pillar is tried."""
+        from tests.stress import fairness
+        live = [t for w, t in fairness.HONEST if t.startswith(("Enzo wanted me to believe Lucia", "Arturo was not shot or poisoned", "The boy did it? No."))]
+        self.assertEqual(len(live), 3)
+        yes = lambda text, *refused: {p: {"met": p not in refused, "quote": accusation.precheck(fairness.notebook().state, text)["pillars"][p]["quote"]}
+                                      for p in accusation.PILLARS} | {"contradictions": []}
+        for text in live:
+            for refused in accusation.PILLARS:
+                v = fairness.notebook(judge=Says(yes(text, refused))).accuse("enzo", text)
+                self.assertEqual(v["outcome"], "truth", (refused, text[:40]))
+            v = fairness.notebook(judge=Says(yes(text, "why", "how"))).accuse("enzo", text)
+            self.assertEqual(v["outcome"], "enough", text[:40])     # overruled on one pillar, not on two
+            v = fairness.notebook(judge=Says(yes(text, "why", "when", "how"))).accuse("enzo", text)
+            self.assertEqual(v["outcome"], "enough", text[:40])
+        midnight = next(r[2] for r in fairness.REASONABLE if r[2].startswith("Enzo killed Arturo at midnight"))
+        wrong_time = [{"pillar": "when", "quote": "Enzo killed Arturo at midnight, after the discovery, when everyone had gone back to the parlor."}]
+        for answer in (yes(midnight, "when"), yes(midnight, "how"), yes(midnight, "why") | {"contradictions": wrong_time},
+                       yes(midnight, "why", "when") | {"contradictions": wrong_time}):
+            v = fairness.notebook(judge=Says(answer)).accuse("enzo", midnight)
+            self.assertEqual(v["outcome"], "enough", answer)
+
+    def test_a_false_claim_the_model_quotes_bars_the_truth(self):
+        from tests.stress import fairness
+        text = TRUTH + " He did it at midnight, after the discovery."
+        answer = {p: {"met": True, "quote": accusation.precheck(fairness.notebook().state, text)["pillars"][p]["quote"]} for p in accusation.PILLARS}
+        v = fairness.notebook(judge=Says(answer | {"contradictions": []})).accuse("enzo", text)
+        self.assertEqual(v["outcome"], "truth")                 # the stand-in said nothing was false
+        v = fairness.notebook(judge=Says(answer | {"contradictions": [{"pillar": "when", "quote": "He did it at midnight, after the discovery."}]})).accuse("enzo", text)
+        self.assertEqual(v["outcome"], "enough")
+
+    def test_a_denial_of_something_else_does_not_spoil_a_flat_claim(self):
+        from tests.stress import fairness
+        pre = accusation.precheck(fairness.notebook().state, "Arturo was not shot or poisoned, he was strangled with the scarf and Enzo's cologne is on it. "
+                                  "That page says he is the thief who sold Nocturne to Paris.")
+        self.assertTrue(pre["pillars"]["how"]["plain"])
+        pre = accusation.precheck(fairness.notebook().state, "The scarf does not smell of his cologne. Nico says the scarf smells of cologne, if you believe him.")
+        self.assertFalse(pre["pillars"]["how"]["plain"])
 
     def test_the_floor_is_only_for_what_is_said_as_flat_fact(self):
         """The rules see the right words in a question or a denial; only the model can refuse

@@ -21,10 +21,11 @@ Two judges, and the model is the weaker one on purpose:
 
 A pillar counts only when both agree. So the model can only ever take a pillar
 away, never add one: a model that has been talked round, or a bad model, cannot
-give a better ending than the rules allow. And it cannot take everything: for
-pillars stated as flat fact (no question, denial or hedge in the sentence), the
-verdict is never below what the rules alone would have given (DECISIONS.md D44).
-Whether a question or a denial makes a claim is still the model's alone to say.
+give a better ending than the rules allow. And it cannot take everything: a
+pillar stated as flat fact (no question, denial or hedge in the clause that makes
+the claim) stands even if the model refuses it (DECISIONS.md D44, D47), though
+the model must agree on two of the three for "The truth". Whether a question or a
+denial makes a claim is still the model's alone to say.
 
 The rules cannot read a denial, so they never give the best ending on their
 own (DECISIONS.md D17, item 3). Whenever no model judged the explanation, the
@@ -117,6 +118,7 @@ OUTCOMES = {
 # D17 item 3: the best the written rules may award when no model judged the explanation.
 RULES_ONLY_BEST = "enough"
 ORDER = ("not_enough", "enough", "truth")
+TRUTH_NEEDS_AGREED = 2      # of three: the model may be overruled on one flatly stated pillar, not on two
 
 # Claims that contradict the true story count against the explanation.
 # `who` lowers the result one step; any other voids that pillar.
@@ -220,10 +222,30 @@ def _claimed(kept: list, route: dict) -> str:
     return next((s for s in kept if all(rx(p).search(s) for p in route["claim"])), "")
 
 
-def _plainly(sentence: str) -> bool:
-    """The claim sentence is a flat statement: no question, no negation, no "he says", "if"."""
-    return bool(sentence) and not sentence.rstrip('"”\') ').endswith("?") and not _NEG.search(sentence) \
-        and not _HEDGE.search(sentence) and not _HEDGE_AFTER.search(sentence)
+_CLAUSE = re.compile(r"[,;:]|\s[-–—]\s|\b(?:but|and|because|though|although|while)\b", re.I)
+# A document is evidence, not hearsay: "the page says he is the thief" is a flat claim.
+_PAPER_SAYS = re.compile(r"\b(page|letter|speech|proof|paper|ledger|note|document|card|programme|program|menu|cheque|it|that|which) "
+                         r"(says?|said|shows?|showed|reads?|proves?|proved|names?|named|calls?|called)\b", re.I)
+
+
+def _plainly(sentence: str, route: dict | None) -> bool:
+    """The route's claim is made as a flat statement: not in a question, and with no
+    negation and no "he says", "if", "I thought" in the clause that makes it. A denial of
+    something else in the same sentence ("He was not shot, he was strangled with the scarf
+    and his cologne is on it") does not spoil it."""
+    if not sentence or not route or sentence.rstrip('"”\') ').endswith("?") or _HEDGE_AFTER.search(sentence):
+        return False
+    cuts = [0] + [m.end() for m in _CLAUSE.finditer(sentence)] + [len(sentence)]
+    for pattern in route["claim"]:
+        m = rx(pattern).search(sentence)
+        if not m:
+            return False
+        start = max(c for c in cuts if c <= m.start())
+        end = min(c for c in cuts if c >= m.end()) if any(c >= m.end() for c in cuts) else len(sentence)
+        clause = sentence[start:end]
+        if _NEG.search(clause) or _HEDGE.search(_PAPER_SAYS.sub(" ", _OWN_BELIEF.sub(" ", sentence[start:m.start()]))):
+            return False
+    return True
 
 
 def precheck(state: GameState, text: str, attached=()) -> dict:
@@ -244,7 +266,8 @@ def precheck(state: GameState, text: str, attached=()) -> dict:
                 and _claimed(kept, r)]
         route = next((r for r in pillar["routes"] if r["id"] in held and r["id"] in said), None)
         quote = _claimed(kept, route) if route else ""
-        pillars[pid] = {"held": held, "said": said, "route": route["id"] if route else None, "quote": quote}
+        pillars[pid] = {"held": held, "said": said, "route": route["id"] if route else None, "quote": quote,
+                        "plain": _plainly(quote, route)}
 
     # A false claim counts against even inside a sentence that was dropped as aimed at the judge.
     contradictions = [{"pillar": c, "quote": s, "by": "rules"}
@@ -338,36 +361,36 @@ def accuse(state: GameState, accused: str, text: str, attached=(), provider=None
                 # accusing would buy the more lenient rules-only judge.
                 return {"ok": False, "why": e.message, "problem": e.to_dict()}
             counted = model is not None          # D17: the model failed twice, so the retry is not spent
+        # D47: a pillar the rules matched and the player stated as flat fact stands, whatever
+        # the model says of it. Seen live on gemma4:12b, twice: honest accusations in clumsy
+        # words lost a pillar to the model for no reason it could quote. So the model's refusal
+        # only counts where the rules cannot tell: a question, a denial, a hedged claim, which
+        # have the right words and maybe no claim. A false claim still costs: one the rules
+        # find removes its pillar; one only the model finds (with the player's words quoted)
+        # removes a pillar that is not flatly stated, and either way bars "The truth".
+        plain = {p: floor[p] and pre["pillars"][p]["plain"] for p in PILLARS}
+        agreed = 0
         if model:
             judged_by = "rules+model"
-            met = {p: floor[p] and model["pillars"][p] for p in PILLARS}
-            contradictions += model["contradictions"]
+            met = {p: floor[p] and (model["pillars"][p] or plain[p]) for p in PILLARS}
+            agreed = sum(1 for p in PILLARS if floor[p] and model["pillars"][p])
         else:
             met = dict(floor)
         for c in contradictions:
             if c["pillar"] in met:
                 met[c["pillar"]] = False
+        if model:
+            for c in model["contradictions"]:
+                if c["pillar"] in met and not plain[c["pillar"]]:
+                    met[c["pillar"]] = False
+            contradictions += model["contradictions"]
         who = 1 if any(c["pillar"] == "who" for c in contradictions) else 0
         grade = lambda n: "truth" if n >= 3 else "enough" if n == 2 else "not_enough"
         outcome = grade(sum(met.values()) - who)
-        if outcome == "truth" and not model:     # nobody read the explanation: never the best ending
+        # The best ending needs a reader: a model that judged, agreed with the rules on at least
+        # TRUTH_NEEDS_AGREED pillars, and found nothing false. Otherwise at most "Enough" (D17).
+        if outcome == "truth" and (not model or agreed < TRUTH_NEEDS_AGREED or contradictions):
             outcome = RULES_ONLY_BEST
-        if model:
-            # D44: a player is never worse off for having a model read the explanation. What the
-            # rules alone would have given (at most "Enough", and less for every contradiction
-            # either judge found) is the least the verdict can be. So the model still decides
-            # between Enough and The truth, and a false claim still costs what it cost; but a
-            # model that is harsh for no reason cannot turn a sound case into "Not enough".
-            # Seen live on gemma4:12b: three honest accusations in nine marked down by the model.
-            # Only a pillar the rules can see is plainly stated holds the floor: a question
-            # ("Does the scarf smell of cologne?"), a denial or a hedged claim has the right
-            # words and no claim, and only the model can tell. Those stay the model's to refuse.
-            alone = {p: floor[p] and _plainly(pre["pillars"][p]["quote"])
-                     and not any(c["pillar"] == p for c in contradictions) for p in PILLARS}
-            least = grade(sum(alone.values()) - who)
-            least = RULES_ONLY_BEST if least == "truth" else least
-            if ORDER.index(least) > ORDER.index(outcome):
-                outcome, met, judged_by = least, alone, "rules+model (the rules' verdict stood)"
         ending = OUTCOMES[outcome]
 
     attempt = len(state.accusations) + 1
