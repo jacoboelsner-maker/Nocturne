@@ -1,5 +1,5 @@
 """The light and the air of the night: what the hour does to the moon, the candles, the sea, the sky
-and the sounds of the island, 23:10 to the launch at 06:10 (docs/NIGHT_LIGHT.md; decision D42).
+and the sounds of the island, 23:10 to the launch at 06:10 (docs/NIGHT_LIGHT.md; decision D43).
 
 The numbers are data (data/night/atmosphere.json). This module reads them, works out the values for
 any minute of the night, and hands the game only what has changed since it last asked, as rows on the

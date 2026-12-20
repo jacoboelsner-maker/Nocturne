@@ -1,6 +1,6 @@
 # The light and the air of the night
 
-What the hour does to the villa between 23:10 and the launch at 06:10, in Look A (Riviera Technicolor): where the moon stands, how far the candles have burned, the colour of the sea and the sky, the grey before dawn, and the sounds of the island. Decision: `docs/DECISIONS.md`, D42. Task: M6-P2. It rides on the clock of the night (`docs/CLOCK.md`, D39).
+What the hour does to the villa between 23:10 and the launch at 06:10, in Look A (Riviera Technicolor): where the moon stands, how far the candles have burned, the colour of the sea and the sky, the grey before dawn, and the sounds of the island. Decision: `docs/DECISIONS.md`, D43. Task: M6-P2. It rides on the clock of the night (`docs/CLOCK.md`, D39).
 
 **State on 2026-12-20:** the values are data, the helper works them out and hands them to the game, and all of that is tested in the cloud (`tests/test_atmosphere.py`). The game's side is one editor script and one graph, and has **not been run in Unreal**. Every number after 23:10 is a first guess nobody has seen or heard. Section 6 is the queue for the PC.
 

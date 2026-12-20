@@ -1,4 +1,4 @@
-# The light and the air of the night, editor step 1 of 2 (docs/NIGHT_LIGHT.md, D42). NOT yet run in the editor.
+# The light and the air of the night, editor step 1 of 2 (docs/NIGHT_LIGHT.md, D43). NOT yet run in the editor.
 # Marks everything the hour changes so BP_NocturneGameMode.NightRow can find it by tag, and adds the few things
 # the hour needs that the level does not have: two grade volumes and the emitters for sounds that happen now
 # and then. It adds NO light and moves nothing: the level after this script looks and sounds as it did before,

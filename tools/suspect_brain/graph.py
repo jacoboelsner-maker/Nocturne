@@ -40,7 +40,10 @@ def available(engine) -> list[dict]:
             out.append({"do": "look", "item": item})
     for suspect, sheet in case.SUSPECTS.items():
         for v in sheet["volunteer"]:
-            if not st.has(v["item"]) and st.when(v.get("when"), suspect) and v["item"] in ASK:
+            # Something already held is still worth asking for when the asking itself counts:
+            # the Assassin's card must be put to Enzo, not only seen on the table (D42).
+            unasked = case.ITEMS[v["item"]].get("asked") and v["item"] not in st.suspects[suspect].asked + st.suspects[suspect].shown
+            if (not st.has(v["item"]) or unasked) and st.when(v.get("when"), suspect) and v["item"] in ASK:
                 out.append({"do": "ask", "suspect": suspect, "item": v["item"], "text": ASK[v["item"]]})
         for item in list(st.notebook):
             beat = engine.resolve(suspect, CONFRONT, [item])

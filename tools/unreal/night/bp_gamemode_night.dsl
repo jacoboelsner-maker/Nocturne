@@ -1,5 +1,5 @@
 ; BP_NocturneGameMode addition for the light and the air of the night (tools/suspect_brain/atmosphere.py,
-; docs/NIGHT_LIGHT.md, D42). Written onto /Game/Nocturne/Blueprints/BP_NocturneGameMode by
+; docs/NIGHT_LIGHT.md, D43). Written onto /Game/Nocturne/Blueprints/BP_NocturneGameMode by
 ; tools/unreal/clock/apply_clock.ps1, after bp_gamemode_clock.dsl and before the detective's clock graph, which
 ; calls it. NOT yet run in the editor. No variables: the helper remembers what it has sent, the game only sets.
 ;
