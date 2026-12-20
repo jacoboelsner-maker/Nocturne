@@ -321,12 +321,13 @@ this is measured.
    servers.
 3. Add to the Fab library (all free): City Sample Crowds, MetaHuman Oxfords, MetaHuman Flats, the two
    Epic grooms, and the pieces in section 4 that the session decides to try.
-4. **Only if the free jacket or gown fails at 85 mm**, and only if he chooses to: paid pieces exist. Seen
+4. **Optional, only if the free jacket or gown fails at 85 mm**, and only if he chooses to: paid pieces exist. Seen
    by title and price only, none of them looked at: "Men Dinner Jacket - Metahuman Tuxedo Clothes" (Cindy,
    12.99 USD, unrated), which would dress all three men; "Satin Cowl Neck Midi Dress" (GUS Studio, 13.99
    USD, unrated); "Mermaid Gown Dress" (2AwesomeWork, 34.99 USD, unrated).
 
-**Director, to confirm or change** (each is a choice made here, not a recorded decision):
+**Director's calls.** All six were accepted on 2026-12-20, as relayed to this thread by the coordinator.
+They are not yet in `docs/DECISIONS.md`; the session with the editor records them there:
 
 1. Lucia's gown may end at the knee if that is what the free dress gives. Her fixed answer in CASE.md is
    "a midnight-blue silk Fontana gown".
