@@ -12,7 +12,7 @@ costs when the service charges extra to store it.
 Each service offers two choices and no more (STYLE.md: no deep menus):
   "best"  the model we expect to act and lie most convincingly
   "fast"  the quickest and cheapest one that might still hold character
-The default is "fast" on every service (Jacob, 2026-12-19, D11): a player
+The default is "fast" on every service (Jacob, 2026-12-19, D13): a player
 should not be spending a dollar a game unless they chose to. Whether the fast
 models hold character well enough is for the interrogation suite to show on a
 real key; if one does not, that service's default changes here.

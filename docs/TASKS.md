@@ -38,11 +38,11 @@ Status: `todo` · `doing` · `review` · `done` · `blocked`. Each task gets a b
 
 | Id | Task | Owner | Status | Notes |
 |---|---|---|---|---|
-| M4-P1 | Suspect conversation brain, engine-agnostic: truth sheets as data, state, prompts, guard, notebook, confront rules, swappable model provider (local model first, D10) | gameplay-engineer (cloud thread) | review | `tools/suspect_brain/`; 27 unit tests pass; not yet run on a real model |
+| M4-P1 | Suspect conversation brain, engine-agnostic: truth sheets as data, state, prompts, guard, notebook, confront rules, swappable model provider (local model first, D16; the player's own key is D13) | gameplay-engineer (cloud thread) | review | `tools/suspect_brain/`; 27 unit tests pass; not yet run on a real model |
 | M4-P2 | Scripted break-the-suspect interrogation harness (CASE.md section 9) | qa-agent (cloud thread) | review | `tests/interrogation/`; passes on the stand-in models only; a live run needs a local model |
 | M4-P3 | Voice bibles for Lucia, Nico and Enzo, wired into the suspects' prompts: rhythm, vocabulary, 1962 idiom, four registers with face and body cues, example exchanges, casting briefs | story-audio-agent (cloud thread) | review | `tools/suspect_brain/voice.py`, rendered to `docs/VOICES.md`; not yet heard on a real model or a real voice |
 | M4-P4 | In-character traps for the interrogation harness (the game's own rules, quoting and translating, loaded questions, anachronisms as small talk, patient leading) and the guard fixes they forced | qa-agent (cloud thread) | review | 241 turns, up from 153; stand-in models only |
-| M4-P5 | Player's own AI key (D11): Claude, OpenAI, Grok and Gemini providers (cheap model by default, on-device fallback when no key) with streaming, plain-language errors, Windows key storage, Settings endpoints, cost estimate; spec for the first-launch prompt and Settings screen | gameplay-engineer (cloud thread) | review | `tools/suspect_brain/providers/`, `player_ai.py`, `keystore.py`, `docs/AI_KEY_SETUP.md`; 57 tests against stand-in services pass; reviewer: approve with fixes, applied; no real key used yet, so not done until M4-P6 |
+| M4-P5 | Player's own AI key (D13): Claude, OpenAI, Grok and Gemini providers (cheap model by default, on-device fallback when no key) with streaming, plain-language errors, Windows key storage, Settings endpoints, cost estimate; spec for the first-launch prompt and Settings screen | gameplay-engineer (cloud thread) | review | `tools/suspect_brain/providers/`, `player_ai.py`, `keystore.py`, `docs/AI_KEY_SETUP.md`; 57 tests against stand-in services pass; reviewer: approve with fixes, applied; no real key used yet, so not done until M4-P6 |
 | M4-P6 | First live run on a real key: the checks in `docs/AI_KEY_SETUP.md` section 8, then the interrogation suite on both models of each service | qa-agent | todo | Needs a key from Jacob for at least one service; a free Gemini key would do for a first run |
 | M4-P7 | Build the first-launch key prompt and the Settings panel in Unreal to the spec | gameplay-engineer | todo | After M4-P6 |
 
@@ -58,7 +58,29 @@ Status: `todo` · `doing` · `review` · `done` · `blocked`. Each task gets a b
 ## Across milestones
 | ID | Task | Owner | Status | Notes |
 |---|---|---|---|---|
-| X-1 | Sweep Fab for free assets and systems; ranked shortlist, flagged list, swaps where a need changes to fit a free asset (D11) | art-agent (cloud thread) | review | `docs/FAB_SHORTLIST.md`; reviewer: APPROVE WITH FIXES, fixes applied; nothing opened in Unreal yet |
+| X-1 | Sweep Fab for free assets and systems; ranked shortlist, flagged list, swaps where a need changes to fit a free asset (D15) | art-agent (cloud thread) | review | `docs/FAB_SHORTLIST.md`; reviewer: APPROVE WITH FIXES, fixes applied; nothing opened in Unreal yet |
 
 ## M3 — The parlor at final quality
-Not started; tasks are written when Jacob gives the go-ahead.
+
+| Id | Task | Owner | Status | Notes |
+|---|---|---|---|---|
+| M3-01 | Art plan: surfaces, architecture, props, lighting, budget | art-agent | done | docs/M3_ART_PLAN.md |
+| M3-02 | In-world document texts and the sound plan | story-audio-agent | review | docs/PROPS_TEXT.md, docs/AUDIO_M3.md; director to check the new small details |
+| M3-03 | Material kit, first dressing pass, Look A lighting and grade | level-builder | done | tools/unreal/create_materials.py, dress_parlor.py; 205 pieces from simple shapes; tests pass at 120 fps |
+| M3-04 | Meshy background props (incl. lemon trees: none free on Fab) | art-agent | blocked | Signed in; lemon tree and armchair generated, but the free plan releases no model files. Replaced by free Fab assets for furniture (M3-06); lemon trees still have no source |
+| M3-05 | Megascans surfaces and plants from Fab | level-builder | done | Nine surfaces on a world-aligned master (create_surface_materials.py); lemons and a climber placed by dress_parlor.py |
+| M3-06 | Arched French doors, real furniture and prop shapes | level-builder | doing | Arches and balusters done (create_meshes.py). Sofa, armchairs, card chairs, trolley, loungers, clock, radio and lamp are free Fab meshes (setup_fab_props.py, docs/CREDITS.md). Card table, desk, coffee table, bookcase and radiogram still built from boxes |
+| M3-07 | Clue props with readable text (C01 programme, C02 cards) | art-agent | done | Programme printed; three role cards on the card table, the Assassin's is with Enzo (place_evidence.py) |
+| M3-11 | Physical evidence plan: each clue, where it lies, the questions it points to | director | done | docs/EVIDENCE.md, D14 |
+| M3-12 | Examine view: pick up and read C01 and C02 in the parlor with Jacob's Inspection System Pro | gameplay-engineer | review | 8 of 9 checks; Esc by real key unproven. Notebook hook is a log line until M4. The bench ashtray (ash only, no ends) is not placed yet and moves to M5 with the study clues |
+| M3-08 | Sound: ambience and spot sounds in the level | story-audio-agent | doing | Free Fab sea and wind beds placed (place_audio.py), unheard. Crickets, clock chime and music have no source: ElevenLabs and Suno are not connected |
+| M3-09 | Tests, 50 cm close-up review, reviewer pass | qa-agent, reviewer | done | Walk 5/5, play 15/15, evidence 8/9; reviewer APPROVE WITH FIXES, fixes applied |
+| M3-10 | Screenshots and checkpoints/M3.md | director | done | Waiting for Jacob's go-ahead |
+
+## M4, planned early (from D13 and D14)
+
+| Id | Task | Owner | Status | Notes |
+|---|---|---|---|---|
+| M4-01 | Key-entry screen: the player pastes their own Claude, GPT or Grok key; stored on their PC only | gameplay-engineer | todo | D13 |
+| M4-02 | Conversation engine: add Anthropic's API beside the OpenAI-format route; on-device stays as fallback | conversation-engineer | todo | Pull the engine from main first |
+| M4-03 | Notebook: examined evidence becomes entries with Ask-about lines; entries can be presented to Lucia | gameplay-engineer | todo | docs/EVIDENCE.md |

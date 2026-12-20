@@ -771,7 +771,7 @@ class CatalogAndCost(unittest.TestCase):
     def test_every_service_offers_exactly_best_and_fast_with_prices(self):
         for sid, svc in catalog.SERVICES.items():
             self.assertEqual(set(svc["models"]), {"best", "fast"})
-            self.assertEqual(svc["default"], "fast")        # D11: nobody pays a dollar a game by accident
+            self.assertEqual(svc["default"], "fast")        # D13: nobody pays a dollar a game by accident
             self.assertTrue(svc["key_page"].startswith("https://"))
             for m in svc["models"].values():
                 price_in, cached, out = m["price"]

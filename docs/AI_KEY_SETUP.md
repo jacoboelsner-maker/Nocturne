@@ -1,6 +1,6 @@
 # AI key setup: the first-launch prompt and the Settings screen
 
-Decision D11 (Jacob, 2026-12-19): the suspects speak through an AI service the player already pays for. The player pastes their own key for Claude, OpenAI, Grok or Gemini, once, before the first game or later in Settings. Nocturne runs no server and pays for nothing. With no key at all the game still starts and uses the AI on the player's own PC, if there is one (section 2, "Playing without a key").
+Decision D13 (Jacob, 2026-12-19): the suspects speak through an AI service the player already pays for. The player pastes their own key for Claude, OpenAI, Grok or Gemini, once, before the first game or later in Settings. Nocturne runs no server and pays for nothing. With no key at all the game still starts and uses the AI on the player's own PC, if there is one (section 2, "Playing without a key").
 
 This page is the spec for those two screens, the words on them, where the key is kept, and what a play-through costs the player. The logic behind the screens is built and tested (`tools/suspect_brain/player_ai.py`, `providers/`, `keystore.py`). The screens themselves are Unreal work for M4 and are not built.
 
@@ -22,16 +22,16 @@ Ivory card on the dark title background, the UI grotesque, one red accent on the
 2. **One line under it:** "Lucia, Nico and Enzo answer through an AI service. Use your own key for one of these. It stays on this PC."
 3. **Four large choices, side by side:** Claude, OpenAI, Grok, Gemini. Gemini carries a small "Free" tag (see section 6 for what that means and its limits). None is pre-selected. Each shows the name, the maker in small type, and "about $X per play-through" for its selected model (from section 6). A choice with a saved key shows a small tick and the key's last four characters ("····cdef"). One is selected at a time.
 4. **Key box.** Label: "Your [service] key". Placeholder: the start of a real key ("sk-ant-…", "sk-…", "xai-…", "AIza…"). The text is masked as dots once pasted, with a show/hide eye. Under it, a link: "Where do I get a key?" which opens the service's key page in the player's browser.
-5. **Model, two radio buttons:** "Faster and cheaper" (selected by default, D11) and "Best acting". Each shows its own cost. The model names sit in small type under the buttons for the curious.
+5. **Model, two radio buttons:** "Faster and cheaper" (selected by default, D13) and "Best acting". Each shows its own cost. The model names sit in small type under the buttons for the curious.
 6. **Buttons:** "Test connection" and the primary "Save and begin" (first launch) or "Save" (Settings). Save runs the test first and only saves a key that passed.
 7. **Small print, one line:** "Your key is stored in Windows Credential Manager on this PC and is sent only to [service]. Tip: make a key just for Nocturne and set a monthly limit on their site."
 8. **First launch only:** a quiet text button, "Play without a key". **Settings only:** "Remove this key", and "Use the AI on this PC" as a fifth, plainer choice under the four services.
 
 ### Playing without a key
 
-The game works with nothing typed in. If no key is saved, whether the player pressed "Play without a key" or simply never opened Settings, the suspects are voiced by the AI on the player's own PC (the on-device route, D10). No prompt blocks New Game.
+The game works with nothing typed in. If no key is saved, whether the player pressed "Play without a key" or simply never opened Settings, the suspects are voiced by the AI on the player's own PC (the on-device route, D16). No prompt blocks New Game.
 
-What that needs, plainly: **an on-device AI has to be there, and none ships with the game yet.** Bundling one is M4 work that is not done, and D10 estimated it needs an NVIDIA RTX card with roughly 12 GB. Until it exists, a player with no key gets the "No AI key yet" card the first time they speak to a suspect, with a button to Settings. Once it exists, the same player just plays, and the card only appears on PCs that cannot run it.
+What that needs, plainly: **an on-device AI has to be there, and none ships with the game yet.** Bundling one is M4 work that is not done, and D16 estimated it needs an NVIDIA RTX card with roughly 12 GB. Until it exists, a player with no key gets the "No AI key yet" card the first time they speak to a suspect, with a button to Settings. Once it exists, the same player just plays, and the card only appears on PCs that cannot run it.
 
 - A saved key always takes over from the on-device AI. Removing the key goes back to it.
 - If the Gemini free allowance holds up in testing, "Play without a key" should say underneath: "Or play free with a Gemini key."

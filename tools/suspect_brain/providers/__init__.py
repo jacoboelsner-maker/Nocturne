@@ -6,7 +6,7 @@ where `request` is the dict from prompt.build_request: {"system": [stable,
 unlocked], "messages": [...], "max_tokens": n, "suspect": id}. A provider
 raises `errors.ProviderError` when its service fails.
 
-Which one runs is a setting, not a rebuild (DECISIONS D11):
+Which one runs is a setting, not a rebuild (DECISIONS D13):
 
     claude, openai, grok, gemini   the player's own key, the default way to play
     local                  a small model on the player's PC, the optional fallback

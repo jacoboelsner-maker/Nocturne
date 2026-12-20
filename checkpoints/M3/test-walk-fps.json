@@ -1,0 +1,36 @@
+{
+ "checks": [
+  {
+   "name": "Ground under every floor grid point",
+   "ok": true,
+   "detail": "300 points, 0 holes []"
+  },
+  {
+   "name": "Player can stand at every floor grid point without falling out",
+   "ok": true,
+   "detail": "300 points, 0 bad []"
+  },
+  {
+   "name": "Player never falls (lowest height stays on the floor)",
+   "ok": true,
+   "detail": "lowest z 98 cm"
+  },
+  {
+   "name": "Player never leaves the parlor and terrace",
+   "ok": true,
+   "detail": "24 walks, 137 m walked, escapes []"
+  },
+  {
+   "name": "Average frame rate is 60 fps or better",
+   "ok": true,
+   "detail": "117.7 fps, worst frame 13.0 ms"
+  }
+ ],
+ "pass": true,
+ "fps": {
+  "average": 117.7,
+  "frames": 589,
+  "seconds": 5.01,
+  "worst_frame_ms": 13.0
+ }
+}

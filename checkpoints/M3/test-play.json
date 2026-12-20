@@ -1,0 +1,80 @@
+{
+ "checks": [
+  {
+   "name": "PIE starts with the detective pawn",
+   "ok": true,
+   "detail": "BP_Detective_C"
+  },
+  {
+   "name": "Camera field of view is 80",
+   "ok": true,
+   "detail": "80.0"
+  },
+  {
+   "name": "Player walks forward (>200 cm in 1.5 s)",
+   "ok": true,
+   "detail": "553 cm"
+  },
+  {
+   "name": "Walk speed is a stroll (top speed 250 to 330 cm/s)",
+   "ok": true,
+   "detail": "320 cm/s"
+  },
+  {
+   "name": "Interact enters the interview camera within 0.5 s",
+   "ok": true,
+   "detail": "0.348 s"
+  },
+  {
+   "name": "Suspect is in interview",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Interview UI is on screen",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Mouse cursor is shown for typing",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Player cannot walk during the interview",
+   "ok": true,
+   "detail": "0 cm"
+  },
+  {
+   "name": "Typed line gets a canned reply",
+   "ok": true,
+   "detail": "\"Where were you at a quarter to eleven?\"... Ask me again when I have a face and "
+  },
+  {
+   "name": "Pressing Enter shows the reply on screen and clears the box",
+   "ok": true,
+   "detail": "\"Where were you at a quarter to eleven?\"... Ask me again whe"
+  },
+  {
+   "name": "Leaving returns the camera to the player",
+   "ok": true,
+   "detail": "0.0010790824890136719"
+  },
+  {
+   "name": "Interview UI is gone",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Mouse cursor is hidden again",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Player can move again after the interview",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "pass": true
+}

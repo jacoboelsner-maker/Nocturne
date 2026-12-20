@@ -2,7 +2,7 @@
 
 The rules of Nocturne's whole loop, with no Unreal in it: Talk, Gather, Connect, Reveal and Accuse. Python, standard library only.
 
-**Status:** the rules, guard, notebook, connections, accusation judge and test harnesses work and are tested. **No real language model has run through it yet**, as a suspect or as the judge. The default way to play is the player's own key for Claude, OpenAI, Grok or Gemini (D11), with the AI on the player's PC as the fallback when no key is saved; how well each of their models acts and judges inside it is the open question for M4 and M5.
+**Status:** the rules, guard, notebook, connections, accusation judge and test harnesses work and are tested. **No real language model has run through it yet**, as a suspect or as the judge. The default way to play is the player's own key for Claude, OpenAI, Grok or Gemini (D13), with the AI on the player's PC as the fallback when no key is saved; how well each of their models acts and judges inside it is the open question for M4 and M5.
 
 ## Try it
 

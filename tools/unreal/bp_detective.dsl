@@ -11,5 +11,12 @@
     (bind (_b0 _b1 _t _d _l _ip _n _in _pm hit_actor) (`GameplayStatics.BreakHitResult` out_hit))
     (bind suspect (cast `/Game/Nocturne/Blueprints/BP_Suspect` hit_actor))
     (bind (pc _ok) (cast `PlayerController` (`self.GetController`) :!pure true))
-    (`/Game/Nocturne/Blueprints/BP_Suspect.BeginInterview` suspect pc)))
+    (`/Game/Nocturne/Blueprints/BP_Suspect.BeginInterview` suspect pc)
+    (else
+      (`/Game/InspectionSystemPro/Blueprints/Player/BP_InspectionCharacterComponent.Interact` (`self.InspectionCharacter`)))))
+
+(event `self.ReceivePossessed`
+  (params (NewController :type "Controller Object Reference"))
+  (`/Game/InspectionSystemPro/Blueprints/Player/BP_InspectionCharacterComponent.SetupPlayerControllerReference` (`self.InspectionCharacter`) NewController)
+  (`/Game/InspectionSystemPro/Blueprints/Player/BP_InspectionCharacterComponent.OnPossessed_Server` (`self.InspectionCharacter`) NewController))
 

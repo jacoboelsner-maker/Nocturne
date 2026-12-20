@@ -168,7 +168,7 @@ These came up in the sweep and look tempting. Each is outside the loop, against 
 
 Jacob's direction, 19 December 2026: where the thing we wanted is not free, change the need to fit what is,
 if we can. Each swap below keeps every clue in CASE.md working. None of them changes who did it, a clue's
-meaning or a reveal. The wording changes to STYLE.md and CASE.md are made in the same change and recorded as D11 in DECISIONS.md.
+meaning or a reveal. The wording changes to STYLE.md and CASE.md are made in the same change and recorded as D15 in DECISIONS.md.
 
 | # | We wanted | Free on Fab instead | What changes |
 |---|---|---|---|
