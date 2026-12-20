@@ -561,6 +561,33 @@ class Doors(unittest.TestCase):
             time.sleep(0.02)
         self.assertIn("say", [r[0] for r in out])
 
+    def test_the_recognisers_note_reaches_the_suspect_by_its_id(self):
+        from tools import suspect_ear
+
+        class Ear:
+            notes = {"h1": aloud(confidence=0.1), "h2": aloud(tone="shouting"), "h3": {"source": "voice", "silence_ms": 15000}}
+
+            def take(self, hid):
+                return dict(self.notes[hid]) if hid in self.notes else None
+        was, suspect_ear.EAR = suspect_ear.EAR, Ear()
+        self.addCleanup(setattr, suspect_ear, "EAR", was)
+
+        def ask(heard, body):
+            status, turn = self.call(f"/bp/turn?game=spoken-test&suspect=nico&heard={heard}", body)
+            self.assertEqual(status, 200)
+            for _ in range(200):
+                out = [r.split(bridge.FIELD) for r in bridge.poll(turn, 0).split(bridge.ROW)]
+                if out[0][2] == "1":
+                    return [r[1] for r in out if r[0] == "say"]
+                time.sleep(0.02)
+        self.assertEqual(ask("h1", b"tell me about the scent"), [spoken.SAY_AGAIN["nico"][0]])
+        self.assertEqual(ask("h3", b""), [spoken.SILENCE["nico"][0]])
+        self.assertEqual(self.engine.provider.requests, [])
+        self.assertTrue(ask("h2", b"tell me about nocturne"))
+        self.assertIn("tone=shouting", self.engine.provider.requests[-1]["messages"][-1]["content"])
+        self.assertEqual(ask("gone", b""), [])                              # an id nobody knows, and no words
+        self.assertEqual(len(self.engine.provider.requests), 1)
+
     def test_the_accusation_aloud_through_both_doors(self):
         full_playthrough(self.engine)
         status, text = self.call("/bp/accuse/say?game=spoken-test", b"I accuse Enzo Rinaldi")

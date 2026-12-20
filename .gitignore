@@ -23,3 +23,5 @@ voice_models/
 auditions/
 # Live benchmark runs (hold the player's own transcripts; never committed)
 tests/reports/
+# The speech recogniser and its model (python -m tools.suspect_ear.install; 160 MB)
+ear_models/
