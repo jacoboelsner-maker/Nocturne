@@ -576,3 +576,10 @@ A dated log of every work session.
 - **Not proven:** a real microphone, a human voice, anything in Unreal. The graphs' least sure points are named at the top of each file. Not built: the recogniser in the shipped Helper folder (EAR-6), a spoken accusation (the other thread), other languages.
 - PC queue: SPEAKING.md section 9 (EAR-3, EAR-4).
 - Reviewer pass (approve with fixes), applied: the microphone is never closed under the lock or from its own sound thread; a new interview starts with no old events, and words worked out after an interview ended are dropped; a check begun again cannot get the old check's verdict; the helper lets the microphone go if the game stops asking for six seconds; one early job at a time. Guide corrected where it promised more than the code does (other model sizes are by hand; packages pinned by version, task EAR-8). The decision is D47: D42 was taken on main.
+
+## 2026-12-20 — Cloud thread: the grey before dawn lifts (M6-P2, D43, after the PC's first look)
+
+- The PC saw it: at clock 395 (05:45) the grey grade only took colour out, the sky stayed black and the terrace read darker than at 23:10. Cause: the moon is the sky atmosphere's only light and the data dimmed it from 1.0 to 0.5 lux over the last hour, and the grey grade had no lift.
+- Fixed in data, helper, graph and editor script: `moon_lux` holds (1.1 at 05:15, 1.0 at 06:10); a new row `dome r g b` sets the SkyAtmosphere's sky luminance factor (1 until 05:00, then 1.6, 2.6, 4, 5.5, 6 times, tinted warm so a blue sky goes grey; 4.0, 3.07, 2.21 at 05:45); `NIGHT_GRADE_GREY` gains `color_gain` 1.18, 1.18, 1.2 and `color_offset` 0.012, 0.012, 0.014. The closing set carries the dome as at 06:10. `place_night.py` reports a SkyAtmosphere whose factor is not 1.
+- The guide's queue now opens with the sound import (the clock's and the night's sounds were not in the project) and lists the exact values to expect at 395 and 410.
+- **Not proven:** that the sky luminance factor reaches the sky light's real-time capture in 5.9, and every new number. The PC's fix to `AdjustVolume` (pins by name) is on the PC branch and is not in this change.
