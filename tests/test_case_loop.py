@@ -169,7 +169,10 @@ class RevealGraph(unittest.TestCase):
         missing = set(case.ITEMS) - set(e.state.notebook) - {"C12_ASH"}
         self.assertEqual(missing, set())
         self.assertEqual(sorted(e.state.flags), ["ASHTRAY", "STUDY_OPEN"])
-        self.assertTrue(all(s["got"] or s["reveals"] for s in steps), "a step that did nothing")
+        # One step may add no line: putting the Assassin's card, already seen on the table, to Enzo (D42).
+        idle = [(s["do"], s.get("suspect"), s.get("item")) for s in steps if not (s["got"] or s["reveals"])]
+        self.assertIn(idle, ([], [("ask", "enzo", "C02")]), "a step that did nothing")
+        self.assertTrue(accusation._has(e.state, "asked:enzo:C02"))
 
     def test_no_route_through_the_graph_is_a_dead_end(self):
         want = set(case.ITEMS) - OPTIONAL
@@ -245,6 +248,14 @@ class RevealGraph(unittest.TestCase):
         for text in ("Which card did you draw tonight?", "Tell me about the cards on the table.",
                      "What part did you play in Arturo's game?", "Who was the Assassin?"):
             self.assertTrue(night((text, []))[0], text)
+        self.assertTrue(night(("What was your role tonight?", []))[0])
+        asked, e = night(("Which card did you draw tonight?", []))
+        self.assertNotIn("C02", e.state.suspects["enzo"].shown, "named is not shown: the tray does not dim")
+        from tools import story
+        self.assertIn("enzo:asked_card", story.tokens_from_state(e.state))
+        self.assertNotIn("enzo:asked_card", story.tokens_from_state(night(("Good evening.", []))[1].state))
+        from tools.suspect_brain import saves
+        self.assertTrue(acc._has(saves.unpack(saves.pack(e.state)), "asked:enzo:C02"), "kept by Continue")
         asked, e = night(("And this?", ["C02"]))                       # the card itself, shown
         self.assertTrue(asked)
         asked, e = night(("Good evening.", []), ("Which card did you draw tonight?", []), ("Good night.", []))

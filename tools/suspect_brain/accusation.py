@@ -188,7 +188,8 @@ def _norm(text: str) -> str:
 def _has(state: GameState, need: str) -> bool:
     if need.startswith("asked:"):                # "asked:enzo:C02": held, and put to that suspect
         _, who, item = need.split(":")
-        return state.has(item) and item in state.suspects[who].shown
+        st = state.suspects[who]
+        return state.has(item) and (item in st.shown or item in st.asked)
     return state.has(need)
 
 

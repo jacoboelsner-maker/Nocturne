@@ -166,7 +166,10 @@ class Engine:
 
     def _apply(self, suspect: str, beat: dict) -> None:
         st = self.state.suspects[suspect]
-        for i in beat["presented"] + beat.get("asked_about", []):
+        for i in beat.get("asked_about", []):       # remembered apart from `shown`: the tray does not dim
+            if i not in st.asked:
+                st.asked.append(i)
+        for i in beat["presented"]:
             if i not in st.shown:
                 st.shown.append(i)
         if beat["beat"] == "crack":

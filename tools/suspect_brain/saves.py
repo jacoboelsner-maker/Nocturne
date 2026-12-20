@@ -105,7 +105,7 @@ def pack(state: GameState) -> dict:
     """The night as it is written: ids and the player's own words, never the case's wording."""
     suspects = {}
     for name, st in state.suspects.items():
-        suspects[name] = {"unlocked": list(st.unlocked), "shown": list(st.shown), "pressure": st.pressure,
+        suspects[name] = {"unlocked": list(st.unlocked), "shown": list(st.shown), "asked": list(st.asked), "pressure": st.pressure,
                           "history": [dict(h) for h in st.history], "deflect_i": st.deflect_i,
                           "nudged": dict(st.nudged)}
     return {"notebook": [{"id": e.id, "source": e.source, "quote": e.quote} for e in state.notebook.values()],
@@ -150,6 +150,7 @@ def unpack(d) -> GameState:
         layers = [layer["id"] for layer in sheet["layers"]]
         st.unlocked = _strings(one.get("unlocked"), layers)
         st.shown = _strings(one.get("shown"), case.ITEMS)
+        st.asked = _strings(one.get("asked"), case.ITEMS)
         pressure = _number(one.get("pressure"), -1e9, 1e9)
         st.pressure = max(0, min(100, int(pressure or 0)))
         deflect = _number(one.get("deflect_i"), 0, 1e9)

@@ -516,7 +516,7 @@ A dated log of every work session.
 ## 2026-12-20 — Cloud thread: "asked Enzo about the card" tightened (D42)
 
 - Director's call after pull request 43: one word to Enzo was enough to make his Assassin's card count for the opportunity pillar. Now the card counts only when it has been put to him: the player presents it, or asks him a question that names the card, the cards or the game. A greeting does not count.
-- How: `ITEMS["C02"]["asked"]` holds the words; the engine remembers the card as put to that suspect (in `shown`, which is saved) without pressure or an evidence beat; `accusation._has("asked:enzo:C02")` reads it.
+- How: `ITEMS["C02"]["asked"]` holds the words; the engine remembers the card as put to that suspect (in a saved list of its own, `asked`) without pressure or an evidence beat; `accusation._has("asked:enzo:C02")` reads it.
 - Tests: `test_a_hello_is_not_asking_enzo_about_his_card` in `tests/test_case_loop.py`; whole suite passes; shortest paths unchanged (Enough 6, Truth 8).
 - Not proven: on stand-ins only. "Game" is a common word, so a loose question such as "What do you make of Arturo's game?" counts; the director asked for that.
-
+- Reviewer (read-only): APPROVE WITH FIXES, applied. The story's own token for "Enzo shows his card" still used the old rule, so it now reads the same one; "role" and "games" count as naming it, since Enzo's own answers key on them; what was only named is kept apart from what was shown, so the notebook tray does not dim the role cards. The play-through bot now asks Enzo about his card even when the cards were seen on the table (one more step on some routes).
