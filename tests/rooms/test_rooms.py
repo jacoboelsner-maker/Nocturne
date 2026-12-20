@@ -91,7 +91,7 @@ def test_scripts_run_with_and_without_the_free_meshes_and_rerun_cleanly():
             fu.run(w, files)
         assert len(w.actors) == before, 'a rerun changed the actor count (%s)' % installed
         for room, r in reports.items():
-            assert r['pieces'] > 20, room
+            assert r['pieces'] > 20 or room == 'post', room
             if installed == 'none':
                 assert not r['fab_used'], room
         _cache.clear()
@@ -323,6 +323,18 @@ def test_the_villa_can_be_seen_from_the_jetty_and_the_jetty_is_the_only_new_ligh
                 assert z1 <= -20, a.label + ' pokes through a floor'
             if max(xs) > -1072 and min(xs) < -630 and max(ys) > 270 and min(ys) < 830:
                 assert z1 <= -180, a.label + ' pokes through the garden steps'
+
+
+def test_darker_places_get_a_wider_locked_exposure_and_few_shadow_lights():
+    if 'post' not in ROOMS:
+        return
+    w, r = build('none')
+    e = r['post']['exposure']
+    assert -2.2 < e['GardenSteps'] < e['LemonWalk'] < e['Jetty'], 'terrace (-2.2) < steps < walk < jetty'
+    assert sum(1 for a in w.actors if a.kind == 'PostProcessVolume' and a.folder == 'Post') == 3
+    for root in ('Study', 'Grounds', 'Passage', 'Vista'):
+        casters = [a.label for a in w.actors if a.kind == 'PointLight' and a.folder.startswith(root) and a.static_mesh_component.props.get('cast_shadows')]
+        assert len(casters) <= 2, 'too many shadow-casting lights in %s: %s' % (root, casters)
 
 
 def draw_plans():

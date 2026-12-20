@@ -1,6 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="880" height="714" viewBox="0 0 880 714" font-family="Helvetica, Arial, sans-serif">
 <rect width="100%" height="100%" fill="#0e1a3a"/>
 <text x="14" y="30" fill="#f2e9d0" font-size="20" font-weight="bold">The service passage and the fuse cupboard</text>
+<polygon points="1153.5,2914.8 -2489.7,7551.7 -5949.5,4833.2 -2306.3,196.3" fill="#d2c5a8" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
+<polygon points="-1848.0,-4706.0 726.0,-4706.0 726.0,3434.0 -1848.0,3434.0" fill="#d2c5a8" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
+<polygon points="726.0,-4706.0 9592.0,-4706.0 9592.0,3126.0 726.0,3126.0" fill="#d2c5a8" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
 <polygon points="726.0,68.0 3498.0,68.0 3498.0,1960.0 726.0,1960.0" fill="#a8694d" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
 <polygon points="66.0,200.0 726.0,200.0 726.0,640.0 66.0,640.0" fill="#a8694d" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
 <polygon points="132.0,266.0 726.0,266.0 726.0,270.4 132.0,270.4" fill="#d2c5a8" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>

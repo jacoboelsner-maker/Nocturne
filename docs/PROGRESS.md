@@ -145,3 +145,9 @@ A dated log of every work session.
 - Tests: `tests/rooms/test_rooms.py`, 10 checks against a stand-in for the `unreal` module: scripts run with and without the free meshes, rerun cleanly, sightlines, moon shadow, walkability, no light east of the parlor. **Nothing was run in Unreal.** No screenshot yet, so by the team rule this is not done.
 - Reviewer (a separate agent, read-only, no shell): APPROVE WITH FIXES. Applied: no invented facts (where Nico smoked, a still-burning candle), study doors look shut before R1, honest wording on what the dry run shows, kerb too high to step onto, a retaining wall under the west terrace, a main fuse carrier in place of a switch, corrected numbers.
 - Director's calls recorded as D18: the service passage stays shut and its script is not run; the study candle is out; Lucia's bench moved into moonlight (the pergola is gone).
+
+## 2026-12-20 — Cloud thread: around the villa, and lighting per room (M5 groundwork)
+- `build_vista.py`: sea all round, the cliff under the villa, a rock arm and cove, the jetty 136 m south where the game opens and the police launch arrives, six fishing lamps, Capri as three dark hills with 80 lights 2 km north. Marks for the opening, the dawn and three cameras.
+- `build_room_post.py` and `docs/LIGHTING.md`: locked exposure and grade for the lemon walk, garden steps and jetty, and one table of every room's sources, colour, shadow lights and exposure.
+- Geography call: CASE.md puts the island south of Capri and the terrace faces south, so Capri is seen from the jetty and the west landing, not from the terrace. The terrace gets the moon's path and the fishing lamps.
+- Tests: 12 dry-run checks pass, including the villa's lit front being visible from the jetty end. **Nothing was run in Unreal.**

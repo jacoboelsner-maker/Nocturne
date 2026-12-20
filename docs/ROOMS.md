@@ -21,6 +21,8 @@ Everything is in the one level, `Lvl_Parlor`, so the player walks between rooms 
 |---|---|---|---|---|
 | Terrace, lemon walk, garden steps | `build_grounds.py` | walk 18.3 m x 2.7 m path; steps 1.6 m wide, 6 risers | 2 dinner candles, moon | 305 |
 | Service passage and fuse cupboard (door shut, not to be run: D18) | `build_service_passage.py` | 2.7 x 1.4 x 2.6 m | 1 bare bulb | 54 |
+| Cliff, cove, jetty, fishing lamps, Capri (section 5) | `build_vista.py` | jetty 16 m, 136 m south of the villa | 1 jetty lantern | 160 |
+| Exposure and grade for the outdoor spaces (docs/LIGHTING.md) | `build_room_post.py` | 3 volumes | none | 3 |
 | Study (offered as reference, see section 3) | `build_study.py` | 7.7 x 5.5 x 4.0 m | desk lamp, moon | 316 |
 
 ## How to run
@@ -240,6 +242,50 @@ Perfume cabinet, credenza, panelling: walnut shapes. **No ashtray in the study, 
 an ashtray would muddy C16 and tuberose in the air is C07.
 
 ---
+
+## 5. Around the villa: the cliff, the jetty and the view (`build_vista.py`)
+
+![plan](rooms/vista_plan.png)
+
+Run after `build_grounds.py`: `villa_kit.py` + `vista_values.py` + `build_vista.py`. Folder `Vista/`.
+Everything here is seen from a distance; only the jetty deck can be stood on. It adds no clue and
+no room.
+
+**Geography, from CASE.md.** The island lies two kilometres off the *south* coast of Capri, and the
+terrace faces south. So Capri is behind the house, and the terrace looks out on open sea.
+
+| What | Where | Built as |
+|---|---|---|
+| The sea, all round | To 7 km in every direction, just under the M2 sea | One plane. The M2 sea only lay to the south |
+| The cliff | Under the house, terrace and lemon walk, 30 m to the water | Limestone blocks, buttresses and fallen rock. Dark shapes at night; the place for Megascans Limestone Rocks (shortlist item 8) when dressed in the editor |
+| The arm and the cove | A rock arm curls south-west from the island to the jetty | Five stepped blocks |
+| **The jetty** | 136 m south of the villa, deck 1.3 m above the water, 16 m long | Stone deck on piles, four bollards, one oil lantern on an iron post, the shut boathouse, the first flight of the cliff steps |
+| Fishing lamps (lampare) | Six boats, 450 m to 1.6 km out, across the southern horizon | A hull and one hard white lamp each. A real sight off Capri at night, and something for the eye from the terrace |
+| Capri | 2 km north: two hills (589 m and 335 m) and a saddle | Three dark shapes and 80 warm points of light, thickest on the saddle and the shore |
+
+**The opening.** CASE.md puts the detective on the jetty at 22:45, "watching the lights of Capri",
+and has them see the villa go dark. `Mark_Opening_Jetty` is at the jetty's end, facing north:
+Capri's lights show either side of the island. `Mark_Cam_Jetty_Villa` turns to the villa: across
+the cove, 10 degrees up, the terrace lanterns and the fanlights of the three arches show above the
+balustrade (checked in the dry-run geometry), so the blackout reads as the whole lit front going
+out at once. The cliff steps the detective climbs (22:49 to 22:58) are suggested by one flight
+going up into the dark; the climb is a cut, not a walk. The garden gate on the west landing is
+where that path arrives.
+
+**The dawn.** `Mark_Launch_Dawn` is where the Carabinieri launch ties up at 06:10.
+
+**The boathouse** is a shut, dark shell beside the jetty, because CASE.md says the radio-telephone
+is there. It is not a room; the boathouse as a room stays an M6 proposal (D2).
+
+**From the terrace.** South: the moon's path on the water and the fishing lamps. From the garden
+landing, north-west past the house: Capri (`Mark_Cam_Steps_Capri`). Camera marks are for
+screenshots and cinematics.
+
+**Unknowns to check in the editor.** Whether the height fog (density 0.008) swallows Capri at 2 km;
+whether points of light 4 m wide read at that distance or need to be larger (`CAPRI_LIGHT_SIZE`);
+whether the flat sea material reflects the villa's lights across the cove; whether the plain cliff
+blocks pass at night from the jetty. Whether the opening is played on the jetty or shown as a
+cinematic is a gameplay call; the jetty is safe to stand on either way (unseen rails).
 
 ## 4. Owed, and open calls for the director
 
