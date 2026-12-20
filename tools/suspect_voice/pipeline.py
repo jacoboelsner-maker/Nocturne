@@ -275,7 +275,7 @@ class VoicePipeline:
             self.engine.provider.watchers[threading.get_ident()] = overhear
             try:
                 with self.engine.busy:          # one change at a time in a night (tools/suspect_brain/server.py, game)
-                    for event in self.engine.turn(suspect, text, present, heard=heard):
+                    for event in self.engine.turn(suspect, text, present, **({"heard": heard} if heard is not None else {})):
                         if event["type"] == "beat":
                             early["register"] = event["register"]
                         work.put(event)
