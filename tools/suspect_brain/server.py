@@ -17,6 +17,11 @@ The night is kept on disk as the player goes, and read back by "Continue the nig
     POST /bp/save?game=g1&x=&y=&z=&yaw=&clock=                where the player stands, what time it is
     POST /bp/continue?game=g1                                the saved night becomes this night
 
+The clock of the night is the helper's (clock.py). The game says where the player stands and is told the time,
+the room, and what the hour has brought:
+
+    POST /bp/clock?game=g1&x=&y=&walking=1                    every two seconds while walking
+
 With `--provider player` (the default) it also serves the first-launch key
 prompt and the Settings screen (docs/AI_KEY_SETUP.md):
 
@@ -44,7 +49,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from . import Engine, bridge, bridge_ui, case_data as case
+from . import Engine, bridge, bridge_ui, case_data as case, clock
 from .settings import Settings
 from .hints import Hints
 from .saves import NOTHING as NOTHING_KEPT, Saves, place_from
@@ -171,6 +176,34 @@ def save_door(path: str, q: dict, verb: str) -> str:
     return bridge.ROW.join(lines)
 
 
+def clock_door(q: dict) -> str:
+    """The clock's one route (clock.py says what the lines mean). Before anything has happened in a night
+    there is no night to count in: the answer is the opening reading, 23:10, with the room the player is
+    in, and walking about costs nothing yet. That keeps the rule that looking never makes a night."""
+    name = q.get("game", "default")
+    engine = game(name, make=False)
+    if name not in GAMES:
+        state = engine.state
+        clock.walk(state, q.get("x"), q.get("y"))
+        return bridge.line(*clock.reading(state))
+    # A suspect is answering: the time as it stands, and nothing is counted or handed over until they finish.
+    if not engine.busy.acquire(blocking=False):
+        return bridge.line(*clock.reading(engine.state))
+    try:
+        state = engine.state
+        before = (state.clock, state.heard, state.told, state.room)
+        clock.walk(state, q.get("x"), q.get("y"))
+        lines = [bridge.line(*row) for row in clock.due(state, walking=q.get("walking", "1") != "0")]
+        if (state.clock, state.heard, state.told, state.room) != before:
+            engine._changed()               # the night is kept with its new time (saves.py)
+        return bridge.ROW.join([bridge.line(*clock.reading(state))] + lines)
+    finally:
+        engine.busy.release()
+
+
+LAST_CALL = "lastcall"      # the answer to a question asked after 06:00: the game opens the accusation instead
+
+
 def settings_door(path: str, q: dict, text: str) -> str:
     """The Settings screen's routes (settings.py says what the lines mean)."""
     st = settings()
@@ -288,6 +321,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._text(settings_door(url.path, q, text))
             if url.path in ("/bp/save", "/bp/continue"):
                 return self._text(save_door(url.path, q, self.command))
+            if url.path == "/bp/clock":
+                return self._text(clock_door(q))
             if url.path == "/bp/ai":
                 if not isinstance(PROVIDER, PlayerAI):
                     return self._text(bridge.line("ready", 1, "fixed", "fixed"))
@@ -318,6 +353,8 @@ class Handler(BaseHTTPRequestHandler):
                 if q.get("suspect") not in case.SUSPECTS:
                     return self._text("unknown suspect", 400)
                 present = [i for i in q.get("present", "").split(",") if i in case.ITEMS]
+                if clock.last_call(game(q.get("game", "default"), make=False).state):
+                    return self._text(LAST_CALL, 409)       # six o'clock: no more questions (clock.py)
                 turn_id = bridge.start_turn(game(q.get("game", "default")), q["suspect"], text, present)
                 return self._text(turn_id) if turn_id else self._text("a turn is still running", 409)
             if url.path in BP_CHANGES:
@@ -426,6 +463,8 @@ class Handler(BaseHTTPRequestHandler):
             present = [i for i in (body.get("present") or []) if isinstance(i, str) and i in case.ITEMS]
         except (ValueError, KeyError, TypeError, AttributeError) as e:
             return self._json({"error": "bad request: " + fault_kind(f"{type(e).__name__}: {e}")}, 400)
+        if clock.last_call(engine.state):
+            return self._json({"error": LAST_CALL}, 409)    # six o'clock: no more questions (clock.py)
         self.send_response(200)
         self.send_header("Content-Type", "application/x-ndjson; charset=utf-8")
         self.end_headers()

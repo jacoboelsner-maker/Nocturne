@@ -29,7 +29,7 @@ import threading
 import time
 from typing import Iterator
 
-from . import accusation, case_data as case, voice
+from . import accusation, case_data as case, clock, voice
 from .guard import SpeechStream, parse_tags, rx
 from .prompt import build_request, clean_player_text
 from .providers.errors import ProviderError
@@ -252,6 +252,8 @@ class Engine:
                    "total_ms": (time.perf_counter() - t0) * 1000, "pressure": before.pressure}
             return
 
+        # The turn happened, so it took its minutes of the night (clock.py); what it brings is stamped with the new time.
+        clock.spend(self.state, "confront" if beat["presented"] else "question")
         spoken = " ".join(stream.spoken)
         _, tags = parse_tags(stream.raw)
         tripped = stream.tripped
@@ -350,10 +352,14 @@ class Engine:
         if not all(self.state.token_true(n, "lucia") for n in rule.get("needs", [])):
             if "otherwise" not in rule:
                 return {"ok": False, "why": "not reachable yet"}
+            if not self.state.has(rule["otherwise"]):
+                clock.spend(self.state, "look")
             self.state.add(rule["otherwise"], "look")
             self._changed()
             return {"ok": True, "added": [rule["otherwise"]]}
         self.state.notebook.pop(rule.get("otherwise", ""), None)
+        if any(not self.state.has(i) for i in [item_id] + rule.get("also", [])):
+            clock.spend(self.state, "look")         # a first close look takes its minutes; looking again is free
         added = [i for i in [item_id] + rule.get("also", []) if self.state.add(i, "look")]
         self._changed()
         return {"ok": True, "added": added}
@@ -366,6 +372,8 @@ class Engine:
             return {"ok": False, "why": "both must be in the notebook"}
         for l in case.LINKS:
             if set(l["pair"]) == {a, b}:
+                if not self.state.has(l["grants"]):
+                    clock.spend(self.state, "connect")
                 entry = self.state.add(l["grants"], "link")
                 self._changed()
                 item = case.ITEMS[l["grants"]]

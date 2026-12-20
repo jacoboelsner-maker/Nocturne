@@ -177,7 +177,7 @@ In `tools/suspect_brain/bridge_ui.py`, served by `server.py`. Same format as `br
 - **Saving** is decided (D35) and built on the helper's side: one night, kept by itself, "Continue the night" on the title. `docs/release/SAVE_GAME.md`; its section 6 is the PC's queue.
 - **Subtitle size.** One size is specified. A size setting would be the first setting that is not the AI service; not proposed until someone asks.
 - **Notebook wording.** EVIDENCE.md's table gives each clue a notebook sentence that differs from the one in `case_data.py`. The screens show what the brain sends. The story-audio-agent should pick one.
-- **Timestamps.** STYLE.md wants each line stamped with the time. The brain has no game clock, so `/bp/entries` sends an empty time for now.
+- **Timestamps.** STYLE.md wants each line stamped with the time. Since D38 the helper has the night's clock and `/bp/entries` sends the time each line was written ("23:42"); the notebook's rows do not show it yet.
 - **Portraits** for the accusation's photographs need a captured still of each MetaHuman.
 
 ## 8. What is in the game after the scripts run

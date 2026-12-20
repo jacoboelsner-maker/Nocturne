@@ -124,6 +124,14 @@ Over HTTP, `POST /accuse` answers with the outcome only (`ok`, `outcome`, `endin
 | `tests/test_case_loop.py` | Tests for connections, the reveal graph and the accusation. |
 | `tests/playthrough.py`, `tests/accusations.py` | The play-through bot's log, and the prepared accusations (run either with `--provider local` for a real model). |
 
+## The clock of the night
+
+`clock.py` (guide: `docs/CLOCK.md`). The time is part of the night's state, minutes since 23:10, and only what the
+player does moves it: `turn`, `observe` and `link` spend their minutes themselves. `POST /bp/clock` tells the game the
+time, the room, and the chimes and captions that are due. From 06:00 the servers answer `lastcall` to a new question.
+
+    python -m unittest tests.test_clock
+
 ## Events the game receives
 
 | Event | Fields | Use |
