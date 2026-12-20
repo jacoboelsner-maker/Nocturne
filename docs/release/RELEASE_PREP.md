@@ -12,7 +12,7 @@ A working draft, written ahead of M8 so that release is not a surprise. PLAN.md'
 
 ## The store-page draft is not in this repository
 
-This repository is public on GitHub. A store page is marketing that should not be readable before Jacob chooses to publish it, so the draft lives in the project's private files as `release/STORE_PAGE_DRAFT.md`, not here. PLAN.md says "drafts in the repo"; that line assumed a private repository. Keeping the draft out is a departure from PLAN.md, recorded in `docs/DECISIONS.md` (D18) for the director to confirm or reverse once the repository is private.
+This repository is public on GitHub. A store page is marketing that should not be readable before Jacob chooses to publish it, so the draft lives in the project's private files as `release/STORE_PAGE_DRAFT.md`, not here. PLAN.md says "drafts in the repo"; that line assumed a private repository. Keeping the draft out is a departure from PLAN.md, recorded in `docs/DECISIONS.md` (D19) for the director to confirm or reverse once the repository is private.
 
 For the same reason, note for Jacob: **`docs/CASE.md` is public too, and it names the killer.** Anyone who finds the repository can read the solution. Making the repository private in GitHub's settings fixes both. That is Jacob's switch to flip, not the team's.
 

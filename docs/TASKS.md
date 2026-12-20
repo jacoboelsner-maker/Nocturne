@@ -93,12 +93,12 @@ Status: `todo` · `doing` · `review` · `done` · `blocked`. Each task gets a b
 
 | Id | Task | Owner | Status | Notes |
 |---|---|---|---|---|
-| X-2 | GitHub Actions: every Python test, interrogation, play-through and accusation run on every pull request, on Linux and Windows | qa-agent (cloud thread) | review | `.github/workflows/tests.yml`, `tools/ci/run_python_tests.py`. Found and fixed three provider tests that failed on Windows only |
-| X-3 | Windows packaging script (RunUAT, Shipping and Development, Blueprints only) | qa-agent (cloud thread) | review | `tools/build/package.ps1`. Dry-run on GitHub against a stand-in engine; **not yet run on the PC with the real engine** |
-| X-4 | In-editor test runner, fly-through 60 fps test, nightly screenshots, packaged-game start-up and 1440p frame-rate check | qa-agent (cloud thread) | review | `tools/build/editor_tests.ps1`, `packaged_check.ps1`, `tests/perf_flythrough.py`, `tests/editor_tests.json`, `tools/build/shots.json`. Same caveat |
-| X-5 | One-command nightly with a report | qa-agent (cloud thread) | review | `tools\nightly.cmd`, guide in `docs/BUILD.md` |
-| X-6 | First real nightly on the PC: `tools\nightly.cmd -Quick`, then the full run; fix what the real engine rejects | qa-agent (device thread) | todo | Needs the editor lock. Camera positions in `shots.json` are from the blockout's coordinates and want an eye |
+| B-1 | GitHub Actions: every Python test, interrogation, play-through and accusation run on every pull request, on Linux and Windows | qa-agent (cloud thread) | review | `.github/workflows/tests.yml`, `tools/ci/run_python_tests.py`. Found and fixed three provider tests that failed on Windows only |
+| B-2 | Windows packaging script (RunUAT, Shipping and Development, Blueprints only) | qa-agent (cloud thread) | review | `tools/build/package.ps1`. Dry-run on GitHub against a stand-in engine; **not yet run on the PC with the real engine** |
+| B-3 | In-editor test runner, fly-through 60 fps test, nightly screenshots, packaged-game start-up and 1440p frame-rate check | qa-agent (cloud thread) | review | `tools/build/editor_tests.ps1`, `packaged_check.ps1`, `tests/perf_flythrough.py`, `tests/editor_tests.json`, `tools/build/shots.json`. Same caveat |
+| B-4 | One-command nightly with a report | qa-agent (cloud thread) | review | `tools\nightly.cmd`, guide in `docs/BUILD.md` |
+| B-5 | First real nightly on the PC: `tools\nightly.cmd -Quick`, then the full run; fix what the real engine rejects | qa-agent (device thread) | todo | Needs the editor lock. Camera positions in `shots.json` are from the blockout's coordinates and want an eye |
 | M8-P1 | Release prep drafts: settings menu requirements, credits process with generated credits files, release gaps, private store-page draft | director (cloud thread) | review | `docs/release/`; the store draft is in the private project files, not this public repository |
-| X-7 | Scope and correctness review of X-2 to X-5 and M8-P1 | reviewer | done | APPROVE WITH FIXES, scope clean; all 13 must-fix items applied (see PROGRESS) |
+| B-6 | Scope and correctness review of B-1 to B-4 and M8-P1 | reviewer | done | APPROVE WITH FIXES, scope clean; all 13 must-fix items applied (see PROGRESS) |
 | M8-P2 | Decide how the conversation helper ships inside the packaged game | director | todo | `docs/release/RELEASE_PREP.md`, gap 1. Blocks "runs start to finish" |
 
