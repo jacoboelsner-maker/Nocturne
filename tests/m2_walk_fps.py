@@ -1,3 +1,4 @@
+import asyncio
 # M2 walk-coverage and frame-rate test. Starts Play-in-Editor in Lvl_Parlor and checks that
 # (a) every point of the parlor and terrace floor has ground under it, (b) the player, walking
 # hard in eight directions from three start points, never falls or leaves the playable area,
@@ -22,6 +23,11 @@ for _ in range(600):
     if world and unreal.GameplayStatics.get_player_pawn(world, 0):
         break
 pawn = unreal.GameplayStatics.get_player_pawn(world, 0)
+for _n in range(15):                      # the title screen comes first: wait for the AI line, then press Begin
+    await asyncio.sleep(0.1)
+for _w in unreal.WidgetLibrary.get_all_widgets_of_class(world, unreal.load_asset('/Game/Nocturne/UI/WBP_Title').generated_class(), True):
+    _w.get_editor_property('BtnBegin').on_clicked.broadcast()
+await asyncio.sleep(0.3)
 pc = unreal.GameplayStatics.get_player_controller(world, 0)
 await asyncio.sleep(1.0)
 

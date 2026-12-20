@@ -20,4 +20,4 @@
 
 ; Reloads the level, which starts a new game (the same as the pause menu's line).
 (event `self.BtnTitle.OnClicked`
-  (`GameplayStatics.OpenLevel` self (`KismetStringLibrary.Conv_StringToName` (`GameplayStatics.GetCurrentLevelName` self true)) true ""))
+  (`GameplayStatics.OpenLevel` (`KismetStringLibrary.Conv_StringToName` (`GameplayStatics.GetCurrentLevelName` true)) true ""))

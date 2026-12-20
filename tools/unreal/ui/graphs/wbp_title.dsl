@@ -38,4 +38,4 @@
   (`/Game/Nocturne/Blueprints/BP_Detective.OpenKeyScreen` det2))
 
 (event `self.BtnQuit.OnClicked`
-  (`KismetSystemLibrary.QuitGame` self (`UserWidget.GetOwningPlayer` self) "Quit" false))
+  (`KismetSystemLibrary.QuitGame` (`UserWidget.GetOwningPlayer` self) "Quit" false))

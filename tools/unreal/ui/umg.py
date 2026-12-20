@@ -315,38 +315,37 @@ class Ui:
         folder = self.theme['font_dir']
         for name, file in self.theme['fonts'].items():
             path = '%s/%s' % (folder, name)
-            if unreal.EditorAssetLibrary.does_asset_exist(path):
-                out[name] = 'exists'
-                continue
             try:
                 src = os.path.join(repo, 'art', 'fonts', file)
-                if not os.path.isfile(src):
-                    raise RuntimeError('file not found: ' + src)
-                task = unreal.AssetImportTask()
-                task.set_editor_property('filename', src)
-                task.set_editor_property('destination_path', folder)
-                task.set_editor_property('destination_name', name + '_Face')
-                task.set_editor_property('automated', True)
-                task.set_editor_property('save', True)
-                task.set_editor_property('factory', unreal.FontFileImportFactory())
-                tools.import_asset_tasks([task])
-                face = unreal.load_asset('%s/%s_Face' % (folder, name))
+                face_path = '%s/%s_Face' % (folder, name)
+                if not unreal.EditorAssetLibrary.does_asset_exist(face_path):
+                    if not os.path.isfile(src):
+                        raise RuntimeError('file not found: ' + src)
+                    task = unreal.AssetImportTask()
+                    task.set_editor_property('filename', src)
+                    task.set_editor_property('destination_path', folder)
+                    task.set_editor_property('destination_name', name + '_Face')
+                    task.set_editor_property('automated', True)
+                    task.set_editor_property('save', True)
+                    task.set_editor_property('factory', unreal.FontFileImportFactory())
+                    tools.import_asset_tasks([task])
+                face = unreal.load_asset(face_path)
                 if face is None:
                     raise RuntimeError('the font file did not import')
-                font = tools.create_asset(name, folder, unreal.Font, unreal.FontFactory())
-                font.set_editor_property('font_cache_type', unreal.FontCacheType.RUNTIME)
-                data = unreal.FontData()
-                data.set_editor_property('font_face_asset', face)
-                entry = unreal.TypefaceEntry()
-                entry.set_editor_property('name', 'Regular')
-                entry.set_editor_property('font', data)
+                made = not unreal.EditorAssetLibrary.does_asset_exist(path)
+                font = tools.create_asset(name, folder, unreal.Font, unreal.FontFactory()) if made else unreal.load_asset(path)
                 comp = font.get_editor_property('composite_font')
-                face_set = comp.get_editor_property('default_typeface')
-                face_set.set_editor_property('fonts', [entry])
-                comp.set_editor_property('default_typeface', face_set)
+                if 'FontFaceAsset' in comp.export_text():
+                    out[name] = 'exists'
+                    continue
+                # UE 5.9's Python has no FontData or TypefaceEntry type, so the typeface is set from text.
+                font.set_editor_property('font_cache_type', unreal.FontCacheType.RUNTIME)
+                comp.import_text('(DefaultTypeface=(Fonts=((Name="Regular",Font=(FontFaceAsset="/Script/Engine.FontFace\'%s.%s_Face\'")))))' % (face_path, name))
                 font.set_editor_property('composite_font', comp)
+                if 'FontFaceAsset' not in font.get_editor_property('composite_font').export_text():
+                    raise RuntimeError('the typeface did not take')
                 unreal.EditorAssetLibrary.save_loaded_asset(font)
-                out[name] = 'imported'
+                out[name] = 'imported' if made else 'filled'
             except Exception as e:
                 out[name] = 'FAILED: %s. By hand: drag art/fonts/%s into %s, answer Yes to "create a Font asset", and name the Font asset %s.' % (str(e)[:100], file, folder, name)
         return out

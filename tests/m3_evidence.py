@@ -1,3 +1,4 @@
+import asyncio
 # M3 evidence test: in Play-in-Editor, the player walks up to the programme on the card table, looks
 # at it, presses Interact, the examine view opens, closing it works (the Back key itself is NOT
 # tested here, see below), and the player
@@ -21,6 +22,11 @@ for _ in range(600):
     if world and unreal.GameplayStatics.get_player_pawn(world, 0):
         break
 pawn = unreal.GameplayStatics.get_player_pawn(world, 0)
+for _n in range(15):                      # the title screen comes first: wait for the AI line, then press Begin
+    await asyncio.sleep(0.1)
+for _w in unreal.WidgetLibrary.get_all_widgets_of_class(world, unreal.load_asset('/Game/Nocturne/UI/WBP_Title').generated_class(), True):
+    _w.get_editor_property('BtnBegin').on_clicked.broadcast()
+await asyncio.sleep(0.3)
 pc = unreal.GameplayStatics.get_player_controller(world, 0)
 await asyncio.sleep(1.0)
 

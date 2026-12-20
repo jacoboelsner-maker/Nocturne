@@ -16,6 +16,7 @@
   (bind ai_req (`HttpRequestProxyObject.CreateHttpRequestProxyObject` "http://127.0.0.1:8765/bp/ai" "GET" (make `HttpHeader`) ""))
   (set `self.Request` ai_req)
   (add `HttpRequestProxyObject.OnRequestComplete` ai_req (delegate `OnAiStatus`))
+  (`self.WatchEvidence`)   ; from bp_detective.dsl: notes a clue when its examine view opens
   (`self.ShowTitle`))
 
 (event `ShowTitle`
@@ -56,14 +57,19 @@
   (bind pause_w (`|CreateWidget` :`Class` "/Game/Nocturne/UI/WBP_Pause.WBP_Pause_C" :`OwningPlayer` ppc))
   (set `self.PauseScreen` pause_w)
   (`UserWidget.AddToViewport` pause_w 8)
-  (`GameplayStatics.SetGamePaused` self true)
+  (`GameplayStatics.SetGamePaused` true)
   (`WidgetBlueprintLibrary.SetInputMode_UIOnlyEx` ppc pause_w "DoNotLock" false)
   (set `PlayerController.bShowMouseCursor` ppc true))
 
+; While a clue is held up to look at, Escape belongs to the examine view (it closes it), not to the pause menu.
 (event `Key|P`
   (params (Key))
-  (:`Pressed` (`self.OpenPause`)))
+  (:`Pressed`
+    (if (not (`/Game/InspectionSystemPro/Blueprints/Player/BP_InspectionCharacterComponent.bInspectionMenuOpen` (`self.InspectionCharacter`)))
+      (`self.OpenPause`))))
 
 (event `Key|Escape`
   (params (Key))
-  (:`Pressed` (`self.OpenPause`)))
+  (:`Pressed`
+    (if (not (`/Game/InspectionSystemPro/Blueprints/Player/BP_InspectionCharacterComponent.bInspectionMenuOpen` (`self.InspectionCharacter`)))
+      (`self.OpenPause`))))

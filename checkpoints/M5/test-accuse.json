@@ -6,12 +6,12 @@
    "detail": ""
   },
   {
-   "name": "The accusation screen opens",
+   "name": "The accusation opens on its first step: who",
    "ok": true,
    "detail": "1"
   },
   {
-   "name": "With no one named, nothing is sent",
+   "name": "With no one named, it does not go on",
    "ok": true,
    "detail": "Name one of the three first."
   },
@@ -21,19 +21,34 @@
    "detail": "You name Enzo Rinaldi."
   },
   {
-   "name": "A name with no reasons is refused and not counted",
+   "name": "Second step: why",
    "ok": true,
-   "detail": "Not yet:  say how, when and why"
+   "detail": "You name Enzo Rinaldi."
   },
   {
-   "name": "A thin case against Enzo is Not enough",
+   "name": "A name with no reasons does not go on",
    "ok": true,
-   "detail": "Not enough / Enzo talks his way out in front of everyone, gently. No charge. By autumn he is "
+   "detail": "Say how, when and why first."
+  },
+  {
+   "name": "Third step reads the case back before it is said",
+   "ok": true,
+   "detail": "Enzo strangled Arturo with the red scarf during the blackout"
+  },
+  {
+   "name": "A thin case against Enzo ends as Not enough",
+   "ok": true,
+   "detail": "Not enough"
   },
   {
    "name": "One more try is offered",
    "ok": true,
-   "detail": "You may make your case once more before dawn."
+   "detail": ""
+  },
+  {
+   "name": "Trying again goes back to the villa",
+   "ok": true,
+   "detail": ""
   },
   {
    "name": "Accusing the wrong person gives their ending",
@@ -41,12 +56,7 @@
    "detail": "The wrong person / Lucia Vale leaves the island between two carabinieri. On the lemon walk, Enzo li"
   },
   {
-   "name": "The case is then closed",
-   "ok": true,
-   "detail": "The case is closed."
-  },
-  {
-   "name": "The screen can be put away",
+   "name": "The case is then closed: no second retry",
    "ok": true,
    "detail": ""
   }

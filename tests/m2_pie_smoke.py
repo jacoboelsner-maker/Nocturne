@@ -1,3 +1,4 @@
+import asyncio
 # M2 PIE smoke test: starts Play-in-Editor in Lvl_Parlor and checks, through real Enhanced Input
 # injection, that the player walks, that Interact on the placeholder suspect enters the interview
 # camera within 0.5 s with the interview UI up, that a typed question gets the canned reply, and
@@ -22,6 +23,11 @@ for _ in range(600):
     if world and unreal.GameplayStatics.get_player_pawn(world, 0):
         break
 pawn = unreal.GameplayStatics.get_player_pawn(world, 0)
+for _n in range(15):                      # the title screen comes first: wait for the AI line, then press Begin
+    await asyncio.sleep(0.1)
+for _w in unreal.WidgetLibrary.get_all_widgets_of_class(world, unreal.load_asset('/Game/Nocturne/UI/WBP_Title').generated_class(), True):
+    _w.get_editor_property('BtnBegin').on_clicked.broadcast()
+await asyncio.sleep(0.3)
 pc = unreal.GameplayStatics.get_player_controller(world, 0)
 check('PIE starts with the detective pawn', pawn and 'BP_Detective' in pawn.get_class().get_name(), pawn.get_class().get_name() if pawn else None)
 for _ in range(20):

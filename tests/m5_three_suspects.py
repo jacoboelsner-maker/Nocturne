@@ -1,3 +1,4 @@
+import asyncio
 # M5 three-suspects test. Needs the suspect brain running. Walks up to each of the three, starts
 # the interview with the Interact action, asks one question and checks the right person answers
 # and the notebook takes their account. Set SHOT_DIR and OUT_FILE (paths or None) before running.
@@ -21,6 +22,11 @@ try:
         if world and unreal.GameplayStatics.get_player_pawn(world, 0):
             break
     pawn = unreal.GameplayStatics.get_player_pawn(world, 0)
+    for _n in range(15):                      # the title screen comes first: wait for the AI line, then press Begin
+        await asyncio.sleep(0.1)
+    for _w in unreal.WidgetLibrary.get_all_widgets_of_class(world, unreal.load_asset('/Game/Nocturne/UI/WBP_Title').generated_class(), True):
+        _w.get_editor_property('BtnBegin').on_clicked.broadcast()
+    await asyncio.sleep(0.3)
     pc = unreal.GameplayStatics.get_player_controller(world, 0)
     await asyncio.sleep(2.0)
     for w in unreal.WidgetLibrary.get_all_widgets_of_class(world, unreal.load_asset('/Game/Nocturne/UI/WBP_KeySetup').generated_class(), True):

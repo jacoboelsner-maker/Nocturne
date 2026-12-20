@@ -3,7 +3,7 @@
 
 (event `Resume`
   (bind pc (`UserWidget.GetOwningPlayer` self))
-  (`GameplayStatics.SetGamePaused` self false)
+  (`GameplayStatics.SetGamePaused` false)
   (`WidgetBlueprintLibrary.SetInputMode_GameOnly` pc false)
   (set `PlayerController.bShowMouseCursor` pc false)
   (`Widget.RemoveFromParent` self))
@@ -22,5 +22,5 @@
   (`/Game/Nocturne/Blueprints/BP_Detective.OpenKeyScreen` det2))
 
 (event `self.BtnTitle.OnClicked`
-  (`GameplayStatics.SetGamePaused` self false)
-  (`GameplayStatics.OpenLevel` self (`KismetStringLibrary.Conv_StringToName` (`GameplayStatics.GetCurrentLevelName` self true)) true ""))
+  (`GameplayStatics.SetGamePaused` false)
+  (`GameplayStatics.OpenLevel` (`KismetStringLibrary.Conv_StringToName` (`GameplayStatics.GetCurrentLevelName` true)) true ""))

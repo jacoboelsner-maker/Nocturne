@@ -1,3 +1,4 @@
+import asyncio
 # M4 notebook test. Needs the suspect brain running (any provider). Starts Play-in-Editor, checks
 # the notebook is on screen and empty, examines the programme with the Interact action and checks
 # that the notebook names it and holds it, and that Tab's event opens and closes the panel.
@@ -25,6 +26,11 @@ try:
         if world and unreal.GameplayStatics.get_player_pawn(world, 0):
             break
     pawn = unreal.GameplayStatics.get_player_pawn(world, 0)
+    for _n in range(15):                      # the title screen comes first: wait for the AI line, then press Begin
+        await asyncio.sleep(0.1)
+    for _w in unreal.WidgetLibrary.get_all_widgets_of_class(world, unreal.load_asset('/Game/Nocturne/UI/WBP_Title').generated_class(), True):
+        _w.get_editor_property('BtnBegin').on_clicked.broadcast()
+    await asyncio.sleep(0.3)
     pc = unreal.GameplayStatics.get_player_controller(world, 0)
     await asyncio.sleep(2.0)
     for w in unreal.WidgetLibrary.get_all_widgets_of_class(world, unreal.load_asset('/Game/Nocturne/UI/WBP_KeySetup').generated_class(), True):
