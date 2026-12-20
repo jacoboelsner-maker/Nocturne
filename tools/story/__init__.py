@@ -75,7 +75,8 @@ def tokens_from_state(state) -> set[str]:
     out |= {f"has:{i}" for i in state.notebook}
     # interview:<name> = the detective has spoken to them. enzo:asked_card = Enzo has shown his card.
     out |= {f"interview:{name}" for name, s in state.suspects.items() if s.history}
-    if state.has("C02") and state.suspects["enzo"].history:
+    enzo = state.suspects["enzo"]                      # the same rule as accusation._has (D42)
+    if state.has("C02") and ("C02" in enzo.shown or "C02" in getattr(enzo, "asked", ())):
         out.add("enzo:asked_card")
     for name, s in state.suspects.items():
         out |= {f"{name}:{layer}" for layer in s.unlocked}

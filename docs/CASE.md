@@ -311,7 +311,7 @@ Outcomes:
 
 Claims that contradict this file (for example "Lucia strangled him") count against the explanation.
 
-**Opportunity needs the man himself (D41).** The programme and an unlatched door say that somebody could have crossed the terrace in the dark. Without Lucia's sighting (L3), the opportunity pillar also needs something from Enzo: his own account of the blackout (his first story, or the cigarette on the terrace), or his Assassin's card once the detective has spoken to him. A detective cannot put Enzo in that room without ever having sat down with him.
+**Opportunity needs the man himself (D41).** The programme and an unlatched door say that somebody could have crossed the terrace in the dark. Without Lucia's sighting (L3), the opportunity pillar also needs something from Enzo: his own account of the blackout (his first story, or the cigarette on the terrace), or his Assassin's card once the detective has put it to him: shown him the card, or asked him a question that names the card, the cards or the game (D42). A greeting does not count. A detective cannot put Enzo in that room without ever having sat down with him about it.
 
 **Support.** A contradiction caught on Enzo, and what he said when it was put to him (7.3, "Caught on a retreat"), may be laid beside the accusation in place of naming the evidence it was caught on. Support never earns a pillar alone: the evidence in the table must still be in the notebook and the claim must still be made in words.
 
