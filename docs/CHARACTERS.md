@@ -326,8 +326,8 @@ this is measured.
    12.99 USD, unrated), which would dress all three men; "Satin Cowl Neck Midi Dress" (GUS Studio, 13.99
    USD, unrated); "Mermaid Gown Dress" (2AwesomeWork, 34.99 USD, unrated).
 
-**Director's calls.** All six were accepted on 2026-12-20, as relayed to this thread by the coordinator.
-They are not yet in `docs/DECISIONS.md`; the session with the editor records them there:
+**Director's calls.** All six were accepted on 2026-12-20 and are recorded as D33 in `docs/DECISIONS.md`.
+The six calls:
 
 1. Lucia's gown may end at the knee if that is what the free dress gives. Her fixed answer in CASE.md is
    "a midnight-blue silk Fontana gown".

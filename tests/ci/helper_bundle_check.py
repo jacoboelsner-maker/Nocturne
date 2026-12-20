@@ -100,8 +100,12 @@ def flat(s):
 suite = unittest.TestSuite(t for t in flat(loaded) if t._testMethodName != LEFT_OUT)
 res = unittest.TextTestRunner(verbosity=1).run(suite)
 print("COUNT", res.testsRun, "skipped", len(res.skipped))
-# No test may be skipped: a skip here would mean the bundle lacks something (the SDK, say).
-sys.exit(0 if res.wasSuccessful() and res.testsRun >= 140 and not res.skipped else 1)
+# No test may be skipped for want of something: that would mean the bundle lacks it (the SDK, say).
+# One skip is expected on Windows and says nothing about the bundle: the owner-only file mode test.
+lacking = [why for _, why in res.skipped if "owner-only file mode" not in why]
+for why in lacking:
+    print("SKIPPED", why)
+sys.exit(0 if res.wasSuccessful() and res.testsRun >= 140 and not lacking else 1)
 '''
 
 CHECKS = []

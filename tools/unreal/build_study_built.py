@@ -3,6 +3,9 @@
 # dry-run tests (tests/test_scene_dry_runs.py) check and which carries later calls (the hall door
 # open at 23:00). The two have not been brought together yet: until they are, re-running
 # build_study.py in the editor would replace the built study, so run this one.
+# Two places here differ from CASE.md and are to be settled when the scripts are merged: the cheque book
+# (C09) lies on the side table by the armchair, where the case has it in the desk drawer; and the cufflink
+# (C06) lies just south of the desk's footprint, where the case has it under the desk.
 # M5: the study (docs/CASE.md, docs/EVIDENCE.md). Builds the room north of the study's French doors,
 # the desk scene, and the seven study clues (C05 to C11) as examinable evidence.
 # Folders: Study/... and StudyEvidence. Idempotent: rerunning deletes those folders and rebuilds.

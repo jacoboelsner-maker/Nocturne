@@ -145,28 +145,25 @@ script reports for every camera (eyes, hands, evidence).
 Three things shape the scripted scenes:
 
 - **The jetty is not shown.** This is the director's staging decision of 2026-12-20
-  (DECISIONS.md; ROOMS.md section 4, item 7). The opening's quarter to eleven on the jetty (OPEN_070 to OPEN_110)
+  (D22 in DECISIONS.md; ROOMS.md section 4, item 7). The opening's quarter to eleven on the jetty (OPEN_070 to OPEN_110)
   therefore plays **over black**: the 22:45 card and the notebook captions carry it. At dawn nobody
   is seen on the jetty.
 - **The hall is not built** (ROOMS.md). The key turning in the study door (OPEN_310 to OPEN_330) is
   heard over black, and Enzo's line about the key is played as he comes back into the parlor. Where
   people enter by the parlor's hall door (A6, C2), the door is already shut behind them on camera.
-- **The toast (OPEN_030 to OPEN_060) is still proposal P3.** It is over black; if it is struck,
+- **The toast (OPEN_030 to OPEN_060) is still proposal P6.** It is over black; if it is struck,
   shorten shot A1 in `sequence_values.py`.
 
-**Staging chosen here, confirmed by the director on 2026-12-20 (the staging decision in DECISIONS.md):**
+**Staging chosen here, confirmed by the director on 2026-12-20 (D22; the two camera rules are D29):**
 
 1. At dawn the launch is shown from the terrace, far off, and people leave **by the garden steps**
-   (down to the landing; the gate and whatever lies beyond are not shown). The story text has them
-   on the jetty and the jetty steps.
+   (down to the landing; the gate and whatever lies beyond are not shown).
 2. `SEQ_Dawn_Truth` shows only the card table, with no Enzo.
 3. In the opening the study's hall door stands open at 23:00 and the three come in by it. That needs
    the door leaf opened for the scene and something dark behind it, since there is no hall.
 
-**The story text still describes the old staging** in several stage directions (OPEN_070, OPEN_090,
-OPEN_320, and the jetty in DAWN_020, DAWN_T10, DAWN_E10, DAWN_N10, DAWN_WL10, DAWN_WN10). Stage
-directions are not shown to the player, so nothing wrong reaches the screen, but the story thread
-should reword them to match, or the director should say the staging here is wrong.
+**The story text follows this staging** since PR 23: the stage directions in `data/story/scenes.json` were
+reworded to match, and `tests/test_story_text.py` holds them to it.
 
 ## 4. The opening
 
