@@ -6,6 +6,7 @@ game talks to the brain in tab-separated lines and collects a suspect's reply
 by asking again every moment or so, which lets words appear as they arrive.
 
     POST /bp/turn?game=g1&suspect=lucia     body: the player's words, as typed
+         (&present=C09 puts a notebook line in front of the suspect: a confrontation)
          -> the turn's id, one line
     GET  /bp/poll?turn=ID&from=N
          -> first line  "next <N2> <done 0|1>", then one line per new event:

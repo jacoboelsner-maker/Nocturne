@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nocturne: screens of the core loop</title>
+<style>
+/*FONTS*/
+@font-face{font-family:"Jost";font-weight:300;src:url("../../art/fonts/Jost-Light.ttf")}
+@font-face{font-family:"Jost";font-weight:400;src:url("../../art/fonts/Jost-Regular.ttf")}
+@font-face{font-family:"Jost";font-weight:500;src:url("../../art/fonts/Jost-Medium.ttf")}
+@font-face{font-family:"Bodoni Moda";font-weight:500;src:url("../../art/fonts/BodoniModa-Medium.ttf")}
+@font-face{font-family:"Bodoni Moda";font-style:italic;src:url("../../art/fonts/BodoniModa-Italic.ttf")}
+@font-face{font-family:"Special Elite";src:url("../../art/fonts/SpecialElite-Regular.ttf")}
+@font-face{font-family:"Homemade Apple";src:url("../../art/fonts/HomemadeApple-Regular.ttf")}
+/*END*/
+:root{
+  --night:#0E1A3A; --sea:#14325C; --amber:#F2A33A; --candle:#FFC872; --lemon:#E8C547;
+  --red:#C2375B; --stone:#E9DCC3; --shadow:#1A1420; --ink:#141A33; --paper:#F1E7D2; --paper2:#E6D9BE;
+  --ivory:#F6F0E4; --dim:rgba(246,240,228,.62); --rule:rgba(242,163,58,.55);
+}
+*{box-sizing:border-box}
+html{background:#0a0d1c}
+body{margin:0;color:var(--ivory);font-family:"Jost",sans-serif;font-weight:400}
+header.doc{max-width:1180px;margin:0 auto;padding:56px 28px 8px}
+header.doc h1{font-family:"Bodoni Moda",serif;font-weight:500;font-size:44px;letter-spacing:.32em;margin:0 0 10px;text-transform:uppercase}
+header.doc p{color:var(--dim);font-size:17px;line-height:1.55;max-width:70ch;margin:0 0 8px}
+nav.toc{max-width:1180px;margin:18px auto 0;padding:0 28px;display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px}
+nav.toc a{color:var(--candle);text-decoration:none;border-bottom:1px solid var(--rule)}
+section.shot{max-width:1180px;margin:0 auto;padding:44px 28px 0}
+section.shot h2{font-weight:500;font-size:14px;letter-spacing:.26em;text-transform:uppercase;color:var(--amber);margin:0 0 6px}
+section.shot p.cap{color:var(--dim);font-size:16px;line-height:1.5;margin:0 0 16px;max-width:78ch}
+.wrap{position:relative;width:100%;overflow:hidden;border:1px solid rgba(246,240,228,.14);background:#000}
+.ab{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:var(--shadow)}
+body.shotmode header,body.shotmode nav,body.shotmode h2,body.shotmode p.cap,body.shotmode footer{display:none}
+body.shotmode section.shot{max-width:none;padding:0;margin:0}
+body.shotmode .wrap{border:0}
+footer{max-width:1180px;margin:0 auto;padding:40px 28px 80px;color:var(--dim);font-size:14px}
+
+/* ---------- shared pieces ---------- */
+.bg{position:absolute;inset:0}
+.bg svg{width:100%;height:100%;display:block}
+.grain{position:absolute;inset:0;opacity:.16;mix-blend-mode:overlay;pointer-events:none}
+.vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 45%,rgba(8,6,14,.72) 100%);pointer-events:none}
+.shade{position:absolute;inset:0;background:rgba(10,10,22,.72)}
+.caps{text-transform:uppercase;letter-spacing:.28em;font-weight:500}
+.key{display:inline-block;min-width:30px;padding:2px 9px;border:1px solid rgba(246,240,228,.5);border-radius:4px;font-size:15px;letter-spacing:.06em;text-align:center;color:var(--ivory);margin-right:10px}
+.btn{display:inline-flex;align-items:center;gap:6px;height:56px;padding:0 30px;border:1px solid var(--rule);color:var(--ivory);font-size:17px;letter-spacing:.2em;text-transform:uppercase;font-weight:500;background:rgba(14,26,58,.55);white-space:nowrap}
+.btn.primary{background:var(--amber);border-color:var(--amber);color:#1b1206}
+.btn.danger{background:var(--red);border-color:var(--red);color:#fff}
+.btn.quiet{border-color:transparent;background:none;color:var(--dim)}
+.btn.off{opacity:.38}
+.btn.focus{outline:2px solid var(--candle);outline-offset:4px}
+.paper{background:var(--paper);color:var(--ink);position:relative}
+.paper::after{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .1 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");pointer-events:none}
+.type{font-family:"Special Elite",monospace}
+.hand{font-family:"Homemade Apple",cursive}
+.serif{font-family:"Bodoni Moda",serif}
+
+/* ---------- title ---------- */
+.title-block{position:absolute;left:150px;top:300px}
+.title-block .over{font-size:19px;color:var(--candle)}
+.title-block h3{font-family:"Bodoni Moda",serif;font-weight:500;font-size:168px;letter-spacing:.2em;margin:18px 0 0;line-height:1;color:var(--ivory);text-shadow:0 0 60px rgba(242,163,58,.25)}
+.title-block .rule{width:560px;height:1px;background:var(--rule);margin:34px 0 30px}
+.menu{display:flex;flex-direction:column;gap:6px}
+.menu .item{font-size:27px;letter-spacing:.16em;text-transform:uppercase;padding:12px 0;color:var(--dim);display:flex;align-items:center;gap:22px}
+.menu .item.on{color:var(--ivory)}
+.menu .item.on::before{content:"";width:44px;height:1px;background:var(--amber)}
+.menu .item small{font-size:16px;letter-spacing:.08em;text-transform:none;color:var(--dim)}
+.foot{position:absolute;left:150px;right:150px;bottom:64px;display:flex;justify-content:space-between;font-size:16px;color:var(--dim);letter-spacing:.08em}
+
+/* ---------- key screen ---------- */
+.card{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:1180px;padding:54px 64px 44px;box-shadow:0 40px 120px rgba(0,0,0,.6)}
+.card h3{font-family:"Bodoni Moda",serif;font-weight:500;font-size:46px;margin:0 0 10px;letter-spacing:.01em}
+.card p.lead{font-size:21px;line-height:1.45;margin:0 0 30px;color:#3a3f57;max-width:52ch}
+.services{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:30px}
+.svc{border:1px solid rgba(20,26,51,.35);padding:20px 20px 16px;position:relative;min-height:128px}
+.svc b{display:block;font-size:26px;font-weight:500}
+.svc i{display:block;font-style:normal;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:#5b607a;margin:2px 0 18px}
+.svc span{font-size:16px;color:#3a3f57}
+.svc.on{border:2px solid var(--ink);background:#fff8e6;padding:19px 19px 15px}
+.svc .tag{position:absolute;right:14px;top:14px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;border:1px solid var(--ink);padding:2px 8px}
+.svc .saved{position:absolute;right:14px;top:14px;font-size:14px;color:#2d5a3a;font-family:"Special Elite"}
+.field label{display:block;font-size:14px;letter-spacing:.2em;text-transform:uppercase;color:#5b607a;margin-bottom:8px}
+.field .box{height:60px;border:1px solid var(--ink);background:#fffaf0;display:flex;align-items:center;padding:0 20px;font-size:26px;letter-spacing:.2em;justify-content:space-between}
+.field .box em{font-style:normal;font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:#5b607a}
+.field a{display:inline-block;margin-top:9px;font-size:16px;color:var(--ink);border-bottom:1px solid var(--ink)}
+.radios{display:flex;gap:44px;margin:26px 0 30px}
+.radio{display:flex;gap:14px;align-items:flex-start;font-size:20px}
+.radio::before{content:"";width:20px;height:20px;border:1.5px solid var(--ink);border-radius:50%;margin-top:4px;flex:none}
+.radio.on::before{background:radial-gradient(circle,var(--ink) 0 45%,transparent 50%)}
+.radio small{display:block;font-size:14px;color:#5b607a;margin-top:2px}
+.row{display:flex;align-items:center;gap:20px}
+.card .btn{border-color:var(--ink);color:var(--ink);background:none}
+.card .btn.primary{background:var(--amber);border-color:var(--ink);color:#1b1206}
+.card .btn.quiet{border-color:transparent;color:#5b607a;letter-spacing:.12em;margin-left:auto}
+.status{font-size:18px;color:#2d5a3a;font-family:"Special Elite"}
+.status.bad{color:var(--red)}
+.fine{font-size:15px;line-height:1.5;color:#5b607a;margin-top:26px;border-top:1px solid rgba(20,26,51,.2);padding-top:16px}
+.states{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:rgba(246,240,228,.12)}
+.states div{background:rgba(10,10,22,.92);padding:16px 22px;font-size:15px;line-height:1.4;color:var(--dim)}
+.states b{display:block;color:var(--candle);font-weight:500;letter-spacing:.14em;text-transform:uppercase;font-size:12px;margin-bottom:4px}
+
+/* ---------- interview ---------- */
+.plate{position:absolute;left:0;right:0;bottom:250px;text-align:center}
+.plate .who{font-size:18px;color:var(--amber)}
+.plate .who::before,.plate .who::after{content:"";display:inline-block;width:60px;height:1px;background:var(--rule);vertical-align:middle;margin:0 18px}
+.sub{position:absolute;left:50%;transform:translateX(-50%);bottom:122px;width:1240px;text-align:center;font-size:36px;line-height:1.36;font-weight:500;color:var(--ivory);text-shadow:0 2px 3px rgba(0,0,0,.95),0 0 22px rgba(0,0,0,.8);height:112px;display:flex;align-items:flex-end;justify-content:center}
+.sub .new{color:var(--candle)}
+.sub .dots{letter-spacing:.5em;color:var(--dim)}
+.lowgrad{position:absolute;left:0;right:0;bottom:0;height:520px;background:linear-gradient(transparent,rgba(8,6,14,.88) 70%)}
+.ask{position:absolute;left:430px;right:330px;bottom:44px;display:flex;align-items:flex-end;gap:26px}
+.ask .line{flex:1;border-bottom:1px solid var(--rule);padding:0 4px 10px;font-size:26px;color:var(--ivory);min-height:48px;display:flex;align-items:center;gap:14px}
+.ask .line .ph{color:rgba(246,240,228,.4)}
+.ask .line .caret{width:2px;height:28px;background:var(--amber)}
+.ask .line .you{font-size:13px;color:var(--amber);margin-right:6px}
+.ask .line.sent{color:var(--dim);font-style:italic}
+.ibtns{position:absolute;right:56px;bottom:44px;display:flex;flex-direction:column;gap:10px;align-items:flex-end}
+.tbtn{font-size:15px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);display:flex;align-items:center}
+.tbtn.on{color:var(--ivory)}
+.confront{position:absolute;left:56px;bottom:44px}
+.confront.chipped{left:430px;bottom:112px}
+.pgbtns .key,.problem .key,.card .key{border-color:rgba(20,26,51,.5);color:var(--ink)}
+.chip{display:inline-flex;align-items:center;gap:12px;background:var(--paper);color:var(--ink);font-family:"Special Elite";font-size:19px;padding:9px 16px 7px;transform:rotate(-1.2deg);box-shadow:0 6px 18px rgba(0,0,0,.5)}
+.chip small{font-family:"Jost";font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#5b607a}
+.toast{position:absolute;right:56px;top:52px;display:flex;align-items:center;gap:18px}
+.toast .slip{background:var(--paper);color:var(--ink);padding:14px 22px 11px;font-family:"Special Elite";font-size:21px;transform:rotate(1deg);box-shadow:0 8px 24px rgba(0,0,0,.5);max-width:560px}
+.toast .slip small{display:block;font-family:"Jost";font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:#5b607a;margin-bottom:4px}
+.toast .slip.red{border-left:5px solid var(--red)}
+.reveal{position:absolute;left:0;right:0;top:120px;text-align:center;font-family:"Bodoni Moda";font-style:italic;font-size:30px;color:var(--candle)}
+.tray{position:absolute;left:0;right:0;bottom:0;height:400px;background:linear-gradient(rgba(10,10,22,.0),#0a0a16 22%);padding:104px 56px 0}
+.tray h4{margin:0 0 18px;font-size:15px;color:var(--amber)}
+.tray .cards{display:flex;gap:18px}
+.ncard{width:268px;height:176px;padding:18px 18px;font-family:"Special Elite";font-size:17px;line-height:1.32;box-shadow:0 10px 26px rgba(0,0,0,.5)}
+.ncard b{display:block;font-weight:400;font-size:19px;margin-bottom:8px;border-bottom:1px solid rgba(20,26,51,.3);padding-bottom:7px}
+.ncard small{display:block;font-family:"Jost";font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#5b607a;margin-bottom:6px}
+.ncard.on{outline:3px solid var(--amber);transform:translateY(-14px)}
+.ncard.shown{opacity:.55}
+.tray .hint{position:absolute;right:56px;top:104px;font-size:15px;color:var(--dim)}
+.problem{position:absolute;left:50%;top:300px;transform:translateX(-50%);width:640px;padding:34px 40px 30px;box-shadow:0 30px 80px rgba(0,0,0,.6);border-top:5px solid var(--red)}
+.problem h4{font-family:"Bodoni Moda";font-weight:500;font-size:32px;margin:0 0 10px}
+.problem p{font-size:20px;line-height:1.45;margin:0 0 24px;color:#3a3f57}
+.problem .btn{border-color:var(--ink);color:var(--ink);background:none;height:50px}
+.problem .btn.primary{background:var(--amber)}
+
+/* ---------- notebook ---------- */
+.book{position:absolute;left:170px;top:70px;width:1580px;height:940px;background:#3a2417;border-radius:10px;padding:16px;box-shadow:0 50px 140px rgba(0,0,0,.7)}
+.book .pages{display:grid;grid-template-columns:1fr 1fr;height:100%;background:var(--paper)}
+.book .pg{position:relative;padding:44px 52px 40px;color:var(--ink);overflow:hidden}
+.book .pg.l{border-right:1px solid rgba(20,26,51,.18);box-shadow:inset -30px 0 40px -30px rgba(60,40,20,.35)}
+.book .pg.r{box-shadow:inset 30px 0 40px -30px rgba(60,40,20,.35)}
+.book .pg::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(transparent 0 39px,rgba(20,50,92,.13) 39px 40px);pointer-events:none}
+.tabs{position:absolute;left:186px;top:38px;display:flex;gap:4px;z-index:2}
+.tab{background:var(--paper2);color:var(--ink);font-size:13px;letter-spacing:.18em;text-transform:uppercase;padding:9px 16px 26px;border-radius:6px 6px 0 0;opacity:.75}
+.tab.on{background:var(--paper);opacity:1;font-weight:500}
+.tab.red{color:var(--red)}
+.pg h4{font-family:"Bodoni Moda";font-weight:500;font-size:34px;margin:0 0 4px;position:relative}
+.pg .subh{font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:#5b607a;margin-bottom:20px;position:relative}
+.entry{position:relative;display:grid;grid-template-columns:74px 1fr;gap:0 10px;padding:9px 10px 7px;margin:0 -10px;font-family:"Special Elite";font-size:19px;line-height:1.3}
+.entry time{color:#5b607a;font-size:16px;padding-top:2px}
+.entry span{display:block;font-size:15px;color:#4a4f66;margin-top:2px;font-family:"Jost";letter-spacing:.02em}
+.entry.sel{background:rgba(242,163,58,.22);outline:1px solid rgba(20,26,51,.35)}
+.entry.held{background:#fff8e6;box-shadow:0 10px 24px rgba(40,25,10,.35);transform:rotate(-1deg) translate(8px,-4px);outline:1px solid var(--ink);z-index:3}
+.entry.hover{outline:2px dashed var(--ink)}
+.entry.mine b{font-family:"Homemade Apple";font-weight:400;font-size:17px;color:#1d2a5c}
+.entry.mine.x b{color:var(--red)}
+.entry b{font-weight:400}
+.quote{font-family:"Special Elite";font-size:23px;line-height:1.45;margin:14px 0 18px;position:relative}
+.said{font-size:14px;letter-spacing:.2em;text-transform:uppercase;color:#5b607a;position:relative}
+.leads{position:relative;margin-top:26px;border-top:1px solid rgba(20,26,51,.3);padding-top:16px}
+.leads h5{margin:0 0 10px;font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:#5b607a;font-weight:500}
+.ld{display:flex;gap:14px;align-items:baseline;font-family:"Special Elite";font-size:20px;padding:7px 0}
+.ld i{font-style:normal;font-family:"Jost";font-size:13px;letter-spacing:.18em;text-transform:uppercase;border:1px solid var(--ink);padding:2px 9px;min-width:74px;text-align:center}
+.pgbtns{position:absolute;left:52px;right:52px;bottom:36px;display:flex;gap:14px;align-items:center}
+.pgbtns .btn{height:48px;border-color:var(--ink);color:var(--ink);background:var(--paper);font-size:15px;padding:0 22px}
+.pgbtns .btn.primary{background:var(--amber)}
+.pgbtns .btn.danger{background:var(--red);color:#fff;border-color:var(--red);margin-left:auto}
+.pgbtns .note{font-size:15px;color:#5b607a}
+.thread{position:absolute;inset:0;pointer-events:none;z-index:4}
+.newline{position:relative;margin-top:22px;padding:18px 20px 14px;background:#fff8e6;border-left:5px solid var(--red);box-shadow:0 8px 20px rgba(40,25,10,.25)}
+.newline small{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--red);font-weight:500}
+.newline b{display:block;font-family:"Homemade Apple";font-weight:400;font-size:25px;color:var(--red);margin:10px 0 8px;line-height:1.5}
+.newline p{font-family:"Special Elite";font-size:19px;line-height:1.4;margin:0}
+.pair{position:relative;font-family:"Special Elite";font-size:19px;line-height:1.35;padding:14px 16px;border:1px solid rgba(20,26,51,.4);background:rgba(255,248,230,.6);margin-bottom:10px}
+.pair small{display:block;font-family:"Jost";font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#5b607a;margin-bottom:4px}
+.amp{position:relative;text-align:center;font-family:"Bodoni Moda";font-style:italic;font-size:22px;color:#5b607a;margin:2px 0 8px}
+.nolink{position:relative;font-family:"Special Elite";font-size:19px;color:#5b607a;margin-top:18px}
+
+/* ---------- accusation ---------- */
+.acc-head{position:absolute;left:0;right:0;top:92px;text-align:center}
+.acc-head .step{font-size:15px;color:var(--amber)}
+.acc-head h3{font-family:"Bodoni Moda";font-weight:500;font-size:64px;margin:14px 0 8px}
+.acc-head p{font-size:21px;color:var(--dim);margin:0}
+.photos{position:absolute;left:0;right:0;top:330px;display:flex;justify-content:center;gap:56px}
+.photo{width:360px;background:var(--paper);padding:16px 16px 22px;color:var(--ink);box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.photo:nth-child(1){transform:rotate(-2deg)} .photo:nth-child(3){transform:rotate(1.6deg)}
+.photo .pic{height:380px;background:#222;overflow:hidden;filter:grayscale(.2) contrast(1.05)}
+.photo .pic svg{width:100%;height:100%;display:block}
+.photo b{display:block;font-family:"Bodoni Moda";font-weight:500;font-size:30px;margin-top:14px}
+.photo span{font-size:15px;letter-spacing:.06em;color:#4a4f66}
+.photo.on{outline:4px solid var(--red);outline-offset:6px;transform:rotate(0) translateY(-12px)}
+.acc-foot{position:absolute;left:0;right:0;bottom:70px;display:flex;justify-content:center;gap:20px;align-items:center}
+.sheet{position:absolute;left:190px;top:240px;width:980px;height:700px;padding:44px 56px}
+.sheet .to{font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:#5b607a;position:relative}
+.sheet h4{font-family:"Bodoni Moda";font-weight:500;font-size:38px;margin:6px 0 20px;position:relative}
+.sheet h4 u{text-decoration:none;border-bottom:2px solid var(--red);color:var(--red)}
+.sheet .ta{position:relative;font-family:"Special Elite";font-size:22px;line-height:40px;height:400px;background:repeating-linear-gradient(transparent 0 39px,rgba(20,50,92,.16) 39px 40px)}
+.sheet .ta .caret{display:inline-block;width:2px;height:24px;background:var(--ink);vertical-align:-4px}
+.sheet .count{position:absolute;right:56px;bottom:30px;font-size:14px;color:#5b607a;letter-spacing:.08em}
+.sheet .prompt3{position:absolute;left:56px;bottom:30px;font-size:14px;letter-spacing:.2em;text-transform:uppercase;color:#5b607a}
+.side{position:absolute;left:1210px;top:240px;width:520px}
+.side h5{margin:0 0 6px;font-size:14px;letter-spacing:.22em;text-transform:uppercase;color:var(--amber);font-weight:500}
+.side p{font-size:16px;color:var(--dim);margin:0 0 16px;line-height:1.4}
+.att{display:flex;gap:12px;align-items:center;background:var(--paper);color:var(--ink);font-family:"Special Elite";font-size:18px;padding:11px 16px 8px;margin-bottom:9px}
+.att::before{content:"";width:16px;height:16px;border:1.5px solid var(--ink);flex:none}
+.att.on::before{background:var(--ink);box-shadow:inset 0 0 0 3px var(--paper)}
+.att.off{opacity:.5}
+.confirm{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:860px;text-align:center}
+.confirm h3{font-family:"Bodoni Moda";font-weight:500;font-size:58px;margin:0 0 16px;line-height:1.15}
+.confirm h3 em{font-style:normal;color:var(--red)}
+.confirm p{font-size:22px;line-height:1.5;color:var(--dim);margin:0 0 40px}
+
+/* ---------- endings ---------- */
+.end{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.end .k{font-size:16px;color:var(--amber)}
+.end h3{font-family:"Bodoni Moda";font-weight:500;font-size:112px;letter-spacing:.06em;margin:18px 0 22px}
+.end p{font-family:"Bodoni Moda";font-style:italic;font-size:29px;line-height:1.55;max-width:1020px;margin:0 0 14px;color:var(--ivory)}
+.end .fine2{font-size:20px;letter-spacing:.5em;color:var(--dim);margin-top:30px}
+.end .row{margin-top:44px}
+.ends4{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.ends4>div{position:relative;border:1px solid rgba(246,240,228,.1);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px 70px;overflow:hidden}
+.ends4 .k{font-size:13px;color:var(--amber);position:relative}
+.ends4 h3{font-family:"Bodoni Moda";font-weight:500;font-size:62px;margin:10px 0 12px;position:relative}
+.ends4 p{font-family:"Bodoni Moda";font-style:italic;font-size:20px;line-height:1.5;margin:0;position:relative}
+.ends4 .btn{margin-top:20px;height:44px;font-size:13px;position:relative}
+
+/* ---------- pause + prompts ---------- */
+.pause{position:absolute;left:150px;top:50%;transform:translateY(-50%)}
+.pause .over{font-size:17px;color:var(--amber);margin-bottom:26px}
+.prompt{position:absolute;left:0;right:0;bottom:150px;text-align:center;font-size:21px;letter-spacing:.1em;color:var(--ivory);text-shadow:0 2px 4px #000}
+.dot{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:rgba(246,240,228,.75)}
+.three{position:absolute;left:56px;top:52px;display:flex;flex-direction:column;gap:12px;font-size:15px;color:var(--dim)}
+.three b{color:var(--candle);font-weight:500;letter-spacing:.2em;text-transform:uppercase;font-size:12px}
+</style>
+</head>
+<body>
+<header class="doc">
+  <h1>Nocturne</h1>
+  <p>The player-facing screens of the core loop, in Look A (Riviera Technicolor). Each frame is a 1920 by 1080 mockup. Backgrounds and figures are drawn stand-ins for the villa and the MetaHumans; the type, colour, layout and words are the design.</p>
+  <p>Every state of every screen is written out in <code>docs/UI_SPEC.md</code>, which also says which parts are in the game today and which are the target. Spoilers: the notebook, linking and ending frames quote the case.</p>
+</header>
+<nav class="toc" id="toc"></nav>
+<main id="main"></main>
+<footer>Fonts: Jost and Bodoni Moda (SIL Open Font License), Special Elite and Homemade Apple (Apache 2.0). Colours from docs/STYLE.md, section 1. Red is used only for the accusation, a contradiction and a failure.</footer>
+
+<script>
+/* ---------- drawn stand-ins ---------- */
+const GRAIN = `<svg class="grain" xmlns="http://www.w3.org/2000/svg"><filter id="g"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(#g)"/></svg>`;
+let uid = 0;
+function figure(who, cx, base, s) {            // a poster silhouette, lit warm from the left, cool rim on the right
+  const id = 'f' + (uid++);
+  const skin = {lucia:'#d9a27c', nico:'#c98f66', enzo:'#cf9d7d'}[who];
+  const cloth = {lucia:'#152a63', nico:'#efe6d2', enzo:'#f3ecdc'}[who];
+  const hair = {lucia:'#2a1a14', nico:'#1c1512', enzo:'#c9c9cf'}[who];
+  let extra = '', hairp = '';
+  if (who === 'lucia') {
+    hairp = `<path d="M-98,-470 C-120,-600 -30,-650 30,-640 C110,-630 130,-540 104,-460 C100,-520 60,-560 0,-560 C-50,-560 -90,-530 -98,-470Z" fill="${hair}"/><ellipse cx="20" cy="-640" rx="74" ry="46" fill="${hair}"/>`;
+    extra = `<circle cx="-86" cy="-432" r="9" fill="#f6f0e4"/><circle cx="88" cy="-432" r="9" fill="#f6f0e4"/><path d="M-30,-398 Q0,-384 32,-398 Q0,-376 -30,-398Z" fill="#C2375B"/>
+      <path d="M-70,-300 Q0,-250 70,-300" stroke="#f6f0e4" stroke-width="7" fill="none" stroke-dasharray="2 13" stroke-linecap="round"/>`;
+  } else if (who === 'nico') {
+    hairp = `<path d="M-100,-470 C-130,-590 -60,-640 10,-636 C90,-634 128,-570 100,-470 C92,-530 70,-566 0,-566 C-60,-566 -92,-530 -100,-470Z" fill="${hair}"/><circle cx="-70" cy="-600" r="34" fill="${hair}"/><circle cx="-10" cy="-626" r="38" fill="${hair}"/><circle cx="56" cy="-610" r="36" fill="${hair}"/>`;
+    extra = `<path d="M-40,-250 L0,-200 L40,-250 L24,-170 L0,-190 L-24,-170Z" fill="#1c1512"/>`;
+  } else {
+    hairp = `<path d="M-98,-480 C-112,-590 -50,-628 6,-626 C80,-624 118,-570 100,-480 C88,-540 60,-572 0,-572 C-56,-572 -88,-540 -98,-480Z" fill="${hair}"/>`;
+    extra = `<path d="M-40,-250 L0,-200 L40,-250 L24,-170 L0,-190 L-24,-170Z" fill="#1c1512"/><path d="M-46,-388 Q0,-372 46,-388" stroke="#8d8d94" stroke-width="10" fill="none" stroke-linecap="round"/>`;
+  }
+  const body = who === 'lucia'
+    ? `<path d="M-250,0 C-250,-170 -170,-240 -70,-262 L-40,-300 L40,-300 L70,-262 C170,-240 250,-170 250,0Z" fill="${skin}"/><path d="M-250,0 C-250,-150 -190,-214 -120,-236 C-80,-150 80,-150 120,-236 C190,-214 250,-150 250,0Z" fill="${cloth}"/>`
+    : `<path d="M-290,0 C-290,-190 -190,-250 -70,-272 L0,-190 L70,-272 C190,-250 290,-190 290,0Z" fill="${cloth}"/>`;
+  const shape = `${body}<rect x="-46" y="-330" width="92" height="90" fill="${skin}"/><ellipse cx="0" cy="-460" rx="98" ry="126" fill="${skin}"/>${hairp}`;
+  return `<g transform="translate(${cx},${base}) scale(${s})">
+    <defs><linearGradient id="${id}" x1="0" x2="1"><stop offset="0" stop-color="#FFC872" stop-opacity=".18"/><stop offset=".5" stop-color="#1A1420" stop-opacity=".0"/><stop offset=".82" stop-color="#1A1420" stop-opacity=".6"/><stop offset=".93" stop-color="#1A1420" stop-opacity=".5"/><stop offset="1" stop-color="#8fb0ff" stop-opacity=".75"/></linearGradient></defs>
+    <clipPath id="${id}c">${shape}</clipPath>
+    ${shape}${extra}
+    <rect x="-300" y="-700" width="600" height="700" fill="url(#${id})" clip-path="url(#${id}c)"/>
+  </g>`;
+}
+function scene(kind, who) {
+  const id = 's' + (uid++);
+  const defs = `<defs>
+    <linearGradient id="${id}w" x1="0" x2="1"><stop offset="0" stop-color="#b9772e"/><stop offset=".55" stop-color="#8a5422"/><stop offset="1" stop-color="#3a2530"/></linearGradient>
+    <linearGradient id="${id}n" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A3A"/><stop offset=".62" stop-color="#1b3a78"/><stop offset=".63" stop-color="#14325C"/><stop offset="1" stop-color="#0b1c3a"/></linearGradient>
+    <radialGradient id="${id}l"><stop offset="0" stop-color="#FFC872" stop-opacity=".95"/><stop offset=".25" stop-color="#F2A33A" stop-opacity=".5"/><stop offset="1" stop-color="#F2A33A" stop-opacity="0"/></radialGradient>
+    <radialGradient id="${id}m"><stop offset="0" stop-color="#dfe8ff" stop-opacity=".9"/><stop offset=".12" stop-color="#9fb6ff" stop-opacity=".35"/><stop offset="1" stop-color="#9fb6ff" stop-opacity="0"/></radialGradient></defs>`;
+  if (kind === 'terrace') {       // title and endings: the villa from the terrace at night
+    return `<svg viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">${defs}
+      <rect width="1920" height="1080" fill="url(#${id}n)"/><circle cx="1500" cy="250" r="420" fill="url(#${id}m)"/><circle cx="1500" cy="250" r="34" fill="#eef2ff"/>
+      <rect x="1380" y="672" width="240" height="3" fill="#cfdcff" opacity=".5"/><rect x="1420" y="700" width="160" height="2" fill="#cfdcff" opacity=".35"/><rect x="1450" y="730" width="100" height="2" fill="#cfdcff" opacity=".25"/>
+      <path d="M0,1080 L0,760 L1920,820 L1920,1080Z" fill="#141022"/>
+      <path d="M1080,1080 L1080,360 L1920,300 L1920,1080Z" fill="#2a1c26"/>
+      <path d="M1220,1080 L1220,640 A120,150 0 0 1 1460,620 L1460,1080Z" fill="#F2A33A"/><path d="M1240,1080 L1240,650 A100,130 0 0 1 1440,632 L1440,1080Z" fill="#FFC872"/>
+      <path d="M1580,1080 L1580,610 A110,150 0 0 1 1800,590 L1800,1080Z" fill="#F2A33A"/><path d="M1600,1080 L1600,620 A90,130 0 0 1 1780,602 L1780,1080Z" fill="#ffd591"/>
+      <circle cx="1340" cy="880" r="520" fill="url(#${id}l)" opacity=".5"/>
+      <g transform="translate(0,-250)"><path d="M0,300 C120,260 240,330 300,420 C220,400 120,410 0,470Z" fill="#0a1226"/><circle cx="150" cy="380" r="15" fill="#E8C547"/><circle cx="238" cy="408" r="13" fill="#E8C547"/><circle cx="70" cy="420" r="12" fill="#E8C547" opacity=".8"/></g>
+      <path d="M1700,0 C1640,120 1760,180 1920,150 L1920,0Z" fill="#7d2440"/><circle cx="1790" cy="96" r="20" fill="#C2375B"/><circle cx="1850" cy="60" r="16" fill="#C2375B"/><circle cx="1740" cy="50" r="13" fill="#C2375B"/>
+    </svg>`;
+  }
+  // parlor: warm plaster, an arch to the night, a lamp; the suspect in a close two-shot
+  const fig = who ? figure(who, 1010, 1150, 1.36) : '';
+  return `<svg viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">${defs}
+    <rect width="1920" height="1080" fill="url(#${id}w)"/>
+    <path d="M1260,1080 L1260,420 A260,330 0 0 1 1780,420 L1780,1080Z" fill="#5a3a22"/>
+    <path d="M1296,1080 L1296,430 A224,296 0 0 1 1744,430 L1744,1080Z" fill="url(#${id}n)"/>
+    <circle cx="1620" cy="330" r="240" fill="url(#${id}m)"/><circle cx="1620" cy="330" r="20" fill="#eef2ff"/>
+    <rect x="1296" y="770" width="448" height="12" fill="#5a3a22"/>
+    <circle cx="300" cy="520" r="560" fill="url(#${id}l)"/>
+    <path d="M250,560 L350,560 L380,430 L220,430Z" fill="#FFC872"/><rect x="292" y="560" width="16" height="200" fill="#3a2417"/><rect x="120" y="760" width="420" height="24" fill="#2a1a14"/>
+    <g style="filter:blur(${who ? 0 : 6}px)">${fig}</g>
+  </svg>`;
+}
+const bg = (kind, who, extra='') => `<div class="bg" ${extra}>${scene(kind, who)}</div>${GRAIN}<div class="vig"></div>`;
+const blur = 'style="filter:blur(14px) brightness(.55)"';
+const K = t => `<span class="key">${t}</span>`;
+
+/* ---------- pieces reused across frames ---------- */
+function interview(who, name, o) {
+  return `${bg('parlor', who)}<div class="lowgrad"></div>
+    ${o.toast || ''}${o.reveal ? `<div class="reveal">${o.reveal}</div>` : ''}
+    <div class="plate"><span class="who caps">${name}</span></div>
+    <div class="sub"><div>${o.sub}</div></div>
+    ${o.tray || `<div class="confront ${o.chip ? 'chipped' : ''}">${o.chip || `<span class="tbtn on">Confront with a note</span>`}</div>
+    <div class="ask"><div class="line ${o.sent ? 'sent' : ''}">${o.line}</div></div>
+    <div class="ibtns"><span class="tbtn">Notebook</span><span class="tbtn">${K('Esc')}Leave</span></div>`}
+    ${o.over || ''}`;
+}
+const ph = `<span class="ph">Ask in your own words…</span>`;
+const caret = `<span class="caret"></span>`;
+const E = (t, title, sub, cls='') => `<div class="entry ${cls}"><time>${t}</time><div><b>${title}</b>${sub ? `<span>${sub}</span>` : ''}</div></div>`;
+const tabs = on => `<div class="tabs">${['Everything','Lucia','Nico','Enzo','The villa','My reasoning'].map(t => `<span class="tab ${t===on?'on':''}">${t}</span>`).join('')}<span class="tab red">Accuse</span></div>`;
+const leftPage = (mods={}) => `<div class="pg l"><h4>Everything</h4><div class="subh">Eleven lines. It writes itself.</div>
+  ${E('23:05','The printed programme','Seen on the card table',mods.C01)}
+  ${E('23:06','The role cards','Seen on the card table',mods.C02)}
+  ${E('23:12',"Nico's account",'Nico Serra',mods.BN)}
+  ${E('23:14','Nico saw Lucia leave the study','Nico Serra',mods.T1)}
+  ${E('23:20',"Lucia's account",'Lucia Vale',mods.BL)}
+  ${E('23:31','Lucia was in the study','Lucia Vale, admitted',mods.L1)}
+  ${E('23:38','The red silk scarf','Seen in the study',mods.C05)}
+  ${E('23:40','A gold cufflink under the desk','Seen in the study',mods.C06)}
+  ${E('23:52',"Enzo's account",'Enzo Rinaldi',mods.BE)}
+  ${E('00:10','Enzo: a cigarette on the terrace','Enzo Rinaldi, his new story',mods.E1)}
+  ${E('00:18','No cigarette end','Seen in the lemon walk ashtray',mods.C16)}
+  ${mods.extra || ''}</div>`;
+
+/* ---------- the frames ---------- */
+const FRAMES = [
+['title','Title','First thing on screen. Three choices, nothing else. "AI service" opens the key screen. There is no Continue row until the game can save (a need, listed in the spec).',
+ `${bg('terrace')}
+  <div class="title-block"><div class="over caps">Capri &nbsp;·&nbsp; 18 August 1962</div><h3>NOCTURNE</h3><div class="rule"></div>
+  <div class="menu"><div class="item on">Begin the night</div><div class="item">AI service <small>Claude ····cdef</small></div><div class="item">Leave</div></div></div>
+  <div class="foot"><span>${K('↑')}${K('↓')}choose &nbsp; ${K('Enter')}select</span><span>A murder mystery for one detective</span></div>`],
+
+['key','First-launch AI key','Shown once after the title if no key is saved, and from "AI service" at any time. Words and rules follow docs/AI_KEY_SETUP.md. The strip underneath shows the other states of the status line.',
+ `${bg('terrace','',blur)}<div class="shade"></div>
+  <div class="card paper"><h3>Who gives the suspects their voices?</h3>
+   <p class="lead">Lucia, Nico and Enzo answer through an AI service. Use your own key for one of these. It stays on this PC.</p>
+   <div class="services">
+    <div class="svc on"><b>Claude</b><i>Anthropic</i><span>about $0.03 per play-through</span></div>
+    <div class="svc"><b>OpenAI</b><i>OpenAI</i><span>about $0.03 per play-through</span></div>
+    <div class="svc"><b>Grok</b><i>xAI</i><span>about $0.38 per play-through</span></div>
+    <div class="svc"><span class="tag">Free</span><b>Gemini</b><i>Google</i><span>free daily allowance</span></div>
+   </div>
+   <div class="field"><label>Your Claude key</label><div class="box"><span style="font-size:34px;letter-spacing:.12em">●●●●●●●●●●●●●●●●●●●●●●●●</span><em>Show</em></div><a>Where do I get a key?</a></div>
+   <div class="radios"><div class="radio on"><div>Faster and cheaper<small>Claude Haiku 5.5 · about $0.03</small></div></div><div class="radio"><div>Best acting<small>Claude Opus 5.5 · about $1.72</small></div></div></div>
+   <div class="row"><span class="btn">Test connection</span><span class="btn primary">Save and begin</span><span class="status">✓ Connected. First word in 0.6 s.</span><span class="btn quiet">Play without a key</span></div>
+   <div class="fine">Your key is stored in Windows Credential Manager on this PC and is sent only to Anthropic. Tip: make a key just for Nocturne and set a monthly limit on their site.</div>
+  </div>
+  <div class="states"><div><b>Nothing chosen</b>No service selected. The key box and both buttons are disabled.</div><div><b>Testing</b>"Calling Claude…" Buttons disabled until it answers.</div><div><b>Wrong service</b><span style="color:#ff8fa8">This looks like a Grok key. Choose Grok above, or paste a Claude key.</span></div><div><b>Saved before</b>The service card shows a tick and "····cdef". Settings adds "Remove this key".</div></div>`],
+
+['interview-ask','Interview: your turn','The suspect in close-up, lit by the lamp. One line to type on. The last answer stays as a subtitle until the next one starts. No panel, no portrait frame, no menu.',
+ interview('lucia','Lucia Vale',{sub:"I'm not afraid of the dark, Detective. I made four films at night.", line:`Where were you when the lights went out${caret}`})],
+
+['interview-wait','Interview: she reacts before she speaks','The question is sent. Her face moves at once (the engine’s first reaction), and the subtitle shows three quiet dots for the length of her pause. The typed line greys out; a new one can be typed and is kept until she finishes.',
+ interview('lucia','Lucia Vale',{sub:`<span class="dots">···</span>`, sent:true, line:`<span class="you caps">You</span>Nico says he saw you come out of the study.`})],
+
+['interview-stream','Interview: the answer arrives sentence by sentence','Each checked sentence is added as it is spoken; the newest is candle-coloured for a moment. At most three lines show: older sentences scroll away. When a line is worth keeping, a slip of notebook paper names it at the top right for six seconds.',
+ interview('lucia','Lucia Vale',{sub:`After dinner I went to my room, then I took the air on the terrace. <span class="new">I didn't see Arturo after dinner.</span>`, line:ph,
+   toast:`<div class="toast"><div class="slip"><small>Written in the notebook</small>Lucia's account</div></div>`})],
+
+['interview-confront','Interview: confront with a note','"Confront with a note" lays the notebook lines on the table. Pick one and it is clipped beside the question line; the next thing the player says is said with that line in front of the suspect. Lines this suspect has already been shown are dimmed, not hidden.',
+ interview('lucia','Lucia Vale',{sub:"An old friend. He's been generous to me.",
+   tray:`<div class="tray"><h4 class="caps">Put a note in front of her</h4><span class="hint">${K('←')}${K('→')}choose &nbsp; ${K('Enter')}show it &nbsp; ${K('Esc')}never mind</span>
+    <div class="cards">
+     <div class="ncard paper shown"><small>Nico Serra · shown</small><b>Nico saw Lucia leave the study</b>From the garden steps, at about twenty to eleven.</div>
+     <div class="ncard paper on"><small>Seen in the study</small><b>The cheque book stub</b>"L. — 2.000.000 — 18/8"</div>
+     <div class="ncard paper"><small>Seen in the study</small><b>The brandy glass</b>Rosso Capri lipstick. Tuberose in the air.</div>
+     <div class="ncard paper"><small>Seen in the study</small><b>A gold cufflink under the desk</b>Shaped like a perfume stopper.</div>
+     <div class="ncard paper"><small>Seen on the card table</small><b>The printed programme</b>22:45, the Assassin cuts the lights.</div>
+     <div class="ncard paper"><small>Lucia Vale</small><b>Lucia's account</b>She did not see Arturo after dinner.</div>
+    </div></div>`})],
+
+['interview-caught','Interview: caught','A note is on the table (the clipped slip, bottom left) and it breaks her story. The camera pushes in, the admission is written down with a red edge, and a reveal is one italic line at the top. Nothing else celebrates.',
+ interview('lucia','Lucia Vale',{sub:`<span class="new">Those doors are never locked. He liked to hear the sea.</span>`, line:ph,
+   chip:`<span class="chip"><small>On the table</small>Nico saw Lucia leave the study</span>`,
+   reveal:'The study can be reached from the terrace.',
+   toast:`<div class="toast"><div class="slip red"><small>Written in the notebook</small>Lucia was in the study</div></div>`})],
+
+['interview-problem','Interview: the AI service fails','One card, one sentence, one or two buttons, from the twelve cards in docs/AI_KEY_SETUP.md. The typed question stays on the line. When the turn was taken back, her reaction settles and nothing is written.',
+ interview('lucia','Lucia Vale',{sub:'', line:`Where were you when the lights went out${caret}`,
+   over:`<div class="shade" style="background:rgba(10,10,22,.5)"></div><div class="problem paper"><h4>No connection</h4><p>Nocturne could not reach Claude. Check the internet connection and try again.</p><div class="row"><span class="btn primary">Try again</span><span class="btn">AI service</span></div></div>`})],
+
+['notebook','Notebook','An ivory, leather-bound notebook. Left: every line, newest last, typed. Right: the chosen line in full, the words as they were said, and who to ask about it. Index tabs filter by person; the last tab is the accusation.',
+ `${bg('parlor','',blur)}<div class="shade" style="background:rgba(10,10,22,.6)"></div>${tabs('Everything')}
+  <div class="book"><div class="pages">${leftPage({C06:'sel'})}
+   <div class="pg r"><div class="said">Seen in the study · 23:40</div><h4>A gold cufflink under the desk</h4>
+    <div class="quote">A gold cufflink shaped like a perfume stopper, on the study floor.</div>
+    <div class="leads"><h5>Ask about</h5>
+     <div class="ld"><i>Nico</i>Have you seen this before?</div>
+     <div class="ld"><i>Lucia</i>Who wore these at dinner?</div>
+     <div class="ld"><i>Enzo</i>Is this yours?</div></div>
+    <div class="pgbtns"><span class="btn primary">${K('Enter')}Connect with another line</span><span class="note">or drag it onto one</span></div>
+   </div></div></div>`],
+
+['link-hold','Connect: one line held','Enter (or picking it up with the mouse) lifts a line off the page. The right page waits for the second. Moving over another line shows a dashed edge; Enter or dropping it there tries the pair.',
+ `${bg('parlor','',blur)}<div class="shade" style="background:rgba(10,10,22,.6)"></div>${tabs('Everything')}
+  <div class="book"><div class="pages">${leftPage({E1:'held',C16:'hover'})}
+   <div class="pg r"><div class="said">Connect two lines</div><h4>What goes with this?</h4>
+    <div class="pair"><small>Enzo Rinaldi · 00:10</small>Enzo now says he stepped onto the terrace for a cigarette during the blackout, stood by the study doors and did not go in.</div>
+    <div class="amp">and</div>
+    <div class="pair" style="border-style:dashed;color:#5b607a"><small>Seen in the lemon walk ashtray · 00:18</small>There is no Turkish cigarette end in the lemon walk ashtray: only ash and the burnt page.</div>
+    <div class="pgbtns"><span class="btn primary">${K('Enter')}Connect these two</span><span class="btn">${K('Esc')}Put it back</span></div>
+   </div></div>
+   <svg class="thread" viewBox="0 0 1580 940"><path d="M756,735 C810,650 790,430 842,345" stroke="#C2375B" stroke-width="2.5" fill="none" stroke-dasharray="1 9" stroke-linecap="round"/></svg></div>`],
+
+['link-result','Connect: a contradiction','A pair that means something writes a new line in the detective’s own hand: red for a contradiction, blue ink for a deduction. A pair that means nothing costs nothing and says only "These two don’t connect."',
+ `${bg('parlor','',blur)}<div class="shade" style="background:rgba(10,10,22,.6)"></div>${tabs('Everything')}
+  <div class="book"><div class="pages">${leftPage({E1:'sel',C16:'sel',extra:E('00:19','The cigarette that left no end','My reasoning: a contradiction','mine x')})}
+   <div class="pg r"><div class="said">Connect two lines</div><h4>They don't agree.</h4>
+    <div class="pair"><small>Enzo Rinaldi · 00:10</small>Enzo: a cigarette on the terrace</div>
+    <div class="amp">against</div>
+    <div class="pair"><small>Seen in the lemon walk ashtray · 00:18</small>No cigarette end</div>
+    <div class="newline"><small>A contradiction · written in the notebook</small><b>The cigarette that left no end</b><p>Enzo says he smoked a cigarette on the terrace, but the ashtray holds no cigarette end.</p></div>
+    <div class="leads" style="margin-top:20px"><h5>Ask about</h5><div class="ld"><i>Enzo</i>Your cigarette on the terrace</div></div>
+    <div class="nolink">When a pair means nothing: "These two don't connect."</div>
+    <div class="pgbtns"><span class="btn">${K('Esc')}Back to the page</span></div>
+   </div></div></div>`],
+
+['accuse-who','Accuse, step 1: who','Opened from the last tab of the notebook, at any time. Three photographs on the table. The accused is a choice, never a typed name.',
+ `${bg('parlor','',blur)}<div class="shade"></div>
+  <div class="acc-head"><div class="step caps">The accusation · one of three</div><h3>Who killed Arturo Vale?</h3><p>Name one. You will say why in your own words.</p></div>
+  <div class="photos">
+   <div class="photo"><div class="pic">${`<svg viewBox="0 0 360 380"><rect width="360" height="380" fill="#3a2530"/>${figure('lucia',180,420,.62)}</svg>`}</div><b>Lucia Vale</b><span>His ex-wife. A film star.</span></div>
+   <div class="photo"><div class="pic">${`<svg viewBox="0 0 360 380"><rect width="360" height="380" fill="#2c2a3a"/>${figure('nico',180,420,.62)}</svg>`}</div><b>Nico Serra</b><span>His protégé. A perfumer from Naples.</span></div>
+   <div class="photo on"><div class="pic">${`<svg viewBox="0 0 360 380"><rect width="360" height="380" fill="#3a2a22"/>${figure('enzo',180,420,.62)}</svg>`}</div><b>Enzo Rinaldi</b><span>His oldest business partner.</span></div>
+  </div>
+  <div class="acc-foot"><span class="btn quiet">${K('Esc')}Not yet</span><span class="btn primary">${K('Enter')}It was Enzo Rinaldi</span></div>`],
+
+['accuse-why','Accuse, step 2: how, when and why','A page to type on, up to 2,000 characters. On the right, the notebook lines that can be clipped to the page as support. Nothing here says which lines matter.',
+ `${bg('parlor','',blur)}<div class="shade"></div>
+  <div class="acc-head" style="top:70px"><div class="step caps">The accusation · two of three</div><h3 style="font-size:48px">Say how, when and why.</h3></div>
+  <div class="sheet paper"><div class="to">To be said in front of everyone</div><h4>I accuse <u>Enzo Rinaldi</u>.</h4>
+   <div class="ta">He cut the lights himself. The programme gave the Assassin five minutes of darkness and he held the Assassin's card. He went round by the terrace, the study doors are never locked, and strangled Arturo with the scarf from the game. The scarf smells of Cuoio Nero, and only Enzo wears it. Arturo meant to name a thief at midnight${`<span class="caret"></span>`}</div>
+   <div class="prompt3">How · When · Why</div><div class="count">412 of 2,000</div></div>
+  <div class="side"><h5>Clip notes to the page</h5><p>Optional. Only what is in your notebook can be clipped.</p>
+   <div class="att on">The printed programme</div><div class="att on">The role cards</div><div class="att on">The red silk scarf</div><div class="att on">The scent on the scarf is Cuoio Nero</div><div class="att">A gold cufflink under the desk</div><div class="att">The unlatched French doors</div><div class="att">Nico heard a struggle</div><div class="att">The cigarette that left no end</div>
+  </div>
+  <div class="acc-foot"><span class="btn quiet">${K('Esc')}Back</span><span class="btn primary">Continue</span></div>`],
+
+['accuse-confirm','Accuse, step 3: say it','The only confirmation in the game, because it cannot be undone. While the judgment is made the screen holds on one line, "The room is very quiet.", and the buttons are gone.',
+ `${bg('parlor','enzo',blur)}<div class="shade"></div>
+  <div class="confirm"><div class="caps" style="color:var(--amber);font-size:15px;margin-bottom:22px">The accusation · three of three</div><h3>Say it in front of everyone:<br><em>Enzo Rinaldi.</em></h3><p>Once said, it cannot be unsaid. Dawn is close.</p>
+  <div class="row" style="justify-content:center"><span class="btn quiet">${K('Esc')}Not yet</span><span class="btn danger">Say it</span></div></div>`],
+
+['ending-truth','Ending card: The truth','After the gathering scene, a title card in the manner of a 1962 film’s end titles. One of five. The card never shows which parts of the reasoning counted.',
+ `${bg('terrace')}<div class="shade" style="background:rgba(10,10,22,.55)"></div>
+  <div class="end"><div class="k caps">Dawn · 19 August 1962</div><h3>The truth</h3>
+  <p>Enzo hears you out. He lights a last cigarette with the gold lighter, and finishes Arturo's midnight speech himself.</p>
+  <p>The police launch comes in with the light.</p><div class="fine2 caps">Fine</div>
+  <div class="row"><span class="btn primary">Return to the title</span></div></div>`],
+
+['endings','Ending cards: the other four','"Not enough" offers one more try, once. The two wrong-person cards close on Enzo lighting a cigarette on the lemon walk.',
+ `<div class="ends4">
+   <div>${bg('terrace','',blur)}<div class="k caps">Dawn</div><h3>Enough</h3><p>Enzo is taken down to the launch, protesting with dignity. The trial will be hard.</p><span class="btn">Return to the title</span></div>
+   <div>${bg('parlor','enzo',blur)}<div class="k caps">Before dawn</div><h3>Not enough</h3><p>Enzo talks his way out in front of everyone, gently. There is still a little night left.</p><span class="btn primary">Try once more</span></div>
+   <div>${bg('parlor','lucia',blur)}<div class="k caps">Dawn</div><h3>The wrong person</h3><p>Lucia Vale goes down to the launch in a midnight-blue gown. On the lemon walk, a lighter flares.</p><span class="btn">Return to the title</span></div>
+   <div>${bg('parlor','nico',blur)}<div class="k caps">Dawn</div><h3>The wrong person</h3><p>Nico Serra goes down to the launch still shouting about a letter. On the lemon walk, a lighter flares.</p><span class="btn">Return to the title</span></div>
+  </div>`],
+
+['pause','Pause','Esc while walking. The world blurs and dims; four choices, one level deep.',
+ `${bg('parlor','',blur)}<div class="shade" style="background:rgba(10,10,22,.55)"></div>
+  <div class="pause"><div class="over caps">Paused</div><div class="menu"><div class="item on">Back to the villa</div><div class="item">Notebook</div><div class="item">AI service <small>Claude ····cdef</small></div><div class="item">Return to the title</div></div></div>
+  <div class="foot"><span>${K('↑')}${K('↓')}choose &nbsp; ${K('Enter')}select &nbsp; ${K('Esc')}back</span><span></span></div>`],
+
+['prompts','Walking: the only on-screen text','No markers, no objectives, no clock. A small dot for aim, and a one-line prompt only when something within reach can be spoken to or examined. The three one-line teaching prompts (listed top left here) each show once.',
+ `${bg('parlor','enzo')}<div class="lowgrad"></div><div class="dot"></div><div class="prompt">${K('E')}Speak to Enzo Rinaldi</div>
+  <div class="three"><b>The three prompts, each shown once</b><span>${K('E')}Speak or examine</span><span>${K('Tab')}Notebook</span><span>Type your question. ${K('Enter')}ask &nbsp;${K('Esc')}leave</span></div>
+  <div class="toast"><div class="slip"><small>Written in the notebook</small>Enzo's gold Dunhill lighter</div></div>`],
+];
+
+const main = document.getElementById('main'), toc = document.getElementById('toc');
+FRAMES.forEach(([id, title, cap, html], i) => {
+  const n = String(i + 1).padStart(2, '0');
+  toc.insertAdjacentHTML('beforeend', `<a href="#${id}">${n} ${title}</a>`);
+  main.insertAdjacentHTML('beforeend', `<section class="shot" id="${id}"><h2>${n} · ${title}</h2><p class="cap">${cap}</p><div class="wrap"><div class="ab" data-id="${n}-${id}">${html}</div></div></section>`);
+});
+function fit() {
+  document.querySelectorAll('.wrap').forEach(w => {
+    const s = w.clientWidth / 1920;
+    w.style.height = (1080 * s) + 'px';
+    w.firstElementChild.style.transform = `scale(${s})`;
+  });
+}
+if (location.hash === '#shots' || new URLSearchParams(location.search).has('shots')) document.body.classList.add('shotmode');
+addEventListener('resize', fit); fit(); document.fonts && document.fonts.ready.then(fit);
+</script>
+</body>
+</html>

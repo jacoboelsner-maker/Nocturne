@@ -1,0 +1,1141 @@
+{
+ "brain": "http://127.0.0.1:8765",
+ "screens": {
+  "WBP_Title": {
+   "path": "/Game/Nocturne/UI/WBP_Title",
+   "zorder": 5,
+   "graph": "wbp_title.dsl",
+   "variables": {
+    "Request": "object:HttpRequestProxyObject",
+    "bReady": "Boolean"
+   },
+   "events": [
+    [
+     "BtnBegin",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnAI",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnQuit",
+     "OnClicked",
+     "Button"
+    ]
+   ],
+   "tree": {
+    "type": "CanvasPanel",
+    "name": "Root",
+    "children": [
+     {
+      "type": "Border",
+      "name": "Veil",
+      "slot": {
+       "anchor": [
+        0,
+        0,
+        1,
+        1
+       ],
+       "offsets": [
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "color": "#0E1A3AB3"
+     },
+     {
+      "type": "VerticalBox",
+      "name": "Block",
+      "slot": {
+       "anchor": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "pos": [
+        150,
+        290
+       ],
+       "auto": true
+      },
+      "children": [
+       {
+        "type": "TextBlock",
+        "name": "Over",
+        "text": "Capri  ·  18 August 1962",
+        "style": "caps"
+       },
+       {
+        "type": "TextBlock",
+        "name": "Name",
+        "slot": {
+         "pad": [
+          0,
+          14,
+          0,
+          0
+         ]
+        },
+        "text": "NOCTURNE",
+        "style": "title"
+       },
+       {
+        "type": "Border",
+        "name": "Rule",
+        "slot": {
+         "pad": [
+          0,
+          30,
+          0,
+          26
+         ],
+         "h": "left"
+        },
+        "color": "rule",
+        "height": 1,
+        "width": 560
+       },
+       {
+        "type": "Button",
+        "name": "BtnBegin",
+        "var": true,
+        "slot": {
+         "h": "left"
+        },
+        "btn": "menu",
+        "children": [
+         {
+          "type": "TextBlock",
+          "name": "BtnBeginLabel",
+          "var": true,
+          "text": "Begin the night",
+          "style": "menu"
+         }
+        ]
+       },
+       {
+        "type": "HorizontalBox",
+        "name": "AiRow",
+        "slot": {
+         "h": "left"
+        },
+        "children": [
+         {
+          "type": "Button",
+          "name": "BtnAI",
+          "var": true,
+          "btn": "menu",
+          "children": [
+           {
+            "type": "TextBlock",
+            "name": "BtnAILabel",
+            "var": true,
+            "text": "AI service",
+            "style": "menu"
+           }
+          ]
+         },
+         {
+          "type": "TextBlock",
+          "name": "AiLine",
+          "var": true,
+          "slot": {
+           "v": "center"
+          },
+          "text": "",
+          "style": "small"
+         }
+        ]
+       },
+       {
+        "type": "Button",
+        "name": "BtnQuit",
+        "var": true,
+        "slot": {
+         "h": "left"
+        },
+        "btn": "menu",
+        "children": [
+         {
+          "type": "TextBlock",
+          "name": "BtnQuitLabel",
+          "var": true,
+          "text": "Leave",
+          "style": "menu"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "TextBlock",
+      "name": "Foot",
+      "slot": {
+       "anchor": [
+        1,
+        1,
+        1,
+        1
+       ],
+       "align": [
+        1,
+        1
+       ],
+       "pos": [
+        -150,
+        -64
+       ],
+       "auto": true
+      },
+      "text": "A murder mystery for one detective",
+      "style": "small"
+     }
+    ]
+   }
+  },
+  "WBP_Pause": {
+   "path": "/Game/Nocturne/UI/WBP_Pause",
+   "zorder": 8,
+   "graph": "wbp_pause.dsl",
+   "variables": {},
+   "events": [
+    [
+     "BtnResume",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnNotebook",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnAI",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnTitle",
+     "OnClicked",
+     "Button"
+    ]
+   ],
+   "tree": {
+    "type": "CanvasPanel",
+    "name": "Root",
+    "children": [
+     {
+      "type": "BackgroundBlur",
+      "name": "Blur",
+      "slot": {
+       "anchor": [
+        0,
+        0,
+        1,
+        1
+       ],
+       "offsets": [
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "blur": 14
+     },
+     {
+      "type": "Border",
+      "name": "Shade",
+      "slot": {
+       "anchor": [
+        0,
+        0,
+        1,
+        1
+       ],
+       "offsets": [
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "color": "shade_light"
+     },
+     {
+      "type": "VerticalBox",
+      "name": "Block",
+      "slot": {
+       "anchor": [
+        0,
+        0.5,
+        0,
+        0.5
+       ],
+       "align": [
+        0,
+        0.5
+       ],
+       "pos": [
+        150,
+        0
+       ],
+       "auto": true
+      },
+      "children": [
+       {
+        "type": "TextBlock",
+        "name": "Over",
+        "slot": {
+         "pad": [
+          0,
+          0,
+          0,
+          26
+         ]
+        },
+        "text": "Paused",
+        "style": "caps"
+       },
+       {
+        "type": "Button",
+        "name": "BtnResume",
+        "var": true,
+        "slot": {
+         "h": "left"
+        },
+        "btn": "menu",
+        "children": [
+         {
+          "type": "TextBlock",
+          "name": "BtnResumeLabel",
+          "var": true,
+          "text": "Back to the villa",
+          "style": "menu"
+         }
+        ]
+       },
+       {
+        "type": "Button",
+        "name": "BtnNotebook",
+        "var": true,
+        "slot": {
+         "h": "left"
+        },
+        "btn": "menu",
+        "children": [
+         {
+          "type": "TextBlock",
+          "name": "BtnNotebookLabel",
+          "var": true,
+          "text": "Notebook",
+          "style": "menu"
+         }
+        ]
+       },
+       {
+        "type": "Button",
+        "name": "BtnAI",
+        "var": true,
+        "slot": {
+         "h": "left"
+        },
+        "btn": "menu",
+        "children": [
+         {
+          "type": "TextBlock",
+          "name": "BtnAILabel",
+          "var": true,
+          "text": "AI service",
+          "style": "menu"
+         }
+        ]
+       },
+       {
+        "type": "Button",
+        "name": "BtnTitle",
+        "var": true,
+        "slot": {
+         "h": "left"
+        },
+        "btn": "menu",
+        "children": [
+         {
+          "type": "TextBlock",
+          "name": "BtnTitleLabel",
+          "var": true,
+          "text": "Return to the title",
+          "style": "menu"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "WBP_Ending": {
+   "path": "/Game/Nocturne/UI/WBP_Ending",
+   "zorder": 30,
+   "graph": "wbp_ending.dsl",
+   "variables": {},
+   "events": [
+    [
+     "BtnRetry",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnTitle",
+     "OnClicked",
+     "Button"
+    ]
+   ],
+   "tree": {
+    "type": "CanvasPanel",
+    "name": "Root",
+    "children": [
+     {
+      "type": "Border",
+      "name": "Night",
+      "slot": {
+       "anchor": [
+        0,
+        0,
+        1,
+        1
+       ],
+       "offsets": [
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "color": "#080612F2"
+     },
+     {
+      "type": "VerticalBox",
+      "name": "Card",
+      "slot": {
+       "anchor": [
+        0.5,
+        0.5,
+        0.5,
+        0.5
+       ],
+       "align": [
+        0.5,
+        0.5
+       ],
+       "pos": [
+        0,
+        0
+       ],
+       "auto": true
+      },
+      "children": [
+       {
+        "type": "TextBlock",
+        "name": "EndTitle",
+        "var": true,
+        "slot": {
+         "h": "center"
+        },
+        "text": "",
+        "style": "end",
+        "just": "center"
+       },
+       {
+        "type": "Border",
+        "name": "EndRule",
+        "slot": {
+         "pad": [
+          0,
+          30,
+          0,
+          30
+         ],
+         "h": "center"
+        },
+        "color": "rule",
+        "height": 1,
+        "width": 420
+       },
+       {
+        "type": "Border",
+        "name": "EndWidth",
+        "slot": {
+         "h": "center"
+        },
+        "color": "clear",
+        "width": 980,
+        "children": [
+         {
+          "type": "TextBlock",
+          "name": "EndText",
+          "var": true,
+          "text": "",
+          "style": "italic",
+          "wrap": true,
+          "just": "center"
+         }
+        ]
+       },
+       {
+        "type": "TextBlock",
+        "name": "Fine",
+        "var": true,
+        "slot": {
+         "pad": [
+          0,
+          44,
+          0,
+          34
+         ],
+         "h": "center"
+        },
+        "text": "Fine",
+        "style": "caps",
+        "just": "center"
+       },
+       {
+        "type": "HorizontalBox",
+        "name": "EndButtons",
+        "slot": {
+         "h": "center"
+        },
+        "children": [
+         {
+          "type": "Button",
+          "name": "BtnRetry",
+          "var": true,
+          "slot": {
+           "pad": [
+            0,
+            0,
+            16,
+            0
+           ]
+          },
+          "btn": "plain",
+          "children": [
+           {
+            "type": "TextBlock",
+            "name": "BtnRetryLabel",
+            "var": true,
+            "text": "Make your case once more",
+            "style": "btn"
+           }
+          ]
+         },
+         {
+          "type": "Button",
+          "name": "BtnTitle",
+          "var": true,
+          "slot": {
+           "v": "center"
+          },
+          "btn": "quiet",
+          "children": [
+           {
+            "type": "TextBlock",
+            "name": "BtnTitleLabel",
+            "var": true,
+            "text": "Return to the title",
+            "style": "btn_quiet"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "WBP_Accusation": {
+   "path": "/Game/Nocturne/UI/WBP_Accusation",
+   "zorder": 20,
+   "graph": "wbp_accusation.dsl",
+   "variables": {
+    "Accused": "String",
+    "AccusedName": "String",
+    "Request": "object:HttpRequestProxyObject"
+   },
+   "events": [
+    [
+     "BtnLucia",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnNico",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnEnzo",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnNext",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnBack",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnRead",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnChange",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnSay",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnEdit",
+     "OnClicked",
+     "Button"
+    ]
+   ],
+   "tree": {
+    "type": "CanvasPanel",
+    "name": "Root",
+    "children": [
+     {
+      "type": "Border",
+      "name": "Shade",
+      "slot": {
+       "anchor": [
+        0,
+        0,
+        1,
+        1
+       ],
+       "offsets": [
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "color": "#0A0A16E0"
+     },
+     {
+      "type": "Border",
+      "name": "Panel",
+      "slot": {
+       "anchor": [
+        0.5,
+        0.5,
+        0.5,
+        0.5
+       ],
+       "align": [
+        0.5,
+        0.5
+       ],
+       "pos": [
+        0,
+        0
+       ],
+       "size": [
+        1040,
+        800
+       ]
+      },
+      "color": "paper",
+      "pad": [
+       60,
+       48,
+       60,
+       40
+      ],
+      "children": [
+       {
+        "type": "VerticalBox",
+        "name": "Steps",
+        "children": [
+         {
+          "type": "Border",
+          "name": "StepWho",
+          "var": true,
+          "color": "clear",
+          "children": [
+           {
+            "type": "VerticalBox",
+            "name": "StepWhoBox",
+            "children": [
+             {
+              "type": "TextBlock",
+              "name": "WhoOver",
+              "text": "The accusation  ·  one of three",
+              "style": "p_caps"
+             },
+             {
+              "type": "TextBlock",
+              "name": "WhoHead",
+              "slot": {
+               "pad": [
+                0,
+                10,
+                0,
+                8
+               ]
+              },
+              "text": "Who killed Arturo Vale?",
+              "style": "p_h"
+             },
+             {
+              "type": "TextBlock",
+              "name": "WhoBody",
+              "slot": {
+               "pad": [
+                0,
+                0,
+                0,
+                26
+               ]
+              },
+              "text": "Name one of the three. What is in your notebook is what counts.",
+              "style": "p_body",
+              "wrap": true
+             },
+             {
+              "type": "HorizontalBox",
+              "name": "Names",
+              "children": [
+               {
+                "type": "Button",
+                "name": "BtnLucia",
+                "var": true,
+                "slot": {
+                 "pad": [
+                  0,
+                  0,
+                  16,
+                  0
+                 ]
+                },
+                "btn": "photo",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnLuciaLabel",
+                  "var": true,
+                  "text": "Lucia Vale",
+                  "style": "p_h3"
+                 }
+                ]
+               },
+               {
+                "type": "Button",
+                "name": "BtnNico",
+                "var": true,
+                "slot": {
+                 "pad": [
+                  0,
+                  0,
+                  16,
+                  0
+                 ]
+                },
+                "btn": "photo",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnNicoLabel",
+                  "var": true,
+                  "text": "Nico Serra",
+                  "style": "p_h3"
+                 }
+                ]
+               },
+               {
+                "type": "Button",
+                "name": "BtnEnzo",
+                "var": true,
+                "slot": {
+                 "pad": [
+                  0,
+                  0,
+                  16,
+                  0
+                 ]
+                },
+                "btn": "photo",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnEnzoLabel",
+                  "var": true,
+                  "text": "Enzo Rinaldi",
+                  "style": "p_h3"
+                 }
+                ]
+               }
+              ]
+             },
+             {
+              "type": "TextBlock",
+              "name": "Chosen",
+              "var": true,
+              "slot": {
+               "pad": [
+                0,
+                26,
+                0,
+                20
+               ]
+              },
+              "text": "No one named yet.",
+              "style": "p_chosen"
+             },
+             {
+              "type": "HorizontalBox",
+              "name": "WhoButtons",
+              "children": [
+               {
+                "type": "Button",
+                "name": "BtnNext",
+                "var": true,
+                "btn": "paper_primary",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnNextLabel",
+                  "var": true,
+                  "text": "Say why",
+                  "style": "btn_dark"
+                 }
+                ]
+               },
+               {
+                "type": "Button",
+                "name": "BtnBack",
+                "var": true,
+                "slot": {
+                 "pad": [
+                  8,
+                  0,
+                  0,
+                  0
+                 ],
+                 "v": "center"
+                },
+                "btn": "paper_quiet",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnBackLabel",
+                  "var": true,
+                  "text": "Not yet",
+                  "style": "p_small"
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "type": "Border",
+          "name": "StepWhy",
+          "var": true,
+          "color": "clear",
+          "hidden": true,
+          "children": [
+           {
+            "type": "VerticalBox",
+            "name": "StepWhyBox",
+            "children": [
+             {
+              "type": "TextBlock",
+              "name": "WhyOver",
+              "text": "The accusation  ·  two of three",
+              "style": "p_caps"
+             },
+             {
+              "type": "TextBlock",
+              "name": "WhyHead",
+              "var": true,
+              "slot": {
+               "pad": [
+                0,
+                10,
+                0,
+                8
+               ]
+              },
+              "text": "",
+              "style": "p_chosen"
+             },
+             {
+              "type": "TextBlock",
+              "name": "WhyBody",
+              "slot": {
+               "pad": [
+                0,
+                0,
+                0,
+                16
+               ]
+              },
+              "text": "Say how it was done, when, and why, in your own words. A few sentences will do.",
+              "style": "p_body",
+              "wrap": true
+             },
+             {
+              "type": "MultiLineEditableTextBox",
+              "name": "Reason",
+              "var": true,
+              "style": "type_big",
+              "field": "paper",
+              "height": 300,
+              "hint": "How did they do it, when, and why?"
+             },
+             {
+              "type": "TextBlock",
+              "name": "WhyNote",
+              "var": true,
+              "slot": {
+               "pad": [
+                0,
+                14,
+                0,
+                10
+               ]
+              },
+              "text": "",
+              "style": "p_body",
+              "wrap": true
+             },
+             {
+              "type": "HorizontalBox",
+              "name": "WhyButtons",
+              "children": [
+               {
+                "type": "Button",
+                "name": "BtnRead",
+                "var": true,
+                "btn": "paper_primary",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnReadLabel",
+                  "var": true,
+                  "text": "Read it back",
+                  "style": "btn_dark"
+                 }
+                ]
+               },
+               {
+                "type": "Button",
+                "name": "BtnChange",
+                "var": true,
+                "slot": {
+                 "pad": [
+                  8,
+                  0,
+                  0,
+                  0
+                 ],
+                 "v": "center"
+                },
+                "btn": "paper_quiet",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnChangeLabel",
+                  "var": true,
+                  "text": "Change the name",
+                  "style": "p_small"
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "type": "Border",
+          "name": "StepSay",
+          "var": true,
+          "color": "clear",
+          "hidden": true,
+          "children": [
+           {
+            "type": "VerticalBox",
+            "name": "StepSayBox",
+            "children": [
+             {
+              "type": "TextBlock",
+              "name": "SayOver",
+              "text": "The accusation  ·  three of three",
+              "style": "p_caps"
+             },
+             {
+              "type": "TextBlock",
+              "name": "SayHead",
+              "var": true,
+              "slot": {
+               "pad": [
+                0,
+                10,
+                0,
+                12
+               ]
+              },
+              "text": "",
+              "style": "p_chosen"
+             },
+             {
+              "type": "Border",
+              "name": "SayPage",
+              "color": "paperlit",
+              "pad": [
+               20,
+               16,
+               20,
+               16
+              ],
+              "line": [
+               "inkrule",
+               1
+              ],
+              "children": [
+               {
+                "type": "TextBlock",
+                "name": "SayReason",
+                "var": true,
+                "text": "",
+                "style": "type",
+                "wrap": true
+               }
+              ]
+             },
+             {
+              "type": "TextBlock",
+              "name": "SayWarn",
+              "slot": {
+               "pad": [
+                0,
+                22,
+                0,
+                6
+               ]
+              },
+              "text": "Say it in front of everyone. Once said, it cannot be unsaid.",
+              "style": "p_italic",
+              "wrap": true
+             },
+             {
+              "type": "TextBlock",
+              "name": "SayNote",
+              "var": true,
+              "slot": {
+               "pad": [
+                0,
+                0,
+                0,
+                12
+               ]
+              },
+              "text": "",
+              "style": "p_body",
+              "wrap": true
+             },
+             {
+              "type": "HorizontalBox",
+              "name": "SayButtons",
+              "children": [
+               {
+                "type": "Button",
+                "name": "BtnSay",
+                "var": true,
+                "btn": "paper_danger",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnSayLabel",
+                  "var": true,
+                  "text": "Say it in front of everyone",
+                  "style": "btn_light"
+                 }
+                ]
+               },
+               {
+                "type": "Button",
+                "name": "BtnEdit",
+                "var": true,
+                "slot": {
+                 "pad": [
+                  8,
+                  0,
+                  0,
+                  0
+                 ],
+                 "v": "center"
+                },
+                "btn": "paper_quiet",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnEditLabel",
+                  "var": true,
+                  "text": "Change the words",
+                  "style": "p_small"
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "blueprints": {
+  "/Game/Nocturne/Blueprints/BP_Detective": {
+   "graph": "bp_detective_ui.dsl",
+   "variables": {
+    "TitleScreen": "object:UserWidget",
+    "PauseScreen": "object:UserWidget"
+   }
+  }
+ },
+ "extra_graphs": {
+  "/Game/Nocturne/UI/WBP_KeySetup": "wbp_keysetup_ui.dsl",
+  "/Game/Nocturne/UI/WBP_Notebook": "wbp_notebook_ui.dsl"
+ }
+}
