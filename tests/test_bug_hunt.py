@@ -125,6 +125,62 @@ class TheCricketsAtThree(unittest.TestCase):
                 self.assertEqual(clock.air(clock.minutes_at(row.get("after", "23:10")))[0], 0.0, row["id"])
 
 
+class TheFiveCalls(unittest.TestCase):
+    """DECISIONS.md, D50: each chosen for a player on a first night."""
+
+    def test_after_a_verdict_the_clock_reads_the_launch_whenever_it_was_given(self):
+        engine = Engine(make("mock"), judge=False)
+        self.assertEqual(clock.reading(engine.state)[5:], (1.0, 0.0, 1.0))
+        engine.accuse("nico", "He did it in the study because he was angry about the letter.")
+        self.assertTrue(engine.state.case_closed)
+        self.assertEqual(clock.reading(engine.state)[1:4], ("420", "06:10", "over"))
+        self.assertEqual(clock.reading(engine.state)[5:], (0.0, 1.0, 3.0))      # crickets gone, birds up, the sky grey
+        self.assertLess(engine.state.clock, clock.LAST_CALL)                   # the night's own count is not rewritten
+
+    def test_enzo_showing_his_card_unasked_counts_as_the_card_asked_about(self):
+        engine = Engine(Reply("I sat here in the parlor in the dark. I'm the Assassin, Detective. Arturo's joke."))
+        said = engine.say("enzo", "Where were you when the lights went out?")
+        self.assertIn("C02", said["notebook"])
+        self.assertIn("C02", engine.state.suspects["enzo"].asked)
+        self.assertIn("enzo:asked_card", story.tokens_from_state(engine.state))
+
+    def test_the_joining_lesson_waits_for_two_lines_that_can_be_used(self):
+        from tools.suspect_brain import server
+        import tempfile
+        old = (server.GAMES, server.HINTS, server.SETTINGS, server.PROVIDER)
+        tmp = Path(tempfile.mkdtemp())
+        from tools.suspect_brain.hints import Hints
+        from tools.suspect_brain.settings import Settings
+        server.GAMES, server.HINTS, server.SETTINGS, server.PROVIDER = {}, Hints(tmp / "h.json"), Settings(tmp / "s.json"), make("mock")
+        try:
+            engine = server.game("n")
+            notes = [i for i, item in case.ITEMS.items() if item["kind"] == "note"][:2]
+            self.assertEqual(len(notes), 2)
+            engine.grant(*notes)
+
+            class Caller(server.Handler):
+                def __init__(self):
+                    self.sent = None
+
+                def _text(self, text, code=200):
+                    self.sent = text
+
+            from urllib.parse import urlparse
+            c = Caller()
+            c.command = "POST"
+            c._bp(urlparse("/bp/hint?game=n&on=entry"), b"")
+            self.assertEqual(c.sent, "")
+            engine.grant("C01", "C02")
+            c._bp(urlparse("/bp/hint?game=n&on=entry"), b"")
+            self.assertTrue(c.sent.startswith("hint" + bridge.FIELD), c.sent)
+        finally:
+            server.GAMES, server.HINTS, server.SETTINGS, server.PROVIDER = old
+
+    def test_every_room_the_clock_names_has_its_words_and_no_other(self):
+        rooms = {k.split(".", 1)[1] for k in story.load("ui_text")["strings"] if k.startswith("room.")}
+        self.assertEqual(rooms, set(clock.ROOM_NAMES))
+
+
 UNREAL = Path(__file__).resolve().parents[1] / "tools" / "unreal"
 
 

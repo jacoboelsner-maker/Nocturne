@@ -666,6 +666,11 @@ Jacob's first hand test: the game should default to a headset and speech. The sp
 - `capture_pie.py` (the nightly's room pictures) now presses Begin on the title screen, which has come first since the UI work.
 - **PC queue:** rerun `tools/unreal/ui/apply_graphs.ps1` (settings), write `bp_suspect_live.dsl` again, run `clock/place_clock.py` and `clock/apply_clock.ps1`, then the night's graph. Check in the editor: the three graphs compile (`AudioComponent.FadeIn` and `IsPlaying` are from memory of 5.9); "Keep this?" appears on a resolution change and counts down; a question at 06:00 shows the six o'clock line; the birds are heard from 05:40 and not before.
 
+## 2026-12-20 — Cloud thread: bug hunt, part 3 (the five calls left for the director, D50)
+
+- Jacob does not want to be asked about calls of this size, so the five left open in part 1 were made for a first-time player and written down as D50: the clock reads 06:10 once a verdict is given; a thing a suspect brings up unasked counts as asked about (Enzo's card); the joining lesson waits for two usable lines; saying nothing is refused before 06:00; "The garden steps" has its words and "The hall" is gone.
+- Helper and story data only; tables and `docs/STORY_TEXT.md` regenerated. **Not proven:** on stand-in models. PC: nothing to rerun except the story import when it next runs (one UI string changed).
+
 ## 2026-12-20 — Cloud thread: the grey before dawn lifts (M6-P2, D43, after the PC's first look)
 
 - The PC saw it: at clock 395 (05:45) the grey grade only took colour out, the sky stayed black and the terrace read darker than at 23:10. Cause: the moon is the sky atmosphere's only light and the data dimmed it from 1.0 to 0.5 lux over the last hour, and the grey grade had no lift.

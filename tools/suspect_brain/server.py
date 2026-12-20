@@ -284,6 +284,14 @@ def clock_door(q: dict) -> str:
 
 LAST_CALL = "lastcall"      # the answer to a question asked after 06:00: the game opens the accusation instead
 SIX = "It is six o'clock. There is only the accusation now."
+NOT_SIX = "It is not six o'clock yet. The night is still yours."
+
+
+def too_early_for_silence(engine) -> bool:
+    """Saying nothing ends the night only at the last call (D50): before 06:00 a stray request, or a key
+    pressed by mistake, must not close a case the player is still working. The engine's own silence() is
+    not tied to the hour; the tests and the story's scenes use it directly."""
+    return not engine.state.case_closed and not clock.last_call(engine.state)
 
 
 def settings_door(path: str, q: dict, text: str) -> str:
@@ -445,7 +453,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self._text(read(engine, lambda: self._bp_show(url, q, engine)))
             if url.path == "/bp/hint":      # looks at the notebook's length and answers at once, turn or no turn
                 engine = game(q.get("game", "default"), make=False)
-                return self._text(hints().on(q.get("on", ""), len(engine.state.notebook), settings().values,
+                # only lines that can be joined or put to someone: two dressing notes teach nothing (D50)
+                usable = sum(1 for e in list(engine.state.notebook.values()) if e.kind != "note")
+                return self._text(hints().on(q.get("on", ""), usable, settings().values,
                                              spoken=q.get("spoken") == "1"))
             if url.path == "/bp/achievements":  # reads the night as it stands and answers at once, like a hint
                 if q.get("all") == "1":
@@ -470,6 +480,8 @@ class Handler(BaseHTTPRequestHandler):
                     # and without end, since nothing can carry the clock further.
                     if url.path in ("/bp/observe", "/bp/link") and clock.last_call(engine.state):
                         return self._text("none" if url.path == "/bp/observe" else bridge.line("link", 0, SIX))
+                    if url.path == "/bp/silence" and too_early_for_silence(engine):
+                        return self._text(bridge.line("refused", NOT_SIX))
                     return self._text(self._bp_change(url, q, text, engine))
             return self._text("not found", 404)
         except (ValueError, KeyError, TypeError) as e:
@@ -586,6 +598,8 @@ class Handler(BaseHTTPRequestHandler):
                     return self._json({k: r.get(k) for k in ("step", "say", "accused", "text", "why") if k in r})
             if self.path == "/silence":
                 with engine.busy:
+                    if too_early_for_silence(engine):
+                        return self._json({"ok": False, "why": NOT_SIX})
                     return self._json(verdict_for_the_game(engine.silence()))
             if self.path == "/give" and TEST_ROUTES:
                 with engine.busy:

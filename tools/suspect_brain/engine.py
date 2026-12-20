@@ -405,6 +405,11 @@ class Engine:
                 told = not tripped and not error and (v["item"] in tags["clues"] or all(rx(p).search(spoken) for p in v["detect"]))
                 if v["item"] in forced or told:
                     st.nudged.pop(v["item"], None)
+                    # A thing they bring up themselves has been put to them as surely as one the detective
+                    # named (D50): Enzo showing his card unasked counts as the card asked about (D42).
+                    for i in [v["item"]] + v.get("also", []):
+                        if case.ITEMS[i].get("asked") and i not in st.asked:
+                            st.asked.append(i)
                     new += [(i, spoken) for i in [v["item"]] + v.get("also", [])]
         for item_id, quote in new:
             entry = self.state.add(item_id, suspect, quote)
