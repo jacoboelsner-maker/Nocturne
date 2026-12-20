@@ -82,6 +82,14 @@ Three additions from Jacob later the same day, all part of D13:
 
 ## Proposals (waiting for Jacob)
 
+### P10 — 2026-12-20 — Steam achievements
+
+**Status: waiting for Jacob. The list and the rules are written and tested; nothing in the game depends on them.** Achievements are outside the core loop, so under the scope rule they are a proposal. Fourteen, each marking a step of the loop itself (a first question, a first look, a good connection, a changed story, the accusation); three are hidden, and no wording names a guest or hints at the solution. The list is `data/steam/achievements.json`, the rules are written and tested but kept out of the helper that ships (`tools/release/achievement_rules.py`; no route, not in the bundle), and the files Steam takes are generated into `docs/release/steam/`. What a yes needs from Jacob: a Steamworks account and an app id (a sign-up and a fee, his alone), then the rules move into the helper with one route, and the PC session switches on the engine's Steam plugin and adds one call. Guide: `docs/release/ACHIEVEMENTS.md`. *Recommended: yes, if the game goes to Steam; they cost the player nothing and the game plays the same without them.*
+
+### P11 — 2026-12-20 — Where players' problem reports go, and whether a report may hold the last things said
+
+**Status: waiting for Jacob. The tool that gathers a report is built (`Report a problem.cmd`, `tools/release/bug_report.py`); it sends nothing.** Two choices. (1) Where a player sends the zip: a pinned Steam discussion (free, comes with the store page), a mail address Jacob makes for the game, an issue on this public repository (which also holds the solution), or a hosted crash service (a sign-up; free tiers exist). *Recommended: the Steam discussion plus one mail address; no hosted service for release.* (2) A wrong or broken answer from a suspect cannot be looked into without the words. The helper keeps no conversation text today, and `docs/release/HELPER_BUNDLE.md` promises that. The proposal: the helper keeps the last twenty exchanges in a file on the player's PC only, and the report tool asks before adding it. *Recommended: yes, asked each time, off unless the player says yes.* Details: `docs/release/BUG_REPORTS.md`.
+
 ### P5 — 2026-12-20 — A save, so a player can stop and come back
 
 **Status: waiting for Jacob (on his morning list). Nothing is built for it, by the director's call.** The game is a few hours long and today has no way to stop and continue later. A save would add one line, "Continue", to the title screen and nothing else. The brain's state already writes out as text. It is outside the five steps of the loop, so it waits here. The UI thread recommends yes, as the smallest form: one save, written when the player leaves, no slots.

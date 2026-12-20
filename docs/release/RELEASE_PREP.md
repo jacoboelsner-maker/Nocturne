@@ -9,6 +9,10 @@ A working draft, written ahead of M8 so that release is not a surprise. PLAN.md'
 | Every asset's licence is listed | Process built and enforced by a test; seven CC BY credits generated | `docs/release/CREDITS_PROCESS.md` |
 | Store materials are drafts; nothing is published | Draft written, kept out of this repository on purpose (below) | Jacob's private project files |
 | Settings menu | Requirements drafted, nothing built | `docs/release/SETTINGS_MENU.md` |
+| Steam achievements (proposal P10) | List, rules and upload files written and tested; nothing in Unreal; needs Jacob's Steamworks account | `docs/release/ACHIEVEMENTS.md` |
+| A way for players to report a problem | `Report a problem.cmd` built and tested off Windows; where reports go is proposal P11 | `docs/release/BUG_REPORTS.md` |
+| Accessibility | Audit of contrast, colour blindness, larger text and subtitles, held by tests; fixes owed are task R-4 | `docs/release/ACCESSIBILITY.md` |
+| Store art, trailer, a stranger's play-test | Briefs and scripts written | Jacob's private project files (`release/`) |
 
 ## The store-page draft is not in this repository
 
