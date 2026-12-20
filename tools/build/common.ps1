@@ -189,6 +189,28 @@ function Read-JsonFile([string]$Path) {
     try { return ([System.IO.File]::ReadAllText($Path) | ConvertFrom-Json) } catch { return $null }
 }
 
+function ConvertFrom-EditorResult([string]$Text) {
+    # A test's result, out of what the editor's Python tool said. Every in-editor test ends with its result as its last
+    # value, and the real editor answers {"returnValue": "<that value, as text>"}: JSON inside JSON. So the answer is
+    # opened layer by layer until something with "checks" is found. A bare result is accepted too. Returns $null if none.
+    if (-not $Text -or $Text -match '^(ERROR|TOOL ERROR)') { return $null }
+    $v = $null
+    try { $v = $Text | ConvertFrom-Json } catch { $v = $null }
+    for ($i = 0; $i -lt 4 -and $null -ne $v; $i++) {
+        if ($v -is [string]) {
+            try { $v = $v | ConvertFrom-Json } catch { $v = $null }
+        } elseif ($v -is [System.Management.Automation.PSCustomObject] -and $v.PSObject.Properties['checks']) {
+            return $v
+        } elseif ($v -is [System.Management.Automation.PSCustomObject] -and $v.PSObject.Properties['returnValue']) {
+            $v = $v.returnValue
+        } else {
+            $v = $null
+        }
+    }
+    if ($v -is [System.Management.Automation.PSCustomObject] -and $v.PSObject.Properties['checks']) { return $v }
+    return $null
+}
+
 function Get-FrameStats([double[]]$FrameMs, [double]$TargetFps = 60) {
     # Frame-time statistics from a list of frame times in milliseconds.
     if (-not $FrameMs -or $FrameMs.Count -lt 2) { return $null }

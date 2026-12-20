@@ -732,3 +732,10 @@ Jacob's first hand test: the game should default to a headset and speech. The sp
 - `tools/unreal/bp_suspect_live.dsl` had the same flat chain on main; the PC's nested version is taken from its branch unchanged.
 - `tests/test_ui_data.py`: every graph file is read and an `else` or `elif` that is not last in its branch fails the run (it fails on both old files).
 - The PC nested `BtnLay` itself on its branch; if the two versions clash on merge, either is right (keep the PC's, it has compiled).
+
+## 2026-12-20 — Cloud thread: the in-editor test runner reads what a test returns
+- On the PC `tools\build\editor_tests.ps1` said "No result came back" for every test, though each test, run by itself, passed and returned its checks.
+- Two causes, both in the runner. It looked for the result file first, and the tests never wrote one: they read `OUT_FILE` with `globals().get(...)`, which finds nothing if the editor runs the script inside a function (the names the runner sets are then locals). And its fallback searched the tool's answer for bare `"checks"`, but the real answer is `{"returnValue": "<the result as text>"}`, JSON inside JSON, where the quotes are escaped.
+- Now: `ConvertFrom-EditorResult` (`tools/build/common.ps1`) opens the answer layer by layer; the runner keeps a returned result as `test-<id>.json`, so the reports that read those files still find them; and the runner hands `OUT_FILE`, `SHOT_DIR`, `TARGET_FPS` and `INPUTS` over as globals too, so result files and pictures are written whichever way the editor runs the script.
+- Test: the stand-in editor (`tests/ci/fake_unreal_mcp.py`) now answers in the real shape and has `--no-out-file`; three new scenarios in `tests/ci/dry_run.ps1` (results only returned: all read, a failed check named, a test that returns nothing still says so).
+- **Not proven:** the function-wrapping is inferred from what the PC saw, not seen. If pictures are still missing after this, that guess was wrong and only the returned result is being read.
