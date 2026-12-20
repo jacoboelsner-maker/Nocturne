@@ -119,6 +119,15 @@ A dated log of every work session.
 - Director calls on connection and accusation rules recorded as D17.
 - Tests after the fixes: walk 5/5 at 118 fps, play 15/15, evidence 8/9. `checkpoints/M3.md` written; waiting for Jacob.
 
+## 2026-12-20 — Cloud thread: the in-world documents and story beats (M5 groundwork)
+- Worked outside the editor on branch `claude/project-thread-d3wki6`. No Unreal content touched. CASE.md not changed.
+- Wrote all the game's fixed text as data in `data/story/`: `evidence.json` (18 examinable things for the 15 found clues, with what is on them, what is seen up close, the notebook line and the questions each points to, plus 3 proposed pieces of dressing), `scenes.json` (the opening, the night's captions, the accusation, five endings and the dawn; 140 beats), `ambient.json` (61 short lines for walking up, passing, silence and leaving, tied to what has come out and to the hour), `ui_text.json` (interface words, subtitle rules, 31 sound captions).
+- `tools/story/` loads it, picks ambient lines and scene beats for a game state, splits speech into subtitle cues (two lines of 42), and writes nine DataTable CSVs to `data/story/csv/` and the readable `docs/STORY_TEXT.md`.
+- `tests/test_story_text.py`, 35 tests: notebook and ask-about lines are the ones in EVIDENCE.md; letters match PROPS_TEXT.md; C01 and C02 match what `place_evidence.py` already built; no object names its owner; Duvall and the sum only on C12; every written suspect line passes the live guard in the state it is allowed in; the only confession is Enzo's in "The truth"; the opening never mentions the terrace doors, the note or the cufflinks; times are CASE.md's; cues fit; tables are current.
+- Details the case does not fix are listed as proposal P3 in DECISIONS.md (how the police are called, dawn with no accusation, Arturo heard once, epilogue cards, three readable pieces of dressing).
+- Reviewer (a separate agent, read-only, no shell, so it ran no tests): APPROVE WITH FIXES, no contradiction with CASE.md found. Fixed: three "Ask about" lines now wait for what they take for granted (Lucia's sighting, Enzo's cigarette, the gold pair at dinner); a conclusion cut from the ashtray text; proposed beats really are left out by default; no police bodies in the dawn staging; P3 says which items are optional. Tests after the fixes: 35 of 35, whole suite 179.
+- **Not done:** nothing is in the editor. The CSVs have not been imported into Unreal, and `place_evidence.py` still carries its own copy of C01 and C02 (a test keeps the two the same). No line has been voiced. The judge does not yet report which pillar was missing, which the "Enough" epilogue needs.
+
 ## 2026-12-20 — Cloud thread: build, test and release automation
 - Worked outside the editor on branch `claude/project-thread-owizp3`. No Unreal content touched, CASE.md not changed. Nothing published, installed or bought.
 - **Every pull request is now tested on GitHub** (`.github/workflows/tests.yml`): `python -m tools.ci.run_python_tests` runs the unit tests, the interrogations on both stand-in models, the interrogations with the guard off (which must fail, proving the harness can), the play-through bot by six routes, and the prepared accusations. Linux and Windows, Python 3.13 and 3.11 (the version inside Unreal Engine).
@@ -129,6 +138,6 @@ A dated log of every work session.
 - **Credits process** (`tools/release/credits.py`, `docs/release/CREDITS_PROCESS.md`): CREDITS.md is the one list; the credits screen text and THIRD_PARTY_NOTICES.txt are generated from it; a test fails a pull request if they drift or a CC BY row lacks its author or link. CREDITS.md gained an "Engine, software and services" table.
 - **Release prep drafts** (`docs/release/`): settings menu requirements (60 fps presets, AI key, sound, subtitles and text, controls, how each is tested), and RELEASE_PREP.md with the gaps to a build a stranger can play. Biggest gap: nothing yet ships the Python conversation helper inside the packaged game.
 - **The repository is public.** The store-page draft was therefore written to the private project files, not here. `docs/CASE.md`, which names the killer, is public too: on Jacob's list.
-- Proposals recorded as P3 in DECISIONS.md (captions for suspects' reactions, a relaxed clock, vendor upscalers, a screen reader). None built.
+- Proposals recorded as P4 in DECISIONS.md (captions for suspects' reactions, a relaxed clock, vendor upscalers, a screen reader). None built.
 - Process note: the branch name was set by the thread, not `task/<id>`; no separate reviewer agent ran on this branch.
 

@@ -50,7 +50,7 @@ Three additions from Jacob later the same day, all part of D13:
 
 ## Proposals (waiting for Jacob)
 
-### P3 — 2026-12-20 — Four accessibility and performance options beyond the plan
+### P4 — 2026-12-20 — Four accessibility and performance options beyond the plan
 
 From the settings-menu requirements (`docs/release/SETTINGS_MENU.md`, section 8). None is built. Each needs a yes or no from Jacob.
 
@@ -58,6 +58,19 @@ From the settings-menu requirements (`docs/release/SETTINGS_MENU.md`, section 8)
 2. **A relaxed clock.** If the dawn clock runs in real time, slow readers and typists are pressed for a reason that has nothing to do with deduction. Either the clock moves only when the player acts, or a switch slows it. Touches the clock's design (M5). *Recommended: the clock never moves while the player types, reads the notebook or is in a menu; the switch only if play-testing shows a need.*
 3. **Upscalers from the graphics-card makers** (DLSS, FSR, XeSS). More frame rate on weak cards, but one plugin per maker and their plugins have lagged behind new engine versions. *Recommended: no for release; the engine's own upscaler is used.*
 4. **A screen reader for menus and the notebook.** Valuable and not small. *Recommended: no for release; say so on the store page.*
+
+### P3 — 2026-12-20 — Small story details written into the game's text
+
+The story text (`data/story/`, readable in `docs/STORY_TEXT.md`) changes nothing in CASE.md. Writing it out needed a few details the case does not fix. Items 1, 2, 3 and 7, and the two-names card in 6, are marked PROPOSED in the data and are left out unless switched on; the game plays without them. Items 4, 5, 8 and the other cards in 6 are wording that is simply there; saying no to one means rewriting those lines. Recommended: accept all.
+
+1. **How the police are called.** CASE.md gives the launch at 06:10 but not who sends for it. The opening has the detective raise Capri on the boathouse radio-telephone; the Carabinieri "put out at first light".
+2. **What happens at dawn if nobody has been accused.** At 06:00 Enzo asks the detective to "say it properly, in front of everyone", which opens the accusation. If the player still names no one, a short scene plays and the night ends as "Not enough". No fifth ending is added.
+3. **Arturo is heard once.** Three lines of his toast at dinner, over black, open the game. It needs a fourth cast voice, for those three lines only. He is never seen alive, so the note and the gold cufflinks stay hidden. The detective has no voice: their thoughts are notebook captions.
+4. **The police are a launch, an engine and boots on stone.** No faces and no voices, so no new characters.
+5. **Arturo's midnight speech and Enzo's confession.** New wording, built so the burnt fragment (C12) is word for word inside it.
+6. **Epilogue cards.** One to four lines per ending. "Enough" names the pillar that was missing, so the judge must pass that on. In "The truth", Nocturne is presented in October with two names on it; that line is the one most worth a second look.
+7. **Three pieces of dressing that can be read**, none a clue: the dinner menu on the terrace (five covers, staff to Capri), a framed 1949 Notturno advertisement with Lucia's face, and a printer's proof of the Paris invitation with one name on it. Each sends the player to one person with one question.
+8. **Small things seen up close:** a thread of white cotton in the torn cufflink, a silver rim on Enzo's onyx, an English reading under the cheque stub and the calendar.
 
 ### P2 — 2026-12-19 — Offer Google Gemini as a free way to play
 

@@ -1,0 +1,142 @@
+---,Scene,Order,Type,Speaker,Emotion,Gesture,Requires,Unless,ForEnding,At,Status,Text
+OPEN_010,OPENING,1,stage,,,,,,,,canon,"Black. The sea below a cliff, crickets, cutlery, a glass touched with a knife. The dinner is heard and never seen."
+OPEN_020,OPENING,2,card,,,,,,,,canon,"Isola di Vale, off Capri
+Saturday, 18 August 1962"
+OPEN_030,OPENING,3,line,arturo,,,,,,,proposed,"My friends. For the eighth summer running, I regret to announce that one of you will murder me tonight."
+OPEN_040,OPENING,4,sound,,,,,,,,proposed,[Laughter at the table]
+OPEN_050,OPENING,5,line,arturo,,,,,,,proposed,"Do it beautifully. At midnight I shall sit up, take my bow, and tell you who it was."
+OPEN_060,OPENING,6,line,arturo,,,,,,,proposed,"And you, Inspector. Before the lights go, walk down to the jetty and look at Capri. A detective should see the whole board before the game begins."
+OPEN_070,OPENING,7,stage,,,,,,,,canon,"Cut to the stone jetty, night. First person. Across the water the lights of Capri. Behind and above, the villa glowing amber on the cliff."
+OPEN_080,OPENING,8,card,,,,,,,,canon,22:45
+OPEN_090,OPENING,9,stage,,,,,,,,canon,"The villa goes dark, all at once. Moonlight only."
+OPEN_100,OPENING,10,caption,,,,,,,,canon,"A quarter to eleven. The villa goes dark, on the minute. The programme promised five minutes of it."
+OPEN_110,OPENING,11,caption,,,,,,,,canon,You start back up the steps by moonlight. Before you reach the top the lights come on again.
+OPEN_120,OPENING,12,card,,,,,,,,canon,22:58
+OPEN_130,OPENING,13,stage,,,,,,,,canon,"The parlor. Enzo at the drinks table, pouring. Lucia comes in through the terrace doors. Nico comes in from the garden side, by the hall. Nobody looks at anybody for long."
+OPEN_140,OPENING,14,line,enzo,warm,small_smile,,,,,canon,"There you are. Then we are all here, and it is nearly eleven. Arturo does hate to be discovered late."
+OPEN_150,OPENING,15,line,lucia,amused,quick_smile,,,,,canon,Then let us go and weep over him. I am the widow tonight. I have been practising.
+OPEN_160,OPENING,16,line,nico,bitter,bite_nail,,,,,canon,Let's have it over with.
+OPEN_170,OPENING,17,card,,,,,,,,canon,23:00
+OPEN_180,OPENING,18,stage,,,,,,,,canon,"The study, by the hall door. The tableau exactly as printed: Arturo Vale slumped across his desk, the red silk scarf at his neck. Slow dolly in. The three guests stop on the threshold as an audience does."
+OPEN_190,OPENING,19,sound,,,,,,,,canon,[Applause]
+OPEN_200,OPENING,20,line,lucia,amused,tilt_head,,,,,canon,Arturo! Who has done this to poor Arturo? There. Was that too much? He likes it too much.
+OPEN_210,OPENING,21,line,enzo,warm,open_hand,,,,,canon,"Beautifully staged, as ever. Inspector, the body is yours. You have until midnight."
+OPEN_220,OPENING,22,stage,,,,,,,,canon,First person again. The player walks to the desk. The applause thins out behind them.
+OPEN_230,OPENING,23,caption,,,,,,,,canon,He holds a pose well. He has had seven summers of practice.
+OPEN_240,OPENING,24,caption,,,,,,,,canon,The scarf is not draped. It is pulled tight.
+OPEN_250,OPENING,25,caption,,,,,,,,canon,No breath on the back of your hand. Nothing at the wrist.
+OPEN_260,OPENING,26,sound,,,,,,,,canon,[The applause stops]
+OPEN_270,OPENING,27,stage,,,,,,,,canon,The player turns from the desk. The three of them read the detective's face. Hold on each in turn.
+OPEN_280,OPENING,28,line,lucia,afraid,still,,,,,canon,"Why do you look at us like that? Arturo. Arturo, basta."
+OPEN_290,OPENING,29,line,nico,shaken,freeze,,,,,canon,"No. No, no. Nun è possibile."
+OPEN_300,OPENING,30,line,enzo,calm,still,,,,,canon,"Nobody touches him. Nobody touches anything. Come away, all of you."
+OPEN_310,OPENING,31,card,,,,,,,,canon,23:10
+OPEN_320,OPENING,32,stage,,,,,,,,canon,The hall. Enzo turns the key in the study door and puts it in his pocket. Nobody says anything about any other way in.
+OPEN_330,OPENING,33,sound,,,,,,,,canon,[A key turns in a lock]
+OPEN_340,OPENING,34,line,enzo,calm,small_smile,,,,,canon,There. The police will want it as it was. The key stays with me until they ask for it.
+OPEN_350,OPENING,35,line,nico,defensive,half_rise,,,,,canon,What police? There is no telephone. The launch is in Capri with the staff.
+OPEN_360,OPENING,36,caption,,,,,,,,proposed,The radio-telephone in the boathouse raises Capri at the third attempt. The Carabinieri will put out at first light. Ten past six.
+OPEN_370,OPENING,37,line,lucia,guarded,glance_terrace,,,,,canon,"Madonna. Until dawn, then. I shall wait in the parlor, where there is light."
+OPEN_380,OPENING,38,line,enzo,warm,turn_lighter,,,,,canon,"My dear Detective. Arturo dealt you the Inspector tonight, and the poor man has died inside his own game. Play it properly until dawn. He'd have liked that."
+OPEN_390,OPENING,39,caption,,,,,,,,canon,Four guests and a dead host. The staff in Capri. Nobody else on the island.
+OPEN_400,OPENING,40,caption,,,,,,,,canon,23:10. Seven hours to first light.
+OPEN_410,OPENING,41,card,,,,,,,,canon,NOCTURNE
+OPEN_420,OPENING,42,prompt,,,,,,,,canon,"Walk up to someone and ask, in your own words."
+OPEN_430,OPENING,43,prompt,,,,,,,,canon,Look closely at anything that interests you. The notebook keeps what matters.
+OPEN_440,OPENING,44,prompt,,,,,,,,canon,"In the notebook: join two entries, put one to a suspect, or make your accusation."
+HOUR_0000,NIGHT_HOURS,1,caption,,,,,,,00:00,canon,Midnight. The hour of the solution. Nobody sits up.
+HOUR_0200,NIGHT_HOURS,2,caption,,,,,,,02:00,canon,Two o'clock. The crickets have thinned. The sea is louder for it.
+HOUR_0400,NIGHT_HOURS,3,caption,,,,,,,04:00,canon,Four o'clock. The lamps look tired. So does everyone under them.
+HOUR_0515,NIGHT_HOURS,4,caption,,,,,,,05:15,canon,A grey line where the sea ends. Less than an hour.
+HOUR_0545,NIGHT_HOURS,5,caption,,,,,,,05:45,canon,"The sky is going pale over Capri. Whatever you mean to say, say it soon."
+R1_010,STUDY_OPENS,1,caption,,,,,,,,canon,"The study has a second door, onto the terrace. She says it is never locked."
+LAST_010,DAWN_LAST_CALL,1,sound,,,,,,,,proposed,[The parlor clock strikes six]
+LAST_020,DAWN_LAST_CALL,2,stage,,,,,,,,proposed,"The parlor in grey light, the lamps still on and no longer needed. Through the terrace doors, far out, a launch."
+LAST_030,DAWN_LAST_CALL,3,caption,,,,,,,,proposed,"Six o'clock. There is a launch on the water, and ten minutes of the night left."
+LAST_040,DAWN_LAST_CALL,4,line,enzo,calm,turn_lighter,,,,,proposed,"The Carabinieri are on the water, my dear Detective. If you have something to say, say it properly. In front of everyone. That's how Arturo's game ends."
+GATH_010,ACCUSATION_GATHER,1,stage,,,,,,,,canon,"The parlor. Lucia on the sofa, Nico on the edge of a card chair, Enzo in the armchair by the lamp. A locked-off wide shot, then each face."
+GATH_020,ACCUSATION_GATHER,2,caption,,,,,,,,canon,You ask the three of them to sit.
+GATH_030,ACCUSATION_GATHER,3,line,lucia,guarded,turn_glass,,,,,canon,"All of us in one room, and nobody acting. Arturo would have hated it."
+GATH_040,ACCUSATION_GATHER,4,line,nico,defensive,rub_fingertips,,,,,canon,"Say it. Whatever it is, say it."
+GATH_050,ACCUSATION_GATHER,5,line,enzo,warm,open_hand,,,,,canon,"The floor is yours, my dear Detective. Name your Assassin, and tell us how, when and why. That is how he always ended it."
+TRUTH_010,ENDING_THE_TRUTH,1,stage,,,,,,,,canon,Enzo has heard it out without moving. The lighter has stopped turning in his hand. Three seconds of nothing. Slow push in.
+TRUTH_020,ENDING_THE_TRUTH,2,line,enzo,cracked,still,,,,,canon,"How, when and why. You have left me nothing to correct."
+TRUTH_030,ENDING_THE_TRUTH,3,stage,,,,,,,,canon,"He takes out a cigarette and lights it with the gold lighter. The flare fills his face, exactly as it did on the lemon walk. Hold on Lucia, who has seen this before."
+TRUTH_040,ENDING_THE_TRUTH,4,sound,,,,,,,,canon,[A lighter]
+TRUTH_050,ENDING_THE_TRUTH,5,line,enzo,calm,exhale_smoke,,,,,canon,"He had a speech for midnight. He read me a line of it by candlelight, in the dark I had made for him. He was so pleased with the phrasing."
+TRUTH_060,ENDING_THE_TRUTH,6,line,enzo,calm,still,,,,,canon,"""My friends. Every summer I have died for you, and at midnight I have told you who did it. Tonight, at midnight, I tell you something true."""
+TRUTH_070,ENDING_THE_TRUTH,7,line,enzo,calm,still,,,,,canon,"""There is a thief who sits at my own table. He has sat at it for twenty-four years. He sold Nocturne to Maison Duvall, Paris, for forty million lire."""
+TRUTH_080,ENDING_THE_TRUTH,8,line,enzo,cracked,still,,,,,canon,"""Enzo, old friend. Take your bow."""
+TRUTH_090,ENDING_THE_TRUTH,9,line,enzo,calm,tap_ash,,,,,canon,"I can tell you to the lira what twenty-four years are worth, my dear Detective, because I sold them. I asked him to stop. He would not. He turned his back on me to blow out the candle."
+TRUTH_100,ENDING_THE_TRUTH,10,line,enzo,calm,still,,,,,canon,"The scarf was on the desk. It was on the programme. I killed him with his own stage property, and then I arranged him as printed."
+TRUTH_110,ENDING_THE_TRUTH,11,line,lucia,cold,level_stare,,,,,canon,And then you poured us all a drink.
+TRUTH_120,ENDING_THE_TRUTH,12,line,lucia,afraid,still,lucia:L3,,,,canon,I have always been afraid of patient men.
+TRUTH_130,ENDING_THE_TRUTH,13,line,nico,shaken,meet_eyes,,,,,canon,You always paid me on time. You were the only one who did.
+TRUTH_140,ENDING_THE_TRUTH,14,line,enzo,warm,small_smile,,,,,canon,"I did, Nico. Put it in the account. There is very little else on that side."
+TRUTH_150,ENDING_THE_TRUTH,15,stage,,,,,,,,canon,"He takes the fourth role card from his breast pocket and lays it on the card table with the other three, face up: L'ASSASSINO. He sets the lighter down beside it."
+TRUTH_160,ENDING_THE_TRUTH,16,line,enzo,calm,set_down_lighter,,,,,canon,"I shall finish this on the terrace, and when the launch comes I shall be on the jetty. You played it properly, my dear Detective. He'd have liked that."
+ENOUGH_010,ENDING_ENOUGH,1,stage,,,,,,,,canon,"Enzo listens to the end. A long exhale of smoke. The smile comes back, a little rueful."
+ENOUGH_020,ENDING_ENOUGH,2,line,enzo,caught,exhale_smoke,,,,,canon,"You argue it well, my dear Detective. A stool with two legs, and you ask a court to sit on it."
+ENOUGH_030,ENDING_ENOUGH,3,line,enzo,calm,open_hand,,,,,canon,"I shall go with the Carabinieri, naturally. One does not make a scene on a jetty. But I shall tell them what I tell you: Arturo was my friend, and you cannot show the rest."
+ENOUGH_040,ENDING_ENOUGH,4,line,lucia,guarded,touch_earring,,lucia:L3,,,canon,"Madonna. Enzo? He has been generous to me. I do not know what to think, and I am not used to that."
+ENOUGH_050,ENDING_ENOUGH,5,line,lucia,afraid,glance_door,lucia:L3,,,,canon,"I told you what I saw, Detective. I shall tell it again to anyone in a uniform. Only do not leave me in a room with him."
+ENOUGH_060,ENDING_ENOUGH,6,line,nico,shaken,look_floor,,,,,canon,Enzo is a gentleman. There must be a reason. There must be.
+ENOUGH_070,ENDING_ENOUGH,7,line,enzo,warm,small_smile,,,,,canon,"Thank you, Nico. Keep saying so. I shall need the reference."
+NOTYET_010,ENDING_NOT_ENOUGH_RETRY,1,stage,,,,,,,,canon,Enzo waits until the detective has quite finished. He does not look troubled. He looks sorry for his guest.
+NOTYET_020,ENDING_NOT_ENOUGH_RETRY,2,line,enzo,warm,small_smile,,,,,canon,My dear Detective. I am the Assassin. Arturo dealt me the card himself. Of course his game points at me; it was built to.
+NOTYET_030,ENDING_NOT_ENOUGH_RETRY,3,line,enzo,calm,turn_lighter,,,,,canon,"You have given us a feeling, and I do not blame you for it. It has been a cruel night. But a feeling is not an account. It does not balance."
+NOTYET_040,ENDING_NOT_ENOUGH_RETRY,4,line,lucia,guarded,quick_smile,,,,,canon,"That was a first reading, Detective. Not a performance."
+NOTYET_050,ENDING_NOT_ENOUGH_RETRY,5,line,nico,defensive,half_rise,,,,,canon,You can't hang a man on that. You can't hang anybody on that.
+NOTYET_060,ENDING_NOT_ENOUGH_RETRY,6,line,enzo,warm,open_hand,,,,,canon,"Pazienza. The night is not over. Bring me the how, the when and the why, and I shall listen as carefully as I did just now."
+NOTYET_070,ENDING_NOT_ENOUGH_RETRY,7,caption,,,,,,,,canon,Not enough. You may say it once more before dawn.
+NOT_010,ENDING_NOT_ENOUGH,1,stage,,,,,,,,canon,Enzo hears it out a second time with the same courtesy. Lucia looks at the terrace doors. Nico looks at the floor.
+NOT_020,ENDING_NOT_ENOUGH,2,line,enzo,warm,small_smile,,,,,canon,"You did what you could with a cruel evening, my dear Detective. I shall tell the Carabinieri so myself."
+NOT_030,ENDING_NOT_ENOUGH,3,line,enzo,calm,light_cigarette,,,,,canon,They will take our statements. They will find a house full of Arturo's jokes and no one to explain them. It is a pity. He did love an ending.
+NOT_040,ENDING_NOT_ENOUGH,4,line,lucia,grieving,look_away,,,,,canon,Seven summers he got up and bowed. I keep waiting for it.
+NOT_050,ENDING_NOT_ENOUGH,5,line,nico,bitter,look_floor,,,,,canon,So nobody did it. Fine. Nobody ever does anything in this house.
+SILENT_010,ENDING_SILENCE,1,caption,,,,,,,,proposed,You have nothing to tell them that they could write down.
+SILENT_020,ENDING_SILENCE,2,line,enzo,warm,small_smile,,,,,proposed,"No? Then we shall each tell the Carabinieri our own evening, and let them make what they can of it. You look tired, my dear Detective. Sit. It is over."
+WL_010,ENDING_WRONG_LUCIA,1,stage,,,,,,,,canon,Lucia does not move. The smile goes. Her hand comes down from her earring to her lap.
+WL_020,ENDING_WRONG_LUCIA,2,line,lucia,cold,lower_hand,,,,,canon,"So. The widow did it. Arturo wrote me that part for a joke, Detective, and you are the first person to believe it."
+WL_030,ENDING_WRONG_LUCIA,3,line,lucia,cold,level_stare,,,,,canon,"I did not hurt him. I shall say so to you, to the Carabinieri, and to every photographer in Naples, and it will change nothing. Yours is the better story."
+WL_040,ENDING_WRONG_LUCIA,4,line,nico,angry,half_rise,,,,,canon,"Her? No. No, no. She smells of tuberose and debts. Not of this."
+WL_050,ENDING_WRONG_LUCIA,5,line,enzo,warm,open_hand,,,,,canon,"Lucia, my dear, say nothing more until you have an advocate. I shall find you one. She has had a hard year, Detective. I did try to help."
+WL_060,ENDING_WRONG_LUCIA,6,line,lucia,guarded,look_away,,lucia:L3,,,canon,"Thank you, Enzo. You have always been generous to me."
+WL_061,ENDING_WRONG_LUCIA,7,line,lucia,afraid,still,lucia:L3,,,,canon,"Yes, Enzo. You have always been very patient with me."
+WN_010,ENDING_WRONG_NICO,1,stage,,,,,,,,canon,Nico is on his feet before the detective has finished. Then the colour goes out of him and he sits.
+WN_020,ENDING_WRONG_NICO,2,line,nico,furious,half_rise,,,,,canon,"Me? Me? Maronna mia. Because I shouted? Because he took my name off my own work? I shout, Detective. All my life, that is all I have ever done."
+WN_030,ENDING_WRONG_NICO,3,line,nico,afraid,meet_eyes,,,,,canon,I did not touch him. Look at my hands. They smell of iris and cheap tobacco. That is all that is on them.
+WN_040,ENDING_WRONG_NICO,4,line,lucia,cold,level_stare,,,,,canon,"A sweet, angry boy with the best nose in Italy. You have cast the easy part, Detective."
+WN_050,ENDING_WRONG_NICO,5,line,enzo,warm,open_hand,,,,,canon,"He has a temper, and tonight Arturo gave him a reason. I am sorry to have been right. Nico, you shall have an advocate. I shall see to the account myself."
+WN_060,ENDING_WRONG_NICO,6,line,nico,shaken,look_floor,,,,,canon,You see? A gentleman. He is the only one who ever paid.
+DAWN_010,DAWN_ARRIVAL,1,card,,,,,,,,canon,06:10
+DAWN_020,DAWN_ARRIVAL,2,stage,,,,,,,,canon,"The terrace at first light. The lamps inside are still on and look small. The sea is flat and the colour of slate. A grey launch comes round the point and makes for the stone jetty. The launch, its engine and boots on stone are all that is seen and heard of the police: no faces, no voices."
+DAWN_030,DAWN_ARRIVAL,3,sound,,,,,,,,canon,"[A launch engine, far off, coming nearer]"
+DAWN_040,DAWN_ARRIVAL,4,caption,,,,,,,,canon,First light. The crickets have stopped. A grey launch rounds the point from Capri.
+DAWN_050,DAWN_ARRIVAL,5,sound,,,,,,,,canon,[The engine cuts. Boots on the jetty steps]
+DAWN_060,DAWN_ARRIVAL,6,caption,,,,,,,,canon,"Ten past six. The night is over, and the game with it."
+DAWN_T10,DAWN_ARRIVAL,7,stage,,,,,,THE_TRUTH,,canon,"Enzo is already on the jetty, alone, in his white dinner jacket, hands folded, waiting as a man waits for a train. On the card table in the parlor, four role cards and a gold lighter."
+DAWN_T20,DAWN_ARRIVAL,8,card,,,,,,THE_TRUTH,,canon,"Enzo Rinaldi gave his statement on the jetty, in full, and asked only that the figures be typed correctly."
+DAWN_T30,DAWN_ARRIVAL,9,card,,,,,,THE_TRUTH,,proposed,Nocturne was presented in Paris in October. Two names appeared on it.
+DAWN_T40,DAWN_ARRIVAL,10,card,,,,,,THE_TRUTH,,canon,"Arturo Vale was murdered at his own party eight times. Once, it was solved."
+DAWN_E10,DAWN_ARRIVAL,11,stage,,,,,,ENOUGH,,canon,"Enzo walks down the jetty steps alone to the waiting launch, unhurried, as if seeing guests to their boat. He does not look back at the villa."
+DAWN_E20,DAWN_ARRIVAL,12,card,,,,,,ENOUGH,,canon,"Enzo Rinaldi left the island at ten past six, under arrest, with perfect manners."
+DAWN_E30,DAWN_ARRIVAL,13,card,,,,missing:why,,ENOUGH,,canon,The trial will be hard. Nobody has yet told the court why he should have wanted his oldest friend dead.
+DAWN_E31,DAWN_ARRIVAL,14,card,,,,missing:when,,ENOUGH,,canon,The trial will be hard. Nobody has yet put him in that room in the dark.
+DAWN_E32,DAWN_ARRIVAL,15,card,,,,missing:how,,ENOUGH,,canon,The trial will be hard. Nobody has yet put the scarf in his hands.
+DAWN_E33,DAWN_ARRIVAL,16,card,,,,,missing:why|missing:when|missing:how,ENOUGH,,canon,The trial will be hard.
+DAWN_E40,DAWN_ARRIVAL,17,card,,,,,,ENOUGH,,canon,He has engaged the best advocate in Milan.
+DAWN_N10,DAWN_ARRIVAL,18,stage,,,,,,NOT_ENOUGH,,canon,"The launch leaves again with its statements. Enzo stands at the head of the jetty steps and watches it go, then turns back to the house as its host."
+DAWN_N20,DAWN_ARRIVAL,19,card,,,,,,NOT_ENOUGH,,canon,The Carabinieri took four statements and nobody else.
+DAWN_N30,DAWN_ARRIVAL,20,card,,,,,,NOT_ENOUGH,,canon,No charge was brought for the death of Arturo Vale.
+DAWN_N40,DAWN_ARRIVAL,21,card,,,,,,NOT_ENOUGH,,canon,Enzo Rinaldi runs Casa Vale.
+DAWN_WL10,DAWN_ARRIVAL,22,stage,,,,,,WRONG_LUCIA,,canon,"Lucia goes down the jetty steps in the midnight-blue gown, chin up, playing it for a camera that is not there."
+DAWN_WL20,DAWN_ARRIVAL,23,card,,,,,,WRONG_LUCIA,,canon,"Lucia Vale left the island at ten past six, between two Carabinieri."
+DAWN_WL30,DAWN_ARRIVAL,24,card,,,,,,WRONG_LUCIA,,canon,The illustrated weeklies had their cover for a month. It was the best notice of her career.
+DAWN_WL40,DAWN_ARRIVAL,25,card,,,,,,WRONG_LUCIA,,canon,Enzo Rinaldi runs Casa Vale.
+DAWN_WN10,DAWN_ARRIVAL,26,stage,,,,,,WRONG_NICO,,canon,"Nico goes down the jetty steps in a white dinner jacket a size too large, talking, and nobody is listening."
+DAWN_WN20,DAWN_ARRIVAL,27,card,,,,,,WRONG_NICO,,canon,"Nico Serra left the island at ten past six, between two Carabinieri."
+DAWN_WN30,DAWN_ARRIVAL,28,card,,,,,,WRONG_NICO,,canon,Nocturne was presented in October as the work of Arturo Vale. No other name appeared on it.
+DAWN_WN40,DAWN_ARRIVAL,29,card,,,,,,WRONG_NICO,,canon,Enzo Rinaldi runs Casa Vale.
+DAWN_W90,DAWN_ARRIVAL,30,stage,,,,,,"WRONG_LUCIA,WRONG_NICO",,canon,"Last shot. The lemon walk in daylight, the stone ashtray on the wall. Enzo, alone, takes out a cigarette and lights it with the gold lighter. The flare on his face. He smokes it to the end. Cut to black on the sound of the sea."
+DAWN_W91,DAWN_ARRIVAL,31,sound,,,,,,"WRONG_LUCIA,WRONG_NICO",,canon,[A lighter]

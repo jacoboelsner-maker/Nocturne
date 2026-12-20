@@ -68,6 +68,7 @@ C:\Users\jacob\nocturne\                 <- this repo: design, plans, agents, to
     PITCH.md       one-page pitch
     looks\         the two candidate looks (M1)
   checkpoints\     M1.md ... M8.md, screenshots in checkpoints\M<n>\
+  data\story\      every written word in the game, as JSON and DataTable CSVs (docs\STORY_TEXT.md is the readable copy)
   tools\           Python and command-line scripts (builds, bulk jobs, tests)  [from M2]
   tests\           automated tests and scripted interrogations               [from M2]
   reports\, builds\   nightly reports and packaged builds, on the PC only (not in Git)

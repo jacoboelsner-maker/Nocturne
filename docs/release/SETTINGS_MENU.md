@@ -85,7 +85,7 @@ Every spoken line in Nocturne is written by the AI a moment before it is spoken,
 
 ## 8. Proposals, outside the plan (waiting for Jacob)
 
-Recorded in `docs/DECISIONS.md` as P3. None is built.
+Recorded in `docs/DECISIONS.md` as P4. None is built.
 
 1. **Captions for what a suspect's face and body do.** The suspects' tells are part of how the player catches a lie (a look away, a touch of the earring). A player who cannot see them well gets less of the game. The engine already emits each reaction as a tag from a closed list, so a caption such as "[Lucia touches her earring]" is cheap. It is new on-screen text, which STYLE.md keeps minimal, so it is a choice.
 2. **A relaxed clock.** If the dawn clock runs in real time, slow readers and slow typists are under pressure that has nothing to do with deduction. Option: the clock only moves when the player acts (asks, examines, connects), or a "relaxed clock" switch. This touches the design of the clock, which is M5 work.
