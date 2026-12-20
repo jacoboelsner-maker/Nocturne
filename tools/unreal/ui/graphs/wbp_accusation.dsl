@@ -158,26 +158,32 @@
     (bind lid (`KismetArrayLibrary.Array_Get` lf 1))
     (bind lname (`KismetArrayLibrary.Array_Get` lf 2))
     (`TextBlock.SetText` (`self.WhyNote`) "")
+    ; One two-way choice inside the next: the graph language has no elif, and an else must be the last thing in its if.
     (if (`KismetStringLibrary.EqualEqual_StrStr` lid (`self.Laid1`))
       (set `self.Laid1` "")
       (set `self.LaidName1` "")
-      (elif (`KismetStringLibrary.EqualEqual_StrStr` lid (`self.Laid2`))
-        (set `self.Laid2` "")
-        (set `self.LaidName2` ""))
-      (elif (`KismetStringLibrary.EqualEqual_StrStr` lid (`self.Laid3`))
-        (set `self.Laid3` "")
-        (set `self.LaidName3` ""))
-      (elif (== (`KismetStringLibrary.Len` (`self.Laid1`)) 0)
-        (set `self.Laid1` lid)
-        (set `self.LaidName1` lname))
-      (elif (== (`KismetStringLibrary.Len` (`self.Laid2`)) 0)
-        (set `self.Laid2` lid)
-        (set `self.LaidName2` lname))
-      (elif (== (`KismetStringLibrary.Len` (`self.Laid3`)) 0)
-        (set `self.Laid3` lid)
-        (set `self.LaidName3` lname))
       (else
-        (`TextBlock.SetText` (`self.WhyNote`) "Three lines at most. Take one back first.")))
+        (if (`KismetStringLibrary.EqualEqual_StrStr` lid (`self.Laid2`))
+          (set `self.Laid2` "")
+          (set `self.LaidName2` "")
+          (else
+            (if (`KismetStringLibrary.EqualEqual_StrStr` lid (`self.Laid3`))
+              (set `self.Laid3` "")
+              (set `self.LaidName3` "")
+              (else
+                (if (== (`KismetStringLibrary.Len` (`self.Laid1`)) 0)
+                  (set `self.Laid1` lid)
+                  (set `self.LaidName1` lname)
+                  (else
+                    (if (== (`KismetStringLibrary.Len` (`self.Laid2`)) 0)
+                      (set `self.Laid2` lid)
+                      (set `self.LaidName2` lname)
+                      (else
+                        (if (== (`KismetStringLibrary.Len` (`self.Laid3`)) 0)
+                          (set `self.Laid3` lid)
+                          (set `self.LaidName3` lname)
+                          (else
+                            (`TextBlock.SetText` (`self.WhyNote`) "Three lines at most. Take one back first.")))))))))))))
     (`self.ShowPick`)))
 
 (event `self.BtnBack.OnClicked`
