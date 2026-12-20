@@ -79,7 +79,9 @@ def test_red_is_on_lucias_lips_and_nowhere_else():
     assert not [c for c in colours(V['MATERIALS']) if is_red(c)]
     assert not [c for c in colours(V['MEN_WARDROBE']) if is_red(c)]
     # the scarf's red is the study set's own; it is listed in the values so that this check can see it
-    assert "'MI_Silk_Red', '%s'" % V['SCARF_RED'] in read('tools', 'unreal', 'build_study.py')
+    tint = re.search(r"tint_mi\('MI_Silk_Red', \(([0-9.]+), ([0-9.]+), ([0-9.]+)\)", read('tools', 'unreal', 'build_study.py'))
+    srgb = lambda c: round(255 * (1.055 * c ** (1 / 2.4) - 0.055 if c > 0.0031308 else 12.92 * c))
+    assert '#%02X%02X%02X' % tuple(srgb(float(g)) for g in tint.groups()) == V['SCARF_RED'] and is_red(V['SCARF_RED'])
 
 
 def test_the_gown_is_blue_and_darker_than_the_sofa_she_sits_on():
@@ -100,10 +102,12 @@ def test_cufflinks_and_earrings_are_the_case_s():
     assert sorted(p['name'] for p in by['Lucia']) == ['Earring_L', 'Earring_R']
     assert all(p['mesh'] == 'Face' and p['material'] == 'MI_Pearl' and p['recipe'] is V['PEARL_CLIP'] for p in by['Lucia'])
     assert by['Lucia'][0]['bones'][0] != by['Lucia'][1]['bones'][0]
-    # Nico: the pair is complete, both wrists, stoppers (C15), in the same material build_study.py gives C06
+    # Nico: the pair is complete, both wrists, stoppers (C15), in the same gold build_study.py gives C06
     assert sorted(p['name'] for p in by['Nico']) == ['Cufflink_L', 'Cufflink_R']
-    assert all(p['recipe'] is V['STOPPER'] and p['material'] == 'MI_Brass' for p in by['Nico'])
-    assert "BRASS, SI" in read('tools', 'unreal', 'build_study.py').split("'SI_C06_Cufflink'")[1][:80]
+    assert all(p['recipe'] is V['STOPPER'] and p['material'] == 'MI_Gold' for p in by['Nico'])
+    study = read('tools', 'unreal', 'build_study.py')
+    assert "GOLD = tint_mi('MI_Gold', (1.0, 0.72, 0.28), 0.25, metal=1.0)" in study and '(link, GOLD)' in study
+    assert V['MATERIALS']['MI_Gold'] == ('#FFDD90', 0.25, 1.0), 'the same gold, if dress_characters.py has to make it'
     # Enzo: plain black onyx, both wrists, no gold and not a stopper (C03)
     assert sorted(p['name'] for p in by['Enzo']) == ['Cufflink_L', 'Cufflink_R']
     assert all(p['recipe'] is V['ONYX_LINK'] and p['material'] == 'MI_Onyx' for p in by['Enzo'])
@@ -336,7 +340,7 @@ def test_dress_characters_pins_every_piece_and_reruns_cleanly():
     pieces = {a.label: a for a in w.actors if a.folder == 'Characters/Jewellery'}
     assert len(pieces) == 2 * 1 + 2 * 3 + 2 * 1, 'two pearls, two three-part stoppers, two onyx discs'
     want = {'Lucia': ('Face', 'MI_Pearl', {'FACIAL_L_Ear', 'FACIAL_R_Ear'}),
-            'Nico': ('Body', 'MI_Brass', {'lowerarm_twist_01_l', 'lowerarm_twist_01_r'}),
+            'Nico': ('Body', 'MI_Gold', {'lowerarm_twist_01_l', 'lowerarm_twist_01_r'}),
             'Enzo': ('Body', 'MI_Onyx', {'lowerarm_twist_01_l', 'lowerarm_twist_01_r'})}
     for name, (mesh, material, bones) in want.items():
         roots = [a for label, a in pieces.items() if label.startswith(name + '_') and label.endswith('_0')]

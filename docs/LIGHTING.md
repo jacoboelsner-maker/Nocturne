@@ -30,7 +30,7 @@ get a wider exposure, as eyes do, and each volume blends over a few steps at its
 |---|---|---|---|---|---|---|
 | Parlor | Two standard lamps, desk lamp, sconce, card-table candle, mantel candles, radio dial | 2700 K lamps, 1900 K candles | 3 (two lamps, one candle) | -2.6 | none | `dress_parlor.py` |
 | Terrace | Two wall lanterns, two candles on the dinner table, spill from the three arches, the moon | 2700 K, 1900 K | 1 (one table candle) | -2.2 (global) | none | `dress_parlor.py`, `build_grounds.py` |
-| Study | Desk lamp, the moon through the French doors. The blackout candle is out (D18) | 2700 K | 1 | -2.8 | none | whoever builds the study (`build_study.py` as reference) |
+| Study (as built) | Desk lamp, one soft shadowless fill so the bookcases read, the moon through the French doors. No candle (D30) | 2600 K lamp, 3000 K fill | 1 | -2.6 | none | `build_study.py` |
 | Lemon walk | The moon only. **No light east of x = 630** | cool | 0 | -1.5 | shadows to blue, saturation just under 1, vignette 0.45 | `build_room_post.py` |
 | Garden steps | The moon, spill from the parlor | cool | 0 | -1.8 | shadows to blue, vignette 0.40 | `build_room_post.py` |
 | Jetty (not built: the jetty is never shown, `BUILD_JETTY_SET` stays False; values kept for reference) | One oil lantern, the moon on the water, Capri's lights | 2200 K | 1 | -1.2 | bloom 0.9, shadows to blue, vignette 0.50, grain 0.30 | `build_vista.py`, `build_room_post.py` |

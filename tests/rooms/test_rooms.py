@@ -1,4 +1,4 @@
-"""Dry-run checks for the room build scripts (tools/unreal/build_study.py, build_grounds.py, build_service_passage.py).
+"""Dry-run checks for the room build scripts (tools/unreal/build_study.py, the study as built in the level, build_grounds.py, build_service_passage.py).
 
 Runs outside Unreal against tests/rooms/fake_unreal.py. What it proves and what it does not is written at
 the top of that file. Run:  python3 tests/rooms/test_rooms.py   (or pytest tests/rooms)
@@ -14,7 +14,7 @@ import fake_unreal as fu  # noqa: E402
 T = os.path.join(ROOT, 'tools', 'unreal') + os.sep
 KIT = T + 'villa_kit.py'
 ROOMS = {
-    'study': [KIT, T + 'study_values.py', T + 'build_study.py'],
+    'study': [T + 'dress_parlor_values.py', T + 'study_values.py', T + 'build_study.py'],     # stands alone: no kit
     'grounds': [KIT, T + 'grounds_values.py', T + 'build_grounds.py'],
     'passage': [KIT, T + 'passage_values.py', T + 'build_service_passage.py'],
     'vista': [KIT, T + 'vista_values.py', T + 'build_vista.py'],
@@ -94,6 +94,8 @@ def test_scripts_run_with_and_without_the_free_meshes_and_rerun_cleanly():
             assert r['pieces'] > 20 or room == 'post', room
             if installed == 'none':
                 assert not r['fab_used'], room
+            elif room == 'study':
+                assert len(r['fab_used']) == 13, 'desk, two chairs, lamp, decanter, tree, clock and six bookcases'
         _cache.clear()
 
 
@@ -109,53 +111,86 @@ def test_labels_are_unique_inside_each_room():
                 seen[a.label] = root
 
 
-def test_study_evidence_sits_where_the_case_says():
+def evidence(w):
+    return {a.tags[0]: a for a in w.actors if 'Evidence' in a.tags and a.folder == 'StudyEvidence'}
+
+
+def test_study_evidence_sits_where_the_level_has_it():
     w, r = build('none')
-    m = marks(w)
+    ev = evidence(w)
     d = r['study']['desk']
-    for c in ('C05', 'C06', 'C07', 'C08', 'C09', 'C10', 'C11'):
-        assert 'Mark_' + c in m, c
-        a = m['Mark_' + c]
-        assert 630 < a.loc.x < 1400 and -150 < a.loc.y <= 400, c
-    on_top = lambda a: d['x0'] <= a.loc.x <= d['x1'] and d['y0'] <= a.loc.y <= d['y1'] and abs(a.loc.z - d['top']) < 15
+    assert sorted(ev) == ['C05', 'C06', 'C07', 'C08', 'C09', 'C10', 'C11']
+    for c, a in ev.items():
+        assert 630 < a.loc.x < 1400 and -200 < a.loc.y <= 400, c
+        assert [a.loc.x, a.loc.y, a.loc.z] == r['study']['places'][c], c
+    on_top = lambda a: d['x0'] <= a.loc.x <= d['x1'] and d['y0'] <= a.loc.y <= d['y1'] and 0 <= a.loc.z - d['top'] < 3
     for c in ('C05', 'C07', 'C08', 'C10'):
-        assert on_top(m['Mark_' + c]), c + ' should be on the desk'
-    c6 = m['Mark_C06']
-    assert c6.loc.z < 2 and d['x0'] < c6.loc.x < d['x1'] and d['y0'] < c6.loc.y < d['y1'], 'C06 lies on the floor under the desk'
-    c9 = m['Mark_C09']
-    assert c9.loc.y < d['y0'] and c9.loc.z < d['top'], 'C09 is in the open drawer on the sitter side'
-    assert m['Mark_C11_Shell'].loc.z < 3
-    # the game opens the study at R1 through these two
-    assert any(a.label == 'Gate_Study_R1' and a.props.get('tags') for a in w.actors)
-    assert sum(1 for a in w.actors if 'StudyDoor' in [str(t) for t in a.props.get('tags', [])]) == 2
+        assert on_top(ev[c]), c + ' should be on the desk'
+    # As built, two clues are not where docs/CASE.md puts them. These two checks describe the level; when the
+    # director settles it (move the clue or reword the case) they change with it.
+    c6 = ev['C06']
+    assert c6.loc.z < 2 and d['x0'] < c6.loc.x < d['x1'] and 0 < c6.loc.y - d['y1'] < 20, 'C06 lies on the floor just south of the desk (the case: under it)'
+    c9 = ev['C09']
+    table = [a for a in w.actors if a.label == 'Study_SideTable_Top'][0]
+    assert math.dist((c9.loc.x, c9.loc.y), (table.loc.x, table.loc.y)) < 23 and 0 <= c9.loc.z - 55 < 2, 'C09 lies on the side table (the case: in the desk drawer)'
+    assert ev['C11'].loc.z < 3
+    # nothing lies under the sheet or inside the body's blocker: every clue can be reached
+    body = [a for a in w.actors if a.label == 'Study_Body_Collider'][0]
+    for c, a in ev.items():
+        assert not inside(body, a.loc.x, a.loc.y, a.loc.z), c + ' is inside the body'
+
+
+def test_the_study_doors_open_by_tag():
+    w, _ = build('none')
+    tagged = lambda t: sorted(a.label for a in w.actors if t in a.tags)
+    # reveal STUDY_OPEN (Lucia's admission): the shut placeholder goes, the two leaves appear
+    assert tagged('STUDY_OPEN') == ['Door_Study_French_Closed', 'StudyDoor_Split']
+    assert tagged('STUDY_OPEN_ON') == ['Study_DoorLeaf_E', 'Study_DoorLeaf_W']
+    assert all(a.hidden for a in w.actors if 'STUDY_OPEN_ON' in a.tags)
+    # the hall door: shut and locked for all of play, open on a dark backing only at 23:00 in the opening (D22)
+    assert tagged('STUDY_HALL_SHUT') == ['Study_HallDoor', 'Study_HallDoor_Knob']
+    assert tagged('STUDY_HALL_OPEN') == ['Study_HallDoor_OpenLeaf']
+    shut = [a for a in w.actors if a.label == 'Study_HallDoor'][0]
+    dark = [a for a in w.actors if a.label == 'Study_HallDoor_Dark'][0]
+    leaf = [a for a in w.actors if a.label == 'Study_HallDoor_OpenLeaf'][0]
+    assert leaf.hidden and not shut.hidden and not dark.hidden
+    assert dark.footprint()[0][2][1] < shut.footprint()[0][2][1], 'the dark backing is behind the shut door, so it shows only when the door is hidden'
+    assert any('Soot_Black' in getattr(m, 'path', '') for m in dark.static_mesh_component.materials.values())
 
 
 def _moonlit_in_study(w, x, y, z):
-    # Holds once the leaves have swung in at R1, which is the only time the player is in the room.
-    # With the leaves shut, the meeting stiles shade a strip down the middle of the patch.
+    # Holds once the leaves have swung in at the reveal, which is the only time the player is in the room.
     # the ray toward the moon must leave through the French doors (x 932..1088, below the transom at 176)
     t = (400.0 - y) / TO_MOON[1]
     hx, hz = x + TO_MOON[0] * t, z + TO_MOON[2] * t
     if not (934 < hx < 1086 and hz < 174):
         return False
-    furniture = lambda a: not a.folder.startswith(('Study/Furniture', 'Study/Props'))
+    furniture = lambda a: not a.folder.startswith('Study/Furniture')
     return first_hit(w, (x, y, z), (hx, 400.0, hz), skip=furniture) is None
 
 
-def test_moonlight_through_the_doors_finds_the_cufflink_and_the_shell():
-    w, _ = build('none')
-    m = marks(w)
-    for c in ('Mark_C06', 'Mark_C11_Shell'):
-        a = m[c]
-        assert _moonlit_in_study(w, a.loc.x, a.loc.y, a.loc.z + 1.0), c + ' is not in the moon patch'
+def test_moonlight_through_the_doors_finds_the_shell():
+    # The cufflink is not in the moon patch in the room as built (the desk stands too far west and north
+    # of it): it is lit by the room's two lights only. Whether it is easy to find is a check for the editor.
+    for installed in ('none', 'all'):
+        w, _ = build(installed)
+        a = evidence(w)['C11']
+        assert _moonlit_in_study(w, a.loc.x, a.loc.y, a.loc.z + 1.0), 'the shell is not in the moon patch'
+        c6 = evidence(w)['C06']
+        assert not _moonlit_in_study(w, c6.loc.x, c6.loc.y, c6.loc.z + 1.0), 'the cufflink is now moonlit: say so in ROOMS.md'
 
 
-def test_study_has_one_lamp_and_the_scarf_is_the_only_red():
+def test_study_has_two_lights_and_the_scarf_is_the_only_red():
     w, _ = build('none')
-    lights = [a for a in w.actors if a.kind == 'PointLight' and a.folder.startswith('Study')]
-    assert sorted(a.label for a in lights) == ['Lamp_Study_Desk'], 'the candle is out unless the director lights it'
+    lights = {a.label: a for a in w.actors if a.kind == 'PointLight' and a.folder.startswith('Study')}
+    assert sorted(lights) == ['Study_Fill', 'Study_Lamp_Light'], 'the desk lamp and one soft fill, nothing else'
+    assert lights['Study_Lamp_Light'].point_light_component.props.get('cast_shadows') is True
+    assert lights['Study_Fill'].point_light_component.props.get('cast_shadows') is False
+    assert lights['Study_Fill'].point_light_component.intensity < lights['Study_Lamp_Light'].point_light_component.intensity
     red = [a.label for a in w.actors if a.kind == 'mesh' and any('Silk_Red' in getattr(mm, 'path', '') for mm in a.static_mesh_component.materials.values())]
-    assert red and all(l.startswith('SI_C05') for l in red), red
+    assert not red, 'red silk on something that is not the scarf: %s' % red
+    src = open(T + 'build_study.py', encoding='utf-8').read()
+    assert src.count('SILK') == 2 and '(scarf, SILK)' in src, 'the red silk is made once and goes on the scarf only'
 
 
 def test_nico_can_see_the_study_doors_from_the_garden_steps():
@@ -208,7 +243,7 @@ def test_the_player_can_walk_from_the_parlor_to_every_new_place():
     cell = 10.0
     blocked = lambda x, y: any(b[0] <= x <= b[2] and b[1] <= y <= b[3] for b in boxes)
     start = (0, 0)
-    goals = {'study desk': (1010, 250), 'study drawer side': (960, -40), 'ashtray': (1560, 610), 'bench': (3170, 575), 'top of the steps': (-600, 680), 'dinner table': (150, 620)}
+    goals = {'study desk': (1010, 250), 'behind the study desk': (900, -60), 'the side table': (1060, 230), 'ashtray': (1560, 610), 'bench': (3170, 575), 'top of the steps': (-600, 680), 'dinner table': (150, 620)}
     seen, todo = {start}, [start]
     while todo:
         cx, cy = todo.pop()
@@ -278,9 +313,9 @@ def plan(w, region, title, out, scale=1.0, notes=(), moon=False, label_marks=Tru
             r = (a.static_mesh_component.radius or 300) * scale * 0.45
             warm = '#ffb347' if (a.static_mesh_component.props.get('temperature') or 2700) < 2300 else '#ffd88a'
             s.append('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="%s" fill-opacity=".16"/><circle cx="%.1f" cy="%.1f" r="4" fill="%s"/>' % (cx, cy, r, warm, cx, cy, warm))
-        elif a.kind == 'TargetPoint' and label_marks and 'RoomTone' not in a.label:
+        elif (a.kind == 'TargetPoint' or 'Evidence' in a.tags) and label_marks and 'RoomTone' not in a.label:
             s.append('<path d="M%.1f %.1f h10 m-5 -5 v10" stroke="#fff" stroke-width="1.6"/>' % (cx - 5, cy))
-            s.append('<text x="%.1f" y="%.1f" fill="#fff" font-size="11" stroke="#0e1a3a" stroke-width="2.5" paint-order="stroke">%s</text>' % (cx + 7, cy - 5, a.label.replace('Mark_', '')))
+            s.append('<text x="%.1f" y="%.1f" fill="#fff" font-size="11" stroke="#0e1a3a" stroke-width="2.5" paint-order="stroke">%s</text>' % (cx + 7, cy - 5, a.tags[0] if 'Evidence' in a.tags else a.label.replace('Mark_', '')))
     bx, by = 16, H + 46 + 18
     s.append('<path d="M%d %d h%.1f" stroke="#f2e9d0" stroke-width="3"/><text x="%.1f" y="%d" fill="#f2e9d0" font-size="12">1 m</text>' % (bx, by, 100 * scale, bx + 100 * scale + 8, by + 4))
     s.append('<text x="%.1f" y="%d" fill="#f2e9d0" font-size="12">North is up. The sea is south.</text>' % (bx + 100 * scale + 50, by + 4))
@@ -392,8 +427,8 @@ def test_darker_places_get_a_wider_locked_exposure_and_few_shadow_lights():
 def draw_plans():
     w, r = build('none')
     out = os.path.join(ROOT, 'docs', 'rooms') + os.sep
-    plan(w, (590, -190, 1440, 470), 'The study: 7.7 m x 5.5 m, ceiling 4.0 m', out + 'study_plan.svg', 1.5,
-         ('Crosses are evidence marks. Pale blue: moonlight through the doors.', 'Warm discs: the desk lamp and the candle. No other light.'), moon=True)
+    plan(build('all')[0], (590, -240, 1440, 470), 'The study as built: 7.7 m x 6.0 m, ceiling 4.0 m', out + 'study_plan.svg', 1.5,
+         ('Crosses are the clues. Pale blue: moonlight through the doors.', 'Warm discs: the desk lamp and the soft fill. No other light.'), moon=True)
     plan(w, (1200, 380, 3320, 960), 'The lemon walk: 18.3 m of shell path, moonlit only', out + 'lemon_walk_plan.svg', 0.62,
          ('Ashtray at the head; Lucia on the bench 15.6 m away, in moonlight past the last tree.',))
     plan(w, (-1130, 250, 700, 960), 'West terrace: the garden steps and the dinner table', out + 'terrace_west_plan.svg', 0.7,
@@ -417,5 +452,5 @@ if __name__ == '__main__':
                 fails += 1
                 print('FAIL', name, '-', e)
     rep = draw_plans()
-    print(json.dumps({k: {'pieces': v['pieces'], 'from_shapes': len(v['built_from_shapes'])} for k, v in rep.items()}))
+    print(json.dumps({k: {'pieces': v['pieces'], 'from_shapes': len(v.get('built_from_shapes', []))} for k, v in rep.items()}))
     sys.exit(1 if fails else 0)

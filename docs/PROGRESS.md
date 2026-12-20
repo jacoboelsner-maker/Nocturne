@@ -356,3 +356,16 @@ A dated log of every work session.
 - Face rig for Nico asked of Epic's service (`REQUEST_RIG`, blocking): the editor opened Epic's sign-in page in the PC's browser and waited ten minutes for it, frozen, then failed with `Login Failed` (`EOS_Auth_PinGrantExpired`). The MetaHuman sign-in is a second sign-in, separate from the one the editor already has, and only Jacob can approve it. The log also says `MetaHuman Optional Content folder not found` and that skin editing is off: that is the Core Data install. Do not ask for textures, a rig or a build again until Jacob has done both: each try freezes the editor for ten minutes.
 - Free Fab pieces (City Sample Crowds, Oxfords, Flats, grooms): not added. Adding to the library accepts each listing's licence on Jacob's account, and the Crowds pack is a large download; both are his to do, and nothing can wear them before Core Data.
 - `tests\ci\dry_run.ps1` passes on this PC after PR 27 (it found Unreal's Python and free ports).
+
+
+## 2026-12-20 — Cloud thread: one study script (M5-P15)
+
+- PR 28 merged: all the PC session's editor work (M4 and M5) is on main, at its head 460c4c7 plus four review fixes.
+- `tools/unreal/build_study.py` is now the script the level's study was built with (it was `build_study_built.py`). The rooms thread's reference version, a different layout that was never built, is folded in and gone from the tree. Run it with `dress_parlor_values.py` + `study_values.py` in front; it does not use `villa_kit.py`.
+- Carried in from the reference version: the hall door's open state for the opening at 23:00 (D22), as tags `STUDY_HALL_SHUT` and `STUDY_HALL_OPEN` and a black panel behind the door. **This is not in the level yet**; it appears on the next run. Wiring it into the opening is task M5-P14.
+- Added without changing what is built: a `PLACES` table for the seven clues (with `STUDY_PLACES` in the values file to move one), a `SAVE` switch, a fuller report, and guards so a failed mesh import is reported instead of stopping the script.
+- Not carried in, on purpose (the level does not have them): wall panelling, the credenza with the blackout candle, the perfume cabinet, the 1949 poster, the reading corner, `Mark_` points for the clues.
+- Opening shots A7 and B1 to B3 restaged in `sequence_values.py` to the built room (hall door at x 700 to 820, desk at 1010, 60). Before this they pointed at a door and a desk that are not there. `build_sequences.py` must be run again on the PC.
+- Found while merging: in the room as built the cufflink (C06) is outside the moon patch, so only the lamp and the fill light it; C06 lies just south of the desk where the case says under it; C09 lies on the side table where the case says in the desk drawer. The last two are written up for the director in ROOMS.md section 3. The tests describe the level as it is.
+- Nico's cufflinks now use `MI_Gold`, the study's gold, in place of brass (task M5-P10 reworded: the remaining step is pinning the study's own mesh).
+- Tests: the dry-run stand-in learned asset import, duplication, Blueprint classes and tags. Room checks 14, camera 18, characters 15, all pass. **Nothing here was run in Unreal.**

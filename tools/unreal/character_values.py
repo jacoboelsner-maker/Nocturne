@@ -19,7 +19,7 @@ MIDNIGHT_BLUE = '#16224F'   # Lucia's gown: darker and glossier than the ultrama
 ROSSO_CAPRI = '#B0182C'     # Lucia's lipstick. The print on the study glass (C07) must use this same value
 PEARL = '#EFE7DA'
 ONYX = '#0B0B0D'            # Enzo's cufflinks now (C03): black, no rim, no gold
-SCARF_RED = '#B3122B'       # build_study.py, MI_Silk_Red. Listed so the tests can keep every other cloth away from it
+SCARF_RED = '#C42730'       # build_study.py, MI_Silk_Red: its linear tint (0.55, 0.02, 0.03) as sRGB. Listed so the tests can keep every other cloth away from it
 
 LISTINGS = {
     'city_sample_crowds': '903037e9-e1ac-4f41-96e8-1683c6fa7ad4',   # Epic: tops, bottoms, shoes fitted to six body types
@@ -129,6 +129,7 @@ CHARACTERS = {
 # height), pinned to a bone of the Face or Body mesh with an offset in that bone's own axes. The offsets
 # are placeholders: the bones' axes differ from rig to rig, so each is nudged by hand once and written back.
 MATERIALS = {
+    'MI_Gold': ('#FFDD90', 0.25, 1.0),       # the study's gold (build_study.py makes it first: linear 1.0, 0.72, 0.28)
     'MI_Pearl': (PEARL, 0.22, 0.0),
     'MI_Onyx': (ONYX, 0.12, 0.0),
 }
@@ -138,8 +139,9 @@ EAR_BONES = {'l': ['FACIAL_L_Ear', 'head'], 'r': ['FACIAL_R_Ear', 'head']}
 CUFF_BONES = {'l': ['lowerarm_twist_01_l', 'lowerarm_l', 'hand_l'], 'r': ['lowerarm_twist_01_r', 'lowerarm_r', 'hand_r']}
 
 # The stopper cufflink is three shapes: a disc for the base, a neck, and a flattened ball for the stopper.
-# The cufflink under the study desk (C06) must become this same recipe: today build_study.py still makes
-# it a plain brass ball (task M5-P10).
+# The cufflink by the study desk (C06) is the same thing in the same gold: build_study.py lathes it as one
+# mesh, SM_Study_Cufflink (base, neck, faceted stopper). Pinning that very mesh on Nico's cuffs in place of
+# these three shapes is task M5-P10.
 STOPPER = [('disc', (1.5, 1.5, 0.25), 0.0), ('disc', (0.6, 0.6, 0.35), 0.3), ('sphere', (1.15, 1.15, 0.9), 0.95)]
 ONYX_LINK = [('disc', (1.5, 1.5, 0.3), 0.0)]
 PEARL_CLIP = [('sphere', (1.25, 1.25, 0.95), 0.0)]
@@ -155,8 +157,8 @@ def _piece(person, name, mesh, recipe, material, bones, offset, rot=(0.0, 0.0, 0
 JEWELLERY = [
     _piece('Lucia', 'Earring_L', 'Face', PEARL_CLIP, 'MI_Pearl', EAR_BONES['l'], (0.0, 0.0, -2.6)),
     _piece('Lucia', 'Earring_R', 'Face', PEARL_CLIP, 'MI_Pearl', EAR_BONES['r'], (0.0, 0.0, -2.6)),
-    _piece('Nico', 'Cufflink_L', 'Body', STOPPER, 'MI_Brass', CUFF_BONES['l'], (4.0, 0.0, 2.8)),
-    _piece('Nico', 'Cufflink_R', 'Body', STOPPER, 'MI_Brass', CUFF_BONES['r'], (-4.0, 0.0, -2.8)),
+    _piece('Nico', 'Cufflink_L', 'Body', STOPPER, 'MI_Gold', CUFF_BONES['l'], (4.0, 0.0, 2.8)),
+    _piece('Nico', 'Cufflink_R', 'Body', STOPPER, 'MI_Gold', CUFF_BONES['r'], (-4.0, 0.0, -2.8)),
     _piece('Enzo', 'Cufflink_L', 'Body', ONYX_LINK, 'MI_Onyx', CUFF_BONES['l'], (4.0, 0.0, 2.8)),
     _piece('Enzo', 'Cufflink_R', 'Body', ONYX_LINK, 'MI_Onyx', CUFF_BONES['r'], (-4.0, 0.0, -2.8)),
 ]

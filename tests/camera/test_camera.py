@@ -404,7 +404,7 @@ def test_people_have_room_to_stand_and_no_camera_is_in_their_faces():
         for i, a in enumerate(g):
             for b in g[i + 1:]:
                 assert math.dist((a.loc.x, a.loc.y), (b.loc.x, b.loc.y)) >= 60, 'two people overlap: %s %s' % (a.label, b.label)
-    study = [a for a in solids(w) if a.label != 'Door_StudyHall_Locked']         # that door stands open in the opening
+    study = [a for a in solids(w) if a.label != 'Study_HallDoor']                 # that door stands open in the opening
     for l, m in marks.items():
         hit = [a.label for a in (study if 'Threshold' in l else solids(w)) if tr.inside(a, m.loc.x, m.loc.y, m.loc.z + 90)]
         assert not hit, '%s stands inside %s' % (l, hit)

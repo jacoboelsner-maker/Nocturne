@@ -205,7 +205,7 @@ so are the cufflinks, from the engine's basic shapes by `dress_characters.py`:
 | Piece | Made of | Material | Pinned to |
 |---|---|---|---|
 | Lucia's pearl clip, each ear | one flattened ball, 12.5 mm across: a 1962 button clip, large enough to catch the lamp | `MI_Pearl` (`#EFE7DA`, roughness 0.22) | the face mesh's ear bone (`FACIAL_L_Ear`, `FACIAL_R_Ear` from memory of the face rig; to confirm), or `head` if the rig has none |
-| Stopper cufflink, Nico, each wrist | a 15 mm disc, a short neck, a flattened ball on top: a perfume stopper in small | `MI_Brass`, the metal `build_study.py` already uses for the one under the desk | the body mesh's forearm, at the cuff (`lowerarm_twist_01_l/_r`, then `lowerarm_l/_r`; the hand only as a last resort, since a piece on the hand leaves the sleeve when the wrist bends) |
+| Stopper cufflink, Nico, each wrist | a 15 mm disc, a short neck, a flattened ball on top: a perfume stopper in small | `MI_Gold`, the gold `build_study.py` gives the one by the desk | the body mesh's forearm, at the cuff (`lowerarm_twist_01_l/_r`, then `lowerarm_l/_r`; the hand only as a last resort, since a piece on the hand leaves the sleeve when the wrist bends) |
 | Onyx cufflink, Enzo, each wrist | one flat 15 mm disc, no rim | `MI_Onyx` (`#0B0B0D`, roughness 0.12, not metal) | the same bones |
 
 The offsets in `character_values.py` are placeholders, and left and right have their own rows. After the
@@ -215,9 +215,10 @@ the Details panel, and write them back into `JEWELLERY`. The pieces cast no shad
 people who are placed in the level as actors with a `Face` or `Body` mesh; if the game spawns them at run
 time, the same pieces belong inside their Blueprint.
 
-**The cufflink under the desk (C06)** is still a brass ball in the study, so today it does **not** match
-Nico's pair. It must be rebuilt from the same three shapes (`STOPPER` in the values file), or reveal R5
-is weakened: task M5-P10.
+**The cufflink by the desk (C06)** is, in the study as built, one lathed mesh (`SM_Study_Cufflink`: base,
+neck, faceted stopper) in `MI_Gold`. Nico's pair now uses the same gold but is still made of three plain
+shapes, so the two match in colour and outline, not exactly. Pinning the study's own mesh on his cuffs
+would make them identical, which reveal R5 deserves: task M5-P10.
 
 Two more small things, owed and not scripted (task M4-P13):
 

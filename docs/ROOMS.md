@@ -24,7 +24,7 @@ Everything is in the one level, `Lvl_Parlor`, so the player walks between rooms 
 | Sea, cliff, rock arm, fishing lamps (section 5) | `build_vista.py` | sea to 7 km, six boats | none | 48 |
 | The jetty and Capri (section 5; **not built**: the jetty is never shown; `BUILD_JETTY_SET` stays False) | `build_vista.py` | jetty 16 m long, about 165 m from the villa | 1 jetty lantern | 119 more |
 | Exposure and grade for the outdoor spaces (docs/LIGHTING.md) | `build_room_post.py` | 2 volumes (3 with the jetty set) | none | 0 |
-| Study (offered as reference, see section 3) | `build_study.py` | 7.7 x 5.5 x 4.0 m | desk lamp, moon | 316 |
+| Study (as built in the level, see section 3; Fab furniture, not shapes) | `build_study.py` | 7.7 x 6.0 x 4.0 m | desk lamp, one soft fill, moon | 100 with the free pieces installed |
 
 ## How to run
 
@@ -190,60 +190,71 @@ should be nearly empty.
 
 ---
 
-## 3. The study (`build_study.py`), offered as reference
+## 3. The study (`build_study.py`), as built
 
-The session on Jacob's PC is building the study in the editor itself, so **this script is not
-meant to be run over that work.** It is kept because the layout reasoning and the evidence
-positions were worked out and checked, and may save that session time. If it is run, it only
-touches the outliner folder `Study/` and hides two placeholder actors.
+One script, and it is the room in the level. The session on Jacob's PC built the study with it on
+2026-12-20; the earlier reference version from this document (a different layout, never built) was
+folded into it the same day and is in Git history. Run `dress_parlor_values.py` + `study_values.py` +
+`build_study.py` after `dress_parlor.py`. It stands alone (no `villa_kit.py`), deletes and rebuilds the
+outliner folders `Study/` and `StudyEvidence`, and tags two placeholder actors it does not own.
 
 ![plan](rooms/study_plan.png)
 
-**Shell.** Interior x 630 to 1400, y -150 to 400: 7.7 m x 5.5 m, ceiling 4.0 m. The west wall is the
-parlor's east wall. The French doors are the existing opening at x 930 to 1090 in the south wall.
-The hall door (north wall, x 1180 to 1280) stands open at the 23:00 discovery, when the three guests
-come in by it (docs/CAMERA.md, shot A7), onto a dark backing, since the hall is not built. Enzo
-locks it at 23:10 and keeps the key, so it is shut and locked for all of play. The reference script
-still builds it shut (`Door_StudyHall_Locked`); opening it for the opening is by hand in the editor.
+**Shell.** Interior x 630 to 1400, y -200 to 400: 7.7 m x 6.0 m, ceiling 4.0 m, three walnut beams. The
+west wall is the parlor's east wall. The French doors are the existing opening at x 930 to 1090 in the
+south wall.
 
-**The one idea worth keeping: light leads to the clues.**
+**Doors, all found by tag.**
 
-| Light | Where | What it finds |
+| Door | Tags | When |
 |---|---|---|
-| The moon through the French doors (28 degrees, from the south-east) | A blue patch running 3.3 m north-west from the doors | The crushed shell on the rug (C11), and the gold cufflink in the desk's kneehole (C06) at the patch's far edge |
-| The desk lamp (2700 K, 14 cd) | East end of the desk | The body and the red scarf (C05), the calendar (C10), Lucia's glass (C07) |
-| The blackout candle on the credenza (off by default) | North wall | If lit: the open drawer and cheque book (C09), and a rim of light on the body |
+| French doors | `STUDY_OPEN` on the shut placeholder (`Door_Study_French_Closed`, `StudyDoor_Split`), `STUDY_OPEN_ON` on two hidden leaves | Reveal `STUDY_OPEN` (Lucia admits she left by them): the game removes the first and shows the second |
+| Hall door (north wall, x 700 to 820) | `STUDY_HALL_SHUT` on the door and its knob, `STUDY_HALL_OPEN` on a hidden leaf swung in against the west jamb; a black panel stands behind the shut door | Shut and locked for all of play (Enzo locks it at 23:10 and keeps the key). At 23:00 in the opening it stands open on that dark backing, since the hall is not built (D22) |
 
-The candle is **out** (D30). CASE.md says Arturo "turns his back to blow out the candle" but
-not that it was left burning, and a lit candle would hint at the time of death, which is no clue.
-The moon patch reaches the cufflink only once the door
-leaves have swung in at R1, which is the only time the player is in the room. The scarf is the
-only red thing in the room (STYLE.md). The desk had to sit at
-y 80 to 165 for the moon to reach under it; 60 cm further north and the cufflink is in the dark.
+The hall door's open state is **new in the merged script and not yet in the level**: it appears on the
+next run, and showing it during the opening is wiring owed by gameplay (task M5-P14).
 
-**Evidence positions** (desk top at z 76; marks are `Mark_C05` and so on, tagged `Evidence`):
+**Furniture.** Free pieces from Fab, each scaled to a set height: the Antique Desk at (1010, 60) with
+Arturo's chair north of it, facing the sea; six Antique Bookcases along the north wall, filled with
+Leather Books by a seeded shuffle; a Mid-Century armchair and a small made side table for the visitor
+at about (1185, 190); the Vintage desk lamp; the Faceted Glass Decanter on the side table; a longcase
+clock on the east wall; a potted tree; a navy rug. If a piece is missing from the project the script
+says so in its report and leaves the place empty. **No ashtray in the study, and no flowers:** an
+ashtray would muddy C16 and tuberose in the air is C07.
+
+**The body** is a shape under a linen sheet (D23): a height field draped over the chair, the body and
+the desk top, written as an OBJ file and imported. The red silk scarf trails out from under it across
+the desk and over the south edge. The scarf is the only red thing in the room (STYLE.md).
+
+**Light.** The desk lamp (2600 K, 11 cd at the parlor's lamp scale of 0.7, casts shadows) and one soft
+fill without shadows (3000 K, 5 cd at the same scale) so the bookcases read. Exposure is locked at -2.6,
+the same as the parlor. The moon through the French doors lays a patch about 3.3 m long toward the
+north-west once the leaves are open; it finds the crushed shell (C11). It does **not** reach the
+cufflink: the desk stands north and west of the patch.
+
+**Evidence** (desk top at z 78). Each clue is an examine actor from Inspection System Pro in the folder
+`StudyEvidence`, tagged with its id and `Evidence`. Positions are in the `PLACES` table in the script;
+`STUDY_PLACES` in `study_values.py` moves one without editing the script.
 
 | Clue | Position | Note |
 |---|---|---|
-| Body | Seated at (900, 50), fallen forward across the desk | `Mark_Body` |
-| C05 scarf | (902, 132, 88) | Round his neck, a tail across the desk |
-| C06 cufflink | (888, 153, floor) | Under the desk's south edge; the desk needs a kneehole open to the south |
-| C07 brandy glass | (958, 153, desk) | The visitor's side, where Lucia sat |
-| C08 letter file | (836, 110, desk) | West end |
-| C09 cheque book | (960, 68, 59) | In the top drawer of the east pedestal, left open on the sitter's side |
-| C10 calendar | (938, 92, desk) | Turned to the sitter |
-| C11 doors and shell | Latch at (1010, 396, 100); grit on the rug from (990, 318) toward the desk | The doors look shut before R1; "unlatched" is found at the latch |
+| Body | In the chair at (1010, 2), fallen forward across the desk | `Study_Sheet`, with a hidden blocker |
+| C05 scarf | (1030, 81, 79) | Out from under the sheet, over the desk's south edge. A ribbon mesh made by the script |
+| C06 cufflink | (966, 104, floor) | A gold stopper, lathed by the script. **13 cm south of the desk's footprint; the case says under the desk, against the leg** |
+| C07 brandy glass | (1074, 40, desk) | East end of the desk. A lathed balloon glass |
+| C08 carbon copy | (1070, 66, desk) | A document; its paper texture is used when `art/textures/T_C08_CarbonLetter.png` exists |
+| C09 cheque book | (1118, 222, 56) | **On the side table by the armchair; the case says in the desk drawer** (the free desk has no drawer that opens) |
+| C10 calendar | (950, 78, desk) | By the lamp |
+| C11 shell | (1012, 322, floor) | On the rug inside the French doors, in the moon patch |
 
-**Opening at R1.** `Gate_Study_R1` (tag `Gate.R1`) blocks the doorway; the two door leaves carry
-the tag `StudyDoor` and are movable. At R1 the game removes the gate and swings the leaves in.
+**Two places for the director.** C06 and C09 lie where the level has them, not where `docs/CASE.md` and
+`data/story/evidence.json` put them. Either the clue moves (one line in `STUDY_PLACES`; C09 would also
+need a drawer made and left open) or the written place is reworded ("at the foot of the desk", "on the
+side table"). Neither changes what the clue means. The dry-run tests describe the level as it is.
 
-**Dressing and free sources.** Folders named `Antique_Desk`, `Antique_Bookcase`, `Leather_Books` and
-`Antique_Mantel_Clock` were in `Content/Fab` on Jacob's PC on 2026-12-20 (names seen in a folder
-listing; the meshes inside are unverified and not yet in CREDITS.md). The script takes the largest
-mesh in each folder if it exists. Desk lamp: Vintage desk lamp. Visitor's
-chair: Megascans wooden chair. Decanter: Faceted Glass Decanter. Candle flame: Vefects Candle VFX.
-Perfume cabinet, credenza, panelling: walnut shapes. **No ashtray in the study, and no flowers:**
-an ashtray would muddy C16 and tuberose in the air is C07.
+**Not proven here.** The dry run checks positions, tags, the two lights and that the player can walk to
+the desk, behind it and to the side table. It cannot see the room. Whether the cufflink is easy to find
+by lamp light alone is a check for the editor.
 
 ---
 
