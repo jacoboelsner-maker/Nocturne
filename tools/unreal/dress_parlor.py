@@ -529,13 +529,13 @@ def lamp(label, x, y, z, cd, radius, kelvin, src, shadows):
     c.set_intensity(cd * LAMP_SCALE); c.set_attenuation_radius(radius)
     setp(c, use_temperature=True, temperature=kelvin, source_radius=src, cast_shadows=shadows)
     return l
-lamp('Lamp_NE', 555, -345, 140, 60, 900, 2700, 8, True)
-lamp('Lamp_SW', -545, 345, 140, 60, 900, 2700, 8, True)
+lamp('Lamp_NE', 555, -345, 140, 23, 900, 2700, 14, True)
+lamp('Lamp_SW', -545, 345, 140, 23, 900, 2700, 14, True)
 lamp('Candle_CardTable', -280, -80, 97, 8, 350, 1900, 1, True)
-lamp('Lamp_Desk', 170, -370, 108, 20, 450, 2700, 5, False)
-lamp('Sconce_Trolley', -80, -388, 180, 20, 500, 2700, 5, False)
-lamp('Candles_Mantel_N', 566, -90, 197, 6, 300, 1900, 2, False)
-lamp('Candles_Mantel_S', 566, 90, 197, 6, 300, 1900, 2, False)
+lamp('Lamp_Desk', 170, -370, 108, 7, 450, 2700, 5, False)
+lamp('Sconce_Trolley', -80, -388, 180, 6.5, 500, 2700, 5, False)
+lamp('Candles_Mantel_N', 566, -90, 197, 3.1, 300, 1900, 2, False)
+lamp('Candles_Mantel_S', 566, 90, 197, 3.1, 300, 1900, 2, False)
 # the radio is on: a small glow at its dial, in front of the set wherever it stands
 if RADIO_ON_CABINET:
     lamp('Radiogram_Dial_Light', -560, 84, 104, 1.5, 150, 2200, 2, False)
