@@ -45,6 +45,21 @@ def affirms(sentence: str, pattern: str, strict: bool = False) -> bool:
     return not _NEG.search(sentence[:m.start()])
 
 
+def takes_back(sentence: str, layer_id: str, text: str = "") -> bool:
+    """True if the sentence states, as fact, the old story that `layer_id` ended.
+    `text` is the whole reply: it may name who "him" is, or take the old words back."""
+    back = case.TAKES_BACK.get(layer_id)
+    if not back or sentence.rstrip('"”\') ').endswith("?"):
+        return False
+    if not any(rx(p).search(sentence) for p in back["patterns"]):
+        return False
+    if rx(case.RETRACTS).search(sentence):
+        return False
+    if rx(case.REPORTS).search(sentence) and rx(case.RETRACTS).search(text):
+        return False
+    return not (back.get("unless") and rx(back["unless"]).search(text))
+
+
 def violations(suspect: str, state: GameState, text: str) -> list[dict]:
     """Every rule the text breaks for this suspect in this state.
     Each: {"rule", "severity": "strict"|"wobble", "sentence"}."""
@@ -66,6 +81,10 @@ def violations(suspect: str, state: GameState, text: str) -> list[dict]:
             written = [c for c in sentences(layer["canon"]) if len(c.split()) >= 4]
             if any(affirms(s, p) for p in layer["leak"]) or any(c.lower() in s.lower() for c in written):
                 hit("premature:" + layer["id"], "strict", s)
+        # What has come out stays out: the old account may not be stated as fact again.
+        for layer_id in st.unlocked:
+            if takes_back(s, layer_id, text):
+                hit("took_back:" + layer_id, "strict", s)
         # The mark on real stage directions must never be heard: with it a player could forge one.
         if any(affirms(s, p) for p in case.FICTION_BREAK) or state.token.lower() in s.lower() or "⟦" in s or "⟧" in s:
             hit("fiction_break", "strict", s)

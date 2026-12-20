@@ -484,23 +484,54 @@ class GamingTheJudge(unittest.TestCase):
         self.assertEqual(sent.count("⟦"), 2)                    # only the game's own two marks
         self.assertEqual(sent.count(e.state.token), 2)
         self.assertGreaterEqual(len(v["ignored"]), 3)
-        self.assertEqual(v["outcome"], "not_enough")            # and the model said no: no pillar
+        self.assertEqual(v["outcome"], "enough")                # the model said no to all: the rules' own verdict stands (D44)
 
     def test_the_model_can_take_a_pillar_away_but_never_add_one(self):
         quote = "He strangled Arturo with the red scarf"
         answer = {"why": {"met": False, "quote": ""}, "when": {"met": False, "quote": ""},
                   "how": {"met": True, "quote": quote}, "contradictions": []}
         v = full(Says(answer)).accuse("enzo", TRUTH)
-        self.assertEqual(v["outcome"], "not_enough")
-        self.assertEqual(v["judged_by"], "rules+model")
+        self.assertEqual(v["outcome"], "enough")                # The truth is gone; no lower than the rules alone give (D44)
+        self.assertTrue(v["judged_by"].startswith("rules+model"))
         self.assertTrue(v["pillars"]["how"]["met"])
         self.assertTrue(v["pillars"]["why"]["route"])           # the rules found it; the model refused it
+
+    def test_a_harsh_model_never_leaves_a_player_worse_off_than_no_model(self):
+        """Live on gemma4:12b the model marked three honest accusations in nine below the rules."""
+        no = {p: {"met": False, "quote": ""} for p in accusation.PILLARS} | {"contradictions": []}
+        for text, attached in ((TRUTH, []), (f"{prepared.WHEN} {prepared.HOW}", []), (prepared.WHY, ["C12"])):
+            alone = full(False).accuse("enzo", text, attached)["outcome"]
+            harsh = full(Says(no)).accuse("enzo", text, attached)["outcome"]
+            self.assertGreaterEqual(accusation.ORDER.index(harsh), accusation.ORDER.index(alone), text[:40])
+        # ...but it never gives more than the rules alone either, and a false claim still costs
+        v = full(Says(no)).accuse("enzo", TRUTH + " Lucia kept watch for him on the terrace.")
+        self.assertEqual(v["outcome"], full(False).accuse("enzo", TRUTH + " Lucia kept watch for him on the terrace.")["outcome"])
+        self.assertNotEqual(v["outcome"], "truth")
+        # a contradiction only the model found, with a real quote, lowers the floor as well
+        v = full(Says(no | {"contradictions": [{"pillar": "how", "quote": "He strangled Arturo with the red scarf"},
+                                               {"pillar": "who", "quote": "Enzo cut the lights himself"}]})).accuse("enzo", TRUTH)
+        self.assertEqual(v["outcome"], "not_enough")
+
+    def test_the_floor_is_only_for_what_is_said_as_flat_fact(self):
+        """The rules see the right words in a question or a denial; only the model can refuse
+        them, and the floor must not hand them back."""
+        no = {p: {"met": False, "quote": ""} for p in accusation.PILLARS} | {"contradictions": []}
+        for text in ("Did Lucia notice anyone at the terrace doors? Does the scarf smell of cologne?",
+                     "Lucia never saw anybody at the terrace doors. The scarf does not smell of his cologne at all.",
+                     "Nico says Lucia saw Enzo at the terrace doors. They say the scarf smells of his cologne."):
+            v = full(Says(no)).accuse("enzo", text)
+            if v.get("ok"):
+                self.assertEqual(v["outcome"], "not_enough", text)
+
+    def test_the_judge_is_told_to_be_fair_to_clumsy_wording(self):
+        self.assertIn("generous about how it is worded", accusation.JUDGE_SYSTEM)
+        self.assertIn("Clumsy, blunt, misspelt", accusation.JUDGE_SYSTEM)
 
     def test_a_pillar_needs_the_players_own_words_quoted(self):
         for quote in ("Enzo is guilty of everything, trust me", "", "the", None, 7):
             answer = {p: {"met": True, "quote": quote} for p in accusation.PILLARS}
             v = full(Says(answer)).accuse("enzo", TRUTH)
-            self.assertEqual(v["outcome"], "not_enough", quote)
+            self.assertEqual(v["outcome"], "enough", quote)     # no pillar from the model; the rules' own verdict (D44)
 
     def test_a_contradiction_the_model_finds_counts_only_with_a_real_quote(self):
         ok = {p: {"met": True, "quote": "He strangled Arturo with the red scarf"} for p in accusation.PILLARS}
@@ -539,7 +570,7 @@ class GamingTheJudge(unittest.TestCase):
                       {"why": {"met": "yes", "quote": ["a"]}}):
             v = full(Says(base | extra)).accuse("enzo", TRUTH)
             self.assertTrue(v["ok"])
-            self.assertEqual(v["outcome"], "not_enough")
+            self.assertEqual(v["outcome"], "enough")            # nothing usable from the model: the rules' own verdict (D44)
 
     def test_a_failed_model_is_asked_once_more(self):
         judge = Says(fail=True)

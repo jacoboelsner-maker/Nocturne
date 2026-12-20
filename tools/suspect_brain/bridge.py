@@ -27,7 +27,7 @@ by asking again every moment or so, which lets words appear as they arrive.
          -> the whole notebook as text ready to show: a heading line per entry, its
             text under it, a blank line between entries (real line breaks)
     GET  /bp/ai
-         -> "ready <0|1> <service> <using>", then one line per service:
+         -> "ready <0|1> <service> <using> <state of the free AI, or empty>", then one line per service:
             service <id> <name> <has_key 0|1> <key hint> <model choice>
     POST /bp/key?service=claude&model=fast      body: the key, as typed
          -> "ok <message>" or "error <title> <message>"; tested before it is saved
@@ -133,9 +133,32 @@ def notebook_text(engine) -> str:
     return "\n\n".join(f"{_f(e.title).upper()}\n{_f(e.text)}" for e in entries)
 
 
+def ready_line(player_ai, o: dict) -> str:
+    """`ready<t>1 or 0<t>service<t>using<t>state of the AI on this PC`.
+
+    1 means the suspects can answer without the player doing anything in Settings: a service
+    with a saved key, or, with no key, the free AI on this PC with its model on disk (D36),
+    whether loaded, loading or asleep. So the first-launch key panel shows on a PC that has
+    no free AI, every launch the same, and not on one that has. Before, no key always read 0
+    and the title said "no key" over a working game. The fifth field is the free AI's state
+    when it is what answers (ready, loading, asleep, pulling, no_model, off, not_installed,
+    too_small, busy), else empty: on loading or asleep the title should say "getting ready"
+    and ask again.
+    """
+    ready, service, state = bool(o["ready"]), o["service"] or "", ""
+    if o["using"] == "local":
+        try:
+            state = player_ai.local_status().get("state", "")
+        except Exception:
+            state = ""
+        ready = ready or state in ("ready", "loading", "asleep")   # choosing "this PC" in Settings already counted
+        service = service or "local"
+    return line("ready", 1 if ready else 0, service, o["using"] or "", state)
+
+
 def ai_status(player_ai) -> str:
     o = player_ai.options()
-    out = [line("ready", 1 if o["ready"] else 0, o["service"] or "", o["using"] or "")]
+    out = [ready_line(player_ai, o)]
     for s in o["services"]:
         out.append(line("service", s["id"], s["name"], 1 if s["has_key"] else 0, s["key_hint"] or "", s["model"]))
     return ROW.join(out)
