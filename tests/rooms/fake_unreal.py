@@ -111,6 +111,9 @@ class FakeActor(object):
         self.audio_component = self.static_mesh_component          # an AmbientSound's (place_night.py)
         self.settings = MagicMock()
 
+    def get_component_by_class(self, cls):                         # a SkyAtmosphere's (place_night.py)
+        return self.static_mesh_component
+
     def set_actor_scale3d(self, v):
         self.scale = Vector(v.x, v.y, v.z)
 
