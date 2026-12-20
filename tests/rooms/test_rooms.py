@@ -17,6 +17,8 @@ ROOMS = {
     'study': [KIT, T + 'study_values.py', T + 'build_study.py'],
     'grounds': [KIT, T + 'grounds_values.py', T + 'build_grounds.py'],
     'passage': [KIT, T + 'passage_values.py', T + 'build_service_passage.py'],
+    'vista': [KIT, T + 'vista_values.py', T + 'build_vista.py'],
+    'post': [KIT, T + 'build_room_post.py'],
 }
 ROOMS = {k: v for k, v in ROOMS.items() if os.path.exists(v[-1])}
 # the moon in dress_parlor.py: Rotator(pitch=-28, yaw=-115). Unit vector from the ground toward the moon:
@@ -166,7 +168,7 @@ def test_nico_can_see_the_study_doors_from_the_garden_steps():
             assert hit is None, 'Nico cannot see the study doors: %s is in the way (%s)' % (hit, installed)
 
 
-def test_lucia_sees_the_doors_and_the_ashtray_from_the_bench_and_sits_in_shadow():
+def test_lucia_sees_the_doors_and_the_ashtray_from_the_bench_and_reads_by_moonlight():
     for installed in ('none', 'all'):
         w, _ = build(installed)
         m = marks(w)
@@ -177,7 +179,8 @@ def test_lucia_sees_the_doors_and_the_ashtray_from_the_bench_and_sits_in_shadow(
             hit = first_hit(w, eye, target, skip=soft)
             assert hit is None, 'Lucia cannot see %s: %s (%s)' % (name, hit, installed)
         far = tuple(eye[k] + TO_MOON[k] * 2500.0 for k in range(3))
-        assert first_hit(w, eye, far, skip=soft) is not None, 'Lucia is in open moonlight on the bench'
+        hit = first_hit(w, eye, far, skip=lambda a: soft(a) and 'Crown' not in a.label)
+        assert hit is None, 'the bench is not in moonlight (CASE.md: she reads by moonlight): ' + str(hit)
 
 
 def test_the_lemon_walk_stays_dark_and_the_ashtray_holds_no_cigarette_end():
@@ -205,7 +208,7 @@ def test_the_player_can_walk_from_the_parlor_to_every_new_place():
     cell = 10.0
     blocked = lambda x, y: any(b[0] <= x <= b[2] and b[1] <= y <= b[3] for b in boxes)
     start = (0, 0)
-    goals = {'study desk': (1010, 250), 'study drawer side': (960, -40), 'ashtray': (1560, 610), 'bench': (3170, 575), 'top of the steps': (-600, 680), 'fuse cupboard': (-820, -270), 'dinner table': (150, 620)}
+    goals = {'study desk': (1010, 250), 'study drawer side': (960, -40), 'ashtray': (1560, 610), 'bench': (3170, 575), 'top of the steps': (-600, 680), 'dinner table': (150, 620)}
     seen, todo = {start}, [start]
     while todo:
         cx, cy = todo.pop()
@@ -244,7 +247,7 @@ def plan(w, region, title, out, scale=1.0, notes=(), moon=False, label_marks=Tru
     px = lambda x, y: ((x - x0) * scale, (y - y0) * scale + 46)
     s = ['<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d" font-family="Helvetica, Arial, sans-serif">' % (W, H + 76, W, H + 76),
          '<rect width="100%" height="100%" fill="#0e1a3a"/>', '<text x="14" y="30" fill="#f2e9d0" font-size="20" font-weight="bold">%s</text>' % title]
-    acts = [a for a in w.actors if visible(a) and not any(k in a.label for k in ('Ceiling', 'Beam', 'Rafter', '_Cap', 'Sea', 'Fruit', 'OverDoor', 'CurtainRod', 'Transom', 'Fanlight', 'Arch_'))]
+    acts = [a for a in w.actors if visible(a) and not any(k in a.label for k in ('Ceiling', 'Beam', 'Rafter', '_Cap', 'Sea', 'Fruit', 'Capri', 'Lampara', 'OverDoor', 'CurtainRod', 'Transom', 'Fanlight', 'Arch_'))]
     drawn = []
     for a in acts:
         pts, z0, z1 = a.footprint()
@@ -289,12 +292,37 @@ def plan(w, region, title, out, scale=1.0, notes=(), moon=False, label_marks=Tru
         f.write('\n'.join(s))
 
 
-def test_the_passage_has_every_fuse_and_one_bulb():
+def test_the_passage_is_shut_and_has_every_fuse():
     w, _ = build('none')
     caps = [a for a in w.actors if a.label.startswith('Fuse_') and a.label.endswith('_Cap')]
     assert len(caps) == 6, 'all six fuses are in place: the cupboard is not a clue'
     assert [a.label for a in w.actors if a.kind == 'PointLight' and a.folder.startswith('Passage')] == ['Bulb_Passage']
     assert not any(a.label in ('Door_Service_Closed', 'ServiceDoor_Knob') for a in w.actors)
+    leaf = [a for a in w.actors if a.label == 'ServiceDoor_Leaf'][0]
+    assert abs(leaf.rot.yaw - 90.0) < 0.01 and leaf.static_mesh_component.collision, 'the service door is shut and solid'
+
+
+def test_the_villa_can_be_seen_from_the_jetty_and_the_jetty_is_the_only_new_light():
+    if 'vista' not in ROOMS:
+        return
+    w, r = build('none')
+    m = marks(w)
+    j = m['Mark_Opening_Jetty']
+    eye = (j.loc.x, j.loc.y, j.loc.z + 165.0)
+    for name, target in (('the terrace lanterns', (200.0, 450.0, 236.0)), ('the fanlight of the middle arch', (0.0, 428.0, 250.0))):
+        hit = first_hit(w, eye, target, skip=soft, step=6.0)
+        assert hit is None, 'from the jetty, %s is hidden by %s' % (name, hit)
+    assert [a.label for a in w.actors if a.kind == 'PointLight' and a.folder.startswith('Vista')] == ['Lamp_Jetty']
+    assert r['vista']['capri_lights'] >= 40
+    # nothing of the vista rises into the places the player walks
+    for a in w.actors:
+        if a.folder.startswith('Vista/Cliff'):
+            pts, z0, z1 = a.footprint()
+            xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+            if max(xs) > -630 and min(xs) < 3290 and max(ys) > -430 and min(ys) < 930:
+                assert z1 <= -20, a.label + ' pokes through a floor'
+            if max(xs) > -1072 and min(xs) < -630 and max(ys) > 270 and min(ys) < 830:
+                assert z1 <= -180, a.label + ' pokes through the garden steps'
 
 
 def draw_plans():
@@ -303,9 +331,12 @@ def draw_plans():
     plan(w, (590, -190, 1440, 470), 'The study: 7.7 m x 5.5 m, ceiling 4.0 m', out + 'study_plan.svg', 1.5,
          ('Crosses are evidence marks. Pale blue: moonlight through the doors.', 'Warm discs: the desk lamp and the candle. No other light.'), moon=True)
     plan(w, (1200, 380, 3320, 960), 'The lemon walk: 18.3 m of shell path, moonlit only', out + 'lemon_walk_plan.svg', 0.62,
-         ('Ashtray at the head, Lucia on the bench 16 m away under the pergola.',))
+         ('Ashtray at the head; Lucia on the bench 15.6 m away, in moonlight past the last tree.',))
     plan(w, (-1130, 250, 700, 960), 'West terrace: the garden steps and the dinner table', out + 'terrace_west_plan.svg', 0.7,
          ('Nico stood on the steps; the study doors are 18 m east along the terrace.',))
+    if 'vista' in ROOMS:
+        plan(w, (-9000, -3200, 5200, 15400), 'The island, the cove and the jetty (136 m south of the villa)', out + 'vista_plan.svg', 0.06,
+             ('The opening: the detective stands at the jetty end and sees the villa go dark across the cove.',), label_marks=True, zmax=1e9)
     if 'passage' in ROOMS:
         plan(w, (-960, -440, -560, -150), 'The service passage and the fuse cupboard', out + 'passage_plan.svg', 2.2)
     return r

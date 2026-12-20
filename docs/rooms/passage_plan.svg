@@ -1,6 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="880" height="714" viewBox="0 0 880 714" font-family="Helvetica, Arial, sans-serif">
 <rect width="100%" height="100%" fill="#0e1a3a"/>
 <text x="14" y="30" fill="#f2e9d0" font-size="20" font-weight="bold">The service passage and the fuse cupboard</text>
+<polygon points="1153.5,2914.8 -2489.7,7551.7 -5949.5,4833.2 -2306.3,196.3" fill="#d2c5a8" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
+<polygon points="-1848.0,-4706.0 726.0,-4706.0 726.0,3434.0 -1848.0,3434.0" fill="#d2c5a8" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
+<polygon points="726.0,-4706.0 9592.0,-4706.0 9592.0,3126.0 726.0,3126.0" fill="#d2c5a8" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
 <polygon points="726.0,68.0 3498.0,68.0 3498.0,1960.0 726.0,1960.0" fill="#a8694d" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
 <polygon points="66.0,200.0 726.0,200.0 726.0,640.0 66.0,640.0" fill="#a8694d" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
 <polygon points="132.0,266.0 726.0,266.0 726.0,270.4 132.0,270.4" fill="#d2c5a8" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
@@ -8,8 +11,8 @@
 <polygon points="792.0,134.0 1953.6,134.0 1953.6,138.4 792.0,138.4" fill="#d2c5a8" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
 <polygon points="792.0,134.0 796.4,134.0 796.4,310.0 792.0,310.0" fill="#d2c5a8" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
 <polygon points="792.0,530.0 796.4,530.0 796.4,1894.0 792.0,1894.0" fill="#d2c5a8" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
-<circle cx="564.8" cy="366.6" r="5.5" fill="#c79a45" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
-<circle cx="559.6" cy="347.4" r="5.5" fill="#c79a45" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
+<circle cx="760.1" cy="508.0" r="5.5" fill="#c79a45" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
+<circle cx="740.3" cy="508.0" r="5.5" fill="#c79a45" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
 <polygon points="132.0,332.0 158.4,332.0 158.4,508.0 132.0,508.0" fill="#5a3d2a" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
 <polygon points="136.4,362.8 137.1,362.8 137.1,446.4 136.4,446.4" fill="#e3d8bf" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
 <polygon points="264.0,266.0 270.6,266.0 270.6,301.2 264.0,301.2" fill="#222" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
@@ -42,7 +45,7 @@
 <polygon points="158.4,325.4 240.3,278.1 242.5,281.9 160.6,329.2" fill="#5a3d2a" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
 <polygon points="160.6,510.8 242.5,558.1 240.3,561.9 158.4,514.6" fill="#5a3d2a" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
 <circle cx="418.0" cy="420.0" r="7.2" fill="#f2c877" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
-<polygon points="754.6,310.0 546.3,365.8 544.1,357.3 752.3,301.5" fill="#e6dfcf" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
+<polygon points="754.6,310.0 754.6,525.6 745.8,525.6 745.8,310.0" fill="#e6dfcf" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
 <circle cx="418.0" cy="420.0" r="3.9" fill="#c79a45" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
 <polygon points="66.0,200.0 726.0,200.0 726.0,266.0 66.0,266.0" fill="#e6dfcf" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
 <polygon points="66.0,574.0 726.0,574.0 726.0,640.0 66.0,640.0" fill="#e6dfcf" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>

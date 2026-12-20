@@ -1,6 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1314" height="435" viewBox="0 0 1314 435" font-family="Helvetica, Arial, sans-serif">
 <rect width="100%" height="100%" fill="#0e1a3a"/>
 <text x="14" y="30" fill="#f2e9d0" font-size="20" font-weight="bold">The lemon walk: 18.3 m of shell path, moonlit only</text>
+<polygon points="966.2,362.1 1295.1,353.5 1303.0,654.6 974.2,663.3" fill="#d2c5a8" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
+<polygon points="559.8,370.2 930.9,347.7 948.8,643.8 577.7,666.3" fill="#d2c5a8" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
+<polygon points="-212.8,411.3 202.3,310.9 274.2,608.3 -140.9,708.6" fill="#d2c5a8" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
+<polygon points="290.9,378.7 623.5,348.0 648.9,622.9 316.2,653.6" fill="#d2c5a8" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
+<polygon points="-1134.6,-1801.6 1364.0,-1801.6 1364.0,405.6 -1134.6,405.6" fill="#d2c5a8" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
 <polygon points="-1134.6,77.0 142.6,77.0 142.6,387.0 -1134.6,387.0" fill="#c9bda6" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
 <polygon points="-353.4,-301.2 142.6,-301.2 142.6,77.0 -353.4,77.0" fill="#a8694d" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
 <polygon points="142.6,58.4 1295.8,58.4 1295.8,337.4 142.6,337.4" fill="#c9bda6" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
@@ -13,8 +18,8 @@
 <polygon points="142.6,337.4 161.2,337.4 161.2,387.0 142.6,387.0" fill="#d2c5a8" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
 <polygon points="121.2,-282.6 124.0,-282.6 124.0,58.4 121.2,58.4" fill="#5a3d2a" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
 <polygon points="-65.1,55.6 122.1,55.6 122.1,58.4 -65.1,58.4" fill="#5a3d2a" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
-<polygon points="1248.7,126.6 1272.2,126.6 1272.2,136.5 1248.7,136.5" fill="#d2c5a8" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
-<polygon points="1248.7,197.3 1272.2,197.3 1272.2,207.2 1248.7,207.2" fill="#d2c5a8" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
+<polygon points="1178.6,126.6 1202.2,126.6 1202.2,136.5 1178.6,136.5" fill="#d2c5a8" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
+<polygon points="1178.6,197.3 1202.2,197.3 1202.2,207.2 1178.6,207.2" fill="#d2c5a8" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
 <polygon points="167.4,244.4 1277.2,244.4 1277.2,300.2 167.4,300.2" fill="#d2c5a8" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
 <polygon points="171.1,248.1 1273.5,248.1 1273.5,296.5 171.1,296.5" fill="#3a2c22" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
 <circle cx="-6.2" cy="377.7" r="3.1" fill="#d2c5a8"/>
@@ -114,10 +119,6 @@
 <circle cx="706.8" cy="272.3" r="2.8" fill="#5a3d2a" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
 <circle cx="855.6" cy="272.3" r="2.8" fill="#5a3d2a" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
 <circle cx="1004.4" cy="272.3" r="2.8" fill="#5a3d2a" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
-<polygon points="1078.2,79.5 1091.8,79.5 1091.8,93.1 1078.2,93.1" fill="#d2c5a8" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
-<polygon points="1078.2,230.1 1091.8,230.1 1091.8,243.8 1078.2,243.8" fill="#d2c5a8" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
-<polygon points="1256.7,79.5 1270.4,79.5 1270.4,93.1 1256.7,93.1" fill="#d2c5a8" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
-<polygon points="1256.7,230.1 1270.4,230.1 1270.4,243.8 1256.7,243.8" fill="#d2c5a8" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
 <polygon points="122.1,-282.6 124.0,-282.6 124.0,58.4 122.1,58.4" fill="#5a3d2a" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
 <polygon points="121.2,55.9 124.0,55.9 124.0,58.4 121.2,58.4" fill="#5a3d2a" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
 <polygon points="-65.1,56.5 122.1,56.5 122.1,58.4 -65.1,58.4" fill="#5a3d2a" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
@@ -138,9 +139,9 @@
 <text x="230.2" y="215.8" fill="#fff" font-size="11" stroke="#0e1a3a" stroke-width="2.5" paint-order="stroke">C12</text>
 <path d="M212.0 182.4 h10 m-5 -5 v10" stroke="#fff" stroke-width="1.6"/>
 <text x="224.0" y="177.4" fill="#fff" font-size="11" stroke="#0e1a3a" stroke-width="2.5" paint-order="stroke">Enzo_2249</text>
-<path d="M1233.8 166.9 h10 m-5 -5 v10" stroke="#fff" stroke-width="1.6"/>
-<text x="1245.8" y="161.9" fill="#fff" font-size="11" stroke="#0e1a3a" stroke-width="2.5" paint-order="stroke">Lucia_2249</text>
+<path d="M1179.2 166.9 h10 m-5 -5 v10" stroke="#fff" stroke-width="1.6"/>
+<text x="1191.2" y="161.9" fill="#fff" font-size="11" stroke="#0e1a3a" stroke-width="2.5" paint-order="stroke">Lucia_2249</text>
 <path d="M16 423 h62.0" stroke="#f2e9d0" stroke-width="3"/><text x="86.0" y="427" fill="#f2e9d0" font-size="12">1 m</text>
 <text x="128.0" y="427" fill="#f2e9d0" font-size="12">North is up. The sea is south.</text>
-<text x="1300.4" y="22" fill="#f2e9d0" font-size="12" text-anchor="end">Ashtray at the head, Lucia on the bench 16 m away under the pergola.</text>
+<text x="1300.4" y="22" fill="#f2e9d0" font-size="12" text-anchor="end">Ashtray at the head; Lucia on the bench 15.6 m away, in moonlight past the last tree.</text>
 </svg>

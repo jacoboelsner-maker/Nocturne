@@ -19,8 +19,8 @@ Everything is in the one level, `Lvl_Parlor`, so the player walks between rooms 
 
 | Space | Script | Size | Lights | Pieces (all from shapes) |
 |---|---|---|---|---|
-| Terrace, lemon walk, garden steps | `build_grounds.py` | walk 18.3 m x 2.7 m path; steps 1.6 m wide, 6 risers | 2 dinner candles, moon | 318 |
-| Service passage and fuse cupboard | `build_service_passage.py` | 2.7 x 1.4 x 2.6 m | 1 bare bulb | 54 |
+| Terrace, lemon walk, garden steps | `build_grounds.py` | walk 18.3 m x 2.7 m path; steps 1.6 m wide, 6 risers | 2 dinner candles, moon | 305 |
+| Service passage and fuse cupboard (door shut, not to be run: D18) | `build_service_passage.py` | 2.7 x 1.4 x 2.6 m | 1 bare bulb | 54 |
 | Study (offered as reference, see section 3) | `build_study.py` | 7.7 x 5.5 x 4.0 m | desk lamp, moon | 316 |
 
 ## How to run
@@ -31,12 +31,11 @@ the room's tuning values, the room script.
 ```powershell
 . .\tools\mcp.ps1
 Invoke-UnrealPython -Code ((Get-Content tools\unreal\villa_kit.py, tools\unreal\grounds_values.py, tools\unreal\build_grounds.py -Raw) -join "`n")
-Invoke-UnrealPython -Code ((Get-Content tools\unreal\villa_kit.py, tools\unreal\passage_values.py, tools\unreal\build_service_passage.py -Raw) -join "`n")
 ```
 
 - Run order: `build_parlor_blockout.py`, `create_materials.py`, `create_meshes.py`, `dress_parlor.py`, then these.
 - **Rerun these after any rerun of the parlor scripts.** The parlor scripts put back the provisional
-  M3 pieces (the east planter, the small terrace table, the closed service door) that these remove.
+  M3 pieces (the east planter, the small terrace table) that these remove.
 - Each script deletes and rebuilds only its own outliner folder (`Grounds/`, `Passage/`, `Study/`).
   Commit before running, as the team rule says.
 - Each returns JSON: pieces made, which free meshes it found (`fab_used`), what it built from simple
@@ -62,8 +61,9 @@ Decision D12 owed three layout fixes to the story. All three are here.
 
 **What the story needs.** At 22:49 Enzo leaves the study by the French doors, stops at the lemon
 walk ashtray and burns two papers. The lighter flare shows his face to Lucia, who sits unseen at the
-far end. So the walk must be long, dark, and straight, with a clear line from her seat to both the
-ashtray and the study doors.
+far end, where she had gone to read Arturo's letter by moonlight. So the walk must be long and
+straight, dark at the ashtray, with a clear line from her seat to both the ashtray and the study
+doors.
 
 **Layout.** The walk runs east from the terrace, x 1430 to 3260 (18.3 m), on the line of the study's
 south wall.
@@ -78,21 +78,21 @@ south wall.
 
 - **Head of the walk (west):** the ashtray at (1560, 662), a stone pedestal 80 cm high with a
   majolica dish. Enzo's mark is beside it.
-- **Far end (east):** an end wall at x 3260, a pergola over the last three metres, and a stone bench
-  against the end wall. Lucia's mark is on the bench, **16.4 m** from the ashtray.
+- **Far end (east):** an end wall at x 3260 and, standing 1.4 m clear of it past the last tree, a
+  stone bench in open moonlight. Lucia's mark is on the bench, **15.6 m** from the ashtray.
 - The terrace's shell path widens into the walk, so the route from the study doors to the ashtray
   is one unbroken line of white.
 
 **Why the trees are on the sea side.** The moon stands in the south-east at 28 degrees. Trees
 between the path and the sea throw their shadows across the path, so the whole walk is dappled
 dark, and from the path the lemons show as rim-lit shapes against the bright sea. That answers the
-M3 note that "the lemons barely read" without adding a light. The end wall throws the shadow that
-hides Lucia (true of the dry-run geometry; confirm by screenshot).
+M3 note that "the lemons barely read" without adding a light.
 
-**Reading by moonlight.** CASE.md has Lucia read Arturo's letter by moonlight at the far end. The
-bench is in shadow, but the path a few steps west of the pergola is in open moonlight between the
-tree shadows. She read there and then sat. If the director wants her reading on the bench, move the
-bench out from the end wall.
+**Reading by moonlight (D18).** CASE.md has Lucia read Arturo's letter by moonlight at the far end,
+so the bench stands where the moon reaches it: past the last tree and clear of the end wall's
+shadow (true of the dry-run geometry, where the trees are stand-in spheres; confirm by screenshot
+with the real trees). An earlier draft put the bench in shadow under a pergola; the pergola is gone.
+Enzo not seeing her at 15.6 m rests on distance, her dark gown and his hurry, not on shade.
 
 **Evidence.**
 
@@ -113,7 +113,7 @@ point: Lucia could not tell which white jacket it was until the lighter flared.
 | Six lemon trees | Greenleaf Vision Free Shrubs Pack scaled to 3 m, hung with Megascans lemons (D15, as in M3) | Walnut trunk, dark leaf sphere, yellow beads |
 | Climber on the garden wall | Megascans English Ivy (bougainvillea stand-in, as in M3) | Left bare |
 | Balustrade | `SM_Baluster_65` from `create_meshes.py`, limestone | Plain cylinders |
-| Pergola, bench, kerb, walls, pedestal | Megascans surfaces on simple shapes (stucco, weathered limestone, walnut) | The same, flat colour |
+| Bench, kerb, walls, pedestal | Megascans surfaces on simple shapes (stucco, weathered limestone) | The same, flat colour |
 
 ### 1b. The garden steps
 
@@ -166,16 +166,19 @@ single M3 terrace candle. The terrace stays darker than the parlor.
 parlor holds, and at 22:45 Enzo, as the Assassin, pulls the main fuse there. C01 and C02 point the
 player at that moment; this is the place it happened.
 
-**Layout.** Behind the parlor's west door: 2.7 m long, 1.4 m wide, 2.6 m high, whitewashed, a
-terracotta floor. The door (a plain painted door) stands open 75 degrees into the passage. On the
+**Decided (D18): the door stays shut and the passage is not entered.** The scope rule says "when in
+doubt, cut it", and the case never needs the player inside. The parlor keeps its closed service
+door as it is, and this script is **not run**. It stays in the repo, door shut by default, in case
+a later batch gives the passage a reason to open.
+
+**Layout, if it is ever opened.** Behind the parlor's west door: 2.7 m long, 1.4 m wide, 2.6 m high,
+whitewashed, a terracotta floor. On the
 end wall, facing the doorway, the open fuse cupboard: a walnut board with six porcelain fuses and
 the main fuse in its carrier, pushed home.
 
 **It is not a clue.** Every fuse is in place, because Enzo restored the lights at 22:50. Nothing in
 the passage can be examined and nothing enters the notebook. The reviewer flagged an enterable
-room with no clue as a scope question under D2. The project's coordinating session asked on
-2026-12-20 for the door to stand open by default; that call is not yet written in DECISIONS.md.
-To shut it, set `PASSAGE_DOOR_OPEN = 0`: nothing else depends on it.
+room with no clue as a scope question under D2, and the director cut it (D18).
 
 **Lighting.** One bare bulb on a flex (2700 K, 12 cd). Exposure locked to the parlor's value.
 
@@ -205,9 +208,9 @@ The hall door (north wall, x 1180 to 1280) is locked all game; Enzo has the key.
 | The desk lamp (2700 K, 14 cd) | East end of the desk | The body and the red scarf (C05), the calendar (C10), Lucia's glass (C07) |
 | The blackout candle on the credenza (off by default) | North wall | If lit: the open drawer and cheque book (C09), and a rim of light on the body |
 
-The candle is **out by default**. CASE.md says Arturo "turns his back to blow out the candle" but
+The candle is **out** (D18). CASE.md says Arturo "turns his back to blow out the candle" but
 not that it was left burning, and a lit candle would hint at the time of death, which is no clue.
-`STUDY_CANDLE_LIT` is the director's call. The moon patch reaches the cufflink only once the door
+The moon patch reaches the cufflink only once the door
 leaves have swung in at R1, which is the only time the player is in the room. The scarf is the
 only red thing in the room (STYLE.md). The desk had to sit at
 y 80 to 165 for the moon to reach under it; 60 cm further north and the cufflink is in the dark.
@@ -240,14 +243,13 @@ an ashtray would muddy C16 and tuberose in the air is C07.
 
 ## 4. Owed, and open calls for the director
 
-1. **Run and tune.** The session with the editor runs the grounds and passage scripts, screenshots
-   them, and tunes `grounds_values.py` and `passage_values.py`.
+1. **Run and tune.** The session with the editor runs the grounds script, screenshots it, and tunes
+   `grounds_values.py`.
 2. **Gameplay hooks** (gameplay-engineer): the C12 entry changing from "cigarette ash" to the burnt
    page after L3, on `Mark_C12`. The fragment's text must also stay unreadable before L3.
 3. **Art owed:** the C12 paper prop with its readable fragment (text is in PROPS_TEXT.md).
-4. **Footsteps:** the walk is shell, the steps are stone, the passage is tile.
-5. **Calls to record in DECISIONS.md:** the service passage door standing open (asked for by the
-   coordinating session, not yet recorded). Still open: whether the study's blackout candle is
-   lit, and whether Lucia's bench should sit in moonlight.
+4. **Footsteps:** the walk is shell, the steps are stone.
+5. **Director's calls made (D18):** the service passage stays shut; the study's blackout candle is
+   out; Lucia's bench is in moonlight.
 6. **Not built, on purpose:** the hall and the lower garden. The case never sends the
    player there. The perfume organ room and the boathouse stay M6 proposals (D2).

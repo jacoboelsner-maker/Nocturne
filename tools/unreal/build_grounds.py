@@ -1,7 +1,7 @@
 # M5: the terrace made right for the story, the lemon walk, and the garden steps (decision D12).
 # Design, dimensions and the reasons are in docs/ROOMS.md.
 #   - Lemon walk: 18.3 m of shell path east of the study, lemon trees between the path and the cliff,
-#     the ashtray (C12, C16) at its head, Lucia's bench in deep shade at its far end.
+#     the ashtray (C12, C16) at its head, Lucia's bench in moonlight at its far end.
 #   - Garden steps: six steps down from the west end of the terrace to a walled landing, where Nico stood.
 #   - Dinner table laid for five, as the guests left it.
 # Run: villa_kit.py + grounds_values.py + this file, through unreal-mcp execute_python, AFTER
@@ -145,7 +145,7 @@ box('Shell_Path_Apron', 1250, 550, 0, 1400, PATH_Y1, 0.5, 'MI_Shell_White', W, s
 # North: the garden wall carries on the line of the study's south wall
 box('GardenWall_N', WX0, 400, 0, WX1 + 30, 430, 260, STUCCO, W, collide=True)
 box('GardenWall_N_Cap', WX0, 396, 260, WX1 + 34, 434, 268, LW, W)
-# East: the end wall. It throws the moon shadow that hides Lucia on her bench.
+# East: the end wall
 box('GardenWall_E', WX1, 430, 0, WX1 + 30, 860, 260, STUCCO, W, collide=True)
 box('GardenWall_E_Cap', WX1 - 4, 430, 260, WX1 + 34, 854, 268, LW, W)
 ivy_n = climber('WalkClimber', WX0 + 90, WX1 - 40, 431, 40, 230, W)
@@ -159,18 +159,12 @@ for k, x in enumerate(TREES_X):
 balustrade('Bal_Walk_S', WX0, 820, WX1, 850, W)
 balustrade('Bal_Walk_Return', WX0, 850, WX0 + 30, 930, W, pier_every=400)
 box('LemonBed_Strip_Blocker', 1470, BED_Y1, 0, WX1, 820, 300, LW, G + 'Blockers', collide=True, visible=False)   # nobody walks behind the trees
-# The far end: a pergola over the last three metres, and the stone bench under it
-PX0 = 2950.0
-for i, (px, py) in enumerate(((PX0, 445), (PX0, 688), (WX1 - 22, 445), (WX1 - 22, 688))):
-    box('Pergola_Post_%d' % i, px - 11, py - 11, 0, px + 11, py + 11, 232, LIME, W, collide=True)
-for i, py in enumerate((445, 688)):
-    box('Pergola_Beam_%d' % i, PX0 - 30, py - 7, 232, WX1, py + 7, 248, WAL, W)
-for i, px in enumerate(range(int(PX0) - 10, int(WX1) - 10, 48)):
-    box('Pergola_Rafter_%d' % i, px - 4, 425, 248, px + 4, 715, 258, WAL, W)
-BENCH_Y0, BENCH_Y1 = 500.0, 650.0
-box('WalkBench_Seat', WX1 - 52, BENCH_Y0, 39, WX1 - 2, BENCH_Y1, 46, LW, W, collide=True)
-box('WalkBench_Leg_N', WX1 - 46, BENCH_Y0 + 10, 0, WX1 - 8, BENCH_Y0 + 26, 39, LW, W)
-box('WalkBench_Leg_S', WX1 - 46, BENCH_Y1 - 26, 0, WX1 - 8, BENCH_Y1 - 10, 39, LW, W)
+# The far end: a stone bench standing free of the end wall, past the last tree, in open moonlight.
+# CASE.md: Lucia walks to the far end to read Arturo's letter by moonlight. (Director's call, D18.)
+BENCH_X, BENCH_Y0, BENCH_Y1 = 3120.0, 500.0, 650.0
+box('WalkBench_Seat', BENCH_X - 25, BENCH_Y0, 39, BENCH_X + 25, BENCH_Y1, 46, LW, W, collide=True)
+box('WalkBench_Leg_N', BENCH_X - 19, BENCH_Y0 + 10, 0, BENCH_X + 19, BENCH_Y0 + 26, 39, LW, W)
+box('WalkBench_Leg_S', BENCH_X - 19, BENCH_Y1 - 26, 0, BENCH_X + 19, BENCH_Y1 - 10, 39, LW, W)
 # The ashtray at the head of the walk: a stone pedestal with a majolica dish. Ash and burnt paper only.
 # CASE.md C16: there is never a cigarette end in it, so no "used ashtray" mesh goes here.
 AX, AY, AT = 1560.0, 662.0, 84.0
@@ -297,7 +291,7 @@ for i, (x, y) in enumerate(CANDLES):          # all west of x = 630: the lemon w
 MK = G + 'Marks'
 mark('Mark_C12', AX, AY, AT + 1.0, 0, MK, ['Evidence', 'C12', 'C16'])
 mark('Mark_Enzo_2249', AX - 10, AY - 62, 0, 60, MK, ['Staging', 'Enzo'])                      # where he stood to burn the page
-mark('Mark_Lucia_2249', WX1 - 62, (BENCH_Y0 + BENCH_Y1) / 2.0, 0, 180, MK, ['Staging', 'Lucia'])   # on the bench, looking west down the walk
+mark('Mark_Lucia_2249', BENCH_X - 10, (BENCH_Y0 + BENCH_Y1) / 2.0, 0, 180, MK, ['Staging', 'Lucia'])   # on the bench, looking west down the walk
 mark('Mark_Nico_T1', -660 - TREAD * 3.5, (SY0 + SY1) / 2.0, -RISE * 4, 0, MK, ['Staging', 'Nico'])  # on the steps, looking east to the study doors
 mark('Mark_Walk_RoomTone', 2300, 565, 170, 0, MK, ['RoomTone'])
 
