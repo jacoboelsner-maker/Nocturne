@@ -185,6 +185,7 @@ def test_the_small_props_are_solid_things_not_flat_cards():
     assert min(p[2] for p in v) >= -0.001, 'nothing below the rug'
     v, f, parts = read('SM_Grounds_Ash')
     assert 10 < span(v, 0) < 18 and 0.8 < span(v, 2) < 2.0 and f > 700, 'a low heap of ash that fits the ashtray'
+    assert 'lengths of ash' not in open(T + 'build_study.py', encoding='utf-8').read(), 'nothing shaped like a cigarette (C16)'
     v, f, parts = read('SM_Study_BrandyGlass_B')
     assert parts == ['Glass', 'Brandy', 'Lipstick'], 'three material parts: the glass, the brandy left in it, the print on the rim'
     assert r['study']['lip_print_faces'] > 100
@@ -215,7 +216,7 @@ def test_moonlight_through_the_doors_finds_the_shell():
         assert not _moonlit_in_study(w, c6.loc.x, c6.loc.y, c6.loc.z + 1.0), 'the cufflink is now moonlit: say so in ROOMS.md'
 
 
-def test_study_has_two_lights_and_the_scarf_is_the_only_red():
+def test_study_has_two_lights_and_the_scarf_is_the_only_red_cloth():
     w, _ = build('none')
     lights = {a.label: a for a in w.actors if a.kind == 'PointLight' and a.folder.startswith('Study')}
     assert sorted(lights) == ['Study_Fill', 'Study_Lamp_Light'], 'the desk lamp and one soft fill, nothing else'

@@ -125,7 +125,7 @@ def reach(a, r):
 AX, AY, AZ = 1560.0, 662.0, 84.6
 C12_IT = "CASA VA\n          \u00b7  Fire\n\n\n\u2026a mezzanotte\u2026\n\nil ladro che siede alla mia tavola\u2026\n\nDuvall, Parigi\u2026\n\nquarant\u2026"
 C12_EN = "A burnt page, Casa Vale paper, Arturo's hand.\n\n\u2026at midnight\u2026 the thief who sits at my own table\u2026 Duvall, Paris\u2026 fort\u2026\n\nThere is no cigarette end in the ashtray. Only ash, and this."
-# The ash is its own mesh, made by build_study.py (a soft heap and fallen lengths of ash, in MI_Ash_Grey). The
+# The ash is its own mesh, made by build_study.py (a soft heap with thin curled flakes, in MI_Ash_Grey). The
 # first version reused the flat shell patch in black; that is the fallback if the new mesh is not there.
 ash = unreal.load_asset(PROPS + '/SM_Grounds_Ash')
 old_ash = ash is None

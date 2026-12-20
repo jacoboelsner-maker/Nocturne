@@ -372,7 +372,7 @@ def glass_radius(z):
 gV, gUV, gF = [], [], []
 lathe_part(gV, gUV, gF, GLASS_PROFILE, seg=40)
 g_glass = len(gF)
-lathe_part(gV, gUV, gF, [(0.0, 4.43)] + [(r_ - 0.04, z_ + 0.02) for r_, z_ in reversed(BOWL_IN) if 4.5 < z_ < 5.8] + [(3.1, 5.8), (0.0, 5.8)], seg=40)          # the brandy: it fills the bowl's foot to 5.8 cm
+lathe_part(gV, gUV, gF, [(0.0, 4.43)] + [(r_ - 0.04, z_ + 0.02) for r_, z_ in reversed(BOWL_IN) if 4.5 < z_ < 5.8] + [(3.36, 5.8), (0.0, 5.8)], seg=40)          # the brandy: it fills the bowl's foot to 5.8 cm
 g_brandy = len(gF)
 # the print of a lower lip, a crescent 2.6 cm wide just under the rim, lying a hair outside the glass
 LW, LN = 27, 17
@@ -433,13 +433,13 @@ def shard(rnd, size):
 
 def grain(rnd, size):
     b = [(size * math.cos(a), size * math.sin(a), 0.0) for a in (0.3, 1.9, 3.4, 5.0)]
-    return b + [(0.0, 0.0, size * rnd.uniform(0.5, 1.1))], [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)]
+    return b + [(0.0, 0.0, size * rnd.uniform(0.5, 1.1))], [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4), (0, 3, 2), (0, 2, 1)]
 
 rs2 = random.Random(11)
 sV, sUV, sF = [], [], []
-for _ in range(46):                                                      # shards, thickest in the middle of the scatter
+for _ in range(70):                                                      # shards, thickest in the middle of the scatter
     rr, aa = 11.0 * rs2.random() ** 0.8, rs2.uniform(0, 2 * math.pi)
-    v_, f_ = shard(rs2, rs2.uniform(0.5, 1.5) * (1.25 - rr / 22.0))
+    v_, f_ = shard(rs2, rs2.uniform(0.3, 0.95) * (1.25 - rr / 22.0))
     put(sV, sUV, sF, turned(v_, rs2.uniform(0, 28), rs2.uniform(0, 360), rs2.uniform(0, 360), (rr * math.cos(aa) * 1.25, rr * math.sin(aa))), f_)
 for _ in range(150):                                                     # grit between them, thinning outward
     rr, aa = 14.0 * rs2.random() ** 0.7, rs2.uniform(0, 2 * math.pi)
@@ -447,8 +447,9 @@ for _ in range(150):                                                     # grit 
     put(sV, sUV, sF, turned(v_, 0, 0, rs2.uniform(0, 360), (rr * math.cos(aa) * 1.25, rr * math.sin(aa))), f_)
 shell = obj_mesh('SM_Study_ShellCrushed', sV, sUV, sF)
 
-# Cigarette ash for the lemon walk ashtray (place_grounds_evidence.py uses it): a low soft heap and a few fallen
-# lengths of ash. No cigarette end and no paper: before Lucia's third admission it is only ash (C12, C16).
+# The ash in the lemon walk ashtray (place_grounds_evidence.py uses it): a low soft grey heap with a few thin
+# curled flakes. It is paper ash that passes for cigarette ash at a glance: no cigarette end, no match, no
+# tobacco, nothing shaped like a cigarette (C12, C16).
 rs3 = random.Random(16)
 aV, aUV, aF = [], [], []
 AR, AS = 9, 36                                                           # rings and spokes of the heap
@@ -471,41 +472,38 @@ for k in range(AS):
         a_, b_ = 1 + (ri - 1) * AS + k, 1 + (ri - 1) * AS + (k + 1) % AS
         hf_.append((a_, a_ + AS, b_ + AS)); hf_.append((a_, b_ + AS, b_))
 put(aV, aUV, aF, heap, hf_)
-for _ in range(6):                                                       # a length of ash: a six-sided stick lying down, a little crooked
-    ln, rad = rs3.uniform(0.8, 2.1), rs3.uniform(0.3, 0.38)
-    ring = lambda x, bend: [(x, rad * math.cos(k * math.pi / 3) + bend, rad * math.sin(k * math.pi / 3) + rad) for k in range(6)]
-    v_ = ring(-ln / 2, 0.0) + ring(0.0, rs3.uniform(-0.12, 0.12)) + ring(ln / 2, 0.0) + [(-ln / 2, 0.0, rad), (ln / 2, 0.0, rad)]
-    f_ = []
-    for seg_ in (0, 6):
-        for k in range(6):
-            a, b = seg_ + k, seg_ + (k + 1) % 6
-            f_.append((a, b + 6, a + 6)); f_.append((a, b, b + 6))
-    for k in range(6):
-        f_.append((18, (k + 1) % 6, k)); f_.append((19, 12 + k, 12 + (k + 1) % 6))
-    cx, cy = rs3.uniform(-4.0, 4.0), rs3.uniform(-3.0, 3.0)
-    placed = turned(v_, 0, 0, rs3.uniform(0, 180), (cx, cy))
-    put(aV, aUV, aF, [(x, y, z + ash_z(cx, cy) * 0.8) for x, y, z in placed], f_)
+for _ in range(9):                                                       # thin curled flakes of burnt paper ash lying on the heap
+    cx, cy = rs3.uniform(-4.5, 4.5), rs3.uniform(-3.5, 3.5)
+    v_, f_ = shard(rs3, rs3.uniform(0.35, 0.9))
+    placed = turned(v_, rs3.uniform(5, 40), rs3.uniform(0, 360), rs3.uniform(0, 360), (cx, cy))
+    put(aV, aUV, aF, [(x, y, z + ash_z(cx, cy) * 0.85) for x, y, z in placed], f_)
 ash = obj_mesh('SM_Grounds_Ash', aV, aUV, aF)
 
 BRANDY = tint_mi('MI_Brandy', (0.42, 0.16, 0.03), 0.08)
-LIPSTICK = tint_mi('MI_Lipstick_RossoCapri', (0.434, 0.009, 0.025), 0.45)      # #B0182C, Lucia's (D33)
-ASH = tint_mi('MI_Ash_Grey', (0.20, 0.19, 0.18), 1.0, spec=0.1)
+LIPSTICK = tint_mi('MI_Lipstick_RossoCapri', (0.434, 0.009, 0.025), 0.45, two_sided=True)      # #B0182C, Lucia's (D33)
+ASH = tint_mi('MI_Ash_Grey', (0.20, 0.19, 0.18), 1.0, two_sided=True, spec=0.1)
 
 def slots(sm, table, first):
-    # gives each named part of a mesh its material. If the import did not keep the parts, the whole mesh gets `first`.
+    # gives each named part of a mesh its material: one material per slot, the slot's name must be the part's name
+    # or end with it. If the import did not keep every part, the whole mesh gets `first` and the report says so.
     try:
         names = [str(sl.material_slot_name) for sl in sm.get_editor_property('static_materials')]
     except Exception:
         names = []
-    hit = 0
+    found = {}
     for k, nm in enumerate(names):
-        for key, m_ in table.items():
-            if key.lower() in nm.lower():
-                sm.set_material(k, m_); hit += 1
-    if hit < len(table):
-        sm.set_material(0, first)
-        out['warn'].append('%s: %d of %d material parts found after import (%s); check the brandy and the lipstick print by eye' % (sm.get_name(), hit, len(table), names))
-    return hit
+        for key in table:
+            if nm.lower() == key.lower() or nm.lower().endswith('_' + key.lower()):
+                found.setdefault(key, k)
+                break
+    if len(found) == len(table):
+        for key, k in found.items():
+            sm.set_material(k, table[key])
+    else:
+        for k in range(max(1, len(names))):
+            sm.set_material(k, first)
+        out['warn'].append('%s: %d of %d material parts found after import (%s); it has the plain glass material' % (sm.get_name(), len(found), len(table), names))
+    return len(found)
 
 if glass:
     out['glass_parts'] = slots(glass, {'Glass': GLASS, 'Brandy': BRANDY, 'Lipstick': LIPSTICK}, GLASS)
@@ -673,7 +671,7 @@ item('C06', 'DA_C06_Cufflink', 'A gold cufflink',
      "A gold cufflink, torn off, the post bent. It is shaped like a perfume stopper.",
      link, PLACES['C06'], (90, 0, 35), centre=(0.0, 0.0, -9.0))   # its pivot is its base: lowered to the middle of the view (scaled units, 15.6x)
 item('C11', 'DA_C11_Shell', 'Crushed shell on the rug',
-     "Crushed white shell from the terrace path, trodden into the rug. The study's terrace doors are unlatched.",
+     "Crushed white shell from the terrace path, lying dry on the rug. The study's terrace doors are unlatched.",
      shell, PLACES['C11'], turn=(65.0, 0.0, 90.0))   # tilted up to the camera
 # A clue's examine camera follows its actor's own rotation, so a clue laid on its side by rolling the actor (C06
 # above) is examined sideways. Run tools/unreal/place_examine_stages.py after this script: it stands each actor
