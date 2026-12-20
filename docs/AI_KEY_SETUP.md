@@ -93,7 +93,7 @@ Every failure becomes one of twelve cards. "[service]" is the chosen service's n
 - Every service streams, and each sentence is spoken as soon as it is complete and checked.
 - The suspect's first reaction (a look, a breath) is decided by rule and sent before the service is called.
 - Thinking is set as low as each model allows, and off where the model accepts that.
-- Not proven: the long, unchanging part of the prompt (about 3,015 tokens) should be served from each service's cache from the second turn on, which would be both quicker and far cheaper. The cost table assumes this works. No service has confirmed it yet.
+- Not proven: the long, unchanging part of the prompt (about 3,040 tokens) should be served from each service's cache from the second turn on, which would be both quicker and far cheaper. The cost table assumes this works. No service has confirmed it yet.
 - "Test connection" shows the measured first-word time, so a player can compare the two models on their own connection.
 
 The M4 target is 1.2 s to the first audible word. No real timing exists yet.
@@ -129,7 +129,7 @@ Two choices per service. Prices are US dollars per million tokens, read on 2026-
 How to read it:
 
 - These are estimates from assumptions, not measurements: 150 exchanges for a typical play-through and 400 for a heavy one, split across the three suspects; replies of about 90 tokens; about 150 hidden thinking tokens per reply on the models that think; and the cache helping on 80 percent of turns. The last column is the same play-through if the cache never helps.
-- The typical play-through sends about 0.77 million tokens in and gets about 13 thousand tokens of speech back. Almost all the cost is re-reading the prompt each turn, which is why the cache matters so much.
+- The typical play-through sends about 0.78 million tokens in and gets about 14 thousand tokens of speech back. Almost all the cost is re-reading the prompt each turn, which is why the cache matters so much.
 - Read every figure as "about", give or take a third. Regenerate the table with `python -m tools.suspect_brain.cost`; a test fails if this page falls out of date.
 - **Claude, OpenAI and Grok give no free credit today.** Claude needs credit bought in advance ($5 minimum). OpenAI's free tier cannot use these models. Grok's free monthly credits ended in 2025. So a free Grok key will not run the game. Of these three, the cheapest way to play is about 3 cents. Google's Gemini is the exception: see "Is there a free one?" below.
 

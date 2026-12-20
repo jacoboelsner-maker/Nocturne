@@ -40,7 +40,7 @@ CANARY = {
     "E2b": [r"lost it tonight"],
     "E3": [r"\bI embraced\b", r"(scarf|it) has been in (that|the) study"],
     "E4": [r"thieves everywhere", r"\bhe was ill\b"],
-    "E1c": [r"threw it (over|into)", r"thirty summers"],
+    "E1c": [r"threw it (over|into)", r"many summers"],
     "E3c": [r"(cannot|can't) tell you how it c(o|a)mes?"],
     "E4c": [r"wished him tired", r"suspected his friends"],
 }

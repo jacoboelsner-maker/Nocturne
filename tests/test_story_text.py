@@ -612,11 +612,19 @@ class Interface(unittest.TestCase):
         self.assertTrue(story.last_call(e.state, "06:00"))
         self.assertTrue(e.silence()["ok"])
         self.assertEqual([sid for sid, _ in story.after_accusation(e.state)], ["ENDING_SILENCE", "DAWN_ARRIVAL"])
+        # A first "not enough" made at the last call: nobody is sent back into a night that is over.
+        e = Engine(MockProvider(), judge=False)
+        self.assertEqual(e.accuse("enzo", "He did it, I am quite sure of that.")["outcome"], "not_enough")
+        self.assertEqual([s for s, _ in story.after_accusation(e.state)], ["ENDING_NOT_ENOUGH_RETRY"])
+        self.assertEqual([s for s, _ in story.after_accusation(e.state, clock="23:40")], ["ENDING_NOT_ENOUGH_RETRY"])
+        self.assertEqual([s for s, _ in story.after_accusation(e.state, clock="06:00")], ["ACCUSATION_GATHER"])
         # The same through the game's plain-text door, with nothing of the judge's working in it.
         from tools.suspect_brain import bridge, bridge_ui
         e = Engine(MockProvider(), judge=False)
         row = bridge.silence(e).split(bridge.FIELD)
         self.assertEqual((row[0], row[1], row[2], row[-1]), ("verdict", "silence", "Not enough", "0"))
+        silent = [b["text"] for b in story.scene("ENDING_SILENCE", set()) if b["type"] == "caption"]
+        self.assertEqual(row[3], silent[0])                 # not the card where Enzo talks his way out
         self.assertEqual(bridge.silence(e).split(bridge.FIELD)[0], "refused")
         self.assertIn("NOT_ENOUGH", bridge_ui.case_status(e))
 
@@ -647,8 +655,13 @@ class Interface(unittest.TestCase):
             self.assertEqual(e.observe(i["id"]), {"ok": True, "added": [i["id"]]})
             lead = [l for l in story.leads_on_screen(e.state) if l["entry"] == i["id"]]
             self.assertEqual([(l["to"], l["about"]) for l in lead], [(a["to"], a["about"]) for a in i["ask"]])
-            for who in story.SUSPECTS:                       # put to anyone, it breaks nobody
-                self.assertIsNone(e.resolve(who, "What do you say to this?", [i["id"]])["layer"], (who, i["id"]))
+            for who in story.SUSPECTS:                       # put to anyone, it breaks nobody and presses nobody
+                r = e.resolve(who, "What do you say to this?", [i["id"]])
+                self.assertIsNone(r["layer"], (who, i["id"]))
+                self.assertEqual(r["presented"], [], (who, i["id"]))
+            from tools.suspect_brain import bridge             # the game's notebook rows carry the question too
+            row = [x.split(bridge.FIELD) for x in bridge.items(e).split(bridge.ROW) if x.split(bridge.FIELD)[1] == i["id"]][0]
+            self.assertEqual(row[-1], " | ".join(f"{a['to'].capitalize()}: {a['about']}" for a in i["ask"]))
         request = accusation.build_request(e.state, accusation.precheck(e.state, "Enzo did it for the money."))
         for i in dressing:                                   # the judge never reads them
             self.assertNotIn(i["id"] + ":", request["messages"][0]["content"])

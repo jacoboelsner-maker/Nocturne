@@ -116,15 +116,16 @@ LAST_CALL = "06:00"       # Enzo asks for the accusation; the launch is at 06:10
 def last_call(state, clock: str, include_proposed: bool = False) -> list[tuple[str, list[dict]]]:
     """What plays when the clock reaches six with the case still open: Enzo's last call, which
     leads straight into the gathering and the accusation screen. [] before 06:00 and once the
-    case is closed. If the player then names no one, the game calls engine.silence() and plays
-    after_accusation(state): "Nothing to say", then the dawn."""
+    case is closed. The game plays it once, when the clock gets there. If the player then names no
+    one, the game calls engine.silence() and plays after_accusation(state): "Nothing to say", then
+    the dawn. A first "not enough" made at the last call: pass the clock to after_accusation."""
     if state.case_closed or night_minutes(clock) < night_minutes(LAST_CALL):
         return []
     tokens = tokens_from_state(state)
     return [(sid, scene(sid, tokens, None, include_proposed)) for sid in ("DAWN_LAST_CALL", "ACCUSATION_GATHER")]
 
 
-def after_accusation(state, include_proposed: bool = False) -> list[tuple[str, list[dict]]]:
+def after_accusation(state, include_proposed: bool = False, clock: str | None = None) -> list[tuple[str, list[dict]]]:
     """What plays after the last accusation, in order: [(scene id, beats)].
     A first "not enough" plays its own scene and the night goes on; anything final
     plays its ending and then the dawn, with the block for that ending."""
@@ -132,6 +133,10 @@ def after_accusation(state, include_proposed: bool = False) -> list[tuple[str, l
         return []
     last, tokens = state.accusations[-1], tokens_from_state(state)
     if last["outcome"] == "not_enough" and not state.case_closed:
+        if clock is not None and night_minutes(clock) >= night_minutes(LAST_CALL):
+            # Made at the last call: there is no night left to go back to ("The night is not over"
+            # would be false). Everyone stays gathered and the screen opens again for the one retry.
+            return [("ACCUSATION_GATHER", scene("ACCUSATION_GATHER", tokens, None, include_proposed))]
         return [("ENDING_NOT_ENOUGH_RETRY", scene("ENDING_NOT_ENOUGH_RETRY", tokens, None, include_proposed))]
     if last["outcome"] == "wrong_person":
         sid, ending = f"ENDING_WRONG_{last['accused'].upper()}", f"WRONG_{last['accused'].upper()}"

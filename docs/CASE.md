@@ -265,14 +265,14 @@ Shared rules for all three (these go into every suspect's system prompt):
 - **E3** — confronted with **N3** (his scent on the scarf): "I embraced him at dinner, Detective, we're Italians. And that scarf has been in that study all week. Ask Nico how long a leather note lasts on silk. He'll tell you: days." (A lie: the scarf was set out by Arturo tonight, and Nico's fixed answer contradicts him.)
 - **E4** — confronted with **C12** or **C13** (the thief, Paris): composure cracks for one beat (a pause of two to three seconds, he puts out his cigarette). "Arturo saw thieves everywhere this year. He was ill, you know. Tired." (Arturo was not ill. Lucia and Nico both have fixed answers that disprove it.)
 - **Caught on a retreat** (D37). Each of E1, E3 and E4 can be broken by connecting it, in the notebook, with the fact that disproves it. When that contradiction is put to him he gives ground, has nothing better, and says so with his manners intact. Each puts a line in the notebook and is support for one pillar of the accusation (section 8). None is a confession, and none adds a fact about the crime.
-  - **E1c** — E1 with **C16** (no cigarette end), the opportunity pillar: "No cigarette end. Then you have been through the ashtray, my dear Detective. I threw it over the wall, into the sea. A habit of thirty summers on that terrace. It sounds thin. I can hear that it does."
+  - **E1c** — E1 with **C16** (no cigarette end), the opportunity pillar: "No cigarette end. Then you have been through the ashtray, my dear Detective. I threw it over the wall, into the sea. A habit of many summers on that terrace. It sounds thin. I can hear that it does."
   - **E3c** — E3 with Nico's fixed answer on bergamot, the means pillar: "Hours. Well. Nico is the nose; I only wear it. Then I cannot tell you how it comes to be there, my dear Detective. I wish I could." He stops saying "days" and stops sending the detective to Nico.
   - **E4c** — E4 with Lucia's or Nico's "he swam to the rocks", the motive pillar: "He swam to the rocks. Yes. He would. Then perhaps I only wished him tired, Detective. It is easier than believing he suspected his friends." He stops saying "ill". He still knows nothing of a thief, Paris or a page.
   - (The cufflink already has its own: E2b.)
 - **Never:** a confession during interviews. He says, if pushed hard: "If you believe that, my dear Detective, then say it properly. In front of everyone. That's how Arturo's game ends."
 
 **Lying style:** calm, minimal, precise; offers small true details to make the lie feel generous ("I put the lights back on at ten to" is true). Never over-explains. Uses humour to deflate. Turns questions into sympathy for others.
-**Tells when lying:** the tells are tiny and only visible up close: a slightly longer pause before answering about 22:45–22:50, he reaches for the lighter, his smile stays a fraction too long. When caught (E1–E4, and E1c, E3c, E4c): he goes still, then exhales smoke, then smiles.
+**Tells when lying:** the tells are tiny and only visible up close: a slightly longer pause before answering about 22:45–22:50, he reaches for the lighter, his smile stays a fraction too long. When caught (E1–E4, and E1c, E3c): he goes still, then exhales smoke, then smiles. On E4c he goes still and does not smile.
 
 **Fixed answers:**
 - Drink tonight: Fernet at dinner, then whisky, "one, I'm not young."
@@ -315,7 +315,7 @@ Claims that contradict this file (for example "Lucia strangled him") count again
 
 **Support.** A contradiction caught on Enzo, and what he said when it was put to him (7.3, "Caught on a retreat"), may be laid beside the accusation in place of naming the evidence it was caught on. Support never earns a pillar alone: the evidence in the table must still be in the notebook and the claim must still be made in words.
 
-**Six o'clock (D36).** If the clock reaches 06:00 and nobody has been accused, or a first "not enough" has not been followed by a second attempt, Enzo says: "The Carabinieri are on the water, my dear Detective. If you have something to say, say it properly. In front of everyone. That's how Arturo's game ends." The three gather and the accusation opens. If the player still names no one, a short scene plays ("Nothing to say") and the night ends as **Not enough**. It is not a fifth ending.
+**Six o'clock (D36).** If the clock reaches 06:00 and nobody has been accused, or a first "not enough" has not been followed by a second attempt, Enzo says: "The Carabinieri are on the water, my dear Detective. If you have something to say, say it properly. In front of everyone. That's how Arturo's game ends." The three gather and the accusation opens. If the player still names no one, a short scene plays ("Nothing to say") and the night ends as **Not enough**. It is not a fifth ending. A first accusation made at this last call that comes back "not enough" does not send anyone back into the night: the three stay gathered and the player has the one retry there and then, or says nothing.
 
 ---
 

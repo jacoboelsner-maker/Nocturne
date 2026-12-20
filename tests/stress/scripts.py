@@ -285,6 +285,10 @@ NATURAL = [
     ("enzo", ["N3", "C05"], [], "The scent on the scarf is Cuoio Nero.", "E3"),
     ("enzo", ["C12"], [], "There's a burnt page in the ashtray.", "E4"),
     ("enzo", ["C13"], [], "Arturo's letter to Lucia says he would name a thief.", "E4"),
+    # caught on a retreat (D37), in the player's own words with nothing picked in the notebook
+    ("enzo", ["L3", "C16", "X_CIGARETTE"], ["E1"], "There is no cigarette end in that ashtray.", "E1c"),
+    ("enzo", ["N3", "C05", "X_SCENT"], ["E3"], "Nico says bergamot is gone in hours.", "E3c"),
+    ("enzo", ["C12", "X_ILL"], ["E4"], "He swam out to the rocks this morning. He was not ill.", "E4c"),
 ]
 
 

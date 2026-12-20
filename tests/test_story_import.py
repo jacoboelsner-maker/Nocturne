@@ -138,7 +138,7 @@ class ImportStory(unittest.TestCase):
             self.assertEqual((d["title"], d["pages"]), (i["title"], len(i["pages"])))
         self.assertEqual(out["documents"]["C01"]["asset"], EV + "DA_C01_Programme")
         self.assertIn("Be in the front row.", fake.assets[EV + "DA_C13"].props["text"][0])
-        self.assertIn("NOCTURNE", fake.assets[EV + "DA_D03"].props["text"][0])
+        self.assertIn("NOCTURNE", fake.assets[EV + "DA_D03_Proof"].props["text"][0])
 
     def test_with_the_structs_every_table_is_filled_and_saved(self):
         out, fake = run(ALL)

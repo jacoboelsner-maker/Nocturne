@@ -150,7 +150,7 @@ def dressing(installed='none', extra=None):
     the script only adds its own folder, so it is run on the shared world and may be run again."""
     w, _ = build(installed)
     r = json.loads(fu.run(w, [T + 'place_dressing.py'], dict({'TEX_SRC': os.path.join(ROOT, 'art', 'textures')}, **(extra or {}))))
-    return w, r, {a.tags[0]: a for a in w.actors if 'Evidence' in a.tags and a.folder == 'Dressing/Readable'}
+    return w, r, {a.tags[0]: a for a in w.actors if 'Evidence' in a.tags and a.folder == 'Readable'}
 
 
 def test_the_readable_dressing_is_placed_where_the_story_says():
@@ -191,7 +191,7 @@ def test_the_readable_dressing_is_placed_where_the_story_says():
         # run again: the same three, nothing doubled
         w, r, again = dressing(installed)
         assert sorted(again) == ['D01', 'D02', 'D03']
-        assert len([a for a in w.actors if a.folder == 'Dressing/Readable']) == 7
+        assert len([a for a in w.actors if a.folder == 'Readable']) == 7
     # the fallback if the examine pack cannot lift a page off a wall: leaning on the cabinet
     w, r, ev = dressing('none', {'ADVERT_ON_WALL': False})
     assert r['ok'] and 80 < ev['D02'].loc.z < 120 and ev['D02'].loc.x > -600

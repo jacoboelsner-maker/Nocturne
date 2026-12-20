@@ -89,7 +89,7 @@ class Engine:
         # list of item ids is ignored rather than allowed to stop the turn.
         present = [i for i in present if isinstance(i, str)] if isinstance(present, (list, tuple)) else []
         asked = list(dict.fromkeys(present + named))
-        presented = [i for i in asked if self.state.has(i)]
+        presented = [i for i in asked if self.state.has(i) and case.ITEMS[i].get("kind") != "note"]   # dressing: no effect
         # A suspect is not confronted with their own admissions or claims.
         presented = [i for i in presented if case.ITEMS[i].get("by") != suspect]
         # Asking about something this suspect is ready to tell ("did Enzo wear the gold ones at

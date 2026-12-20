@@ -131,7 +131,7 @@ From the settings-menu requirements (`docs/release/SETTINGS_MENU.md`, section 8)
 
 ### P6 (was the story thread's P3) — 2026-12-20 — Small story details written into the game's text
 
-**Status: accepted and switched on, D36.** The story text (`data/story/`, readable in `docs/STORY_TEXT.md`) changed nothing in CASE.md when it was written. Writing it out needed a few details the case does not fix. Items 1, 2, 3 and 7, and the two-names card in 6, are marked PROPOSED in the data and are left out unless switched on; the game plays without them. Items 4, 5, 8 and the other cards in 6 are wording that is simply there; saying no to one means rewriting those lines. Recommended: accept all.
+**Status: accepted and switched on, D36.** The story text (`data/story/`, readable in `docs/STORY_TEXT.md`) changed nothing in CASE.md when it was written. Writing it out needed a few details the case does not fix. Items 1, 2, 3 and 7, and the two-names card in 6, were marked PROPOSED in the data and left out until D36; they are in now. Items 4, 5, 8 and the other cards in 6 are wording that is simply there; saying no to one means rewriting those lines. Recommended: accept all.
 
 1. **How the police are called.** CASE.md gives the launch at 06:10 but not who sends for it. The opening has the detective raise Capri on the boathouse radio-telephone; the Carabinieri "put out at first light".
 2. **What happens at dawn if nobody has been accused.** At 06:00 Enzo asks the detective to "say it properly, in front of everyone", which opens the accusation. If the player still names no one, a short scene plays and the night ends as "Not enough". No fifth ending is added.

@@ -45,7 +45,8 @@ EVIDENCE = '/Game/Nocturne/Data/Evidence/'
 STORY = '/Game/Nocturne/Data/Story/'
 STRUCTS = STORY + 'Structs/'
 # The two assets place_evidence.py already made keep their names.
-DA_NAMES = {'C01': 'DA_C01_Programme', 'C02': 'DA_C02_RoleCards'}
+DA_NAMES = {'C01': 'DA_C01_Programme', 'C02': 'DA_C02_RoleCards',
+            'D01': 'DA_D01_Menu', 'D02': 'DA_D02_Advert', 'D03': 'DA_D03_Proof'}       # the names place_dressing.py uses
 
 eal = unreal.EditorAssetLibrary
 at = unreal.AssetToolsHelpers.get_asset_tools()

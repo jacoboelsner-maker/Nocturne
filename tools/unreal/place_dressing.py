@@ -37,7 +37,7 @@ I = '/Game/InspectionSystemPro/'
 E = '/Game/Nocturne/Data/Evidence/'
 M = '/Game/Nocturne/Materials/'
 PAPER = '/Game/Nocturne/Props/Paper'
-FOLDER = 'Dressing/Readable'
+FOLDER = 'Readable'                # not under Dressing/ or Evidence/: dress_parlor.py and place_evidence.py clear those
 
 # Where each thing goes: x, y, the written height of the surface, yaw. Parlor and terrace coordinates
 # are those of dress_parlor.py and build_grounds.py (dinner table top 75 at (150, 745); writing desk at
@@ -102,7 +102,7 @@ def surface(x, y, written):
             unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, True, [], unreal.DrawDebugTrace.NONE, True)
         if hit is not None:
             z = float(hit.to_tuple()[4].z)                       # impact point
-            if abs(z - written) <= 30.0:
+            if abs(z - written) <= 8.0:               # further off is a lamp or a glass, not the table top
                 return z, 'traced'
     except Exception as e:                                       # the trace is a nicety: never stop for it
         out['warn'].append('surface trace failed (%s): written heights used' % type(e).__name__)

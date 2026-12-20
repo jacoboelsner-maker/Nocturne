@@ -245,7 +245,8 @@ def build_request(state: GameState, pre: dict) -> dict:
     """What the judging model sees. Same request shape the suspects use, so any provider works."""
     eligible = [p for p, v in pre["pillars"].items() if v["held"]]
     notebook = "\n".join(f"- {e.id}: {e.title}. {e.text}" for e in state.notebook.values()
-                         if e.kind in ("clue", "testimony", "admission", "deduction", "contradiction", "fact"))
+                         if e.kind in ("clue", "testimony", "admission", "deduction", "contradiction", "fact")
+                         or (e.kind == "claim" and e.id in pre["attached"]))     # what Enzo said when caught, if cited
     cited = ", ".join(pre["attached"]) or "none"
     mark = f"ACCUSATION:{state.token}"
     user = (f"The detective accuses Enzo Rinaldi.\n\n"

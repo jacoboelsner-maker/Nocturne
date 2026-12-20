@@ -304,7 +304,9 @@ class RevealGraph(unittest.TestCase):
             # test_enzo_caught_on_each_retreat for the way there).
             if provider is MockProvider:
                 self.assertEqual(set(ORACLE) - seen - {"E1c", "E3c", "E4c"}, set())
-            self.assertTrue({"L3", "N2", "E1", "C12"} <= seen, provider.__name__)
+            # With the blurting model the burnt page (a look, behind L3) came out in 5 of 300 seeds,
+            # so asking for it within 120 was luck. The well-behaved run above still requires it.
+            self.assertTrue({"L3", "N2", "E1"} <= seen, provider.__name__)
 
 
 class Playthrough(unittest.TestCase):

@@ -162,8 +162,9 @@ def items(engine) -> str:
     short = {i["clue"]: i.get("notebook") for i in story.evidence() if i.get("clue") and i["id"] == i["clue"]}
     leads: dict = {}
     for lead in story.leads_on_screen(engine.state):
-        if lead.get("clue"):
-            leads.setdefault(lead["clue"], []).append(f"{lead['to'].capitalize()}: {lead['about']}")
+        key = lead.get("clue") or lead.get("entry") or lead.get("id")      # readable dressing has no clue id
+        if key:
+            leads.setdefault(key, []).append(f"{lead['to'].capitalize()}: {lead['about']}")
     rows = [line("item", e.id, getattr(e, "kind", "") or case_kind(e.id), e.title, short.get(e.id) or e.text,
                  " | ".join(leads.get(e.id, [])))
             for e in engine.state.notebook.values()]
@@ -205,8 +206,11 @@ def silence(engine) -> str:
     r = engine.silence()
     if not r.get("ok"):
         return line("refused", r.get("why", ""))
-    title, text = ENDINGS[r["ending"]]
-    return line("verdict", r["outcome"], title, text, 0)
+    return line("verdict", r["outcome"], ENDINGS[r["ending"]][0], SILENCE_CARD, 0)
+
+
+# The card under "Not enough" when nobody was named: the caption of ENDING_SILENCE in data/story/scenes.json.
+SILENCE_CARD = "You have nothing to tell them that they could write down."
 
 
 # Ending cards, from CASE.md section 8. First wording by the director; story-audio-agent owns the final text.
