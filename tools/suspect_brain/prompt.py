@@ -187,11 +187,18 @@ def closing_reminder(suspect: str, state: GameState, beat: dict) -> str:
     """Two lines for the very end of what the model reads. A large model does not need them and
     its provider leaves them out; a small one on the player's PC weighs the last thing it read
     far more than a rule 3,000 tokens back, so the on-device route appends this. It carries the
-    game's mark, so it is a real stage direction, and it says nothing that is not already above."""
+    game's mark, so it is a real stage direction. It only repeats rules from above, and it is
+    worded by the turn so that it never argues with this turn's own direction: after something
+    has come out it holds to that, and on a crack or with a line to volunteer it says nothing
+    about holding back."""
     first = case.SUSPECTS[suspect]["name"].split()[0]
-    length = "a few sentences" if beat["beat"] == "crack" else "one to three short sentences"
-    hold = "" if beat["beat"] == "crack" else " Hold to your account; agree to nothing you have not said yourself."
-    return (f"⟦DIR:{state.token}⟧ Answer now as {first}, aloud, in {length} of 1962 speech. Only the words {first} says: "
+    if beat["beat"] == "crack" or beat.get("nudge"):
+        hold = ""
+    elif state.suspects[suspect].unlocked:
+        hold = " Hold to what has come out, and to the rest of your account."
+    else:
+        hold = " Hold to your account."
+    return (f"⟦DIR:{state.token}⟧ Answer now as {first}, aloud, in one to four sentences of 1962 speech. Only the words {first} says: "
             f"no name in front, no quotation marks, no description of what you do.{hold} "
             f"Then the tags on the same line. ⟦/DIR⟧")
 

@@ -78,6 +78,21 @@ class Ollama(Served):
         token = request["reminder"].split("⟧")[0]                   # it carries the game's own mark,
         self.assertIn(token, request["system"][0])                  # so the prompt's rule accepts it as real
 
+    def test_the_reminder_never_argues_with_the_turns_own_direction(self):
+        from tools.suspect_brain.prompt import closing_reminder
+        e = Engine(None)
+        talk = {"beat": "talk", "nudge": []}
+        self.assertIn("Hold to your account.", closing_reminder("lucia", e.state, talk))
+        self.assertIn("one to four sentences", closing_reminder("lucia", e.state, talk))      # the prompt's own rule
+        layer = case.SUSPECTS["lucia"]["layers"][0]
+        e.state.suspects["lucia"].unlocked.append(layer["id"])      # after an admission she must not go back on it
+        after = closing_reminder("lucia", e.state, talk)
+        self.assertIn("Hold to what has come out", after)
+        self.assertNotIn("Hold to your account.", after)
+        for beat in ({"beat": "crack", "layer": layer, "nudge": []},                 # told to tell it
+                     {"beat": "talk", "nudge": [case.SUSPECTS["lucia"]["volunteer"][0]]}):     # told to volunteer a line
+            self.assertNotIn("Hold", closing_reminder("lucia", e.state, beat))
+
     def test_no_locked_secret_reaches_the_model_on_this_route_either(self):
         p, fake = self.local()
         for suspect, sheet in case.SUSPECTS.items():
@@ -212,12 +227,41 @@ class Ollama(Served):
 
     def test_a_pc_that_cannot_hold_the_model(self):
         full = (500, {"error": "model requires more system memory (9.1 GiB) than is available (5.2 GiB)"})
-        p, _ = self.local(script=[full], loaded={}, wait=False)
+        p, fake = self.local(script=[full, ("ok", LINE), ("ok", LINE)], loaded={}, wait=False)
         self.assertEqual(self.kind_of(p).kind, "loading")
         settle(p)
         e = self.kind_of(p)                                         # once the load has failed for that reason, say so
         self.assertEqual((e.kind, e.to_dict()["action"]), ("too_small", "settings"))
         self.assertEqual(p.status()["state"], "too_small")
+        self.assertEqual(len(fake.seen), 1)                         # saying so did not start another load
+        self.assertEqual(self.kind_of(p).kind, "loading")           # the next question does: memory may be free now
+        settle(p)
+        self.assertEqual("".join(p.stream(request_for())), "Campari soda at dinner. [emotion:calm]")
+
+    def test_a_load_that_fails_is_never_getting_ready_for_ever(self):
+        broken = (500, {"error": "error loading model: unable to load model"})
+        p, _ = self.local(script=[broken], loaded={}, wait=False)
+        kinds = []
+        for _ in range(4):
+            kinds.append(self.kind_of(p).kind)
+            settle(p)
+        self.assertEqual(kinds, ["loading", "busy", "loading", "busy"])     # told every other time, and retried
+
+    def test_after_any_failure_the_next_question_looks_before_it_asks(self):
+        gone = {"error": "llama runner process has terminated"}
+        p, fake = self.local(script=[("ok", LINE), ("ok", ["I was "], gone), ("ok", LINE)], wait=False)
+        list(p.stream(request_for()))
+        self.assertEqual(self.kind_of(p).kind, "busy")              # the model died in the middle of a line
+        fake.loaded.clear()                                         # and is no longer loaded
+        self.assertEqual(self.kind_of(p).kind, "loading")           # so the next question is handed back at once,
+        settle(p)                                                   # not left to time out against a reload
+        self.assertEqual("".join(p.stream(request_for())), "Campari soda at dinner. [emotion:calm]")
+
+    def test_an_odd_answer_about_what_is_loaded_is_not_a_crash(self):
+        p, fake = self.local(wait=False)
+        fake.loaded = {None: None}
+        self.assertIn(p.status()["state"], ("busy", "asleep"))
+        p.warm(wait=True)
 
     def test_trouble_in_the_middle_of_a_line_is_covered_in_character(self):
         p, _ = self.local(script=[("ok", ["I was on the terrace. "], {"error": "llama runner process has terminated"})])
@@ -250,6 +294,11 @@ class Ollama(Served):
         self.assertEqual(said("Li", "sten: I was on the terrace, nothing more than that, I assure you."),
                          "Listen: I was on the terrace, nothing more than that, I assure you.")     # not a label
         self.assertEqual(said("No."), "No.")
+        self.assertEqual(said("(She pauses. ", "Then she smiles, slowly, the way she did for the cameras.) ", "A Campari."), "A Campari.")
+        self.assertEqual(said("Lucia:", " \"Lorenzo said \"no\".\""), "Lorenzo said no.")
+        self.assertEqual(said("Lucia: ", "He said \"later\"."), "He said \"later\".")       # only a wrapped reply loses its marks
+        self.assertEqual(said("Lorenzo: he was there, I tell you, he was on the terrace.", names=("enzo",)),
+                         "Lorenzo: he was there, I tell you, he was on the terrace.")
         self.assertEqual(said("He said \"later\" and went up.", " That is all."), "He said \"later\" and went up. That is all.")
         self.assertEqual(said(), "")
 
@@ -317,6 +366,16 @@ class NoKeyMeansTheFreeAI(Served):
         self.ai.forget("openai")                                    # back to the free AI: it starts loading at once
         settle(self.ai.provider())
         self.assertEqual([s["body"]["stream"] for s in self.fake.seen if s["path"] == "/api/chat"], [False])
+
+    def test_testing_the_free_ai_from_settings_never_waits_for_a_load(self):
+        self.assertTrue(self.ai.test("local")["ok"])
+        self.fake.loaded.clear()
+        self.ai.provider()._ready_until = 0
+        t0 = time.perf_counter()
+        tried = self.ai.test("local")
+        self.assertLess(time.perf_counter() - t0, 3)
+        self.assertEqual((tried["ok"], tried["problem"]["kind"]), (False, "loading"))
+        settle(self.ai.provider())
 
     def test_the_game_can_ask_whether_the_free_ai_is_ready(self):
         server.PROVIDER, server.GAMES = self.ai, {}

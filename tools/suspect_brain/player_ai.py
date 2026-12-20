@@ -153,8 +153,11 @@ class PlayerAI:
     def test(self, service: str | None = None, key: str | None = None, model: str | None = None) -> dict:
         """Test a typed key before saving it, or the saved one when `key` is empty."""
         service = catalog.ALIASES.get(service or self.service or "", service or self.service or "")
-        if service == LOCAL:
-            return check(self._build(LOCAL))
+        if service == LOCAL:        # never waits for a load: "getting ready" is the answer until it is
+            try:
+                return check(self._local())
+            except ProviderError as e:
+                return {"ok": False, "problem": e.to_dict()}
         if service not in catalog.SERVICES:
             return {"ok": False, "problem": ProviderError("no_key").to_dict()}
         name = catalog.SERVICES[service]["name"]
@@ -198,6 +201,11 @@ class PlayerAI:
                                                   model=self.model_choice(self.service))
             return self._provider
 
+    def _local(self):
+        """The AI on this PC: the one the game is using if it is, so a test or a look does not
+        start a second load beside it."""
+        return self.provider() if self.using == LOCAL else self._build(LOCAL, wait=False)
+
     def warm(self) -> None:
         """Start loading the AI on this PC now, if that is what will answer, so the first
         question does not wait for it. Returns at once; never raises."""
@@ -213,10 +221,7 @@ class PlayerAI:
         """For the Settings screen: is the free AI on this PC there and loaded.
         {"using": bool, "state": ready|loading|asleep|no_model|off|too_small|busy, "model": name}"""
         try:
-            with self._lock:
-                p = self._provider if self.using == LOCAL and self._provider is not None else None
-            p = p or self._build(LOCAL, wait=False)
-            return {"using": self.using == LOCAL, **p.status()}
+            return {"using": self.using == LOCAL, **self._local().status()}
         except Exception:
             return {"using": self.using == LOCAL, "state": "off", "model": ""}
 

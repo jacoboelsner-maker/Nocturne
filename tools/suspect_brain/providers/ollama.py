@@ -74,7 +74,10 @@ def tidy(chunks, names=()):
     for chunk in chunks:
         if not opened:
             head += chunk
-            if len(head) < HEAD and not re.search(r"[.!?…]\s", head):
+            start = head.lstrip()
+            if start.startswith("(") and ")" not in start and len(start) < 200:
+                continue                            # an opening stage direction, not closed yet
+            if len(head) < HEAD and not re.search(r"[.!?…]\s", _ASIDE.sub("", start)):
                 continue
             chunk, opened, quoted = _open(head, names)
         if quoted:
@@ -94,9 +97,9 @@ def _open(head: str, names: tuple):
     for _ in range(2):                              # "(She sighs.) Lucia: ..." in either order
         head = _ASIDE.sub("", head, count=1)
         m = _LABEL.match(head)
-        if m and any(n in m.group(0).lower() for n in names):
+        if m and any(n in re.findall(r"[a-z]+", m.group(0).lower()) for n in names):
             head = head[m.end():]
-    quoted = head[:1] in _QUOTES
+    quoted = head.startswith(tuple(_QUOTES))
     return head, True, quoted
 
 
@@ -124,6 +127,7 @@ class OllamaProvider:
         self._warming: threading.Thread | None = None
         self._warming_now = False       # the loading thread is only looking, not loading yet
         self._warm_error: ProviderError | None = None
+        self._told = True               # whether the player has been shown the last failed load
         self._ready_until = 0.0
         check_address(self.base_url, SERVICE)
 
@@ -196,6 +200,8 @@ class OllamaProvider:
                 out["state"] = "too_small"
         except ProviderError as e:
             out["state"] = "off" if e.kind == "local_off" else "busy"
+        except (AttributeError, TypeError, ValueError):     # a reply that is not the shape Ollama documents
+            out["state"] = "busy"
         return out
 
     def _options(self, request: dict | None = None) -> dict:
@@ -207,40 +213,41 @@ class OllamaProvider:
 
     def _load(self) -> None:
         """Load the model with the memory size the game uses, by asking it for one word.
-        Does nothing if it is already loaded that way."""
-        self._warming_now = True
+        Does nothing if it is already loaded that way. Runs in the background: it records
+        how it went and never raises."""
         try:
-            state = self.status()["state"]
-        finally:
-            self._warming_now = False
-        if state == "ready":
-            self._warm_error = None
-            self._ready_until = max(self._ready_until, time.monotonic() + 60)
-            return
-        if state in ("off", "no_model"):
-            self._warm_error = ProviderError("local_off" if state == "off" else "no_model", SERVICE, detail=self.model)
-            return
-        body = {"model": self.model, "stream": False, "keep_alive": KEEP_ALIVE_S,
-                "messages": [{"role": "user", "content": "Say: ready"}],
-                "options": {**self._options(), "num_predict": 1}}
-        if self.think is not None:
-            body["think"] = self.think
-        try:
+            self._warming_now = True
+            try:
+                state = self.status()["state"]
+            finally:
+                self._warming_now = False
+            if state == "ready":
+                self._warm_error = None
+                self._ready_until = max(self._ready_until, time.monotonic() + 60)
+                return
+            if state in ("off", "no_model"):
+                raise ProviderError("local_off" if state == "off" else "no_model", SERVICE, detail=self.model)
+            body = {"model": self.model, "stream": False, "keep_alive": KEEP_ALIVE_S,
+                    "messages": [{"role": "user", "content": "Say: ready"}],
+                    "options": {**self._options(), "num_predict": 1}}
+            if self.think is not None:
+                body["think"] = self.think
             try:
                 with self._call("/api/chat", body, self.load_timeout) as resp:
                     resp.read()
             except ProviderError as e:
                 if not self._cannot_think(e):
                     raise
-                body.pop("think")
+                self.think = None
+                body.pop("think", None)
                 with self._call("/api/chat", body, self.load_timeout) as resp:
                     resp.read()
             self._warm_error = None
             self._ready_until = time.monotonic() + KEEP_ALIVE_S - 60
         except ProviderError as e:
-            self._warm_error = e
-        except Exception as e:          # never let a background thread die with a traceback
-            self._warm_error = ProviderError("busy", SERVICE, detail=f"{type(e).__name__}: {e}")
+            self._warm_error, self._told = e, False
+        except Exception as e:
+            self._warm_error, self._told = ProviderError("busy", SERVICE, detail=f"{type(e).__name__}: {e}"), False
 
     def warm(self, wait: bool = False) -> None:
         """Start loading the model if it is not loaded. Returns at once unless `wait`."""
@@ -263,14 +270,21 @@ class OllamaProvider:
             raise ProviderError("local_off", SERVICE)
         if state == "no_model":
             raise ProviderError("no_model", SERVICE, detail=self.model)
-        if state == "too_small":
-            raise ProviderError("too_small", SERVICE, detail=self._warm_error.detail)
         if state == "busy":
             raise ProviderError("busy", SERVICE)
+        if state == "loading" and not self.wait:
+            raise ProviderError("loading", SERVICE)
+        # Not loaded. If the last load failed, say so once (never "getting ready" for ever),
+        # and let the question after that start a fresh load: memory may have been freed.
+        failed = self._warm_error
+        if failed is not None and not self._told:
+            self._told = True
+            raise ProviderError(failed.kind, SERVICE, failed.status, failed.detail)
         self.warm(wait=self.wait)
         if not self.wait:
             raise ProviderError("loading", SERVICE)
         if self._warm_error is not None:
+            self._told = True
             raise self._warm_error
 
     # ------------------------------------------------------------ a turn
@@ -278,14 +292,14 @@ class OllamaProvider:
         """Ollama cuts what does not fit the model's memory without saying so, and it may cut
         the wrong end. So the oldest exchanges are dropped here, a question and its answer
         together, until the rest fits with room for the reply. The prompt and this turn's
-        question are never dropped. (What the suspect said in dropped turns is already
-        carried, shortened, in the prompt's "Earlier tonight".)"""
+        question are never dropped. Five exchanges go at a time, so what Ollama has already
+        read stays the same for several turns. What was said in a dropped exchange is not
+        carried anywhere for that turn; it takes a night of very long questions to get here."""
         room = (self.num_ctx - max_tokens - 256) * CHARS_PER_TOKEN
         head, talk, last = messages[:1], messages[1:-1], messages[-1:]
-        size = sum(len(m["content"]) for m in messages)
-        while len(talk) >= 2 and size > room:
-            size -= len(talk[0]["content"]) + len(talk[1]["content"])
-            talk = talk[2:]
+        fixed = sum(len(m["content"]) for m in head + last)
+        while talk and fixed + sum(len(m["content"]) for m in talk) > room:
+            talk = talk[10:]
         return head + talk + last
 
     def body(self, request: dict) -> dict:
@@ -353,7 +367,6 @@ class OllamaProvider:
                 yield from self._chat(request)
             else:
                 yield from tidy(self._chat(request), names=(str(request.get("suspect", "")),))
-        except ProviderError as e:
-            if e.kind in ("no_model", "too_small", "local_off"):
-                self._ready_until = 0.0
+        except ProviderError:
+            self._ready_until = 0.0     # whatever it was, look before the next question instead of trusting
             raise
