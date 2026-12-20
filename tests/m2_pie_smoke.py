@@ -117,8 +117,11 @@ check('Leaving returns the camera to the player', back is not None, back)
 check('Interview UI is gone', not widget.is_in_viewport())
 check('Mouse cursor is hidden again', not pc.get_editor_property('show_mouse_cursor'))
 p2 = pawn.get_actor_location()
-await hold_move((0, -1), 0.6)
-check('Player can move again after the interview', (pawn.get_actor_location() - p2).length() > 50)
+for _dir in ((0, -1), (1, 0), (-1, 0), (0, 1)):      # furniture may stand behind the player at a suspect's place
+    await hold_move(_dir, 0.6)
+    if (pawn.get_actor_location() - p2).length() > 50:
+        break
+check('Player can move again after the interview', (pawn.get_actor_location() - p2).length() > 50, '%.0f cm' % (pawn.get_actor_location() - p2).length())
 
 les.editor_request_end_play()
 if OUT_FILE:

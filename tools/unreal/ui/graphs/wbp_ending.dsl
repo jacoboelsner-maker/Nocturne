@@ -20,7 +20,8 @@
 
 ; Back to the villa with the notebook as it was, the way the old screen's "Not yet" does.
 (event `self.BtnRetry.OnClicked`
-  (`WidgetBlueprintLibrary.SetInputMode_GameAndUIEx` (`UserWidget.GetOwningPlayer` self) :`InMouseLockMode` "DoNotLock" :`bHideCursorDuringCapture` false)
+  (`WidgetBlueprintLibrary.SetInputMode_GameOnly` (`UserWidget.GetOwningPlayer` self) false)   ; the notebook was put away, so nothing is open
+  (set `PlayerController.bShowMouseCursor` (`UserWidget.GetOwningPlayer` self) false)
   (`Widget.RemoveFromParent` self))
 
 ; Reloads the level, which starts a new game (the same as the pause menu's line).

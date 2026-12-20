@@ -97,6 +97,18 @@ try:
     check('The study doors start shut', len(shut) >= 1 and len(leaves) == 2 and all(l.get_editor_property('hidden') for l in leaves), '%d shut, %d leaves' % (len(shut), len(leaves)))
     ev = {str(a.tags[0]): a for a in gs.get_all_actors_with_tag(world, 'Evidence') if str(a.tags[0]) in ('C05', 'C06', 'C07', 'C08', 'C09', 'C10', 'C11')}
     check('The study holds its seven clues', len(ev) == 7, sorted(ev))
+    c11 = ev['C11'].get_actor_location()                    # from the terrace side of the shut doors, in reach by distance alone
+    pawn.set_actor_location(unreal.Vector(c11.x + 20, c11.y + 150, 92), False, True)
+    for _ in range(2):
+        pc.set_control_rotation(unreal.MathLibrary.find_look_at_rotation(pawn.get_actor_eyes_view_point()[0], c11))
+        await asyncio.sleep(0.3)
+    pawn.call_method('TryInteract')
+    await asyncio.sleep(1.0)
+    _w11 = ev['C11'].get_editor_property('inspection_menu_widget')
+    _through = bool(_w11 and _w11.is_in_viewport())
+    check('A clue behind the shut doors cannot be read through them', not _through, 'examine view open: %s' % _through)
+    if _through:
+        ev['C11'].call_method('EndInspectionClient')
     pawn.call_method('Observe', ('C05',))
     await asyncio.sleep(0.8)
     widget.get_editor_property('BtnNotebook').on_clicked.broadcast()
@@ -128,6 +140,7 @@ try:
     ccls = unreal.load_asset('/Game/InspectionSystemPro/Blueprints/Player/BP_InspectionCharacterComponent').generated_class()
     comp = pawn.get_component_by_class(ccls)
     ia = unreal.load_asset('/Game/Nocturne/Input/IA_Interact')
+    last_toast = str(nb.get_editor_property('Toast').get_text())
     for cid in ('C05', 'C06', 'C07', 'C08', 'C09', 'C10', 'C11'):
         a = ev[cid]
         loc = a.get_actor_location()
@@ -150,7 +163,8 @@ try:
         toast = str(nb.get_editor_property('Toast').get_text())
         if cid in ('C05', 'C06', 'C07', 'C08', 'C10', 'C11'):
             await shot('m5-study-examine-' + cid)
-        check('Looking at %s and pressing Interact examines it and writes it down' % cid, got == cid and (len(toast) > 0 or cid in ('C07', 'C09')), 'opened %s, toast %s' % (got, toast[:60]))   # C07 and C09 start in the notebook while the M4 stubs last
+        check('Looking at %s and pressing Interact examines it and writes it down' % cid, got == cid and (len(toast) > 0 and toast != last_toast or cid in ('C07', 'C09')), 'opened %s, toast %s' % (got, toast[:60]))   # C07 and C09 start in the notebook while the M4 stubs last
+        last_toast = toast
         for m in ('EndInspectionClient', 'OnEndInspection_Client'):     # the system's Back key cannot be injected from a test
             w = ev[got].get_editor_property('inspection_menu_widget') if got else None
             if not (w and w.is_in_viewport()):

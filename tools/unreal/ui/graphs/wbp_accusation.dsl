@@ -92,5 +92,6 @@
       (`self.ShowStep` 2))))
 
 (event `self.BtnBack.OnClicked`
-  (`WidgetBlueprintLibrary.SetInputMode_GameAndUIEx` (`UserWidget.GetOwningPlayer` self) :`InMouseLockMode` "DoNotLock" :`bHideCursorDuringCapture` false)
+  (`WidgetBlueprintLibrary.SetInputMode_GameOnly` (`UserWidget.GetOwningPlayer` self) false)   ; the notebook was put away, so nothing is open
+  (set `PlayerController.bShowMouseCursor` (`UserWidget.GetOwningPlayer` self) false)
   (`Widget.RemoveFromParent` self))

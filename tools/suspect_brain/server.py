@@ -40,6 +40,7 @@ from .providers import make
 GAMES: dict = {}
 PROVIDER = None
 PROVIDER_NAME = ""
+TEST_ROUTES = False                 # --test: /give is answered. For the automated tests; a released game never passes it.
 STUBS: list = []                    # M4 only: items every new game starts with (--stub). Must not ship.
 MAX_BODY = 64 * 1024
 ACCUSE_LOCK = threading.Lock()      # one accusation at a time: the retry limit must hold
@@ -132,7 +133,7 @@ class Handler(BaseHTTPRequestHandler):
                 present = [i for i in q.get("present", "").split(",") if i in case.ITEMS]
                 return self._text(bridge.start_turn(engine, q["suspect"], text, present))
         except (ValueError, KeyError, TypeError) as e:
-            return self._text(f"bad request: {e}", 400)
+            return self._text("bad request: the question could not be read by the suspects' helper", 400)
         return self._text("not found", 404)
 
     def _ai(self, path: str, body: dict):
@@ -190,7 +191,7 @@ class Handler(BaseHTTPRequestHandler):
                 with ACCUSE_LOCK:
                     return self._json(engine.accuse(body["accused"], str(body.get("text") or ""),
                                                     body.get("attached") or []))
-            if self.path == "/give":
+            if self.path == "/give" and TEST_ROUTES:
                 engine.grant(*[i for i in body["items"] if i in case.ITEMS])
                 return self._json({"ok": True})
             if self.path != "/turn":
@@ -212,13 +213,15 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main():
-    global PROVIDER, STUBS, PROVIDER_NAME
+    global PROVIDER, STUBS, PROVIDER_NAME, TEST_ROUTES
     ap = argparse.ArgumentParser(description="Nocturne suspect brain server (this PC only).")
     ap.add_argument("--provider", default="player",
                     help="player (the key from Settings, default), claude, openai, grok, local, online, mock")
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("--stub", default="", help="M4 only: comma-separated items each new game starts holding, e.g. T1,C07,C09")
+    ap.add_argument("--test", action="store_true", help="answer /give, which puts items straight into a notebook (tests only)")
     args = ap.parse_args()
+    TEST_ROUTES = args.test
     STUBS = [i.strip() for i in args.stub.split(",") if i.strip()]
     PROVIDER_NAME = args.provider
     if STUBS:

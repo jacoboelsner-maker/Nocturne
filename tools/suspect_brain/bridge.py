@@ -167,6 +167,10 @@ def accuse(engine, accused: str, text: str) -> str:
     r = engine.accuse(accused, text, ())
     if not r.get("ok"):
         return line("refused", r.get("why", ""))
+    if r.get("judge_error") and r.get("judged_by") == "rules":
+        # The judging model failed twice, so the attempt was not counted. Showing the rules' own card
+        # here would be a free reading of how many pillars landed, as often as the player liked.
+        return line("refused", "The room is silent. The accusation could not be heard just now, and nothing was counted. Say it again in a moment.")
     title, text = ENDINGS.get(r.get("ending") or "", ("", ""))
     return line("verdict", r.get("outcome"), title, text, 1 if r.get("can_retry") else 0)
 

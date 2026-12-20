@@ -5,6 +5,7 @@
     (set `self.bTurnDone` false)
     (set `self.Spoken` "")
     (set `self.PollFrom` 0)
+    (set `self.PollFails` 0)
     (bind gm (cast `/Game/Nocturne/Blueprints/BP_NocturneGameMode` (`GameplayStatics.GetGameMode`)))
     (`TextBlock.SetText` (`/Game/Nocturne/UI/WBP_Interview.SuspectLine` (`self.ActiveWidget`)) "...")
     (bind req (`HttpRequestProxyObject.CreateHttpRequestProxyObject`
@@ -36,6 +37,7 @@
 (event `OnPolled`
   (params (Response :type String) (bSuccessful :type Boolean) (OutHeader :type "HttpHeader Structure"))
   (if bSuccessful
+    (set `self.PollFails` 0)
     (for row (`KismetStringLibrary.ParseIntoArray` Response "<br>" true)
       (bind f (`KismetStringLibrary.ParseIntoArray` row "<t>" false))
       (bind kind (`KismetArrayLibrary.Array_Get` f 0))
@@ -54,8 +56,11 @@
         (`TextBlock.SetText` (`/Game/Nocturne/UI/WBP_Interview.SuspectLine` (`self.ActiveWidget`))
           (`KismetTextLibrary.Conv_StringToText` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`KismetArrayLibrary.Array_Get` f 3) "  ") (`KismetArrayLibrary.Array_Get` f 4))))))
     (else
-      (set `self.bTurnDone` true)))
-  (if (or (`self.bTurnDone`) (not (`self.bInInterview`)))   ; stop asking once the answer is whole or the player has left
+      ; one lost poll must not lose the turn: a reveal is sent once, at its end
+      (set `self.PollFails` (+ (`self.PollFails`) 1))
+      (if (> (`self.PollFails`) 8)
+        (set `self.bTurnDone` true))))
+  (if (`self.bTurnDone`)   ; keep asking until the answer is whole, also when the player has walked off: the reveal comes last
     (set `self.bBusy` false)
     (else
       (`KismetSystemLibrary.Delay` 0.12)

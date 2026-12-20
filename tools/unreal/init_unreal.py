@@ -32,8 +32,8 @@ else:
     if exe is None:
         unreal.log_warning('[Nocturne] No python.exe inside the engine; start tools/start_brain.ps1 by hand')
     else:
-        # --stub: M4 only (PLAN.md M4). Remove in M5 when the study and Nico exist (TASKS M5-03).
-        proc = subprocess.Popen([exe, '-m', 'tools.suspect_brain.server', '--port', str(PORT), '--stub', ''], cwd=REPO,
+        # --test: the editor's brain answers /give so the automated tests can set a notebook up. A released game does not pass it.
+        proc = subprocess.Popen([exe, '-m', 'tools.suspect_brain.server', '--port', str(PORT), '--test'], cwd=REPO,
                                 creationflags=0x08000000)   # no console window
         atexit.register(proc.terminate)
         unreal.log('[Nocturne] Suspect brain started (process %d)' % proc.pid)

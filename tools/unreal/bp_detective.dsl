@@ -20,7 +20,10 @@
       (for ev (`GameplayStatics.GetAllActorsWithTag` :`Tag` "Evidence")
         (bind to_ev (- (`Actor.K2_GetActorLocation` ev) eye_loc))
         (bind ev_dot (`KismetMathLibrary.Dot_VectorVector` (`KismetMathLibrary.Normal` to_ev) fwd))
-        (if (and (not (`Actor.bHidden` ev)) (and (< (`KismetMathLibrary.VSize` to_ev) 230.0) (> ev_dot (`self.BestDot`))))
+        ; nothing may stand between the eye and the piece: a clue behind a shut door is not read through it.
+        ; The line stops 35 cm short, so the table or body a clue lies on does not hide it.
+        (bind (los_hit los_blocked) (`KismetSystemLibrary.LineTraceSingle` eye_loc (+ eye_loc (* (`KismetMathLibrary.Normal` to_ev) (- (`KismetMathLibrary.VSize` to_ev) 35.0))) "TraceTypeQuery1" true (`|MakeArray` self ev :!type "Actor Object Reference") "None" true (struct :`R` 1.0) (struct :`G` 1.0) 0.0))
+        (if (and (and (not los_blocked) (not (`Actor.bHidden` ev))) (and (< (`KismetMathLibrary.VSize` to_ev) 230.0) (> ev_dot (`self.BestDot`))))
           (set `self.BestDot` ev_dot)
           (set `self.BestEvidence` ev)))
       (if (`KismetSystemLibrary.IsValid` (`self.BestEvidence`))

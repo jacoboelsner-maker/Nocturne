@@ -13,3 +13,4 @@ $code = $code.Replace("import asyncio, json, time, base64, os`n", "import asynci
 $r = Get-Content (Join-Path $out 'test-playthrough.json') -Raw | ConvertFrom-Json
 ('checks ' + @($r.checks | Where-Object { $_.ok }).Count + ' of ' + @($r.checks).Count + '; ending "' + $r.ending + '"; ' + $r.seconds + ' s; noted without an object: ' + ($r.no_object_yet -join ',') + ' ' + $r.error)
 $r.checks | Where-Object { -not $_.ok } | ForEach-Object { ('   FAIL ' + $_.name + ': ' + $_.detail) }
+if (-not $r.pass) { exit 1 }

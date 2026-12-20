@@ -188,7 +188,7 @@ try:
     end_title = str(card.get_editor_property('EndTitle').get_text()) if card else ''
     res['ending'] = end_title
     res['seconds'] = round(time.time() - t_start)
-    check('The case against Enzo, argued in full, is accepted', card is not None and end_title not in ('', 'Not enough', 'The wrong person'), end_title)
+    check('The case against Enzo, argued in full, is accepted', card is not None and end_title == 'The truth', end_title)
     await shot('m5-play-ending')
 except Exception as e:                 # a crash is a failed run, and the result file must say so
     res['pass'] = False
