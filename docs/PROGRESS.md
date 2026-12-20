@@ -720,6 +720,13 @@ Jacob's first hand test: the game should default to a headset and speech. The sp
 - **The PC must:** `apply_graphs.ps1 -GraphsOnly -Only wbp_settings`, save, `editor_tests.ps1 -Only settings`, then the hand check and a new package (SETTINGS_MENU.md section 11).
 - **Not proven:** nothing run in Unreal; the in-editor test has never run.
 
+## 2026-12-20 — Cloud thread: the lamps that burned out the walls (M6-P4, D52)
+- Jacob's play test of the desktop build: the room around the lamp looked very overexposed.
+- Found by arithmetic from the build scripts: every lamp was a bare point light in a shade that casts no shadow, 12 to 45 cm from white plaster. At the parlor's locked exposure the wall beside `Lamp_NE` came to 7 times a full white, behind the sconce 32 times, behind the desk lamp 5 times, with a face on the sofa at 0.06. The M3 screenshots show the same white patches. Exposure itself was locked correctly in every room (manual, no camera body), so nothing was drifting.
+- Each shaded parlor lamp is now a key (a wide spot into the room, under the lamp's old name, with its shadows) and a small glow by the shade. The desk lamp is a spot shining down. Bloom 0.6 to 0.45. Terrace lantern lights 32 cm off the wall. Brightest plaster now 1.3 (above the mantel candles); faces the same or a little brighter.
+- The night's data lists the three new glow lights; no curve changed. `tests/rooms/test_exposure.py` (in the unit run) holds the walls, the faces and their ratio, and fails on the old lamps.
+- **Not proven:** nothing has been seen in Unreal. Lumen's bounce, the spots' edges, and whether the corners now read too dark are for the PC's screenshots (`docs/LIGHTING.md`, "The shaded lamps", with what to turn for each).
+
 ## 2026-12-20 — Cloud thread: no flat else/elif chains in the graphs (after the PC's write of the accusation graph)
 - The PC found the editor refuses `graphs/wbp_accusation.dsl`: "Lay it down" (`BtnLay`) was written as a flat `(if .. (elif ..) (elif ..) (else ..))` and the graph language wants each `else`/`elif` to be the last thing in its branch (`[else-not-last]`). Nested here as one two-way choice inside the next; same behaviour. This file is written by hand, not by `layout.py`.
 - `tools/unreal/bp_suspect_live.dsl` had the same flat chain on main; the PC's nested version is taken from its branch unchanged.

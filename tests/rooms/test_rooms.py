@@ -493,7 +493,7 @@ def plan(w, region, title, out, scale=1.0, notes=(), moon=False, label_marks=Tru
         if not (x0 <= a.loc.x <= x1 and y0 <= a.loc.y <= y1):
             continue
         cx, cy = px(a.loc.x, a.loc.y)
-        if a.kind == 'PointLight':
+        if a.kind in ('PointLight', 'SpotLight'):
             r = (a.static_mesh_component.radius or 300) * scale * 0.45
             warm = '#ffb347' if (a.static_mesh_component.props.get('temperature') or 2700) < 2300 else '#ffd88a'
             s.append('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="%s" fill-opacity=".16"/><circle cx="%.1f" cy="%.1f" r="4" fill="%s"/>' % (cx, cy, r, warm, cx, cy, warm))
