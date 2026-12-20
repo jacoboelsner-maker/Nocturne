@@ -10,3 +10,8 @@ __pycache__/
 art/meshy/
 # Interrogation run data (the readable report.md is kept)
 tests/interrogation/reports/*/report.json
+# Nightly reports and packaged builds (made on the PC by tools\nightly.cmd; large, and local only)
+reports/
+builds/
+# This PC's own paths for the build scripts (copy build.config.sample.json)
+tools/build/build.config.json

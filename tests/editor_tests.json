@@ -1,0 +1,33 @@
+{
+  "about": "The in-editor tests the nightly script runs, in order. Add a line when a milestone adds a test; no script needs changing. 'known' lists checks that are already reported as failing in a checkpoint: they still show as failing in the report, but are told apart from new failures.",
+  "tests": [
+    {
+      "id": "play",
+      "name": "Play test: walk, interview, typed line, reply, leave",
+      "file": "tests/m2_pie_smoke.py",
+      "shots": true,
+      "timeout_s": 300
+    },
+    {
+      "id": "walk-fps",
+      "name": "Walk every part of the floor, and frame rate standing still",
+      "file": "tests/m2_walk_fps.py",
+      "timeout_s": 900
+    },
+    {
+      "id": "evidence",
+      "name": "Evidence: look at the programme, examine it, put it down",
+      "file": "tests/m3_evidence.py",
+      "shots": true,
+      "timeout_s": 300,
+      "known": ["Closing the examine view works"]
+    },
+    {
+      "id": "flythrough",
+      "name": "Frame rate over a scripted fly-through of the parlor and terrace",
+      "file": "tests/perf_flythrough.py",
+      "timeout_s": 300,
+      "perf": true
+    }
+  ]
+}

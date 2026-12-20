@@ -1,0 +1,12 @@
+{
+  "about": "Camera positions for the nightly screenshots, taken from the real game view by tools/unreal/capture_pie.py. loc is the eye position in cm, rot is pitch and yaw. Add a shot when a room is added.",
+  "shots": [
+    {"name": "01-parlor-wide",      "loc": [-540, -340, 175], "rot": [-6, 35]},
+    {"name": "02-seating",          "loc": [60, -40, 165],    "rot": [-8, 5]},
+    {"name": "03-writing-desk",     "loc": [170, -180, 165],  "rot": [-12, -90]},
+    {"name": "04-terrace-doors",    "loc": [0, -150, 170],    "rot": [-3, 90]},
+    {"name": "05-terrace-sea",      "loc": [-300, 620, 170],  "rot": [-3, 40]},
+    {"name": "06-parlor-from-terrace", "loc": [200, 820, 170], "rot": [-3, -100]},
+    {"name": "07-lemon-walk",       "loc": [900, 680, 170],   "rot": [-3, 0]}
+  ]
+}
