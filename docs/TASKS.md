@@ -81,6 +81,7 @@ Status: `todo` · `doing` · `review` · `done` · `blocked`. Each task gets a b
 | M3-11 | Physical evidence plan: each clue, where it lies, the questions it points to | director | done | docs/EVIDENCE.md, D14 |
 | M3-12 | Examine view: pick up and read C01 and C02 in the parlor with Jacob's Inspection System Pro | gameplay-engineer | review | 8 of 9 checks; Esc by real key unproven. Notebook hook is a log line until M4. The bench ashtray (ash only, no ends) is not placed yet and moves to M5 with the study clues |
 | M3-08 | Sound: ambience and spot sounds in the level | story-audio-agent | doing | Free Fab sea and wind beds placed (place_audio.py), unheard. Crickets, clock chime and music have no source: ElevenLabs and Suno are not connected |
+| M3-13 | Free sound and music in place of ElevenLabs and Suno: sources with licences, the studio's own score and stingers, a map per room and loop moment, an Unreal import and mix script | story-audio-agent (cloud thread) | review | `docs/AUDIO_MAP.md`, `tools/unreal/audio_manifest.json`, `tools/unreal/import_audio.py`, `tools/audio/render_music.py`, `art/audio/original/`; nothing heard and nothing run in Unreal yet |
 | M3-09 | Tests, 50 cm close-up review, reviewer pass | qa-agent, reviewer | done | Walk 5/5, play 15/15, evidence 8/9; reviewer APPROVE WITH FIXES, fixes applied |
 | M3-10 | Screenshots and checkpoints/M3.md | director | done | Waiting for Jacob's go-ahead |
 
