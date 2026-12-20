@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import copy
 import re
+import threading
 import time
 from typing import Iterator
 
@@ -53,6 +54,9 @@ class Engine:
         # False: no model, the written rules alone decide.
         self.judge = provider if judge is None else judge
         self.state = state or GameState()
+        # The engine itself takes no lock. A server that lets several requests reach one night holds this
+        # around each turn, link, look and accusation, so two can never change the notebook at once.
+        self.busy = threading.RLock()
 
     # ------------------------------------------------------------ rules
     def mentioned(self, text: str) -> list[str]:

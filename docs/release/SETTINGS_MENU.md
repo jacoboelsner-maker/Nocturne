@@ -1,8 +1,8 @@
 # Settings menu: requirements (M8 draft)
 
-A draft for the director and Jacob. Nothing here is built. It says what the Settings screen must do so that the game holds 60 fps on more PCs than Jacob's, the player can set up the AI, and people who need subtitles or larger text can play. Each requirement has an id and a way to test it.
+A draft for the director and Jacob. **Status, 2026-12-20:** a first Settings screen is written from this draft and waits for its first run in the editor; section 10 says what is and is not in it. The requirements below are unchanged. It says what the Settings screen must do so that the game holds 60 fps on more PCs than Jacob's, the player can set up the AI, and people who need subtitles or larger text can play. Each requirement has an id and a way to test it.
 
-**Scope check.** PLAN.md names a settings menu (M8) and subtitles, text size and key remapping (M7), and nothing more. Sections 1 to 6 are this draft's reading of what such a menu needs; a line marked *(proposal)* goes beyond what PLAN.md or STYLE.md says and is not to be built until the director or Jacob accepts it. The larger ideas are in section 8 and in `docs/DECISIONS.md` as P4.
+**Scope check.** PLAN.md names a settings menu (M8) and subtitles, text size and key remapping (M7), and nothing more. Sections 1 to 6 are this draft's reading of what such a menu needs; a line marked *(proposal)* goes beyond what PLAN.md or STYLE.md says and is not to be built until the director or Jacob accepts it. The larger ideas are in section 8 and in `docs/DECISIONS.md` as P7 (first filed as P4).
 
 **Blueprints only (D8).** Every graphics requirement below can be met with the engine's `GameUserSettings` functions, which Blueprints can call. No C++ and no plugin is needed.
 
@@ -87,7 +87,7 @@ Every spoken line in Nocturne exists as text before it is spoken, whether the AI
 
 ## 8. Proposals, outside the plan (waiting for Jacob)
 
-Recorded in `docs/DECISIONS.md` as P4. None is built.
+Recorded in `docs/DECISIONS.md` as P7 (first filed as P4). None is built.
 
 1. **Captions for what a suspect's face and body do.** The suspects' tells are part of how the player catches a lie (a look away, a touch of the earring). A player who cannot see them well gets less of the game. The engine already emits each reaction as a tag from a closed list, so a caption such as "[Lucia touches her earring]" is cheap. It is new on-screen text, which STYLE.md keeps minimal, so it is a choice.
 2. **A relaxed clock.** If the dawn clock runs in real time, slow readers and slow typists are under pressure that has nothing to do with deduction. Option: the clock only moves when the player acts (asks, examines, connects), or a "relaxed clock" switch. This touches the design of the clock, which is M5 work.
@@ -100,3 +100,28 @@ Recorded in `docs/DECISIONS.md` as P4. None is built.
 
 - **Minimum and recommended PC.** The team has one PC to measure on. The store page needs a minimum graphics card. Either Jacob borrows or names a weaker PC to run `tools\nightly.cmd -Quick` on, or the store page states only what was measured and says so.
 - **The proposals above.**
+
+## 10. What is built (2026-12-20, task M8-P5; not yet run in the editor)
+
+The rules live in the helper, where they can be tested without the editor: `tools/suspect_brain/settings.py` (what is offered, defaults, the saved file, what the game must do about each change), reached through `/bp/settings...` on the plain-text door. The screen (`WBP_Settings`, in `tools/unreal/ui/layout.py`) and its graph (`graphs/wbp_settings.dsl`, generated from the same list) only show rows and pass presses on. Pictures: `docs/ui/shots/18` to `22`.
+
+| Requirement | State |
+|---|---|
+| S-1 five tabs, from title and pause | Written. The AI tab holds a simplified disclosure line: one fixed sentence that does not name the chosen service (A-1 asks for the name). The service is still chosen on the key screen, reached from the title's "AI service" button; a button to it from this tab was cut in review, because the key screen would open under Settings and take the mouse away when closed. **Queued for the PC:** choosing the service inside the tab |
+| S-2 stops the game | Settings opens over the pause menu without resuming |
+| S-3 shows at once; "Keep this?" for resolution and window | Written; the seconds come from the helper's `confirm` line and are counted by the screen's Tick, which runs while paused, and again by the helper. A change is written to the file only once kept, so closing the game during the question brings back the old picture. A press on another row or a reset counts as no |
+| S-4 reset per tab, never the AI key | Written and tested |
+| S-5 survives closing | Tested for the file (`settings.json` beside `ai_settings.json`). **Differs from the draft:** picture settings are kept in the same file and sent again as console commands at start, instead of the engine's own settings file, so one place holds everything |
+| S-6 mouse, keyboard, gamepad | Every control is a button; focus order is untested |
+| S-7 look | Ivory card, amber main button, as the key screen |
+| P-1, P-3, P-4 presets | Written as console commands (`sg.*`) with the same levels `tools\perf.cmd` measures (`tools/build/perf_rooms.json`; a test keeps them alike). Custom keeps the levels of the preset it was made from. Starting values still |
+| P-2 Auto | The helper turns a benchmark score into a preset (`/bp/settings/bench`). **Queued for the PC:** run the engine's benchmark once and post its score |
+| P-5 resolution, window, frame limit, V-Sync, brightness | Written. Brightness has no test picture yet (queued) |
+| P-6 motion blur | Written. Field of view and film grain are proposals: not built |
+| P-8 never an impossible resolution | Tested in the helper. **Queued for the PC:** post the desktop's size at start (`/bp/settings/screen`) |
+| A-2, A-3 | Not built (cost figures wait for M4-P6; the key screen already reports a failed connection) |
+| U-1 four volumes, U-2 mono | Saved and sent as `vol` and `opt` lines. **Queued for the PC:** `BP_Detective.ApplySetting` must set the sound class volumes; samples on change are not built |
+| T-1 to T-5 | Saved and sent as `opt` lines. **Queued for the PC:** the interview, notebook and menus must read them |
+| C-1, C-4 rebinding | The helper stores keys and refuses a shared or reserved key (tested). The screen shows the keys; **queued for the PC:** the press-a-key capture and applying the keys to the input mapping |
+| C-2 speeds and invert | Saved and sent as `opt` lines; **queued for the PC** to apply |
+| T-6, T-7, C-3, C-5 | Not touched by this work |

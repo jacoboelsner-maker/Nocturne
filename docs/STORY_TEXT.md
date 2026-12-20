@@ -479,9 +479,9 @@ Scripted, not improvised. The detective never speaks: their thoughts are noteboo
 - Caption: Four guests and a dead host. The staff in Capri. Nobody else on the island.
 - Caption: 23:10. Seven hours to first light.
 - Card: NOCTURNE
-- Prompt: Walk up to someone and ask, in your own words.
-- Prompt: Look closely at anything that interests you. The notebook keeps what matters.
-- Prompt: In the notebook: join two entries, put one to a suspect, or make your accusation.
+- Prompt: Walk up to someone and ask, in your own words. *(not shown here: held for the first time someone is close enough to speak to, shown once, with the key for 'interact' in front)*
+- Prompt: Look closely at anything that interests you. The notebook keeps what matters. *(not shown here: held for the first time something that can be examined is within reach, shown once, with the key for 'interact' in front)*
+- Prompt: In the notebook: join two entries, put one to a suspect, or make your accusation. *(not shown here: held for the first time the notebook holds two lines, shown once, with the key for 'notebook' in front)*
 
 ### NIGHT_HOURS — The hours of the night
 

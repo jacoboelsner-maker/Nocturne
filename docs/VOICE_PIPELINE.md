@@ -115,11 +115,11 @@ The events of `tools/suspect_brain` (its README, "Events the game receives"), wi
 
 **`tags`** gains `face` when the model chose a different emotion or gesture from the beat's.
 
-`say` also carries `suspect`, `register`, `synth_ms` (time taken to make the clip), `ready_ms` and `at_ms` (when it was ready, and the earliest it could start, since the question), and `voice_error` when there is no audio.
+`say` also carries `suspect`, `register`, `synth_ms` (time taken to make the clip), `ready_ms` and `at_ms` (when it was ready, and the earliest it could start, since the question), and `voice_error` (the kind of fault only, no message) when there is no audio.
 
 **`guard`** (the guard stopped a reply) carries only each broken rule's `rule` and `severity`. The stopped words never leave the helper: they stay in its QA log, and `GET /state` on this server leaves that log out.
 
-**`done`** gains `turn`, `first_audio_ms`, `first_audible_ms`, `stall_ms`, `play_end_ms`, `clips`, `speech_ms`, `synth_ms`, `voice_errors`, `early`, `voice`, `voice_down`, and `fault` if the voice side broke (the words then arrive as `say` events with no audio).
+**`done`** gains `turn`, `first_audio_ms`, `first_audible_ms`, `stall_ms`, `play_end_ms`, `clips`, `speech_ms`, `synth_ms`, `voice_errors`, `early`, `voice`, `voice_down`, and `fault` (the kind of fault only) if the voice side broke (the words then arrive as `say` events with no audio).
 
 Two endpoints differ from the brain's server. `POST /turn` is refused: a turn goes through `/talk`, so only one runs in a game at a time. `POST /say` speaks a line exactly as given and does **not** pass it through the guard: it is for written lines from `data/story` only, never for a model's words.
 

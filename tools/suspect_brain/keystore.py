@@ -120,7 +120,10 @@ class WindowsCredentialStore:
             raise OSError(f"Windows could not read the key (error {self.last_error()})")
         try:
             c = p.contents
-            return bytes(c.CredentialBlob[:c.CredentialBlobSize]).decode("utf-8")
+            try:
+                return bytes(c.CredentialBlob[:c.CredentialBlobSize]).decode("utf-8")
+            except UnicodeDecodeError:
+                return None                 # not something Nocturne wrote: as good as no key
         finally:
             self.api.CredFree(p)
 

@@ -69,6 +69,7 @@ class BundleTest(unittest.TestCase):
         helper = self.out / "Helper"
         for rel in ("python/python.exe", "python/pythonw.exe", "python/Lib/os.py", "python/DLLs/_ssl.pyd",
                     "app/launch.py", "app/tools/suspect_brain/server.py", "app/tools/suspect_brain/providers/mock.py",
+                    "app/tools/story/__init__.py", "app/data/story/scenes.json", "app/data/story/evidence.json",
                     "licenses/Python-LICENSE.txt", "README.txt", "manifest.json"):
             self.assertTrue((helper / rel).is_file(), rel)
         for rel in ("python/Lib/test", "python/Lib/site-packages", "python/include", "python/python.nuspec"):
@@ -77,6 +78,48 @@ class BundleTest(unittest.TestCase):
         self.assertEqual(m["python"]["pth"], "python314._pth")
         self.assertFalse(m["python"]["pinned"])
         self.assertFalse(m["game_found"])
+
+    def test_notices_and_font_licences_travel_with_the_game(self):
+        m = self.build()
+        notices = self.out / "THIRD_PARTY_NOTICES.txt"
+        self.assertEqual(notices.read_bytes(), bh.NOTICES.read_bytes())
+        shipped = {p.name for p in (self.out / "Licenses" / "Fonts").iterdir()}
+        self.assertEqual(shipped, {p.name for p in bh.FONTS.glob("*.txt")})
+        for face in {f.name.split("-")[0] for f in bh.FONTS.glob("*.ttf")}:     # every face the game draws with
+            self.assertTrue(any(n.startswith(face + "-") for n in shipped), face)
+        self.assertEqual(len(m["notices"]), 1 + len(shipped))
+        stale = self.out / "Licenses" / "Fonts" / "Gone-OFL.txt"
+        stale.write_text("a face no longer used")
+        self.build()                                    # a second run writes over its own copies
+        self.assertTrue(notices.is_file())
+        self.assertFalse(stale.exists())
+
+    def test_a_typeface_without_its_licence_text_stops_the_build(self):
+        fonts = self.root / "fonts"
+        fonts.mkdir()
+        (fonts / "Jost-Regular.ttf").write_bytes(b"x")
+        (fonts / "Other-Regular.ttf").write_bytes(b"x")
+        (fonts / "Jost-OFL.txt").write_text("text")
+        old, bh.FONTS = bh.FONTS, fonts
+        try:
+            with self.assertRaises(bh.BundleError) as stop:
+                self.build()
+            self.assertIn("Other", str(stop.exception))
+            self.assertFalse((self.out / "Helper").exists())       # checked before anything is unpacked
+            for f in fonts.glob("*.ttf"):
+                f.unlink()
+            with self.assertRaises(bh.BundleError) as stop:
+                self.build()
+            self.assertIn("No typefaces", str(stop.exception))
+        finally:
+            bh.FONTS = old
+        old, bh.NOTICES = bh.NOTICES, self.root / "nowhere.txt"
+        try:
+            with self.assertRaises(bh.BundleError) as stop:
+                self.build()
+            self.assertIn("tools.release.credits", str(stop.exception))
+        finally:
+            bh.NOTICES = old
 
     def test_python_looks_only_inside_the_bundle(self):
         self.build()

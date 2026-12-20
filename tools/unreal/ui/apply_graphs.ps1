@@ -13,13 +13,17 @@ $vars = @(
   @('/Game/Nocturne/UI/WBP_Title','Request','Object Object Reference'),
   @('/Game/Nocturne/UI/WBP_Accusation','Request','Object Object Reference'),
   @('/Game/Nocturne/Blueprints/BP_Detective','TitleScreen','UserWidget Object Reference'),
-  @('/Game/Nocturne/Blueprints/BP_Detective','PauseScreen','UserWidget Object Reference'))
+  @('/Game/Nocturne/Blueprints/BP_Detective','PauseScreen','UserWidget Object Reference'),
+  # Added by a cloud thread for the Settings screen and the teaching lines; not yet run on the PC.
+  @('/Game/Nocturne/UI/WBP_Settings','Request','Object Object Reference'),
+  @('/Game/Nocturne/Blueprints/BP_Detective','SettingsRequest','Object Object Reference'),
+  @('/Game/Nocturne/Blueprints/BP_Detective','HintRequest','Object Object Reference'))
 if(-not $GraphsOnly){
   foreach($v in $vars){ $name = $v[0].Split('/')[-1]; $ref = @{ refPath = ($v[0] + '.' + $name) }
     Tool $B 'RemoveVariable' @{ blueprint=$ref; variableName=$v[1] } | Out-Null
     ($name + '.' + $v[1] + ': ' + (Tool $B 'AddVariable' @{ blueprint=$ref; variableName=$v[1]; typeName=$v[2] })) } }
 $G = Join-Path $PSScriptRoot 'graphs'
-$order = @(@('wbp_title','/Game/Nocturne/UI/WBP_Title'),@('bp_detective_ui','/Game/Nocturne/Blueprints/BP_Detective'),@('wbp_pause','/Game/Nocturne/UI/WBP_Pause'),@('wbp_keysetup_ui','/Game/Nocturne/UI/WBP_KeySetup'),@('wbp_ending','/Game/Nocturne/UI/WBP_Ending'),@('wbp_accusation','/Game/Nocturne/UI/WBP_Accusation'),@('wbp_notebook_ui','/Game/Nocturne/UI/WBP_Notebook'))
+$order = @(@('wbp_title','/Game/Nocturne/UI/WBP_Title'),@('bp_detective_ui','/Game/Nocturne/Blueprints/BP_Detective'),@('wbp_pause','/Game/Nocturne/UI/WBP_Pause'),@('wbp_settings','/Game/Nocturne/UI/WBP_Settings'),@('wbp_credits','/Game/Nocturne/UI/WBP_Credits'),@('wbp_keysetup_ui','/Game/Nocturne/UI/WBP_KeySetup'),@('wbp_ending','/Game/Nocturne/UI/WBP_Ending'),@('wbp_accusation','/Game/Nocturne/UI/WBP_Accusation'),@('wbp_notebook_ui','/Game/Nocturne/UI/WBP_Notebook'))
 foreach($o in $order){
   if($Only -and ($Only -notcontains $o[0])){ continue }
   $dsl = [IO.File]::ReadAllText((Join-Path $G ($o[0] + '.dsl'))) -replace "`r",""

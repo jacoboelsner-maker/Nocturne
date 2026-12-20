@@ -133,6 +133,10 @@ def _cond(e: dict) -> str:
         bits.append("ending " + e["for"].replace(",", " or "))
     if e.get("at"):
         bits.append("at " + e["at"])
+    if e.get("when"):
+        from tools.suspect_brain.hints import WHEN
+        bits.append("not shown here: held for " + WHEN[e["when"]] + ", shown once"
+                    + (", with the key for '" + e["key"] + "' in front" if e.get("key") else ""))
     if e.get("status") == "proposed":
         bits.append("PROPOSED")
     return f" *({'; '.join(bits)})*" if bits else ""

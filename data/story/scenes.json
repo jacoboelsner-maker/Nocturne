@@ -2,7 +2,7 @@
   "about": "SPOILERS. Every scripted scene in Nocturne: the opening, the hours of the night, the accusation and its endings, and the dawn. These lines are written, not improvised: the suspects' AI is not used here. Facts and times come from docs/CASE.md sections 3, 4 and 8. Checked by tests/test_story_text.py.",
   "version": 1,
   "rules": {
-    "beats": "card = a title card in the period serif. caption = the detective's notebook, typewriter face, no voice. line = a spoken line with its subtitle. sound = a sound caption, shown only with captions on. stage = a direction for camera and staging, never shown. prompt = one of the three one-line prompts STYLE.md allows.",
+    "beats": "card = a title card in the period serif. caption = the detective's notebook, typewriter face, no voice. line = a spoken line with its subtitle. sound = a sound caption, shown only with captions on. stage = a direction for camera and staging, never shown. prompt = one of the three one-line prompts STYLE.md allows; it is not played with its scene but held for the moment named in `when` (near_person, near_thing, two_entries), shown once, with the player's key for the action in `key` in front of it (tools/suspect_brain/hints.py).",
     "detective": "The detective never speaks in a scripted scene. What they think is a notebook caption. No player voice is cast.",
     "tags": "emotion and gesture use the closed lists in tools/suspect_brain/voice.py. Arturo has none: he is only heard.",
     "requires": "A beat with requires is played only if every token holds: lucia:L3, nico:N2, missing:why and so on. A beat with unless is skipped if any token holds. Lines without requires are safe in every state of the case.",
@@ -56,9 +56,9 @@
         {"id": "OPEN_390", "type": "caption", "text": "Four guests and a dead host. The staff in Capri. Nobody else on the island."},
         {"id": "OPEN_400", "type": "caption", "text": "23:10. Seven hours to first light."},
         {"id": "OPEN_410", "type": "card", "text": "NOCTURNE"},
-        {"id": "OPEN_420", "type": "prompt", "text": "Walk up to someone and ask, in your own words."},
-        {"id": "OPEN_430", "type": "prompt", "text": "Look closely at anything that interests you. The notebook keeps what matters."},
-        {"id": "OPEN_440", "type": "prompt", "text": "In the notebook: join two entries, put one to a suspect, or make your accusation."}
+        {"id": "OPEN_420", "type": "prompt", "when": "near_person", "key": "interact", "text": "Walk up to someone and ask, in your own words."},
+        {"id": "OPEN_430", "type": "prompt", "when": "near_thing", "key": "interact", "text": "Look closely at anything that interests you. The notebook keeps what matters."},
+        {"id": "OPEN_440", "type": "prompt", "when": "two_entries", "key": "notebook", "text": "In the notebook: join two entries, put one to a suspect, or make your accusation."}
       ]
     },
     {

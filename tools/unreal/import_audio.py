@@ -141,7 +141,10 @@ def fetch(manifest, opener=None):
             continue
         if local_file(s):
             REPORT['reused'].append(s['name'])
-            continue
+            here = os.path.dirname(local_file(s))
+            if os.path.basename(here) == 'originals':
+                prov.pop(s['name'], None)       # a file placed by hand: which page it came from is not known here,
+            continue                            # so the credits fall back to naming every candidate for this slot
         done = False; last = 'no direct file'
         for src in s['sources']:
             if not src.get('download') or misses >= 4:          # offline: stop trying, do not hang the editor

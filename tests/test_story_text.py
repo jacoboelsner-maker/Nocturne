@@ -221,6 +221,22 @@ class Scenes(unittest.TestCase):
     def test_three_prompts_and_no_more(self):
         self.assertEqual(sum(1 for _, b in self.beats(("prompt",))), 3, "STYLE.md section 9")
 
+    def test_each_prompt_is_one_line_held_for_its_own_moment(self):
+        from tools.suspect_brain import hints, settings
+        found = story.hints()
+        self.assertEqual(len(found), 3)
+        self.assertEqual(sorted(p["when"] for p in found), sorted(hints.WHEN))          # one line a moment, every moment used
+        for p in found:
+            self.assertNotIn("\n", p["text"])
+            self.assertLessEqual(len(p["text"]), 84, p["id"])                           # one line on screen
+            self.assertIn(p["key"], [a for a, _, _ in settings.ACTIONS], p["id"])
+            self.assertNotIn(p["id"], [b["id"] for b in story.scene("OPENING")])        # not played with the opening as well
+        # the three between them say how to examine, how to connect and how to accuse, and name no key themselves
+        words = " ".join(p["text"] for p in found).lower()
+        for must in ("look closely", "join two entries", "accusation"):
+            self.assertIn(must, words)
+        self.assertNotRegex(words, r"\b(press|tab|esc|key)\b")
+
     def test_times_are_the_case_times(self):
         allowed = {"22:45", "22:58", "23:00", "23:10", "06:10"}
         for s, b in self.beats():

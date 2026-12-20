@@ -71,6 +71,9 @@ def start_turn(engine, suspect: str, text: str, present=()) -> str:
     turn_id = uuid.uuid4().hex[:12]
     record = {"lines": [], "done": False}
     with _LOCK:
+        if getattr(engine, "turn_running", False):       # one turn at a time in a night; "" means: not started
+            return ""
+        engine.turn_running = True
         if len(TURNS) >= MAX_TURNS:                      # forget the oldest finished turns
             for old in [k for k, v in TURNS.items() if v["done"]][:MAX_TURNS // 2]:
                 del TURNS[old]
@@ -78,16 +81,23 @@ def start_turn(engine, suspect: str, text: str, present=()) -> str:
 
     def run():
         try:
-            for event in engine.turn(suspect, text, tuple(present)):
-                record["lines"].extend(event_lines(event))
+            with engine.busy:                                # one turn at a time in a night
+                for event in engine.turn(suspect, text, tuple(present)):
+                    record["lines"].extend(event_lines(event))
         except Exception as e:                           # the game must never wait forever
             print(f"[bridge] turn failed: {type(e).__name__}", flush=True)   # the type only: never the text
             record["lines"].append(line("problem", "bad_request", "retry", "Something went wrong",
                                         "Please ask again."))
         finally:
+            engine.turn_running = False                  # first: the game may ask again the moment it reads "done"
             record["done"] = True
 
-    threading.Thread(target=run, daemon=True).start()
+    try:
+        threading.Thread(target=run, daemon=True).start()
+    except RuntimeError:                                 # no thread to be had: the night must not stay "busy" for good
+        engine.turn_running, record["done"] = False, True
+        TURNS.pop(turn_id, None)
+        return ""
     return turn_id
 
 
@@ -138,7 +148,7 @@ def save_key(player_ai, service: str, key: str, model: str | None) -> str:
     except (ValueError, KeyError) as e:
         return line("error", "That key was not accepted", str(e).strip("'\""))
     except OSError as e:
-        return line("error", "Windows would not store the key", str(e))
+        return line("error", "Windows would not store the key", "Nothing was saved. Try again.")
 
 
 def items(engine) -> str:
@@ -172,6 +182,9 @@ def link(engine, a: str, b: str) -> str:
     return line("link", 1, r["added"], r["title"], r["text"], 1 if r.get("new") else 0)
 
 
+NOT_HEARD = "The room is silent. The accusation could not be heard just now, and nothing was counted. Say it again in a moment."
+
+
 def accuse(engine, accused: str, text: str) -> str:
     """Name the killer and say why: verdict<t>outcome<t>ending title<t>ending text<t>can_retry,
     or refused<t>why (not counted as an attempt)."""
@@ -181,7 +194,7 @@ def accuse(engine, accused: str, text: str) -> str:
     if r.get("judge_error") and r.get("judged_by") == "rules":
         # The judging model failed twice, so the attempt was not counted. Showing the rules' own card
         # here would be a free reading of how many pillars landed, as often as the player liked.
-        return line("refused", "The room is silent. The accusation could not be heard just now, and nothing was counted. Say it again in a moment.")
+        return line("refused", NOT_HEARD)
     title, text = ENDINGS.get(r.get("ending") or "", ("", ""))
     return line("verdict", r.get("outcome"), title, text, 1 if r.get("can_retry") else 0)
 

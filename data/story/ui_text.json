@@ -1,5 +1,5 @@
 {
-  "about": "Every fixed word the game itself shows: prompts, notebook labels, the accusation, room names, speaker labels for subtitles and the captions for sounds. STYLE.md section 9: spare, adult, never winking, no menus deeper than one level, no tutorials beyond three one-line prompts (those three are in scenes.json, OPENING). {Curly} words are filled in by the game.",
+  "about": "Every fixed word the game itself shows: prompts, notebook labels, the accusation, room names, speaker labels for subtitles and the captions for sounds. STYLE.md section 9: spare, adult, never winking, no menus deeper than one level, no tutorials beyond three one-line prompts (those three are in scenes.json, OPENING, each held for its own moment). {Curly} words are filled in by the game.",
   "version": 1,
   "subtitles": {
     "rules": "Subtitles are on by default. One cue is at most two lines of 42 characters. The speaker's name is shown in small capitals on the first cue of each speech, and again whenever the speaker changes. Italian inside a line is set in italics and never translated. Sound captions are a separate switch, off by default, shown in square brackets. A cue stays for its spoken length and never less than 1.2 seconds. For a live interview answer the same splitter is applied to each sentence as it arrives.",

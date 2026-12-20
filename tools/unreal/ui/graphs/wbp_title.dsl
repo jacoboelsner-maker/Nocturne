@@ -39,3 +39,17 @@
 
 (event `self.BtnQuit.OnClicked`
   (`KismetSystemLibrary.QuitGame` (`UserWidget.GetOwningPlayer` self) "Quit" false))
+
+; Settings opens over this screen and is removed by its own Done; this screen stays as it is underneath.
+(event `self.BtnSettings.OnClicked`
+  (bind spc (`UserWidget.GetOwningPlayer` self))
+  (bind sw (`|CreateWidget` :`Class` "/Game/Nocturne/UI/WBP_Settings.WBP_Settings_C" :`OwningPlayer` spc))
+  (`UserWidget.AddToViewport` sw 12)
+  (`WidgetBlueprintLibrary.SetInputMode_UIOnlyEx` spc sw "DoNotLock" false))
+
+; Credits opens over this screen and is removed by its own Back.
+(event `self.BtnCredits.OnClicked`
+  (bind cpc (`UserWidget.GetOwningPlayer` self))
+  (bind cw (`|CreateWidget` :`Class` "/Game/Nocturne/UI/WBP_Credits.WBP_Credits_C" :`OwningPlayer` cpc))
+  (`UserWidget.AddToViewport` cw 12)
+  (`WidgetBlueprintLibrary.SetInputMode_UIOnlyEx` cpc cw "DoNotLock" false))

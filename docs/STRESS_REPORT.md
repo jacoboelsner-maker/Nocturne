@@ -119,3 +119,15 @@ Reviewer pass on round two (separate agent, read-only): APPROVE WITH FIXES, scop
 1. Spoken admissions and sightings get no written "Ask about" line. The entry names the person it is about, and that is the pointer. A written lead from "Nico saw Lucia leave the study" to "ask Lucia" would do the Connect step for the player. Physical evidence keeps its leads, because an object does not say whom to ask.
 2. The screen shows the story file's notebook line (`data/story/evidence.json`, the short one). The engine's fuller text stays what the suspects' prompts and the accusation judge read, and is never shown. A test already checks that the short line names nobody the full one does not.
 
+
+## 9. Rerun after D34 (2026-12-20)
+
+D34 reworded the cufflink, the cheque book, the carbon copy and the opening to follow the study as built. Everything was run again on main at fe6eac3, on the stand-in models as before:
+
+- `tests.test_stress`, `tests.test_leads_and_accusation_flow`, `tests.test_case_loop`: 146 tests, all pass.
+- `python -m tests.stress.paths`: no softlock; the shortest way to Enough is still 6 actions and to The truth 8, by the same routes as in section 3.
+- `python -m tests.stress.fairness`: honest 27 of 27, innocent 19 of 19, false 12 of 12, reasonable 7 of 7.
+- `python -m tests.stress.leads`: every "Ask about" line still leads where section 8 says.
+- `python -m tests.playthrough --seed 1` to `8`: each reaches The truth.
+
+Nothing broke, and nothing needed fixing. The reason is that D34 changed where things lie and how they are described, and the engine keys on what a clue is, not on those words: its own titles ("A gold cufflink under the desk") are the loose phrases D34 allows, and the patterns that spot a mention of a clue in the player's words still cover the old places ("drawer", "letter file"), which is right, since a player may say either. Still unproven, as before: all of it on a real model.

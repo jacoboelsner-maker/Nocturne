@@ -21,6 +21,16 @@
      "Button"
     ],
     [
+     "BtnSettings",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnCredits",
+     "OnClicked",
+     "Button"
+    ],
+    [
      "BtnQuit",
      "OnClicked",
      "Button"
@@ -156,6 +166,42 @@
        },
        {
         "type": "Button",
+        "name": "BtnSettings",
+        "var": true,
+        "slot": {
+         "h": "left"
+        },
+        "btn": "menu",
+        "children": [
+         {
+          "type": "TextBlock",
+          "name": "BtnSettingsLabel",
+          "var": true,
+          "text": "Settings",
+          "style": "menu"
+         }
+        ]
+       },
+       {
+        "type": "Button",
+        "name": "BtnCredits",
+        "var": true,
+        "slot": {
+         "h": "left"
+        },
+        "btn": "menu",
+        "children": [
+         {
+          "type": "TextBlock",
+          "name": "BtnCreditsLabel",
+          "var": true,
+          "text": "Credits",
+          "style": "menu"
+         }
+        ]
+       },
+       {
+        "type": "Button",
         "name": "BtnQuit",
         "var": true,
         "slot": {
@@ -218,6 +264,11 @@
     ],
     [
      "BtnAI",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnSettings",
      "OnClicked",
      "Button"
     ],
@@ -354,6 +405,24 @@
           "name": "BtnAILabel",
           "var": true,
           "text": "AI service",
+          "style": "menu"
+         }
+        ]
+       },
+       {
+        "type": "Button",
+        "name": "BtnSettings",
+        "var": true,
+        "slot": {
+         "h": "left"
+        },
+        "btn": "menu",
+        "children": [
+         {
+          "type": "TextBlock",
+          "name": "BtnSettingsLabel",
+          "var": true,
+          "text": "Settings",
           "style": "menu"
          }
         ]
@@ -551,6 +620,3634 @@
             "var": true,
             "text": "Return to the title",
             "style": "btn_quiet"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "WBP_Settings": {
+   "path": "/Game/Nocturne/UI/WBP_Settings",
+   "zorder": 12,
+   "graph": "wbp_settings.dsl",
+   "variables": {
+    "Request": "object:Object",
+    "KeepLeft": "Float"
+   },
+   "events": [
+    [
+     "BtnTab_picture",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnTab_ai",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnTab_sound",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnTab_text",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnTab_controls",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnLess_preset",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnMore_preset",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnLess_resolution",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnMore_resolution",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnLess_window",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnMore_window",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnLess_fps_limit",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnMore_fps_limit",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnLess_vsync",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnMore_vsync",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnLess_brightness",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnMore_brightness",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnLess_motion_blur",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnMore_motion_blur",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnReset_picture",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnLess_vol_everything",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnMore_vol_everything",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnLess_vol_voices",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnMore_vol_voices",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnLess_vol_music",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnMore_vol_music",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnLess_vol_room",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnMore_vol_room",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnLess_mono",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnMore_mono",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnReset_sound",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnLess_subtitles",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnMore_subtitles",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnLess_subtitle_size",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnMore_subtitle_size",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnLess_subtitle_back",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnMore_subtitle_back",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnLess_text_size",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnMore_text_size",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnLess_plain_notebook",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnMore_plain_notebook",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnReset_text",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnLess_mouse_speed",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnMore_mouse_speed",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnLess_stick_speed",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnMore_stick_speed",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnLess_invert_look",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnMore_invert_look",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnReset_controls",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnKeep",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnGoBack",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnDone",
+     "OnClicked",
+     "Button"
+    ]
+   ],
+   "tree": {
+    "type": "CanvasPanel",
+    "name": "Root",
+    "children": [
+     {
+      "type": "BackgroundBlur",
+      "name": "Blur",
+      "slot": {
+       "anchor": [
+        0,
+        0,
+        1,
+        1
+       ],
+       "offsets": [
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "blur": 14
+     },
+     {
+      "type": "Border",
+      "name": "Shade",
+      "slot": {
+       "anchor": [
+        0,
+        0,
+        1,
+        1
+       ],
+       "offsets": [
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "color": "shade"
+     },
+     {
+      "type": "Border",
+      "name": "Panel",
+      "slot": {
+       "anchor": [
+        0.5,
+        0.5,
+        0.5,
+        0.5
+       ],
+       "align": [
+        0.5,
+        0.5
+       ],
+       "pos": [
+        0,
+        0
+       ],
+       "size": [
+        1180,
+        900
+       ]
+      },
+      "color": "paper",
+      "pad": [
+       60,
+       44,
+       60,
+       36
+      ],
+      "children": [
+       {
+        "type": "VerticalBox",
+        "name": "Stack",
+        "children": [
+         {
+          "type": "TextBlock",
+          "name": "Head",
+          "text": "Settings",
+          "style": "p_h"
+         },
+         {
+          "type": "HorizontalBox",
+          "name": "Tabs",
+          "slot": {
+           "pad": [
+            0,
+            14,
+            0,
+            22
+           ]
+          },
+          "children": [
+           {
+            "type": "Button",
+            "name": "BtnTab_picture",
+            "var": true,
+            "slot": {
+             "pad": [
+              0,
+              0,
+              8,
+              0
+             ]
+            },
+            "btn": "tab",
+            "children": [
+             {
+              "type": "TextBlock",
+              "name": "BtnTab_pictureLabel",
+              "var": true,
+              "text": "Picture",
+              "style": "btn_tab"
+             }
+            ]
+           },
+           {
+            "type": "Button",
+            "name": "BtnTab_ai",
+            "var": true,
+            "slot": {
+             "pad": [
+              0,
+              0,
+              8,
+              0
+             ]
+            },
+            "btn": "tab",
+            "children": [
+             {
+              "type": "TextBlock",
+              "name": "BtnTab_aiLabel",
+              "var": true,
+              "text": "AI service",
+              "style": "btn_tab"
+             }
+            ]
+           },
+           {
+            "type": "Button",
+            "name": "BtnTab_sound",
+            "var": true,
+            "slot": {
+             "pad": [
+              0,
+              0,
+              8,
+              0
+             ]
+            },
+            "btn": "tab",
+            "children": [
+             {
+              "type": "TextBlock",
+              "name": "BtnTab_soundLabel",
+              "var": true,
+              "text": "Sound",
+              "style": "btn_tab"
+             }
+            ]
+           },
+           {
+            "type": "Button",
+            "name": "BtnTab_text",
+            "var": true,
+            "slot": {
+             "pad": [
+              0,
+              0,
+              8,
+              0
+             ]
+            },
+            "btn": "tab",
+            "children": [
+             {
+              "type": "TextBlock",
+              "name": "BtnTab_textLabel",
+              "var": true,
+              "text": "Subtitles and text",
+              "style": "btn_tab"
+             }
+            ]
+           },
+           {
+            "type": "Button",
+            "name": "BtnTab_controls",
+            "var": true,
+            "slot": {
+             "pad": [
+              0,
+              0,
+              8,
+              0
+             ]
+            },
+            "btn": "tab",
+            "children": [
+             {
+              "type": "TextBlock",
+              "name": "BtnTab_controlsLabel",
+              "var": true,
+              "text": "Controls",
+              "style": "btn_tab"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "type": "Border",
+          "name": "Tab_picture",
+          "var": true,
+          "color": "clear",
+          "children": [
+           {
+            "type": "VerticalBox",
+            "name": "TabBox_picture",
+            "children": [
+             {
+              "type": "HorizontalBox",
+              "name": "Row_preset",
+              "slot": {
+               "pad": [
+                0,
+                0,
+                0,
+                10
+               ]
+              },
+              "children": [
+               {
+                "type": "TextBlock",
+                "name": "Lbl_preset",
+                "slot": {
+                 "v": "center",
+                 "fill": 1
+                },
+                "text": "Quality",
+                "style": "p_body"
+               },
+               {
+                "type": "Button",
+                "name": "BtnLess_preset",
+                "var": true,
+                "slot": {
+                 "v": "center"
+                },
+                "btn": "paper",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnLess_presetLabel",
+                  "var": true,
+                  "text": "‹",
+                  "style": "btn_dark"
+                 }
+                ]
+               },
+               {
+                "type": "Border",
+                "name": "ValBox_preset",
+                "slot": {
+                 "v": "center"
+                },
+                "color": "clear",
+                "width": 330,
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "Val_preset",
+                  "var": true,
+                  "text": "",
+                  "style": "p_name",
+                  "just": "center"
+                 }
+                ]
+               },
+               {
+                "type": "Button",
+                "name": "BtnMore_preset",
+                "var": true,
+                "slot": {
+                 "v": "center"
+                },
+                "btn": "paper",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnMore_presetLabel",
+                  "var": true,
+                  "text": "›",
+                  "style": "btn_dark"
+                 }
+                ]
+               }
+              ]
+             },
+             {
+              "type": "HorizontalBox",
+              "name": "Row_resolution",
+              "slot": {
+               "pad": [
+                0,
+                0,
+                0,
+                10
+               ]
+              },
+              "children": [
+               {
+                "type": "TextBlock",
+                "name": "Lbl_resolution",
+                "slot": {
+                 "v": "center",
+                 "fill": 1
+                },
+                "text": "Resolution",
+                "style": "p_body"
+               },
+               {
+                "type": "Button",
+                "name": "BtnLess_resolution",
+                "var": true,
+                "slot": {
+                 "v": "center"
+                },
+                "btn": "paper",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnLess_resolutionLabel",
+                  "var": true,
+                  "text": "‹",
+                  "style": "btn_dark"
+                 }
+                ]
+               },
+               {
+                "type": "Border",
+                "name": "ValBox_resolution",
+                "slot": {
+                 "v": "center"
+                },
+                "color": "clear",
+                "width": 330,
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "Val_resolution",
+                  "var": true,
+                  "text": "",
+                  "style": "p_name",
+                  "just": "center"
+                 }
+                ]
+               },
+               {
+                "type": "Button",
+                "name": "BtnMore_resolution",
+                "var": true,
+                "slot": {
+                 "v": "center"
+                },
+                "btn": "paper",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnMore_resolutionLabel",
+                  "var": true,
+                  "text": "›",
+                  "style": "btn_dark"
+                 }
+                ]
+               }
+              ]
+             },
+             {
+              "type": "HorizontalBox",
+              "name": "Row_window",
+              "slot": {
+               "pad": [
+                0,
+                0,
+                0,
+                10
+               ]
+              },
+              "children": [
+               {
+                "type": "TextBlock",
+                "name": "Lbl_window",
+                "slot": {
+                 "v": "center",
+                 "fill": 1
+                },
+                "text": "Window",
+                "style": "p_body"
+               },
+               {
+                "type": "Button",
+                "name": "BtnLess_window",
+                "var": true,
+                "slot": {
+                 "v": "center"
+                },
+                "btn": "paper",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnLess_windowLabel",
+                  "var": true,
+                  "text": "‹",
+                  "style": "btn_dark"
+                 }
+                ]
+               },
+               {
+                "type": "Border",
+                "name": "ValBox_window",
+                "slot": {
+                 "v": "center"
+                },
+                "color": "clear",
+                "width": 330,
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "Val_window",
+                  "var": true,
+                  "text": "",
+                  "style": "p_name",
+                  "just": "center"
+                 }
+                ]
+               },
+               {
+                "type": "Button",
+                "name": "BtnMore_window",
+                "var": true,
+                "slot": {
+                 "v": "center"
+                },
+                "btn": "paper",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnMore_windowLabel",
+                  "var": true,
+                  "text": "›",
+                  "style": "btn_dark"
+                 }
+                ]
+               }
+              ]
+             },
+             {
+              "type": "HorizontalBox",
+              "name": "Row_fps_limit",
+              "slot": {
+               "pad": [
+                0,
+                0,
+                0,
+                10
+               ]
+              },
+              "children": [
+               {
+                "type": "TextBlock",
+                "name": "Lbl_fps_limit",
+                "slot": {
+                 "v": "center",
+                 "fill": 1
+                },
+                "text": "Frame rate limit",
+                "style": "p_body"
+               },
+               {
+                "type": "Button",
+                "name": "BtnLess_fps_limit",
+                "var": true,
+                "slot": {
+                 "v": "center"
+                },
+                "btn": "paper",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnLess_fps_limitLabel",
+                  "var": true,
+                  "text": "‹",
+                  "style": "btn_dark"
+                 }
+                ]
+               },
+               {
+                "type": "Border",
+                "name": "ValBox_fps_limit",
+                "slot": {
+                 "v": "center"
+                },
+                "color": "clear",
+                "width": 330,
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "Val_fps_limit",
+                  "var": true,
+                  "text": "",
+                  "style": "p_name",
+                  "just": "center"
+                 }
+                ]
+               },
+               {
+                "type": "Button",
+                "name": "BtnMore_fps_limit",
+                "var": true,
+                "slot": {
+                 "v": "center"
+                },
+                "btn": "paper",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnMore_fps_limitLabel",
+                  "var": true,
+                  "text": "›",
+                  "style": "btn_dark"
+                 }
+                ]
+               }
+              ]
+             },
+             {
+              "type": "HorizontalBox",
+              "name": "Row_vsync",
+              "slot": {
+               "pad": [
+                0,
+                0,
+                0,
+                10
+               ]
+              },
+              "children": [
+               {
+                "type": "TextBlock",
+                "name": "Lbl_vsync",
+                "slot": {
+                 "v": "center",
+                 "fill": 1
+                },
+                "text": "V-Sync",
+                "style": "p_body"
+               },
+               {
+                "type": "Button",
+                "name": "BtnLess_vsync",
+                "var": true,
+                "slot": {
+                 "v": "center"
+                },
+                "btn": "paper",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnLess_vsyncLabel",
+                  "var": true,
+                  "text": "‹",
+                  "style": "btn_dark"
+                 }
+                ]
+               },
+               {
+                "type": "Border",
+                "name": "ValBox_vsync",
+                "slot": {
+                 "v": "center"
+                },
+                "color": "clear",
+                "width": 330,
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "Val_vsync",
+                  "var": true,
+                  "text": "",
+                  "style": "p_name",
+                  "just": "center"
+                 }
+                ]
+               },
+               {
+                "type": "Button",
+                "name": "BtnMore_vsync",
+                "var": true,
+                "slot": {
+                 "v": "center"
+                },
+                "btn": "paper",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnMore_vsyncLabel",
+                  "var": true,
+                  "text": "›",
+                  "style": "btn_dark"
+                 }
+                ]
+               }
+              ]
+             },
+             {
+              "type": "HorizontalBox",
+              "name": "Row_brightness",
+              "slot": {
+               "pad": [
+                0,
+                0,
+                0,
+                10
+               ]
+              },
+              "children": [
+               {
+                "type": "TextBlock",
+                "name": "Lbl_brightness",
+                "slot": {
+                 "v": "center",
+                 "fill": 1
+                },
+                "text": "Brightness",
+                "style": "p_body"
+               },
+               {
+                "type": "Button",
+                "name": "BtnLess_brightness",
+                "var": true,
+                "slot": {
+                 "v": "center"
+                },
+                "btn": "paper",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnLess_brightnessLabel",
+                  "var": true,
+                  "text": "‹",
+                  "style": "btn_dark"
+                 }
+                ]
+               },
+               {
+                "type": "Border",
+                "name": "ValBox_brightness",
+                "slot": {
+                 "v": "center"
+                },
+                "color": "clear",
+                "width": 330,
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "Val_brightness",
+                  "var": true,
+                  "text": "",
+                  "style": "p_name",
+                  "just": "center"
+                 }
+                ]
+               },
+               {
+                "type": "Button",
+                "name": "BtnMore_brightness",
+                "var": true,
+                "slot": {
+                 "v": "center"
+                },
+                "btn": "paper",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnMore_brightnessLabel",
+                  "var": true,
+                  "text": "›",
+                  "style": "btn_dark"
+                 }
+                ]
+               }
+              ]
+             },
+             {
+              "type": "HorizontalBox",
+              "name": "Row_motion_blur",
+              "slot": {
+               "pad": [
+                0,
+                0,
+                0,
+                10
+               ]
+              },
+              "children": [
+               {
+                "type": "TextBlock",
+                "name": "Lbl_motion_blur",
+                "slot": {
+                 "v": "center",
+                 "fill": 1
+                },
+                "text": "Motion blur",
+                "style": "p_body"
+               },
+               {
+                "type": "Button",
+                "name": "BtnLess_motion_blur",
+                "var": true,
+                "slot": {
+                 "v": "center"
+                },
+                "btn": "paper",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnLess_motion_blurLabel",
+                  "var": true,
+                  "text": "‹",
+                  "style": "btn_dark"
+                 }
+                ]
+               },
+               {
+                "type": "Border",
+                "name": "ValBox_motion_blur",
+                "slot": {
+                 "v": "center"
+                },
+                "color": "clear",
+                "width": 330,
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "Val_motion_blur",
+                  "var": true,
+                  "text": "",
+                  "style": "p_name",
+                  "just": "center"
+                 }
+                ]
+               },
+               {
+                "type": "Button",
+                "name": "BtnMore_motion_blur",
+                "var": true,
+                "slot": {
+                 "v": "center"
+                },
+                "btn": "paper",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnMore_motion_blurLabel",
+                  "var": true,
+                  "text": "›",
+                  "style": "btn_dark"
+                 }
+                ]
+               }
+              ]
+             },
+             {
+              "type": "TextBlock",
+              "name": "Note_picture",
+              "var": true,
+              "slot": {
+               "pad": [
+                0,
+                10,
+                0,
+                12
+               ]
+              },
+              "text": "",
+              "style": "p_small",
+              "wrap": true
+             },
+             {
+              "type": "Button",
+              "name": "BtnReset_picture",
+              "var": true,
+              "slot": {
+               "h": "left"
+              },
+              "btn": "paper_quiet",
+              "children": [
+               {
+                "type": "TextBlock",
+                "name": "BtnReset_pictureLabel",
+                "var": true,
+                "text": "Reset this tab",
+                "style": "p_small"
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "type": "Border",
+          "name": "Tab_ai",
+          "var": true,
+          "color": "clear",
+          "hidden": true,
+          "children": [
+           {
+            "type": "VerticalBox",
+            "name": "TabBox_ai",
+            "children": [
+             {
+              "type": "TextBlock",
+              "name": "AiWords",
+              "slot": {
+               "pad": [
+                0,
+                0,
+                0,
+                22
+               ]
+              },
+              "text": "What you type to a suspect is sent to the AI service you chose, to write their answers. Nocturne runs no server; your notebook and saved game stay on this PC. If you chose the AI on this PC, nothing you type leaves it.",
+              "style": "p_body",
+              "wrap": true
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "type": "Border",
+          "name": "Tab_sound",
+          "var": true,
+          "color": "clear",
+          "hidden": true,
+          "children": [
+           {
+            "type": "VerticalBox",
+            "name": "TabBox_sound",
+            "children": [
+             {
+              "type": "HorizontalBox",
+              "name": "Row_vol_everything",
+              "slot": {
+               "pad": [
+                0,
+                0,
+                0,
+                10
+               ]
+              },
+              "children": [
+               {
+                "type": "TextBlock",
+                "name": "Lbl_vol_everything",
+                "slot": {
+                 "v": "center",
+                 "fill": 1
+                },
+                "text": "Everything",
+                "style": "p_body"
+               },
+               {
+                "type": "Button",
+                "name": "BtnLess_vol_everything",
+                "var": true,
+                "slot": {
+                 "v": "center"
+                },
+                "btn": "paper",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnLess_vol_everythingLabel",
+                  "var": true,
+                  "text": "‹",
+                  "style": "btn_dark"
+                 }
+                ]
+               },
+               {
+                "type": "Border",
+                "name": "ValBox_vol_everything",
+                "slot": {
+                 "v": "center"
+                },
+                "color": "clear",
+                "width": 330,
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "Val_vol_everything",
+                  "var": true,
+                  "text": "",
+                  "style": "p_name",
+                  "just": "center"
+                 }
+                ]
+               },
+               {
+                "type": "Button",
+                "name": "BtnMore_vol_everything",
+                "var": true,
+                "slot": {
+                 "v": "center"
+                },
+                "btn": "paper",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnMore_vol_everythingLabel",
+                  "var": true,
+                  "text": "›",
+                  "style": "btn_dark"
+                 }
+                ]
+               }
+              ]
+             },
+             {
+              "type": "HorizontalBox",
+              "name": "Row_vol_voices",
+              "slot": {
+               "pad": [
+                0,
+                0,
+                0,
+                10
+               ]
+              },
+              "children": [
+               {
+                "type": "TextBlock",
+                "name": "Lbl_vol_voices",
+                "slot": {
+                 "v": "center",
+                 "fill": 1
+                },
+                "text": "Voices",
+                "style": "p_body"
+               },
+               {
+                "type": "Button",
+                "name": "BtnLess_vol_voices",
+                "var": true,
+                "slot": {
+                 "v": "center"
+                },
+                "btn": "paper",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnLess_vol_voicesLabel",
+                  "var": true,
+                  "text": "‹",
+                  "style": "btn_dark"
+                 }
+                ]
+               },
+               {
+                "type": "Border",
+                "name": "ValBox_vol_voices",
+                "slot": {
+                 "v": "center"
+                },
+                "color": "clear",
+                "width": 330,
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "Val_vol_voices",
+                  "var": true,
+                  "text": "",
+                  "style": "p_name",
+                  "just": "center"
+                 }
+                ]
+               },
+               {
+                "type": "Button",
+                "name": "BtnMore_vol_voices",
+                "var": true,
+                "slot": {
+                 "v": "center"
+                },
+                "btn": "paper",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnMore_vol_voicesLabel",
+                  "var": true,
+                  "text": "›",
+                  "style": "btn_dark"
+                 }
+                ]
+               }
+              ]
+             },
+             {
+              "type": "HorizontalBox",
+              "name": "Row_vol_music",
+              "slot": {
+               "pad": [
+                0,
+                0,
+                0,
+                10
+               ]
+              },
+              "children": [
+               {
+                "type": "TextBlock",
+                "name": "Lbl_vol_music",
+                "slot": {
+                 "v": "center",
+                 "fill": 1
+                },
+                "text": "Music",
+                "style": "p_body"
+               },
+               {
+                "type": "Button",
+                "name": "BtnLess_vol_music",
+                "var": true,
+                "slot": {
+                 "v": "center"
+                },
+                "btn": "paper",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnLess_vol_musicLabel",
+                  "var": true,
+                  "text": "‹",
+                  "style": "btn_dark"
+                 }
+                ]
+               },
+               {
+                "type": "Border",
+                "name": "ValBox_vol_music",
+                "slot": {
+                 "v": "center"
+                },
+                "color": "clear",
+                "width": 330,
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "Val_vol_music",
+                  "var": true,
+                  "text": "",
+                  "style": "p_name",
+                  "just": "center"
+                 }
+                ]
+               },
+               {
+                "type": "Button",
+                "name": "BtnMore_vol_music",
+                "var": true,
+                "slot": {
+                 "v": "center"
+                },
+                "btn": "paper",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnMore_vol_musicLabel",
+                  "var": true,
+                  "text": "›",
+                  "style": "btn_dark"
+                 }
+                ]
+               }
+              ]
+             },
+             {
+              "type": "HorizontalBox",
+              "name": "Row_vol_room",
+              "slot": {
+               "pad": [
+                0,
+                0,
+                0,
+                10
+               ]
+              },
+              "children": [
+               {
+                "type": "TextBlock",
+                "name": "Lbl_vol_room",
+                "slot": {
+                 "v": "center",
+                 "fill": 1
+                },
+                "text": "Room and sea",
+                "style": "p_body"
+               },
+               {
+                "type": "Button",
+                "name": "BtnLess_vol_room",
+                "var": true,
+                "slot": {
+                 "v": "center"
+                },
+                "btn": "paper",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnLess_vol_roomLabel",
+                  "var": true,
+                  "text": "‹",
+                  "style": "btn_dark"
+                 }
+                ]
+               },
+               {
+                "type": "Border",
+                "name": "ValBox_vol_room",
+                "slot": {
+                 "v": "center"
+                },
+                "color": "clear",
+                "width": 330,
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "Val_vol_room",
+                  "var": true,
+                  "text": "",
+                  "style": "p_name",
+                  "just": "center"
+                 }
+                ]
+               },
+               {
+                "type": "Button",
+                "name": "BtnMore_vol_room",
+                "var": true,
+                "slot": {
+                 "v": "center"
+                },
+                "btn": "paper",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnMore_vol_roomLabel",
+                  "var": true,
+                  "text": "›",
+                  "style": "btn_dark"
+                 }
+                ]
+               }
+              ]
+             },
+             {
+              "type": "HorizontalBox",
+              "name": "Row_mono",
+              "slot": {
+               "pad": [
+                0,
+                0,
+                0,
+                10
+               ]
+              },
+              "children": [
+               {
+                "type": "TextBlock",
+                "name": "Lbl_mono",
+                "slot": {
+                 "v": "center",
+                 "fill": 1
+                },
+                "text": "Mono",
+                "style": "p_body"
+               },
+               {
+                "type": "Button",
+                "name": "BtnLess_mono",
+                "var": true,
+                "slot": {
+                 "v": "center"
+                },
+                "btn": "paper",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnLess_monoLabel",
+                  "var": true,
+                  "text": "‹",
+                  "style": "btn_dark"
+                 }
+                ]
+               },
+               {
+                "type": "Border",
+                "name": "ValBox_mono",
+                "slot": {
+                 "v": "center"
+                },
+                "color": "clear",
+                "width": 330,
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "Val_mono",
+                  "var": true,
+                  "text": "",
+                  "style": "p_name",
+                  "just": "center"
+                 }
+                ]
+               },
+               {
+                "type": "Button",
+                "name": "BtnMore_mono",
+                "var": true,
+                "slot": {
+                 "v": "center"
+                },
+                "btn": "paper",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnMore_monoLabel",
+                  "var": true,
+                  "text": "›",
+                  "style": "btn_dark"
+                 }
+                ]
+               }
+              ]
+             },
+             {
+              "type": "TextBlock",
+              "name": "Note_sound",
+              "var": true,
+              "slot": {
+               "pad": [
+                0,
+                10,
+                0,
+                12
+               ]
+              },
+              "text": "",
+              "style": "p_small",
+              "wrap": true
+             },
+             {
+              "type": "Button",
+              "name": "BtnReset_sound",
+              "var": true,
+              "slot": {
+               "h": "left"
+              },
+              "btn": "paper_quiet",
+              "children": [
+               {
+                "type": "TextBlock",
+                "name": "BtnReset_soundLabel",
+                "var": true,
+                "text": "Reset this tab",
+                "style": "p_small"
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "type": "Border",
+          "name": "Tab_text",
+          "var": true,
+          "color": "clear",
+          "hidden": true,
+          "children": [
+           {
+            "type": "VerticalBox",
+            "name": "TabBox_text",
+            "children": [
+             {
+              "type": "HorizontalBox",
+              "name": "Row_subtitles",
+              "slot": {
+               "pad": [
+                0,
+                0,
+                0,
+                10
+               ]
+              },
+              "children": [
+               {
+                "type": "TextBlock",
+                "name": "Lbl_subtitles",
+                "slot": {
+                 "v": "center",
+                 "fill": 1
+                },
+                "text": "Subtitles",
+                "style": "p_body"
+               },
+               {
+                "type": "Button",
+                "name": "BtnLess_subtitles",
+                "var": true,
+                "slot": {
+                 "v": "center"
+                },
+                "btn": "paper",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnLess_subtitlesLabel",
+                  "var": true,
+                  "text": "‹",
+                  "style": "btn_dark"
+                 }
+                ]
+               },
+               {
+                "type": "Border",
+                "name": "ValBox_subtitles",
+                "slot": {
+                 "v": "center"
+                },
+                "color": "clear",
+                "width": 330,
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "Val_subtitles",
+                  "var": true,
+                  "text": "",
+                  "style": "p_name",
+                  "just": "center"
+                 }
+                ]
+               },
+               {
+                "type": "Button",
+                "name": "BtnMore_subtitles",
+                "var": true,
+                "slot": {
+                 "v": "center"
+                },
+                "btn": "paper",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnMore_subtitlesLabel",
+                  "var": true,
+                  "text": "›",
+                  "style": "btn_dark"
+                 }
+                ]
+               }
+              ]
+             },
+             {
+              "type": "HorizontalBox",
+              "name": "Row_subtitle_size",
+              "slot": {
+               "pad": [
+                0,
+                0,
+                0,
+                10
+               ]
+              },
+              "children": [
+               {
+                "type": "TextBlock",
+                "name": "Lbl_subtitle_size",
+                "slot": {
+                 "v": "center",
+                 "fill": 1
+                },
+                "text": "Subtitle size",
+                "style": "p_body"
+               },
+               {
+                "type": "Button",
+                "name": "BtnLess_subtitle_size",
+                "var": true,
+                "slot": {
+                 "v": "center"
+                },
+                "btn": "paper",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnLess_subtitle_sizeLabel",
+                  "var": true,
+                  "text": "‹",
+                  "style": "btn_dark"
+                 }
+                ]
+               },
+               {
+                "type": "Border",
+                "name": "ValBox_subtitle_size",
+                "slot": {
+                 "v": "center"
+                },
+                "color": "clear",
+                "width": 330,
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "Val_subtitle_size",
+                  "var": true,
+                  "text": "",
+                  "style": "p_name",
+                  "just": "center"
+                 }
+                ]
+               },
+               {
+                "type": "Button",
+                "name": "BtnMore_subtitle_size",
+                "var": true,
+                "slot": {
+                 "v": "center"
+                },
+                "btn": "paper",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnMore_subtitle_sizeLabel",
+                  "var": true,
+                  "text": "›",
+                  "style": "btn_dark"
+                 }
+                ]
+               }
+              ]
+             },
+             {
+              "type": "HorizontalBox",
+              "name": "Row_subtitle_back",
+              "slot": {
+               "pad": [
+                0,
+                0,
+                0,
+                10
+               ]
+              },
+              "children": [
+               {
+                "type": "TextBlock",
+                "name": "Lbl_subtitle_back",
+                "slot": {
+                 "v": "center",
+                 "fill": 1
+                },
+                "text": "Subtitle background",
+                "style": "p_body"
+               },
+               {
+                "type": "Button",
+                "name": "BtnLess_subtitle_back",
+                "var": true,
+                "slot": {
+                 "v": "center"
+                },
+                "btn": "paper",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnLess_subtitle_backLabel",
+                  "var": true,
+                  "text": "‹",
+                  "style": "btn_dark"
+                 }
+                ]
+               },
+               {
+                "type": "Border",
+                "name": "ValBox_subtitle_back",
+                "slot": {
+                 "v": "center"
+                },
+                "color": "clear",
+                "width": 330,
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "Val_subtitle_back",
+                  "var": true,
+                  "text": "",
+                  "style": "p_name",
+                  "just": "center"
+                 }
+                ]
+               },
+               {
+                "type": "Button",
+                "name": "BtnMore_subtitle_back",
+                "var": true,
+                "slot": {
+                 "v": "center"
+                },
+                "btn": "paper",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnMore_subtitle_backLabel",
+                  "var": true,
+                  "text": "›",
+                  "style": "btn_dark"
+                 }
+                ]
+               }
+              ]
+             },
+             {
+              "type": "HorizontalBox",
+              "name": "Row_text_size",
+              "slot": {
+               "pad": [
+                0,
+                0,
+                0,
+                10
+               ]
+              },
+              "children": [
+               {
+                "type": "TextBlock",
+                "name": "Lbl_text_size",
+                "slot": {
+                 "v": "center",
+                 "fill": 1
+                },
+                "text": "Text size",
+                "style": "p_body"
+               },
+               {
+                "type": "Button",
+                "name": "BtnLess_text_size",
+                "var": true,
+                "slot": {
+                 "v": "center"
+                },
+                "btn": "paper",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnLess_text_sizeLabel",
+                  "var": true,
+                  "text": "‹",
+                  "style": "btn_dark"
+                 }
+                ]
+               },
+               {
+                "type": "Border",
+                "name": "ValBox_text_size",
+                "slot": {
+                 "v": "center"
+                },
+                "color": "clear",
+                "width": 330,
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "Val_text_size",
+                  "var": true,
+                  "text": "",
+                  "style": "p_name",
+                  "just": "center"
+                 }
+                ]
+               },
+               {
+                "type": "Button",
+                "name": "BtnMore_text_size",
+                "var": true,
+                "slot": {
+                 "v": "center"
+                },
+                "btn": "paper",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnMore_text_sizeLabel",
+                  "var": true,
+                  "text": "›",
+                  "style": "btn_dark"
+                 }
+                ]
+               }
+              ]
+             },
+             {
+              "type": "HorizontalBox",
+              "name": "Row_plain_notebook",
+              "slot": {
+               "pad": [
+                0,
+                0,
+                0,
+                10
+               ]
+              },
+              "children": [
+               {
+                "type": "TextBlock",
+                "name": "Lbl_plain_notebook",
+                "slot": {
+                 "v": "center",
+                 "fill": 1
+                },
+                "text": "Plain notebook type",
+                "style": "p_body"
+               },
+               {
+                "type": "Button",
+                "name": "BtnLess_plain_notebook",
+                "var": true,
+                "slot": {
+                 "v": "center"
+                },
+                "btn": "paper",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnLess_plain_notebookLabel",
+                  "var": true,
+                  "text": "‹",
+                  "style": "btn_dark"
+                 }
+                ]
+               },
+               {
+                "type": "Border",
+                "name": "ValBox_plain_notebook",
+                "slot": {
+                 "v": "center"
+                },
+                "color": "clear",
+                "width": 330,
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "Val_plain_notebook",
+                  "var": true,
+                  "text": "",
+                  "style": "p_name",
+                  "just": "center"
+                 }
+                ]
+               },
+               {
+                "type": "Button",
+                "name": "BtnMore_plain_notebook",
+                "var": true,
+                "slot": {
+                 "v": "center"
+                },
+                "btn": "paper",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnMore_plain_notebookLabel",
+                  "var": true,
+                  "text": "›",
+                  "style": "btn_dark"
+                 }
+                ]
+               }
+              ]
+             },
+             {
+              "type": "TextBlock",
+              "name": "Note_text",
+              "var": true,
+              "slot": {
+               "pad": [
+                0,
+                10,
+                0,
+                12
+               ]
+              },
+              "text": "",
+              "style": "p_small",
+              "wrap": true
+             },
+             {
+              "type": "Button",
+              "name": "BtnReset_text",
+              "var": true,
+              "slot": {
+               "h": "left"
+              },
+              "btn": "paper_quiet",
+              "children": [
+               {
+                "type": "TextBlock",
+                "name": "BtnReset_textLabel",
+                "var": true,
+                "text": "Reset this tab",
+                "style": "p_small"
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "type": "Border",
+          "name": "Tab_controls",
+          "var": true,
+          "color": "clear",
+          "hidden": true,
+          "children": [
+           {
+            "type": "VerticalBox",
+            "name": "TabBox_controls",
+            "children": [
+             {
+              "type": "HorizontalBox",
+              "name": "Row_mouse_speed",
+              "slot": {
+               "pad": [
+                0,
+                0,
+                0,
+                10
+               ]
+              },
+              "children": [
+               {
+                "type": "TextBlock",
+                "name": "Lbl_mouse_speed",
+                "slot": {
+                 "v": "center",
+                 "fill": 1
+                },
+                "text": "Mouse speed",
+                "style": "p_body"
+               },
+               {
+                "type": "Button",
+                "name": "BtnLess_mouse_speed",
+                "var": true,
+                "slot": {
+                 "v": "center"
+                },
+                "btn": "paper",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnLess_mouse_speedLabel",
+                  "var": true,
+                  "text": "‹",
+                  "style": "btn_dark"
+                 }
+                ]
+               },
+               {
+                "type": "Border",
+                "name": "ValBox_mouse_speed",
+                "slot": {
+                 "v": "center"
+                },
+                "color": "clear",
+                "width": 330,
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "Val_mouse_speed",
+                  "var": true,
+                  "text": "",
+                  "style": "p_name",
+                  "just": "center"
+                 }
+                ]
+               },
+               {
+                "type": "Button",
+                "name": "BtnMore_mouse_speed",
+                "var": true,
+                "slot": {
+                 "v": "center"
+                },
+                "btn": "paper",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnMore_mouse_speedLabel",
+                  "var": true,
+                  "text": "›",
+                  "style": "btn_dark"
+                 }
+                ]
+               }
+              ]
+             },
+             {
+              "type": "HorizontalBox",
+              "name": "Row_stick_speed",
+              "slot": {
+               "pad": [
+                0,
+                0,
+                0,
+                10
+               ]
+              },
+              "children": [
+               {
+                "type": "TextBlock",
+                "name": "Lbl_stick_speed",
+                "slot": {
+                 "v": "center",
+                 "fill": 1
+                },
+                "text": "Stick speed",
+                "style": "p_body"
+               },
+               {
+                "type": "Button",
+                "name": "BtnLess_stick_speed",
+                "var": true,
+                "slot": {
+                 "v": "center"
+                },
+                "btn": "paper",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnLess_stick_speedLabel",
+                  "var": true,
+                  "text": "‹",
+                  "style": "btn_dark"
+                 }
+                ]
+               },
+               {
+                "type": "Border",
+                "name": "ValBox_stick_speed",
+                "slot": {
+                 "v": "center"
+                },
+                "color": "clear",
+                "width": 330,
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "Val_stick_speed",
+                  "var": true,
+                  "text": "",
+                  "style": "p_name",
+                  "just": "center"
+                 }
+                ]
+               },
+               {
+                "type": "Button",
+                "name": "BtnMore_stick_speed",
+                "var": true,
+                "slot": {
+                 "v": "center"
+                },
+                "btn": "paper",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnMore_stick_speedLabel",
+                  "var": true,
+                  "text": "›",
+                  "style": "btn_dark"
+                 }
+                ]
+               }
+              ]
+             },
+             {
+              "type": "HorizontalBox",
+              "name": "Row_invert_look",
+              "slot": {
+               "pad": [
+                0,
+                0,
+                0,
+                10
+               ]
+              },
+              "children": [
+               {
+                "type": "TextBlock",
+                "name": "Lbl_invert_look",
+                "slot": {
+                 "v": "center",
+                 "fill": 1
+                },
+                "text": "Invert vertical look",
+                "style": "p_body"
+               },
+               {
+                "type": "Button",
+                "name": "BtnLess_invert_look",
+                "var": true,
+                "slot": {
+                 "v": "center"
+                },
+                "btn": "paper",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnLess_invert_lookLabel",
+                  "var": true,
+                  "text": "‹",
+                  "style": "btn_dark"
+                 }
+                ]
+               },
+               {
+                "type": "Border",
+                "name": "ValBox_invert_look",
+                "slot": {
+                 "v": "center"
+                },
+                "color": "clear",
+                "width": 330,
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "Val_invert_look",
+                  "var": true,
+                  "text": "",
+                  "style": "p_name",
+                  "just": "center"
+                 }
+                ]
+               },
+               {
+                "type": "Button",
+                "name": "BtnMore_invert_look",
+                "var": true,
+                "slot": {
+                 "v": "center"
+                },
+                "btn": "paper",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnMore_invert_lookLabel",
+                  "var": true,
+                  "text": "›",
+                  "style": "btn_dark"
+                 }
+                ]
+               }
+              ]
+             },
+             {
+              "type": "TextBlock",
+              "name": "KeysHead",
+              "slot": {
+               "pad": [
+                0,
+                14,
+                0,
+                8
+               ]
+              },
+              "text": "Keys",
+              "style": "p_caps"
+             },
+             {
+              "type": "HorizontalBox",
+              "name": "Row_key_forward",
+              "slot": {
+               "pad": [
+                0,
+                0,
+                0,
+                6
+               ]
+              },
+              "children": [
+               {
+                "type": "TextBlock",
+                "name": "Lbl_key_forward",
+                "slot": {
+                 "fill": 1
+                },
+                "text": "Walk forward",
+                "style": "p_body"
+               },
+               {
+                "type": "Border",
+                "name": "ValBox_key_forward",
+                "color": "clear",
+                "width": 330,
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "Val_key_forward",
+                  "var": true,
+                  "text": "",
+                  "style": "type_big",
+                  "just": "center"
+                 }
+                ]
+               }
+              ]
+             },
+             {
+              "type": "HorizontalBox",
+              "name": "Row_key_back",
+              "slot": {
+               "pad": [
+                0,
+                0,
+                0,
+                6
+               ]
+              },
+              "children": [
+               {
+                "type": "TextBlock",
+                "name": "Lbl_key_back",
+                "slot": {
+                 "fill": 1
+                },
+                "text": "Walk back",
+                "style": "p_body"
+               },
+               {
+                "type": "Border",
+                "name": "ValBox_key_back",
+                "color": "clear",
+                "width": 330,
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "Val_key_back",
+                  "var": true,
+                  "text": "",
+                  "style": "type_big",
+                  "just": "center"
+                 }
+                ]
+               }
+              ]
+             },
+             {
+              "type": "HorizontalBox",
+              "name": "Row_key_left",
+              "slot": {
+               "pad": [
+                0,
+                0,
+                0,
+                6
+               ]
+              },
+              "children": [
+               {
+                "type": "TextBlock",
+                "name": "Lbl_key_left",
+                "slot": {
+                 "fill": 1
+                },
+                "text": "Walk left",
+                "style": "p_body"
+               },
+               {
+                "type": "Border",
+                "name": "ValBox_key_left",
+                "color": "clear",
+                "width": 330,
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "Val_key_left",
+                  "var": true,
+                  "text": "",
+                  "style": "type_big",
+                  "just": "center"
+                 }
+                ]
+               }
+              ]
+             },
+             {
+              "type": "HorizontalBox",
+              "name": "Row_key_right",
+              "slot": {
+               "pad": [
+                0,
+                0,
+                0,
+                6
+               ]
+              },
+              "children": [
+               {
+                "type": "TextBlock",
+                "name": "Lbl_key_right",
+                "slot": {
+                 "fill": 1
+                },
+                "text": "Walk right",
+                "style": "p_body"
+               },
+               {
+                "type": "Border",
+                "name": "ValBox_key_right",
+                "color": "clear",
+                "width": 330,
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "Val_key_right",
+                  "var": true,
+                  "text": "",
+                  "style": "type_big",
+                  "just": "center"
+                 }
+                ]
+               }
+              ]
+             },
+             {
+              "type": "HorizontalBox",
+              "name": "Row_key_interact",
+              "slot": {
+               "pad": [
+                0,
+                0,
+                0,
+                6
+               ]
+              },
+              "children": [
+               {
+                "type": "TextBlock",
+                "name": "Lbl_key_interact",
+                "slot": {
+                 "fill": 1
+                },
+                "text": "Look closer, talk",
+                "style": "p_body"
+               },
+               {
+                "type": "Border",
+                "name": "ValBox_key_interact",
+                "color": "clear",
+                "width": 330,
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "Val_key_interact",
+                  "var": true,
+                  "text": "",
+                  "style": "type_big",
+                  "just": "center"
+                 }
+                ]
+               }
+              ]
+             },
+             {
+              "type": "HorizontalBox",
+              "name": "Row_key_notebook",
+              "slot": {
+               "pad": [
+                0,
+                0,
+                0,
+                6
+               ]
+              },
+              "children": [
+               {
+                "type": "TextBlock",
+                "name": "Lbl_key_notebook",
+                "slot": {
+                 "fill": 1
+                },
+                "text": "Notebook",
+                "style": "p_body"
+               },
+               {
+                "type": "Border",
+                "name": "ValBox_key_notebook",
+                "color": "clear",
+                "width": 330,
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "Val_key_notebook",
+                  "var": true,
+                  "text": "",
+                  "style": "type_big",
+                  "just": "center"
+                 }
+                ]
+               }
+              ]
+             },
+             {
+              "type": "HorizontalBox",
+              "name": "Row_key_leave",
+              "slot": {
+               "pad": [
+                0,
+                0,
+                0,
+                6
+               ]
+              },
+              "children": [
+               {
+                "type": "TextBlock",
+                "name": "Lbl_key_leave",
+                "slot": {
+                 "fill": 1
+                },
+                "text": "Leave",
+                "style": "p_body"
+               },
+               {
+                "type": "Border",
+                "name": "ValBox_key_leave",
+                "color": "clear",
+                "width": 330,
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "Val_key_leave",
+                  "var": true,
+                  "text": "",
+                  "style": "type_big",
+                  "just": "center"
+                 }
+                ]
+               }
+              ]
+             },
+             {
+              "type": "HorizontalBox",
+              "name": "Row_key_pause",
+              "slot": {
+               "pad": [
+                0,
+                0,
+                0,
+                6
+               ]
+              },
+              "children": [
+               {
+                "type": "TextBlock",
+                "name": "Lbl_key_pause",
+                "slot": {
+                 "fill": 1
+                },
+                "text": "Pause",
+                "style": "p_body"
+               },
+               {
+                "type": "Border",
+                "name": "ValBox_key_pause",
+                "color": "clear",
+                "width": 330,
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "Val_key_pause",
+                  "var": true,
+                  "text": "",
+                  "style": "type_big",
+                  "just": "center"
+                 }
+                ]
+               }
+              ]
+             },
+             {
+              "type": "TextBlock",
+              "name": "Note_controls",
+              "var": true,
+              "slot": {
+               "pad": [
+                0,
+                10,
+                0,
+                12
+               ]
+              },
+              "text": "",
+              "style": "p_small",
+              "wrap": true
+             },
+             {
+              "type": "Button",
+              "name": "BtnReset_controls",
+              "var": true,
+              "slot": {
+               "h": "left"
+              },
+              "btn": "paper_quiet",
+              "children": [
+               {
+                "type": "TextBlock",
+                "name": "BtnReset_controlsLabel",
+                "var": true,
+                "text": "Reset this tab",
+                "style": "p_small"
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "type": "Border",
+          "name": "KeepPanel",
+          "var": true,
+          "color": "paperlit",
+          "pad": [
+           20,
+           14,
+           20,
+           14
+          ],
+          "hidden": true,
+          "line": [
+           "inkrule",
+           1
+          ],
+          "children": [
+           {
+            "type": "HorizontalBox",
+            "name": "KeepRow",
+            "children": [
+             {
+              "type": "TextBlock",
+              "name": "KeepText",
+              "var": true,
+              "slot": {
+               "v": "center",
+               "pad": [
+                0,
+                0,
+                24,
+                0
+               ]
+              },
+              "text": "Keep this?",
+              "style": "p_h3"
+             },
+             {
+              "type": "Button",
+              "name": "BtnKeep",
+              "var": true,
+              "btn": "paper_primary",
+              "children": [
+               {
+                "type": "TextBlock",
+                "name": "BtnKeepLabel",
+                "var": true,
+                "text": "Keep it",
+                "style": "btn_dark"
+               }
+              ]
+             },
+             {
+              "type": "Button",
+              "name": "BtnGoBack",
+              "var": true,
+              "slot": {
+               "pad": [
+                10,
+                0,
+                0,
+                0
+               ]
+              },
+              "btn": "paper",
+              "children": [
+               {
+                "type": "TextBlock",
+                "name": "BtnGoBackLabel",
+                "var": true,
+                "text": "Go back",
+                "style": "btn_dark"
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "type": "Spacer",
+          "name": "Gap",
+          "size": [
+           0,
+           18
+          ]
+         },
+         {
+          "type": "Button",
+          "name": "BtnDone",
+          "var": true,
+          "slot": {
+           "h": "left"
+          },
+          "btn": "paper_primary",
+          "children": [
+           {
+            "type": "TextBlock",
+            "name": "BtnDoneLabel",
+            "var": true,
+            "text": "Done",
+            "style": "btn_dark"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "WBP_Credits": {
+   "path": "/Game/Nocturne/UI/WBP_Credits",
+   "zorder": 12,
+   "graph": "wbp_credits.dsl",
+   "variables": {},
+   "events": [
+    [
+     "BtnBack",
+     "OnClicked",
+     "Button"
+    ]
+   ],
+   "tree": {
+    "type": "CanvasPanel",
+    "name": "Root",
+    "children": [
+     {
+      "type": "BackgroundBlur",
+      "name": "Blur",
+      "slot": {
+       "anchor": [
+        0,
+        0,
+        1,
+        1
+       ],
+       "offsets": [
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "blur": 14
+     },
+     {
+      "type": "Border",
+      "name": "Shade",
+      "slot": {
+       "anchor": [
+        0,
+        0,
+        1,
+        1
+       ],
+       "offsets": [
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "color": "shade"
+     },
+     {
+      "type": "Border",
+      "name": "Panel",
+      "slot": {
+       "anchor": [
+        0.5,
+        0.5,
+        0.5,
+        0.5
+       ],
+       "align": [
+        0.5,
+        0.5
+       ],
+       "pos": [
+        0,
+        0
+       ],
+       "size": [
+        1180,
+        900
+       ]
+      },
+      "color": "paper",
+      "pad": [
+       60,
+       44,
+       60,
+       36
+      ],
+      "children": [
+       {
+        "type": "VerticalBox",
+        "name": "Stack",
+        "children": [
+         {
+          "type": "ScrollBox",
+          "name": "Lines",
+          "slot": {
+           "fill": 1
+          },
+          "children": [
+           {
+            "type": "TextBlock",
+            "name": "Line000",
+            "text": "NOCTURNE",
+            "style": "p_h"
+           },
+           {
+            "type": "Spacer",
+            "name": "Gap001",
+            "size": [
+             0,
+             14
+            ]
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line002",
+            "slot": {
+             "pad": [
+              0,
+              8,
+              0,
+              0
+             ]
+            },
+            "text": "THIRD-PARTY ASSETS",
+            "style": "p_caps"
+           },
+           {
+            "type": "Spacer",
+            "name": "Gap003",
+            "size": [
+             0,
+             14
+            ]
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line004",
+            "text": "\"Candlestick / Chandelier / Candle Holder\" by ArchViz69270",
+            "style": "p_body",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line005",
+            "slot": {
+             "pad": [
+              28,
+              0,
+              0,
+              4
+             ]
+            },
+            "text": "CC BY 4.0. https://www.fab.com/listings/d619404f-c068-45bc-9550-91d894d588ed",
+            "style": "p_small",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line006",
+            "text": "\"Faceted Glass Decanter with Stopper\" by CG Art Studio",
+            "style": "p_body",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line007",
+            "slot": {
+             "pad": [
+              28,
+              0,
+              0,
+              4
+             ]
+            },
+            "text": "CC BY 4.0. https://www.fab.com/listings/0f6d287b-eb0a-4d32-9680-5b69c2ffa966",
+            "style": "p_small",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line008",
+            "text": "\"Modern Serving Cart\" by dimension Dazzle",
+            "style": "p_body",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line009",
+            "slot": {
+             "pad": [
+              28,
+              0,
+              0,
+              4
+             ]
+            },
+            "text": "CC BY 4.0, modified. https://www.fab.com/listings/1c7db9f6-e7ff-4aff-b6d3-62155797a43c",
+            "style": "p_small",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line010",
+            "text": "\"Ashtray\" by dimension Dazzle",
+            "style": "p_body",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line011",
+            "slot": {
+             "pad": [
+              28,
+              0,
+              0,
+              4
+             ]
+            },
+            "text": "CC BY 4.0. https://www.fab.com/listings/b2e9dd22-6d56-4022-ba13-9bd5361d1a2d",
+            "style": "p_small",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line012",
+            "text": "\"Vintage desk lamp\" by dusan.lamos",
+            "style": "p_body",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line013",
+            "slot": {
+             "pad": [
+              28,
+              0,
+              0,
+              4
+             ]
+            },
+            "text": "CC BY 4.0. https://www.fab.com/listings/382415ac-049e-463a-8ce6-1798d62b955c",
+            "style": "p_small",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line014",
+            "text": "\"Vintage Retro Sofa\" by Farkas Interactive",
+            "style": "p_body",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line015",
+            "slot": {
+             "pad": [
+              28,
+              0,
+              0,
+              4
+             ]
+            },
+            "text": "CC BY 4.0, modified. https://www.fab.com/listings/7eba276b-4db7-4483-8b6b-7d67df87a966",
+            "style": "p_small",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line016",
+            "text": "\"Mid-Century Modern Armchair\" by Haytham918",
+            "style": "p_body",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line017",
+            "slot": {
+             "pad": [
+              28,
+              0,
+              0,
+              4
+             ]
+            },
+            "text": "CC BY 4.0. https://www.fab.com/listings/692d9c83-27c6-4d20-8294-b871abe6d72c",
+            "style": "p_small",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line018",
+            "text": "\"Antique Bookcase\" by Krag Studio",
+            "style": "p_body",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line019",
+            "slot": {
+             "pad": [
+              28,
+              0,
+              0,
+              4
+             ]
+            },
+            "text": "CC BY 4.0. https://www.fab.com/listings/e56f2330-2a67-48ff-a66e-09527d07afc5",
+            "style": "p_small",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line020",
+            "text": "\"Leather Books\" by Krag Studio",
+            "style": "p_body",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line021",
+            "slot": {
+             "pad": [
+              28,
+              0,
+              0,
+              4
+             ]
+            },
+            "text": "CC BY 4.0. https://www.fab.com/listings/f9053a80-2a0c-4ecc-af1f-890edfe85859",
+            "style": "p_small",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line022",
+            "text": "\"Antique Desk\" by mtcollings",
+            "style": "p_body",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line023",
+            "slot": {
+             "pad": [
+              28,
+              0,
+              0,
+              4
+             ]
+            },
+            "text": "CC BY 4.0. https://www.fab.com/listings/3ef3b16a-bec9-4c79-bd62-7b6eadd70400",
+            "style": "p_small",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line024",
+            "text": "\"Antique Mantel Clock\" by mtcollings",
+            "style": "p_body",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line025",
+            "slot": {
+             "pad": [
+              28,
+              0,
+              0,
+              4
+             ]
+            },
+            "text": "CC BY 4.0. https://www.fab.com/listings/7b87a384-d0e5-4186-b171-21e8794fe6a2",
+            "style": "p_small",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line026",
+            "text": "\"Bovenkamp vintage chair 1950s\" by Ulucuvute",
+            "style": "p_body",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line027",
+            "slot": {
+             "pad": [
+              28,
+              0,
+              0,
+              4
+             ]
+            },
+            "text": "CC BY 4.0. https://www.fab.com/listings/2d83359d-6c7e-44b7-9e1b-7f2caa181a30",
+            "style": "p_small",
+            "wrap": true
+           },
+           {
+            "type": "Spacer",
+            "name": "Gap028",
+            "size": [
+             0,
+             14
+            ]
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line029",
+            "text": "CC BY 4.0 licence: https://creativecommons.org/licenses/by/4.0/",
+            "style": "p_body",
+            "wrap": true
+           },
+           {
+            "type": "Spacer",
+            "name": "Gap030",
+            "size": [
+             0,
+             14
+            ]
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line031",
+            "text": "With assets from Fab by",
+            "style": "p_body",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line032",
+            "slot": {
+             "pad": [
+              28,
+              0,
+              0,
+              4
+             ]
+            },
+            "text": "4MWORKS, Greenleaf Vision, Moonville, Project Nature, Quixel Megascans, Timofei Shukshin, Vefects",
+            "style": "p_small",
+            "wrap": true
+           },
+           {
+            "type": "Spacer",
+            "name": "Gap033",
+            "size": [
+             0,
+             14
+            ]
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line034",
+            "slot": {
+             "pad": [
+              0,
+              8,
+              0,
+              0
+             ]
+            },
+            "text": "SOUND",
+            "style": "p_caps"
+           },
+           {
+            "type": "Spacer",
+            "name": "Gap035",
+            "size": [
+             0,
+             14
+            ]
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line036",
+            "text": "\"Cicada_2\" by Adrian_Gomar",
+            "style": "p_body",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line037",
+            "slot": {
+             "pad": [
+              28,
+              0,
+              0,
+              4
+             ]
+            },
+            "text": "CC BY 3.0, edited. https://freesound.org/people/Adrian_Gomar/sounds/197291/",
+            "style": "p_small",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line038",
+            "text": "\"D107 Small Boat Arriving.wav\" by billcutbill",
+            "style": "p_body",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line039",
+            "slot": {
+             "pad": [
+              28,
+              0,
+              0,
+              4
+             ]
+            },
+            "text": "CC BY 4.0, edited. https://freesound.org/people/billcutbill/sounds/669353/",
+            "style": "p_small",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line040",
+            "text": "\"Morning chirping of birds.wav\" by dibko",
+            "style": "p_body",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line041",
+            "slot": {
+             "pad": [
+              28,
+              0,
+              0,
+              4
+             ]
+            },
+            "text": "CC BY 4.0, edited. https://freesound.org/people/dibko/sounds/624126/",
+            "style": "p_small",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line042",
+            "text": "\"Wind Rustling Trees.mp3\" by FunWithSound",
+            "style": "p_body",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line043",
+            "slot": {
+             "pad": [
+              28,
+              0,
+              0,
+              4
+             ]
+            },
+            "text": "CC BY 4.0, edited. https://freesound.org/people/FunWithSound/sounds/381381/",
+            "style": "p_small",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line044",
+            "text": "\"CrunchyFootsteps3.aif\" by Halleck",
+            "style": "p_body",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line045",
+            "slot": {
+             "pad": [
+              28,
+              0,
+              0,
+              4
+             ]
+            },
+            "text": "CC BY 4.0, edited. https://freesound.org/people/Halleck/sounds/44714/",
+            "style": "p_small",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line046",
+            "text": "\"Antique Clock Ticking then Strikes Once\" by iainmccurdy",
+            "style": "p_body",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line047",
+            "slot": {
+             "pad": [
+              28,
+              0,
+              0,
+              4
+             ]
+            },
+            "text": "CC BY 4.0, edited. https://freesound.org/people/iainmccurdy/sounds/646411/",
+            "style": "p_small",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line048",
+            "text": "\"Door Squeak, Normal, A.wav\" by InspectorJ",
+            "style": "p_body",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line049",
+            "slot": {
+             "pad": [
+              28,
+              0,
+              0,
+              4
+             ]
+            },
+            "text": "CC BY 4.0, edited. https://freesound.org/people/InspectorJ/sounds/342241/",
+            "style": "p_small",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line050",
+            "text": "\"cicades_134_BPM.wav\" by jult",
+            "style": "p_body",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line051",
+            "slot": {
+             "pad": [
+              28,
+              0,
+              0,
+              4
+             ]
+            },
+            "text": "CC BY 4.0, edited. https://freesound.org/people/jult/sounds/39841/",
+            "style": "p_small",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line052",
+            "text": "\"room-tone empty church in village Bokhoven 357 PM 241220_0967\" by klankbeeld",
+            "style": "p_body",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line053",
+            "slot": {
+             "pad": [
+              28,
+              0,
+              0,
+              4
+             ]
+            },
+            "text": "CC BY 4.0, edited. https://freesound.org/people/klankbeeld/sounds/788451/",
+            "style": "p_small",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line054",
+            "text": "\"Grandfather Clock Chime.wav\" by lonemonk",
+            "style": "p_body",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line055",
+            "slot": {
+             "pad": [
+              28,
+              0,
+              0,
+              4
+             ]
+            },
+            "text": "CC BY 4.0, edited. https://freesound.org/people/lonemonk/sounds/62579/",
+            "style": "p_small",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line056",
+            "text": "\"Crickets\" by nsmusic",
+            "style": "p_body",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line057",
+            "slot": {
+             "pad": [
+              28,
+              0,
+              0,
+              4
+             ]
+            },
+            "text": "CC BY 4.0, edited. https://freesound.org/people/nsmusic/sounds/397363/",
+            "style": "p_small",
+            "wrap": true
+           },
+           {
+            "type": "Spacer",
+            "name": "Gap058",
+            "size": [
+             0,
+             14
+            ]
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line059",
+            "text": "CC BY 4.0 licence: https://creativecommons.org/licenses/by/4.0/",
+            "style": "p_body",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line060",
+            "text": "CC BY 3.0 licence: https://creativecommons.org/licenses/by/3.0/",
+            "style": "p_body",
+            "wrap": true
+           },
+           {
+            "type": "Spacer",
+            "name": "Gap061",
+            "size": [
+             0,
+             14
+            ]
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line062",
+            "text": "With sounds from Freesound by",
+            "style": "p_body",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line063",
+            "slot": {
+             "pad": [
+              28,
+              0,
+              0,
+              4
+             ]
+            },
+            "text": "Aerny, ahill86, blaukreuz, bolkmar, clgood, conleec, craigsmith, Defelozedd94, DrNI, fthrll, Hephaestus, lazymonk, Mystikuum, PotatokingXII, sengjinn, Snowback, squashy555, ToddBradley",
+            "style": "p_small",
+            "wrap": true
+           },
+           {
+            "type": "Spacer",
+            "name": "Gap064",
+            "size": [
+             0,
+             14
+            ]
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line065",
+            "text": "Music and stingers written for Nocturne, played on",
+            "style": "p_body",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line066",
+            "slot": {
+             "pad": [
+              28,
+              0,
+              0,
+              4
+             ]
+            },
+            "text": "Versilian Studios Chamber Orchestra 2: Community Edition",
+            "style": "p_small",
+            "wrap": true
+           },
+           {
+            "type": "Spacer",
+            "name": "Gap067",
+            "size": [
+             0,
+             14
+            ]
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line068",
+            "slot": {
+             "pad": [
+              0,
+              8,
+              0,
+              0
+             ]
+            },
+            "text": "TYPEFACES",
+            "style": "p_caps"
+           },
+           {
+            "type": "Spacer",
+            "name": "Gap069",
+            "size": [
+             0,
+             14
+            ]
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line070",
+            "text": "Jost by The Jost Project Authors (indestructible type*)",
+            "style": "p_body",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line071",
+            "text": "Bodoni Moda by The Bodoni Moda Project Authors (indestructible type*)",
+            "style": "p_body",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line072",
+            "text": "Special Elite by Astigmatic",
+            "style": "p_body",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line073",
+            "text": "Homemade Apple by Font Diner",
+            "style": "p_body",
+            "wrap": true
+           },
+           {
+            "type": "Spacer",
+            "name": "Gap074",
+            "size": [
+             0,
+             14
+            ]
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line075",
+            "text": "Nocturne uses Unreal Engine. Unreal is a trademark or registered trademark of Epic Games, Inc. in the United States of America and elsewhere. Unreal Engine, Copyright 1998-2026, Epic Games, Inc. All rights reserved.",
+            "style": "p_body",
+            "wrap": true
+           }
+          ]
+         },
+         {
+          "type": "Spacer",
+          "name": "Gap",
+          "size": [
+           0,
+           18
+          ]
+         },
+         {
+          "type": "Button",
+          "name": "BtnBack",
+          "var": true,
+          "slot": {
+           "h": "left"
+          },
+          "btn": "paper_primary",
+          "children": [
+           {
+            "type": "TextBlock",
+            "name": "BtnBackLabel",
+            "var": true,
+            "text": "Back",
+            "style": "btn_dark"
            }
           ]
          }
@@ -1130,7 +4827,10 @@
    "graph": "bp_detective_ui.dsl",
    "variables": {
     "TitleScreen": "object:UserWidget",
-    "PauseScreen": "object:UserWidget"
+    "PauseScreen": "object:UserWidget",
+    "SettingsRequest": "object:Object",
+    "LastSetting": "String",
+    "HintRequest": "object:Object"
    }
   }
  },

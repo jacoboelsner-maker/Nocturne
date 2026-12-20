@@ -91,7 +91,7 @@ Why the judge cannot be talked into a pass:
 
 Claims against the true story count against: another killer or an accomplice lowers the result one step, a wrong weapon voids the "how" pillar. "Enzo wanted me to think Lucia did it" is not such a claim.
 
-For the game's screen: show the ending only. The verdict's `pillars`, `held`, `said`, `route` and `contradictions` fields are for QA logs; shown to a player after a first "not enough" they would be a hint for the retry. Explanations are cut at 2,000 characters, so the text box should stop there.
+Over HTTP, `POST /accuse` answers with the outcome only (`ok`, `outcome`, `ending`, `attached`, `rejected_attachments`, `attempt`, `final`, `can_retry`), and with `ok: false` and a "not heard, nothing counted" line when the judging model failed twice. For the game's screen: show the ending only. The verdict's `pillars`, `held`, `said`, `route` and `contradictions` fields are for QA logs; shown to a player after a first "not enough" they would be a hint for the retry. Explanations are cut at 2,000 characters, so the text box should stop there.
 
 ## Speed
 
@@ -118,7 +118,7 @@ For the game's screen: show the ending only. The verdict's `pillars`, `held`, `s
 | `player_ai.py` | The player's choice of service, model and key; what the Settings screen talks to. |
 | `keystore.py` | Where the key is kept: Windows Credential Manager. |
 | `cost.py` | Estimated cost per play-through. |
-| `server.py`, `cli.py` | A local web server for the game, and a terminal chat. |
+| `server.py`, `cli.py` | A local web server for the game, and a terminal chat. The server listens on this PC only, refuses any caller that looks like a web page (an `Origin` header, or a `Host` that is not this PC), answers changes only to POST, reads at most 64 KB and gives up on a caller that stalls for ten seconds. One request at a time changes a night (`engine.busy`, held by every turn, link, look and accusation on both servers); reads of the notebook do not wait for a turn. Only a change makes a night, eight are kept (plus any in the middle of a turn), and the one used longest ago goes first. Not covered: `/give` and `--stub` (tests only), and the plain `/say`, which speaks written lines without touching the notebook. |
 | `tests/interrogation/` | The scripted interrogations and their report. |
 | `tests/test_case_loop.py` | Tests for connections, the reveal graph and the accusation. |
 | `tests/playthrough.py`, `tests/accusations.py` | The play-through bot's log, and the prepared accusations (run either with `--provider local` for a real model). |
@@ -133,7 +133,8 @@ For the game's screen: show the ending only. The verdict's `pillars`, `held`, `s
 | `notebook` | `id`, `title`, `text`, `kind`, `quote` | Add the entry. |
 | `reveal` | `id` (`STUDY_OPEN`, `ASHTRAY`) | Open the room, or make the ashtray worth a look. |
 | `problem` | `kind`, `title`, `message`, `action` (`settings` or `retry`) | The AI service failed: show the card. If `done.void` is true the turn was taken back: let the reaction from `beat` settle and keep the question in the box. |
-| `done` | `first_speech_ms`, `total_ms`, `guarded`, `error`, `void` (the turn was taken back) | Logging. |
+| `guard` | `violations` (each: `rule`, `severity`), `error` | The guard stopped a reply and a safe line was spoken in its place. Rule and severity only: the stopped words never leave the server (QA reads them in process). |
+| `done` | `first_speech_ms`, `total_ms`, `guarded`, `error` (the kind of fault only, such as `TimeoutError` or `ProviderError: bad_key`), `void` (the turn was taken back) | Logging. |
 
 ## Known limits
 

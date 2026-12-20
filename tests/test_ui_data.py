@@ -31,7 +31,7 @@ MADE_BY = {
 # Members my graphs use that the PC session's graphs or the engine define.
 KNOWN = {"bp_detective_ui.dsl": {"Notebook", "Request", "OpenKeyScreen", "GetController", "ReceiveBeginPlay", "WatchEvidence", "InspectionCharacter"},
          "wbp_keysetup_ui.dsl": {"BtnClose"}, "wbp_title.dsl": {"Construct"}, "wbp_pause.dsl": set(),
-         "wbp_ending.dsl": set(), "wbp_accusation.dsl": set(), "wbp_notebook_ui.dsl": {"BtnAccuse", "Toggle"}}
+         "wbp_ending.dsl": set(), "wbp_credits.dsl": set(), "wbp_accusation.dsl": set(), "wbp_settings.dsl": {"Construct", "Tick"}, "wbp_notebook_ui.dsl": {"BtnAccuse", "Toggle"}}
 
 
 # The notebook's first widgets were made by the M4 version of create_notebook_widget.py (commit 8986845);
@@ -163,6 +163,87 @@ class Graphs(unittest.TestCase):
         for f in (UI / "graphs").glob("*.dsl"):
             for m in re.findall(r"`/Game/Nocturne/Blueprints/BP_Detective\.(\w+)`", f.read_text(encoding="utf-8")):
                 self.assertIn(m, det_has, f"{f.name}: BP_Detective.{m}")
+
+
+class CreditsScreen(unittest.TestCase):
+    """The credits screen says what docs/release/credits_screen.txt says, word for word (CREDITS_PROCESS.md, release check 7)."""
+    def test_the_screen_is_the_credits_file_word_for_word(self):
+        # If this fails: python -m tools.release.credits, then python tools/unreal/ui/layout.py
+        saved = json.loads((UI / "screens.json").read_text(encoding="utf-8"))["screens"]["WBP_Credits"]["tree"]
+        found = []
+        def walk(node):
+            if node["name"] == "Lines":
+                found.extend(node["children"])
+            for kid in node.get("children", []):
+                walk(kid)
+        walk(saved)
+        lines = [("    " if (k.get("slot") or {}).get("pad", [0])[0] else "") + k["text"] if k["type"] == "TextBlock" else "" for k in found]
+        from tools.release import credits
+        want = credits.screen_text(credits.sections(credits.SOURCE.read_text(encoding="utf-8")))
+        self.assertEqual("\n".join(lines) + "\n", want)
+        self.assertGreater(len([k for k in found if k["type"] == "TextBlock"]), 40)
+        self.assertTrue(all(k.get("wrap") for k in found if k["type"] == "TextBlock" and len(k["text"]) > 60))     # a long link must not run off the card
+
+    def test_the_title_opens_it_and_back_closes_it(self):
+        self.assertIn("WBP_Credits.WBP_Credits_C", (UI / "graphs" / "wbp_title.dsl").read_text(encoding="utf-8"))
+        self.assertIn("RemoveFromParent", (UI / "graphs" / "wbp_credits.dsl").read_text(encoding="utf-8"))
+
+
+class SettingsScreen(unittest.TestCase):
+    """The Settings screen and its graph are written from the same list as the saved settings (docs/release/SETTINGS_MENU.md)."""
+    def setUp(self):
+        from tools.suspect_brain import settings
+        self.set = settings
+        self.screen = layout.build()["screens"]["WBP_Settings"]
+        self.names = {n["name"]: n for n in walk(self.screen["tree"])}
+        self.graph = (UI / "graphs" / "wbp_settings.dsl").read_text(encoding="utf-8")
+
+    def test_the_graph_file_is_what_layout_py_writes(self):
+        self.assertEqual(self.graph, layout.settings_graph())
+
+    def test_every_line_the_helper_can_send_has_a_widget_to_land_on(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            shown = self.set.Settings(Path(d) / "s.json").show()
+        for f in (l.split("<t>") for l in shown.split("<br>")):
+            if f[0] == "set":
+                self.assertTrue(self.names["Val_" + f[1]].get("var"), f[1])        # found by name at run time: must be a variable
+            if f[0] == "note":
+                self.assertTrue(self.names["Note_" + f[1]].get("var"), f[1])
+        for tab, _title in layout.SETTINGS_TABS:
+            self.assertTrue(self.names["Tab_" + tab].get("var"))
+            self.assertIn("`self.BtnTab_%s.OnClicked`" % tab, self.graph)
+        self.assertEqual(len(layout.SETTINGS_TABS), 5)                             # S-1
+        self.assertEqual([t for t, _ in layout.SETTINGS_TABS if not self.names["Tab_" + t].get("hidden")], ["picture"])
+
+    def test_every_row_has_less_and_more_and_each_press_goes_to_the_helper(self):
+        events = {e[0] for e in self.screen["events"]}
+        for key in self.set.ROWS:
+            for b, d in (("BtnLess_", "-1"), ("BtnMore_", "1")):
+                self.assertIn(b + key, events)
+                self.assertIn('`self.%s%s.OnClicked`\n  (`self.Ask` "/bp/settings/step?key=%s&dir=%s" "POST")' % (b, key, key, d), self.graph)
+        for tab, _t, _rows in self.set.TABS:
+            self.assertIn('"/bp/settings/reset?tab=%s"' % tab, self.graph)
+        self.assertNotIn("BtnReset_ai", self.names)                                # S-4: nothing here resets the AI key
+        # every route the graph calls is one the server answers
+        from tools.suspect_brain import server
+        import inspect
+        door = inspect.getsource(server.settings_door)
+        for route in set(re.findall(r'"(/bp/settings[\w/]*)', self.graph)):
+            self.assertIn('"%s"' % route, door, route)
+
+    def test_only_what_the_plan_allows_is_on_the_screen(self):
+        words = " ".join(n.get("text", "") for n in self.names.values()).lower()
+        for proposal in ("field of view", "grain", "lumen", "caption", "relaxed", "dlss", "frame rate counter", "fps:"):
+            self.assertNotIn(proposal, words)
+        self.assertIn("nothing you type leaves it", words)                         # A-1
+        for screen in ("WBP_Title", "WBP_Pause"):                                  # S-1: reached from both menus
+            tree = layout.build()["screens"][screen]
+            self.assertIn("BtnSettings", {n["name"] for n in walk(tree["tree"])})
+            self.assertIn("WBP_Settings.WBP_Settings_C", (UI / "graphs" / tree["graph"]).read_text(encoding="utf-8"))
+        # opening Settings from the pause menu must not resume the game (S-2)
+        pause = (UI / "graphs" / "wbp_pause.dsl").read_text(encoding="utf-8")
+        self.assertNotIn("Resume", pause.split("`self.BtnSettings.OnClicked`")[1])
 
 
 class Accusation(unittest.TestCase):
@@ -302,7 +383,7 @@ class DryRun(unittest.TestCase):
     def test_build_ui_builds_the_title_and_pause_screens(self):
         ed = Editor(existing={"/Game/Nocturne/UI/Fonts/" + f for f in layout.THEME["fonts"]})
         out = ed.run("build_ui.py")
-        self.assertEqual([s["asset"] for s in out["screens"]], ["WBP_Title", "WBP_Pause", "WBP_Ending", "WBP_Accusation"])
+        self.assertEqual([s["asset"] for s in out["screens"]], ["WBP_Title", "WBP_Pause", "WBP_Ending", "WBP_Settings", "WBP_Credits", "WBP_Accusation"])
         made = [w.name for kids in ed.tree.values() for w in kids]
         for name, s in layout.build()["screens"].items():
             for node in walk(s["tree"]):

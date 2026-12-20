@@ -151,9 +151,18 @@ def scene(scene_id: str, tokens: set[str] = frozenset(), ending: str | None = No
             continue
         if b.get("status", sc.get("status")) == "proposed" and not include_proposed:
             continue
+        if b.get("when"):                   # a teaching line: held for its moment, see hints()
+            continue
         if allowed(b, set(tokens)):
             out.append(b)
     return out
+
+
+def hints() -> list[dict]:
+    """The three teaching lines (STYLE.md section 9: three one-line prompts and no more). Each is a beat of
+    type "prompt" and is not played with its scene: it is held for `when`, shown once, with the player's key
+    for `key` in front of it (tools/suspect_brain/hints.py)."""
+    return [b for s in load("scenes")["scenes"] for b in s["beats"] if b["type"] == "prompt"]
 
 
 # -- subtitles -------------------------------------------------------------

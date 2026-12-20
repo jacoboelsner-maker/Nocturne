@@ -49,10 +49,11 @@ class AudioManifest(unittest.TestCase):
         self.assertEqual({a['class']: a['db'] for a in interview['adjust']}['SC_Music_Score'], -8)   # STYLE.md 7
 
     def test_credits_name_every_attribution_author(self):
-        credits = open(os.path.join(REPO, 'docs', 'CREDITS.md'), encoding='utf-8').read()
-        for s in self.m['sounds']:
-            for src in s.get('sources', []):
-                self.assertIn(src['author'], credits, '%s by %s is not credited' % (s['name'], src['author']))
+        # the generated notices file is made from this manifest (tools/release/credits.py); CREDITS.md keeps no second list
+        credits = open(os.path.join(REPO, 'docs', 'release', 'THIRD_PARTY_NOTICES.txt'), encoding='utf-8').read()
+        from tools.release import credits as tool
+        for r in tool.sounds()[0]:              # every candidate, or the ones used once the import's record is committed
+            self.assertIn(r['author'], credits, '%s by %s is not credited' % (r['asset'], r['author']))
 
     def test_map_lists_every_sound(self):
         doc = open(os.path.join(REPO, 'docs', 'AUDIO_MAP.md'), encoding='utf-8').read()
