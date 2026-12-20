@@ -72,7 +72,7 @@
   ; bed <tag> <level>: a looping sound, eased over four seconds like the crickets
   (if (and (`KismetStringLibrary.EqualEqual_StrStr` nk "bed") (> nn 2))
     (for nbed (`GameplayStatics.GetAllActorsWithTag` (`KismetStringLibrary.Conv_StringToName` (`KismetArrayLibrary.Array_Get` Fields 1)))
-      (`AudioComponent.AdjustVolume` (`AmbientSound.AudioComponent` (cast `AmbientSound` nbed)) :`AdjustVolumeDuration` 4.0 :`AdjustVolumeLevel` (`KismetMathLibrary.FMax` (`KismetStringLibrary.Conv_StringToDouble` (`KismetArrayLibrary.Array_Get` Fields 2)) 0.001))))
+      (`AudioComponent.AdjustVolume` :`self` (`AmbientSound.AudioComponent` (cast `AmbientSound` nbed)) :`AdjustVolumeDuration` 4.0 :`AdjustVolumeLevel` (`KismetMathLibrary.FMax` (`KismetStringLibrary.Conv_StringToDouble` (`KismetArrayLibrary.Array_Get` Fields 2)) 0.001))))
 
   ; show <tag> <0|1>: the fishing lamps go home
   (if (and (`KismetStringLibrary.EqualEqual_StrStr` nk "show") (> nn 2))

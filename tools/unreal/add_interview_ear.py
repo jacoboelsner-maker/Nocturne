@@ -21,17 +21,33 @@ for name, before in (('HeardLine', 'PlayerInput'), ('EarLine', 'Hint')):
     t.set_text(unreal.Text(''))
     t.set_editor_property('auto_wrap_text', True)
     await call_tool(W + 'ToggleWidgetAsVariable', widgetBlueprint=wbp, widget=t, bIsVariable=True)
-    # A new widget lands at the bottom of the stack: move it to just above `before`.
-    try:
-        at = stack.get_child_index(find(before))
-        if at >= 0:
-            stack.remove_child(t)
-            stack.insert_child_at(at, t)
-            out['added'].append(name + ' above ' + before)
-        else:
-            out['added'].append(name + ' at the bottom (' + before + ' not found: move it by hand)')
-    except Exception as e:
-        out['added'].append(name + ' at the bottom (could not be moved: ' + str(e)[:80] + ')')
+    out['added'].append(name)
+# A new widget lands at the bottom of the stack, and 5.9's Python has no insert_child_at. So everything from
+# the text box down is taken out and put back in the order wanted, each with the slot settings it had.
+ORDER = ['HeardLine', 'PlayerInput', 'EarLine', 'Hint']
+have = [stack.get_child_at(i) for i in range(stack.get_children_count())]
+names = [w.get_name() for w in have]
+if all(n in names for n in ORDER) and names[names.index('HeardLine'):names.index('HeardLine') + 4] != ORDER:
+    first = min(names.index(n) for n in ORDER)
+    rest = [w for w in have[first:] if w.get_name() not in ORDER]
+    moved = [have[names.index(n)] for n in ORDER] + rest
+    SLOT = ('padding', 'horizontal_alignment', 'vertical_alignment', 'size')
+    kept = {}
+    for w in moved:
+        try:
+            kept[w.get_name()] = {k: w.slot.get_editor_property(k) for k in SLOT}
+        except Exception:
+            kept[w.get_name()] = {}
+    for w in moved:
+        stack.remove_child(w)
+    for w in moved:
+        slot = stack.add_child(w)
+        for k, v in kept[w.get_name()].items():
+            try:
+                slot.set_editor_property(k, v)
+            except Exception:
+                pass
+    out['order'] = [stack.get_child_at(i).get_name() for i in range(stack.get_children_count())]
 c = await call_tool(W + 'CompileWidgetBlueprint', widgetBlueprint=wbp)
 unreal.EditorAssetLibrary.save_loaded_asset(wbp)
 out['compile'] = str(c)

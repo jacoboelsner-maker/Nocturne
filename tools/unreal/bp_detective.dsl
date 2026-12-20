@@ -37,8 +37,8 @@
       (add `/Game/InspectionSystemPro/Blueprints/Core/BP_InspectionActorBase.OnInspectionStart` wbase (delegate `OnExamined`)))))
 
 (event `OnExamined`
-  (params (Examined :type "/Game/InspectionSystemPro/Blueprints/Core/BP_InspectionActorBase Object Reference") (ExPC :type "PlayerController Object Reference") (ExChar :type "Character Object Reference"))
-  (`self.Observe` (`KismetStringLibrary.Conv_NameToString` (`KismetArrayLibrary.Array_Get` (`Actor.Tags` Examined) 0))))
+  (params (InspectionActor :type "/Game/InspectionSystemPro/Blueprints/Core/BP_InspectionActorBase Object Reference") (PlayerController :type "PlayerController Object Reference") (PlayerCharacter :type "Character Object Reference"))   ; the names are the delegate's own: UE 5.9 refuses others
+  (`self.Observe` (`KismetStringLibrary.Conv_NameToString` (`KismetArrayLibrary.Array_Get` (`Actor.Tags` InspectionActor) 0))))
 (event `self.ReceivePossessed`
   (params (NewController :type "Controller Object Reference"))
   (`/Game/InspectionSystemPro/Blueprints/Player/BP_InspectionCharacterComponent.SetupPlayerControllerReference` (`self.InspectionCharacter`) NewController)

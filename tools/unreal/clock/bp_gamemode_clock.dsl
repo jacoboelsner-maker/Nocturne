@@ -13,16 +13,17 @@
 (event `ApplyNight`
   (params (Crickets :type "Float (double-precision)") (Birds :type "Float (double-precision)") (Sky :type "Float (double-precision)"))
   (for ncr (`GameplayStatics.GetAllActorsWithTag` :`Tag` "NIGHT_CRICKETS")
-    (`AudioComponent.AdjustVolume` (`AmbientSound.AudioComponent` (cast `AmbientSound` ncr)) :`AdjustVolumeDuration` 4.0 :`AdjustVolumeLevel` (`KismetMathLibrary.FMax` Crickets 0.001)))
+    (bind ncrc (`AmbientSound.AudioComponent` (cast `AmbientSound` ncr)))   ; the component named first, or 5.9 takes it for the duration
+    (`AudioComponent.AdjustVolume` :`self` ncrc :`AdjustVolumeDuration` 4.0 :`AdjustVolumeLevel` (`KismetMathLibrary.FMax` Crickets 0.001)))
   (for nbd (`GameplayStatics.GetAllActorsWithTag` :`Tag` "NIGHT_BIRDS")
     ; The birds' emitter is placed at its full volume and not playing (place_clock.py): it is faded in the first
     ; time there is anything to hear, and eased after that. Right whether AdjustVolume's level is the volume
     ; itself or a multiple of the emitter's own (an emitter placed at 0.001 would stay silent if it multiplies).
-    (bind nbc (`AmbientSound.AudioComponent` (cast `AmbientSound` nbd)))
+    (bind nbdc (`AmbientSound.AudioComponent` (cast `AmbientSound` nbd)))
     (if (> Birds 0.0)
-      (if (`AudioComponent.IsPlaying` nbc)
-        (`AudioComponent.AdjustVolume` nbc :`AdjustVolumeDuration` 4.0 :`AdjustVolumeLevel` (`KismetMathLibrary.FMax` Birds 0.001))
-        (else (`AudioComponent.FadeIn` nbc :`FadeInDuration` 4.0 :`FadeVolumeLevel` (`KismetMathLibrary.FMax` Birds 0.001))))))
+      (if (`AudioComponent.IsPlaying` :`self` nbdc)
+        (`AudioComponent.AdjustVolume` :`self` nbdc :`AdjustVolumeDuration` 4.0 :`AdjustVolumeLevel` (`KismetMathLibrary.FMax` Birds 0.001))
+        (else (`AudioComponent.FadeIn` :`self` nbdc :`FadeInDuration` 4.0 :`FadeVolumeLevel` (`KismetMathLibrary.FMax` Birds 0.001))))))
   (for nsky (`GameplayStatics.GetAllActorsOfClass` :`ActorClass` "/Script/Engine.SkyLight")
     (bind nskyc (`SkyLight.LightComponent` (cast `SkyLight` nsky)))
     ; the night's own value is read once, the first time, and every later value is a multiple of it

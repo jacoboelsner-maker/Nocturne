@@ -159,6 +159,7 @@ class Graphs(unittest.TestCase):
             self.assertTrue(calls, name)
             for call in calls:
                 self.assertIn(":`AdjustVolumeDuration` 4.0 :`AdjustVolumeLevel` ", call, name)
+                self.assertIn("(`AudioComponent.AdjustVolume` :`self` ", call, name)   # found on the PC: the component by name too
 
     def test_the_dawn_birds_are_placed_at_full_volume_and_faded_in(self):
         place, g = graph("clock/place_clock.py"), graph("clock/bp_gamemode_clock.dsl")
@@ -166,7 +167,7 @@ class Graphs(unittest.TestCase):
         self.assertIn("'volume_multiplier', volume or 1.0", place)
         self.assertIn("'auto_activate', volume is not None", place)
         self.assertNotIn("0.001", place)
-        self.assertIn("(`AudioComponent.FadeIn` nbc :`FadeInDuration` 4.0 :`FadeVolumeLevel` ", g)
+        self.assertIn("(`AudioComponent.FadeIn` :`self` nbdc :`FadeInDuration` 4.0 :`FadeVolumeLevel` ", g)
 
     def test_room_pictures_are_taken_past_the_title_screen(self):
         shots = graph("capture_pie.py")

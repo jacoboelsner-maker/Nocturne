@@ -261,7 +261,30 @@ class Listening(unittest.TestCase):
         ear = Ear(self.settings, recogniser=Missing(), mic=FakeMic, devices=lambda: self.found, threaded=False)
         status = ear.open()
         self.assertEqual(status["way"], "type")
-        self.assertIn("not installed", status["problem"])
+        self.assertEqual(status["problem"], "You can type your questions.")        # plain, and nothing for a developer
+        self.assertIn("not installed", ear.detail)
+
+    def test_a_recogniser_that_is_not_there_is_known_at_once_and_nothing_technical_reaches_the_screen(self):
+        class Absent(MockRecogniser):
+            def present(self):
+                return False
+
+            def warm(self):
+                raise AssertionError("nothing is loaded when the files are not there")
+        ear = Ear(self.settings, recogniser=Absent(), mic=FakeMic, devices=lambda: self.found, threaded=True)
+        status = ear.status()                   # the very first answer, as the title screen asks it
+        self.assertEqual((status["way"], status["chosen"], status["engine"]), ("type", "open", "missing"))
+        self.assertFalse(status["checked"])     # the game opens the headset card on way, not on this
+        shown = door._status(ear.status()) + ear.check_start()["message"]
+        for word in ("python", "install", "ear_models", "tools.", "recogniser"):
+            self.assertNotIn(word, shown)
+        self.assertIn("python -m tools.suspect_ear.install", ear.detail)
+
+    def test_the_headset_card_opens_on_the_way_that_will_be_used(self):
+        graph = (Path(__file__).resolve().parent.parent / "tools/unreal/ui/graphs/bp_detective_ui.dsl").read_text(encoding="utf-8")
+        event = graph[graph.index("(event `OnEarStatus`"):graph.index("(event `OpenMicCheck`")]
+        self.assertIn('Array_Get` ef 1) "type"', event)
+        self.assertNotIn('Array_Get` ef 2)', event)
 
     def test_the_chosen_microphone_is_followed_by_name(self):
         self.ear.status()
