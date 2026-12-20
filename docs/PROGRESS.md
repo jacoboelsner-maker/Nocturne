@@ -713,6 +713,13 @@ Jacob's first hand test: the game should default to a headset and speech. The sp
 - `MaybeMicCheck` opens the headset card on the way that will be used (field 1), not the way chosen (field 2), so no card when the recogniser is missing or no microphone is found. **The PC must apply `bp_detective_ui.dsl` again.**
 - Built on the PC's branch (interview lines ordered without `insert_child_at`). Three new tests; 46 in `tests/test_suspect_ear.py`.
 
+## 2026-12-20 — Cloud thread: the Settings tabs change page (M8-P11, from Jacob's play test of the desktop game)
+- Jacob: Settings opened from the title and the pause menu and Picture's rows worked, but Controls, Sound and AI service left Picture showing.
+- Cause: the generated `ShowTab` wrote its two branches as `(if c show hide)`, which in the graph language shows and then hides; the other branch needs `(else ...)`. Each tab showed and hid its own page and touched no other. One line in `tools/unreal/ui/layout.py`; `graphs/wbp_settings.dsl` written again. No widget changes.
+- Tests: `tests/test_ui_data.py` runs `ShowTab` as written for every tab from every page, and reads all 25 graph files for an `if` that sets one thing twice in a branch (none other found). Both fail on the old graph. New in-editor test `tests/m8_settings.py` (id `settings`): both places, every tab, one row per tab stepped and put back, twelve pictures.
+- **The PC must:** `apply_graphs.ps1 -GraphsOnly -Only wbp_settings`, save, `editor_tests.ps1 -Only settings`, then the hand check and a new package (SETTINGS_MENU.md section 11).
+- **Not proven:** nothing run in Unreal; the in-editor test has never run.
+
 ## 2026-12-20 — Cloud thread: the lamps that burned out the walls (M6-P4, D52)
 - Jacob's play test of the desktop build: the room around the lamp looked very overexposed.
 - Found by arithmetic from the build scripts: every lamp was a bare point light in a shade that casts no shadow, 12 to 45 cm from white plaster. At the parlor's locked exposure the wall beside `Lamp_NE` came to 7 times a full white, behind the sconce 32 times, behind the desk lamp 5 times, with a face on the sofa at 0.06. The M3 screenshots show the same white patches. Exposure itself was locked correctly in every room (manual, no camera body), so nothing was drifting.
