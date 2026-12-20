@@ -77,7 +77,7 @@ GESTURE = {
     "hold_smile":       [("mouthSmile", 0.35, 0.0, 0.25, 1.90, 0.50)],      # a beat too long, and it never reaches the eyes
     "tilt_head":        [("headRoll", 6, 0.0, 0.35, 1.20, 0.60)],
     "lean_in":          [("headPitch", -3, 0.0, 0.40, 1.50, 0.80)],
-    "half_rise":        [("headPitch", 5, 0.0, 0.20, 0.40, 0.50), ("eyeWide", 0.20, 0.0, 0.10, 0.40, 0.40)],
+    "step_forward":     [("headPitch", 5, 0.0, 0.20, 0.40, 0.50), ("eyeWide", 0.20, 0.0, 0.10, 0.40, 0.40)],
     "exhale_smoke":     [("eyeBlink", 0.45, 0.20, 0.25, 0.60, 0.40), ("headPitch", 3, 0.1, 0.4, 0.6, 0.6)],
     "shrug":            [("browOuterUp", 0.40, 0.0, 0.15, 0.40, 0.35), ("browInnerUp", 0.30, 0.0, 0.15, 0.40, 0.35), ("mouthFrown", 0.20, 0.0, 0.15, 0.40, 0.35)],
     "stub_cigarette":   [("gazePitch", -22, 0.0, 0.15, 2.00, 0.30), ("headPitch", -8, 0.05, 0.4, 1.8, 0.6), ("HOLD", 1.0, 0.0, 0.0, 2.3, 0.0)],
@@ -90,7 +90,7 @@ GESTURE = {
     "bite_nail":        [("gazePitch", -6, 0.0, 0.15, 0.50, 0.20)],
 }
 # Gestures with nothing for the face to do: hands and props only.
-BODY_ONLY = {"turn_glass", "lower_hand", "hands_on_knees", "turn_lighter", "light_cigarette", "tap_ash", "open_hand"}
+BODY_ONLY = {"smooth_gown", "lower_hand", "hands_still", "turn_lighter", "light_cigarette", "tap_ash", "open_hand"}
 
 # The jolt of being caught: over in half a second, and the same in every face. How much
 # shows is the suspect's `leak` (casting.py): Nico cannot hide it, Enzo's is the size of a breath.
