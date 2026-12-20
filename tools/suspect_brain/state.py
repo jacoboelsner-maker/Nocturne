@@ -3,6 +3,7 @@ been admitted, what they have been shown, how pressed they are, and the
 transcript. Plain data, JSON round-trip, so the game can save and load it."""
 from __future__ import annotations
 
+import copy
 import secrets
 from dataclasses import dataclass, field, asdict
 
@@ -29,6 +30,9 @@ class SuspectState:
     history: list = field(default_factory=list)    # [{"detective", "shown", "reply"}]
     guard_log: list = field(default_factory=list)  # what the guard stopped, for QA
     deflect_i: int = 0
+    # How many times each thing this suspect volunteers has been cued and not said.
+    # Pressed after one miss; on the third turn the engine says the written line itself (see Engine.turn).
+    nudged: dict = field(default_factory=dict)
 
     @property
     def composure(self) -> str:
@@ -89,6 +93,7 @@ class GameState:
 
     @classmethod
     def from_dict(cls, d: dict) -> "GameState":
+        d = copy.deepcopy(d)        # the loaded game must not share lists with the data it came from
         gs = cls(flags=list(d["flags"]), token=d["token"], accusations=list(d.get("accusations", [])))
         gs.notebook = {k: Entry(**v) for k, v in d["notebook"].items()}
         gs.suspects = {k: SuspectState(**v) for k, v in d["suspects"].items()}

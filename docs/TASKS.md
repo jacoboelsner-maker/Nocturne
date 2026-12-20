@@ -109,3 +109,11 @@ Status: `todo` · `doing` · `review` · `done` · `blocked`. Each task gets a b
 | B-8 | First real profile on the PC: `tools\perf.cmd`, then replace the *start* numbers in PERF_BUDGET.md with measured ones and write Jacob's graphics card and processor at its top | qa-agent (device thread) | todo | After B-5. View positions for the study and lemon walk come from `docs/ROOMS.md` and want an eye once those rooms are in the level |
 | M8-P2 | Decide how the conversation helper ships inside the packaged game | director | todo | `docs/release/RELEASE_PREP.md`, gap 1. Blocks "runs start to finish" |
 
+## Whole-case stress test (cloud thread, outside the editor)
+
+| Id | Task | Owner | Status | Notes |
+|---|---|---|---|---|
+| S-1 | Long-game, cross-suspect and awkward-player sessions; reveal paths, dead ends and softlocks; judge fairness | qa-agent (cloud thread) | review | `tests/test_stress.py` (64 tests), `tests/stress/`; findings in `docs/STRESS_REPORT.md`; reviewer: APPROVE WITH FIXES, fixes applied |
+| S-2 | Fix the engine holes the stress test found | qa-agent (cloud thread) | review | Eleven, listed in the report; each has a test |
+| S-3 | Live benchmark: slips, first word and cost on a real key | qa-agent (cloud thread) | review | `tests/live_benchmark.py`; proved on stand-ins only |
+| S-4 | Run the live benchmark on the PC with Jacob's key | director | todo | Needs a saved key; `python -m tests.live_benchmark` |

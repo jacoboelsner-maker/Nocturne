@@ -18,3 +18,5 @@ tools/build/build.config.json
 
 # Downloaded sound sources (fetched by tools/unreal/import_audio.py; licences in docs/CREDITS.md)
 audio_src/
+# Live benchmark runs (hold the player's own transcripts; never committed)
+tests/reports/
