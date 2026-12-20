@@ -20,13 +20,16 @@ so the game starts a turn, then asks for what has happened since.
     POST /talk/stream the same turn as one JSON event per line, for anything that can read a stream
     GET  /audio/<id>.wav          a clip named by a `say` event
     GET  /face?game=g1&suspect=lucia&ms=2000      the next stretch of idle face
+                      add &body=1 for the body too in the same answer (one call, and the two stay in step),
+                      and &attend=1 when the detective sits down with this suspect, &attend=0 on leaving
+    GET  /body?game=g1&suspect=lucia&ms=2000      the next stretch of body alone (docs/ANIMATION.md)
     POST /say         {"game": "g1", "suspect": "lucia", "text": "Good evening, Detective.", "register": "calm"}
                       -> {"events": [say...]}   a written line, no model. The text is spoken as
                       given and is NOT checked by the guard: only for lines from data/story.
     GET  /voice       which voice is running, whether it is ready, and the curve names
 
 The events are those of tools/suspect_brain (README, "Events the game receives") with
-`say` in place of `speech`, and `face` added to `beat` and `tags`. docs/VOICE_PIPELINE.md
+`say` in place of `speech`, and `face` and `body` added to `beat` and `tags`. docs/VOICE_PIPELINE.md
 has every field.
 """
 from __future__ import annotations
@@ -129,7 +132,7 @@ class Handler(brain.Handler):
     def do_GET(self):
         url = urlparse(self.path)
         q = {k: v[0] for k, v in parse_qs(url.query).items()}
-        if url.path.startswith("/audio/") or url.path in ("/talk/poll", "/face", "/voice"):
+        if url.path.startswith("/audio/") or url.path in ("/talk/poll", "/face", "/body", "/voice"):
             if not self._trusted():
                 return
             try:
@@ -147,11 +150,15 @@ class Handler(brain.Handler):
                     wait = float(q.get("wait", 250))
                     wait = min(10000.0, max(0.0, wait)) if wait == wait else 250.0      # a bounded wait; "nan" is no number
                     return self._json(turn.since(max(0, int(q.get("since", 0))), wait))
-                if url.path == "/face":
+                if url.path in ("/face", "/body"):
                     if q.get("suspect") not in case.SUSPECTS:
                         return self._json({"error": "unknown suspect"}, 400)
                     seconds = max(0.2, min(10.0, float(q.get("ms", 2000)) / 1000))
-                    return self._json(pipeline(q.get("game", "default"), make=False).idle(q["suspect"], seconds))
+                    attend = {"1": True, "0": False}.get(q.get("attend"))
+                    p = pipeline(q.get("game", "default"), make=False)
+                    if url.path == "/body":
+                        return self._json(p.idle_body(q["suspect"], seconds, attend))
+                    return self._json(p.idle(q["suspect"], seconds, body=q.get("body") == "1", attend=attend))
                 return self._json(voice_status())
             except (ValueError, TypeError) as e:
                 return self._json({"error": "bad request: " + brain.fault_kind(f"{type(e).__name__}: {e}")}, 400)

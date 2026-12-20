@@ -20,7 +20,8 @@ Ollama 0.40.25 and gemma4:12b:
   at once with a "getting ready" card instead of hanging.
 
     NOCTURNE_OLLAMA_URL     default http://127.0.0.1:11434
-    NOCTURNE_OLLAMA_MODEL   default: chosen for this PC (gemma4:12b, or gemma4:e2b on a small card)
+    NOCTURNE_OLLAMA_MODEL   default: chosen for this PC by the room its card has beside the game (`choose`)
+    NOCTURNE_OLLAMA_GPU_LAYERS, NOCTURNE_OLLAMA_BATCH   off; ways to lean less on the card (see __init__)
     NOCTURNE_OLLAMA_CTX     default 8192
 
 What it does for a small model, beyond the above:
@@ -53,14 +54,19 @@ from .openai_compat import STOP, chat_messages
 
 DEFAULT_URL = "http://127.0.0.1:11434"
 DEFAULT_MODEL = "gemma4:12b"        # 8 GB to download
-# The models the game knows how to use, best first, with the download size and the graphics
-# memory the card should have for the model and the game together. The memory figures are
-# working guesses until measured on real cards (D36). A model the player already has is
-# used whatever the card; these only decide which one to offer to download.
+# The models the game knows how to use, best first: the download size, and `vram_gb`, the
+# graphics memory the model holds once loaded with the game's 8,192 tokens of memory.
+# Only gemma4:12b's is measured (9,074 MiB on the PC, 2026-12-20); the other two are the
+# download plus the same overhead, and wait for a measurement. All three are the 4-bit
+# builds, which is what Ollama's plain tags are: there is no smaller build of the same model.
+# Which one a PC gets is decided by the room the card has beside the game (vram.py).
 MODELS = (
-    {"id": "gemma4:12b", "download_gb": 8.0, "min_vram_gb": 12},
-    {"id": "gemma4:e2b", "download_gb": 4.6, "min_vram_gb": 8},      # the same family, small: for 8 GB cards
+    {"id": "gemma4:12b", "download_gb": 8.0, "vram_gb": 8.9},
+    {"id": "gemma4:e4b", "download_gb": 6.6, "vram_gb": 7.4},      # start value
+    {"id": "gemma4:e2b", "download_gb": 4.6, "vram_gb": 5.4},      # start value. The small one
 )
+LEAST_CARD_GB = 8                   # below this the honest advice is a key
+ROOM_KEPT_S = 30.0                  # how long one look at what the card holds is trusted
 NUM_CTX = 8192
 KEEP_ALIVE_S = 30 * 60              # how long Ollama keeps the model loaded after each question
 CHARS_PER_TOKEN = 3.2               # a cautious count for English with names and Italian in it (4 is usual)
@@ -115,26 +121,62 @@ def _full(name: str) -> str:
     return name if ":" in name else name + ":latest"
 
 
-def choose(pulled, vram_gb: float | None, skip=()) -> dict:
-    """Which model this PC should use: {"model", "have", "fits", "download_gb"}.
-    The best one already downloaded; else the best the graphics card has room for; a card
-    of unknown size is offered the small one. `fits` False: nothing is downloaded and the
-    card is too small for any of them, so the honest advice is a key. `skip`: models this
-    PC has already failed to load for want of memory; they are not chosen again."""
+def _known(name: str) -> dict:
+    """The entry of MODELS for a model's name, or {} for one the game does not know."""
+    return next((m for m in MODELS if _full(m["id"]) == _full(name)), {})
+
+
+def _whole(value, lo: int, hi: int) -> int | None:
+    """A whole number from a setting, kept between two limits; None if it is not set or not a number."""
+    try:
+        return max(lo, min(hi, int(str(value).strip())))
+    except (TypeError, ValueError):
+        return None
+
+
+def choose(pulled, vram_gb: float | None, skip=(), room_gb: float | None = None) -> dict:
+    """Which model this PC should use: {"model", "have", "fits", "tight", "download_gb", "vram_gb"}.
+
+    vram_gb     the card's size, or None if it cannot be told
+    room_gb     what the model may take of it beside the game (vram.room_for_model); None:
+                worked out from the card's size alone
+    skip        models this PC has already failed to load for want of memory
+
+    In order: the best downloaded model that fits; else a downloaded one that does not (it
+    is used all the same, and `tight` says the card is over-full: the player chose to have
+    it); else the best that fits is offered to download. A card of 8 GB or more that has
+    room for none is offered the small one, `tight`: Ollama puts what does not fit on the
+    processor, which is slower and still plays. A card of unknown size is offered the small
+    one. `fits` False: nothing is downloaded and the card is too small for any, so the
+    honest advice is a key."""
+    from .. import vram
     pulled = {_full(n) for n in pulled}
     models = [m for m in MODELS if m["id"] not in skip]
-    small = MODELS[-1]
+    small = models[-1] if models else MODELS[-1]        # the smallest that has not already failed here
+
+    def out(m, have, fits=True, tight=False):
+        return {"model": m["id"], "have": have, "fits": fits, "tight": tight,
+                "download_gb": m["download_gb"], "vram_gb": m["vram_gb"]}
+
     if not models:
-        return {"model": small["id"], "have": _full(small["id"]) in pulled, "fits": False, "download_gb": small["download_gb"]}
+        return out(small, _full(small["id"]) in pulled, fits=False, tight=True)
+    if room_gb is None:
+        room_gb = vram.room_for_model(vram_gb)
+    have = [m for m in models if _full(m["id"]) in pulled]
+    if room_gb is None:                             # a card of unknown size
+        return out(have[0], True) if have else out(small, False)
+    small_here = _full(small["id"]) in pulled
+    for m in have:
+        if m["vram_gb"] <= room_gb:
+            return out(m, True)
+    if have:
+        return out(have[-1], True, tight=True)      # the smallest of what is here: the least over
     for m in models:
-        if _full(m["id"]) in pulled:
-            return {"model": m["id"], "have": True, "fits": True, "download_gb": m["download_gb"]}
-    if vram_gb is None:
-        return {"model": small["id"], "have": False, "fits": True, "download_gb": small["download_gb"]}
-    for m in models:
-        if vram_gb >= m["min_vram_gb"] - 0.5:           # cards report a little under their nominal size
-            return {"model": m["id"], "have": False, "fits": True, "download_gb": m["download_gb"]}
-    return {"model": small["id"], "have": False, "fits": False, "download_gb": small["download_gb"]}
+        if m["vram_gb"] <= room_gb:
+            return out(m, False)
+    if vram_gb is not None and vram_gb >= LEAST_CARD_GB - 0.5:      # cards report a little under their nominal size
+        return out(small, small_here, tight=True)
+    return out(small, small_here, fits=False, tight=True)
 
 
 class OllamaProvider:
@@ -142,7 +184,8 @@ class OllamaProvider:
 
     def __init__(self, base_url: str | None = None, model: str | None = None, timeout: float = 30.0,
                  temperature: float = 0.7, num_ctx: int | None = None, wait: bool = True,
-                 load_timeout: float = LOAD_TIMEOUT, vram_gb=None, starter=None):
+                 load_timeout: float = LOAD_TIMEOUT, vram_gb=None, starter=None, vram_used_gb=None,
+                 gpu_layers: int | None = None, batch: int | None = None):
         env = os.environ.get
         self.base_url = (base_url or env("NOCTURNE_OLLAMA_URL", DEFAULT_URL)).rstrip("/")
         # No model named: the provider picks one for this PC (`choose`) when it first looks, and keeps
@@ -151,6 +194,18 @@ class OllamaProvider:
         self.auto, self.model = not named, named or DEFAULT_MODEL
         # vram_gb: this PC's graphics memory in gigabytes, a function that returns it, or None (unknown).
         self.vram_gb = vram_gb
+        # vram_used_gb: gigabytes of it in use now by every program, a function that returns that, or
+        # None (cannot be told). With it, what other open programs hold is counted when the model is chosen.
+        self.vram_used_gb = vram_used_gb
+        # Two ways to make the model lean less on the graphics card while the game draws beside it,
+        # both off unless set (NOCTURNE_OLLAMA_GPU_LAYERS, NOCTURNE_OLLAMA_BATCH): how many of the
+        # model's layers sit on the card (the rest run on the processor: slower answers, less card),
+        # and how many tokens of the prompt are read in one go (smaller: the card is handed back to
+        # the game more often while a long prompt is read). Neither is measured yet.
+        self.gpu_layers = _whole(gpu_layers if gpu_layers is not None else env("NOCTURNE_OLLAMA_GPU_LAYERS"), 0, 999)
+        self.batch = _whole(batch if batch is not None else env("NOCTURNE_OLLAMA_BATCH"), 16, 2048)
+        self._ours_gb = 0.0             # what Ollama held for any model when last asked
+        self._room_at = (0.0, None)     # (when, answer): the look at the card is kept for half a minute
         # starter: a function that starts an installed Ollama and says whether it did (the game's helper
         # passes one; test runs and the terminal do not start programs).
         self.starter = starter if self.base_url == DEFAULT_URL else None     # only ever for Ollama's own address on this PC
@@ -158,7 +213,8 @@ class OllamaProvider:
         self._too_big: set = set()      # models this PC could not hold
         self._released = False          # a key has taken over: nothing of ours may stay in graphics memory
         self._unloading: threading.Thread | None = None
-        self.choice = {"model": self.model, "have": True, "fits": True, "download_gb": 0.0}
+        self.choice = {"model": self.model, "have": True, "fits": True, "tight": False, "download_gb": 0.0,
+                       "vram_gb": _known(self.model).get("vram_gb", 0.0)}
         self._pulling: threading.Thread | None = None
         self._pull = {"percent": 0, "failed": ""}
         self.num_ctx = int(num_ctx or env("NOCTURNE_OLLAMA_CTX", NUM_CTX))
@@ -226,6 +282,29 @@ class OllamaProvider:
         v = self.vram_gb() if callable(self.vram_gb) else self.vram_gb
         return float(v) if v else None
 
+    def _room(self) -> float | None:
+        """What the model may take of the card beside the game (vram.py), or None for an unknown card.
+        What Ollama already holds is asked first, so a model of ours left loaded is not counted against us."""
+        from .. import vram
+        when, room = self._room_at
+        if when and time.monotonic() - when < ROOM_KEPT_S:
+            return room                 # a Settings screen asks every second or two: one look serves them all
+        used = self.vram_used_gb() if callable(self.vram_used_gb) else self.vram_used_gb
+        if used is not None:
+            try:
+                self._ours_gb = sum(float(m.get("size_vram") or 0) for m in self._json("/api/ps").get("models", [])) / 2 ** 30
+            except (ProviderError, AttributeError, TypeError, ValueError):
+                self._ours_gb = 0.0
+        room = vram.room_for_model(self._vram(), used, self._ours_gb)
+        self._room_at = (time.monotonic(), room)
+        return room
+
+    def on_the_card(self) -> bool:
+        """Whether a model of ours is loaded or being loaded now, as far as this process knows.
+        Flags only: nothing is asked of Ollama or the PC."""
+        loading = self._warming is not None and self._warming.is_alive()
+        return (self._pinned or loading) and not self._released
+
     def status(self) -> dict:
         """{"state", "model", ...}. state: ready, loading, asleep (there, not loaded), pulling (the
         model is downloading: see "percent"), no_model, off, too_small, or busy."""
@@ -241,12 +320,14 @@ class OllamaProvider:
             elif self.auto and working:
                 pass                    # a load or a download of the chosen model is under way: let it finish
             elif self.auto:
-                self.choice = choose(have, self._vram(), self._too_big)
+                self.choice = choose(have, self._vram(), self._too_big, self._room())
                 if self.choice["model"] != self.model:
                     self.model, self._ready_until = self.choice["model"], 0.0
             else:
+                known = _known(self.model)
                 self.choice = {"model": self.model, "have": _full(self.model) in {_full(n) for n in have},
-                               "fits": True, "download_gb": next((m["download_gb"] for m in MODELS if m["id"] == self.model), 0.0)}
+                               "fits": True, "tight": False, "download_gb": known.get("download_gb", 0.0),
+                               "vram_gb": known.get("vram_gb", 0.0)}
             out["model"] = self.model
             want = _full(self.model)
             if (self._pulling is not None and self._pulling.is_alive()
@@ -364,6 +445,10 @@ class OllamaProvider:
 
     def _options(self, request: dict | None = None) -> dict:
         out = {"num_ctx": self.num_ctx}
+        if self.gpu_layers is not None:
+            out["num_gpu"] = self.gpu_layers
+        if self.batch is not None:
+            out["num_batch"] = self.batch
         if request is not None:
             out.update(num_predict=request["max_tokens"], stop=STOP,
                        temperature=request.get("temperature", self.temperature))
@@ -420,10 +505,10 @@ class OllamaProvider:
             if e.kind == "too_small" and self.auto:
                 # A card known to be big enough gets another try later (the game may have been
                 # starting beside it). A small or unknown card moves down to the next model.
-                vram = self._vram()
-                need = next((m["min_vram_gb"] for m in MODELS if m["id"] == self.model), 0)
+                room = self._room()
+                need = _known(self.model).get("vram_gb", 0)
                 smaller = any(m["id"] != self.model and m["id"] not in self._too_big for m in MODELS)
-                if smaller and (vram is None or vram < need - 0.5):
+                if smaller and (room is None or room < need):
                     self._too_big.add(self.model)
                     self._warm_error, self._told = None, True
         except Exception as e:

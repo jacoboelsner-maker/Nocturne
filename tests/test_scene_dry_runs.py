@@ -1,6 +1,6 @@
 """Brings the dry runs of the Unreal build scripts into the ordinary unit tests, so GitHub runs them
-on every pull request: the rooms (tests/rooms/test_rooms.py), the cameras (tests/camera/test_camera.py)
-and the people (tests/characters/test_characters.py).
+on every pull request: the rooms (tests/rooms/test_rooms.py), the cameras (tests/camera/test_camera.py),
+the people (tests/characters/test_characters.py) and their bodies (tests/animation/test_animation.py).
 
 Each check there becomes one test here. They run the editor scripts against a stand-in for the
 `unreal` module: they prove layout, sightlines, rules and that the scripts run. They prove nothing
@@ -31,6 +31,7 @@ def _case(mod):
 Rooms = _case(_load('test_rooms', 'rooms', 'test_rooms.py'))
 Cameras = _case(_load('test_camera', 'camera', 'test_camera.py'))
 Characters = _case(_load('test_characters', 'characters', 'test_characters.py'))
+Animation = _case(_load('test_animation', 'animation', 'test_animation.py'))
 del _case, _load
 
 if __name__ == '__main__':
