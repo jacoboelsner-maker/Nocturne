@@ -512,3 +512,11 @@ A dated log of every work session.
 - **Not proven:** nothing was run in Unreal and no real model has played the new beats. The guard rules for the three caught beats are tuned on stand-ins only. Arturo's voice has not been heard by anyone.
 - Queue for the PC session: run `tools/unreal/import_story.py` again (twelve documents now, new scene rows), import the three textures and run `tools/unreal/place_dressing.py`, then look at heights, the framed advertisement on the west wall (set `ADVERT_ON_WALL = False` if it cannot be picked up there) and the menu beside the candles; make the dawn clock call `/bp/silence` and play `DAWN_LAST_CALL` and `ACCUSATION_GATHER` at 06:00; play the three toast clips over black in the opening; put Lucia's portrait in the advertisement once she has a face (`--portrait`).
 - Left for the director: the engine writes "Enzo holds L'Assassino" when the player looks at the card table, where the cards name nobody.
+
+## 2026-12-20 — Cloud thread: "asked Enzo about the card" tightened (D42)
+
+- Director's call after pull request 43: one word to Enzo was enough to make his Assassin's card count for the opportunity pillar. Now the card counts only when it has been put to him: the player presents it, or asks him a question that names the card, the cards or the game. A greeting does not count.
+- How: `ITEMS["C02"]["asked"]` holds the words; the engine remembers the card as put to that suspect (in `shown`, which is saved) without pressure or an evidence beat; `accusation._has("asked:enzo:C02")` reads it.
+- Tests: `test_a_hello_is_not_asking_enzo_about_his_card` in `tests/test_case_loop.py`; whole suite passes; shortest paths unchanged (Enough 6, Truth 8).
+- Not proven: on stand-ins only. "Game" is a common word, so a loose question such as "What do you make of Arturo's game?" counts; the director asked for that.
+

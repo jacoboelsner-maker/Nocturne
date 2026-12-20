@@ -28,6 +28,9 @@ ITEMS = {
             "room": "parlor"},
     "C02": {"kind": "clue", "title": "The role cards",
             "text": "Enzo holds L'Assassino, the game's murderer. The Assassin is the one who cuts the lights.",
+            # A question that names the card or the game counts as putting the card to someone
+            # (accusation.py, "asked:enzo:C02"). Not a `mention`: it presses nobody and breaks nothing.
+            "asked": r"\bcards?\b|\bgame\b|assassin",
             "room": "parlor"},
     "C03": {"kind": "clue", "title": "Enzo's onyx cufflinks",
             "text": "Enzo is wearing plain onyx cufflinks now.",
