@@ -371,6 +371,9 @@ A dated log of every work session.
 - `m5_three_suspects.py` with the stricter checks: 14 of 14 in the editor. The project's `Content/Python/init_unreal.py` now matches the repo's.
 - Study test 17 of 17 after each change; screenshots of C05, C06 and C07 checked by eye.
 
+- Later: brandy glass centred (offset z -10); shell and ash patches tilted to the camera (initial rotation roll 65, yaw 90); the shell is examined from inside the room looking out (`FORCE` in `place_examine_stages.py`, the door leaves have no collision for the traces). Known and not fixed: the shell and ash are square textured cards and read as such; the glass is a dark flat tint with no lipstick mark on it. Quick nightly PASS (486 Python tests, three-suspects 14/14, 117.6 fps average, 91.4 fps 1 percent low), play-through 8 of 8.
+
+
 ## 2026-12-20 — Cloud thread: one study script (M5-P15)
 
 - PR 28 merged: all the PC session's editor work (M4 and M5) is on main, at its head 460c4c7 plus four review fixes.
@@ -386,3 +389,4 @@ A dated log of every work session.
 - Reviewer (separate agent, read-only, could not run anything): APPROVE WITH FIXES, scope clean. Applied: Enzo's threshold mark stood 12 cm from the wall, now 35; in B1 the open leaf, not the doorway, was behind Lucia, so her mark moved; a new camera check holds A7 and B clear of the hidden furniture blockers and the open leaf (the dry-run world has no furniture meshes); the north skirting no longer runs across the hall doorway; a stale exposure note in LIGHTING.md. Checked and unchanged: the built script already wrote a zero centre offset and yaw for every object, so a rerun does not disturb the glass or the shell.
 - Three more differences between the level and the written story, for the director (ROOMS.md section 3): the opening's lines describe Arturo uncovered while the level has him under a sheet (D23); the carbon copy has no letter file; the four objects' captions are written in the script and differ a little from `data/story/evidence.json`.
 - D34 (director, relayed by the coordinator): the written case follows the study as built. Reworded the places of C05, C06, C08 and C09 in `data/story/evidence.json`, CASE.md and EVIDENCE.md; reworded OPEN_180, 240 and 250 to the sheet; CASE.md now has Enzo draw the sheet at 22:49; `build_study.py` reads the four objects' titles and captions from the story data. Story outputs rebuilt. "Under the desk" stays in the conversation data and its tests on purpose.
+- Merged the PC branch once more (0a8a884, which holds 5118c51) and wrote its exact examine settings into the scripts so a rerun keeps them: scarf centre (-0.5, -6.6, 15.0) and yaw 90, cufflink centre z -9, brandy glass centre z -10, shell and ash tilted to the camera (roll 65, yaw 90).

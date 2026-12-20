@@ -254,6 +254,11 @@ and `data/story/evidence.json`; the opening's lines describe the figure under it
 objects' captions are read by the script from the story data (`look`), with the old lines kept only as a
 fallback. The looser phrase "under the desk" remains in conversation data and the notebook.
 
+**Examine views.** Each object's starting turn and centre in the examine view were set by eye in the
+editor and are written in the script's `item(...)` calls, so a rerun keeps them. Run
+`place_examine_stages.py` afterwards: the examine camera follows the clue actor's own rotation, so no clue
+may be laid down by rolling its actor.
+
 **Not proven here.** The dry run checks positions, tags, the two lights and that the player can walk to
 the desk, behind it and to the side table, and that the opening's cameras and sight lines clear the desk's,
 the body's and the armchair's blockers and the open door leaf. It has no furniture meshes in it and it

@@ -14,6 +14,8 @@ SL, ML = unreal.SystemLibrary, unreal.MathLibrary
 TQ, NONE = unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, unreal.DrawDebugTrace.NONE
 UP, CAM_BACK = 43.0, 70.0
 DEFAULTS = {'ItemRoot': (0.0, 0.0, UP), 'Lighting': (0.0, 0.0, UP), 'CineCamera': (-CAM_BACK, 0.0, UP)}
+# Directions chosen by eye where the traces cannot see what is in the way (the study's door leaves have no collision).
+FORCE = {'Evidence_C11_Shell': 90}
 report = {}
 
 def blocked(a, b, r, ignore):
@@ -51,7 +53,7 @@ for a in eas.get_all_level_actors():
     if best is None:
         report[lab] = 'no clear direction found, left as it was'
         continue
-    yaw = best[1]
+    yaw = FORCE.get(lab, best[1])
     report[lab] = {'yaw': yaw, 'was': [round(now.roll), round(now.pitch), round(now.yaw)]}
     if DRY:
         continue

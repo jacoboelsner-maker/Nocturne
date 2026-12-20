@@ -413,9 +413,9 @@ except Exception as ex_:
     out['warn'].append('data/story/evidence.json not read (%s): the objects keep the fallback captions' % ex_)
 out['captions'] = {}
 
-def item(cid, name, title, text, mesh, loc, rot=(0, 0, 0), zoom=None, turn=0.0, centre=(0.0, 0.0, 0.0)):
-    # turn: the yaw the object starts at in the examine view. centre: the offset that centres it there, in the
-    # mesh's scaled units; None leaves whatever the config asset holds (set by hand in the editor).
+def item(cid, name, title, text, mesh, loc, rot=(0, 0, 0), zoom=None, turn=(0.0, 0.0, 0.0), centre=(0.0, 0.0, 0.0)):
+    # turn: (roll, pitch, yaw) the object starts at in the examine view. centre: the offset that centres it there,
+    # in the mesh's scaled units. Both were set by eye in the editor on 2026-12-20 and written back here.
     if mesh is None:
         out['warn'].append('%s not placed: its mesh was not imported' % cid); return
     told = STORY.get(cid, {})
@@ -427,11 +427,10 @@ def item(cid, name, title, text, mesh, loc, rot=(0, 0, 0), zoom=None, turn=0.0, 
     cfg = unreal.load_asset(cpath)
     setany(cfg, ['ItemStaticMesh', 'item_static_mesh'], mesh)
     setany(cfg, ['bDestroyActorOnInspectionEnd', 'destroy_actor_on_inspection_end', 'b_destroy_actor_on_inspection_end'], False)
-    setany(cfg, ['ItemInitialRotation', 'item_initial_rotation'], unreal.Rotator(roll=0, pitch=0, yaw=turn))
+    setany(cfg, ['ItemInitialRotation', 'item_initial_rotation'], unreal.Rotator(roll=turn[0], pitch=turn[1], yaw=turn[2]))
     setany(cfg, ['IntroRotationDegrees', 'intro_rotation_degrees'], 0.0)
     setany(cfg, ['ItemSkeletalMesh'], None)                       # the example key must not show
-    if centre is not None:
-        setany(cfg, ['ItemMeshCenterPointOffset'], unreal.Vector(*centre))
+    setany(cfg, ['ItemMeshCenterPointOffset'], unreal.Vector(*centre))
     eal.save_asset(cpath)
     path = E + name
     if not eal.does_asset_exist(path):
@@ -490,16 +489,16 @@ document('C10', 'DA_C10_Calendar', 'The desk calendar', [C10, C10_NOTE], PLACES[
 document('C09', 'DA_C09_ChequeStub', 'The cheque book', [C09, C09_NOTE], PLACES['C09'], 150.0, (0.5, 0.3), 'T_C09_ChequeStub')
 item('C05', 'DA_C05_Scarf', 'The red silk scarf',
      "The scarf from the game. It was really used: the silk is twisted and marked. It smells of leather, smoke and bergamot. A man's cologne.",
-     scarf, PLACES['C05'], (0, 0, 6), turn=90.0, centre=None)   # faces the camera; its centre offset was set by eye in the editor and is kept
+     scarf, PLACES['C05'], (0, 0, 6), turn=(0.0, 0.0, 90.0), centre=(-0.5, -6.6, 15.0))   # the cloth faces the camera
 item('C07', 'DA_C07_BrandyGlass', 'The brandy glass',
      "A brandy glass with red lipstick on the rim, Rosso Capri. Someone wearing tuberose sat here.",
-     glass, PLACES['C07'])
+     glass, PLACES['C07'], centre=(0.0, 0.0, -10.0))
 item('C06', 'DA_C06_Cufflink', 'A gold cufflink',
      "A gold cufflink, torn off, the post bent. It is shaped like a perfume stopper.",
-     link, PLACES['C06'], (90, 0, 35), centre=(0.0, 0.0, -9.0))   # its pivot is its base: lowered to the middle of the view
+     link, PLACES['C06'], (90, 0, 35), centre=(0.0, 0.0, -9.0))   # its pivot is its base: lowered to the middle of the view (scaled units, 15.6x)
 item('C11', 'DA_C11_Shell', 'Crushed shell on the rug',
      "Crushed white shell from the terrace path, trodden into the rug. The study's terrace doors are unlatched.",
-     shell, PLACES['C11'])
+     shell, PLACES['C11'], turn=(65.0, 0.0, 90.0))   # a flat patch, tilted up to the camera
 # A clue's examine camera follows its actor's own rotation, so a clue laid on its side by rolling the actor (C06
 # above) is examined sideways. Run tools/unreal/place_examine_stages.py after this script: it stands each actor
 # upright, keeps the mesh where it lies and picks a clear direction.

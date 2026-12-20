@@ -78,14 +78,14 @@ def document(cid, name, title, pages, loc, yaw, scale, tex=None):
     a.tags = [cid, 'Evidence']; reach(a, 13.0)
     out[cid] = 'doc' + ('' if pm or not tex else ' (plain paper: %s.png not made yet)' % tex)
 
-def item(cid, name, title, text, mesh, loc, rot=(0, 0, 0), zoom=None):
+def item(cid, name, title, text, mesh, loc, rot=(0, 0, 0), zoom=None, turn=(0.0, 0.0, 0.0)):
     cpath = E + name + '_Config'
     if not eal.does_asset_exist(cpath):
         eal.duplicate_asset(cfg_src, cpath)
     cfg = unreal.load_asset(cpath)
     setany(cfg, ['ItemStaticMesh', 'item_static_mesh'], mesh)
     setany(cfg, ['bDestroyActorOnInspectionEnd', 'destroy_actor_on_inspection_end', 'b_destroy_actor_on_inspection_end'], False)
-    setany(cfg, ['ItemInitialRotation', 'item_initial_rotation'], unreal.Rotator(roll=0, pitch=0, yaw=0))
+    setany(cfg, ['ItemInitialRotation', 'item_initial_rotation'], unreal.Rotator(roll=turn[0], pitch=turn[1], yaw=turn[2]))
     setany(cfg, ['IntroRotationDegrees', 'intro_rotation_degrees'], 0.0)
     setany(cfg, ['ItemSkeletalMesh'], None)                       # the example key must not show
     setany(cfg, ['ItemMeshCenterPointOffset'], unreal.Vector(0, 0, 0))
@@ -126,7 +126,7 @@ AX, AY, AZ = 1560.0, 662.0, 84.6
 C12_IT = "CASA VA\n          \u00b7  Fire\n\n\n\u2026a mezzanotte\u2026\n\nil ladro che siede alla mia tavola\u2026\n\nDuvall, Parigi\u2026\n\nquarant\u2026"
 C12_EN = "A burnt page, Casa Vale paper, Arturo's hand.\n\n\u2026at midnight\u2026 the thief who sits at my own table\u2026 Duvall, Paris\u2026 fort\u2026\n\nThere is no cigarette end in the ashtray. Only ash, and this."
 ash = unreal.load_asset(PROPS + '/SM_Study_Shell')
-item('C12', 'DA_C12_Ash', 'The lemon walk ashtray', "Cigarette ash.", ash, (AX, AY, AZ))
+item('C12', 'DA_C12_Ash', 'The lemon walk ashtray', "Cigarette ash.", ash, (AX, AY, AZ), turn=(65.0, 0.0, 90.0))   # a flat patch, tilted up to the camera (set by eye in the editor, 2026-12-20)
 a = [x for x in eas.get_all_level_actors() if x.get_actor_label() == 'Evidence_C12_Ash'][0]
 a.tags = ['C12', 'Evidence', 'ASHTRAY']
 for comp in a.get_components_by_class(unreal.StaticMeshComponent):
