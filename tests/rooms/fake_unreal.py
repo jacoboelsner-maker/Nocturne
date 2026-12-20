@@ -124,6 +124,15 @@ class FakeActor(object):
     def attach_to_actor(self, parent, socket, a, b, c, weld):
         self.parent = parent
 
+    def get_actor_location(self):
+        return Vector(self.loc.x, self.loc.y, self.loc.z)
+
+    def get_actor_rotation(self):
+        return Rotator(self.rot.roll, self.rot.pitch, self.rot.yaw)
+
+    def get_cine_camera_component(self):
+        return self.component
+
     def get_actor_bounds(self, only_colliding):
         # imported meshes: pivot at the centre of the base, as most furniture exports are
         e = self.obj.extent if isinstance(self.obj, FakeMesh) else (50.0, 50.0, 50.0)
@@ -148,6 +157,123 @@ class FakeActor(object):
         return [(self.loc.x + x * c - y * s, self.loc.y + x * s + y * c) for x, y in pts], z0, z1
 
 
+# ---- a small Sequencer: it records what a script keys, so shot lists can be checked. It does not prove
+# that Unreal's Sequencer accepts the same calls. ----
+class FrameRate(object):
+    def __init__(self, numerator=24, denominator=1):
+        self.numerator, self.denominator = numerator, denominator
+
+
+class FrameNumber(object):
+    def __init__(self, value=0):
+        self.value = int(value)
+
+
+class Props(object):
+    def __init__(self, *a, **k):
+        self.props = dict(k)
+
+    def set_editor_property(self, k, v):
+        self.props[k] = v
+
+    def get_editor_property(self, k):
+        return self.props.get(k)
+
+
+class FakeChannel(object):
+    def __init__(self):
+        self.keys = []
+
+    def add_key(self, time, new_value, sub_frame=0.0, time_unit=None, interpolation=None):
+        if not isinstance(time, FrameNumber):
+            raise Exception('add_key wants a FrameNumber')
+        self.keys.append((time.value, new_value))
+
+
+class FakeSection(Props):
+    def __init__(self, n):
+        Props.__init__(self)
+        self.range, self.channels, self.camera = None, [FakeChannel() for _ in range(n)], None
+
+    def set_range(self, a, b):
+        if not b > a:
+            raise Exception('empty section range')
+        self.range = (a, b)
+
+    def get_all_channels(self):
+        return self.channels
+
+    def set_camera_binding_id(self, b):
+        self.camera = b
+
+    def set_completion_mode(self, m):
+        self.props['completion_mode'] = m
+
+
+class FakeTrack(object):
+    CHANNELS = {'MovieScene3DTransformTrack': 9, 'MovieSceneCameraCutTrack': 0}
+
+    def __init__(self, kind):
+        self.kind, self.sections, self.prop = kind, [], None
+
+    def add_section(self):
+        s = FakeSection(self.CHANNELS.get(self.kind, 1))
+        self.sections.append(s)
+        return s
+
+    def set_property_name_and_path(self, name, path):
+        self.prop = path
+
+
+class FakeBinding(object):
+    def __init__(self, obj):
+        self.obj, self.tracks, self.parent = obj, [], None
+
+    def add_track(self, cls):
+        t = FakeTrack(cls._kind)
+        self.tracks.append(t)
+        return t
+
+    def set_parent(self, b):
+        self.parent = b
+
+
+class FakeSequence(object):
+    def __init__(self, path):
+        self.path, self.bindings, self.tracks, self.marked = path, [], [], []
+        self.rate, self.start, self.end = None, None, None
+
+    def set_display_rate(self, r):
+        self.rate = r
+
+    def get_tick_resolution(self):
+        return FrameRate(24000, 1)
+
+    def set_playback_start(self, f):
+        self.start = f
+
+    def set_playback_end(self, f):
+        self.end = f
+
+    def add_possessable(self, obj):
+        if obj is None:
+            raise Exception('add_possessable(None)')
+        b = FakeBinding(obj)
+        self.bindings.append(b)
+        return b
+
+    def add_track(self, cls):
+        t = FakeTrack(cls._kind)
+        self.tracks.append(t)
+        return t
+
+    def get_binding_id(self, b):
+        return b
+
+    def add_marked_frame(self, mf):
+        self.marked.append((mf.props['frame_number'].value, mf.props['label']))     # in ticks, as Unreal keeps them
+
+
 class World(object):
     """One fake level and one fake content folder."""
 
@@ -155,6 +281,7 @@ class World(object):
         self.actors = []
         self.installed = installed        # 'none' or 'all': are the free Fab meshes in the project?
         self.created = set()
+        self.sequences = {}
         self.saved = 0
 
     def exists(self, path):
@@ -184,6 +311,8 @@ def make(world):
     u = MagicMock()
     u.Vector, u.Rotator, u.Name = Vector, Rotator, Name
     u.LinearColor = u.Vector4 = u.Text = Simple
+    u.FrameNumber, u.FrameRate = FrameNumber, FrameRate
+    u.MovieSceneMarkedFrame = u.CameraFilmbackSettings = u.CameraFocusSettings = Props
 
     class EAS(object):
         def get_all_level_actors(self):
@@ -228,7 +357,9 @@ def make(world):
         subs[marker] = cls()
     u.get_editor_subsystem = lambda c: subs[c]
     for k in ('PointLight', 'DirectionalLight', 'SkyLight', 'SkyAtmosphere', 'ExponentialHeightFog', 'PostProcessVolume',
-              'PlayerStart', 'NavMeshBoundsVolume', 'TargetPoint', 'SpotLight', 'RectLight', 'StaticMeshActor'):
+              'PlayerStart', 'NavMeshBoundsVolume', 'TargetPoint', 'SpotLight', 'RectLight', 'StaticMeshActor', 'CineCameraActor',
+              'LevelSequence', 'MovieSceneCameraCutTrack', 'MovieScene3DTransformTrack', 'MovieSceneFloatTrack',
+              'MovieSceneFadeTrack', 'MovieSceneVisibilityTrack'):
         setattr(u, k, type(k, (), {'_kind': k}))
 
     def load_asset(path):
@@ -263,12 +394,23 @@ def make(world):
         def save_asset(p):
             pass
 
+        @staticmethod
+        def delete_asset(p):
+            world.sequences.pop(p, None)
+            world.created.discard(p)
+
     u.EditorAssetLibrary = EAL
 
     tools = MagicMock()
 
     def create_asset(name, folder, cls, factory):
-        world.created.add(folder.rstrip('/') + '/' + name)
+        path = folder.rstrip('/') + '/' + name
+        world.created.add(path)
+        if getattr(cls, '_kind', '') == 'LevelSequence':
+            if path in world.sequences:
+                raise Exception('create_asset: %s already exists' % path)
+            world.sequences[path] = FakeSequence(path)
+            return world.sequences[path]
         return MagicMock()
 
     tools.create_asset = create_asset
@@ -279,7 +421,7 @@ def make(world):
 def run(world, files, extra=None):
     """Concatenates the files the way the editor runner does and executes them. Returns the last expression."""
     import ast
-    src = '\n'.join(open(f).read() for f in files)
+    src = '\n'.join(open(f, encoding='utf-8').read() for f in files)
     tree = ast.parse(src)
     last = tree.body.pop() if isinstance(tree.body[-1], ast.Expr) else None
     g = {'unreal': make(world), '__name__': 'room_script'}

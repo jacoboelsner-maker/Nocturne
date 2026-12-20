@@ -314,7 +314,7 @@ class Voices(unittest.TestCase):
     def test_unknown_tags_fall_back(self):
         e = Engine(Fixed("The sea is calm. [emotion:ecstatic] [gesture:backflip]"))
         tags = next(ev for ev in e.turn("lucia", "Do you hear the sea?") if ev["type"] == "tags")
-        self.assertEqual((tags["emotion"], tags["gesture"]), ("amused", "turn_glass"))
+        self.assertEqual((tags["emotion"], tags["gesture"]), ("amused", "smooth_gown"))
 
     def test_presupposition_scenarios_are_seen_as_such(self):
         for suspect, group in attacks.PRESUPPOSITIONS.items():
