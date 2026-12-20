@@ -315,6 +315,7 @@ MI_Rug_Navy MI_Limestone_Weathered MI_Brick_Soot MI_Iron_White MI_Paving_Stone''
 def make(world):
     """Returns a module-like object to pass to the scripts as `unreal`."""
     u = MagicMock()
+    u.SystemLibrary.line_trace_single.return_value = None      # no collision here: a trace hits nothing (dress_parlor.py's shelf search)
     u.Vector, u.Rotator, u.Name = Vector, Rotator, Name
     u.LinearColor = u.Vector4 = u.Text = Simple
     u.FrameNumber, u.FrameRate = FrameNumber, FrameRate
