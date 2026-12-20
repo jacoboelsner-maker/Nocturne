@@ -219,7 +219,7 @@ time, the same pieces belong inside their Blueprint.
 Nico's pair. It must be rebuilt from the same three shapes (`STOPPER` in the values file), or reveal R5
 is weakened: task M5-P10.
 
-Two more small things, owed and not scripted (task M4-P10):
+Two more small things, owed and not scripted (task M4-P13):
 
 - **Nico's stains:** three small decals (ink) on the right thumb, index and middle fingertips and a faint
   amber one on each hand, each attached to the last finger bone so it moves with the hand. Whether MetaHuman
