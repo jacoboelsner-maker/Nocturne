@@ -97,9 +97,9 @@ if ($problem) {
 $out.ran = $true
 
 # ---- 3. The tests
-$manifest = Read-JsonFile (Join-Path $script:NocturneRepo ($Manifest -replace '/', '\'))
-if (-not $manifest -or -not $manifest.tests) { $out.errors += "No tests found in $Manifest." }
-foreach ($t in $manifest.tests) {
+$testList = Read-JsonFile (Join-Path $script:NocturneRepo ($Manifest -replace '/', '\'))
+if (-not $testList -or -not $testList.tests) { $out.errors += "No tests found in $Manifest." }
+foreach ($t in $testList.tests) {
     if ($Only.Count -gt 0 -and $Only -notcontains $t.id) { continue }
     $file = Join-Path $script:NocturneRepo ($t.file -replace '/', '\')
     $resultFile = Join-Path $OutDir ("test-" + $t.id + ".json")
