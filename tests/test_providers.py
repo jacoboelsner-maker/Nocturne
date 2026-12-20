@@ -61,6 +61,7 @@ class FakeService(BaseHTTPRequestHandler):
     # The same stand-in also answers as Ollama (the free AI on the player's PC): what it has
     # downloaded, what it has loaded (name -> memory size), and every question about either.
     pulled, loaded, asked = ["gemma4:12b"], {"gemma4:12b": 8192}, []
+    pulls, unloads, pull_fails = [], [], False
 
     def do_GET(self):
         cls = type(self)
@@ -107,6 +108,30 @@ class FakeService(BaseHTTPRequestHandler):
     def do_POST(self):
         cls = type(self)
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        if self.path == "/api/chat" and body.get("keep_alive") == 0 and not body.get("messages"):
+            cls.unloads.append(body["model"])       # "let the model go": not a question, so not in `seen`
+            cls.loaded.pop(body["model"], None)
+            return self.answer((200, {"model": body["model"], "done": True, "done_reason": "unload"}))
+        if self.path == "/api/pull":                # a download, in two halves, then the model is there
+            cls.pulls.append(body["model"])
+            self.send_response(200)
+            self.send_header("Content-Type", "application/x-ndjson")
+            self.end_headers()
+            steps = [{"status": "pulling manifest"},
+                     {"status": "pulling aaa", "digest": "aaa", "total": 1000, "completed": 500}]
+            if cls.pull_fails:
+                steps.append({"error": "pull model manifest: connection reset"})
+            else:
+                steps += [{"status": "pulling aaa", "digest": "aaa", "total": 1000, "completed": 1000},
+                          {"status": "verifying sha256 digest"}, {"status": "success"}]
+            for i, step in enumerate(steps):
+                self.wfile.write((json.dumps(step) + "\n").encode())
+                self.wfile.flush()
+                if i == 1 and cls.gate:
+                    cls.gate.wait(5)
+            if not cls.pull_fails:
+                cls.pulled.append(body["model"])
+            return
         if self.path == "/api/chat":
             cls.seen.append({"path": self.path, "body": body, "headers": {k.lower(): v for k, v in self.headers.items()}})
             step = cls.script[min(len(cls.seen) - 1, len(cls.script) - 1)]
@@ -177,7 +202,7 @@ class FakeClaude(FakeService):
 
 class Served(unittest.TestCase):
     def serve(self, handler=FakeService, script=None, gate=None):
-        cls = type("Scripted", (handler,), {"script": script or [("ok", LINE)], "seen": [], "gate": gate, "asked": [],
+        cls = type("Scripted", (handler,), {"script": script or [("ok", LINE)], "seen": [], "gate": gate, "asked": [], "pulls": [], "unloads": [], "pull_fails": False,
                                             "pulled": ["gemma4:12b"], "loaded": {"gemma4:12b": 8192}})
         srv = ThreadingHTTPServer(("127.0.0.1", 0), cls)
         threading.Thread(target=srv.serve_forever, args=(0.02,), daemon=True).start()
@@ -627,8 +652,8 @@ class Settings(Served):
         self.assertTrue(r["void"])
         problem = r["events"][1]                                # the card names what is missing: Ollama
         self.assertEqual((problem["kind"], problem["action"]), ("local_off", "settings"))
-        self.assertIn("Ollama", problem["message"])
-        self.assertIn("key in Settings", problem["message"])
+        self.assertIn("Set up the free AI", problem["message"])
+        self.assertIn("key", problem["message"])
 
     def test_with_no_key_the_game_falls_back_to_the_ai_on_this_pc(self):
         url, fake = self.serve()
@@ -642,6 +667,7 @@ class Settings(Served):
         self.assertEqual(fake.seen[-1]["body"]["model"], "gpt-6-luna")
         ai.forget("openai")                                     # and removing it falls back again
         self.assertEqual(ai.using, "local")
+        ai.provider()._warming.join(5)                          # the key let the model go; it is loaded again
         Engine(ai).say("lucia", "What did you drink tonight?")
         self.assertEqual(fake.seen[-1]["path"], "/api/chat")
 

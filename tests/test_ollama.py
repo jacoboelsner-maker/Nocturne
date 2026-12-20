@@ -8,18 +8,21 @@ every other route. How gemma4 acts as a suspect is for the live run on the PC.
 from __future__ import annotations
 
 import json
+import os
 import tempfile
 import time
 import unittest
+import urllib.error
 import urllib.request
 from pathlib import Path
+from unittest import mock
 
-from tools.suspect_brain import Engine, case_data as case, keystore, server
+from tools.suspect_brain import Engine, case_data as case, keystore, local_setup, server
 from tools.suspect_brain.accusation import build_request as judge_request, precheck
 from tools.suspect_brain.player_ai import PlayerAI
 from tools.suspect_brain.providers import make
 from tools.suspect_brain.providers.errors import LOCAL, SETUP, TEXT, ProviderError
-from tools.suspect_brain.providers.ollama import DEFAULT_MODEL, NUM_CTX, OllamaProvider, tidy
+from tools.suspect_brain.providers.ollama import DEFAULT_MODEL, MODELS, NUM_CTX, OllamaProvider, choose, tidy
 from tools.suspect_brain.providers.openai_compat import OpenAICompatProvider
 
 from tests.test_providers import LINE, REFUSED_TIMEOUT, FakeService, Served, request_for
@@ -196,6 +199,152 @@ class Ollama(Served):
         self.assertEqual(len(fake.seen), 1)
         self.assertEqual(p.status(), {"state": "ready", "model": DEFAULT_MODEL})
 
+    # ------------------------------------------------------------ which model, for which PC
+    def test_the_model_is_chosen_by_what_is_there_and_what_the_card_can_hold(self):
+        big, small = (m["id"] for m in MODELS)
+        self.assertEqual(choose([big, small], 8)["model"], big)             # already downloaded wins, whatever the card
+        self.assertEqual(choose([small + ""], 24), {"model": small, "have": True, "fits": True, "download_gb": 4.6})
+        self.assertEqual(choose([], 24)["model"], big)
+        self.assertEqual(choose([], 11.9)["model"], big)                    # a "12 GB" card reports a little less
+        self.assertEqual(choose([], 8)["model"], small)
+        self.assertEqual(choose(["llama3.1:8b"], None), {"model": small, "have": False, "fits": True, "download_gb": 4.6})
+        self.assertFalse(choose([], 6)["fits"])                             # too small for either: advise a key
+        self.assertTrue(choose([small], 6)["fits"])                         # but what they already have, they may try
+
+    def test_a_small_card_is_offered_the_small_model_and_plays_on_it(self):
+        p, fake = self.local(loaded={}, pulled=[], wait=False, vram_gb=8)
+        self.assertEqual(p.status(), {"state": "no_model", "model": "gemma4:e2b"})
+        self.assertEqual(self.kind_of(p).kind, "no_model")
+        p.pull()                                                            # the player pressed the button
+        p._pulling.join(5)
+        settle(p)
+        self.assertEqual((fake.pulls, fake.loaded), (["gemma4:e2b"], {"gemma4:e2b": NUM_CTX}))     # downloaded, then loaded
+        self.assertEqual(p.status()["state"], "ready")
+        list(p.stream(request_for()))
+        self.assertEqual(fake.seen[-1]["body"]["model"], "gemma4:e2b")
+
+    def test_a_download_shows_its_progress_and_questions_are_handed_back_meanwhile(self):
+        import threading
+        gate = threading.Event()
+        p, fake = self.local(loaded={}, pulled=[], wait=False, vram_gb=16, gate=gate)
+        p.pull(); p.pull()                                                  # pressing twice is one download
+        for _ in range(100):
+            if p.status().get("percent") == 50:
+                break
+            time.sleep(0.02)
+        self.assertEqual(p.status(), {"state": "pulling", "model": DEFAULT_MODEL, "percent": 50})
+        self.assertEqual(self.kind_of(p).kind, "loading")
+        gate.set()
+        p._pulling.join(5)
+        self.assertEqual(fake.pulls, [DEFAULT_MODEL])
+        self.assertEqual(p.status()["state"], "ready")
+
+    def test_a_download_that_fails_says_so_and_can_be_pressed_again(self):
+        p, fake = self.local(loaded={}, pulled=[], wait=False, vram_gb=16)
+        fake.pull_fails = True
+        p.pull()
+        p._pulling.join(5)
+        self.assertEqual(p.status(), {"state": "no_model", "model": DEFAULT_MODEL, "download_failed": "busy"})
+        fake.pull_fails = False
+        p.pull()
+        p._pulling.join(5)
+        self.assertEqual(p.status()["state"], "ready")
+
+    def test_a_card_too_small_for_any_model_is_told_to_use_a_key(self):
+        p, fake = self.local(loaded={}, pulled=[], wait=False, vram_gb=4)
+        self.assertEqual(p.status()["state"], "too_small")
+        e = self.kind_of(p)
+        self.assertEqual(e.kind, "too_small")
+        self.assertIn("key", e.message)
+        self.assertEqual(fake.seen, [])
+        p.warm(wait=True)
+        self.assertEqual((fake.seen, fake.pulls), ([], []))                # nothing is downloaded or loaded unasked
+
+    def test_a_small_card_with_the_big_model_on_disk_moves_down_to_the_small_one(self):
+        full = (500, {"error": "model requires more system memory (9.1 GiB) than is available (5.2 GiB)"})
+        big, small = (m["id"] for m in MODELS)
+        p, fake = self.local(script=[full, ("ok", LINE), ("ok", LINE)], loaded={}, pulled=[big], wait=False, vram_gb=8)
+        self.assertEqual(self.kind_of(p).kind, "loading")           # it tries what is there
+        settle(p)
+        self.assertEqual(p.status(), {"state": "no_model", "model": small})     # and then offers the one meant for this card
+        self.assertEqual(self.kind_of(p).kind, "no_model")          # never "getting ready" and "cannot run it" by turns
+        p.pull()
+        p._pulling.join(5)
+        self.assertEqual((fake.pulls, p.status()["state"]), ([small], "ready"))
+        # with the small one already on disk too, it simply uses it
+        p, fake = self.local(script=[full, ("ok", LINE), ("ok", LINE)], loaded={}, pulled=[big, small], wait=False, vram_gb=8)
+        self.kind_of(p)
+        settle(p)
+        self.kind_of(p)
+        settle(p)
+        self.assertEqual(p.status(), {"state": "ready", "model": small})
+
+    def test_the_model_is_never_swapped_in_the_middle_of_a_night(self):
+        big, small = (m["id"] for m in MODELS)
+        p, fake = self.local(loaded={small: NUM_CTX}, pulled=[small], wait=False, vram_gb=8)
+        list(p.stream(request_for()))
+        fake.pulled.append(big)                                     # something else on the PC downloads the big one
+        p._ready_until = 0
+        self.assertEqual(p.status(), {"state": "ready", "model": small})
+        list(p.stream(request_for()))
+        self.assertEqual([x["body"]["model"] for x in fake.seen], [small, small])
+
+    def test_a_key_chosen_while_the_model_is_loading_or_downloading_still_gets_its_memory_back(self):
+        p, fake = self.local(loaded={}, wait=False)
+        p.unload()                                                  # the key was pasted first...
+        p._released = True
+        p._load()                                                   # ...and the load that was running finishes after it
+        p._unloading.join(5)
+        self.assertEqual(fake.loaded, {})
+        self.assertNotEqual(p.status()["state"], "ready")
+        p, fake = self.local(loaded={}, pulled=[], wait=False, vram_gb=16)      # the same for a download
+        p.pull()
+        p.unload()
+        p._pulling.join(5)
+        self.assertEqual((fake.pulls, fake.loaded), ([DEFAULT_MODEL], {}))     # downloaded, as asked, but not loaded
+
+    def test_a_key_and_straight_back_never_leaves_a_question_waiting_on_a_model_that_has_gone(self):
+        p, fake = self.local(wait=False)
+        list(p.stream(request_for()))
+        p.unload()                                                  # a key...
+        p.warm(wait=True)                                           # ...and straight back to the free AI
+        self.assertEqual((fake.unloads, fake.loaded), ([DEFAULT_MODEL], {DEFAULT_MODEL: NUM_CTX}))     # let go, then loaded again
+        self.assertEqual("".join(p.stream(request_for())), "Campari soda at dinner. [emotion:calm]")
+
+    def test_nothing_is_ever_downloaded_without_being_asked(self):
+        p, fake = self.local(loaded={}, pulled=[], wait=False, vram_gb=16)
+        p.warm(wait=True)
+        self.kind_of(p)
+        self.assertEqual(fake.pulls, [])
+
+    def test_an_installed_ollama_that_is_not_running_is_started(self):
+        url, fake = self.serve(FakeService)
+        fake.loaded = {}
+        p = OllamaProvider(base_url="http://127.0.0.1:9", timeout=REFUSED_TIMEOUT, wait=False)
+        started = []
+
+        def starter():                              # stands in for local_setup.start_ollama
+            started.append(1)
+            p.base_url = url
+            return True
+        p.starter = starter
+        self.assertEqual(self.kind_of(p).kind, "local_off")
+        p.warm(wait=True)
+        self.assertEqual((started, fake.loaded), ([1], {DEFAULT_MODEL: NUM_CTX}))
+        # a custom address is never "started": the helper only ever starts Ollama's own
+        self.assertIsNone(OllamaProvider(base_url=url, starter=starter).starter)
+
+    def test_letting_the_model_go(self):
+        p, fake = self.local()
+        list(p.stream(request_for()))
+        p.unload()
+        for _ in range(100):
+            if fake.unloads:
+                break
+            time.sleep(0.02)
+        self.assertEqual((fake.unloads, fake.loaded), ([DEFAULT_MODEL], {}))
+        self.assertEqual(len(fake.seen), 1)
+
     def test_while_loaded_the_game_does_not_ask_ollama_about_it_on_every_line(self):
         p, fake = self.local()
         for _ in range(3):
@@ -213,13 +362,14 @@ class Ollama(Served):
         e = self.kind_of(p)
         self.assertEqual((e.kind, e.to_dict()["action"]), ("local_off", "settings"))
         self.assertEqual(p.status()["state"], "off")
-        self.assertIn("Ollama", e.message)
+        self.assertIn("Set up the free AI", e.message)              # the card points at the one button, and at a key
+        self.assertIn("key", e.message)
 
     def test_the_model_is_not_downloaded(self):
         p, fake = self.local(loaded={}, pulled=["llama3.1:8b"], wait=False)
         e = self.kind_of(p)
         self.assertEqual(e.kind, "no_model")
-        self.assertIn(f"ollama pull {DEFAULT_MODEL}", e.message)     # the card names the one thing to type
+        self.assertIn("Set up the free AI", e.message)
         self.assertEqual(fake.seen, [])                             # and nothing was asked of a model that is not there
         # Ollama's own refusal, should the model vanish between the look and the question
         p, _ = self.local(script=[(404, {"error": 'model "gemma4:12b" not found, try pulling it first'})])
@@ -227,7 +377,8 @@ class Ollama(Served):
 
     def test_a_pc_that_cannot_hold_the_model(self):
         full = (500, {"error": "model requires more system memory (9.1 GiB) than is available (5.2 GiB)"})
-        p, fake = self.local(script=[full, ("ok", LINE), ("ok", LINE)], loaded={}, wait=False)
+        # a card known to be big enough: the game was starting beside it, so it is worth another try
+        p, fake = self.local(script=[full, ("ok", LINE), ("ok", LINE)], loaded={}, wait=False, vram_gb=16)
         self.assertEqual(self.kind_of(p).kind, "loading")
         settle(p)
         e = self.kind_of(p)                                         # once the load has failed for that reason, say so
@@ -349,7 +500,7 @@ class NoKeyMeansTheFreeAI(Served):
         self.fake.loaded = {}
         server.PROVIDER = self.ai
         self.addCleanup(setattr, server, "PROVIDER", None)
-        self.assertEqual(server.local_status(), {"using": True, "state": "asleep", "model": DEFAULT_MODEL})
+        self.assertEqual((server.local_status()["using"], server.local_status()["state"]), (True, "asleep"))
         server.warm_up()                                            # what server.main and the launcher call
         settle(self.ai.provider())
         self.assertEqual(self.fake.seen[0]["body"]["stream"], False)
@@ -388,9 +539,148 @@ class NoKeyMeansTheFreeAI(Served):
         self.addCleanup(srv.shutdown)
         base = f"http://127.0.0.1:{srv.server_address[1]}"
         with urllib.request.urlopen(base + "/ai/local", timeout=5) as resp:
-            self.assertEqual(json.loads(resp.read()), {"using": True, "state": "ready", "model": DEFAULT_MODEL})
+            got = json.loads(resp.read())
+        self.assertEqual((got["using"], got["state"], got["model"], got["download_gb"]), (True, "ready", DEFAULT_MODEL, 8.0))
+        self.assertEqual(got["download_page"], "https://ollama.com/download")
         with urllib.request.urlopen(base + "/bp/local", timeout=5) as resp:
-            self.assertEqual(resp.read().decode().split("<t>"), ["local", "1", "ready", DEFAULT_MODEL])
+            self.assertEqual(resp.read().decode().split("<t>")[:4], ["local", "1", "ready", DEFAULT_MODEL])
+        # the button: with the model missing it starts the download, and only on POST
+        self.fake.loaded.clear(); self.fake.pulled.clear()
+        self.ai.provider().vram_gb = 16
+        with self.assertRaises(urllib.error.HTTPError):
+            urllib.request.urlopen(base + "/bp/local/setup", timeout=5)
+        req = urllib.request.Request(base + "/ai/local/setup", data=b"{}")
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            self.assertEqual(json.loads(resp.read())["state"], "pulling")
+        self.ai.provider()._pulling.join(5)
+        settle(self.ai.provider())
+        self.assertEqual(self.fake.pulls, [DEFAULT_MODEL])
+        with urllib.request.urlopen(urllib.request.Request(base + "/bp/local/setup", data=b""), timeout=5) as resp:
+            self.assertEqual(resp.read().decode().split("<t>")[2], "ready")
+        self.fake.loaded.clear(); self.fake.pulled.clear()          # a download that stops is said on the line too
+        self.fake.pull_fails = True
+        p = self.ai.provider()
+        p._pinned, p._ready_until = False, 0
+        p.pull()
+        p._pulling.join(5)
+        with urllib.request.urlopen(base + "/bp/local", timeout=5) as resp:
+            fields = resp.read().decode().split("<t>")
+        self.assertEqual((fields[2], fields[7]), ("no_model", "1"))
+
+    def test_setup_tells_a_pc_without_ollama_where_to_get_it_and_installs_nothing(self):
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        ai = PlayerAI(store=keystore.MemoryStore(), settings_path=Path(d.name) / "ai.json",
+                      factory=lambda name, **kw: make(name, base_url="http://127.0.0.1:9", timeout=REFUSED_TIMEOUT, **kw))
+        ai._installed = lambda: False
+        got = ai.local_setup()
+        self.assertEqual((got["state"], got["download_page"]), ("not_installed", "https://ollama.com/download"))
+        ai._installed = lambda: True                # installed, not running: setup starts it
+        self.assertEqual(ai.local_setup()["state"], "loading")
+
+    def test_with_a_key_in_use_the_button_still_downloads_the_right_model_once_and_shows_it(self):
+        import threading
+        self.ai.save("openai", "sk-test-SECRET-0123456789abcdef")
+        self.fake.loaded.clear(); self.fake.pulled.clear()
+        self.fake.gate = gate = threading.Event()
+        self.ai._local().vram_gb = 8                                # a small card
+        self.assertEqual(self.ai.local_status()["model"], "gemma4:e2b")
+        self.ai.local_setup(); self.ai.local_setup()                # pressed twice
+        for _ in range(100):
+            if self.ai.local_status().get("percent") == 50:
+                break
+            time.sleep(0.02)
+        got = self.ai.local_status()                                # a later look still sees the download
+        self.assertEqual((got["state"], got["percent"], got["using"]), ("pulling", 50, False))
+        gate.set()
+        self.ai._local()._pulling.join(5)
+        self.assertEqual(self.fake.pulls, ["gemma4:e2b"])           # the small model, once
+        self.assertEqual(self.fake.loaded, {})                      # and not loaded: the key is what answers
+        self.ai.forget("openai")                                    # back to the free AI: now it loads
+        settle(self.ai.provider())
+        self.assertEqual(self.fake.loaded, {"gemma4:e2b": NUM_CTX})
+
+    def test_choosing_a_key_gives_the_graphics_memory_back(self):
+        Engine(self.ai).say("lucia", "What did you drink tonight?")
+        self.ai.save("openai", "sk-test-SECRET-0123456789abcdef")
+        for _ in range(100):
+            if self.fake.unloads:
+                break
+            time.sleep(0.02)
+        self.assertEqual((self.fake.unloads, self.fake.loaded), ([DEFAULT_MODEL], {}))
+        self.ai.select("openai", "best")            # already on a key: nothing more to let go
+        time.sleep(0.1)
+        self.assertEqual(len(self.fake.unloads), 1)
+
+
+class WhatThisPcHas(unittest.TestCase):
+    """local_setup.py: the only code that looks for, or starts, a program on the player's PC."""
+
+    def setUp(self):
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        self.dir = Path(d.name).resolve()
+        self.name = "ollama.exe" if os.name == "nt" else "ollama"
+
+    def test_a_program_planted_beside_the_game_is_never_found(self):
+        (self.dir / self.name).write_text("planted")
+        old = os.getcwd()
+        os.chdir(self.dir)
+        self.addCleanup(os.chdir, old)
+        for path in ("", ".", str(self.dir), os.pathsep.join([".", "relative/bin", str(self.dir)])):
+            self.assertIsNone(local_setup.find_ollama({"PATH": path}), path)
+        self.assertFalse(local_setup.start_ollama("ollama", popen=self.fail))      # a bare name is never run
+
+    def test_ollama_is_found_in_its_own_folder_or_on_the_path(self):
+        other = self.dir / "bin"
+        other.mkdir()
+        (other / self.name).write_text("x")
+        self.assertEqual(local_setup.find_ollama({"PATH": str(other)}), str(other / self.name))
+        home = self.dir / "Programs" / "Ollama"
+        home.mkdir(parents=True)
+        (home / "ollama.exe").write_text("x")
+        self.assertEqual(local_setup.find_ollama({"LOCALAPPDATA": str(self.dir), "PATH": str(other)}), str(home / "ollama.exe"))
+        self.assertIsNone(local_setup.find_ollama({"PATH": str(self.dir / "nowhere")}))
+
+    def test_starting_it_runs_exactly_ollama_serve_and_hands_over_no_keys(self):
+        calls = []
+        exe = str(self.dir / self.name)
+        with mock.patch.dict(os.environ, {"NOCTURNE_OPENAI_KEY": "sk-secret", "ANTHROPIC_API_KEY": "sk-ant-secret"}):
+            self.assertTrue(local_setup.start_ollama(exe, popen=lambda cmd, **kw: calls.append((cmd, kw))))
+        cmd, kw = calls[0]
+        self.assertEqual(cmd, [exe, "serve"])
+        self.assertNotIn("sk-secret", json.dumps(kw["env"]))
+        self.assertNotIn("sk-ant-secret", json.dumps(kw["env"]))
+        self.assertEqual(kw["cwd"], str(self.dir))
+
+        def refuse(cmd, **kw):
+            raise OSError("no")
+        self.assertFalse(local_setup.start_ollama(exe, popen=refuse))
+        with mock.patch.object(local_setup, "find_ollama", lambda: None):
+            self.assertFalse(local_setup.start_ollama(popen=self.fail))            # nothing installed: nothing started
+
+    def test_graphics_memory_is_read_once(self):
+        looks = []
+
+        def fake():
+            looks.append(1)
+            return 11.9
+        with mock.patch.object(local_setup, "_nvidia", fake), mock.patch.object(local_setup, "_vram", []):
+            self.assertEqual((local_setup.video_memory_gb(), local_setup.video_memory_gb()), (11.9, 11.9))
+        self.assertEqual(len(looks), 1)
+
+    @unittest.skipIf(os.name == "nt", "on Windows nvidia-smi is only ever taken from System32")
+    def test_nvidia_smi_is_parsed_and_never_taken_from_the_working_folder(self):
+        tool = self.dir / "nvidia-smi"
+        tool.write_text("x")
+
+        class Out:
+            stdout = "8192\n12288\n"
+        self.assertEqual(local_setup._nvidia(run=lambda *a, **kw: Out, env={"PATH": str(self.dir)}), 12.0)
+        old = os.getcwd()
+        os.chdir(self.dir)
+        self.addCleanup(os.chdir, old)
+        self.assertIsNone(local_setup._nvidia(run=self.fail, env={"PATH": "."}))
 
 
 if __name__ == "__main__":
