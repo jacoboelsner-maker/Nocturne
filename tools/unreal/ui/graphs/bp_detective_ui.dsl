@@ -23,6 +23,9 @@
   (`self.ApplySavedSettings`)
   ; the saved night: where the player stands is reported every minute (SaveNow, below)
   (`KismetSystemLibrary.K2_SetTimer` self "SaveNow" 60.0 true)
+  ; the clock of the night: the helper is told where the player stands and answers with the time (AskClock,
+  ; tools/unreal/clock/bp_detective_clock.dsl, written after this file)
+  (`KismetSystemLibrary.K2_SetTimer` self "AskClock" 2.0 true)
   (`self.ShowTitle`))
 
 ; The player's saved settings take hold when the game starts (tools/suspect_brain/settings.py):
@@ -137,7 +140,8 @@
 ; ---------------------------------------------------------------------------------------------------------------
 ; The saved night (tools/suspect_brain/saves.py, docs/release/SAVE_GAME.md). NOT yet run in the editor.
 ; The helper keeps the notebook, the conversations and what has opened by itself, after every question, look,
-; connection and accusation. All the game adds is where the player stands and the time of night:
+; connection and accusation. All the game adds is where the player stands. (The time of night is the helper's own
+; since the clock was built, tools/suspect_brain/clock.py; the clock= sent below is read and no longer used.)
 ;   SaveNow        tells the helper both. Called when the pause menu opens, every minute by the timer set in
 ;                  ReceiveBeginPlay, and by anything else that wants the place kept (leaving an interview).
 ;                  Before anything has happened in a night the helper answers saved<t>0 and keeps nothing,

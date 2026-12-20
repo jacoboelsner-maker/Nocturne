@@ -20,6 +20,7 @@ class Entry:
     kind: str
     source: str            # "lucia" / "nico" / "enzo" / "look" / "link" / "given"
     quote: str = ""
+    at: float | None = None       # the time of night it was written, minutes since 23:10 (clock.py)
 
 
 @dataclass
@@ -47,6 +48,11 @@ class GameState:
     # Marks real stage directions; the player cannot know or type it.
     token: str = field(default_factory=lambda: secrets.token_hex(4))
     accusations: list = field(default_factory=list)   # one record per accusation made, in order
+    # The clock of the night (clock.py). Minutes since 23:10; only what the detective does moves it.
+    clock: float = 0.0
+    heard: float = 0.0      # the clock's chimes have been played up to here
+    told: float = 0.0       # the hour captions have been shown up to here
+    room: str = ""          # where the player last stood, by the level's floor plan
 
     # -- notebook ---------------------------------------------------------
     def has(self, item_id: str) -> bool:
@@ -57,7 +63,7 @@ class GameState:
         if item_id in self.notebook:
             return None
         item = case.ITEMS[item_id]
-        entry = Entry(item_id, item["title"], item["text"], item["kind"], source, quote)
+        entry = Entry(item_id, item["title"], item["text"], item["kind"], source, quote, self.clock)
         self.notebook[item_id] = entry
         return entry
 
@@ -95,7 +101,8 @@ class GameState:
     @classmethod
     def from_dict(cls, d: dict) -> "GameState":
         d = copy.deepcopy(d)        # the loaded game must not share lists with the data it came from
-        gs = cls(flags=list(d["flags"]), token=d["token"], accusations=list(d.get("accusations", [])))
+        gs = cls(flags=list(d["flags"]), token=d["token"], accusations=list(d.get("accusations", [])),
+                 clock=d.get("clock", 0.0), heard=d.get("heard", 0.0), told=d.get("told", 0.0), room=d.get("room", ""))
         gs.notebook = {k: Entry(**v) for k, v in d["notebook"].items()}
         gs.suspects = {k: SuspectState(**v) for k, v in d["suspects"].items()}
         return gs
