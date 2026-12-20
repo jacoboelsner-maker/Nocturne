@@ -809,7 +809,7 @@ Said outside an interview. Written, so they play with no wait. None carries a cl
 | `room.terrace` | The terrace |
 | `room.lemon_walk` | The lemon walk |
 | `room.study` | The study |
-| `room.hall` | The hall |
+| `room.garden_steps` | The garden steps |
 | `door.study_locked` | Locked. Signor Rinaldi has the key. |
 | `name.lucia` | Lucia Vale |
 | `name.nico` | Nico Serra |

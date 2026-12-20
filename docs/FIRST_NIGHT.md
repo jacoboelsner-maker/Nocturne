@@ -94,4 +94,3 @@ Least sure in 5.9, each named in its graph file: `HitTestInvisible` as the visib
 - **The suspect who speaks up has no voice** and does not turn to the player: it is a subtitle with a name. The voice and the body are other threads' work (VOICE_PIPELINE.md, ANIMATION.md); the route already sends the line's emotion and gesture for them.
 - **The toast is longer.** Arturo's third line grew by about eight seconds. It is still three lines (CASE.md section 1); the audition clip `arturo-OPEN_060.wav` must be rendered again.
 - **The examine view's own keys** (turn, turn the page, put back) are the Inspection System's and are not covered here. Jacob still owes the Esc check there.
-- The third teaching line can still fire on two notes from dressing (bug-hunt note, left for the director).
