@@ -444,9 +444,9 @@ Scripted, not improvised. The detective never speaks: their thoughts are noteboo
 - Sound: [Laughter at the table] *(PROPOSED)*
 - **Arturo**: Do it beautifully. At midnight I shall sit up, take my bow, and tell you who it was. *(PROPOSED)*
 - **Arturo**: And you, Inspector. Before the lights go, walk down to the jetty and look at Capri. A detective should see the whole board before the game begins. *(PROPOSED)*
-- *Stage: Cut to the stone jetty, night. First person. Across the water the lights of Capri. Behind and above, the villa glowing amber on the cliff.*
+- *Stage: Stay on black. The jetty is never shown: the quarter of an hour the detective spends there is told by the time card and the notebook captions alone. The sea is close now, and the dinner is gone.*
 - Card: 22:45
-- *Stage: The villa goes dark, all at once. Moonlight only.*
+- *Stage: Still black. The crickets and the sea, and nothing else: the villa's lights going out is told by the caption, not seen.*
 - Caption: A quarter to eleven. The villa goes dark, on the minute. The programme promised five minutes of it.
 - Caption: You start back up the steps by moonlight. Before you reach the top the lights come on again.
 - Card: 22:58
@@ -455,7 +455,7 @@ Scripted, not improvised. The detective never speaks: their thoughts are noteboo
 - **Lucia** [amused, quick_smile]: Then let us go and weep over him. I am the widow tonight. I have been practising.
 - **Nico** [defensive, rub_fingertips]: Let's go, let's go. Every year the same: he dies, we clap, he bows. Let's have it over with.
 - Card: 23:00
-- *Stage: The study, by the hall door. The tableau exactly as printed: Arturo Vale slumped across his desk, the red silk scarf at his neck. Slow dolly in. The three guests stop on the threshold as an audience does.*
+- *Stage: The study. Its hall door stands open and the three guests come in by it, behind the camera. The tableau exactly as printed: Arturo Vale slumped across his desk, the red silk scarf at his neck. Slow dolly in. The three guests stop on the threshold as an audience does.*
 - Sound: [Applause]
 - **Lucia** [amused, tilt_head]: Arturo! Who has done this to poor Arturo? There. Was that too much? He likes it too much.
 - **Enzo** [warm, open_hand]: Beautifully staged, as ever. Inspector, the body is yours. You have until midnight.
@@ -469,7 +469,7 @@ Scripted, not improvised. The detective never speaks: their thoughts are noteboo
 - **Nico** [shaken, freeze]: No. No, no. Nun è possibile.
 - **Enzo** [calm, still]: Please. Nobody touches him, and nobody touches anything. Come away, all of you.
 - Card: 23:10
-- *Stage: The hall. Enzo turns the key in the study door and puts it in his pocket. Nobody says anything about any other way in.*
+- *Stage: Black. The key turning in the study's hall door is heard, not seen. Enzo's next line is played as he comes back into the parlor with the key, and puts it in his pocket. Nobody says anything about any other way in.*
 - Sound: [A key turns in a lock]
 - **Enzo** [calm, small_smile]: There. The police will want it as it was. The key stays with me until they ask for it.
 - **Nico** [defensive, half_rise]: What police? There is no telephone. The launch is in Capri with the staff.
@@ -608,31 +608,31 @@ Scripted, not improvised. The detective never speaks: their thoughts are noteboo
 *Plays when:* After any final ending scene. The game clock jumps to 06:10 if the accusation came earlier. One block of beats is chosen by ending; the shared beats always play.
 
 - Card: 06:10
-- *Stage: The terrace at first light. The lamps inside are still on and look small. The sea is flat and the colour of slate. A grey launch comes round the point and makes for the stone jetty. The launch, its engine and boots on stone are all that is seen and heard of the police: no faces, no voices.*
+- *Stage: The terrace at first light. The lamps inside are still on and look small. The sea is flat and the colour of slate. From the balustrade, far off, a grey launch comes round the point. The launch, its engine and boots on stone are all that is seen and heard of the police: no faces, no voices. The jetty is never shown, and whoever leaves the villa leaves by the garden steps.*
 - Sound: [A launch engine, far off, coming nearer]
 - Caption: First light. The crickets have stopped. A grey launch rounds the point from Capri.
 - Sound: [The engine cuts. Boots on the jetty steps]
 - Caption: Ten past six. The night is over, and the game with it.
-- *Stage: Enzo is already on the jetty, alone, in his white dinner jacket, hands folded, waiting as a man waits for a train. On the card table in the parlor, four role cards and a gold lighter.* *(ending THE_TRUTH)*
+- *Stage: The card table in the parlor, and nothing else: four role cards face up, L'ASSASSINO among them, and a gold lighter. A slow move in. Enzo is not seen.* *(ending THE_TRUTH)*
 - Card: Enzo Rinaldi gave his statement on the jetty, in full, and asked only that the figures be typed correctly. *(ending THE_TRUTH)*
 - Card: Nocturne was presented in Paris in October. Two names appeared on it. *(ending THE_TRUTH; PROPOSED)*
 - Card: Arturo Vale was murdered at his own party eight times. Once, it was solved. *(ending THE_TRUTH)*
-- *Stage: Enzo walks down the jetty steps alone to the waiting launch, unhurried, as if seeing guests to their boat. He does not look back at the villa.* *(ending ENOUGH)*
+- *Stage: From the terrace, Enzo goes down the garden steps alone, unhurried, as if seeing guests to their boat. He does not look back at the villa.* *(ending ENOUGH)*
 - Card: Enzo Rinaldi left the island at ten past six, under arrest, with perfect manners. *(ending ENOUGH)*
 - Card: The trial will be hard. Nobody has yet told the court why he should have wanted his oldest friend dead. *(only if missing:why; ending ENOUGH)*
 - Card: The trial will be hard. Nobody has yet put him in that room in the dark. *(only if missing:when; ending ENOUGH)*
 - Card: The trial will be hard. Nobody has yet put the scarf in his hands. *(only if missing:how; ending ENOUGH)*
 - Card: The trial will be hard. *(not if missing:why, missing:when, missing:how; ending ENOUGH)*
 - Card: He has engaged the best advocate in Milan. *(ending ENOUGH)*
-- *Stage: The launch leaves again with its statements. Enzo stands at the head of the jetty steps and watches it go, then turns back to the house as its host.* *(ending NOT_ENOUGH)*
+- *Stage: Enzo stands at the head of the garden steps and watches the sea, where the launch is leaving with its statements. Then he turns back to the house as its host.* *(ending NOT_ENOUGH)*
 - Card: The Carabinieri took four statements and nobody else. *(ending NOT_ENOUGH)*
 - Card: No charge was brought for the death of Arturo Vale. *(ending NOT_ENOUGH)*
 - Card: Enzo Rinaldi runs Casa Vale. *(ending NOT_ENOUGH)*
-- *Stage: Lucia goes down the jetty steps in the midnight-blue gown, chin up, playing it for a camera that is not there.* *(ending WRONG_LUCIA)*
+- *Stage: From the terrace, Lucia goes down the garden steps in the midnight-blue gown, chin up, playing it for a camera that is not there.* *(ending WRONG_LUCIA)*
 - Card: Lucia Vale left the island at ten past six, between two Carabinieri. *(ending WRONG_LUCIA)*
 - Card: The illustrated weeklies had their cover for a month. It was the best notice of her career. *(ending WRONG_LUCIA)*
 - Card: Enzo Rinaldi runs Casa Vale. *(ending WRONG_LUCIA)*
-- *Stage: Nico goes down the jetty steps in a white dinner jacket a size too large, talking, and nobody is listening.* *(ending WRONG_NICO)*
+- *Stage: From the terrace, Nico goes down the garden steps in a white dinner jacket a size too large, talking, and nobody is listening.* *(ending WRONG_NICO)*
 - Card: Nico Serra left the island at ten past six, between two Carabinieri. *(ending WRONG_NICO)*
 - Card: Nocturne was presented in October as the work of Arturo Vale. No other name appeared on it. *(ending WRONG_NICO)*
 - Card: Enzo Rinaldi runs Casa Vale. *(ending WRONG_NICO)*
