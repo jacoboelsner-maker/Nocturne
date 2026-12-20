@@ -225,11 +225,7 @@ def _leaf(d, x, y, ang, length, width, fill, rib):
 
 
 def _finish_print(im: Image.Image, d: ImageDraw.ImageDraw, box, latin: str, plate_no: str, seed: int) -> Image.Image:
-    f = font("BodoniModa-Italic.ttf", 30) if (FONTS / "BodoniModa-Italic.ttf").exists() else font(sorted(p.name for p in FONTS.glob("Bodoni*.ttf"))[0], 30)
-    w = d.textlength(latin, font=f)
-    d.text(((box[0] + box[2] - w) / 2.0, box[3] - 62), latin, font=f, fill=(58, 46, 36))
-    f2 = font(sorted(p.name for p in FONTS.glob("Bodoni*.ttf"))[0], 18)
-    d.text((box[2] - 78, box[1] + 14), plate_no, font=f2, fill=(96, 82, 66))
+    # No lettering: a named plant on a perfumer's wall could be read as a hint about a scent (reviewer, PR 57).
     fox = noise(im.size[0], im.size[1], 70, seed)                               # foxing on the paper
     a = np.asarray(im, dtype="float32")
     m = np.zeros(a.shape[:2], dtype="float32"); m[box[1]:box[3], box[0]:box[2]] = 1.0

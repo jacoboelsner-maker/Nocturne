@@ -8,7 +8,8 @@ STARS_FLIP_V = False        # if the stars crowd the horizon instead of the zeni
 BUILD_DECALS = True         # damp marks on the paving. False if decals look wrong under Lumen
 DECAL_OPACITY = 0.45
 RUG_TINT = '#C9C4BC'        # multiplies the rug's picture; darker keeps the room's eye on faces
-PICTURE_MIRROR = False      # if the prints' lettering reads backwards, set True
+PICTURE_MIRROR = False      # if the pictures come in left to right reversed, set True
+PICTURE_FLIP = False        # if they come in upside down, set True
 BOUGAINVILLEA = True
 # Exact asset paths, when the search by name picks the wrong mesh or finds none. A value of '' switches a piece off.
 BEAUTY_ASSETS = {

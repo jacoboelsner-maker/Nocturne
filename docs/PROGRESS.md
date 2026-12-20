@@ -659,6 +659,7 @@ A dated log of every work session.
 - The stars join the night's data: curve `stars`, row `show NIGHT_SHOW_STARS`, hidden at 05:20. `place_night.py` tags the dome by its label and does not complain when the pass has not run.
 - Tests (`tests/rooms/test_beauty.py`, in the unit run through `tests/test_scene_dry_runs.py`): runs with and without free meshes and pictures and reruns cleanly; no light, collision, clue or red but the bougainvillea; nothing within 70 cm of evidence or on a staging mark; Nico's and Lucia's sightlines, the bench's and the shell's moonlight, every interview and sequence camera, and every walking route hold with every new piece counted as solid; the study gets a cornice and curtains only.
 - One optional item for Jacob's Fab library: Mediterranean Vegetation: Plant Pack I (free; its agave goes in the terrace jars).
+- Reviewer on pull request 57 (a separate agent, read-only): APPROVE WITH FIXES, scope clean. Taken: what an earlier run hid is shown again before each run; damp marks moved out of the doorways; the prints lost their Latin names (a scent is the case's means); tie-backs moved to the room side; an unseen block round the jars; the guard measures from a piece's middle; wording on the fan and on what the tests hold.
 - **Not proven:** nothing has been seen in Unreal. The three materials the script builds, the decal actor, the OBJ imports and every look are for the PC's first run (BEAUTY.md section 5).
 
 ## 2026-12-20 — Cloud thread: when speaking cannot work on a PC (after the PC's first run of EAR-3)

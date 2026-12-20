@@ -81,7 +81,10 @@ def test_it_makes_no_light_no_wall_no_clue_and_no_red_but_the_bougainvillea():
             assert count(w, kind) == count(before, kind), 'the pass changed the %ss' % kind
         for a in mine(w):
             assert a.kind in ('mesh', 'DecalActor'), a.label
-            assert a.kind != 'mesh' or not a.static_mesh_component.collision, a.label + ' can be walked into'
+            if a.label.endswith('_Blocker'):                         # the unseen block round each pair of jars
+                assert a.label in ('Jar_W_Blocker', 'Jar_E_Blocker') and a.static_mesh_component.collision and not tr.visible(a)
+            else:
+                assert a.kind != 'mesh' or not a.static_mesh_component.collision, a.label + ' can be walked into'
             assert 'Evidence' not in a.tags, a.label
             low = a.label.lower()
             for word in ('ashtray', 'cigar', 'butt', 'flower', 'knife', 'phone', 'glass', 'decanter', 'candle', 'lamp_'):
@@ -238,6 +241,24 @@ def test_the_study_gets_a_cornice_and_curtains_and_nothing_else():
                 assert max(xs) <= a0 or min(xs) >= a1, a.label + ' hangs across a doorway'
     hidden = [a for a in w.actors if a.label.startswith('Curtain_') and a.label[-1] in 'WE' and 'Rod' not in a.label]
     assert len(hidden) == 6 and all(a.static_mesh_component.props.get('visible') is False for a in hidden), 'the flat curtain boxes are hidden once the folds hang'
+
+
+def test_a_later_run_that_cannot_make_a_replacement_shows_the_old_piece_again():
+    w, _, (files, x) = dressed('all', True, {'SAVE': False})
+    flat = [a for a in w.actors if a.label == 'Painting_Canvas' or (a.label.startswith('Curtain_') and a.label[-1] in 'WE')]
+    assert len(flat) == 7 and all(a.static_mesh_component.props.get('visible') is False for a in flat)
+    w.created.discard('/Game/Nocturne/Textures/Beauty/T_Beauty_Painting_Sea')     # the picture is gone from the project
+    fu.run(w, files, {})                                                    # and its file is not there to import again
+    assert not [a for a in mine(w) if a.label == 'Parlor_Painting']
+    canvas = [a for a in flat if a.label == 'Painting_Canvas'][0]
+    assert canvas.static_mesh_component.props.get('visible') is True, 'no painting this run: the canvas is back'
+    w2, _, (files2, x2) = dressed('all', True, {'SAVE': False, 'REMAKE': ()})
+    for a in w2.actors:
+        if a.label.startswith('Damp_'):
+            for a0, a1 in ((-480, -320), (-80, 80), (320, 480), (930, 1090)):
+                assert not (a0 - 10 < a.loc.x < a1 + 10 and a.loc.y < 520), a.label + ' lies in a doorway'
+    ties = [a for a in mine(w2) if 'CurtainTie' in a.label]
+    assert ties and all(a.loc.y < 391.0 for a in ties), 'the tie-backs are on the room side of the cloth'
 
 
 def test_without_the_shapes_or_the_pictures_nothing_of_another_script_is_hidden():

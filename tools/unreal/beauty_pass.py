@@ -11,7 +11,8 @@
 #                marks on the paving, and stars
 #   Lemon walk   fallen lemons and lavender in the bed. Nothing on the path, at the ashtray or by the bench
 #
-# It makes NO light, NO collision, NO clue and nothing that can be examined. It never moves or removes an actor of
+# It makes NO light, NO clue and nothing that can be examined, and nothing solid but one unseen block round each
+# pair of terrace jars. It never moves or removes an actor of
 # another script: it hides the six flat curtain boxes and the flat canvas once their replacements exist, and it
 # changes the material on the rug and the floor border. A guard at the end removes any piece of its own that has
 # come within KEEP_CLEAR of a piece of evidence, and says so.
@@ -40,6 +41,12 @@ found, skipped = {}, []
 open_level()
 clear('Beauty')
 ACT = by_label()
+# What an earlier run of this pass hid is shown again first, so a run that cannot make a replacement (a shape that
+# does not import, a picture that is missing) never leaves a bare doorway or an empty frame behind it.
+OLD_FLAT = ['Curtain_%d_%s' % (j, s_) for j in range(3) for s_ in 'WE'] + ['Painting_Canvas']
+for l_ in OLD_FLAT:
+    if l_ in ACT:
+        setp(ACT[l_].static_mesh_component, visible=True, cast_shadow=l_ != 'Painting_Canvas')
 
 ensure_mat('MI_Terracotta_Pot', '#A65B3C', 0.82)
 ensure_mat('MI_Bougainvillea', '#C2375B', 0.55)              # STYLE.md's bougainvillea, one of the three reds
@@ -249,7 +256,7 @@ MIRROR = -1.0 if PICTURE_MIRROR else 1.0
 
 def card(label, x, y, z, w, h, yaw, m, folder):
     # a flat picture w wide and h high, its middle at (x, y, z), facing the way yaw turns +X
-    return piece(label, SM['SM_Beauty_Card'], x, y, z, m, folder, yaw, (1.0, w * MIRROR, h))
+    return piece(label, SM['SM_Beauty_Card'], x, y, z, m, folder, yaw, (1.0, w * MIRROR, h * (-1.0 if PICTURE_FLIP else 1.0)))
 
 
 def cornice(room, x0, y0, x1, y1, top, folder, steps=((10.0, 10.0), (5.0, 5.0))):
@@ -272,7 +279,7 @@ def curtains(room, openings, y, folder, old=()):
         for side, x in (('W', a0 - 27.0), ('E', a1 + 27.0)):
             piece('%s_Curtain_%d_%s' % (room, j, side), SM['SM_Beauty_Curtain'], x, y, 0.0, 'MI_Linen_Ivory', folder,
                   180.0 if side == 'E' else 0.0, (1.0, 1.0, 320.0 / CURTAIN_H), shadow=True)
-            cyl('%s_CurtainTie_%d_%s' % (room, j, side), x, y + 3.0, CURTAIN_WAIST * 320.0 / CURTAIN_H - 2.0, CURTAIN_WAIST * 320.0 / CURTAIN_H + 2.0, 5.0, 'MI_Brass', folder, shadow=False, mesh=SPH)
+            cyl('%s_CurtainTie_%d_%s' % (room, j, side), x, y - 4.5, CURTAIN_WAIST * 320.0 / CURTAIN_H - 2.0, CURTAIN_WAIST * 320.0 / CURTAIN_H + 2.0, 5.0, 'MI_Brass', folder, shadow=False, mesh=SPH)
             n += 1
     retire(old)                       # the flat boxes go only now that the folds are in their place
     return n
@@ -298,9 +305,10 @@ if m:
 cornice('Parlor', -600, -400, 600, 400, 400, P)
 SOUTH_DOORS = [(-480, -320), (-80, 80), (320, 480)]
 curtains('Parlor', SOUTH_DOORS, 391.0, P, ['Curtain_%d_%s' % (j, s) for j in range(3) for s in 'WE'])
-# The hearth: unlit in August, so a brass fan screen stands in its mouth and hides the flat firebox.
+# The hearth: unlit in August, so a brass fan screen stands before its mouth. It covers the middle of the flat
+# firebox (95 x 57 cm against 110 x 90), not all of it.
 if SM['SM_Beauty_FireFan'] is not None:
-    piece('Parlor_FireFan', SM['SM_Beauty_FireFan'], 548.0, 0.0, 3.0, 'MI_Brass', P, shadow=True)
+    piece('Parlor_FireFan', SM['SM_Beauty_FireFan'], 544.0, 0.0, 3.0, 'MI_Brass', P, shadow=True)
 # Three painted plates on the west wall, between the service door and the radio's cabinet.
 if SM['SM_Beauty_Plate'] is not None:
     pa = picture('MI_Beauty_Plate_A', 'uv', 'T_Beauty_Plate_A', 0.22) or 'MI_Majolica_Blue'
@@ -325,7 +333,7 @@ plant('Parlor_Palm', 'palm', 566.0, 366.0, 0.0, 190.0, 40.0, P)
 for k, (cover, sx, sy, yaw) in enumerate((('MI_Beauty_Cloth_Navy', 23.0, 16.0, 8.0), ('MI_Beauty_Cloth_Tan', 21.0, 14.5, -11.0), ('MI_Beauty_Cloth_Green', 18.5, 13.0, 21.0))):
     z = 42.0 + k * 3.1
     rbox('Parlor_Book_%d_Cover' % k, 452.0, 32.0, z, sx, sy, 3.0, yaw, cover, P, shadow=False)
-    rbox('Parlor_Book_%d_Pages' % k, 452.6, 32.0, z + 0.35, sx - 0.4, sy - 1.0, 2.3, yaw, 'MI_Paper_Ivory', P, shadow=False)
+    rbox('Parlor_Book_%d_Pages' % k, 452.0, 32.0, z + 0.35, sx - 0.8, sy - 0.8, 2.3, yaw, 'MI_Paper_Ivory', P, shadow=False)
 
 # =====================================================================================================
 # 2. The study (interior x 630..1400, y -200..400). The cornice and the curtains only: the room is the case's.
@@ -369,16 +377,19 @@ if SM['SM_Beauty_Jar'] is not None:
         sgn = -1.0 if nm == 'W' else 1.0
         piece('Jar_%s_Tall' % nm, SM['SM_Beauty_Jar'], x - sgn * 24.0, 464.0, 0.0, 'MI_Terracotta_Pot', T, 0.0, (1.0, 1.0, 1.0), shadow=True)
         piece('Jar_%s_Small' % nm, SM['SM_Beauty_Jar'], x + sgn * 30.0, 458.0, 0.0, 'MI_Terracotta_Pot', T, 0.0, (0.58, 0.58, 0.58), shadow=True)
+        # the one solid thing this pass makes: nobody walks through a jar. An unseen block round the pair.
+        box('Jar_%s_Blocker' % nm, x - 52, 432, 0, x + 52, 492, 70, 'MI_Terracotta_Pot', T, collide=True, shadow=False, visible=False)
         njar += 2
         plant('Jar_%s_Tall_Plant' % nm, 'agave' if PLANTS.get('agave') else 'shrub', x - sgn * 24.0, 464.0, JAR_SOIL - 4.0, 85.0, 30.0 if nm == 'W' else 200.0, T)
         plant('Jar_%s_Small_Plant' % nm, 'lavender', x + sgn * 30.0, 458.0, JAR_SOIL * 0.58 - 3.0, 46.0, 80.0, T)
-# Damp on the paving: round the jars, at the feet of the shutters, along the balustrade's plinth.
+# Damp on the paving: round the jars, under the folded shutters (never in a doorway: a wet patch where people
+# pass could be taken for a trace), along the balustrade's plinth.
 ndecal = 0
 if BUILD_DECALS:
     dm = picture('MI_Beauty_Damp', 'decal', 'T_Beauty_Damp', 0.5, None, Opacity=DECAL_OPACITY)
     if dm:
         try:
-            for (x, y, w, h, yaw) in ((-224, 466, 120, 90, 20), (224, 466, 130, 95, 200), (-400, 445, 170, 60, 0), (0, 445, 170, 60, 180), (400, 445, 170, 60, 0),
+            for (x, y, w, h, yaw) in ((-224, 466, 120, 90, 20), (224, 466, 130, 95, 200), (-521, 444, 80, 40, 0), (-121, 444, 80, 40, 180), (521, 444, 80, 40, 0),
                                       (-470, 885, 200, 70, 10), (330, 885, 240, 70, 185), (760, 885, 200, 70, 0)):
                 d = eas.spawn_actor_from_class(unreal.DecalActor, unreal.Vector(x, y, 4.0), unreal.Rotator(roll=0, pitch=-90, yaw=yaw))
                 d.set_actor_label('Damp_%d' % ndecal); d.set_folder_path(T)
@@ -425,7 +436,7 @@ removed = []
 for a in mine:
     if a is stars:
         continue
-    p = a.get_actor_location()
+    p = a.get_actor_bounds(False)[0]              # the middle of the piece, not its pivot (a box's pivot is a corner)
     for e in evidence:
         q = e.get_actor_location()
         if ((p.x - q.x) ** 2 + (p.y - q.y) ** 2 + (p.z - q.z) ** 2) ** 0.5 < KEEP_CLEAR:

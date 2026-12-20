@@ -37,12 +37,12 @@ to credit.
 - **A plaster cornice** round the room, two steps, under the beams.
 - **Curtains that hang in folds**, drawn back and tied at the waist, in the same ivory linen, in place of
   the flat boards. The old boards are hidden only once the new ones are in.
-- **A brass fan screen** in the mouth of the unlit August hearth. It hides the flat firebox and gives the
-  mantel candles something to glint on.
+- **A brass fan screen** in the mouth of the unlit August hearth. It stands before the flat firebox (covering its middle, not all of it) and
+  gives the mantel candles something to glint on.
 - **Three painted plates** on the west wall between the service door and the radio, as on every wall of
   that coast.
-- **Two botanical prints** over the writing desk: *Citrus limon* and *Lavandula angustifolia*, a perfumer's
-  plants, in walnut frames.
+- **Two botanical prints** over the writing desk, a lemon branch and lavender, in walnut frames. They carry
+  no lettering: a named plant on a perfumer's wall could be read as a hint about a scent.
 - **A painting in the west wall's frame**: the sea stacks off Capri by day, in place of the flat panel.
 - **A palm in the south-east corner** (the free potted tree already in the project, which "reads as
   bamboo": right for a parlor corner) and **three books on the coffee table**.
@@ -58,7 +58,7 @@ and of the two leaves that swing in at the reveal. Nothing else.
 - **Terracotta oil jars** under each lantern, on the piers between the arches: a tall one planted with a
   free shrub (agave if Jacob adds the pack in section 6), a small one with lavender (in the project, unused
   until now).
-- **Damp marks on the paving** round the jars, at the feet of the shutters and along the balustrade:
+- **Damp marks on the paving** round the jars, under the folded shutters (never in a doorway) and along the balustrade:
   eight soft decals, so the stone is not one even tone. `BUILD_DECALS = False` removes them.
 - **Stars**: one dome of about 1,700 stars, more along one band, none in the last degrees above the sea.
   The night's own data hides them at 05:20, before the sky greys (`data/night/atmosphere.json`, row
@@ -69,10 +69,10 @@ trees. Nothing under the first tree, nothing on the path.
 
 ## 3. What was left alone, on purpose
 
-- **Every clue and everything near one.** Nothing is added within 70 cm of any actor tagged `Evidence`, and
+- **Every clue and everything near one.** Nothing is added with its middle within 70 cm of any actor tagged `Evidence`, and
   the script removes its own piece and says so if the real level differs from the dry run.
 - **The study's rug, desk, side table and floor.** The crushed shell (C11) must read on that rug.
-- **Ashtrays, cigarettes, flowers, glasses, decanters, candles.** Each is a clue's material somewhere
+- **Ashtrays, cigarettes, cut flowers, glasses, decanters, candles.** Each is a clue's material somewhere
   (C07, C12, C16), so none is added anywhere.
 - **The lemon walk's path, ashtray, wall and bench**, and the **garden steps**: sightlines of the case.
 - **The balustrade's top and the view south**: the dawn shots look over it.
@@ -83,7 +83,7 @@ trees. Nothing under the first tree, nothing on the path.
 ## 4. Budget (docs/PERF_BUDGET.md)
 
 - At most 140 actors, held by a test. The dry run makes 81 with no free mesh, 94 with the meshes known to be in the project, and about ten more once the lavender is found.
-- No light, no collision, no translucent surface but the eight decals and the star dome.
+- No light, no translucent surface but the eight decals and the star dome, and nothing solid but one unseen block round each pair of terrace jars.
 - Small pieces cast no shadow and are asked to stay out of Lumen's scene (`affect_distance_field_lighting`
   off; the name of that switch in 5.9 is unchecked, and the script reports it if it is refused).
 - Nine textures, 6.2 MB as PNG. The star map is 4096 x 1024, the rug 1488 x 960, the rest 1024 or less.
@@ -110,7 +110,7 @@ Look at these first, each with the value that fixes it:
 2. **The stars.** If they crowd the horizon and thin out overhead, set `STARS_FLIP_V = True` and
    `REMAKE = ('SM_Beauty_StarDome',)`. `STARS_BRIGHT` if they are too loud or cannot be seen. Check they are
    not fogged out, and that they are gone at clock 05:20.
-3. **The prints' lettering.** If it reads backwards, `PICTURE_MIRROR = True`.
+3. **The pictures.** If they come in reversed or upside down, `PICTURE_MIRROR` or `PICTURE_FLIP`. Thin shapes are written with both faces sharing points, so their shading may look odd: a two-sided material is the fix to try.
 4. **The curtains and the fan.** Shapes come in through the OBJ importer as the study's props did. If one
    is inside out it will still show (thin shapes are written both ways round) but may shade oddly.
 5. **The bougainvillea.** It should read as flowers on the ivy by lantern light, not as confetti. Fewer and
