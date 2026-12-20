@@ -6,6 +6,7 @@ game talks to the brain in tab-separated lines and collects a suspect's reply
 by asking again every moment or so, which lets words appear as they arrive.
 
     POST /bp/turn?game=g1&suspect=lucia     body: the player's words, as typed
+         (&present=C09 puts a notebook line in front of the suspect: a confrontation)
          -> the turn's id, one line
     GET  /bp/poll?turn=ID&from=N
          -> first line  "next <N2> <done 0|1>", then one line per new event:
@@ -66,7 +67,7 @@ def event_lines(event: dict) -> list[str]:
     return []
 
 
-def start_turn(engine, suspect: str, text: str) -> str:
+def start_turn(engine, suspect: str, text: str, present=()) -> str:
     turn_id = uuid.uuid4().hex[:12]
     record = {"lines": [], "done": False}
     with _LOCK:
@@ -77,7 +78,7 @@ def start_turn(engine, suspect: str, text: str) -> str:
 
     def run():
         try:
-            for event in engine.turn(suspect, text, ()):
+            for event in engine.turn(suspect, text, tuple(present)):
                 record["lines"].extend(event_lines(event))
         except Exception as e:                           # the game must never wait forever
             print(f"[bridge] turn failed: {type(e).__name__}", flush=True)   # the type only: never the text

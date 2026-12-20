@@ -33,7 +33,7 @@ import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from . import Engine, bridge, case_data as case
+from . import Engine, bridge, bridge_ui, case_data as case
 from .player_ai import PlayerAI
 from .providers import make
 
@@ -94,6 +94,16 @@ class Handler(BaseHTTPRequestHandler):
                 if not isinstance(PROVIDER, PlayerAI):
                     return self._text(bridge.line("error", "Not available", "This server was started with a fixed provider."))
                 return self._text(bridge.save_key(PROVIDER, q.get("service", ""), text.strip(), q.get("model")))
+            if url.path in ("/bp/services", "/bp/test", "/bp/select", "/bp/forget"):      # docs/UI_SPEC.md
+                if not isinstance(PROVIDER, PlayerAI):
+                    return self._text(bridge.line("ready", 1, "fixed", "fixed"))
+                if url.path == "/bp/services":
+                    return self._text(bridge_ui.services(PROVIDER))
+                if url.path == "/bp/test":
+                    return self._text(bridge_ui.test_key(PROVIDER, q.get("service", ""), text.strip(), q.get("model")))
+                if url.path == "/bp/select":
+                    return self._text(bridge_ui.select(PROVIDER, q.get("service", ""), q.get("model")))
+                return self._text(bridge_ui.forget(PROVIDER, q.get("service", "")))
             if url.path == "/bp/poll":
                 return self._text(bridge.poll(q.get("turn", ""), int(q.get("from", 0))))
             engine = game(q.get("game", "default"))
@@ -101,10 +111,21 @@ class Handler(BaseHTTPRequestHandler):
                 return self._text(bridge.notebook_text(engine))
             if url.path == "/bp/observe":
                 return self._text(bridge.observe(engine, q.get("item", "")))
+            if url.path == "/bp/entries":
+                return self._text(bridge_ui.entries(engine))
+            if url.path == "/bp/shown":
+                return self._text(bridge_ui.shown(engine, q.get("suspect", "")))
+            if url.path == "/bp/case":
+                return self._text(bridge_ui.case_status(engine))
+            if url.path == "/bp/link":
+                return self._text(bridge_ui.link(engine, q.get("a", ""), q.get("b", "")))
+            if url.path == "/bp/accuse":
+                return self._text(bridge_ui.accuse(engine, q.get("accused", ""), text, q.get("attached", ""), ACCUSE_LOCK))
             if url.path == "/bp/turn":
                 if q.get("suspect") not in case.SUSPECTS:
                     return self._text("unknown suspect", 400)
-                return self._text(bridge.start_turn(engine, q["suspect"], text))
+                present = [i for i in q.get("present", "").split(",") if i]
+                return self._text(bridge.start_turn(engine, q["suspect"], text, present))
         except (ValueError, KeyError, TypeError) as e:
             return self._text(f"bad request: {e}", 400)
         return self._text("not found", 404)
@@ -133,7 +154,7 @@ class Handler(BaseHTTPRequestHandler):
         if not self._trusted():
             return
         url = urlparse(self.path)
-        if url.path in ("/bp/poll", "/bp/notebook", "/bp/ai", "/bp/who"):      # reads only; the rest need POST
+        if url.path in ("/bp/poll", "/bp/notebook", "/bp/ai", "/bp/who", "/bp/entries", "/bp/shown", "/bp/case", "/bp/services"):      # reads only; the rest need POST
             return self._bp(url, b"")
         if url.path.startswith("/bp/"):
             return self._text("use POST", 405)
