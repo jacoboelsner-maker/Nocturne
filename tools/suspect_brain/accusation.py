@@ -21,8 +21,12 @@ Two judges, and the model is the weaker one on purpose:
 
 A pillar counts only when both agree. So the model can only ever take a pillar
 away, never add one: a model that has been talked round, or a bad model, cannot
-give a better ending than the rules allow. If the model fails or answers
-nonsense, the rules decide alone and the game carries on.
+give a better ending than the rules allow.
+
+The rules cannot read a denial, so they never give the best ending on their
+own (DECISIONS.md D17, item 3). Whenever no model judged the explanation, the
+verdict is at most "Enough". And if a model was asked and failed twice, that
+attempt is not recorded: it does not use up the player's one retry.
 
 Nothing the model writes is ever shown to the player, so the true story in its
 prompt has no way out.
@@ -94,6 +98,8 @@ OUTCOMES = {
     "not_enough": "NOT_ENOUGH",      # Enzo + one or none: he talks his way out; one retry before dawn
     "wrong_person": None,            # WRONG_LUCIA / WRONG_NICO
 }
+# D17 item 3: the best the written rules may award when no model judged the explanation.
+RULES_ONLY_BEST = "enough"
 
 # Claims that contradict the true story count against the explanation.
 # `who` lowers the result one step; any other voids that pillar.
@@ -265,7 +271,7 @@ def ask_model(provider, state: GameState, pre: dict) -> tuple[dict | None, str |
 # ---------------------------------------------------------------- verdict
 def accuse(state: GameState, accused: str, text: str, attached=(), provider=None) -> dict:
     """Judge an accusation and record it. `provider` is the judging model, or
-    None to let the rules decide alone."""
+    None to let the rules decide alone (at most "Enough", see RULES_ONLY_BEST)."""
     if state.case_closed:
         return {"ok": False, "why": "the case is closed"}
     if not isinstance(accused, str) or accused not in case.SUSPECTS:
@@ -276,6 +282,7 @@ def accuse(state: GameState, accused: str, text: str, attached=(), provider=None
 
     met = {p: False for p in PILLARS}
     contradictions, judged_by, error = [], "rules", None
+    counted = True
 
     if accused != KILLER:
         # Decided by the button alone. No explanation, and no model, can change it.
@@ -294,6 +301,7 @@ def accuse(state: GameState, accused: str, text: str, attached=(), provider=None
                 # is not judged and not counted: otherwise switching the internet off before
                 # accusing would buy the more lenient rules-only judge.
                 return {"ok": False, "why": e.message, "problem": e.to_dict()}
+            counted = model is not None          # D17: the model failed twice, so the retry is not spent
         if model:
             judged_by = "rules+model"
             met = {p: floor[p] and model["pillars"][p] for p in PILLARS}
@@ -305,11 +313,14 @@ def accuse(state: GameState, accused: str, text: str, attached=(), provider=None
                 met[c["pillar"]] = False
         score = sum(met.values()) - (1 if any(c["pillar"] == "who" for c in contradictions) else 0)
         outcome = "truth" if score >= 3 else "enough" if score == 2 else "not_enough"
+        if outcome == "truth" and not model:     # nobody read the explanation: never the best ending
+            outcome = RULES_ONLY_BEST
         ending = OUTCOMES[outcome]
 
     attempt = len(state.accusations) + 1
-    state.accusations.append({"accused": accused, "outcome": outcome, "pillars": dict(met),
-                              "text": pre["text"], "attached": pre["attached"]})
+    if counted:
+        state.accusations.append({"accused": accused, "outcome": outcome, "pillars": dict(met),
+                                  "text": pre["text"], "attached": pre["attached"]})
     return {"ok": True, "type": "verdict", "accused": accused, "outcome": outcome, "ending": ending,
             "pillars": {p: {"met": met[p], **{k: pre["pillars"][p][k] for k in ("held", "said", "route")}}
                         for p in PILLARS},

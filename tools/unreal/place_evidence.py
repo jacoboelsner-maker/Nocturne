@@ -73,6 +73,7 @@ for name, title, pages, loc, yaw, tex_name in DOCS:
     actor = eas.spawn_actor_from_class(doc_cls, unreal.Vector(*loc), unreal.Rotator(roll=0, pitch=0, yaw=yaw))
     actor.set_actor_label('Evidence_' + name[3:]); actor.set_folder_path('Evidence')
     actor.set_editor_property('inspection_content', da)
+    actor.tags = [name[3:6], 'Evidence']   # the clue id first (C01, C02): BP_Detective tells the notebook what was examined
     if name == 'DA_C02_RoleCards':
         actor.set_actor_scale3d(unreal.Vector(CARD_SCALE, CARD_SCALE, 1.0))
     out[name] = {'cfg': str(da.get_editor_property('document_inspection_config').get_name()), 'bounds': str(actor.get_actor_bounds(False)[1])}

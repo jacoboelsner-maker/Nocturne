@@ -1,0 +1,35 @@
+{
+ "checks": [
+  {
+   "name": "The title screen is first",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "The title opens the AI key screen",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Begin puts the title away",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "The interview opens",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "The pause menu opens",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Resume puts it away and play goes on",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "pass": true
+}

@@ -90,6 +90,11 @@ function Find-Python($EngineRoot) {
     if ($EngineRoot) {
         $ue = Join-Path $EngineRoot 'Engine\Binaries\ThirdParty\Python3\Win64\python.exe'
         if (Test-Path $ue) { $found += ,@($ue) }
+        # UE 5.9 keeps it one folder down, under its version (Python3\3.13\Win64).
+        Get-ChildItem (Join-Path $EngineRoot 'Engine\Binaries\ThirdParty\Python3') -Directory -ErrorAction SilentlyContinue | ForEach-Object {
+            $v = Join-Path $_.FullName 'Win64\python.exe'
+            if (Test-Path $v) { $found += ,@($v) }
+        }
     }
     foreach ($f in $found) {
         try {

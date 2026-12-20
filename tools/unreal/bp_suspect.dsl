@@ -10,14 +10,23 @@
     (set `self.InterviewPC` PC)
     (`PlayerController.SetViewTargetWithBlend` PC self 0.4 "VTBlend_Cubic" 2.0 false)
     (`Actor.DisableInput` (`Controller.K2_GetPawn` PC) PC)
+    (`Actor.SetActorHiddenInGame` (`Controller.K2_GetPawn` PC) true)   ; the detective's own body must not stand in the close-up
     (bind w (`|CreateWidget` :`Class` "/Game/Nocturne/UI/WBP_Interview.WBP_Interview_C" :`OwningPlayer` PC))
     (set `self.ActiveWidget` w)
+    (set `/Game/Nocturne/UI/WBP_Notebook.Suspect` (`/Game/Nocturne/Blueprints/BP_Detective.Notebook` (cast `/Game/Nocturne/Blueprints/BP_Detective` (`Controller.K2_GetPawn` PC))) self)
     (set `/Game/Nocturne/UI/WBP_Interview.Suspect` w self)
     (`TextBlock.SetText` (`/Game/Nocturne/UI/WBP_Interview.SuspectName` w) (`KismetTextLibrary.Conv_StringToText` (`self.DisplayName`)))
     (`TextBlock.SetText` (`/Game/Nocturne/UI/WBP_Interview.SuspectLine` w) "Good evening, Detective. What would you like to know?")
     (`UserWidget.AddToViewport` w 0)
     (`WidgetBlueprintLibrary.SetInputMode_UIOnlyEx` PC (`/Game/Nocturne/UI/WBP_Interview.PlayerInput` w) "DoNotLock" false)
-    (set `PlayerController.bShowMouseCursor` PC true)))
+    (set `PlayerController.bShowMouseCursor` PC true)
+    ; EVIDENCE.md: Enzo's onyx cufflinks (C03) and gold lighter (C14) are on him and seen in the interview.
+    ; Until his MetaHuman wears them, the detective notes both on first sitting down with him.
+    (if (`KismetStringLibrary.EqualEqual_StrStr` (`self.SuspectId`) "enzo")
+      (bind edet (cast `/Game/Nocturne/Blueprints/BP_Detective` (`Controller.K2_GetPawn` PC)))
+      (`/Game/Nocturne/Blueprints/BP_Detective.Observe` edet "C03")
+      (`KismetSystemLibrary.Delay` 1.5)
+      (`/Game/Nocturne/Blueprints/BP_Detective.Observe` edet "C14"))))
 
 (event `EndInterview`
   (if (`self.bInInterview`)
@@ -26,4 +35,5 @@
     (`Widget.RemoveFromParent` (`self.ActiveWidget`))
     (`WidgetBlueprintLibrary.SetInputMode_GameOnly` (`self.InterviewPC`) false)
     (set `PlayerController.bShowMouseCursor` (`self.InterviewPC`) false)
+    (`Actor.SetActorHiddenInGame` (`Controller.K2_GetPawn` (`self.InterviewPC`)) false)
     (`Actor.EnableInput` (`Controller.K2_GetPawn` (`self.InterviewPC`)) (`self.InterviewPC`))))

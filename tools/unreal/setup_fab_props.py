@@ -170,4 +170,12 @@ d = F + 'Vintage_desk_lamp'
 if eal.does_asset_exist(d + '/desk_lamp1'):
     assign(d + '/desk_lamp1', [unreal.load_asset('/Game/Nocturne/Materials/MI_Brass')])
 
+d = F + 'Antique_Desk'
+if eal.does_asset_exist(d + '/model'):
+    assign(d + '/model', [instance('MI_Fab_Desk', d, 'Desk_BaseColor', 'Desk_Normal', 'Desk_Roughness', 'Desk_Metallic')])
+
+d = F + 'Antique_Mantel_Clock'
+if eal.does_asset_exist(d + '/ClockOpen_low'):
+    assign(d + '/ClockOpen_low', [instance('MI_Fab_MantelClock', d, 'Clock_Base_color', 'Clock_Normal_OpenGL', 'Clock_Roughness', 'Clock_Metallic', flip_green=True)])
+
 json.dumps(log)

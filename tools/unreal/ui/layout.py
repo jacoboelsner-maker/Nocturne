@@ -1,0 +1,332 @@
+"""The look of Nocturne's screens, as data (docs/UI_SPEC.md).
+
+This file is the source. It has no Unreal in it:
+
+    python tools/unreal/ui/layout.py        writes theme.json, restyle.json and screens.json beside it
+
+Inside the editor, `tools/unreal/style_ui.py` reads theme.json and restyle.json and
+restyles the screens that already exist (interview, key, notebook, accusation) in place,
+by widget name, without touching their variables or graphs. `tools/unreal/build_ui.py`
+reads screens.json and builds the screens that do not exist yet (title, pause, the three-step accusation, the ending card). Sizes are pixels on a 1920 x 1080 canvas, as in docs/ui/mockups.html.
+Every word a player reads is here, so it can be proofread in one place.
+"""
+import json
+from pathlib import Path
+
+UI = "/Game/Nocturne/UI"
+
+# ----------------------------------------------------------------------------- theme
+THEME = {
+    "canvas": [1920, 1080],
+    "colors": {                       # docs/STYLE.md section 1, Look A. sRGB hex, alpha last.
+        "night": "#0E1A3A", "sea": "#14325C", "amber": "#F2A33A", "candle": "#FFC872", "lemon": "#E8C547",
+        "red": "#C2375B", "stone": "#E9DCC3", "shadow": "#1A1420", "ink": "#141A33",
+        "paper": "#F1E7D2", "paper2": "#E6D9BE", "paperlit": "#FFF8E6", "leather": "#3A2417",
+        "ivory": "#F6F0E4", "dim": "#F6F0E49E", "faint": "#F6F0E466", "rule": "#F2A33A8C",
+        "inkdim": "#5B607A", "inkrule": "#141A3359", "green": "#2D5A3A",
+        "shade": "#0A0A16B8", "shade_light": "#0A0A1680", "floor": "#0A0A16F5", "clear": "#00000000",
+        "photo_lucia": "#3A2530", "photo_nico": "#2C2A3A", "photo_enzo": "#3A2A22",
+    },
+    "fonts": {                        # asset name under /Game/Nocturne/UI/Fonts -> file in art/fonts
+        "Jost": "Jost-Regular.ttf", "JostMedium": "Jost-Medium.ttf", "JostLight": "Jost-Light.ttf",
+        "Bodoni": "BodoniModa-Medium.ttf", "BodoniItalic": "BodoniModa-Italic.ttf",
+        "Elite": "SpecialElite-Regular.ttf", "Hand": "HomemadeApple-Regular.ttf",
+    },
+    "font_dir": UI + "/Fonts",
+    "px_to_size": 0.75,               # UMG font sizes are points at 96 dpi: 36 px on the mockup is size 27
+    "text": {                         # name -> font, px, colour, letter spacing (1/1000 em), upper-case
+        "title":     {"font": "Bodoni", "px": 168, "color": "ivory", "spacing": 200},
+        "h1":        {"font": "Bodoni", "px": 64, "color": "ivory"},
+        "h2":        {"font": "Bodoni", "px": 48, "color": "ivory"},
+        "end":       {"font": "Bodoni", "px": 112, "color": "ivory", "spacing": 60},
+        "italic":    {"font": "BodoniItalic", "px": 29, "color": "ivory"},
+        "reveal":    {"font": "BodoniItalic", "px": 30, "color": "candle"},
+        "caps":      {"font": "JostMedium", "px": 16, "color": "amber", "spacing": 280, "upper": True},
+        "capsdim":   {"font": "JostMedium", "px": 15, "color": "dim", "spacing": 200, "upper": True},
+        "menu":      {"font": "Jost", "px": 27, "color": "ivory", "spacing": 160, "upper": True},
+        "body":      {"font": "Jost", "px": 21, "color": "dim"},
+        "small":     {"font": "Jost", "px": 16, "color": "dim"},
+        "subtitle":  {"font": "JostMedium", "px": 36, "color": "ivory", "shadow": True},
+        "name":      {"font": "JostMedium", "px": 18, "color": "amber", "spacing": 280, "upper": True},
+        "input":     {"font": "Jost", "px": 26, "color": "ivory"},
+        "you":       {"font": "Jost", "px": 22, "color": "dim"},
+        "prompt":    {"font": "Jost", "px": 21, "color": "ivory", "spacing": 100, "shadow": True},
+        "btn":       {"font": "JostMedium", "px": 17, "color": "ivory", "spacing": 200, "upper": True},
+        "btn_dark":  {"font": "JostMedium", "px": 17, "color": "ink", "spacing": 200, "upper": True},
+        "btn_quiet": {"font": "JostMedium", "px": 15, "color": "dim", "spacing": 200, "upper": True},
+        "btn_tab":   {"font": "JostMedium", "px": 13, "color": "ink", "spacing": 180, "upper": True},
+        "btn_tabred": {"font": "JostMedium", "px": 13, "color": "red", "spacing": 180, "upper": True},
+        "p_h":       {"font": "Bodoni", "px": 46, "color": "ink"},
+        "p_h3":      {"font": "Bodoni", "px": 34, "color": "ink"},
+        "p_body":    {"font": "Jost", "px": 21, "color": "ink"},
+        "p_small":   {"font": "Jost", "px": 15, "color": "inkdim"},
+        "p_caps":    {"font": "JostMedium", "px": 13, "color": "inkdim", "spacing": 220, "upper": True},
+        "p_capsred": {"font": "JostMedium", "px": 12, "color": "red", "spacing": 220, "upper": True},
+        "p_name":    {"font": "JostMedium", "px": 26, "color": "ink"},
+        "p_status":  {"font": "Elite", "px": 18, "color": "green"},
+        "type":      {"font": "Elite", "px": 19, "color": "ink"},
+        "type_big":  {"font": "Elite", "px": 23, "color": "ink"},
+        "type_dim":  {"font": "Elite", "px": 19, "color": "inkdim"},
+        "hand":      {"font": "Hand", "px": 21, "color": "red"},
+        "note":      {"font": "Elite", "px": 20, "color": "candle", "shadow": True},
+        "hint":      {"font": "Jost", "px": 15, "color": "faint", "spacing": 60},
+        "p_italic":  {"font": "BodoniItalic", "px": 26, "color": "ink"},
+        "p_chosen":  {"font": "Bodoni", "px": 34, "color": "red"},
+        "btn_light": {"font": "JostMedium", "px": 17, "color": "ivory", "spacing": 200, "upper": True},
+        "p_accuse":  {"font": "Bodoni", "px": 38, "color": "ink"},
+    },
+    "buttons": {                      # kind -> fill, hover fill, outline colour, outline px, label style, padding
+        "plain":   {"fill": "#0E1A3A8C", "hover": "#14325CCC", "line": "rule", "w": 1, "text": "btn", "pad": [30, 16, 30, 16]},
+        "primary": {"fill": "amber", "hover": "candle", "line": "amber", "w": 1, "text": "btn_dark", "pad": [30, 16, 30, 16]},
+        "danger":  {"fill": "red", "hover": "#D64A6E", "line": "red", "w": 1, "text": "btn", "pad": [30, 16, 30, 16]},
+        "quiet":   {"fill": "clear", "hover": "#F6F0E41A", "line": "clear", "w": 0, "text": "btn_quiet", "pad": [12, 10, 12, 10]},
+        "menu":    {"fill": "clear", "hover": "#F2A33A26", "line": "clear", "w": 0, "text": "menu", "pad": [0, 12, 40, 12]},
+        "paper":   {"fill": "paper", "hover": "paperlit", "line": "ink", "w": 1, "text": "btn_dark", "pad": [22, 12, 22, 12]},
+        "paper_primary": {"fill": "amber", "hover": "candle", "line": "ink", "w": 1, "text": "btn_dark", "pad": [22, 12, 22, 12]},
+        "paper_quiet": {"fill": "clear", "hover": "#141A331A", "line": "clear", "w": 0, "text": "p_small", "pad": [10, 8, 10, 8]},
+        "paper_danger": {"fill": "red", "hover": "#D64A6E", "line": "red", "w": 1, "text": "btn_light", "pad": [22, 12, 22, 12]},
+        "tab":     {"fill": "paper2", "hover": "paper", "line": "clear", "w": 0, "text": "btn_tab", "pad": [16, 9, 16, 9]},
+        "tabred":  {"fill": "paper2", "hover": "paper", "line": "clear", "w": 0, "text": "btn_tabred", "pad": [16, 9, 16, 9]},
+        "service": {"fill": "clear", "hover": "paperlit", "line": "inkrule", "w": 1, "text": "p_name", "pad": [20, 18, 20, 16]},
+        "row":     {"fill": "clear", "hover": "#F2A33A38", "line": "clear", "w": 0, "text": "type", "pad": [10, 8, 10, 6]},
+        "photo":   {"fill": "paper", "hover": "paperlit", "line": "clear", "w": 0, "text": "p_h3", "pad": [16, 16, 16, 22]},
+    },
+}
+
+# ----------------------------------------------------------------------------- builders
+def n(kind, name, *kids, var=False, slot=None, **props):
+    d = {"type": kind, "name": name}
+    if var:
+        d["var"] = True
+    if slot:
+        d["slot"] = slot
+    d.update({k: v for k, v in props.items() if v is not None})
+    if kids:
+        d["children"] = list(kids)
+    return d
+
+FULL = {"anchor": [0, 0, 1, 1], "offsets": [0, 0, 0, 0]}
+def text(name, words, style, var=False, wrap=False, just=None, color=None, hidden=False, **slot):
+    return n("TextBlock", name, var=var, slot=slot or None, text=words, style=style, wrap=wrap or None, just=just,
+             color=color, hidden=hidden or None)
+def border(name, kid=None, color="clear", pad=None, var=False, hidden=False, line=None, width=None, height=None, slot=None, **more):
+    """`line` is [colour, px]: a thin outline. `width`/`height` fix the size (the builder wraps it in a SizeBox)."""
+    return n("Border", name, *([kid] if kid else []), var=var, slot=slot or more or None, color=color, pad=pad,
+             hidden=hidden or None, line=line, width=width, height=height)
+def vbox(name, *kids, var=False, width=None, slot=None, **more):
+    return n("VerticalBox", name, *kids, var=var, slot=slot or more or None, width=width)
+def hbox(name, *kids, var=False, **slot):
+    return n("HorizontalBox", name, *kids, var=var, slot=slot or None)
+def button(name, label, kind="plain", **slot):
+    return n("Button", name, text(name + "Label", label, THEME["buttons"][kind]["text"], var=True), var=True, slot=slot or None, btn=kind)
+def rule(name, color="rule", size=None, **slot):
+    return n("Border", name, slot=slot or None, color=color, height=1, width=(size or [None])[0])
+def spacer(name, w=0, h=0, **slot):
+    return n("Spacer", name, slot=slot or None, size=[w, h])
+def scroll(name, *kids, horizontal=False, var=True, **slot):
+    return n("ScrollBox", name, *kids, var=var, slot=slot or None, horizontal=horizontal or None)
+def modal(*kids, shade="shade", blur=14):
+    """The world blurred and dimmed behind a screen."""
+    return n("CanvasPanel", "Root",
+             n("BackgroundBlur", "Blur", slot=FULL, blur=blur),
+             border("Shade", color=shade, **FULL), *kids)
+
+BRAIN = "http://127.0.0.1:8765"
+BP = "/Game/Nocturne/Blueprints"
+
+# ----------------------------------------------------------------------------- new screens (build_ui.py)
+def title():
+    return n("CanvasPanel", "Root",
+        border("Veil", color="#0E1A3AB3", **FULL),
+        vbox("Block",
+            text("Over", "Capri  ·  18 August 1962", "caps"),
+            text("Name", "NOCTURNE", "title", pad=[0, 14, 0, 0]),
+            rule("Rule", size=[560, 1], pad=[0, 30, 0, 26], h="left"),
+            button("BtnBegin", "Begin the night", "menu", h="left"),
+            hbox("AiRow", button("BtnAI", "AI service", "menu"),
+                 text("AiLine", "", "small", var=True, v="center"), h="left"),
+            button("BtnQuit", "Leave", "menu", h="left"),
+            anchor=[0, 0, 0, 0], pos=[150, 290], auto=True),
+        text("Foot", "A murder mystery for one detective", "small", anchor=[1, 1, 1, 1], align=[1, 1], pos=[-150, -64], auto=True))
+
+def pause():
+    return modal(
+        vbox("Block",
+            text("Over", "Paused", "caps", pad=[0, 0, 0, 26]),
+            button("BtnResume", "Back to the villa", "menu", h="left"),
+            button("BtnNotebook", "Notebook", "menu", h="left"),
+            button("BtnAI", "AI service", "menu", h="left"),
+            button("BtnTitle", "Return to the title", "menu", h="left"),
+            anchor=[0, 0.5, 0, 0.5], align=[0, 0.5], pos=[150, 0], auto=True),
+        shade="shade_light")
+
+def accusation():
+    """Three steps on one ivory page; only one step shows at a time. The old WBP_Accuse stays as it is."""
+    def step(name, *kids, hidden=False):
+        return border(name, vbox(name + "Box", *kids), var=True, hidden=hidden)
+    names = [button(k, label, "photo", pad=[0, 0, 16, 0]) for k, label in
+             (("BtnLucia", "Lucia Vale"), ("BtnNico", "Nico Serra"), ("BtnEnzo", "Enzo Rinaldi"))]
+    return n("CanvasPanel", "Root",
+        border("Shade", color="#0A0A16E0", **FULL),
+        border("Panel",
+            vbox("Steps",
+                step("StepWho",
+                    text("WhoOver", "The accusation  ·  one of three", "p_caps"),
+                    text("WhoHead", "Who killed Arturo Vale?", "p_h", pad=[0, 10, 0, 8]),
+                    text("WhoBody", "Name one of the three. What is in your notebook is what counts.", "p_body", wrap=True, pad=[0, 0, 0, 26]),
+                    hbox("Names", *names),
+                    text("Chosen", "No one named yet.", "p_chosen", var=True, pad=[0, 26, 0, 20]),
+                    hbox("WhoButtons", button("BtnNext", "Say why", "paper_primary"),
+                         button("BtnBack", "Not yet", "paper_quiet", pad=[8, 0, 0, 0], v="center"))),
+                step("StepWhy",
+                    text("WhyOver", "The accusation  ·  two of three", "p_caps"),
+                    text("WhyHead", "", "p_chosen", var=True, pad=[0, 10, 0, 8]),
+                    text("WhyBody", "Say how it was done, when, and why, in your own words. A few sentences will do.", "p_body", wrap=True, pad=[0, 0, 0, 16]),
+                    n("MultiLineEditableTextBox", "Reason", var=True, style="type_big", field="paper", height=300,
+                      hint="How did they do it, when, and why?"),
+                    text("WhyNote", "", "p_body", var=True, wrap=True, pad=[0, 14, 0, 10]),
+                    hbox("WhyButtons", button("BtnRead", "Read it back", "paper_primary"),
+                         button("BtnChange", "Change the name", "paper_quiet", pad=[8, 0, 0, 0], v="center")),
+                    hidden=True),
+                step("StepSay",
+                    text("SayOver", "The accusation  ·  three of three", "p_caps"),
+                    text("SayHead", "", "p_chosen", var=True, pad=[0, 10, 0, 12]),
+                    border("SayPage", text("SayReason", "", "type", var=True, wrap=True), color="paperlit", pad=[20, 16, 20, 16], line=["inkrule", 1]),
+                    text("SayWarn", "Say it in front of everyone. Once said, it cannot be unsaid.", "p_italic", wrap=True, pad=[0, 22, 0, 6]),
+                    text("SayNote", "", "p_body", var=True, wrap=True, pad=[0, 0, 0, 12]),
+                    hbox("SayButtons", button("BtnSay", "Say it in front of everyone", "paper_danger"),
+                         button("BtnEdit", "Change the words", "paper_quiet", pad=[8, 0, 0, 0], v="center")),
+                    hidden=True)),
+            color="paper", pad=[60, 48, 60, 40], anchor=[0.5, 0.5, 0.5, 0.5], align=[0.5, 0.5], pos=[0, 0], size=[1040, 800]))
+
+def ending():
+    """One ending card, full screen, in end-title type. The words come from the brain."""
+    return n("CanvasPanel", "Root",
+        border("Night", color="#080612F2", **FULL),
+        vbox("Card",
+            text("EndTitle", "", "end", var=True, just="center", h="center"),
+            rule("EndRule", size=[420, 1], pad=[0, 30, 0, 30], h="center"),
+            border("EndWidth", text("EndText", "", "italic", var=True, wrap=True, just="center"), width=980, h="center"),
+            text("Fine", "Fine", "caps", var=True, just="center", pad=[0, 44, 0, 34], h="center"),
+            hbox("EndButtons", button("BtnRetry", "Make your case once more", "plain", pad=[0, 0, 16, 0]),
+                 button("BtnTitle", "Return to the title", "quiet", v="center"), h="center"),
+            anchor=[0.5, 0.5, 0.5, 0.5], align=[0.5, 0.5], pos=[0, 0], auto=True))
+
+EXTRA_GRAPHS = {     # one-entry changes to graphs the PC session wrote; write them after the original file
+    UI + "/WBP_KeySetup": "wbp_keysetup_ui.dsl",
+    UI + "/WBP_Notebook": "wbp_notebook_ui.dsl",      # Accuse opens the three-step screen
+}
+SCREENS = {
+    "WBP_Title": {"tree": title(), "zorder": 5, "graph": "wbp_title.dsl", "variables": {"Request": "object:Object", "bReady": "Boolean"}},
+    "WBP_Pause": {"tree": pause(), "zorder": 8, "graph": "wbp_pause.dsl", "variables": {}},
+    "WBP_Ending": {"tree": ending(), "zorder": 30, "graph": "wbp_ending.dsl", "variables": {}},
+    "WBP_Accusation": {"tree": accusation(), "zorder": 20, "graph": "wbp_accusation.dsl",
+                       "variables": {"Accused": "String", "AccusedName": "String", "Request": "object:Object"}},
+}
+# "Request" holds an HttpRequestProxyObject, which is not a Blueprint type in 5.9: a plain Object variable holds it.
+# 5.9's Python still gives object variables the wrong type, so tools/unreal/ui/apply_graphs.ps1 remakes them.
+BLUEPRINTS = {       # graph files for Blueprints that are not widgets, and the variables they need first
+    BP + "/BP_Detective": {"graph": "bp_detective_ui.dsl",
+                           "variables": {"TitleScreen": "object:UserWidget", "PauseScreen": "object:UserWidget"}},
+}
+
+# ----------------------------------------------------------------------------- existing screens (style_ui.py)
+# Widget names are the ones the PC session's scripts gave them (tools/unreal/create_*_widget.py,
+# add_interview_*.py). Each entry may set: style (a text style), text, color (brush colour),
+# pad (the widget's own padding), btn (a button kind), field ("line" or "paper"), just, wrap,
+# height (SizeBox), line ([colour, px] outline) and slot (anchor, offsets, align, pos, size, auto,
+# pad, h, v, fill). Anything not named is left exactly as it is.
+def b(kind, label_widget, **more):          # a button and its label
+    return {"btn": kind, "label": label_widget, **more}
+
+RESTYLE = {
+    "WBP_Interview": {      # no panel: the face fills the screen, the words sit on a low shade
+        # Pinned to the bottom edge and sized by what is in it, so a long answer pushes the shade
+        # upward instead of running off the screen. (A fixed 360 high cut answers of seven lines.)
+        "Panel":       {"color": "#08060EC7", "pad": [340, 26, 340, 30],
+                        "slot": {"anchor": [0, 1, 1, 1], "align": [0, 1], "offsets": [0, 0, 0, 360], "auto": True}},
+        "Notes":       {"style": "note", "just": "center", "wrap": True, "slot": {"pad": [0, 0, 0, 14], "h": "center"}},
+        "SuspectName": {"style": "name", "just": "center", "slot": {"pad": [0, 0, 0, 10], "h": "center"}},
+        "SuspectLine": {"style": "subtitle", "just": "center", "wrap": True, "slot": {"pad": [0, 0, 0, 22]}},
+        "PlayerInput": {"style": "input", "field": "line", "hint": "Ask in your own words…", "slot": {"pad": [0, 0, 0, 8]}},
+        "Hint":        {"style": "hint", "just": "center", "text": "Enter to ask.  Esc to leave.", "slot": {"h": "center"}},
+        "Buttons":     {"slot": {"h": "center", "pad": [0, 6, 0, 0]}},
+        "BtnNotebook": b("quiet", "BtnNotebookLabel", text="Notebook"),
+        "BtnLeave":    b("quiet", "BtnLeaveLabel", text="Leave"),
+    },
+    "WBP_KeySetup": {       # an ivory card on the dimmed villa (docs/AI_KEY_SETUP.md section 2)
+        "Shade":        {"color": "shade"},
+        "Panel":        {"color": "paper", "pad": [64, 50, 64, 40], "slot": {"size": [980, 640]}},
+        "Heading":      {"style": "p_h"},
+        "Intro":        {"style": "p_body", "wrap": True, "slot": {"pad": [0, 10, 120, 26]}},
+        "ServiceLabel": {"style": "p_caps", "text": "Service"},
+        "KeyLabel":     {"style": "p_caps", "text": "Your key. It is hidden as you type."},
+        "KeyBox":       {"style": "type_big", "field": "paper", "slot": {"pad": [0, 6, 0, 20]}},
+        "BtnSave":      b("paper_primary", "BtnSaveText", text="Test and save"),
+        "BtnClose":     b("paper_quiet", "BtnCloseText", text="Close", slot={"pad": [16, 0, 0, 0], "v": "center"}),
+        "Status":       {"style": "p_body", "wrap": True, "slot": {"pad": [0, 18, 0, 14]}},
+        "SmallPrint":   {"style": "p_small", "wrap": True},
+    },
+    "WBP_Notebook": {       # an ivory page down the right side, so the suspect stays in view
+        "Toast":      {"style": "note", "just": "right"},
+        "Panel":      {"color": "paper", "pad": [48, 40, 40, 30], "line": ["leather", 10],
+                       "slot": {"anchor": [1, 0, 1, 1], "align": [1, 0], "offsets": [-48, 56, 680, 56]}},
+        "Title":      {"style": "p_h3", "text": "Notebook"},
+        "Sub":        {"style": "p_caps", "text": "It writes itself. Pick two lines to connect them.", "slot": {"pad": [0, 4, 0, 18]}},
+        "Body":       {"style": "type_dim", "wrap": True},
+        "Result":     {"style": "type", "wrap": True, "slot": {"pad": [0, 14, 0, 10]}},
+        "BtnConnect": b("paper_primary", "BtnConnectLabel", text="Connect"),
+        "BtnShow":    b("paper", "BtnShowLabel", text="Show to suspect"),
+        "BtnAccuse":  b("paper_danger", "BtnAccuseLabel", text="Accuse"),
+    },
+    "WBP_NoteRow": {        # the row's own colour is set by the notebook's graph when it is picked: leave the button alone
+        "RowBox":   {"slot": {"pad": [8, 8, 8, 8]}},
+        "RowTitle": {"style": "p_caps"},
+        "RowText":  {"style": "type", "wrap": True, "slot": {"pad": [0, 3, 0, 0]}},
+    },
+    "WBP_Accuse": {         # one ivory page: who, why, and the verdict in end-title type
+        "Shade":        {"color": "#0A0A16E0"},
+        "Panel":        {"color": "paper", "pad": [60, 48, 60, 40], "slot": {"size": [1040, 800]}},
+        "Title":        {"style": "p_h", "text": "Who killed Arturo Vale?"},
+        "Sub":          {"style": "p_body", "wrap": True, "slot": {"pad": [0, 8, 0, 22]}},
+        "BtnLucia":     b("paper", "BtnLuciaLabel", label_style="p_name"),
+        "BtnNico":      b("paper", "BtnNicoLabel", label_style="p_name"),
+        "BtnEnzo":      b("paper", "BtnEnzoLabel", label_style="p_name"),
+        "Chosen":       {"style": "p_chosen", "slot": {"pad": [0, 20, 0, 12]}},
+        "ReasonSize":   {"height": 250},
+        "Reason":       {"style": "type_big", "field": "paper", "hint": "How did they do it, when, and why?"},
+        "Buttons":      {"slot": {"pad": [0, 18, 0, 0]}},
+        "BtnSubmit":    b("paper_danger", "BtnSubmitLabel", text="Say it in front of everyone"),
+        "BtnBack":      b("paper_quiet", "BtnBackLabel", text="Not yet", slot={"pad": [8, 0, 0, 0], "v": "center"}),
+        "VerdictTitle": {"style": "p_h", "slot": {"pad": [0, 22, 0, 4]}},
+        "VerdictText":  {"style": "p_italic", "wrap": True},
+    },
+}
+
+
+def walk(node):
+    yield node
+    for kid in node.get("children", []):
+        yield from walk(kid)
+
+
+def build():
+    screens = {}
+    for name, s in SCREENS.items():
+        events = [[w["name"], "OnClicked", "Button"] for w in walk(s["tree"]) if w.get("var") and w["type"] == "Button"]
+        screens[name] = {"path": f"{UI}/{name}", "zorder": s.get("zorder", 0), "graph": s["graph"],
+                         "variables": s["variables"], "events": events, "tree": s["tree"]}
+    return {"brain": BRAIN, "screens": screens, "blueprints": BLUEPRINTS, "extra_graphs": EXTRA_GRAPHS}
+
+
+def main():
+    here = Path(__file__).parent
+    dump = lambda name, data: (here / name).write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    dump("theme.json", THEME)
+    dump("screens.json", build())
+    dump("restyle.json", {f"{UI}/{name}": widgets for name, widgets in RESTYLE.items()})
+    print("wrote theme.json, screens.json (" + ", ".join(SCREENS) + ") and restyle.json (" + ", ".join(RESTYLE) + ")")
+
+
+if __name__ == "__main__":
+    main()

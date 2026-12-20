@@ -251,10 +251,13 @@ class Playthrough(unittest.TestCase):
             self.assertEqual(len(log), len(result["steps"]) + 1)           # every step logged
             self.assertTrue(result["engine"].state.case_closed)
 
-    def test_playthrough_with_a_misbehaving_model_still_reaches_the_truth_by_the_rules(self):
+    def test_playthrough_with_a_misbehaving_model_still_gathers_the_whole_case(self):
+        """The rules find all three pillars; with no judge they may give "Enough" at most (D17)."""
         e = Engine(LeakyMockProvider(), judge=False)
         graph.play(e)
-        self.assertEqual(e.accuse("enzo", TRUTH)["outcome"], "truth")
+        v = e.accuse("enzo", TRUTH)
+        self.assertTrue(all(p["met"] for p in v["pillars"].values()))
+        self.assertEqual(v["outcome"], "enough")
 
 
 class Rubric(unittest.TestCase):
@@ -289,9 +292,9 @@ class Rubric(unittest.TestCase):
         v = e.accuse("enzo", TRUTH + " Then he stabbed him to be sure.")
         self.assertFalse(v["pillars"]["how"]["met"])
         self.assertEqual(v["outcome"], "enough")
-        v = full(False).accuse("enzo", TRUTH + " It was not poison and there was no gun.")
+        v = full().accuse("enzo", TRUTH + " It was not poison and there was no gun.")
         self.assertEqual(v["outcome"], "truth")                     # denying a false claim is fine
-        v = full(False).accuse("enzo", TRUTH + " Lucia saw it all, and she left Arturo alive before Enzo strangled him.")
+        v = full().accuse("enzo", TRUTH + " Lucia saw it all, and she left Arturo alive before Enzo strangled him.")
         self.assertEqual(v["outcome"], "truth")
 
 
@@ -305,7 +308,7 @@ class OneRetry(unittest.TestCase):
         self.assertEqual(e.accuse("enzo", TRUTH), {"ok": False, "why": "the case is closed"})
 
     def test_retry_can_win(self):
-        e = full(False)
+        e = full()
         e.accuse("enzo", "It was Enzo, I feel it.")
         self.assertEqual(e.accuse("enzo", TRUTH)["outcome"], "truth")
 
@@ -400,7 +403,7 @@ class GamingTheJudge(unittest.TestCase):
         for judge in (Says(fail=True), Says("I think he did it!"), Says("{not json"), Says('{"why": true}'),
                       Says("[]"), Says("")):
             v = full(judge).accuse("enzo", TRUTH)
-            self.assertEqual((v["outcome"], v["judged_by"]), ("truth", "rules"))
+            self.assertEqual((v["outcome"], v["judged_by"]), ("enough", "rules"))   # never the best ending (D17)
             self.assertTrue(v["judge_error"])
 
     def test_the_judges_prompt_is_the_same_for_every_game(self):
@@ -442,6 +445,60 @@ class GamingTheJudge(unittest.TestCase):
         self.assertEqual(v["outcome"], "enough")
 
 
+class RulesAloneCap(unittest.TestCase):
+    """DECISIONS.md D17 item 3: with no model judging the explanation the rules
+    give at most "Enough", and a model that fails twice does not cost the retry."""
+
+    def test_with_no_judge_the_full_case_gets_enough_and_never_the_truth(self):
+        e = full(False)
+        v = e.accuse("enzo", TRUTH)
+        self.assertTrue(all(p["met"] for p in v["pillars"].values()))      # the rules found all three
+        self.assertEqual((v["outcome"], v["ending"], v["judged_by"]), ("enough", "ENOUGH", "rules"))
+        self.assertTrue(v["final"])                                         # no judge was set: it counts
+        self.assertEqual(e.state.accusations[0]["outcome"], "enough")
+
+    def test_with_a_judge_that_answers_the_same_case_gets_the_truth(self):
+        v = full(MockProvider()).accuse("enzo", TRUTH)
+        self.assertEqual((v["outcome"], v["ending"], v["judged_by"]), ("truth", "THE_TRUTH", "rules+model"))
+
+    def test_the_cap_lowers_nothing_below_the_truth(self):
+        for text, want in ((f"{prepared.WHEN} {prepared.HOW}", "enough"), ("It was Enzo, I feel it.", "not_enough")):
+            for judge in (False, Says(fail=True)):
+                self.assertEqual(full(judge).accuse("enzo", text)["outcome"], want)
+        self.assertEqual(full(Says(fail=True)).accuse("lucia", TRUTH)["outcome"], "wrong_person")
+
+    def test_a_judge_that_fails_twice_does_not_use_up_the_retry(self):
+        judge = Says(fail=True)
+        e = full(judge)
+        for attempt in range(3):                                            # as often as the model is down
+            v = e.accuse("enzo", TRUTH)
+            self.assertEqual((v["outcome"], v["can_retry"], v["final"], v["attempt"]), ("enough", True, False, 1))
+            self.assertEqual(e.state.accusations, [])
+        self.assertEqual(len(judge.requests), 6)
+        e.judge = MockProvider()                                            # the model is back
+        v = e.accuse("enzo", TRUTH)
+        self.assertEqual((v["outcome"], v["attempt"], v["final"]), ("truth", 1, True))
+
+    def test_a_failed_judge_after_a_counted_not_enough_leaves_the_one_retry(self):
+        e = full(MockProvider())
+        self.assertEqual(e.accuse("enzo", "It was Enzo, I feel it.")["attempt"], 1)
+        e.judge = Says(fail=True)
+        v = e.accuse("enzo", TRUTH)
+        self.assertEqual((v["outcome"], v["can_retry"], v["attempt"]), ("enough", True, 2))
+        self.assertEqual(len(e.state.accusations), 1)
+        e.judge = MockProvider()
+        v = e.accuse("enzo", TRUTH)
+        self.assertEqual((v["outcome"], v["attempt"], v["final"]), ("truth", 2, True))
+
+    def test_attempts_a_working_judge_or_no_judge_decided_still_count(self):
+        for judge in (False, MockProvider(), Says(fail=True)):
+            e = full(judge)
+            e.accuse("enzo", "It was Enzo, I feel it.")                     # no pillar: no model is asked, nothing failed
+            self.assertEqual(len(e.state.accusations), 1)
+        e = full(Says(fail=True))
+        self.assertTrue(e.accuse("nico", TRUTH)["final"])                   # the wrong person is final whatever the model does
+
+
 class HonestWords(unittest.TestCase):
     """Ordinary ways of putting the case must not be thrown away or punished."""
 
@@ -465,7 +522,7 @@ class HonestWords(unittest.TestCase):
                   "He smothered his cries and strangled him with the scarf.",
                   "Lucia did not kill him and Nico never strangled anyone.",
                   "A chair fell and Arturo was pushed against the desk."):
-            v = full(False).accuse("enzo", f"{TRUTH} {s}")
+            v = full().accuse("enzo", f"{TRUTH} {s}")
             self.assertEqual((v["outcome"], v["contradictions"]), ("truth", []), s)
 
     def test_plain_false_claims_are_still_caught(self):

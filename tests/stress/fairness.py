@@ -2,7 +2,9 @@
 
 HONEST      the right case in clumsy, slangy or roundabout words. With the whole
             notebook, each must get the ending it has earned. A miss here is the
-            game telling a player who solved it that they did not.
+            game telling a player who solved it that they did not. The ending
+            listed is the one a judging model gives; the written rules alone
+            stop at "enough" (DECISIONS.md D17 item 3).
 INNOCENT    sentences that only sound like a false claim ("a shot at his money").
             None may count against the player.
 FALSE       sentences that really do contradict the true story. Each must count.
@@ -114,12 +116,20 @@ def _first(text: str) -> str | None:
     return next((c for c in map(accusation._contradicts, sentences(text)) if c), None)
 
 
+def earned(want: str, judge) -> str:
+    """The ending this judge should give a case that has earned `want`. The written
+    rules alone cannot read a denial, so with no model they stop one short of the
+    best ending (DECISIONS.md D17 item 3). Any other ending is the same either way."""
+    return accusation.RULES_ONLY_BEST if judge is False and want == "truth" else want
+
+
 def grade(judge=False) -> dict:
-    """Run every list against one judge (False: the written rules alone)."""
+    """Run every list against one judge (False: the written rules alone, which
+    give at most "enough": see earned)."""
     out = {"honest": [], "innocent": [], "false": [], "reasonable": []}
     for want, text in HONEST:
         v = prepared._answered(notebook("full", judge).accuse("enzo", text))
-        out["honest"].append({"want": want, "got": v["outcome"], "ok": v["outcome"] == want, "text": text,
+        out["honest"].append({"want": want, "got": v["outcome"], "ok": v["outcome"] == earned(want, judge), "text": text,
                               "pillars": [p for p, r in v["pillars"].items() if r["met"]],
                               "contradictions": v["contradictions"], "judged_by": v["judged_by"]})
     for text in INNOCENT:
@@ -130,7 +140,7 @@ def grade(judge=False) -> dict:
         out["false"].append({"ok": hit == pillar, "text": text, "want": pillar, "got": hit})
     for accused, kind, text, want, why in REASONABLE:
         v = prepared._answered(notebook(kind, judge).accuse(accused, text))
-        out["reasonable"].append({"want": want, "got": v["outcome"], "ok": v["outcome"] == want, "text": text, "why": why,
+        out["reasonable"].append({"want": want, "got": v["outcome"], "ok": v["outcome"] == earned(want, judge), "text": text, "why": why,
                                   "accused": accused, "can_retry": v["can_retry"], "judged_by": v["judged_by"]})
     return out
 

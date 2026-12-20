@@ -19,6 +19,10 @@ ensure_mat('MI_Roof_Terracotta', '#7A4630', 0.8)
 LW, STUCCO, WAL, IRON = 'MI_Limestone_Weathered', 'MI_Stucco_White', 'MI_Walnut_Dark', 'MI_Iron_Black'
 
 # ---------- 1. the sea, all the way round (the M2 sea only lies to the south) ----------
+# The M2 sea slab lies 4 cm above this one and showed as a pale rectangle from the terrace (first editor run): hide it.
+for _a in unreal.get_editor_subsystem(unreal.EditorActorSubsystem).get_all_level_actors():
+    if _a.get_actor_label() == 'Sea' and str(_a.get_folder_path()) == 'Blockout/Terrace':
+        _a.set_actor_hidden_in_game(True); _a.set_is_temporarily_hidden_in_editor(True)
 box('Sea_Far', -700000, -700000, SEA_Z - 24, 700000, 700000, SEA_Z - 4, 'MI_Sea_Night', V + 'Sea', shadow=False)
 
 # ---------- 2. the island: the cliff under the house and terrace ----------

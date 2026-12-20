@@ -2,7 +2,7 @@
 
 Status: `todo` · `doing` · `review` · `done` · `blocked`. Each task gets a branch `task/<id>-<slug>`.
 
-**Editor lock:** nobody (M2 is at its checkpoint).
+**Editor lock:** director (PC session), M4 and M5 build, since 2026-12-19.
 
 ## M1 — Case and look
 
@@ -31,8 +31,33 @@ Status: `todo` · `doing` · `review` · `done` · `blocked`. Each task gets a b
 | M2-05 | Automated tests: play test, walk coverage, frame rate | qa-agent | done | `tests/m2_pie_smoke.py` 15/15, `tests/m2_walk_fps.py` 5/5; results in checkpoints/M2/*.json |
 | M2-06 | Real key-press test through the editor's UI automation | qa-agent | blocked | Failed three times (see PROGRESS); dropped for now, the input paths are tested another way |
 | M2-07 | Scope and quality review of M2 | reviewer | done | APPROVE WITH FIXES; fixes applied, two items carried forward (below) |
-| M2-09 | Carried forward: Interact trace must be blocked by walls (before M5); a Leave button in the interview (M4); script the hand-made editor steps | gameplay-engineer | todo | From the M2 review |
+| M2-09 | Carried forward: Interact trace must be blocked by walls (before M5); a Leave button in the interview (M4); script the hand-made editor steps | gameplay-engineer | done | From the M2 review Done 2026-12-20: evidence needs a clear line of sight; the Leave button exists. |
 | M2-08 | Screenshots and checkpoints/M2.md | director | done | |
+
+## M4 — One living suspect: Lucia (in the editor)
+
+Started 2026-12-19 on Jacob's go-ahead ("Do whatever you think looks good"). Branch `task/M4-01-lucia-live`.
+
+| Id | Task | Owner | Status | Notes |
+|---|---|---|---|---|
+| M4-01 | Live interview: the interview screen sends the player's words to the suspect brain and shows the answer as it arrives | gameplay-engineer | reviewed | `bridge.py`, `bp_suspect_live.dsl`; `tests/m4_live_interview.py` 14 of 14 on the stand-in model, with Notebook and Leave buttons on the interview screen. Open from review: no unit tests for the `/bp` routes |
+| M4-02 | Key screen: opens at the start with no key saved and on F2; tests a key before saving it | gameplay-engineer | reviewed | `tests/m4_key_screen.py` 6 of 6. Key path reviewed and sound. No real key has been through it |
+| M4-03 | Notebook: Tab opens it; it writes itself from answers and from examined evidence | gameplay-engineer | reviewed | `tests/m4_notebook.py` 8 of 8. Open from review: the notebook page overlaps the interview panel; the examined item is found by view direction, not from the examine system |
+| M4-04 | Confrontation stubs: games start holding T1, C07 and C09 (PLAN.md M4) | gameplay-engineer | reviewed | `server.py --stub`, off by default, announced loudly when on; the editor start-up passes it. Removal is M5-03 |
+| M4-05 | The brain starts with the editor, on the Python inside Unreal Engine | gameplay-engineer | review | The reviewer found the start-up script did not parse; fixed. Not yet proven by a real editor restart |
+| M4-06 | Lucia as a MetaHuman in place of the grey stand-in | art-agent | blocked | Needs "MetaHuman Creator Core Data" installed from the Epic Games Launcher (asked 2026-12-19) |
+| M4-07 | First run on a real model: first-word times over 50 turns, Lucia's interrogation suite | qa-agent | blocked | Needs a key typed into the game by Jacob (same as M4-P6) |
+| M4-08 | Voice, lip sync, and face and body from the emitted tags | story-audio-agent, gameplay-engineer | todo | No voice source is chosen or connected; options go to Jacob at the checkpoint |
+| M4-09 | Windows fixes for the brain's unit tests | qa-agent | reviewed | 144 run, all pass, 11 skipped |
+| M4-10 | M3 leftovers carried in: box props, sound levels, bench ashtray | level-builder, story-audio-agent | doing | Done: bookcases with books, antique desk, round card table, mantel clock (free Fab). Left: coffee table, radiogram, mantel candelabra, sound levels |
+| M4-11 | Reviewer pass, screenshots, checkpoints/M4.md | reviewer, director | doing | First review 2026-12-19: approve with fixes; fixes 1, 3, 4, 5, 6 and part of 7 applied the same night |
+All M4 tasks share the branch `task/M4-01-lucia-live` (one commit per task): they all edit the same few Blueprints, so separate branches could not be merged by tool. Director's call, noted by the reviewer.
+
+## M5 — carried forward
+
+| Id | Task | Owner | Status | Notes |
+|---|---|---|---|---|
+| M5-03 | Remove the M4 starting stubs (`--stub` in `init_unreal.py`, the tests and `server.py`) once the study and Nico exist | gameplay-engineer | done | CASE.md: C07 can only be found after L1 Done 2026-12-20: the editor starts the brain with no starting items; tests seed through /give, which needs --test. |
 
 ## M4 groundwork (outside the editor, done in parallel with M3)
 
@@ -44,7 +69,7 @@ Status: `todo` · `doing` · `review` · `done` · `blocked`. Each task gets a b
 | M4-P4 | In-character traps for the interrogation harness (the game's own rules, quoting and translating, loaded questions, anachronisms as small talk, patient leading) and the guard fixes they forced | qa-agent (cloud thread) | review | 241 turns, up from 153; stand-in models only |
 | M4-P5 | Player's own AI key (D13): Claude, OpenAI, Grok and Gemini providers (cheap model by default, on-device fallback when no key) with streaming, plain-language errors, Windows key storage, Settings endpoints, cost estimate; spec for the first-launch prompt and Settings screen | gameplay-engineer (cloud thread) | review | `tools/suspect_brain/providers/`, `player_ai.py`, `keystore.py`, `docs/AI_KEY_SETUP.md`; 57 tests against stand-in services pass; reviewer: approve with fixes, applied; no real key used yet, so not done until M4-P6 |
 | M4-P6 | First live run on a real key: the checks in `docs/AI_KEY_SETUP.md` section 8, then the interrogation suite on both models of each service | qa-agent | todo | Needs a key from Jacob for at least one service; a free Gemini key would do for a first run |
-| M4-P7 | Build the first-launch key prompt and the Settings panel in Unreal to the spec | gameplay-engineer | todo | After M4-P6 |
+| M4-P7 | Build the first-launch key prompt and the Settings panel in Unreal to the spec | gameplay-engineer | doing | First cut built as M4-02 below; the full panel (four large choices, model choice, remove key) follows the first live run |
 | M4-P8 | The suspects' voice and face outside the editor (D21): a free on-device voice with per-suspect settings from the casting briefs, lip sync from the voice model's own timings, blinks, eyes, head and the flinch when caught, a sentence-by-sentence pipeline that cuts the opening at its first comma, a local server Blueprints can poll, a terminal player, latency runs; research and the PC steps | gameplay-engineer with story-audio-agent (cloud thread) | awaiting editor run | `tools/suspect_voice/`, `docs/VOICE_PIPELINE.md`, `tests/test_suspect_voice.py` (66 tests, 4 of them only with the voice model), `tests/voice/reports/kokoro/report.md`. Reviewer on pull request 22: APPROVE WITH FIXES, scope clean; fixes applied, and a second pass confirmed all five must-fix items in the code with one wording fix, also applied (see PROGRESS). Timed in a cloud machine only. **No voice has been heard and nothing has run in Unreal**, so by the team rule this is not done. Done means: steps 1 to 12 of VOICE_PIPELINE.md section 6 on the PC, someone has listened to the auditions, and M4's video and timing checks pass |
 | M4-P9 | Editor side of the voice and face: run `probe_voice_face.py` and `setup_voice_face.py`, build the poll loop, clip queue and curve reader in BP_Suspect, the Modify Curve nodes in the face animation blueprint | gameplay-engineer (PC session) | todo | VOICE_PIPELINE.md section 6, steps 5 to 11; `tools/suspect_voice/player.py` is the reference to port |
 | M4-P10 | Listen to the audition clips and tune `casting.py`; body animations for the gestures (hands, lighter, glass, posture) under the names in VOICES.md | story-audio-agent, art-agent | todo | Auditions: `python -m tools.suspect_voice.audition`; a cloud-rendered set is in the project files, `voices/audition/` |
@@ -101,6 +126,18 @@ Status: `todo` · `doing` · `review` · `done` · `blocked`. Each task gets a b
 | M4-02 | Conversation engine: add Anthropic's API beside the OpenAI-format route; on-device stays as fallback | conversation-engineer | todo | Pull the engine from main first |
 | M4-03 | Notebook: examined evidence becomes entries with Ask-about lines; entries can be presented to Lucia | gameplay-engineer | todo | docs/EVIDENCE.md |
 
+## UI, across M4 and M5 (cloud thread)
+
+| Id | Task | Owner | Status | Notes |
+|---|---|---|---|---|
+| UI-01 | Mockups and spec of the loop's screens in Look A | director (cloud) | done | Reviewer: APPROVE WITH FIXES, nine findings: eight fixed, one (how a compile failure is detected) noted in UI_SPEC.md 9 for the first run. docs/ui/mockups.html, docs/UI_SPEC.md |
+| UI-02 | Import the four fonts and restyle the five existing screens in place | gameplay-engineer (PC session) | done | tools/unreal/import_ui_fonts.py, then style_ui.py. Never run in Unreal Done on the PC 2026-12-20. |
+| UI-03 | Build the title and pause screens and wire them to BP_Detective | gameplay-engineer (PC session) | done | tools/unreal/build_ui.py. Graph files never compiled. Includes updating the in-game tests to click Begin on the title first (UI_SPEC.md 9.5); not done until qa-agent is green Done on the PC 2026-12-20. |
+| UI-06 | Build the three-step accusation and the ending card, point the notebook's Accuse at them, update the accusation test | gameplay-engineer (PC session) | done | build_ui.py, then wbp_ending.dsl, wbp_accusation.dsl, wbp_notebook_ui.dsl (UI_SPEC.md 4.6, 4.7, 9). Never run in Unreal. The old WBP_Accuse stays as the way back Done on the PC 2026-12-20; tests/m5_accuse.py 12 of 12. |
+| UI-07 | Interview panel grows upward with a long answer instead of cutting it off | director (cloud), then PC session | done | In layout.py and restyle.json; needs `style_ui.py` rerun with ONLY = ['WBP_Interview'] and a screenshot of a seven-line answer; the run must report `skipped: []` (a refused auto-size would leave the panel 360 high without saying so). Not run in Unreal Done on the PC 2026-12-20: restyled and photographed with a long answer. |
+| UI-04 | Notebook rows show their "ask about" leads from /bp/entries | gameplay-engineer (PC session) | done | Route exists and is tested; the widget does not call it yet Done 2026-12-20 through /bp/items (short line and leads, D27). |
+| UI-05 | Screenshots of the restyled screens against frames 02, 03, 09, 12 | qa-agent | done | After UI-02 tests/m5_screens.py photographs every screen; nobody has compared them with the frames by eye. |
+
 ## Build, test and release automation (cloud thread, outside the editor)
 
 | Id | Task | Owner | Status | Notes |
@@ -109,7 +146,7 @@ Status: `todo` · `doing` · `review` · `done` · `blocked`. Each task gets a b
 | B-2 | Windows packaging script (RunUAT, Shipping and Development, Blueprints only) | qa-agent (cloud thread) | review | `tools/build/package.ps1`. Dry-run on GitHub against a stand-in engine; **not yet run on the PC with the real engine** |
 | B-3 | In-editor test runner, fly-through 60 fps test, nightly screenshots, packaged-game start-up and 1440p frame-rate check | qa-agent (cloud thread) | review | `tools/build/editor_tests.ps1`, `packaged_check.ps1`, `tests/perf_flythrough.py`, `tests/editor_tests.json`, `tools/build/shots.json`. Same caveat |
 | B-4 | One-command nightly with a report | qa-agent (cloud thread) | review | `tools\nightly.cmd`, guide in `docs/BUILD.md` |
-| B-5 | First real nightly on the PC: `tools\nightly.cmd -Quick`, then the full run; fix what the real engine rejects | qa-agent (device thread) | todo | Needs the editor lock. Camera positions in `shots.json` are from the blockout's coordinates and want an eye |
+| B-5 | First real nightly on the PC: `tools\nightly.cmd -Quick`, then the full run; fix what the real engine rejects | qa-agent (device thread) | doing | Needs the editor lock. Camera positions in `shots.json` are from the blockout's coordinates and want an eye Quick nightly passes on the PC (2026-12-20). The full run needs the packaged build, which needs Windows build tools. |
 | M8-P1 | Release prep drafts: settings menu requirements, credits process with generated credits files, release gaps, private store-page draft | director (cloud thread) | review | `docs/release/`; the store draft is in the private project files, not this public repository |
 | B-6 | Scope and correctness review of B-1 to B-4 and M8-P1 | reviewer | done | APPROVE WITH FIXES, scope clean; all 13 must-fix items applied (see PROGRESS) |
 | B-7 | Performance budget and the profiling run: frame split, room limits, Lumen rules, presets; every room view under every preset in one table | qa-agent (cloud thread) | review | `docs/PERF_BUDGET.md`, `tools\perf.cmd`, `tests/perf_rooms.py`, `tools/build/perf_rooms.json`. Dry-run on GitHub against the stand-in editor; **not yet run in the real editor** |
@@ -118,7 +155,7 @@ Status: `todo` · `doing` · `review` · `done` · `blocked`. Each task gets a b
 | M8-P2 | Decide how the conversation helper ships inside the packaged game | director (cloud thread) | review | Decision D20: its own Python in a `Helper` folder, started by `Play Nocturne.cmd`. `tools/release/bundle_helper.py`, `helper_launch.py`, `docs/release/HELPER_BUNDLE.md`. Proven with a stand-in game on GitHub's Windows machines; **not yet with the real game** |
 | B-10 | Scope and correctness review of M8-P2 | reviewer | done | APPROVE WITH FIXES, scope clean; all 6 must-fix items applied (see PROGRESS) |
 | B-11 | Packaging script: clear generated target files of a failed run, plain message when Build Tools or the Windows SDK are missing | qa-agent (cloud thread) | review | `tools/build/package.ps1`, `common.ps1`; found by the first real run on the PC. Reviewer: APPROVE WITH FIXES, all 5 applied. Packaging itself waits for Jacob to install Build Tools |
-| M8-P3 | The game reads `-NocturneHelperPort=` and calls the helper; one plain sentence when the helper does not answer | gameplay-engineer (device thread) | todo | `docs/release/HELPER_BUNDLE.md`, "What the Unreal side must do". Needs the web-call answer from D16 |
+| M8-P3 | The game reads `-NocturneHelperPort=` and calls the helper; one plain sentence when the helper does not answer | gameplay-engineer (device thread) | done | `docs/release/HELPER_BUNDLE.md`, "What the Unreal side must do". Needs the web-call answer from D16 Done in the editor 2026-12-20; unproven in a packaged game. |
 | M8-P4 | First real bundle on the PC: full `tools\nightly.cmd`, then start `Play Nocturne.cmd` in `builds\Windows-Shipping\Windows` and read `%LOCALAPPDATA%\Nocturne\helper.log` | qa-agent (device thread) | todo | After B-5 |
 
 ## Whole-case stress test (cloud thread, outside the editor)

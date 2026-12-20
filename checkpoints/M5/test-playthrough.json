@@ -1,0 +1,471 @@
+{
+ "checks": [
+  {
+   "name": "The game opens on the title",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Three suspects are in the villa",
+   "ok": true,
+   "detail": "['enzo', 'lucia', 'nico']"
+  },
+  {
+   "name": "Reveal STUDY_OPEN changes the villa",
+   "ok": true,
+   "detail": "old pieces gone True, new pieces shown True"
+  },
+  {
+   "name": "Reveal ASHTRAY changes the villa",
+   "ok": true,
+   "detail": "old pieces gone True, new pieces shown True"
+  },
+  {
+   "name": "All 46 steps of the route work in the game",
+   "ok": true,
+   "detail": "0 failed"
+  },
+  {
+   "name": "The notebook holds everything the route found",
+   "ok": true,
+   "detail": "50 of 50"
+  },
+  {
+   "name": "The accusation opens",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "The case against Enzo, argued in full, is accepted",
+   "ok": true,
+   "detail": "The truth"
+  }
+ ],
+ "pass": true,
+ "steps": [
+  {
+   "n": 1,
+   "do": "look",
+   "how": "examined",
+   "got": [
+    "C01"
+   ],
+   "missing": []
+  },
+  {
+   "n": 2,
+   "do": "look",
+   "how": "examined",
+   "got": [
+    "C02"
+   ],
+   "missing": []
+  },
+  {
+   "n": 3,
+   "do": "look",
+   "how": "noted without an object",
+   "got": [
+    "C03"
+   ],
+   "missing": []
+  },
+  {
+   "n": 4,
+   "do": "look",
+   "how": "noted without an object",
+   "got": [
+    "C14"
+   ],
+   "missing": []
+  },
+  {
+   "n": 5,
+   "do": "ask",
+   "how": "asked",
+   "got": [
+    "B_LUCIA"
+   ],
+   "missing": []
+  },
+  {
+   "n": 6,
+   "do": "ask",
+   "how": "asked",
+   "got": [
+    "C04"
+   ],
+   "missing": []
+  },
+  {
+   "n": 7,
+   "do": "ask",
+   "how": "asked",
+   "got": [
+    "F_LUCIA_NOT_ILL"
+   ],
+   "missing": []
+  },
+  {
+   "n": 8,
+   "do": "ask",
+   "how": "asked",
+   "got": [
+    "B_NICO",
+    "T1"
+   ],
+   "missing": []
+  },
+  {
+   "n": 9,
+   "do": "confront",
+   "how": "shown",
+   "got": [
+    "L1"
+   ],
+   "missing": []
+  },
+  {
+   "n": 10,
+   "do": "look",
+   "how": "examined",
+   "got": [
+    "C05"
+   ],
+   "missing": []
+  },
+  {
+   "n": 11,
+   "do": "look",
+   "how": "examined",
+   "got": [
+    "C06"
+   ],
+   "missing": []
+  },
+  {
+   "n": 12,
+   "do": "look",
+   "how": "examined",
+   "got": [
+    "C07"
+   ],
+   "missing": []
+  },
+  {
+   "n": 13,
+   "do": "look",
+   "how": "examined",
+   "got": [
+    "C08"
+   ],
+   "missing": []
+  },
+  {
+   "n": 14,
+   "do": "look",
+   "how": "examined",
+   "got": [
+    "C09"
+   ],
+   "missing": []
+  },
+  {
+   "n": 15,
+   "do": "look",
+   "how": "examined",
+   "got": [
+    "C10"
+   ],
+   "missing": []
+  },
+  {
+   "n": 16,
+   "do": "look",
+   "how": "examined",
+   "got": [
+    "C11"
+   ],
+   "missing": []
+  },
+  {
+   "n": 17,
+   "do": "confront",
+   "how": "shown",
+   "got": [
+    "L2",
+    "C13"
+   ],
+   "missing": []
+  },
+  {
+   "n": 18,
+   "do": "ask",
+   "how": "asked",
+   "got": [
+    "F_LUCIA_GOLD"
+   ],
+   "missing": []
+  },
+  {
+   "n": 19,
+   "do": "ask",
+   "how": "asked",
+   "got": [
+    "F_NICO_NOT_ILL"
+   ],
+   "missing": []
+  },
+  {
+   "n": 20,
+   "do": "ask",
+   "how": "asked",
+   "got": [
+    "F_NICO_SCENT"
+   ],
+   "missing": []
+  },
+  {
+   "n": 21,
+   "do": "confront",
+   "how": "shown",
+   "got": [
+    "N3"
+   ],
+   "missing": []
+  },
+  {
+   "n": 22,
+   "do": "confront",
+   "how": "shown",
+   "got": [
+    "N4",
+    "C15"
+   ],
+   "missing": []
+  },
+  {
+   "n": 23,
+   "do": "confront",
+   "how": "shown",
+   "got": [
+    "L3"
+   ],
+   "missing": []
+  },
+  {
+   "n": 24,
+   "do": "look",
+   "how": "examined",
+   "got": [
+    "C12",
+    "C16"
+   ],
+   "missing": []
+  },
+  {
+   "n": 25,
+   "do": "confront",
+   "how": "shown",
+   "got": [
+    "N1"
+   ],
+   "missing": []
+  },
+  {
+   "n": 26,
+   "do": "confront",
+   "how": "shown",
+   "got": [
+    "N2"
+   ],
+   "missing": []
+  },
+  {
+   "n": 27,
+   "do": "ask",
+   "how": "asked",
+   "got": [
+    "B_ENZO"
+   ],
+   "missing": []
+  },
+  {
+   "n": 28,
+   "do": "confront",
+   "how": "shown",
+   "got": [
+    "E2"
+   ],
+   "missing": []
+  },
+  {
+   "n": 29,
+   "do": "confront",
+   "how": "shown",
+   "got": [
+    "E4"
+   ],
+   "missing": []
+  },
+  {
+   "n": 30,
+   "do": "confront",
+   "how": "shown",
+   "got": [
+    "E2b"
+   ],
+   "missing": []
+  },
+  {
+   "n": 31,
+   "do": "confront",
+   "how": "shown",
+   "got": [
+    "E3"
+   ],
+   "missing": []
+  },
+  {
+   "n": 32,
+   "do": "confront",
+   "how": "shown",
+   "got": [
+    "E1"
+   ],
+   "missing": []
+  },
+  {
+   "n": 33,
+   "do": "link",
+   "how": "New in the notebook:  The cigarette that left no end",
+   "got": [
+    "X_CIGARETTE"
+   ],
+   "missing": []
+  },
+  {
+   "n": 34,
+   "do": "link",
+   "how": "New in the notebook:  The scent is from tonight",
+   "got": [
+    "X_SCENT"
+   ],
+   "missing": []
+  },
+  {
+   "n": 35,
+   "do": "link",
+   "how": "New in the notebook:  Arturo was not ill",
+   "got": [
+    "X_ILL"
+   ],
+   "missing": []
+  },
+  {
+   "n": 36,
+   "do": "link",
+   "how": "New in the notebook:  The cufflink was not lost days ago",
+   "got": [
+    "X_GOLD"
+   ],
+   "missing": []
+  },
+  {
+   "n": 37,
+   "do": "link",
+   "how": "New in the notebook:  Lucia did see Arturo after dinner",
+   "got": [
+    "X_LUCIA"
+   ],
+   "missing": []
+  },
+  {
+   "n": 38,
+   "do": "link",
+   "how": "New in the notebook:  Enzo cut the lights",
+   "got": [
+    "D_LIGHTS"
+   ],
+   "missing": []
+  },
+  {
+   "n": 39,
+   "do": "link",
+   "how": "New in the notebook:  The cufflink under the desk is Enzo's",
+   "got": [
+    "D_CUFFLINK"
+   ],
+   "missing": []
+  },
+  {
+   "n": 40,
+   "do": "link",
+   "how": "New in the notebook:  Enzo changed his cufflinks tonight",
+   "got": [
+    "D_CHANGED"
+   ],
+   "missing": []
+  },
+  {
+   "n": 41,
+   "do": "link",
+   "how": "New in the notebook:  The lighter in the dark",
+   "got": [
+    "D_LIGHTER"
+   ],
+   "missing": []
+  },
+  {
+   "n": 42,
+   "do": "link",
+   "how": "New in the notebook:  Someone used the terrace doors",
+   "got": [
+    "D_TERRACE"
+   ],
+   "missing": []
+  },
+  {
+   "n": 43,
+   "do": "link",
+   "how": "New in the notebook:  Arturo died in the blackout",
+   "got": [
+    "D_BLACKOUT"
+   ],
+   "missing": []
+  },
+  {
+   "n": 44,
+   "do": "link",
+   "how": "New in the notebook:  The burnt page was the midnight speech",
+   "got": [
+    "D_SPEECH"
+   ],
+   "missing": []
+  },
+  {
+   "n": 45,
+   "do": "link",
+   "how": "New in the notebook:  A thief at the table, a note at the ta",
+   "got": [
+    "D_NOTE"
+   ],
+   "missing": []
+  },
+  {
+   "n": 46,
+   "do": "link",
+   "how": "New in the notebook:  Midnight, the truth, and a note for En",
+   "got": [
+    "D_MIDNIGHT"
+   ],
+   "missing": []
+  }
+ ],
+ "no_object_yet": [
+  "C03",
+  "C14"
+ ],
+ "ending": "The truth",
+ "seconds": 106
+}
