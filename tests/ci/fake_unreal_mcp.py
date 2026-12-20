@@ -45,6 +45,26 @@ def run_script(script: str) -> str:
         return ", ".join(s["name"] for s in shots)
     if not out_file:
         return "ok"
+    if "Frame rate per room and per graphics preset" in script:
+        m = re.search(r"INPUTS = _json\.loads\(r\'\'\'(.*?)\'\'\'\)", script, re.S)
+        inputs = json.loads(m.group(1))
+        slow = ARGS.fail_test == "perf-rooms"
+        base = {"Performance": 140.0, "Balanced": 120.0, "Quality": 90.0, "Cinematic": 52.0}
+        samples = []
+        for p in inputs["presets"]:
+            for i, v in enumerate(inputs["views"]):
+                fps = base.get(p["name"], 100.0) - i
+                if slow and p["name"] == inputs["required"] and v["room"] == "lemon walk":
+                    fps = 48.0
+                samples.append({"preset": p["name"], "room": v["room"], "view": v["name"], "average": fps,
+                                "one_percent_low": fps - 12, "worst_frame_ms": 19.5, "median_frame_ms": round(1000 / fps, 2), "frames": int(fps * 5)})
+        req = [s for s in samples if s["preset"] == inputs["required"]]
+        res = {"checks": [{"name": "%s, %s" % (s["room"], s["view"]), "ok": s["average"] >= 59.5, "detail": "stand-in"} for s in req],
+               "samples": samples, "target_fps": inputs["target_fps"], "required": inputs["required"],
+               "view": {"width": 1600, "height": 900}, "settings_restored": True}
+        res["pass"] = all(c["ok"] for c in res["checks"])
+        open(out_file, "w").write(json.dumps(res, indent=1))
+        return json.dumps({"pass": res["pass"], "samples": len(samples)})
     if "Frame-rate fly-through" in script:
         test, bad = "flythrough", ARGS.fail_test == "flythrough"
         fps = 41.0 if bad else 118.0
@@ -117,6 +137,6 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("--project", default="Nocturne")
-    ap.add_argument("--fail-test", default="", help="play, flythrough, or hang-<test id>")
+    ap.add_argument("--fail-test", default="", help="play, flythrough, perf-rooms, or hang-<test id>")
     ARGS = ap.parse_args()
     HTTPServer(("127.0.0.1", ARGS.port), Handler).serve_forever()

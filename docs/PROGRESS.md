@@ -161,3 +161,12 @@ A dated log of every work session.
 - Reviewer's notes left for the first real run (B-5): the editor may be throttled in the background; the tests assume Lvl_Parlor is open; the window picture is a screen copy.
 - Process note: the branch name was set by the thread, not `task/<id>`, and one branch carries five tasks.
 
+## 2026-12-20 — Cloud thread: performance budget and the profiling run
+- PR 8 (build, test and release automation) merged after the reviewer's 13 fixes. Branch restarted from main for this piece. No Unreal content touched.
+- `docs/PERF_BUDGET.md`: the 16.7 ms frame shared out (a fifth held back for the suspect's face and voice), what one room view may contain (lights, objects, glass, flames, texture memory), the Lumen rules that follow from Epic's performance guide, the four presets as exact Unreal quality levels, how it is measured, and what to do in what order when a view is over.
+- **A correction to my own settings draft:** Unreal's levels are 0 Low, 1 Medium, 2 High, 3 Epic, 4 Cinematic; Epic tunes Lumen at High for 60 fps and at Epic for 30 fps; and Lumen stays on at Medium in a cheaper form. So the Performance preset keeps Lumen and the look, and the Lumen-off idea in P4 is probably not needed. `docs/release/SETTINGS_MENU.md` updated.
+- `tools\perf.cmd` (`tools/build/perf_profile.ps1`, `tests/perf_rooms.py`): for each of four presets and eight views (parlor, terrace, lemon walk, study), sets the quality levels, lets the picture settle, counts frames for five seconds, restores every setting, and writes one table to `reports\perf\latest.md`. Exit code 1 if the Quality preset is under 60 fps anywhere. Views and presets are data in `tools/build/perf_rooms.json`.
+- The in-editor runner takes any list of tests (`-Manifest`) and can hand a JSON file to a test.
+- **Not proven:** nothing here has run in the real editor. On GitHub it ran against the stand-in editor (three more scenarios in `tests/ci/dry_run.ps1`). Every number in the budget marked *start* is an opening position, not a measurement. First real run: TASKS B-8.
+- Not reviewed by the reviewer agent yet.
+
