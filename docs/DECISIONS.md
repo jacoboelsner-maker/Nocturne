@@ -41,7 +41,11 @@ Three additions from Jacob later the same day, all part of D13:
 
 **D16 — 2026-12-19 — Suspect AI runs on the player's PC (superseded by D13).** Kept as the record; it was written on another branch as D10 and renumbered here. Jacob chose option B of proposal P1 ("Keep it on the players pc"): the language model and the voice both run on the player's machine, with no paid online service, no relay server, no per-player cost and no internet needed. The director had recommended the online option; Jacob's choice stands. What follows from it, for M4 to prove with measurements: the minimum graphics card (P1 estimates an NVIDIA RTX card with roughly 12 GB), 60 fps during an interview with the model loaded, the 1.2 s wait target, and the interrogation suite on a small model. The on-device voice is plainer than a paid one, so M4 runs a listening test of the available on-device voices. NVIDIA's Unreal plugins are listed up to engine 5.7 and D8 limits us to Blueprints, so M4's first task is to find what loads in 5.9 and list any need in the checkpoint. *By: Jacob.*
 
+**D18 — 2026-12-20 — Three calls on the rooms beyond the parlor.** (1) The service passage stays shut and is not entered: the case never needs the player inside, and the scope rule says "when in doubt, cut it". Its build script stays in the repo, unrun, door shut by default. (2) The study's blackout candle is out: CASE.md does not say it was left burning, and a lit candle would hint at the time of death. (3) Lucia's bench on the lemon walk stands in moonlight, past the last tree, because CASE.md has her read Arturo's letter there by moonlight; it keeps its sightline to the ashtray and the study doors. See `docs/ROOMS.md`. *By: director (the project's coordinating session), relayed to the rooms thread; raised by the reviewer on PR 9.*
+
 **D17 — 2026-12-19 — Director calls on the connection and accusation rules.** From the M5 groundwork thread: (1) C10 with C04, C03 and N2 are support only and never carry a pillar of the accusation alone. (2) Where CASE.md sections 6 and 8 disagree, section 8 rules: the lesser verdict "Enough" can be reached without L2 or L3, and section 6 describes the path to "The truth". (3) If the judging model fails twice, the written rules alone may award at most "Enough", and that attempt does not use up the player's retry, because the rules cannot read a denial. (4) Lucia can be confronted with her own contradiction as well as with T1. Item 3 is a code change still to make (TASKS M5-P2). *By: director.*
+
+**D19 — 2026-12-20 — The store-page draft stays out of the public repository.** PLAN.md M8 says store materials are "drafts in the repo". The GitHub repository is public, so the draft is kept in the project's private files (`release/STORE_PAGE_DRAFT.md`) instead, and `docs/release/RELEASE_PREP.md` only points to it. If Jacob makes the repository private, the draft moves into `docs/release/` as PLAN.md says. *By: the build and release cloud thread; for the director to confirm.*
 
 ## Due before M4
 **Suspect-AI runtime options with costs:** done. Written as proposal P1 below, decided by Jacob as D16, then replaced by D13 (the player's own key).
@@ -49,6 +53,29 @@ Three additions from Jacob later the same day, all part of D13:
 **Default model per service, for M4 to confirm.** Each service offers two models, "Best acting" and "Faster and cheaper" (names and prices in `docs/AI_KEY_SETUP.md`, section 6). Jacob set the default to "Faster and cheaper" (D13). M4 must run the interrogation suite and first-word timings on real keys; if a cheap model cannot hold character, the director reports that at the M4 checkpoint with the cost of the alternative.
 
 ## Proposals (waiting for Jacob)
+
+### P4 — 2026-12-20 — Accessibility and performance options beyond the plan
+
+From the settings-menu requirements (`docs/release/SETTINGS_MENU.md`, section 8). None is built. Each needs a yes or no from Jacob.
+
+1. **Captions for what a suspect's face and body do** ("[Lucia touches her earring]"). The tells are part of catching a lie, so a player who cannot see them well gets less of the game. Cheap: the reactions are already emitted as tags from closed lists. It adds on-screen text, which STYLE.md keeps minimal. *Recommended: yes, as an option that is off by default.*
+2. **A relaxed clock.** If the dawn clock runs in real time, slow readers and typists are pressed for a reason that has nothing to do with deduction. Either the clock moves only when the player acts, or a switch slows it. Touches the clock's design (M5). *Recommended: the clock never moves while the player types, reads the notebook or is in a menu; the switch only if play-testing shows a need.*
+3. **Upscalers from the graphics-card makers** (DLSS, FSR, XeSS). More frame rate on weak cards, but one plugin per maker and their plugins have lagged behind new engine versions. *Recommended: no for release; the engine's own upscaler is used.*
+4. **A screen reader for menus and the notebook.** Valuable and not small. *Recommended: no for release; say so on the store page.*
+5. **Three options that depart from STYLE.md**, marked *(proposal)* in the settings draft: a Performance preset with Lumen off (against section 2), a field of view slider (section 5 fixes 80 degrees), a film grain switch (section 1 makes grain part of the look). *Recommended: yes to the field of view slider, for players who get motion-sick; no to the other two unless testing on a weak PC forces it.*
+
+### P3 — 2026-12-20 — Small story details written into the game's text
+
+The story text (`data/story/`, readable in `docs/STORY_TEXT.md`) changes nothing in CASE.md. Writing it out needed a few details the case does not fix. Items 1, 2, 3 and 7, and the two-names card in 6, are marked PROPOSED in the data and are left out unless switched on; the game plays without them. Items 4, 5, 8 and the other cards in 6 are wording that is simply there; saying no to one means rewriting those lines. Recommended: accept all.
+
+1. **How the police are called.** CASE.md gives the launch at 06:10 but not who sends for it. The opening has the detective raise Capri on the boathouse radio-telephone; the Carabinieri "put out at first light".
+2. **What happens at dawn if nobody has been accused.** At 06:00 Enzo asks the detective to "say it properly, in front of everyone", which opens the accusation. If the player still names no one, a short scene plays and the night ends as "Not enough". No fifth ending is added.
+3. **Arturo is heard once.** Three lines of his toast at dinner, over black, open the game. It needs a fourth cast voice, for those three lines only. He is never seen alive, so the note and the gold cufflinks stay hidden. The detective has no voice: their thoughts are notebook captions.
+4. **The police are a launch, an engine and boots on stone.** No faces and no voices, so no new characters.
+5. **Arturo's midnight speech and Enzo's confession.** New wording, built so the burnt fragment (C12) is word for word inside it.
+6. **Epilogue cards.** One to four lines per ending. "Enough" names the pillar that was missing, so the judge must pass that on. In "The truth", Nocturne is presented in October with two names on it; that line is the one most worth a second look.
+7. **Three pieces of dressing that can be read**, none a clue: the dinner menu on the terrace (five covers, staff to Capri), a framed 1949 Notturno advertisement with Lucia's face, and a printer's proof of the Paris invitation with one name on it. Each sends the player to one person with one question.
+8. **Small things seen up close:** a thread of white cotton in the torn cufflink, a silver rim on Enzo's onyx, an English reading under the cheque stub and the calendar.
 
 ### P2 — 2026-12-19 — Offer Google Gemini as a free way to play
 

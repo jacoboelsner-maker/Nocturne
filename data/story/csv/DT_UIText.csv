@@ -1,0 +1,65 @@
+---,Text
+prompt.speak,Speak with {name}
+prompt.examine,Examine
+prompt.read,Read
+prompt.look,Look closely
+examine.turn,Turn
+examine.next_page,Turn the page
+examine.as_written,As written
+examine.in_english,In English
+examine.put_back,Put back
+examine.noted,Noted.
+interview.input_hint,Ask in your own words
+interview.show,Put a notebook entry to {name}
+interview.leave,Leave
+interview.no_key,The suspects cannot answer yet. Add an AI key in Settings.
+notebook.title,Notebook
+notebook.owner,"Isola di Vale, 18 August 1962"
+notebook.entry,{time} — {text}
+notebook.ask_about,Ask about
+notebook.ask_line,{name}: {subject}
+notebook.ask_anyone,Anyone
+notebook.kind.clue,Seen
+notebook.kind.testimony,Heard
+notebook.kind.story,Their account
+notebook.kind.admission,Admitted
+notebook.kind.claim,Now says
+notebook.kind.fact,Said in passing
+notebook.kind.note,Noticed
+notebook.kind.contradiction,Does not agree
+notebook.kind.deduction,Follows
+notebook.join,Join these two
+notebook.join_nothing,These two do not speak to each other.
+notebook.join_done,Joined.
+notebook.confront,Put this to {name}
+notebook.empty,Nothing yet. Talk to them. Look at things.
+accuse.open,Make your accusation
+accuse.warning,"You will say this in front of all three. If it is not enough, you may say it once more before dawn."
+accuse.warning_last,You have said it once. This is the last time.
+accuse.who,Who killed Arturo Vale?
+accuse.explain,"Tell them how, when and why."
+accuse.input_hint,In your own words
+accuse.attach,Lay notebook entries beside your words
+accuse.confirm,Say it
+accuse.back,Not yet
+clock.dawn,The launch comes at 06:10
+clock.format,{hh}:{mm}
+room.parlor,The parlor
+room.terrace,The terrace
+room.lemon_walk,The lemon walk
+room.study,The study
+room.hall,The hall
+door.study_locked,Locked. Signor Rinaldi has the key.
+name.lucia,Lucia Vale
+name.nico,Nico Serra
+name.enzo,Enzo Rinaldi
+name.arturo,Arturo Vale
+role.lucia,His former wife
+role.nico,His protégé
+role.enzo,His oldest partner
+ending.THE_TRUTH,The truth
+ending.ENOUGH,Enough
+ending.NOT_ENOUGH,Not enough
+ending.WRONG_LUCIA,The widow
+ending.WRONG_NICO,The witness
+ending.begin_again,Begin the night again

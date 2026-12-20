@@ -1,0 +1,160 @@
+---,Evidence,Page,Language,IsReading,Text
+C01_P1,C01,1,it,false,"CASA VALE
+
+DELITTO A VILLA NOTTURNA
+Ottava edizione
+
+Isola di Vale
+Sabato 18 agosto 1962
+
+PROGRAMMA DELLA SERATA
+
+20:00   Cena in terrazza. Si pescano le carte.
+
+21:30   La vittima si ritira nello studio.
+
+22:45   L'Assassino spegne le luci: cinque minuti di buio.
+
+23:00   La scoperta: la vittima, strangolata con la sciarpa rossa, riversa sulla scrivania.
+
+24:00   La soluzione."
+C01_P2,C01,2,en,true,"The evening's programme.
+
+20:00. Dinner on the terrace. The cards are drawn.
+
+21:30. The victim retires to the study.
+
+22:45. The Assassin cuts the lights. Five minutes of darkness.
+
+23:00. The discovery: the victim, strangled with the red scarf, slumped across the desk.
+
+Midnight. The solution."
+C02_P1,C02,1,it,false,"LA VEDOVA
+
+IL TESTIMONE
+
+L'ISPETTORE"
+C02_P2,C02,2,en,true,"Three role cards.
+
+The Widow. The Witness. The Inspector.
+
+There were four at dinner. The Assassin's card is not on the table. Nothing on these says who drew which."
+C02_ASSASSINO_P1,C02_ASSASSINO,1,it,false,L'ASSASSINO
+C02_ASSASSINO_P2,C02_ASSASSINO,2,en,true,"The Assassin.
+
+He shows it without being pressed. By the programme, the Assassin is the one who cuts the lights."
+C08_P1,C08,1,en,false,"Isola di Vale, 18 August 1962
+
+Signor Nico Serra
+
+Caro Nico,
+
+Nocturne will be presented in October as the work of Arturo Vale. No other name will appear on it, in print or in conversation. That includes yours.
+
+Your contract with Casa Vale ends on 31 December 1962. It will not be renewed. You will be paid to the last day.
+
+You have a fine nose. Find a house that needs one.
+
+A. V."
+C08_ORIGINAL_P1,C08_ORIGINAL,1,en,false,"CASA VALE
+
+Isola di Vale, 18 August 1962
+
+Signor Nico Serra
+
+Caro Nico,
+
+Nocturne will be presented in October as the work of Arturo Vale. No other name will appear on it, in print or in conversation. That includes yours.
+
+Your contract with Casa Vale ends on 31 December 1962. It will not be renewed. You will be paid to the last day.
+
+You have a fine nose. Find a house that needs one.
+
+Arturo
+A. V."
+C09_P1,C09,1,it,false,"BANCO MERCANTILE TOSCANO · FIRENZE
+
+Data: 18/8
+A favore di: L.
+Lit.: 2.000.000"
+C09_P2,C09,2,en,true,"A cheque stub.
+
+Date: 18 August.
+Pay to: L.
+Two million lire.
+
+He wrote the name as a single letter. The cheque itself is gone."
+C10_P1,C10,1,it,false,"AGOSTO 1962
+18
+SABATO
+S. Elena
+
+Mezzanotte — la verità."
+C10_P2,C10,2,en,true,"Saturday 18 August.
+
+In his hand: ""Midnight. The truth."""
+C12_P1,C12,1,it,false,"CASA VA
+        ·  Fire
+
+…a mezzanotte… il ladro che siede alla mia tavola… Duvall, Parigi… quarant…"
+C12_P2,C12,2,en,true,"Casa Vale paper. What is left reads:
+
+""…at midnight… the thief who sits at my own table… Duvall, Paris… fort…""
+
+The rest is ash. No name survives."
+C13_P1,C13,1,en,false,"Lucia, cara,
+
+All these summers, and you still look at me as if I had forgotten your line. I never forgot one.
+
+Tonight at midnight I end our little game for good. I will name the thief who sits at my own table, the one who has been selling Nocturne to Paris. Do not be frightened, cara. Be in the front row.
+
+Sempre tuo,
+Arturo"
+D01_P1,D01,1,it,false,"CASA VALE
+
+CENA DEL DELITTO
+Sabato 18 agosto 1962
+
+Insalata di polpo
+
+Linguine al limone
+
+Pezzogna all'acqua pazza
+
+Fichi e pesche bianche
+
+Cinque coperti. Il personale a Capri dopo il servizio."
+D01_P2,D01,2,en,true,"The murder dinner.
+
+Octopus salad. Linguine with lemon. Sea bream in tomato broth. Figs and white peaches.
+
+In his hand, at the foot: ""Five covers. Staff to Capri after service."""
+D02_P1,D02,1,it,false,"NOTTURNO
+di Casa Vale
+
+La notte ha un profumo.
+
+Lucia Ferrante porta Notturno.
+
+Firenze
+1949"
+D02_P2,D02,2,en,true,"Notturno, by Casa Vale. 1949.
+
+""The night has a perfume.""
+
+""Lucia Ferrante wears Notturno."""
+D03_P1,D03,1,it,false,"CASA VALE
+ha l'onore di presentare
+
+NOCTURNE
+
+creazione di Arturo Vale
+
+Parigi, ottobre 1962
+
+Va bene. Si stampi. A. V."
+D03_P2,D03,2,en,true,"Casa Vale has the honour to present Nocturne, a creation of Arturo Vale. Paris, October 1962.
+
+In his hand, across the corner: ""Good. Print it. A. V.""
+
+One name on the card."

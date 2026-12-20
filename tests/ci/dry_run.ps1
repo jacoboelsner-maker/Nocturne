@@ -1,0 +1,176 @@
+# Dry run of the Windows build scripts without Unreal Engine, for GitHub Actions (and any Windows PC).
+#
+#   powershell -ExecutionPolicy Bypass -File tests\ci\dry_run.ps1
+#
+# It builds three stand-ins in a temporary folder: an "engine" whose RunUAT.bat copies a tiny
+# window program to where the packaged game would go, that tiny "game" (it opens a window and
+# writes a frame-time recording when asked), and an "editor" (tests\ci\fake_unreal_mcp.py).
+# Then it runs tools\nightly.ps1 for real against them, three times: everything fine, a failed
+# build with a slow fly-through, and no editor at all. It checks the exit codes and the reports.
+# This proves the scripts' plumbing, error handling and report. It proves nothing about the real
+# engine: the real RunUAT switches and the real editor are only tested on the PC.
+$ErrorActionPreference = 'Stop'
+$repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
+. (Join-Path $repo 'tools\build\common.ps1')
+
+$base = $env:RUNNER_TEMP; if (-not $base) { $base = $env:TEMP }
+$root = Join-Path $base ("nocturne dry run " + (Get-Date -Format 'HHmmss'))     # a space on purpose
+New-Item -ItemType Directory -Force -Path $root | Out-Null
+$script:failures = 0
+function Assert([bool]$Ok, [string]$What) {
+    if ($Ok) { Write-Host "  ok    $What" } else { Write-Host "  FAIL  $What"; $script:failures++ }
+}
+
+# ---- frame statistics, on numbers with a known answer
+Write-Host 'Frame statistics'
+$csv = Join-Path $root 'known.csv'
+$lines = @('EVENTS,GameThreadTime,FrameTime,RenderThreadTime')
+1..100 | ForEach-Object { $lines += ',1,100.0,1' }          # 10 s of slow start-up
+1..990 | ForEach-Object { $lines += ',1,10.0,1' }
+1..10  | ForEach-Object { $lines += ',1,40.0,1' }
+$lines += '[HasHeaderRowAtEnd],1'
+Set-Content -Path $csv -Value $lines -Encoding ASCII
+$st = Get-FrameStats (Read-CsvProfile $csv 10) 60
+Assert ($st.frames -eq 1000) "start-up frames are left out (kept $($st.frames))"
+Assert ([math]::Abs($st.average_fps - 97.1) -lt 0.2) "average fps ($($st.average_fps))"
+Assert ($st.one_percent_low -eq 25) "1 percent low ($($st.one_percent_low))"
+Assert ($st.worst_frame_ms -eq 40) "worst frame ($($st.worst_frame_ms))"
+
+# the same frames with the header written last, as Unreal does when columns are added while recording
+$csv2 = Join-Path $root 'header-last.csv'
+$body = @($lines | Select-Object -Skip 1 | Where-Object { $_ -notmatch '^\[' })
+Set-Content -Path $csv2 -Value (@($body) + @('EVENTS,GameThreadTime,FrameTime,RenderThreadTime', '[HasHeaderRowAtEnd],1')) -Encoding ASCII
+$st2 = Get-FrameStats (Read-CsvProfile $csv2 10) 60
+Assert ($st2 -and $st2.frames -eq 1000 -and $st2.worst_frame_ms -eq 40) "a recording with its header at the end reads the same (kept $($st2.frames))"
+Assert ((Get-EditorLock) -notmatch '^unknown') "the Editor lock line in docs\TASKS.md is found ($(Get-EditorLock))"
+
+# ---- the stand-in game: a real window program
+$game = Join-Path $root 'FakeGame.exe'
+Add-Type -OutputAssembly $game -OutputType WindowsApplication -ReferencedAssemblies System.Windows.Forms, System.Drawing -TypeDefinition @'
+using System; using System.IO; using System.Text; using System.Windows.Forms;
+public static class FakeGame {
+    [STAThread] public static void Main(string[] args) {
+        int frames = 0;
+        foreach (string a in args) if (a.StartsWith("-csvCaptureFrames=")) frames = int.Parse(a.Substring(18));
+        if (frames > 0) {
+            string dir = Path.Combine(Path.Combine(Path.Combine(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Nocturne"), "Saved"), "Profiling"), "CSV");
+            Directory.CreateDirectory(dir);
+            StringBuilder sb = new StringBuilder("EVENTS,GameThreadTime,FrameTime\n");
+            for (int i = 0; i < frames; i++) sb.Append(i < 290 ? ",1,50.0\n" : ",1,8.0\n");
+            File.WriteAllText(Path.Combine(dir, "Profile(stand-in).csv"), sb.ToString());
+        }
+        Form f = new Form(); f.Text = "Nocturne (stand-in)"; f.Width = 640; f.Height = 360;
+        Application.Run(f);
+    }
+}
+'@
+
+# ---- the stand-in engine and project
+$engine = Join-Path $root 'UE_fake'
+$bat = Join-Path $engine 'Engine\Build\BatchFiles'
+New-Item -ItemType Directory -Force -Path $bat | Out-Null
+Set-Content -Path (Join-Path $bat 'RunUAT.bat') -Encoding ASCII -Value @'
+@echo off
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0fake_uat.ps1" %*
+exit /b %ERRORLEVEL%
+'@
+Set-Content -Path (Join-Path $bat 'fake_uat.ps1') -Encoding ASCII -Value @'
+$line = $args -join ' '
+Write-Host "Stand-in RunUAT: $line"
+$conf = ''; if ($line -match '-clientconfig=(\w+)') { $conf = $Matches[1] }
+$dir = ''
+foreach ($a in $args) { if ("$a" -match '^-archivedirectory=(.+)$') { $dir = $Matches[1].Trim('"') } }
+foreach ($need in @('BuildCookRun', '-platform=Win64', '-cook', '-stage', '-pak', '-archive', '-nocompileeditor', '-installed')) {
+    if ($line -notmatch [regex]::Escape($need)) { Write-Host "ERROR: missing switch $need"; exit 5 }
+}
+if ($env:FAKE_UAT_FAIL -eq $conf) { Write-Host 'LogCook: Error: stand-in cook failure'; Write-Host 'AutomationTool exiting with ExitCode=25 (Error_UnknownCookFailure)'; exit 25 }
+if (-not $dir) { Write-Host 'ERROR: no archive directory'; exit 5 }
+New-Item -ItemType Directory -Force -Path (Join-Path $dir 'Windows') | Out-Null
+Copy-Item $env:FAKE_GAME_EXE (Join-Path $dir 'Windows\Nocturne.exe') -Force
+Write-Host 'BUILD SUCCESSFUL'
+exit 0
+'@
+$projectDir = Join-Path $root 'Unreal Projects\Nocturne'
+New-Item -ItemType Directory -Force -Path $projectDir | Out-Null
+Set-Content -Path (Join-Path $projectDir 'Nocturne.uproject') -Value '{"FileVersion": 3, "EngineAssociation": "5.9"}' -Encoding ASCII
+
+$env:FAKE_GAME_EXE = $game
+$env:NOCTURNE_ENGINE = $engine
+$env:NOCTURNE_UPROJECT = Join-Path $projectDir 'Nocturne.uproject'
+$env:NOCTURNE_ARCHIVE_DIR = Join-Path $root 'builds'
+$env:NOCTURNE_SMOKE_SECONDS = '8'
+$nightly = Join-Path $repo 'tools\nightly.ps1'
+$python = (Get-Command python).Source
+
+function Start-FakeEditor([int]$Port, [string]$FailTest) {
+    $a = @('"' + (Join-Path $repo 'tests\ci\fake_unreal_mcp.py') + '"', '--port', $Port)
+    if ($FailTest) { $a += @('--fail-test', $FailTest) }
+    $p = Start-Process -FilePath $python -ArgumentList $a -PassThru -WindowStyle Hidden
+    Start-Sleep -Seconds 3
+    return $p
+}
+function Run-Nightly([string]$Name, [string[]]$Switches) {
+    $env:NOCTURNE_REPORTS_DIR = Join-Path $root "reports-$Name"
+    Write-Host ''
+    Write-Host "Scenario: $Name"
+    & powershell -NoProfile -ExecutionPolicy Bypass -File $nightly @Switches | ForEach-Object { Write-Host "    $_" }
+    $code = $LASTEXITCODE
+    $latest = Join-Path $env:NOCTURNE_REPORTS_DIR 'latest.md'
+    $text = ''; if (Test-Path $latest) { $text = [System.IO.File]::ReadAllText($latest) }
+    return @{ code = $code; report = $text; dir = $env:NOCTURNE_REPORTS_DIR }
+}
+
+# ---- scenario 1: everything works
+$editor = Start-FakeEditor 8765 ''
+$env:NOCTURNE_MCP_URL = 'http://127.0.0.1:8765/mcp'
+$env:FAKE_UAT_FAIL = ''
+try { $a = Run-Nightly 'all-good' @('-NoLaunchEditor', '-Force') } finally { Stop-Process -Id $editor.Id -Force -ErrorAction SilentlyContinue }
+Assert ($a.code -eq 0) "exit code 0 (got $($a.code))"
+Assert ($a.report -match 'PASS, with problems already known') 'verdict names the known problem'
+Assert ($a.report -match '\| Python tests \| pass \|') 'Python tests ran and passed'
+Assert ($a.report -match 'Known failure in .*Closing the examine view works') 'the known evidence failure is listed, not hidden'
+Assert ($a.report -match 'fly-through\) \| pass \| average 118(\.0)? fps') 'the fly-through numbers are in the report'
+Assert ($a.report -match '\| Windows Shipping build \| pass \|') 'the Shipping build is reported'
+Assert ($a.report -match '\| Packaged game starts and stays up \| pass \|') 'the packaged game started and was closed'
+Assert ($a.report -match 'fps in the packaged game \| pass \| average 125 fps') 'the packaged frame rate leaves out start-up (125 fps)'
+Assert ($a.report -match '!\[screenshots/rooms/01-parlor-wide.png\]') 'room screenshots are linked'
+Assert (@(Get-Process -Name Nocturne -ErrorAction SilentlyContinue).Count -eq 0) 'no stand-in game was left running'
+$one = Get-ChildItem -Path $a.dir -Directory | Select-Object -First 1
+Assert (Test-Path (Join-Path $one.FullName 'packaged-shipping.png')) "a picture of the game's window was saved"
+Write-Host ''; Write-Host '----- report of scenario 1 -----'; Write-Host $a.report; Write-Host '----- end -----'
+if ($env:GITHUB_STEP_SUMMARY) { Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value "## Dry run of the nightly script (stand-in engine)`n`n$($a.report)" }
+
+# ---- scenario 2: the Shipping build fails and the fly-through is slow
+$editor = Start-FakeEditor 8766 'flythrough'
+$env:NOCTURNE_MCP_URL = 'http://127.0.0.1:8766/mcp'
+$env:FAKE_UAT_FAIL = 'Shipping'
+try { $b = Run-Nightly 'build-fails' @('-NoLaunchEditor', '-Force', '-SkipPython') } finally { Stop-Process -Id $editor.Id -Force -ErrorAction SilentlyContinue }
+Assert ($b.code -eq 1) "exit code 1 (got $($b.code))"
+Assert ($b.report -match '\*\*FAIL: ') 'verdict is FAIL'
+Assert ($b.report -match 'Windows Shipping build \| \*\*FAIL\*\*') 'the failed build is reported'
+Assert ($b.report -match 'stand-in cook failure') "the build log's error line is quoted"
+Assert ($b.report -match 'fps in the editor \(fly-through\) \| \*\*FAIL\*\* \| average 41(\.0)? fps') 'the slow fly-through fails'
+Assert ($b.report -match 'Packaged game starts and stays up \| \*\*not run\*\*') 'the Shipping build failed, so the start-up check says not run'
+Assert (-not (Test-Path (Join-Path $env:NOCTURNE_ARCHIVE_DIR 'Windows-Shipping\Windows\Nocturne.exe'))) "the first scenario's Shipping build was not left behind to be tested as tonight's"
+Assert ($b.report -match '\| Python tests \| skipped \|') 'a switched-off part says skipped'
+
+# ---- scenario 3: no editor answering, quick run
+$env:NOCTURNE_MCP_URL = 'http://127.0.0.1:8799/mcp'
+$env:FAKE_UAT_FAIL = ''
+$c = Run-Nightly 'no-editor' @('-NoLaunchEditor', '-Force', '-Quick', '-SkipPython')
+Assert ($c.code -eq 2) "exit code 2 (got $($c.code))"
+Assert ($c.report -match 'INCOMPLETE') 'verdict is INCOMPLETE'
+Assert ($c.report -match 'The Nocturne editor is not answering') 'the report says the editor was not answering'
+
+# ---- scenario 4: another project's editor is on the port
+$editor = Start-Process -FilePath $python -ArgumentList @('"' + (Join-Path $repo 'tests\ci\fake_unreal_mcp.py') + '"', '--port', 8768, '--project', 'SomethingElse') -PassThru -WindowStyle Hidden
+Start-Sleep -Seconds 3
+$env:NOCTURNE_MCP_URL = 'http://127.0.0.1:8768/mcp'
+try { $d = Run-Nightly 'wrong-project' @('-NoLaunchEditor', '-Force', '-Quick', '-SkipPython') } finally { Stop-Process -Id $editor.Id -Force -ErrorAction SilentlyContinue }
+Assert ($d.code -eq 2) "exit code 2 (got $($d.code))"
+Assert ($d.report -match "serving project 'SomethingElse', not Nocturne") 'an editor with another project open is refused'
+
+Write-Host ''
+if ($script:failures -gt 0) { Write-Host "$($script:failures) check(s) failed."; exit 1 }
+Write-Host 'All dry-run checks passed.'
+exit 0

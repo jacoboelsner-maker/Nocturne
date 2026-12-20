@@ -1,0 +1,299 @@
+---,Line,Cue,SpeakerLabel,Text
+OPEN_030_S1,OPEN_030,1,ARTURO,"My friends. For the eighth summer
+running, I regret to announce"
+OPEN_030_S2,OPEN_030,2,,that one of you will murder me tonight.
+OPEN_050_S1,OPEN_050,1,ARTURO,"Do it beautifully. At midnight I shall sit
+up, take my bow, and tell you who it was."
+OPEN_060_S1,OPEN_060,1,ARTURO,"And you, Inspector. Before the lights go,
+walk down to the jetty and look at Capri."
+OPEN_060_S2,OPEN_060,2,,"A detective should see the whole
+board before the game begins."
+OPEN_140_S1,OPEN_140,1,ENZO,"There you are. Then we are all
+here, and it is nearly eleven."
+OPEN_140_S2,OPEN_140,2,,Arturo does hate to be discovered late.
+OPEN_150_S1,OPEN_150,1,LUCIA,"Then let us go and weep over him. I am the
+widow tonight. I have been practising."
+OPEN_160_S1,OPEN_160,1,NICO,"Let's go, let's go. Every year the
+same: he dies, we clap, he bows."
+OPEN_160_S2,OPEN_160,2,,Let's have it over with.
+OPEN_200_S1,OPEN_200,1,LUCIA,"Arturo! Who has done this to poor
+Arturo? There. Was that too much?"
+OPEN_200_S2,OPEN_200,2,,He likes it too much.
+OPEN_210_S1,OPEN_210,1,ENZO,"Beautifully staged, as ever.
+Inspector, the body is yours."
+OPEN_210_S2,OPEN_210,2,,You have until midnight.
+OPEN_280_S1,OPEN_280,1,LUCIA,"Why do you look at us like
+that? Arturo. Arturo, basta."
+OPEN_290_S1,OPEN_290,1,NICO,"No. No, no. Nun è possibile."
+OPEN_300_S1,OPEN_300,1,ENZO,"Please. Nobody touches him, and nobody
+touches anything. Come away, all of you."
+OPEN_340_S1,OPEN_340,1,ENZO,There. The police will want it as it was.
+OPEN_340_S2,OPEN_340,2,,"The key stays with me
+until they ask for it."
+OPEN_350_S1,OPEN_350,1,NICO,"What police? There is no telephone.
+The launch is in Capri with the staff."
+OPEN_370_S1,OPEN_370,1,LUCIA,"Madonna. Until dawn, then. I shall wait
+in the parlor, where there is light."
+OPEN_380_S1,OPEN_380,1,ENZO,"My dear Detective. Arturo dealt
+you the Inspector tonight,"
+OPEN_380_S2,OPEN_380,2,,"and the poor man has died inside his
+own game. Play it properly until dawn."
+OPEN_380_S3,OPEN_380,3,,He'd have liked that.
+LAST_040_S1,LAST_040,1,ENZO,"The Carabinieri are on the
+water, my dear Detective."
+LAST_040_S2,LAST_040,2,,"If you have something to say, say
+it properly. In front of everyone."
+LAST_040_S3,LAST_040,3,,That's how Arturo's game ends.
+GATH_030_S1,GATH_030,1,LUCIA,"All of us in one room, and nobody
+acting. Arturo would have hated it."
+GATH_040_S1,GATH_040,1,NICO,"Say it. Whatever it is, say it."
+GATH_050_S1,GATH_050,1,ENZO,"The floor is yours, my dear Detective."
+GATH_050_S2,GATH_050,2,,"Name your Assassin, and tell us how, when
+and why. That is how he always ended it."
+TRUTH_020_S1,TRUTH_020,1,ENZO,"How, when and why. You have
+left me nothing to correct."
+TRUTH_050_S1,TRUTH_050,1,ENZO,He had a speech for midnight.
+TRUTH_050_S2,TRUTH_050,2,,"He read me a line of it by candlelight,
+in the dark I had made for him."
+TRUTH_050_S3,TRUTH_050,3,,He was so pleased with the phrasing.
+TRUTH_060_S1,TRUTH_060,1,ENZO,"""My friends."
+TRUTH_060_S2,TRUTH_060,2,,"Every summer I have died for you, and
+at midnight I have told you who did it."
+TRUTH_060_S3,TRUTH_060,3,,"Tonight, at midnight, I
+tell you something true."""
+TRUTH_070_S1,TRUTH_070,1,ENZO,"""There is a thief who
+sits at my own table."
+TRUTH_070_S2,TRUTH_070,2,,He has sat at it for twenty-four years.
+TRUTH_070_S3,TRUTH_070,3,,"He sold Nocturne to Maison Duvall,
+Paris, for forty million lire."""
+TRUTH_080_S1,TRUTH_080,1,ENZO,"""Enzo, old friend. Take your bow."""
+TRUTH_090_S1,TRUTH_090,1,ENZO,"I can tell you to the lira
+what twenty-four years are"
+TRUTH_090_S2,TRUTH_090,2,,"worth, my dear Detective, because I sold
+them. I asked him to stop. He would not."
+TRUTH_090_S3,TRUTH_090,3,,"He turned his back on me
+to blow out the candle."
+TRUTH_100_S1,TRUTH_100,1,ENZO,"The scarf was on the desk.
+It was on the programme."
+TRUTH_100_S2,TRUTH_100,2,,"I killed him with his own stage property,
+and then I arranged him as printed."
+TRUTH_110_S1,TRUTH_110,1,LUCIA,And then you poured us all a drink.
+TRUTH_120_S1,TRUTH_120,1,LUCIA,I have always been afraid of patient men.
+TRUTH_130_S1,TRUTH_130,1,NICO,"You always paid me on time.
+You were the only one who did."
+TRUTH_140_S1,TRUTH_140,1,ENZO,"I did, Nico. Put it in the account.
+There is very little else on that side."
+TRUTH_160_S1,TRUTH_160,1,ENZO,"I shall finish this on the terrace,"
+TRUTH_160_S2,TRUTH_160,2,,"and when the launch comes
+I shall be on the jetty."
+TRUTH_160_S3,TRUTH_160,3,,"You played it properly, my dear
+Detective. He'd have liked that."
+ENOUGH_020_S1,ENOUGH_020,1,ENZO,"You argue it well, my dear Detective."
+ENOUGH_020_S2,ENOUGH_020,2,,"A stool with two legs, and
+you ask a court to sit on it."
+ENOUGH_030_S1,ENOUGH_030,1,ENZO,"I shall go with the
+Carabinieri, naturally."
+ENOUGH_030_S2,ENOUGH_030,2,,"One does not make a scene on a jetty.
+But I shall tell them what I tell you:"
+ENOUGH_030_S3,ENOUGH_030,3,,"Arturo was my friend, and
+you cannot show the rest."
+ENOUGH_040_S1,ENOUGH_040,1,LUCIA,Madonna. Enzo? He has been generous to me.
+ENOUGH_040_S2,ENOUGH_040,2,,"I do not know what to think,
+and I am not used to that."
+ENOUGH_050_S1,ENOUGH_050,1,LUCIA,"I told you what I saw, Detective. I shall
+tell it again to anyone in a uniform."
+ENOUGH_050_S2,ENOUGH_050,2,,Only do not leave me in a room with him.
+ENOUGH_060_S1,ENOUGH_060,1,NICO,"Enzo is a gentleman. There must
+be a reason. There must be."
+ENOUGH_070_S1,ENOUGH_070,1,ENZO,"Thank you, Nico. Keep saying
+so. I shall need the reference."
+NOTYET_020_S1,NOTYET_020,1,ENZO,"My dear Detective. I am the Assassin.
+Arturo dealt me the card himself."
+NOTYET_020_S2,NOTYET_020,2,,"Of course his game points
+at me; it was built to."
+NOTYET_030_S1,NOTYET_030,1,ENZO,"You have given us a feeling,
+and I do not blame you for it."
+NOTYET_030_S2,NOTYET_030,2,,"It has been a cruel night. But a feeling
+is not an account. It does not balance."
+NOTYET_040_S1,NOTYET_040,1,LUCIA,"That was a first reading,
+Detective. Not a performance."
+NOTYET_050_S1,NOTYET_050,1,NICO,"You can't hang a man on that.
+You can't hang anybody on that."
+NOTYET_060_S1,NOTYET_060,1,ENZO,"Pazienza. The night is not over. Bring
+me the how, the when and the why,"
+NOTYET_060_S2,NOTYET_060,2,,"and I shall listen as
+carefully as I did just now."
+NOT_020_S1,NOT_020,1,ENZO,"You did what you could with a
+cruel evening, my dear Detective."
+NOT_020_S2,NOT_020,2,,I shall tell the Carabinieri so myself.
+NOT_030_S1,NOT_030,1,ENZO,They will take our statements.
+NOT_030_S2,NOT_030,2,,"They will find a house full of Arturo's
+jokes and no one to explain them."
+NOT_030_S3,NOT_030,3,,It is a pity. He did love an ending.
+NOT_040_S1,NOT_040,1,LUCIA,"Seven summers he got up and
+bowed. I keep waiting for it."
+NOT_050_S1,NOT_050,1,NICO,"So nobody did it. Fine. Nobody
+ever does anything in this house."
+SILENT_020_S1,SILENT_020,1,ENZO,"No? Then we shall each tell the
+Carabinieri our own evening,"
+SILENT_020_S2,SILENT_020,2,,"and let them make what they can of it.
+You look tired, my dear Detective. Sit."
+SILENT_020_S3,SILENT_020,3,,It is over.
+WL_020_S1,WL_020,1,LUCIA,"So. The widow did it. Arturo
+wrote me that part for a joke,"
+WL_020_S2,WL_020,2,,"Detective, and you are the
+first person to believe it."
+WL_030_S1,WL_030,1,LUCIA,"I did not hurt him. I shall say
+so to you, to the Carabinieri,"
+WL_030_S2,WL_030,2,,"and to every photographer in
+Naples, and it will change nothing."
+WL_030_S3,WL_030,3,,Yours is the better story.
+WL_040_S1,WL_040,1,NICO,"Her? No. No, no. She smells of
+tuberose and debts. Not of this."
+WL_050_S1,WL_050,1,ENZO,"Lucia, my dear, say nothing more until you
+have an advocate. I shall find you one."
+WL_050_S2,WL_050,2,,"She has had a hard year,
+Detective. I did try to help."
+WL_060_S1,WL_060,1,LUCIA,"Thank you, Enzo. You have
+always been generous to me."
+WL_061_S1,WL_061,1,LUCIA,"Yes, Enzo. You have always
+been very patient with me."
+WN_020_S1,WN_020,1,NICO,"Me? Me? Maronna mia. Because I shouted?
+Because he took my name off my own work?"
+WN_020_S2,WN_020,2,,"I shout, Detective. All my life,
+that is all I have ever done."
+WN_030_S1,WN_030,1,NICO,"I did not touch him. Look at my hands.
+They smell of iris and cheap tobacco."
+WN_030_S2,WN_030,2,,That is all that is on them.
+WN_040_S1,WN_040,1,LUCIA,"A sweet, angry boy with
+the best nose in Italy."
+WN_040_S2,WN_040,2,,"You have cast the easy part, Detective."
+WN_050_S1,WN_050,1,ENZO,"He has a temper, and tonight
+Arturo gave him a reason."
+WN_050_S2,WN_050,2,,"I am sorry to have been right.
+Nico, you shall have an advocate."
+WN_050_S3,WN_050,3,,I shall see to the account myself.
+WN_060_S1,WN_060,1,NICO,"You see? A gentleman. He is
+the only one who ever paid."
+LUCIA_A01_S1,LUCIA_A01,1,LUCIA,"Detective. Come and sit. I promise
+to be only a little difficult."
+LUCIA_A02_S1,LUCIA_A02,1,LUCIA,"You again. Good. I was
+beginning to hear the clock."
+LUCIA_A03_S1,LUCIA_A03,1,LUCIA,"Ask, Detective. I have been questioned
+by worse men in better light."
+LUCIA_A04_S1,LUCIA_A04,1,LUCIA,Sit where the lamp is kind to both of us.
+LUCIA_A05_S1,LUCIA_A05,1,LUCIA,"No more scenes, Detective. Ask me
+plainly and I shall answer plainly."
+LUCIA_A06_S1,LUCIA_A06,1,LUCIA,"You have my letter and you have my debts.
+What is left for you to ask, Detective?"
+LUCIA_A06_S2,LUCIA_A06,2,,The costume?
+LUCIA_A07_S1,LUCIA_A07,1,LUCIA,"Close the door behind
+you. Sit here. Nearer."
+LUCIA_A08_S1,LUCIA_A08,1,LUCIA,"Midnight. This is when he sits up and
+bows. Do not look at the door, Detective."
+LUCIA_A08_S2,LUCIA_A08,2,,I already have.
+LUCIA_A09_S1,LUCIA_A09,1,LUCIA,"Three in the morning is a bad hour for
+a face. Be kind and look at the lamp."
+LUCIA_A10_S1,LUCIA_A10,1,LUCIA,"It will be light soon. I always look my
+age at dawn. Tonight I feel it as well."
+LUCIA_P01_S1,LUCIA_P01,1,LUCIA,Seven summers. He always got up.
+LUCIA_P02_S1,LUCIA_P02,1,LUCIA,"Madonna, this heat. Even the
+sea is holding its breath."
+LUCIA_P03_S1,LUCIA_P03,1,LUCIA,"The widow. Arturo, caro, you
+might have asked me first."
+LUCIA_P04_S1,LUCIA_P04,1,LUCIA,"Do not be long, Detective.
+This room has got smaller."
+LUCIA_S01_S1,LUCIA_S01,1,LUCIA,"You are staring, Detective. In
+my day one bought a ticket."
+LUCIA_S02_S1,LUCIA_S02,1,LUCIA,"Take your time. I have been lit
+worse and kept waiting longer."
+LUCIA_S03_S1,LUCIA_S03,1,LUCIA,"Say something. I do not
+like it quiet tonight."
+LUCIA_L01_S1,LUCIA_L01,1,LUCIA,"Go on, then. I shall be
+here. Where else is there?"
+LUCIA_L02_S1,LUCIA_L02,1,LUCIA,"Come back with a better
+question, Detective."
+LUCIA_L02_S2,LUCIA_L02,2,,I shall find you a better answer.
+LUCIA_L03_S1,LUCIA_L03,1,LUCIA,"Allora. You know where to find
+me. I have run out of exits."
+NICO_A01_S1,NICO_A01,1,NICO,"Ispettore. Me again? Good.
+Ask me what he did to me."
+NICO_A02_S1,NICO_A02,1,NICO,"You smell of salt and the jetty
+steps, Ispettore. Sit. Ask."
+NICO_A03_S1,NICO_A03,1,NICO,"Uè, Ispettore. I'm here. Where
+would I go? I can't swim to Naples."
+NICO_A04_S1,NICO_A04,1,NICO,"Quick, then. I think better when I talk."
+NICO_A05_S1,NICO_A05,1,NICO,"You have the letter,
+Detective. You have read it."
+NICO_A05_S2,NICO_A05,2,,"So don't look at me as if
+you were still guessing."
+NICO_A06_S1,NICO_A06,1,NICO,Detective. Sit. I keep hearing that chair.
+NICO_A07_S1,NICO_A07,1,NICO,"A gentleman. There must be a
+reason, Detective. There must be."
+NICO_A08_S1,NICO_A08,1,NICO,"Midnight. He should be up
+and bowing by now. Gesù."
+NICO_A09_S1,NICO_A09,1,NICO,"The crickets have stopped. You notice?
+The whole island smells of wet stone now."
+NICO_A10_S1,NICO_A10,1,NICO,"Nearly light. I can smell the sea
+turning. They come with the light, no?"
+NICO_P01_S1,NICO_P01,1,NICO,"Candle wax, cold ash, whisky. This
+room is all base notes tonight."
+NICO_P02_S1,NICO_P02,1,NICO,Twelve years. Twelve years at his bench.
+NICO_P03_S1,NICO_P03,1,NICO,"The heart of it is mine.
+Let them print that."
+NICO_P04_S1,NICO_P04,1,NICO,"Mannaggia. Is there no water in
+this house without a lemon in it?"
+NICO_S01_S1,NICO_S01,1,NICO,"What? Say it. Don't stand
+there measuring me."
+NICO_S02_S1,NICO_S02,1,NICO,"You're thinking. I can
+almost smell it. Go on."
+NICO_S03_S1,NICO_S03,1,NICO,"Don't go quiet on me,
+Detective. Not tonight."
+NICO_L01_S1,NICO_L01,1,NICO,"Go, go. Ask the others. Then
+come back and ask me properly."
+NICO_L02_S1,NICO_L02,1,NICO,"That's all? Fine. I'm not
+going anywhere, Ispettore."
+NICO_L03_S1,NICO_L03,1,NICO,"Go on, Detective. I have told you. It
+is easier to breathe, you know that?"
+ENZO_A01_S1,ENZO_A01,1,ENZO,"My dear Detective. Sit, please. May I
+give you something? No. You are working."
+ENZO_A02_S1,ENZO_A02,1,ENZO,"Ah. My turn again. Ask whatever you
+like. I shall answer what I can."
+ENZO_A03_S1,ENZO_A03,1,ENZO,"Permette? I shall smoke. It
+has been that kind of evening."
+ENZO_A04_S1,ENZO_A04,1,ENZO,"You look tired, my dear
+Detective. Take the good chair."
+ENZO_A05_S1,ENZO_A05,1,ENZO,"You have been a long time with Lucia. She
+has had a hard year. I have tried to help."
+ENZO_A06_S1,ENZO_A06,1,ENZO,"Be fair with the boy, my dear Detective."
+ENZO_A06_S2,ENZO_A06,2,,"He has a temper, and tonight Arturo
+gave him a reason, I'm afraid."
+ENZO_A07_S1,ENZO_A07,1,ENZO,"Ah. The man with something to
+hide. Sit, my dear Detective."
+ENZO_A07_S2,ENZO_A07,2,,I shall try to deserve the reputation.
+ENZO_A08_S1,ENZO_A08,1,ENZO,"Forgive me, Detective. Ask your question."
+ENZO_A09_S1,ENZO_A09,1,ENZO,"No hard feelings, my dear Detective.
+You said it in front of everyone."
+ENZO_A09_S2,ENZO_A09,2,,That took some courage.
+ENZO_A10_S1,ENZO_A10,1,ENZO,"Midnight. The solution, by the programme.
+Forgive me. One keeps expecting him."
+ENZO_A11_S1,ENZO_A11,1,ENZO,"At my age, my dear Detective, three in the
+morning is simply tomorrow, come early."
+ENZO_A12_S1,ENZO_A12,1,ENZO,It will be light within the hour.
+ENZO_A12_S2,ENZO_A12,2,,"The Carabinieri are punctual, in my
+experience. It is their only vice."
+ENZO_P01_S1,ENZO_P01,1,ENZO,Twenty-four years.
+ENZO_P02_S1,ENZO_P02,1,ENZO,"He would have had his ending
+ready by now. He always did."
+ENZO_P03_S1,ENZO_P03,1,ENZO,One whisky. I am not young.
+ENZO_S01_S1,ENZO_S01,1,ENZO,"Take your time. Silence does not
+frighten a man who has kept books."
+ENZO_S02_S1,ENZO_S02,1,ENZO,Is there something I can make clearer?
+ENZO_S03_S1,ENZO_S03,1,ENZO,"It is late, Detective."
+ENZO_L01_S1,ENZO_L01,1,ENZO,"Of course. I shall be here
+until the launch comes."
+ENZO_L02_S1,ENZO_L02,1,ENZO,"Go gently with the others,
+my dear Detective."
+ENZO_L02_S2,ENZO_L02,2,,It is a hard night to be asked questions.
+ENZO_L03_S1,ENZO_L03,1,ENZO,"If you believe it, my dear Detective,
+say it properly. In front of everyone."
