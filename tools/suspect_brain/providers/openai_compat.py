@@ -1,8 +1,9 @@
 """Any server that speaks the OpenAI chat-completions streaming format.
 
 Used two ways:
-- `--provider local`: a small model on the player's PC, the optional fallback
-  (llama.cpp's server, Ollama and LM Studio all speak this format).
+- `--provider llamacpp`: a small model on the player's PC through llama.cpp's
+  server or LM Studio. (Ollama has its own route, ollama.py, which is what
+  `--provider local` and no-key play use.)
 - `--provider online`: any other hosted service with this format and a key
   (OpenRouter, Groq and so on). OpenAI and Grok have their own tuned routes in
   hosted.py; Claude has its own in anthropic.py.

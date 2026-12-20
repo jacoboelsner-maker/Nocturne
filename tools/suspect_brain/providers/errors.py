@@ -10,6 +10,10 @@ know which service it was.
     blocked          the key may not use this model/region does not happen
     model_gone       the model name is unknown or retired  does not happen
     offline          no internet, or the service unreachable  does not happen
+    local_off        no key, and Ollama is not running     does not happen
+    no_model         Ollama runs but has no model yet      does not happen
+    too_small        this PC cannot hold the model         does not happen
+    loading          the model on this PC is still loading does not happen
     rate_limited     too many requests for now             suspect stalls in character
     busy             the service is overloaded or failing  suspect stalls in character
     timeout          no answer in time                     suspect stalls in character
@@ -25,7 +29,10 @@ No message here ever contains the key.
 """
 from __future__ import annotations
 
-SETUP = ("no_key", "bad_key", "no_credit", "daily_limit", "blocked", "model_gone", "offline")
+SETUP = ("no_key", "bad_key", "no_credit", "daily_limit", "blocked", "model_gone", "offline",
+         "local_off", "no_model", "too_small", "loading")
+# The free AI on this PC (Ollama). These reach the player as they are, key or no key.
+LOCAL = ("local_off", "no_model", "too_small", "loading")
 
 # kind -> (title, what the player reads). {service} is the service's name.
 TEXT = {
@@ -43,6 +50,15 @@ TEXT = {
                    "{service} no longer offers the chosen model to this key. Pick another model in Settings."),
     "offline": ("No connection",
                 "Nocturne could not reach {service}. Check the internet connection and try again."),
+    "local_off": ("The free AI is not running",
+                  "The free AI on this PC (Ollama) is not running. Start Ollama and ask again, or add a key in Settings."),
+    "no_model": ("The free AI is not downloaded yet",
+                 "The suspects' model is not downloaded yet. In a terminal run: ollama pull gemma4:12b. "
+                 "Or add a key in Settings."),
+    "too_small": ("This PC cannot run the free AI",
+                  "The free AI needs more graphics memory than this PC has to spare. Add your own key in Settings to play."),
+    "loading": ("The suspects are getting ready",
+                "The AI on this PC is still loading. The first time takes a minute or two. Ask again shortly."),
     "rate_limited": ("One moment",
                      "{service} is asking us to slow down. Wait a few seconds and ask again."),
     "busy": ("The AI service is busy",
@@ -77,7 +93,8 @@ class ProviderError(RuntimeError):
     def to_dict(self) -> dict:
         """What the game shows. `action` says which button to offer."""
         out = {"kind": self.kind, "title": self.title, "message": self.message,
-               "action": "settings" if self.kind in ("no_key", "bad_key", "daily_limit", "blocked", "model_gone")
+               "action": "settings" if self.kind in ("no_key", "bad_key", "daily_limit", "blocked", "model_gone",
+                                                      "local_off", "no_model", "too_small")
                else "retry"}
         if self.retry_after:
             out["retry_after_s"] = round(self.retry_after, 1)

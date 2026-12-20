@@ -25,7 +25,10 @@ prompt and the Settings screen (docs/AI_KEY_SETUP.md):
     POST /ai/test    {"service": "grok", "key": "xai-...", "model": "best"}
                      tries a typed key without saving it; with no "key", tries the saved one
     POST /ai/save    {"service": "grok", "key": "xai-...", "model": "best"}
-    POST /ai/select  {"service": "grok", "model": "fast"}    ("local" = the on-device fallback)
+    POST /ai/select  {"service": "grok", "model": "fast"}    ("local" = the free AI on this PC)
+    GET  /ai/local               the free AI on this PC (Ollama): {"using", "state", "model"}; state is
+                     ready, loading, asleep, no_model, off, too_small or busy. Also GET /bp/local
+                     as one line: "local <using 0|1> <state> <model>"
     POST /ai/forget  {"service": "grok"}
 
 No reply ever contains a key, or words the guard stopped a suspect from saying:
@@ -47,6 +50,7 @@ from urllib.parse import parse_qs, urlparse
 
 from . import Engine, bridge, bridge_ui, case_data as case
 from .settings import Settings
+from .achievements import Achievements
 from .hints import Hints
 from .saves import NOTHING as NOTHING_KEPT, Saves, place_from
 from .player_ai import PlayerAI
@@ -57,6 +61,7 @@ PROVIDER = None
 PROVIDER_NAME = ""
 TEST_ROUTES = False                 # --test: /give is answered. For the automated tests; a released game never passes it.
 STUBS: list = []                    # M4 only: items every new game starts with (--stub). Must not ship.
+ACHIEVEMENTS = None                 # which Steam achievements the game has been handed (achievements.py)
 HINTS = None                        # which teaching lines this player has seen (hints.py); made on first use
 SETTINGS = None                     # the player's settings (settings.py); made on first use
 SAVES = None                        # the saved night (saves.py). None: nothing is kept; see start_saving
@@ -170,6 +175,14 @@ def save_door(path: str, q: dict, verb: str) -> str:
         with engine.busy:
             engine.state = state
     return bridge.ROW.join(lines)
+
+
+def achievements() -> Achievements:
+    global ACHIEVEMENTS
+    with _MAKE:
+        if ACHIEVEMENTS is None:
+            ACHIEVEMENTS = Achievements()
+        return ACHIEVEMENTS
 
 
 def settings_door(path: str, q: dict, text: str) -> str:
@@ -293,6 +306,9 @@ class Handler(BaseHTTPRequestHandler):
                 if not isinstance(PROVIDER, PlayerAI):
                     return self._text(bridge.line("ready", 1, "fixed", "fixed"))
                 return self._text(bridge.ai_status(PROVIDER))
+            if url.path == "/bp/local":
+                o = local_status()
+                return self._text(bridge.line("local", 1 if o["using"] else 0, o["state"], o["model"]))
             if url.path == "/bp/key":
                 if not isinstance(PROVIDER, PlayerAI):
                     return self._text(bridge.line("error", "Not available", "This server was started with a fixed provider."))
@@ -315,6 +331,11 @@ class Handler(BaseHTTPRequestHandler):
             if url.path == "/bp/hint":      # looks at the notebook's length and answers at once, turn or no turn
                 engine = game(q.get("game", "default"), make=False)
                 return self._text(hints().on(q.get("on", ""), len(engine.state.notebook), settings().values))
+            if url.path == "/bp/achievements":  # reads the night as it stands and answers at once, like a hint
+                if q.get("all") == "1":
+                    return self._text(achievements().all())
+                engine = game(q.get("game", "default"), make=False)
+                return self._text(read(engine, lambda: achievements().on(engine.state)))
             if url.path == "/bp/turn":
                 if q.get("suspect") not in case.SUSPECTS:
                     return self._text("unknown suspect", 400)
@@ -378,12 +399,14 @@ class Handler(BaseHTTPRequestHandler):
         if not self._trusted():
             return
         url = urlparse(self.path)
-        if url.path in BP_READS + ("/bp/poll", "/bp/services", "/bp/ai", "/bp/who", "/bp/settings", "/bp/settings/apply", "/bp/save"):      # reads only; the rest need POST
+        if url.path in BP_READS + ("/bp/poll", "/bp/services", "/bp/ai", "/bp/local", "/bp/who", "/bp/settings", "/bp/settings/apply", "/bp/save"):      # reads only; the rest need POST
             return self._bp(url, b"")
         if url.path.startswith("/bp/"):
             return self._text("use POST", 405)
         if url.path == "/ai":
             return self._ai("/ai", {})
+        if url.path == "/ai/local":
+            return self._json(local_status())
         if url.path != "/state":
             return self._json({"error": "not found"}, 404)
         try:
@@ -444,11 +467,32 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
 
+def local_status() -> dict:
+    """Whether the free AI on this PC is what answers, and whether it is loaded."""
+    if isinstance(PROVIDER, PlayerAI):
+        return PROVIDER.local_status()
+    status = getattr(PROVIDER, "status", None)
+    if status:
+        return {"using": True, **status()}
+    return {"using": False, "state": "off", "model": ""}
+
+
+def warm_up() -> None:
+    """Start loading the AI on this PC now, if it is what will answer: the first load takes
+    minutes and must not be the player's first question. Returns at once."""
+    warm = getattr(PROVIDER, "warm", None)
+    if warm:
+        try:
+            warm()
+        except Exception:
+            pass
+
+
 def main():
     global PROVIDER, STUBS, PROVIDER_NAME, TEST_ROUTES
     ap = argparse.ArgumentParser(description="Nocturne suspect brain server (this PC only).")
     ap.add_argument("--provider", default="player",
-                    help="player (the key from Settings, default), claude, openai, grok, local, online, mock")
+                    help="player (a saved key, else the free AI on this PC; default), claude, openai, grok, gemini, local, llamacpp, online, mock")
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("--stub", default="", help="M4 only: comma-separated items each new game starts holding, e.g. T1,C07,C09")
     ap.add_argument("--test", action="store_true", help="answer /give, which puts items straight into a notebook (tests only)")
@@ -465,6 +509,7 @@ def main():
     # scripted play-throughs must always find a title screen with no night to continue.
     if args.save or not (args.test or args.no_save):
         print(f"The night is kept in {start_saving(args.save or None).path}", flush=True)
+    warm_up()
     print(f"Suspect brain on http://127.0.0.1:{args.port}")
     ThreadingHTTPServer(("127.0.0.1", args.port), Handler).serve_forever()
 

@@ -2,7 +2,7 @@
 
 The rules of Nocturne's whole loop, with no Unreal in it: Talk, Gather, Connect, Reveal and Accuse. Python, standard library only.
 
-**Status:** the rules, guard, notebook, connections, accusation judge and test harnesses work and are tested. **No real language model has run through it yet**, as a suspect or as the judge. The default way to play is the player's own key for Claude, OpenAI, Grok or Gemini (D13), with the AI on the player's PC as the fallback when no key is saved; how well each of their models acts and judges inside it is the open question for M4 and M5.
+**Status:** the rules, guard, notebook, connections, accusation judge and test harnesses work and are tested. **No real language model has been measured in it yet**, as a suspect or as the judge. A player with no key plays free on a model on their own PC through Ollama (D36); a player's own key for Claude, OpenAI, Grok or Gemini (D13) takes over when one is saved; how well each of their models acts and judges inside it is the open question for M4 and M5.
 
 ## Try it
 
@@ -10,14 +10,16 @@ From the repo folder:
 
 ```
 python -m tools.suspect_brain.cli lucia --provider mock      talk in a terminal (stand-in model)
-python -m unittest tests.test_suspect_brain tests.test_case_loop tests.test_providers    144 automated tests
+python -m unittest tests.test_suspect_brain tests.test_case_loop tests.test_providers tests.test_ollama    the automated tests
 python -m tools.suspect_brain.player_ai grok                 paste your own key (hidden), test it, save it
 python -m tools.suspect_brain.cli lucia --provider player    talk to Lucia on that key
 python -m tools.suspect_brain.cost                           estimated cost per play-through
 python -m tests.interrogation.run --provider mock            the break-the-suspect suite
 python -m tests.playthrough                                  a bot plays from the opening to the accusation, every step logged
 python -m tests.accusations --provider mock                  20 prepared accusations and 12 attempts to game the judge
-python -m tools.suspect_brain.server                         local web server for the game (uses the saved key)
+python -m tools.suspect_brain.server                         local web server for the game (a saved key, else the free AI on this PC)
+python -m tools.suspect_brain.cli lucia --provider local     talk to Lucia on the free AI on this PC (Ollama running, model pulled)
+python -m tests.interrogation.run --provider local           the break-the-suspect suite on that model
 python -m unittest tests.test_stress                         the whole case under stress (docs/STRESS_REPORT.md)
 python -m tests.stress.leads                                 the notebook's leads followed against the clue graph
 python -m tests.live_benchmark                               slips, first word and cost on the saved key (real money, capped at 2 dollars)
@@ -29,9 +31,10 @@ The Claude route needs Anthropic's SDK (`pip install anthropic`). Everything els
 
 The engine only asks a provider for text. Which provider is one setting, and can change mid-game.
 
-- `--provider player` (the server's default): whatever the player set up. Their own key for **Claude**, **OpenAI**, **Grok** or **Gemini** (which has a free allowance), saved in Windows Credential Manager. With no key saved it falls back by itself to the on-device route. Each service starts on its cheap model. The screens that set it up are specified in `docs/AI_KEY_SETUP.md`.
+- `--provider player` (the server's default): whatever the player set up. Their own key for **Claude**, **OpenAI**, **Grok** or **Gemini** (which has a free allowance), saved in Windows Credential Manager. With no key saved the free AI on this PC answers (next line). Each service starts on its cheap model. The screens that set it up are specified in `docs/AI_KEY_SETUP.md`.
 - `--provider claude | openai | grok | gemini`: one service directly, for QA runs. Keys from `ant auth login` or `ANTHROPIC_API_KEY`, `NOCTURNE_OPENAI_KEY`, `NOCTURNE_GROK_KEY`, `NOCTURNE_GEMINI_KEY`.
-- `--provider local`: a model on the player's PC through any llama.cpp, Ollama or LM Studio server (`NOCTURNE_LOCAL_URL`, `NOCTURNE_LOCAL_MODEL`). The optional fallback.
+- `--provider local` (or `ollama`): a model on the player's PC through Ollama. Free, no key, and what plays when no key is saved (D36). `gemma4:12b` unless `NOCTURNE_OLLAMA_MODEL` says otherwise; `NOCTURNE_OLLAMA_URL`, `NOCTURNE_OLLAMA_CTX`. See "The free AI on this PC" below.
+- `--provider llamacpp`: the same idea through a llama.cpp or LM Studio server (`NOCTURNE_LOCAL_URL`, `NOCTURNE_LOCAL_MODEL`).
 - `--provider online`: any other hosted service with the OpenAI chat format (`NOCTURNE_ONLINE_URL`, `_MODEL`, `_KEY`).
 
 Model names and prices live in one file, `providers/catalog.py`, and need a look before each release.
@@ -39,6 +42,18 @@ Model names and prices live in one file, `providers/catalog.py`, and need a look
 When a service fails, the provider raises one error type with a kind (`bad_key`, `no_credit`, `rate_limited`, `offline` and so on) and words the player can act on. If the player has to fix something, the engine takes the turn back: nothing is spoken, learned or cracked, and a `problem` event tells the game what to show. Passing trouble is covered by the suspect in character.
 
 The guard, the notebook and the crack rules sit outside the model, so they behave the same on every route. The interrogation suite should be run once per model before that model is trusted.
+
+## The free AI on this PC
+
+`providers/ollama.py`. Needs Ollama running and the model pulled once (`ollama pull gemma4:12b`, about 8 GB). What the first run on the PC showed, and what the route does about it:
+
+- **gemma4 thinks before it answers**, and on Ollama's OpenAI-style address the thinking came back and the answer was empty. The route uses Ollama's own `/api/chat` with thinking switched off, and never speaks thinking if any arrives.
+- **Ollama gives a model 4,096 tokens of memory** and silently cuts what does not fit; a suspect's prompt is about 3,000 before anyone speaks. The route asks for 8,192 and, on a very long night, drops the oldest exchanges itself (whole question-and-answer pairs, never the prompt or the current question) so Ollama never has to cut.
+- **The first call loads the model**: two and a half minutes on the PC with the game starting. The helper starts the load when it starts (`server.warm_up()`), Ollama keeps the model for 30 minutes after each answer, and in the game a question that arrives too early is handed back at once with "The suspects are getting ready". Test runs and the terminal wait for the load instead.
+- **Small models wander.** The last thing the model reads each turn is a two-line reminder carrying the game's own mark (answer as the suspect, one to three sentences, hold your account, then the tags). A name label in front, a reply wrapped in quotation marks and an opening stage direction in brackets are removed before the guard sees the line. The accusation judge is asked for JSON through Ollama's own switch.
+- **The guard does not change.** Every sentence is checked before it is spoken and a locked secret is not in the prompt, exactly as on the other routes. `tests/test_ollama.py` sends confessions and fiction-breaks through this route and checks they are stopped.
+
+Not measured: how gemma4:12b acts, lies and holds up under the interrogation suite; the wait before the first word; whether the game holds 60 fps with the model loaded. Those need the PC.
 
 ## How a turn works
 
@@ -121,7 +136,7 @@ A first "not enough" at the last call: pass the clock, `story.after_accusation(s
 | `engine.py` | `turn`, `observe`, `link`, `accuse`. Start here. |
 | `accusation.py` | The rubric, the written checks and the judging model's prompt. Spoilers. |
 | `graph.py` | What is open to the player right now, and the play-through bot. |
-| `providers/` | `anthropic.py` (Claude), `hosted.py` (OpenAI, Grok and Gemini), `openai_compat.py` (on-device and other services), `catalog.py` (model names and prices), `errors.py` (every failure, in the player's words), `mock.py` (stand-ins). |
+| `providers/` | `anthropic.py` (Claude), `hosted.py` (OpenAI, Grok and Gemini), `ollama.py` (the free AI on the player's PC), `openai_compat.py` (llama.cpp, LM Studio and other services), `catalog.py` (model names and prices), `errors.py` (every failure, in the player's words), `mock.py` (stand-ins). |
 | `player_ai.py` | The player's choice of service, model and key; what the Settings screen talks to. |
 | `keystore.py` | Where the key is kept: Windows Credential Manager. |
 | `cost.py` | Estimated cost per play-through. |
@@ -163,5 +178,5 @@ A first "not enough" at the last call: pass the clock, `story.after_accusation(s
 
 ## Needs
 
-- A real key for at least one of Claude, OpenAI, Grok or Gemini (free) to do the first live run (`docs/AI_KEY_SETUP.md`, section 8). None was used for this work.
+- The first live run: on the PC's own model (`python -m tests.interrogation.run --provider local`), which needs no key, and on a real key for at least one of Claude, OpenAI, Grok or Gemini (`docs/AI_KEY_SETUP.md`, section 8).
 - A decision in M4 on how the shipped game hosts this logic: a bundled helper program next to the game, or a port into the game itself. The event list above is the contract either way.

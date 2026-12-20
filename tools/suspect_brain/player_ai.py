@@ -10,9 +10,9 @@ them. This is what the first-launch prompt and the Settings screen talk to
     ai.forget("grok")                 remove a saved key
     Engine(ai)                        `ai.stream(request)` goes to the active service
 
-With no key saved the game still starts: it falls back by itself to the AI on
-this PC (the on-device route). If that is not running either, the suspects
-cannot speak and the player gets the "No AI key yet" card.
+With no key saved the game still plays: the suspects are voiced by the free AI
+on this PC (Ollama, D36). If that is not running, has no model yet, or is still
+loading, the player gets a card that says which, and what to do.
 
 The key itself never leaves this object except to the service it belongs to:
 `options()` returns only whether one is saved and its last four characters.
@@ -27,7 +27,7 @@ from pathlib import Path
 from . import keystore
 from .cost import estimate
 from .providers import catalog, make
-from .providers.errors import ProviderError
+from .providers.errors import LOCAL as LOCAL_KINDS, ProviderError
 
 LOCAL = "local"         # the optional on-device fallback: no key
 CHECK_REQUEST = {"suspect": "check", "max_tokens": 16,
@@ -121,6 +121,7 @@ class PlayerAI:
                 self.models[service] = model
             self.service, self._provider = service, None
             self._write()
+        self.warm()
         return self.options()
 
     def save(self, service: str, key: str, model: str | None = None) -> dict:
@@ -137,6 +138,7 @@ class PlayerAI:
         self.store.delete(service)
         with self._lock:
             self._provider = None
+        self.warm()
         return self.options()
 
     # ------------------------------------------------------------ checking
@@ -151,8 +153,11 @@ class PlayerAI:
     def test(self, service: str | None = None, key: str | None = None, model: str | None = None) -> dict:
         """Test a typed key before saving it, or the saved one when `key` is empty."""
         service = catalog.ALIASES.get(service or self.service or "", service or self.service or "")
-        if service == LOCAL:
-            return check(self._build(LOCAL))
+        if service == LOCAL:        # never waits for a load: "getting ready" is the answer until it is
+            try:
+                return check(self._local())
+            except ProviderError as e:
+                return {"ok": False, "problem": e.to_dict()}
         if service not in catalog.SERVICES:
             return {"ok": False, "problem": ProviderError("no_key").to_dict()}
         name = catalog.SERVICES[service]["name"]
@@ -189,11 +194,36 @@ class PlayerAI:
         with self._lock:
             if self._provider is None:
                 if self.using == LOCAL:
-                    self._provider = self._build(LOCAL)
+                    # wait=False: in the game a question never hangs on a model that is still loading.
+                    self._provider = self._build(LOCAL, wait=False)
                 else:
                     self._provider = self._build(self.service, api_key=self.store.get(self.service),
                                                   model=self.model_choice(self.service))
             return self._provider
+
+    def _local(self):
+        """The AI on this PC: the one the game is using if it is, so a test or a look does not
+        start a second load beside it."""
+        return self.provider() if self.using == LOCAL else self._build(LOCAL, wait=False)
+
+    def warm(self) -> None:
+        """Start loading the AI on this PC now, if that is what will answer, so the first
+        question does not wait for it. Returns at once; never raises."""
+        try:
+            if self.using == LOCAL:
+                warm = getattr(self.provider(), "warm", None)
+                if warm:
+                    warm()
+        except Exception:
+            pass
+
+    def local_status(self) -> dict:
+        """For the Settings screen: is the free AI on this PC there and loaded.
+        {"using": bool, "state": ready|loading|asleep|no_model|off|too_small|busy, "model": name}"""
+        try:
+            return {"using": self.using == LOCAL, **self._local().status()}
+        except Exception:
+            return {"using": self.using == LOCAL, "state": "off", "model": ""}
 
     def stream(self, request: dict):
         started = False
@@ -202,9 +232,9 @@ class PlayerAI:
                 started = True
                 yield chunk
         except ProviderError as e:
-            # Nobody chose the AI on this PC: it was the fallback for a missing key, and it is
-            # not there. Say what the player can do about it, which is add a key.
-            if e.setup and not started and not self.ready:
+            # The free AI's own cards already say what to do, key or no key. Anything else from
+            # a fallback nobody chose comes down to: add a key.
+            if e.setup and not started and not self.ready and e.kind not in LOCAL_KINDS:
                 raise ProviderError("no_key", detail=e.detail) from e
             raise
 
