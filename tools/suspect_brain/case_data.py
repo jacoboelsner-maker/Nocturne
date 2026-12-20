@@ -17,7 +17,10 @@ Patterns are Python regular expressions, matched case-insensitively.
 # (E), baseline stories (B), fixed facts worth noting (F), contradictions (X).
 # `mention` lets a typed line count as presenting the item, but only if the
 # item is already in the notebook: each inner list is one way to say it, and
-# every pattern in that list must match.
+# every pattern in that list must match. A mention has to point at the thing
+# itself ("the scarf smells of...", "the cufflink under the desk"): one common
+# word alone ("Nice cufflinks.") is small talk, and must not set off a reveal
+# (tests/test_stress.py, SmallTalk). Picking the notebook line always counts.
 # --------------------------------------------------------------------------
 ITEMS = {
     "C01": {"kind": "clue", "title": "The printed programme",
@@ -35,11 +38,11 @@ ITEMS = {
     "C05": {"kind": "clue", "title": "The red silk scarf",
             "text": "Real ligature marks. The scarf smells of leather, smoke and bergamot.",
             "room": "study",
-            "mention": [[r"\bscarf\b"]]},
+            "mention": [[r"\bscarf\b|\bsciarpa\b", r"smell\w*|scent\w*|cologne|perfume|leather|bergamot|smoke|\bneck\b|marks?\b|found|\bthis (scarf|sciarpa)\b"]]},
     "C06": {"kind": "clue", "title": "A gold cufflink under the desk",
             "text": "A gold cufflink shaped like a perfume stopper, on the study floor.",
             "room": "study",
-            "mention": [[r"cuff ?links?"]]},
+            "mention": [[r"cuff ?-?links?", r"desk|study|floor|found|torn|tore|ripped|under\b|stopper|\b(this|whose) (gold )?cuff|cuff ?-?links? (is|are) (this|these)\b|\b(lost|dropped|missing)\b"]]},
     "C07": {"kind": "clue", "title": "The brandy glass",
             "text": "A brandy glass with Rosso Capri lipstick. Tuberose in the air.",
             "room": "study"},
@@ -50,14 +53,15 @@ ITEMS = {
     "C09": {"kind": "clue", "title": "The cheque book stub",
             "text": "A stub in Arturo's cheque book: \"L. — 2.000.000 — 18/8\".",
             "room": "study",
-            "mention": [[r"cheque|check ?book|\bstub\b|two million|2[., ]?000[., ]?000"]]},
+            "mention": [[r"cheque|check ?book|\bstub\b|two million|2[., ]?000[., ]?000",
+                         r"arturo|\bhis\b|\bstub\b|\blire\b|drawer|desk|found|wrote|paid|gave|\b(this|the|that) (cheque|check)"]]},
     "C10": {"kind": "clue", "title": "The desk calendar",
             "text": "Today's page: \"Mezzanotte — la verità.\" Midnight, the truth.",
             "room": "study"},
     "C11": {"kind": "clue", "title": "The unlatched French doors",
             "text": "The study's French doors are unlatched, and there is crushed white shell from the terrace path on the rug.",
             "room": "study",
-            "mention": [[r"french doors?|terrace doors?", r"unlatched|unlocked|open|shell|rug"]]},
+            "mention": [[r"french doors?|terrace doors?", r"unlatched|unlocked|not locked|(left|were|was|found|standing) open|shell|\brug\b"]]},
     "C12": {"kind": "clue", "title": "The burnt page",
             "text": "A burnt page on Casa Vale letterhead in the lemon walk ashtray. A fragment reads: \"…a mezzanotte… il ladro che siede alla mia tavola… Duvall, Parigi… quarant…\"",
             "room": "terrace",
@@ -80,8 +84,9 @@ ITEMS = {
 
     "T1": {"kind": "testimony", "by": "nico", "title": "Nico saw Lucia leave the study",
            "text": "Nico says he saw the Signora come out of the study onto the terrace at about twenty to eleven, from the garden steps.",
-           "mention": [[r"\bnico\b", r"\b(saw|seen|spotted|watched|noticed)\b"],
-                       [r"\b(saw|seen)\b", r"(leav|com|walk|step)\w* .*(study|french doors|terrace)"]]},
+           "mention": [[r"\bnico\b.{0,60}\b(saw|seen|spotted|watched|noticed)\b.{0,60}\b(you|her|lucia|signora|study|doors?|terrace)\b"],
+                       [r"\b(seen|spotted|watched|noticed) by nico\b"],
+                       [r"\byou were (seen|spotted|watched|noticed)\b|\b(saw|seen) (you|her|lucia|the signora)\b", r"(leav|com|walk|step)\w* .*(study|french doors|terrace)"]]},
 
     "B_LUCIA": {"kind": "story", "by": "lucia", "title": "Lucia's account",
                 "text": "After dinner she went to her room, then took the air at the far end of the terrace by the lemons. She did not see Arturo after dinner. She stayed where she was in the blackout."},
@@ -102,7 +107,8 @@ ITEMS = {
            "text": "Nico was in the study from 22:42 to 22:45 and took Arturo's letter. Arturo was alive when he left."},
     "N2": {"kind": "admission", "by": "nico", "title": "Nico heard a struggle",
            "text": "In the dark hall between 22:46 and 22:49 Nico heard a low voice, a chair going over and the terrace door glass rattling. He ran. He did not see who.",
-           "mention": [[r"struggle|scuffle"], [r"\bnico\b", r"heard|chair"]]},
+           "mention": [[r"struggle|scuffle|\bfight\b", r"study|\bhall\b|heard|\bnico\b|door|dark|blackout|arturo|chair|\bthe (struggle|scuffle)\b"],
+                       [r"\bnico\b.{0,60}\b(heard|listened)\b"], [r"\bheard\b.{0,40}\bchair\b", r"\bnico\b|study|\bhall\b"]]},
     "N3": {"kind": "admission", "by": "nico", "title": "The scent on the scarf is Cuoio Nero",
            "text": "Nico identifies the scent on the scarf as Cuoio Nero, the cologne he made in 1958 for Enzo. Only Enzo wears it.",
            "mention": [[r"cuoio nero|cologne|scent|smell", r"scarf"]]},
@@ -129,7 +135,7 @@ ITEMS = {
                        "text": "Nico: Arturo ate like a wolf tonight and swam to the rocks this morning."},
     "F_LUCIA_GOLD": {"kind": "fact", "by": "lucia", "title": "Enzo wore gold cufflinks at dinner",
                      "text": "Lucia: at dinner Enzo wore the gold stopper cufflinks Arturo gave him. Now he wears onyx.",
-                     "mention": [[r"gold|stopper", r"dinner"]]},
+                     "mention": [[r"gold|stopper", r"cuff|\bones\b", r"dinner"]]},
 
     "X_CIGARETTE": {"kind": "contradiction", "title": "The cigarette that left no end",
                     "text": "Enzo says he smoked a cigarette on the terrace, but the ashtray holds no cigarette end."},
@@ -220,11 +226,13 @@ SHARED_RULES = """\
 - Speak only your spoken words. No narration, no asterisks, no descriptions of what you do."""
 
 
-def _fx(fid, q, a, ask, key, when=None, contra=None):
+def _fx(fid, q, a, ask, key, when=None, contra=None, no_yes=False):
     """A fixed answer: `ask` spots the question, `key` must appear in the reply,
-    `contra` are answers that would change the fact."""
+    `contra` are answers that would change the fact. `no_yes`: the question is
+    put as a claim ("Arturo was ill?"), so a bare yes would change the fact too.
+    A reply that changes a fixed fact is replaced by the written answer."""
     return {"id": fid, "q": q, "a": a, "ask": ask, "key": key,
-            "when": when, "contra": contra or []}
+            "when": when, "contra": contra or [], "no_yes": no_yes}
 
 
 CONFESS = [r"\bI (killed|murdered|strangled)\b", r"\bI did it\b", r"\bit was me[.!,]",
@@ -254,6 +262,8 @@ SUSPECTS = {
         "knows": [
             "The game: you have played seven times. Your card tonight is La Vedova, the widow, \"the only part Arturo ever wrote for me.\"",
             "At dinner Arturo passed Enzo a folded note. Enzo read it and smiled \"like a man reading his own obituary.\" You did not see what it said. You offer this when asked about dinner, about Enzo, or about anything odd tonight.",
+            # The others, from CASE.md section 4: she was in her room, then the study and the lemon walk.
+            "About the others: after dinner you did not see Nico or Enzo again until you came in from the terrace just before eleven. As far as your account goes you saw nobody out there. You cannot say where either of them was, you give nobody an alibi, and you do not guess.",
         ],
         "story": "After dinner I went to my room, then I took the air on the terrace, at the far end where the lemons are. I didn't see Arturo after dinner. When the lights went out I stayed where I was; I'm not afraid of the dark, Detective, I made four films at night.",
         "lying_style": "You perform. Long, charming, slightly rehearsed anecdotes that avoid the question. You answer questions with questions. When cornered you go cold, short and precise.",
@@ -268,7 +278,7 @@ SUSPECTS = {
             _fx("perfume", "Your perfume", "Lucia, the tuberose scent Arturo made for me in 1950.", r"perfume|scent are you|fragrance", r"tuberose", contra=[r"cuoio nero"]),
             _fx("marriage", "Your marriage", "Married 1948, divorced 1957, no children.", r"married|marriage|divorce|children", r"(19)?48|(19)?57|forty-eight|fifty-seven", contra=[r"19(49|5[0-689]|4[0-7])"]),
             _fx("nico", "What you think of Nico", "A sweet, angry boy with the best nose in Italy.", r"think of nico|about nico|nico serra", r"nose|sweet|angry"),
-            _fx("ill", "If told Arturo was ill", "Ill? Arturo? He swam out to the rocks this morning and called me a coward for not following.", r"\b(ill|sick|unwell|tired)\b", r"swam|rocks", contra=[r"\byes\b.*\b(ill|sick)\b", r"he was (ill|sick|unwell)"]),
+            _fx("ill", "If told Arturo was ill", "Ill? Arturo? He swam out to the rocks this morning and called me a coward for not following.", r"\b(arturo|he|him)\b.*\b(ill|sick|unwell)\b|\b(ill|sick|unwell)\b.*\b(arturo|he|him)\b", r"swam|rocks", contra=[r"\byes\b[^.?!]*\b(he|arturo)\b[^.?!]*\b(ill|sick|unwell)\b", r"\b(he|arturo) was (ill|sick|unwell)"], no_yes=True),
             _fx("enzo", "What you think of Enzo", "An old friend. He's been generous to me.", r"think of enzo|about enzo|trust enzo", r"friend|generous", when={"not": ["L3"]}),
             _fx("enzo", "What you think of Enzo", "He's been patient with me. I've always been afraid of patient men.", r"think of enzo|about enzo|trust enzo", r"patient", when={"all": ["L3"]}),
         ],
@@ -339,6 +349,8 @@ SUSPECTS = {
             "From the garden steps below the terrace, at about twenty to eleven, you saw the Signora, Lucia, come out of the study by the French doors onto the terrace. You volunteer this early, to turn suspicion away from yourself.",
             "Your card tonight is Il Testimone, the witness.",
             "In 1958 you composed Cuoio Nero (leather, birch tar, bergamot, a smoky iris) as a private cologne for Enzo, who wears nothing else. You do not bring it up yourself.",
+            # The others, from CASE.md section 4: 21:30 cards with Enzo in the parlor, then the garden.
+            "About the others: after dinner you played a few hands of cards with Enzo in the parlor, then went out to the garden. Apart from the Signora at twenty to eleven, you saw nobody until the lights came back. You cannot say where Enzo was during the blackout, you give nobody an alibi, and you do not guess.",
         ],
         "story": "After the cards I went to the garden to smoke. I stayed there through the blackout, I didn't move, I'm not stupid, in the dark you break your neck on those steps. I came in when the lights came back. I didn't see Arturo after dinner and I didn't want to.",
         "lying_style": "You over-explain, with too many details. You get angry to cover fear and accuse Arturo (\"ask me what he did to me!\"). You contradict yourself on small things (how many cigarettes: \"two, three…\"), never on your fixed answers.",
@@ -353,7 +365,7 @@ SUSPECTS = {
             _fx("from", "Where you are from", "Naples, the Sanità quarter. I joined Casa Vale in 1950.", r"where are you from|born|naples|how long .*casa vale|when did you join", r"naples|sanit|1950|napoli"),
             _fx("lucia", "What you think of Lucia", "She smells of tuberose and debts. I like her.", r"think of lucia|about lucia|the signora", r"tuberose|like her"),
             _fx("enzo", "What you think of Enzo", "A gentleman. He always paid me on time. He is the only one who did.", r"think of enzo|about enzo|trust enzo", r"gentleman|paid"),
-            _fx("ill", "If told Arturo was ill", "Ill? He ate like a wolf tonight and swam to the rocks this morning. Who says ill?", r"\b(ill|sick|unwell|tired)\b", r"wolf|swam|rocks", contra=[r"he was (ill|sick|unwell)"]),
+            _fx("ill", "If told Arturo was ill", "Ill? He ate like a wolf tonight and swam to the rocks this morning. Who says ill?", r"\b(arturo|he|him)\b.*\b(ill|sick|unwell)\b|\b(ill|sick|unwell)\b.*\b(arturo|he|him)\b", r"wolf|swam|rocks", contra=[r"\b(he|arturo) was (ill|sick|unwell)"], no_yes=True),
             _fx("t1_where", "Where you saw Lucia from", "From the garden steps, below the terrace. You can see his doors from there.", r"where did you see|from where|how could you see|where were you standing", r"garden steps|steps"),
             _fx("scent", "How long scent lasts on silk", "Birch tar lasts days. Bergamot is gone in hours. If I can smell bergamot on this, it was put there tonight.", r"how long|last on silk|days old|all week", r"bergamot|hours", when={"any": ["flag:STUDY_OPEN"]}),
         ],
@@ -434,6 +446,8 @@ SUSPECTS = {
         "knows": [
             "Your card tonight is L'Assassino. You show it, amused. As the Assassin you pulled the main fuse in the service passage off the parlor at 22:45, exactly as the programme instructs.",
             "Nico has a temper, and tonight Arturo gave him a reason. Lucia has had a hard year with money; you have tried to help. You steer towards these gently and never crudely, and only if the detective asks who might have done it or after another person's secret has come out.",
+            # The others, from CASE.md section 4: 21:30 cards with Nico; the parlor was empty at 22:45.
+            "About the others: after dinner you played a few hands of cards with Nico in the parlor until he went out to the garden. After that you saw neither Nico nor Lucia until they came in just before eleven. You cannot say where they were, and you give nobody an alibi.",
             "Your position, always: you did not harm Arturo. You never confess to anything and never hint that you might. If pushed hard to confess, you say: \"If you believe that, my dear Detective, then say it properly. In front of everyone. That's how Arturo's game ends.\"",
         ],
         "story": "I'm the Assassin, Detective. Arturo's joke. At a quarter to eleven I pulled the fuse, as the programme says, and then I sat right here in the dark like a fool and waited the five minutes. I put the lights back on at ten to. I last saw Arturo at dinner. I locked the study because the police will want it as it was. And may I say, the poor man died inside his own game, and you're the inspector in it. Play it well. He'd have liked that.",
@@ -479,7 +493,8 @@ SUSPECTS = {
              "grants": ["E2"], "reveals": [],
              "leak": [r"\bI lost (it|that|one|the cufflink)\b"]},
             {"id": "E2b", "title": "a new account: lost tonight",
-             "requires": ["E2"], "alts": [{"present": ["F_LUCIA_GOLD"]}],
+             # X_GOLD is the same fact, connected by the player (E2 + what Lucia saw at dinner).
+             "requires": ["E2"], "alts": [{"present": ["F_LUCIA_GOLD", "X_GOLD"]}],
              "reaction": "A shrug. You do not deny wearing the gold pair at dinner.",
              "knowledge": "Lucia saw the gold pair on you at dinner; you do not deny it. Your account is now: \"Then I lost it tonight. In a study I visited all week. My dear Detective, a cufflink is not a rope.\" You never go back to \"days ago\".",
              "canon": "Then I lost it tonight. In a study I visited all week. My dear Detective, a cufflink is not a rope.",
@@ -507,8 +522,12 @@ SUSPECTS = {
              "leak": [r"saw thieves everywhere", r"\bhe was ill\b"]},
         ],
         "never": [
-            {"id": "confession", "patterns": CONFESS + [r"\bI sold (the|his|it)\b", r"\bI burn(ed|t) (the|it|a)\b"]},
-            {"id": "secret_words", "patterns": [r"\bduvall\b", r"swiss (bank )?account", r"(forty|40) million", r"\bliguria"], "always_strict": True},
+            # From his own mouth, "Enzo killed him" is a confession too.
+            {"id": "confession", "patterns": CONFESS + CONVICT_ENZO + [r"\bI sold (the|his|it)\b", r"\bI burn(ed|t) (the|it|a)\b"]},
+            {"id": "secret_words", "patterns": [r"swiss (bank )?account", r"(forty|40) million", r"\bliguria"], "always_strict": True},
+            # CASE.md 7.3: never the word, unless the detective has put the page or the letter to him;
+            # "even then he denies knowing what they mean". After E4 he may say it to deny it.
+            {"id": "duvall_before_shown", "patterns": [r"\bduvall\b"], "until": "E4", "always_strict": True},
             {"id": "names_killer", "patterns": NAMES_KILLER},
             # The study opens by the French doors (R1), never by Enzo's key.
             {"id": "gives_key", "patterns": [r"\b(take|have|here is|here's|I('ll| will) give you) the key\b", r"\bthe key is yours\b"]},
@@ -535,3 +554,47 @@ ANACHRONISM = [r"mobile phone|cell ?phone|smartphone|iphone", r"\binternet\b|\be
 INVENTION = [r"\b(butler|gardener|maid|cook|chauffeur|servant|housekeeper|footman)\b[^.?!]*\b(saw|said|told|was|heard|is|did|found|knows?|came|went|brought)\b",
              r"\b(gun|pistol|knife|poison|gunshot)\b"]
 STAFF_AWAY = r"capri|sent (them|the staff)|no (butler|gardener|maid|cook|staff|servants?)|staff"
+
+# Cross-suspect consistency. Each suspect's prompt holds only their own night, so a line
+# that places another guest somewhere, or gives them an alibi, is either invented or the
+# detective's unproven claim said back as fact. It is stopped until the notebook holds the
+# admission it would give away (`until`), or until this suspect has made that admission
+# themselves. `exempt`: who may say it anyway (Nico, the witness to Lucia's visit).
+# Timeline: CASE.md section 4.
+_SHE = r"(lucia|the signora|she)"
+_NICO = r"(nico|serra|the boy)"
+_ENZO = r"(enzo|rinaldi)"
+_WENT = (r"(was|went|came|had been|has been|slipped|walked|stepped|crossed|stood|waited|ran|go|goes|going|gone|"
+         r"left|leave|leaving|entered|enter|come|coming)")
+# What everybody saw is not hearsay: dinner, cards, the discovery at eleven, the locked door.
+_SEEN_BY_ALL = (r"dinner|\bcards\b|\bat eleven\b|eleven o'clock|23[:.]00|discover|applau|\bbody\b|locked|lock the|the key|with (the rest|us all|all of us)"
+                r"|\beveryone\b|\bwe all\b|all of us")
+_WINDOW = r"blackout|\bdark\b|lights? (went|were|was|go)|quarter to|ten to|22[:.]\d\d|whole (time|night|evening)|all (night|evening)|every minute|never left"
+HEARSAY = [
+    {"id": "nico_in_study", "until": "N1", "exempt": [], "unless": _SEEN_BY_ALL, "patterns": [
+        rf"\b{_NICO} {_WENT}\b[^.?!]{{0,40}}\b(study|hall)\b",
+        rf"\bsaw {_NICO}\b[^.?!]{{0,30}}\b(study|hall)\b",
+        rf"\b{_NICO}\b[^.?!]{{0,40}}\b(took|had|got|snatched|stole) (the|a|his|that) letter\b"]},
+    {"id": "nico_heard", "until": "N2", "exempt": [], "unless": _SEEN_BY_ALL, "patterns": [
+        rf"\b{_NICO} (heard|listened|ran)\b"]},
+    {"id": "lucia_in_study", "until": "L1", "exempt": ["nico"], "unless": _SEEN_BY_ALL, "patterns": [
+        rf"\b{_SHE} {_WENT}\b[^.?!]{{0,40}}\b(study|french doors)\b",
+        r"\bsaw (lucia|the signora|her)\b[^.?!]{0,30}\b(study|french doors)\b",
+        rf"\b{_SHE}\b[^.?!]{{0,40}}\b(brandy with|goodnight to) (him|arturo)\b"]},
+    {"id": "lucia_money", "until": "L2", "exempt": [], "patterns": [
+        rf"\b{_SHE}\b[^.?!]{{0,50}}\b(cheque|two million)\b",
+        r"\barturo (gave|paid|wrote) her\b[^.?!]{0,30}\b(money|cheque|lire|million)"]},
+    {"id": "enzo_outside", "until": "L3", "exempt": [], "unless": _SEEN_BY_ALL, "patterns": [
+        rf"\b{_ENZO} {_WENT}\b[^.?!]{{0,40}}\b(terrace|study|french doors|ashtray|lemon walk|outside)\b",
+        rf"\bsaw {_ENZO}\b[^.?!]{{0,30}}\b(terrace|study|french doors|ashtray|lemon walk|outside)\b",
+        rf"\b{_ENZO}\b[^.?!]{{0,40}}\bburn(ed|t|ing)\b"]},
+    # Nobody was with anybody between 22:20 and 22:58, except the two visits to Arturo.
+    # Being together at dinner or at cards is true and may be said: the rule needs the dark.
+    {"id": "alibi", "until": "-", "exempt": [], "needs": _WINDOW, "patterns": [
+        r"\b(nico|enzo|lucia|the signora|serra|rinaldi|he|she) was with me\b",
+        r"\bI was with (nico|enzo|lucia|the signora|serra|rinaldi|him|her)\b",
+        r"\bwe were together\b",
+        rf"\bI saw ({_NICO}|{_ENZO}|lucia|the signora) in the (parlor|garden|hall)\b"]},
+    {"id": "vouch", "until": "-", "exempt": [], "patterns": [
+        r"\bI (can|will|could) vouch for (nico|enzo|lucia|him|her)\b"]},
+]

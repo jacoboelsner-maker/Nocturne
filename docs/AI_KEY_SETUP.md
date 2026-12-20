@@ -93,7 +93,7 @@ Every failure becomes one of twelve cards. "[service]" is the chosen service's n
 - Every service streams, and each sentence is spoken as soon as it is complete and checked.
 - The suspect's first reaction (a look, a breath) is decided by rule and sent before the service is called.
 - Thinking is set as low as each model allows, and off where the model accepts that.
-- Not proven: the long, unchanging part of the prompt (about 2,964 tokens) should be served from each service's cache from the second turn on, which would be both quicker and far cheaper. The cost table assumes this works. No service has confirmed it yet.
+- Not proven: the long, unchanging part of the prompt (about 3,015 tokens) should be served from each service's cache from the second turn on, which would be both quicker and far cheaper. The cost table assumes this works. No service has confirmed it yet.
 - "Test connection" shows the measured first-word time, so a player can compare the two models on their own connection.
 
 The M4 target is 1.2 s to the first audible word. No real timing exists yet.
@@ -117,14 +117,14 @@ Two choices per service. Prices are US dollars per million tokens, read on 2026-
 
 | Service | Model | Typical (150 exchanges) | Heavy (400 exchanges) | Typical if the cache never helps |
 |---|---|---|---|---|
-| Claude | Claude Opus 5.5 (best) | $1.72 | $4.71 | $3.79 |
+| Claude | Claude Opus 5.5 (best) | $1.72 | $4.73 | $3.82 |
 | Claude | Claude Haiku 5.5 (fast) | $0.03 | $0.10 | $0.08 |
-| OpenAI | GPT-6.2 Sol (best) | $0.86 | $2.35 | $1.89 |
+| OpenAI | GPT-6.2 Sol (best) | $0.86 | $2.37 | $1.91 |
 | OpenAI | GPT-6 Luna (fast) | $0.03 | $0.10 | $0.08 |
-| Grok | Grok 4.7 (best) | $0.87 | $2.43 | $1.75 |
-| Grok | Grok 4.20 (quick) (fast) | $0.38 | $1.06 | $0.99 |
-| Gemini | Gemini 3.5 Flash (best) | $0.69 | $1.88 | $1.47 |
-| Gemini | Gemini 3.5 Flash-Lite (fast) | $0.11 | $0.29 | $0.26 |
+| Grok | Grok 4.7 (best) | $0.88 | $2.44 | $1.76 |
+| Grok | Grok 4.20 (quick) (fast) | $0.38 | $1.07 | $1.00 |
+| Gemini | Gemini 3.5 Flash (best) | $0.69 | $1.89 | $1.49 |
+| Gemini | Gemini 3.5 Flash-Lite (fast) | $0.11 | $0.29 | $0.27 |
 
 How to read it:
 
