@@ -350,7 +350,9 @@ class Door(unittest.TestCase):
     def clock(self, query):
         status, text = self.call("/bp/clock?" + query, b"")
         self.assertEqual(status, 200)
-        return [row.split("<t>") for row in text.split("<br>")]
+        rows = [row.split("<t>") for row in text.split("<br>")]
+        # the same answer carries the hour's light and air (atmosphere.py), which tests/test_atmosphere.py reads
+        return [r for r in rows if r[0] in ("clock", "chime", "strike", "caption")]
 
     def turn(self, game, suspect, text):
         status, turn = self.call(f"/bp/turn?game={game}&suspect={suspect}", text.encode())
@@ -465,7 +467,7 @@ class Editor(unittest.TestCase):
         self.assertIn('"/bp/clock?game="', ask)
         self.assertIn('"/bp/clock"', inspect.getsource(server.Handler._bp))
         sent = set(re.findall(r'[?&](\w+)="', ask))
-        self.assertEqual(sent, {"game", "x", "y", "walking"})
+        self.assertEqual(sent, {"game", "x", "y", "walking", "fresh"})     # fresh: the light of the hour (atmosphere.py)
         door = inspect.getsource(server.clock_door)
         for key in sent:
             self.assertIn('q.get("%s"' % key, door)
@@ -519,7 +521,7 @@ class Editor(unittest.TestCase):
             events = set(re.findall(r"\(event `(\w+)`", self.code(name)))
             for member in set(re.findall(r"`self\.(\w+)`", self.code(name))) - events - {"GetController"}:
                 self.assertTrue((key, member) in made or member in own[key], (name, member))
-        for member in set(re.findall(r"BP_NocturneGameMode\.(\w+)` ogm", self.code("bp_detective_clock.dsl"))) - {"ApplyNight", "Ring"}:
+        for member in set(re.findall(r"BP_NocturneGameMode\.(\w+)` ogm", self.code("bp_detective_clock.dsl"))) - {"ApplyNight", "Ring", "NightRow"}:     # NightRow: ..\night\bp_gamemode_night.dsl
             self.assertTrue(("GM", member) in made or member in own["GM"], member)
         self.assertLess(ps.index("'bp_gamemode_clock'"), ps.index("'bp_detective_clock'"))
         begin = (self.ROOT / "ui" / "graphs" / "bp_detective_ui.dsl").read_text(encoding="utf-8")

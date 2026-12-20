@@ -21,6 +21,8 @@ The clock of the night is the helper's (clock.py). The game says where the playe
 the room, and what the hour has brought:
 
     POST /bp/clock?game=g1&x=&y=&walking=1                    every two seconds while walking
+                     fresh=1 on the first asking after the level loads: the hour's light and air are
+                     sent whole (atmosphere.py), and after that only what has changed
 
 With `--provider player` (the default) it also serves the first-launch key
 prompt and the Settings screen (docs/AI_KEY_SETUP.md):
@@ -52,7 +54,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from . import Engine, bridge, bridge_ui, case_data as case, clock
+from . import Engine, atmosphere, bridge, bridge_ui, case_data as case, clock
 from .settings import Settings
 from .achievements import Achievements
 from .hints import Hints
@@ -178,6 +180,7 @@ def save_door(path: str, q: dict, verb: str) -> str:
         engine = game(name)
         with engine.busy:
             engine.state = state
+            atmosphere.forget(engine)       # the level is loaded afresh at 23:10's light: the hour is sent whole again
     return bridge.ROW.join(lines)
 
 
@@ -206,7 +209,10 @@ def clock_door(q: dict) -> str:
         state = engine.state
         before = (state.clock, state.heard, state.told, state.room)
         clock.walk(state, q.get("x"), q.get("y"))
-        lines = [bridge.line(*row) for row in clock.due(state, walking=q.get("walking", "1") != "0")]
+        walking = q.get("walking", "1") != "0"
+        lines = [bridge.line(*row) for row in clock.due(state, walking=walking)]
+        # what the hour has done to the light and the air since this game last asked (atmosphere.py)
+        lines += [bridge.line(*row) for row in atmosphere.memory(engine).due(state, walking, q.get("fresh") == "1")]
         if (state.clock, state.heard, state.told, state.room) != before:
             engine._changed()               # the night is kept with its new time (saves.py)
         return bridge.ROW.join([bridge.line(*clock.reading(state))] + lines)

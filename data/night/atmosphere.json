@@ -1,0 +1,203 @@
+{
+ "about": "The light and the air of the night, hour by hour, 23:10 to the launch at 06:10, in Look A (Riviera Technicolor). Read by tools/suspect_brain/atmosphere.py, which hands the hour's values to the game with the clock (POST /bp/clock). Guide: docs/NIGHT_LIGHT.md. Every number after 23:10 is a first guess made without the editor. The 23:10 values are the level as it is built (dress_parlor.py), so the night opens exactly as tuned in M3; tests hold the two together.",
+ "version": 1,
+ "curves": {
+  "about": "Points are [time, value], straight lines between them, held flat outside. Colours are sRGB hex as in STYLE.md and are mixed in linear light. Angles are the moon light's own rotation in the level (pitch below the horizon is negative, yaw is the way the light travels: +x east, +y south).",
+  "moon_pitch": [["23:10", -28], ["00:00", -33], ["01:00", -38], ["02:00", -41], ["03:00", -40], ["04:00", -36], ["05:00", -30], ["06:00", -23], ["06:10", -22]],
+  "moon_yaw": [["23:10", -115], ["00:00", -108], ["01:00", -99], ["02:00", -90], ["03:00", -80], ["04:00", -70], ["05:00", -61], ["06:00", -53], ["06:10", -52]],
+  "moon_lux": [["23:10", 1.2], ["02:00", 1.3], ["04:00", 1.15], ["05:15", 1.0], ["05:45", 0.75], ["06:10", 0.5]],
+  "moon_colour": [["23:10", "#CFE1FF"], ["02:00", "#D6E4FF"], ["05:00", "#D9E3F8"], ["06:10", "#E3E4EE"]],
+  "sky_tint": [["23:10", "#FFFFFF"], ["05:15", "#FFFFFF"], ["05:45", "#FFFCF7"], ["06:10", "#FFF8EE"]],
+  "fog_density": [["23:10", 0.008], ["02:00", 0.008], ["04:00", 0.01], ["05:15", 0.012], ["05:45", 0.013], ["06:10", 0.012]],
+  "fog_colour": [["23:10", "#B3D1FF"], ["04:00", "#A9C2EE"], ["05:15", "#AEBBD2"], ["05:45", "#C3C8D3"], ["06:10", "#D9D4D0"]],
+  "sea_tint": [["23:10", "#14325C"], ["02:00", "#16365F"], ["04:00", "#102A4E"], ["05:15", "#24394F"], ["05:45", "#3F5265"], ["06:10", "#62757F"]],
+  "grade_deep": [["23:10", 0.0], ["01:00", 0.3], ["03:00", 0.8], ["04:00", 1.0], ["05:00", 0.6], ["05:30", 0.2], ["05:45", 0.0]],
+  "grade_grey": [["05:00", 0.0], ["05:15", 0.25], ["05:30", 0.6], ["05:45", 0.9], ["06:00", 1.0], ["06:10", 0.8]],
+  "fishing_lamps": [["04:30", 1.0], ["04:31", 0.0]],
+  "wind": [["23:10", 1.0], ["01:00", 0.8], ["03:00", 0.5], ["04:30", 0.25], ["05:30", 0.5], ["06:10", 0.9]],
+  "sea_sound": [["23:10", 1.0], ["02:00", 1.0], ["03:00", 1.15], ["05:00", 1.1], ["06:10", 1.0]],
+  "moths": [["23:10", 1.0], ["03:00", 0.6], ["05:15", 0.2], ["05:45", 0.0]]
+ },
+ "built": {
+  "about": "What the level holds at 23:10, copied from tools/unreal/dress_parlor.py and its values file. tests/test_atmosphere.py fails if either side moves without the other.",
+  "moon": {
+   "pitch": -28,
+   "yaw": -115,
+   "lux": 1.2,
+   "colour_linear": [0.62, 0.75, 1.0]
+  },
+  "fog_density": 0.008,
+  "sea_tint": "#14325C"
+ },
+ "grades": {
+  "about": "Two grades laid over PPV_Global by weight. Neither touches exposure, which stays locked per room (STYLE.md section 2). The small-hours grade has priority 0.25: above the global grade, below the outdoor volumes (0.5), which are already the deep blue it adds. The grey has 0.75: above the outdoor volumes, so the lemon walk greys with everything else, and below nothing that matters, because the rooms' volumes (1.0) set exposure only.",
+  "NIGHT_GRADE_DEEP": {
+   "label": "PPV_Night_Deep",
+   "what": "The small hours: a little colder and closer, the navy in the shadows deeper.",
+   "color_saturation": [0.96, 0.98, 1.04, 1.0],
+   "color_gain_shadows": [0.92, 0.95, 1.1, 1.0],
+   "vignette_intensity": 0.42,
+   "priority": 0.25
+  },
+  "NIGHT_GRADE_GREY": {
+   "label": "PPV_Night_Grey",
+   "what": "The grey before dawn: colour drains, the blue leaves the shadows, the bloom on the lamps thins. The dawn sequences bring the colour back.",
+   "color_saturation": [0.78, 0.8, 0.84, 1.0],
+   "color_gain_shadows": [1.0, 1.0, 1.0, 1.0],
+   "color_contrast": [0.94, 0.94, 0.94, 1.0],
+   "bloom_intensity": 0.4,
+   "vignette_intensity": 0.3,
+   "priority": 0.75
+  }
+ },
+ "candles": {
+  "about": "Each candle burns down from its 23:10 length. burn is the part of that length gone, [time, part]; out is when the flame dies (null: it lasts the night). wax: the level actor that is the candle (null if none shows); pivot says where its origin is, so the game knows whether to shorten it only (base) or shorten and lower it (centre). The flame follows the tip down. A candle light's strength is its 23:10 value times the share of its flames still lit, and a flame gutters over the last six minutes.",
+  "gutter_minutes": 6,
+  "list": [
+   {"id": "card", "wax": "Candle", "flames": ["Candle_Flame"], "pivot": "centre", "length_cm": 8.0, "scale_z": 0.08, "light": "Candle_CardTable", "burn": [["23:10", 0.0], ["06:10", 0.72]], "out": null},
+   {"id": "mantel_n_long", "wax": "Mantel_Candle_N_-10", "flames": ["Mantel_Flame_N_-10"], "pivot": "base", "length_cm": 12.0, "scale_z": 1.0, "light": "Candles_Mantel_N", "burn": [["23:10", 0.0], ["06:10", 0.8]], "out": null},
+   {"id": "mantel_n_short", "wax": "Mantel_Candle_N_0", "flames": ["Mantel_Flame_N_0"], "pivot": "base", "length_cm": 10.56, "scale_z": 0.88, "light": "Candles_Mantel_N", "burn": [["23:10", 0.0], ["03:40", 0.85]], "out": "03:40"},
+   {"id": "mantel_n_mid", "wax": "Mantel_Candle_N_10", "flames": ["Mantel_Flame_N_10"], "pivot": "base", "length_cm": 11.4, "scale_z": 0.95, "light": "Candles_Mantel_N", "burn": [["23:10", 0.0], ["05:20", 0.85]], "out": "05:20"},
+   {"id": "mantel_s_long", "wax": "Mantel_Candle_S_-10", "flames": ["Mantel_Flame_S_-10"], "pivot": "base", "length_cm": 12.0, "scale_z": 1.0, "light": "Candles_Mantel_S", "burn": [["23:10", 0.0], ["06:10", 0.76]], "out": null},
+   {"id": "mantel_s_short", "wax": "Mantel_Candle_S_0", "flames": ["Mantel_Flame_S_0"], "pivot": "base", "length_cm": 10.56, "scale_z": 0.88, "light": "Candles_Mantel_S", "burn": [["23:10", 0.0], ["04:25", 0.85]], "out": "04:25"},
+   {"id": "mantel_s_mid", "wax": "Mantel_Candle_S_10", "flames": ["Mantel_Flame_S_10"], "pivot": "base", "length_cm": 11.4, "scale_z": 0.95, "light": "Candles_Mantel_S", "burn": [["23:10", 0.0], ["05:50", 0.85]], "out": "05:50"},
+   {"id": "dinner_w", "wax": "Dinner_Candle_0_Wax", "flames": ["Dinner_Candle_0_Flame"], "pivot": "centre", "length_cm": 6.0, "scale_z": 0.06, "light": "Candle_Dinner_0", "burn": [["23:10", 0.0], ["04:40", 0.8]], "out": "04:40"},
+   {"id": "dinner_e", "wax": "Dinner_Candle_1_Wax", "flames": ["Dinner_Candle_1_Flame"], "pivot": "centre", "length_cm": 6.0, "scale_z": 0.06, "light": "Candle_Dinner_1", "burn": [["23:10", 0.0], ["05:35", 0.8]], "out": "05:35"}
+  ],
+  "lights": {
+   "about": "cd is the candle light's strength in the level at 23:10, in candelas, after the scripts' own lamp scale (dress_parlor.py, build_grounds.py). shadows: whether it casts them (the perf budget counts these).",
+   "Candle_CardTable": {"cd": 5.6, "shadows": true, "room": "parlor"},
+   "Candles_Mantel_N": {"cd": 4.2, "shadows": false, "room": "parlor"},
+   "Candles_Mantel_S": {"cd": 4.2, "shadows": false, "room": "parlor"},
+   "Candle_Dinner_0": {"cd": 3.5, "shadows": true, "room": "terrace"},
+   "Candle_Dinner_1": {"cd": 3.5, "shadows": false, "room": "terrace"}
+  }
+ },
+ "steady": {
+  "about": "Lights the hour does not touch, listed so the budget can be counted per room at any hour. Electric lamps do not tire; they only look it as the candles go and the sky pales. The passage bulb is listed for the count only: the passage is shut and its script not run (D30).",
+  "Lamp_NE": {
+   "shadows": true,
+   "room": "parlor"
+  },
+  "Lamp_SW": {
+   "shadows": true,
+   "room": "parlor"
+  },
+  "Lamp_Desk": {
+   "shadows": false,
+   "room": "parlor"
+  },
+  "Sconce_Trolley": {
+   "shadows": false,
+   "room": "parlor"
+  },
+  "Radiogram_Dial_Light": {
+   "shadows": false,
+   "room": "parlor"
+  },
+  "Lantern_W_Light": {
+   "shadows": false,
+   "room": "terrace"
+  },
+  "Lantern_E_Light": {
+   "shadows": false,
+   "room": "terrace"
+  },
+  "Study_Lamp_Light": {
+   "shadows": true,
+   "room": "study"
+  },
+  "Study_Fill": {
+   "shadows": false,
+   "room": "study"
+  },
+  "Bulb_Passage": {
+   "shadows": true,
+   "room": "passage"
+  }
+ },
+ "beds": {
+  "about": "Looping sound that the hour turns up or down. level is a curve above; the game multiplies the emitter's own volume by it over four seconds. labels are the level actors that carry it. The crickets and the dawn birds are the clock's own (tools/suspect_brain/clock.py) and are not repeated here.",
+  "NIGHT_BED_SEA": {
+   "level": "sea_sound",
+   "labels": ["Amb_Sea", "AMB_Sea_Rocks"],
+   "why": "With the crickets thinned after two the sea is the loudest thing on the island (the 02:00 caption says so)."
+  },
+  "NIGHT_BED_WIND": {
+   "level": "wind",
+   "labels": ["Amb_Wind", "AMB_Leaves_Breeze"],
+   "why": "The sirocco drops to a dead calm before dawn, then the first morning air comes off the water."
+  },
+  "NIGHT_BED_MOTHS": {
+   "level": "moths",
+   "labels": ["SFX_Lamp_Moths"],
+   "why": "The moths at the terrace lantern give up as the sky pales."
+  }
+ },
+ "spots": {
+  "about": "Sounds that happen now and then. every is the wait in real seconds between two of them, [shortest, longest], by time of night ([from, shortest, longest]; null stops it). by_wind: the wait is divided by the wind's level and the sound stops below 0.3. They are handed over only while the player walks, never over a suspect's answer. sounds are the assets, one emitter each; at is where the emitter stands.",
+  "shutter": {
+   "sounds": ["SFX_Shutter_Knock_01", "SFX_Shutter_Knock_02", "SFX_Shutter_Knock_03", "SFX_Shutter_Knock_04"],
+   "folder": "Spot",
+   "at": [0, 430, 520],
+   "by_wind": true,
+   "volume_by_wind": true,
+   "every": [["23:10", 90, 240]],
+   "why": "A shutter knocks only while there is wind to move it: often at 23:10, hardly at all at four, again with the dawn air."
+  },
+  "door_creak": {
+   "sounds": ["SFX_GlassDoor_Creak"],
+   "folder": "Spot",
+   "at": [160, 405, 120],
+   "by_wind": true,
+   "every": [["23:10", 60, 150]],
+   "why": "The open glass door leaf moves with the same wind."
+  },
+  "ice": {
+   "sounds": ["SFX_Ice_Settle"],
+   "folder": "Spot",
+   "at": [-80, -365, 90],
+   "by_wind": false,
+   "every": [["23:10", 40, 110], ["00:30", 120, 240], ["01:30", null, null]],
+   "why": "The ice in the glasses on the trolley settles, slows, and by half past one has melted."
+  },
+  "cicada": {
+   "sounds": ["AMB_Cicada_Lamp"],
+   "folder": "Ambience",
+   "at": [-200, 455, 240],
+   "by_wind": false,
+   "every": [["23:10", 180, 480], ["00:15", 360, 720], ["01:00", null, null]],
+   "why": "STYLE.md section 7: cicadas fading after midnight."
+  },
+  "settle": {
+   "sounds": ["SFX_House_Settle_01", "SFX_House_Settle_02", "SFX_House_Settle_03", "SFX_House_Settle_04", "SFX_House_Settle_05"],
+   "folder": "Spot",
+   "at": [0, -200, 330],
+   "by_wind": false,
+   "every": [["23:10", 120, 300], ["03:00", 60, 180], ["05:15", 120, 300]],
+   "why": "The house cools fastest in the small hours and creaks more then."
+  }
+ },
+ "shown": {
+  "about": "Things that are simply there or not. Tag: [curve, labels start with].",
+  "NIGHT_SHOW_LAMPARE": {
+   "curve": "fishing_lamps",
+   "label_prefix": "Lampara_",
+   "why": "The lampare fish by acetylene lamp until the small hours and are gone home before the sky greys."
+  }
+ },
+ "sea_labels": ["Sea", "Sea_Far"],
+ "budget": {
+  "about": "docs/PERF_BUDGET.md section 2 and docs/LIGHTING.md, as numbers the tests hold every hour to.",
+  "shadow_lights_in_view": 6,
+  "shadow_lights_per_room": 3,
+  "plain_lights_in_view": 12,
+  "moon_step_degrees": 0.6,
+  "rows_per_answer": 40
+ },
+ "steps": {
+  "about": "How often the slow things are stepped, in minutes of the night. The moon is set whenever the clock moves, because its steps are too small to see. The grade, the fog, the sea and the sound beds change every air_minutes, and a candle is shortened every candle_minutes (about a millimetre and a half at a time); a flame guttering or dying is sent at its own minute. This keeps most answers to one row.",
+  "air_minutes": 5,
+  "candle_minutes": 10
+ }
+}
