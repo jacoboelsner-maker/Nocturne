@@ -160,7 +160,7 @@ balustrade('Bal_Walk_S', WX0, 820, WX1, 850, W)
 balustrade('Bal_Walk_Return', WX0, 850, WX0 + 30, 930, W, pier_every=400)
 box('LemonBed_Strip_Blocker', 1470, BED_Y1, 0, WX1, 820, 300, LW, G + 'Blockers', collide=True, visible=False)   # nobody walks behind the trees
 # The far end: a stone bench standing free of the end wall, past the last tree, in open moonlight.
-# CASE.md: Lucia walks to the far end to read Arturo's letter by moonlight. (Director's call, D18.)
+# CASE.md: Lucia walks to the far end to read Arturo's letter by moonlight. (Director's call, D20.)
 BENCH_X, BENCH_Y0, BENCH_Y1 = 3120.0, 500.0, 650.0
 box('WalkBench_Seat', BENCH_X - 25, BENCH_Y0, 39, BENCH_X + 25, BENCH_Y1, 46, LW, W, collide=True)
 box('WalkBench_Leg_N', BENCH_X - 19, BENCH_Y0 + 10, 0, BENCH_X + 19, BENCH_Y0 + 26, 39, LW, W)

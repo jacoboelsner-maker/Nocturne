@@ -28,7 +28,7 @@ What the player sees and presses at each step of Talk, Gather, Connect, Reveal a
 | Notebook lines, slips, typed boxes | Special Elite | A worn typewriter face |
 | The detective's own conclusions | Homemade Apple | Handwriting: only for lines made by connecting two others |
 
-All four are free to ship in a game: Jost and Bodoni Moda under the SIL Open Font License, Special Elite and Homemade Apple under Apache 2.0. The font files and their licence texts are in `art/fonts/`. Jost and Bodoni Moda were cut to fixed weights from their variable files, because Unreal does not pick weights from a variable font. This settles the "license to be confirmed" note in STYLE.md section 9; the choice of faces is decision D-UI1 in DECISIONS.md.
+All four are free to ship in a game: Jost and Bodoni Moda under the SIL Open Font License, Special Elite and Homemade Apple under Apache 2.0. The font files and their licence texts are in `art/fonts/`. Jost and Bodoni Moda were cut to fixed weights from their variable files, because Unreal does not pick weights from a variable font. This settles the "license to be confirmed" note in STYLE.md section 9; the choice of faces is decision D22 in DECISIONS.md.
 
 Colours are STYLE.md's Look A palette, with three paper tones (`#F1E7D2`, `#E6D9BE`, `#FFF8E6`), ink (`#141A33`) and ivory text (`#F6F0E4`). Sizes are set for 1920 by 1080 and scale with the window.
 
@@ -173,7 +173,7 @@ In `tools/suspect_brain/bridge_ui.py`, served by `server.py`. Same format as `br
 
 ## 7. Open points for the director and Jacob
 
-- The four font families (section 2) are decided: D-UI1 in DECISIONS.md.
+- The four font families (section 2) are decided: D22 in DECISIONS.md.
 - **P5, saving.** A few hours of play with no way to stop and come back. A save would add "Continue" to the title and nothing else. The state already serialises (`/state`). Not built; in DECISIONS.md as a proposal because it is outside the five steps.
 - **Subtitle size.** One size is specified. A size setting would be the first setting that is not the AI service; not proposed until someone asks.
 - **Notebook wording.** EVIDENCE.md's table gives each clue a notebook sentence that differs from the one in `case_data.py`. The screens show what the brain sends. The story-audio-agent should pick one.

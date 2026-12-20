@@ -37,6 +37,9 @@ except ImportError:
     HAVE_SDK = False
 
 KEY = "sk-test-SECRET-0123456789abcdef"
+# Seconds allowed when calling a port nothing listens on. Linux refuses at once; Windows takes
+# about 2 s to give up, so a 2 s limit was reported as "timeout" instead of "offline" there.
+REFUSED_TIMEOUT = 10
 LINE = ["Campari soda ", "at dinner. ", "[emotion:calm]"]
 ROOT = Path(__file__).parent.parent
 
@@ -388,7 +391,7 @@ class Claude(Served):
         self.assertEqual(self.kind(p), "declined")
 
     def test_no_connection(self):
-        p = make("claude", api_key=KEY, base_url="http://127.0.0.1:9", timeout=2, max_retries=0)
+        p = make("claude", api_key=KEY, base_url="http://127.0.0.1:9", timeout=REFUSED_TIMEOUT, max_retries=0)
         self.assertEqual(self.kind(p), "offline")
 
     def test_a_players_key_only_ever_goes_to_anthropic(self):
@@ -530,7 +533,8 @@ class KeyStorage(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             path = Path(d) / "sub" / "keys.json"
             keystore.FileStore(path).set("grok", KEY)
-            self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o600)
+            if os.name == "posix":      # Windows has no owner-only file mode; there the key lives in Credential Manager
+                self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o600)
             self.assertEqual(keystore.FileStore(path).get("grok"), KEY)
 
     def test_pasted_keys_are_tidied_or_refused(self):

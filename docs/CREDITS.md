@@ -42,3 +42,13 @@ licence again before release (M8).
 Not installed: Mid Century Atomic Age 1960s Vintage Bookshelf (Skald) ships as a .rar the editor cannot unpack.
 
 Added 2026-12-19 (free, standard Fab licence): Wooden Table, Quixel Megascans (the round card table), https://www.fab.com/listings/4e9a2f2a-9f47-485a-bd60-05e951c4a12c
+## Engine, software and services
+
+Not assets, but the released game must name them too. "Ships" says whether it is inside the build today.
+
+| Name | Owner | Licence | Used for | Ships | Notice |
+|---|---|---|---|---|---|
+| Unreal Engine 5.9 | Epic Games | Unreal Engine EULA | the engine | yes | Nocturne uses Unreal Engine. Unreal is a trademark or registered trademark of Epic Games, Inc. in the United States of America and elsewhere. Unreal Engine, Copyright 1998-2026, Epic Games, Inc. All rights reserved. |
+| MetaHuman | Epic Games | MetaHuman licence (Unreal Engine EULA) | Lucia, Nico and Enzo | not yet (M4) | Characters created with MetaHuman. |
+| Python 3 | Python Software Foundation | PSF License | the conversation helper | not yet (M8) | Python is copyright the Python Software Foundation. |
+| Anthropic Python SDK | Anthropic | MIT | the Claude route of the player's own key | not yet (M8) | Copyright Anthropic, PBC. MIT License. |

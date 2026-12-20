@@ -2,7 +2,7 @@
 
 Status: `todo` · `doing` · `review` · `done` · `blocked`. Each task gets a branch `task/<id>-<slug>`.
 
-**Editor lock:** nobody (M2 is at its checkpoint).
+**Editor lock:** director (PC session), M4 and M5 build, since 2026-12-19.
 
 ## M1 — Case and look
 
@@ -82,6 +82,8 @@ All M4 tasks share the branch `task/M4-01-lucia-live` (one commit per task): the
 
 | M5-P5 | Rooms beyond the parlor: design (`docs/ROOMS.md`) and editor build scripts for the lemon walk, garden steps and dinner table (D12), the service passage with the fuse cupboard, and a reference study | level-builder (cloud thread) | review | `tools/unreal/build_grounds.py`, `build_service_passage.py`, `build_study.py`, `villa_kit.py`; dry-run checks in `tests/rooms/` pass; reviewer (subagent, read-only): APPROVE WITH FIXES, fixes applied; **not yet run in Unreal**, so not done |
 
+| M5-P6 | Around the villa: the cliff, the cove and a jetty set (the alibi in the opening, the dawn launch), fishing lamps, Capri's lights (`docs/ROOMS.md` section 5); night lighting and grade per room (`docs/LIGHTING.md`) | level-builder (cloud thread) | review | `tools/unreal/build_vista.py`, `build_room_post.py`; dry-run checks pass; **not yet run in Unreal**, so not done |
+
 ## Across milestones
 | ID | Task | Owner | Status | Notes |
 |---|---|---|---|---|
@@ -124,3 +126,16 @@ All M4 tasks share the branch `task/M4-01-lucia-live` (one commit per task): the
 | UI-06 | Build the three-step accusation and the ending card, point the notebook's Accuse at them, update the accusation test | gameplay-engineer (PC session) | todo | build_ui.py, then wbp_ending.dsl, wbp_accusation.dsl, wbp_notebook_ui.dsl (UI_SPEC.md 4.6, 4.7, 9). Never run in Unreal. The old WBP_Accuse stays as the way back |
 | UI-04 | Notebook rows show their "ask about" leads from /bp/entries | gameplay-engineer (PC session) | todo | Route exists and is tested; the widget does not call it yet |
 | UI-05 | Screenshots of the restyled screens against frames 02, 03, 09, 12 | qa-agent | todo | After UI-02 |
+## Build, test and release automation (cloud thread, outside the editor)
+
+| Id | Task | Owner | Status | Notes |
+|---|---|---|---|---|
+| B-1 | GitHub Actions: every Python test, interrogation, play-through and accusation run on every pull request, on Linux and Windows | qa-agent (cloud thread) | review | `.github/workflows/tests.yml`, `tools/ci/run_python_tests.py`. Found and fixed three provider tests that failed on Windows only |
+| B-2 | Windows packaging script (RunUAT, Shipping and Development, Blueprints only) | qa-agent (cloud thread) | review | `tools/build/package.ps1`. Dry-run on GitHub against a stand-in engine; **not yet run on the PC with the real engine** |
+| B-3 | In-editor test runner, fly-through 60 fps test, nightly screenshots, packaged-game start-up and 1440p frame-rate check | qa-agent (cloud thread) | review | `tools/build/editor_tests.ps1`, `packaged_check.ps1`, `tests/perf_flythrough.py`, `tests/editor_tests.json`, `tools/build/shots.json`. Same caveat |
+| B-4 | One-command nightly with a report | qa-agent (cloud thread) | review | `tools\nightly.cmd`, guide in `docs/BUILD.md` |
+| B-5 | First real nightly on the PC: `tools\nightly.cmd -Quick`, then the full run; fix what the real engine rejects | qa-agent (device thread) | todo | Needs the editor lock. Camera positions in `shots.json` are from the blockout's coordinates and want an eye |
+| M8-P1 | Release prep drafts: settings menu requirements, credits process with generated credits files, release gaps, private store-page draft | director (cloud thread) | review | `docs/release/`; the store draft is in the private project files, not this public repository |
+| B-6 | Scope and correctness review of B-1 to B-4 and M8-P1 | reviewer | done | APPROVE WITH FIXES, scope clean; all 13 must-fix items applied (see PROGRESS) |
+| M8-P2 | Decide how the conversation helper ships inside the packaged game | director | todo | `docs/release/RELEASE_PREP.md`, gap 1. Blocks "runs start to finish" |
+
