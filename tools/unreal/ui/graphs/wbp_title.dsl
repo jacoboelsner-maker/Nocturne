@@ -35,8 +35,18 @@
     (bind first (`KismetArrayLibrary.Array_Get` (`KismetStringLibrary.ParseIntoArray` Response "<br>" true) 0))
     (bind f (`KismetStringLibrary.ParseIntoArray` first "<t>" false))
     (set `self.bReady` (`KismetStringLibrary.EqualEqual_StrStr` (`KismetArrayLibrary.Array_Get` f 1) "1"))
+    ; the fifth field is the free AI's state on this PC: ready, loading, asleep, or empty when a key is used
+    (bind st (select `bool` (> (`KismetArrayLibrary.Array_Length` f) 4) :`false` "" :`true` (`KismetArrayLibrary.Array_Get` f 4)))
     (if (`self.bReady`)
-      (`TextBlock.SetText` (`self.AiLine`) (`KismetTextLibrary.Conv_StringToText` (`KismetArrayLibrary.Array_Get` f 3)))
+      (if (or (`KismetStringLibrary.EqualEqual_StrStr` st "loading") (`KismetStringLibrary.EqualEqual_StrStr` st "asleep"))
+        (`TextBlock.SetText` (`self.AiLine`) "the AI on this PC is getting ready")
+        (`KismetSystemLibrary.Delay` 2.0)
+        (`self.RefreshAi`)        ; asked again until it is ready
+        (else
+          (if (`KismetStringLibrary.EqualEqual_StrStr` st "ready")
+            (`TextBlock.SetText` (`self.AiLine`) "the AI on this PC")
+            (else
+              (`TextBlock.SetText` (`self.AiLine`) (`KismetTextLibrary.Conv_StringToText` (`KismetArrayLibrary.Array_Get` f 3)))))))
       (else
         (`TextBlock.SetText` (`self.AiLine`) "no key yet")))
     (else
