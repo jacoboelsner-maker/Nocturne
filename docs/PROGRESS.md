@@ -187,6 +187,37 @@ A dated log of every work session.
 - A list only. **Nothing was placed or seen in Unreal.**
 - Reviewer (separate agent, read-only): APPROVE WITH FIXES, 14 items, all applied. The three interview places were wrong by hand geometry and are redrawn (Lucia faces the fireplace, Enzo faces south-west, Nico's lamp is on his left); no suspect is lit differently from the others; removed items that would make false clues (a Campari glass by Lucia, shell grit on the garden steps, the Assassin card on the table, gold rims on the onyx cufflinks, matches by Nico); new rules are marked as proposed for the director.
 
+## 2026-12-20 - Free sound and music (cloud thread, M3-13)
+- ElevenLabs and Suno are not connected and there is no budget, so AUDIO_M3's plan was filled from free sources: 23 slots from Freesound recordings (CC0 or CC BY, each page opened and its licence read), listed with links, licences, levels and cut notes in `tools/unreal/audio_manifest.json` and, for people, `docs/AUDIO_MAP.md`. Credits are in `docs/CREDITS.md`.
+- Music: no free period track could be verified to the file, so the studio wrote its own. `tools/audio/render_music.py` plays three cues ("Salone, 23:10", an accusation bed, a dawn cue) and twelve stingers (reveal, lie, connection, notebook, accusation, verdict) on a CC0 orchestral sample library (VSCO 2 CE). Files are in `art/audio/original/` (5.8 MB).
+- `tools/unreal/import_audio.py` downloads the free previews, imports everything, and builds the sound classes, three mixes (interview ducking rides on the voice class) and falloff presets. `place_audio.py` now rebuilds only its own two emitters.
+- Tests: `python -m unittest tests.test_audio_manifest`, 9 of 9 pass (manifest consistency, licences, credits, every loop moment covered, downloader, levels).
+- **Not done:** nobody has heard any of it (the cloud thread cannot play audio or reach Freesound's files), and the import script has never run inside Unreal. Files marked "cut needed" still need trimming by ear. Gaps: candle, shutter, armchair sit, lighter, source music for a gramophone (leads only).
+- Limits hit: web lookups from the cloud were capped at 100 an hour, and the browser on Jacob's PC was not available to this thread, so some needs have a single candidate.
+- Process note: the branch name was set by the thread, not `task/<id>`.
+- Reviewer (separate agent, read-only): APPROVE WITH FIXES, scope clean, no spoiler. Fixed: stingers now duck under speech and notebook notes no longer dip the score; a rerun leaves existing assets alone unless forced; downloads record their source for the credits; every stage is guarded and the report is always written; MP3 import marked unproven; emitter placement matches whole words; unsupported claims removed; one licence re-read (CC BY 4.0); the CC BY credit rule completed; a heavy door slam and the record sounds cut to leads. A list of sounds that could mislead about the case was added to the map (section 8). Not done from the review: a DECISIONS line for the extra instruments (harp, timpani, contrabass) and stinger moments, left for the director.
+- Gaps filled the same way: `MU_Gramophone_Beguine` (the studio's own dance-band piece through a shellac-record filter), a candle flame and four shutter knocks, all made in `render_music.py`. Unheard like the rest. `docs/AUDIO_MAP.md` section 10 lists the Freesound sounds worth a full-quality download.
+
+## 2026-12-20 — Cloud thread: the whole case under stress
+- Worked outside the editor on branch `claude/project-thread-9gdihx`. No Unreal content touched. CASE.md not changed. `server.py` not touched.
+- Built `tests/test_stress.py` (64 tests) and `tests/stress/`: a 190-turn night, cross-examination, six awkward player styles, four badly behaved stand-in models, every reveal path with each admission withheld, and 65 accusations for fairness.
+- Found and fixed eleven holes in the engine, guard and judge, among them a softlock (a model that never volunteers Nico's sighting left the study shut for good) and small talk setting off reveals ("Nice cufflinks."). Full list in `docs/STRESS_REPORT.md`.
+- Wrote `tests/live_benchmark.py` for the PC: slips, time to first word, tokens and dollars per play-through, and the judge, on the saved key, capped at 2 dollars.
+- Tests: `python -m tools.ci.run_python_tests` passes after merging main (258 unit tests, interrogations, play-through routes, prepared accusations). Benchmark dry runs on both stand-ins complete.
+- **Not done:** no real model, as before. The new guards are tuned on stand-ins and may trip on innocent lines from a real one.
+- Proposal P5 in DECISIONS.md (make connections pay off, tighten the opportunity pillar). D17 item 3 is still unbuilt.
+- Reviewer (a separate agent, read-only): APPROVE WITH FIXES, scope clean. All seven must-fix items applied with tests: the new guards gagged truthful answers (a plain yes to an innocent question, Enzo's own idiom, common knowledge taken for a bluff, hearsay rules stopping what everybody saw); the benchmark's cap did not stop the run and a failed judge lost the report. Four of the five should-fix items applied too. Left open: an indirect concession ("I was there, for a moment").
+- Process note: the branch name was set by the thread, and one branch carries four tasks.
+
+## 2026-12-20 — Cloud thread: stress round two, leads and the accusation flow
+- PR 16 merged after the reviewer pass (approve with fixes, all seven must-fix items applied). Branch restarted from main under the same name.
+- Followed every "Ask about" lead in `data/story/evidence.json` through the engine with a bot (`tests/stress/leads.py`). Three led nowhere and are fixed: the gold cufflink shown to Lucia, the onyx cufflinks lead offered before CASE.md lets her answer, and Nico's pair put to Enzo. CASE.md not changed.
+- Tested the accusation from the three-step screen's inputs to the scenes that follow. Added `story.after_accusation(state)` and the missing-pillar token the "Enough" epilogue card needs.
+- Reviewer (a separate agent, read-only): APPROVE WITH FIXES, scope clean; all five items applied (see STRESS_REPORT section 8).
+- Tests: `tests/test_leads_and_accusation_flow.py`, 28 pass. `python -m tools.ci.run_python_tests` passes.
+- **Not done:** the screen itself has not run in Unreal; no real model, as before.
+- For the director: spoken admissions that break someone have no written lead; each notebook entry has two texts (story file and engine). See STRESS_REPORT section 8.
+
 ## 2026-12-20 — Cloud thread: the cinematic camera (M4 and M5 groundwork)
 - Interview camera: five cine cameras and three marks per interview place, built from one table (`build_interview_cameras.py`). The grammar is code that can be tested without Unreal (`tools/camera/director.py`) and the same rules as data for Blueprint (`data/camera/interview_grammar.json`). It listens only to what the suspect engine already emits: register, pressure, tell, evidence presented, admission.
 - The rules in short: pressure brings a slow push; an admission gets a cut to the close shot and a 1.5 s push; evidence is shown sharp in the foreground and the focus racks to the eyes; all three suspects are shot alike. The camera does not read the engine's `tell`, register or gesture, so it cannot be used to find out which questions touch a lie.

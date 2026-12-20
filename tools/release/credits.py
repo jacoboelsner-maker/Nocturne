@@ -34,6 +34,7 @@ LICENCES = {
     "MIT": (False, False, "https://opensource.org/license/mit"),
 }
 UNPLACED = "Installed, not placed yet"
+SOURCED = "Sound sourced, not in the game yet"      # candidates the importer fetches; credited once placed
 CHANGED = re.compile(r"recolou?r|tint|modif|retextur|edited|cut down", re.I)
 
 
@@ -85,7 +86,7 @@ def problems(secs: dict) -> list[str]:
         if not r.get("notice"):
             bad.append(f"{name}: no notice text.")
     for h, rows in secs.items():
-        known = re.match(r"In .* now$", h) or h in (UNPLACED, "Engine, software and services")
+        known = re.match(r"In .* now$", h) or h in (UNPLACED, SOURCED, "Engine, software and services")
         if not known and rows and "licence" in rows[0]:
             bad.append(f"Section '{h}' has licences but is not a section this tool credits. "
                        f"Name it 'In ... now', or teach credited() about it, so nothing in it is missed.")

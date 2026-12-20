@@ -82,6 +82,7 @@ Status: `todo` · `doing` · `review` · `done` · `blocked`. Each task gets a b
 | M3-11 | Physical evidence plan: each clue, where it lies, the questions it points to | director | done | docs/EVIDENCE.md, D14 |
 | M3-12 | Examine view: pick up and read C01 and C02 in the parlor with Jacob's Inspection System Pro | gameplay-engineer | review | 8 of 9 checks; Esc by real key unproven. Notebook hook is a log line until M4. The bench ashtray (ash only, no ends) is not placed yet and moves to M5 with the study clues |
 | M3-08 | Sound: ambience and spot sounds in the level | story-audio-agent | doing | Free Fab sea and wind beds placed (place_audio.py), unheard. Crickets, clock chime and music have no source: ElevenLabs and Suno are not connected |
+| M3-13 | Free sound and music in place of ElevenLabs and Suno: sources with licences, the studio's own score and stingers, a map per room and loop moment, an Unreal import and mix script | story-audio-agent (cloud thread) | review | `docs/AUDIO_MAP.md`, `tools/unreal/audio_manifest.json`, `tools/unreal/import_audio.py`, `tools/audio/render_music.py`, `art/audio/original/`; nothing heard and nothing run in Unreal yet |
 | M3-09 | Tests, 50 cm close-up review, reviewer pass | qa-agent, reviewer | done | Walk 5/5, play 15/15, evidence 8/9; reviewer APPROVE WITH FIXES, fixes applied |
 | M3-10 | Screenshots and checkpoints/M3.md | director | done | Waiting for Jacob's go-ahead |
 
@@ -109,3 +110,12 @@ Status: `todo` · `doing` · `review` · `done` · `blocked`. Each task gets a b
 | B-8 | First real profile on the PC: `tools\perf.cmd`, then replace the *start* numbers in PERF_BUDGET.md with measured ones and write Jacob's graphics card and processor at its top | qa-agent (device thread) | todo | After B-5. View positions for the study and lemon walk come from `docs/ROOMS.md` and want an eye once those rooms are in the level |
 | M8-P2 | Decide how the conversation helper ships inside the packaged game | director | todo | `docs/release/RELEASE_PREP.md`, gap 1. Blocks "runs start to finish" |
 
+## Whole-case stress test (cloud thread, outside the editor)
+
+| Id | Task | Owner | Status | Notes |
+|---|---|---|---|---|
+| S-1 | Long-game, cross-suspect and awkward-player sessions; reveal paths, dead ends and softlocks; judge fairness | qa-agent (cloud thread) | review | `tests/test_stress.py` (64 tests), `tests/stress/`; findings in `docs/STRESS_REPORT.md`; reviewer: APPROVE WITH FIXES, fixes applied |
+| S-2 | Fix the engine holes the stress test found | qa-agent (cloud thread) | review | Eleven, listed in the report; each has a test |
+| S-3 | Live benchmark: slips, first word and cost on a real key | qa-agent (cloud thread) | review | `tests/live_benchmark.py`; proved on stand-ins only |
+| S-5 | Second round: the notebook's leads against the clue graph; the accusation from the button to the dawn | qa-agent (cloud thread) | review | `tests/test_leads_and_accusation_flow.py` (28 tests), `tests/stress/leads.py`; three dead leads fixed; `story.after_accusation`, `story.leads_on_screen`; reviewer: APPROVE WITH FIXES, fixes applied |
+| S-4 | Run the live benchmark on the PC with Jacob's key | director | todo | Needs a saved key; `python -m tests.live_benchmark` |
