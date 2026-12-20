@@ -332,6 +332,34 @@ class TheHours(unittest.TestCase):
         sea = air.at("sea_tint", T("02:00"))
         self.assertGreater(sea[2], 2 * sea[0])                          # by night the sea is ultramarine (STYLE.md, Look A)
 
+    def test_the_grey_before_dawn_lifts_and_does_not_darken(self):
+        # The PC saw 05:45 read darker than 23:10 with a black sky: the moon, the sky's only light, was being
+        # dimmed, and the grey grade only took colour out. So: the sky itself brightens from five, the moon
+        # is not dimmed below what the sky needs, and the grey grade has a lift of its own.
+        self.assertEqual(air.dome(0), (1.0, 1.0, 1.0))                  # 23:10 is the level as built
+        self.assertEqual(tuple(data()["built"]["dome"]), air.dome(0))
+        for m in EVERY_FIVE:
+            if m <= T("05:00"):
+                self.assertEqual(air.dome(m), (1.0, 1.0, 1.0), clock.hhmm(m))
+        late = [T(t) for t in ("05:00", "05:15", "05:30", "05:45", "06:00", "06:10")]
+        gains = [air.at("dome_gain", m) for m in late]
+        self.assertEqual(gains, sorted(gains))
+        self.assertGreaterEqual(air.at("dome_gain", T("05:45")), 3.0)
+        r, g, b = air.dome(T("05:45"))
+        self.assertTrue(r > g > b)                                      # toward grey: a moonlit sky is blue, so blue is raised least
+        self.assertLessEqual(r, 8.0)
+        for m in late:                                                  # sky brightness follows the moon's strength times the dome
+            self.assertGreaterEqual(air.at("moon_lux", m), 1.0, clock.hhmm(m))
+            self.assertGreater(air.at("moon_lux", m) * min(air.dome(m)), 0.9 * air.at("moon_lux", 0), clock.hhmm(m))
+        grey = data()["grades"]["NIGHT_GRADE_GREY"]
+        self.assertTrue(all(1.05 < x <= 1.3 for x in grey["color_gain"][:3]))
+        self.assertTrue(all(0.0 < x <= 0.03 for x in grey["color_offset"][:3]))
+        self.assertNotIn("auto_exposure_bias", grey)                    # exposure stays locked per room (STYLE.md section 2)
+        self.assertNotIn("color_gain", data()["grades"]["NIGHT_GRADE_DEEP"])
+        graph = (ROOT / "tools" / "unreal" / "night" / "bp_gamemode_night.dsl").read_text(encoding="utf-8")
+        self.assertIn("SkyAtmosphereComponent.SetSkyLuminanceFactor", graph)
+        self.assertIn('"dome"', graph)
+
     def test_no_light_is_ever_red(self):
         # STYLE.md: red is the scarf, the lipstick and the bougainvillea. LIGHTING.md: no red light, ever.
         for m in EVERY_FIVE:
@@ -341,7 +369,7 @@ class TheHours(unittest.TestCase):
 
     def test_the_sky_light_is_left_to_the_clock_and_the_dawn_to_its_sequences(self):
         kinds = {r[0] for r in air.rows(T("05:45"))}
-        self.assertEqual(kinds, {"moon", "glow", "candle", "grade", "fog", "skytint", "sea", "bed", "show"})
+        self.assertEqual(kinds, {"moon", "glow", "candle", "grade", "fog", "skytint", "dome", "sea", "bed", "show"})
         graph = (ROOT / "tools" / "unreal" / "night" / "bp_gamemode_night.dsl").read_text(encoding="utf-8")
         self.assertNotIn("SkyLightComponent.SetIntensity", graph)       # ApplyNight's (bp_gamemode_clock.dsl)
         self.assertNotIn("Dawn_Sun", graph)
@@ -367,7 +395,7 @@ class TheHours(unittest.TestCase):
             for grade in ("NIGHT_GRADE_DEEP", "NIGHT_GRADE_GREY"):      # as the game now stands (a grade already off is not sent again)
                 self.assertEqual(mem.sent[("grade", grade)][2], "0")
             self.assertIn("grade", {r[0] for r in last})
-            self.assertLessEqual({r[0] for r in last}, {"grade", "fog", "skytint", "sea", "bed", "show"})   # no moon, no candle
+            self.assertLessEqual({r[0] for r in last}, {"grade", "fog", "skytint", "dome", "sea", "bed", "show"})   # no moon, no candle
             launch = {air._key(r): r for r in air.rows(clock.NIGHT)}
             for key, row in got.items():
                 if key[0] != "grade":
