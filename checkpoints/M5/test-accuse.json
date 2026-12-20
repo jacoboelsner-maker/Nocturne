@@ -1,0 +1,55 @@
+{
+ "checks": [
+  {
+   "name": "Accuse is offered in the notebook",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "The accusation screen opens",
+   "ok": true,
+   "detail": "1"
+  },
+  {
+   "name": "With no one named, nothing is sent",
+   "ok": true,
+   "detail": "Name one of the three first."
+  },
+  {
+   "name": "Naming someone is shown",
+   "ok": true,
+   "detail": "You name Enzo Rinaldi."
+  },
+  {
+   "name": "A name with no reasons is refused and not counted",
+   "ok": true,
+   "detail": "Not yet:  say how, when and why"
+  },
+  {
+   "name": "A thin case against Enzo is Not enough",
+   "ok": true,
+   "detail": "Not enough / Enzo talks his way out in front of everyone, gently. No charge. By autumn he is "
+  },
+  {
+   "name": "One more try is offered",
+   "ok": true,
+   "detail": "You may make your case once more before dawn."
+  },
+  {
+   "name": "Accusing the wrong person gives their ending",
+   "ok": true,
+   "detail": "The wrong person / Lucia Vale leaves the island between two carabinieri. On the lemon walk, Enzo li"
+  },
+  {
+   "name": "The case is then closed",
+   "ok": true,
+   "detail": "The case is closed."
+  },
+  {
+   "name": "The screen can be put away",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "pass": true
+}

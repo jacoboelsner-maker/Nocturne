@@ -39,6 +39,7 @@
       (`PanelWidget.AddChild` (`self.List`) w)))
   (`Widget.SetIsEnabled` (`self.BtnConnect`) (and (> (`KismetStringLibrary.Len` (`self.SelA`)) 0) (> (`KismetStringLibrary.Len` (`self.SelB`)) 0)))
   (if (`KismetSystemLibrary.IsValid` (`self.Suspect`))
+    (`Widget.SetIsEnabled` (`self.BtnAccuse`) (not (`/Game/Nocturne/Blueprints/BP_Suspect.bInInterview` (`self.Suspect`))))
     (`Widget.SetIsEnabled` (`self.BtnShow`) (and (`/Game/Nocturne/Blueprints/BP_Suspect.bInInterview` (`self.Suspect`)) (and (> (`KismetStringLibrary.Len` (`self.SelA`)) 0) (not (> (`KismetStringLibrary.Len` (`self.SelB`)) 0)))))
     (else
       (`Widget.SetIsEnabled` (`self.BtnShow`) false))))
@@ -91,3 +92,10 @@
     (`self.Refresh`))
   (`KismetSystemLibrary.RetriggerableDelay` 6.0)
   (`TextBlock.SetText` (`self.Toast`) ""))
+
+(event `self.BtnAccuse.OnClicked`
+  (bind apc (`UserWidget.GetOwningPlayer` self))
+  (bind aw (`|CreateWidget` :`Class` "/Game/Nocturne/UI/WBP_Accuse.WBP_Accuse_C" :`OwningPlayer` apc))
+  (`UserWidget.AddToViewport` aw 20)
+  (`WidgetBlueprintLibrary.SetInputMode_UIOnlyEx` apc (`/Game/Nocturne/UI/WBP_Accuse.Reason` aw) "DoNotLock" false)
+  (set `PlayerController.bShowMouseCursor` apc true))
