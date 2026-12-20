@@ -54,13 +54,17 @@ class Credits(unittest.TestCase):
         import json
         manifest = json.loads(credits.MANIFEST.read_text(encoding="utf-8"))
         screen = credits.screen_text(self.secs)
-        owing = [src for slot in manifest["sounds"] for src in slot.get("sources", []) if src["licence"].startswith("CC BY")]
+        # with no record of the import committed, sounds() is every source the importer may take; with one, the sources used
+        owing = [r for r in credits.sounds()[0] if r["licence"].startswith("CC BY")]
         self.assertGreater(len(owing), 5)
-        for src in owing:                       # no provenance committed: every source the importer may take is named
-            self.assertIn('"%s" by %s' % (src["title"], src["author"]), screen)
-            self.assertIn("%s, edited. %s" % (src["licence"], src["page"]), screen)
-        for lic in {src["licence"] for src in owing}:
+        for r in owing:
+            self.assertIn('"%s" by %s' % (r["asset"], r["author"]), screen)
+            self.assertIn("%s, edited. %s" % (r["licence"], r["link"]), screen)
+        for lic in {r["licence"] for r in owing}:
             self.assertIn(credits.LICENCES[lic][2], screen)
+        if not credits.PROVENANCE.exists():
+            every = {src["page"] for slot in manifest["sounds"] for src in slot.get("sources", [])}
+            self.assertEqual({r["link"] for r in credits.sounds()[0]}, every)
         for slot in manifest["sounds"]:         # every slot is either sourced with a licence the importer allows, or the studio's own
             self.assertTrue(slot.get("local") or slot.get("sources"), slot["name"])
             for src in slot.get("sources", []):
@@ -79,6 +83,9 @@ class Credits(unittest.TestCase):
         took = {"A": {"title": "two", "author": "Bo", "licence": "CC0 1.0", "page": "https://x.example/2", "file": "u"}}
         rows, _ = credits.sounds(manifest, took)
         self.assertEqual([(r["asset"], r["used for"]) for r in rows], [("two", "A"), ("one", "B")])
+        # a record that names a page the slot does not list (an old entry, a file placed by hand) narrows nothing
+        rows, _ = credits.sounds(manifest, {"A": {"title": "x", "author": "Zed", "licence": "CC0 1.0", "page": "https://x.example/9"}})
+        self.assertEqual([r["asset"] for r in rows], ["one", "two"])
 
     def test_typefaces_are_named_and_their_licence_texts_are_in_the_repo(self):
         screen, notices = credits.screen_text(self.secs), credits.notices_text(self.secs)

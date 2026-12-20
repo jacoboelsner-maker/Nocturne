@@ -29,7 +29,7 @@ The screen in the game (`WBP_Credits`, opened from the title) is built from `cre
 
 ## Sounds
 
-Each sound slot in the manifest names the pages the importer may fetch from, with author and licence. The importer records the page it really used in `audio_src/provenance.json` on the PC. Commit a copy of that file as `docs/release/sound_provenance.json` and the credits name exactly the sounds in the game. Until then, and for any slot missing from it, every candidate page is credited: one name too many costs nothing, one left out breaks a licence. Every sourced sound is marked "edited", because all are cut, levelled or filtered. The studio's own music and stingers are credited with the CC0 sample library they are played on.
+Each sound slot in the manifest names the pages the importer may fetch from, with author and licence. The importer records the page it really used in `audio_src/provenance.json` on the PC. Commit a copy of that file as `docs/release/sound_provenance.json` and the credits name exactly the sounds in the game. Until then, and for any slot whose entry is missing or names a page the slot does not list (a file placed by hand in `originals/`), every candidate page is credited: one name too many costs nothing, one left out breaks a licence. Every sourced sound is marked "edited", because all are cut, levelled or filtered. The studio's own music and stingers are credited with the CC0 sample library they are played on.
 
 ## When you add an asset (any agent)
 
@@ -42,7 +42,7 @@ Each sound slot in the manifest names the pages the importer may fetch from, wit
 
 | Licence | On the credits screen | Notes |
 |---|---|---|
-| CC BY 4.0, CC BY 3.0 | Title, author, the licence's name and link, the asset's link, and "modified" or "edited" if changed | Twelve assets and up to twelve sounds today. This is the one that can go wrong: leaving an author out is a licence breach |
+| CC BY 4.0, CC BY 3.0 | Title, author, the licence's name and link, the asset's link, and "modified" or "edited" if changed | Twelve assets and up to eleven sound pages today. This is the one that can go wrong: leaving an author out is a licence breach |
 | CC0 1.0 | Not required. Authors are thanked together in one line | Sounds from Freesound, and the sample library behind the score |
 | SIL Open Font License 1.1, Apache-2.0 (fonts) | Not required. The faces are named as thanks | The licence text of each font ships with the game (`art/fonts/`) |
 | Fab Standard (free) | Not required. Authors are thanked together in one line | Check each listing was still under this licence when the build is cut |
@@ -68,5 +68,6 @@ Before a build is called a release candidate:
 2. Open every link in `THIRD_PARTY_NOTICES.txt` and confirm the listing still shows the licence recorded. Fab listings can change licence or be removed. Record the date at the top of CREDITS.md.
 3. `python -m tools.release.credits` prints a "BEFORE RELEASE" line for each asset that is installed but not placed and would owe credit if it were in the build (two today, both CC BY). Delete each from the project, or confirm it is not cooked into the build, or move it up and credit it.
 4. Compare the list with what is really in the build: every folder under the project's `Content` that came from Fab has a row, and every row is still used. This comparison is the one step that needs the Unreal project, so the editor thread does it.
-5. `docs/release/sound_provenance.json` is the copy of the PC's `audio_src/provenance.json` from the import that made the build's sounds.
-6. `THIRD_PARTY_NOTICES.txt` is in the packaged folder next to `Nocturne.exe`, and the credits screen shows `credits_screen.txt` word for word.
+5. The licence texts of the four fonts (`art/fonts/*.txt`) are in the packaged folder. **No script copies them yet**, and none copies `THIRD_PARTY_NOTICES.txt` either: both belong in the packaging step (`tools\nightly.cmd`), queued for the PC session.
+6. `docs/release/sound_provenance.json` is the copy of the PC's `audio_src/provenance.json` from the import that made the build's sounds.
+7. `THIRD_PARTY_NOTICES.txt` is in the packaged folder next to `Nocturne.exe`, and the credits screen shows `credits_screen.txt` word for word.

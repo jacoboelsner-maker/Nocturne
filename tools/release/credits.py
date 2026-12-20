@@ -92,8 +92,11 @@ def sounds(manifest: dict | None = None, provenance: dict | None = None) -> tupl
         if slot.get("local"):
             own.append(slot["name"])
             continue
-        took = provenance.get(slot["name"]) if isinstance(provenance.get(slot["name"]), dict) else None
-        for src in ([took] if took else slot.get("sources", [])):
+        # The record narrows a slot only when it names one of that slot's own sources: anything else (an old
+        # entry, a file placed by hand from another page) falls back to crediting every candidate.
+        took = provenance.get(slot["name"]) if isinstance(provenance.get(slot["name"]), dict) else {}
+        took = [src for src in slot.get("sources", []) if src.get("page") and src["page"] == took.get("page")][:1]
+        for src in (took or slot.get("sources", [])):
             link = src.get("page", "")
             row = rows.setdefault(link or src.get("title", "?"), {
                 "asset": src.get("title", "?"), "author": src.get("author", ""), "licence": src.get("licence", ""),
@@ -222,7 +225,7 @@ def notices_text(secs: dict) -> str:
         out += ["Sounds", "-" * 6, ""]
     for r in sorted(heard, key=lambda r: r["asset"].lower()):
         out += [r["asset"], "    By " + r["author"] + ". Licence: " + r["licence"] + ", " + LICENCES[r["licence"]][2],
-                "    Source: " + r["link"] + ". Edited for Nocturne. Used as " + r["used for"] + ".", ""]
+                "    Source: " + r["link"] + ". Edited for Nocturne. For " + r["used for"] + ".", ""]
     if own:
         out += ["Music and stingers", "    Written for Nocturne. Played on " + SAMPLES + " (CC0 1.0), https://github.com/sgossner/VSCO-2-CE", ""]
     faces = secs.get(FONTS, [])

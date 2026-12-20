@@ -8,6 +8,7 @@
 ;   Key|Tab           now calls OpenNotebook, so the pause menu can open the notebook the same way
 ; New: ShowTitle, OpenNotebook, OpenPause, Key|P, Key|Escape, ApplySavedSettings, OnSavedSettings, ApplySetting.
 ; Variables for those (added by build_ui.py): SettingsRequest (HttpRequestProxyObject), LastSetting (String).
+; New at the end: Hint, OnHint (the three teaching lines). Variable: HintRequest (HttpRequestProxyObject).
 ; In the editor's Play mode Escape also stops play, so P is the key to test with.
 
 (event `self.ReceiveBeginPlay`
@@ -108,6 +109,10 @@
 ;   hint<t>beat id<t>key name<t>words<t>seconds
 ; It is shown where a new notebook line is announced, the one place the walking view already has for a line of text.
 ; NOT yet run in the editor. QUEUED for the PC session: the three calls (nothing in the game reports "within reach" yet).
+; The helper counts a line as shown once it has answered, so call Hint only while walking, never under a menu or in an
+; interview, and not twice at once (one HintRequest is held). Known rough edges of showing it as the notebook's toast:
+; it replaces a "Notebook: ..." line that is up, plays the new-note sound, and stays 6 seconds whatever the helper says.
+; Its own line of text and timer in the walking view is the better home (UI_SPEC.md section 4.3).
 (event `Hint`
   (params (On :type String))
   (bind hgm (cast `/Game/Nocturne/Blueprints/BP_NocturneGameMode` (`GameplayStatics.GetGameMode`)))

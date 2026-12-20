@@ -5,7 +5,8 @@ opening (data/story/scenes.json, the beats of type "prompt"), and each carries `
 held for. Nothing is added to them here: this module only decides when a line is due, puts the player's
 own key in front of it (settings.py, so a changed key is never taught wrongly), and remembers that it
 has been shown. The memory is a small file beside the settings, so a player is taught once on this PC,
-not once a night.
+not once a night. A line counts as shown when the helper hands it over, so the game must ask only when it
+can show it (while walking, not under a menu).
 
 The game tells the helper what just happened, through the plain-text door:
 
@@ -59,13 +60,19 @@ class Hints:
         when = MOMENTS.get(event, ("",))[0]
         if not when or (when == "two_entries" and entries < 2):
             return ""
+        try:
+            lines = prompts()
+        except (ImportError, OSError, ValueError, KeyError):
+            return ""                       # the story file is missing or damaged: no teaching line, the game goes on
         with self.lock:
-            for p in prompts():
+            for p in lines:
                 if p["when"] == when and p["id"] not in self.shown:
                     self.shown.add(p["id"])
                     try:
                         self.path.parent.mkdir(parents=True, exist_ok=True)
-                        self.path.write_text(json.dumps(sorted(self.shown)), encoding="utf-8")
+                        tmp = self.path.with_suffix(".tmp")
+                        tmp.write_text(json.dumps(sorted(self.shown)), encoding="utf-8")
+                        tmp.replace(self.path)
                     except OSError:
                         pass                # cannot be saved: still shown only once this session
                     key = (keys or {}).get("key_" + p["key"], "") if p.get("key") else ""

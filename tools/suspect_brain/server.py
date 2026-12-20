@@ -99,11 +99,23 @@ def state_for_the_game(engine: Engine) -> dict:
     return state
 
 
+_MAKE = threading.Lock()
+
+
 def settings() -> Settings:
     global SETTINGS
-    if SETTINGS is None:
-        SETTINGS = Settings()
-    return SETTINGS
+    with _MAKE:
+        if SETTINGS is None:
+            SETTINGS = Settings()
+        return SETTINGS
+
+
+def hints() -> Hints:
+    global HINTS
+    with _MAKE:
+        if HINTS is None:
+            HINTS = Hints()
+        return HINTS
 
 
 def settings_door(path: str, q: dict, text: str) -> str:
@@ -215,10 +227,7 @@ class Handler(BaseHTTPRequestHandler):
                 with ACCUSE_LOCK:
                     return self._text(bridge.accuse(engine, q["accused"], text))
             if url.path == "/bp/hint":
-                global HINTS
-                if HINTS is None:
-                    HINTS = Hints()
-                return self._text(HINTS.on(q.get("on", ""), len(engine.state.notebook), settings().values))
+                return self._text(hints().on(q.get("on", ""), len(engine.state.notebook), settings().values))
             if url.path == "/bp/observe":
                 return self._text(bridge.observe(engine, q.get("item", "")))
             if url.path == "/bp/turn":

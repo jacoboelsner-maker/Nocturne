@@ -166,7 +166,7 @@ class Graphs(unittest.TestCase):
 
 
 class CreditsScreen(unittest.TestCase):
-    """The credits screen says what docs/release/credits_screen.txt says, word for word (CREDITS_PROCESS.md, release check 5)."""
+    """The credits screen says what docs/release/credits_screen.txt says, word for word (CREDITS_PROCESS.md, release check 7)."""
     def test_the_screen_is_the_credits_file_word_for_word(self):
         # If this fails: python -m tools.release.credits, then python tools/unreal/ui/layout.py
         saved = json.loads((UI / "screens.json").read_text(encoding="utf-8"))["screens"]["WBP_Credits"]["tree"]

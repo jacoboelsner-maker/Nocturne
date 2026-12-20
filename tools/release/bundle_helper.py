@@ -148,8 +148,14 @@ def copy_app(dest: Path) -> int:
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(f, target)
         n += 1
+    # The helper reads the written story (notebook lines, the three teaching lines): tools/story and its data.
+    story = [REPO / "tools" / "story" / "__init__.py"] + sorted((REPO / "data" / "story").glob("*.json"))
+    for f in story:
+        target = dest / f.relative_to(REPO)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(f, target)
     shutil.copyfile(Path(__file__).with_name("helper_launch.py"), dest / "launch.py")
-    return n + 1
+    return n + len(story) + 1
 
 
 def load_packages() -> dict:
