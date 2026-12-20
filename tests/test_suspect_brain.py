@@ -461,8 +461,9 @@ class LocalRoute(unittest.TestCase):
         log = server.GAMES["leak"].state.suspects["enzo"].guard_log
         self.assertTrue(log and log[0]["raw"])                           # QA still has the words, in process
         stopped = [v["sentence"] for entry in log for v in entry["violations"]] + [entry["raw"] for entry in log]
-        sent = json.dumps(events)
+        sent = json.dumps(events, ensure_ascii=False)
         self.assertTrue(stopped and not any(s in sent for s in stopped))
+        self.assertFalse(any("raw" in e for e in events))
         with urllib.request.urlopen(url + "/state?game=leak", timeout=5) as resp:
             state = resp.read().decode()
         self.assertIn("enzo", state)

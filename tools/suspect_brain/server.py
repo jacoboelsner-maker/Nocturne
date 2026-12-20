@@ -50,8 +50,8 @@ ACCUSE_LOCK = threading.Lock()      # one accusation at a time: the retry limit 
 
 def for_the_game(event: dict) -> dict:
     """An event as the game may see it. Words the guard stopped never leave this
-    process: they stay in the engine's QA log (state.guard_log), which /state
-    leaves out too."""
+    process: they stay in the engine's QA log (state.suspects[...].guard_log),
+    which /state leaves out too."""
     event = {k: v for k, v in event.items() if k != "raw"}
     if event.get("type") == "guard":
         event["violations"] = [{"rule": v.get("rule"), "severity": v.get("severity")}
