@@ -12,6 +12,7 @@
     (`Actor.DisableInput` (`Controller.K2_GetPawn` PC) PC)
     (bind w (`|CreateWidget` :`Class` "/Game/Nocturne/UI/WBP_Interview.WBP_Interview_C" :`OwningPlayer` PC))
     (set `self.ActiveWidget` w)
+    (set `/Game/Nocturne/UI/WBP_Notebook.Suspect` (`/Game/Nocturne/Blueprints/BP_Detective.Notebook` (cast `/Game/Nocturne/Blueprints/BP_Detective` (`Controller.K2_GetPawn` PC))) self)
     (set `/Game/Nocturne/UI/WBP_Interview.Suspect` w self)
     (`TextBlock.SetText` (`/Game/Nocturne/UI/WBP_Interview.SuspectName` w) (`KismetTextLibrary.Conv_StringToText` (`self.DisplayName`)))
     (`TextBlock.SetText` (`/Game/Nocturne/UI/WBP_Interview.SuspectLine` w) "Good evening, Detective. What would you like to know?")

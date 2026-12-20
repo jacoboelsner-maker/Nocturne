@@ -13,7 +13,7 @@
   {
    "name": "Tab opens it, showing only what the game starts with",
    "ok": true,
-   "detail": "NICO SAW LUCIA LEAVE THE STUDY\nNico says he saw the Signora "
+   "detail": "NICO SAW LUCIA LEAVE THE STUDY: Nico says he saw the Signora"
   },
   {
    "name": "Tab closes it again",
@@ -33,7 +33,7 @@
   {
    "name": "The notebook now holds the programme",
    "ok": true,
-   "detail": "NICO SAW LUCIA LEAVE THE STUDY\nNico says he saw the Signora come out of the stud"
+   "detail": "ghts, five minutes of darkness. 23:00, the discovery: the victim, strangled with the red scarf, slumped across the desk."
   },
   {
    "name": "The naming line clears after a few seconds",

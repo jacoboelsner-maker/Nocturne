@@ -6,6 +6,9 @@
 import json, time, base64, os, re
 
 res = {'checks': [], 'pass': True}
+def page(nb):
+    return ' | '.join(str(c.get_editor_property('RowTitle').get_text()) + ': ' + str(c.get_editor_property('RowText').get_text()) for c in nb.get_editor_property('List').get_all_children())
+
 def check(name, ok, detail=''):
     res['checks'].append({'name': name, 'ok': bool(ok), 'detail': str(detail)})
     if not ok:
@@ -100,8 +103,8 @@ try:
     nb = pawn.get_editor_property('Notebook')
     widget.get_editor_property('BtnNotebook').on_clicked.broadcast()
     await asyncio.sleep(1.0)
-    page = str(nb.get_editor_property('Body').get_text())
-    check('The Notebook button opens the notebook over the interview, with her admission in it', nb.get_editor_property('Panel').is_visible() and 'LUCIA WAS IN THE STUDY' in page, page[:60])
+    pg = page(nb)
+    check('The Notebook button opens the notebook over the interview, with her admission in it', nb.get_editor_property('Panel').is_visible() and 'LUCIA WAS IN THE STUDY' in pg, pg[:60])
     await shot('m4-interview-notebook')
     widget.get_editor_property('BtnNotebook').on_clicked.broadcast()
     await asyncio.sleep(0.3)

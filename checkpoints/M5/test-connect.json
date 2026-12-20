@@ -1,0 +1,71 @@
+{
+ "checks": [
+  {
+   "name": "The suspect in the parlor is Lucia",
+   "ok": true,
+   "detail": "lucia"
+  },
+  {
+   "name": "Interview UI is on screen",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "The notebook lists its lines as rows",
+   "ok": true,
+   "detail": "['T1', 'C07', 'C09']"
+  },
+  {
+   "name": "Nothing picked: Connect and Show are off",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "One line picked in an interview: Show is on, Connect is off",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Showing it closes the notebook and puts it to her",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Shown what Nico saw, she admits the study",
+   "ok": true,
+   "detail": " Very well. I went to say goodnight to my husband. My ex-husband. He was alive, kind, a little drunk"
+  },
+  {
+   "name": "The notebook holds the letter and the note at dinner",
+   "ok": true,
+   "detail": "['T1', 'C07', 'C09', 'L1', 'L2', 'C13', 'C04']"
+  },
+  {
+   "name": "Two lines that do not belong together say so, and add nothing",
+   "ok": true,
+   "detail": "Those two lines do not connect."
+  },
+  {
+   "name": "Two lines picked: Connect is on",
+   "ok": true,
+   "detail": "C13 + C04"
+  },
+  {
+   "name": "A good connection writes a new line",
+   "ok": true,
+   "detail": "New in the notebook:  A thief at the table, a note at the table"
+  },
+  {
+   "name": "The picks are cleared afterwards",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Leaving still works",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "pass": true,
+ "deduction": "New in the notebook:  A thief at the table, a note at the table"
+}
