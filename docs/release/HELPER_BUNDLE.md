@@ -16,6 +16,8 @@ Nocturne\
     licenses\              the licence of everything in Helper
     manifest.json          exactly what went in, with versions and checksums
     README.txt             two paragraphs for a curious player
+  THIRD_PARTY_NOTICES.txt  every asset, author, licence and source
+  Licenses\Fonts\          the licence text of each typeface
 ```
 
 `Helper` is about 65 MB, and 80 MB once its code is compiled ahead for a quicker start. Nothing is installed: no installer runs and nothing is written to the registry. Outside the game's folder the helper leaves only its log, the small settings file and the saved key (below). That copy of Python loads code from `Helper` only. A file named `python314._pth` lists the four folders it may read and switches off every Python setting of the PC it runs on, so a player's own Python (or none at all) makes no difference.
@@ -75,7 +77,7 @@ Proven on GitHub's Windows machines on every pull request (job "Helper bundle", 
 - `Play Nocturne.cmd` beside a stand-in game laid out as Unreal lays one out (a starter that hands over to the real program), in a folder whose name has spaces, brackets and an accent: the stand-in is handed the port, gets answers for as long as it runs, and the helper is gone once it has closed.
 - Every bundled library's licence text is in `Helper\licenses`.
 
-Proven everywhere (21 tests in `tests/test_helper_bundle.py`): the folder's layout, the launcher's behaviour with a stand-in game (answers, a busy port, a helper that cannot start, a missing game, a mistyped switch, nothing typed reaching the log, `/give` refused), refusal of tampered downloads, unsafe archives and libraries without a licence, and a clean second run after a failed one.
+Proven everywhere (23 tests in `tests/test_helper_bundle.py`): the folder's layout, the launcher's behaviour with a stand-in game (answers, a busy port, a helper that cannot start, a missing game, a mistyped switch, nothing typed reaching the log, `/give` refused), refusal of tampered downloads, unsafe archives and libraries without a licence, a clean second run after a failed one, and that the notices and the four typefaces' licence texts land beside the game (`THIRD_PARTY_NOTICES.txt`, `Licenses\Fonts`).
 
 Not proven:
 
