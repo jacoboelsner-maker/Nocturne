@@ -551,6 +551,39 @@ class Server(unittest.TestCase):
         code, wav = self.call(say["url"], raw=True)
         self.assertEqual((code, wav[:4]), (200, b"RIFF"))
 
+    def test_a_spoken_turn_holds_the_night_so_a_look_waits_for_it(self):
+        import time
+        brain_server.GAMES["held"] = Engine(make("mock", first_token_delay=0.8))
+        t0 = time.monotonic()
+        code, first = self.call("/talk", {"game": "held", "suspect": "nico", "text": "Good evening.", "present": [7, "nope"]})
+        self.assertEqual(code, 200)
+        time.sleep(0.1)
+        code, _ = self.call("/state?game=held")                                   # a read does not wait
+        self.assertEqual(code, 200)
+        self.assertLess(time.monotonic() - t0, 0.7)
+        req = urllib.request.Request(self.base + "/bp/observe?game=held&item=C01", data=b"")
+        with urllib.request.urlopen(req, timeout=10) as r:                         # a change waits for the turn
+            self.assertEqual(r.status, 200)
+        self.assertGreaterEqual(time.monotonic() - t0, 0.8)
+
+    def test_odd_requests_are_refused_or_bounded(self):
+        import socket
+        for path in ("/talk", "/say", "/turn"):
+            with socket.create_connection(self.httpd.server_address, timeout=5) as sock:
+                sock.sendall(f"POST {path} HTTP/1.0\r\nHost: 127.0.0.1\r\nContent-Length: -1\r\n\r\n".encode())
+                self.assertIn(sock.recv(200).split(b"\r\n")[0].split(b" ")[1], (b"400", b"409"), path)   # answered, not waited on
+        code, got = self.call("/say", {"game": "say", "suspect": "lucia", "text": "Good evening. " * 2000})
+        self.assertEqual(code, 200)
+        self.assertLessEqual(sum(len(e.get("text", "")) for e in got["events"]), voice_server.MAX_SAY)
+        self.assertEqual(self.call("/talk", {"game": "x" * 65, "suspect": "lucia", "text": "Hello."})[0], 400)
+        self.assertEqual(self.call("/state?game=" + "x" * 65)[0], 400)
+        before = set(brain_server.GAMES)
+        self.assertEqual(self.call("/face?game=nobody&suspect=lucia&ms=300")[0], 200)
+        self.assertEqual(self.call("/state?game=nobody")[0], 200)
+        self.assertEqual(set(brain_server.GAMES), before)                          # looking makes no night
+        code, got = self.call("/talk/poll?turn=zz&since=x")
+        self.assertIn(code, (400, 404))
+
     def test_one_turn_at_a_time_in_a_game(self):
         slow = make("mock", first_token_delay=0.6)
         brain_server.GAMES["busy"] = Engine(slow)

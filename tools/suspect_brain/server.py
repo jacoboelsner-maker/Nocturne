@@ -34,6 +34,7 @@ import argparse
 import json
 import re
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
@@ -53,7 +54,7 @@ SETTINGS = None                     # the player's settings (settings.py); made 
 MAX_BODY = 64 * 1024
 MAX_GAMES = 8                       # the game plays one night at a time; old ones are dropped, oldest first
 BP_READS = ("/bp/notebook", "/bp/items", "/bp/entries", "/bp/shown", "/bp/case")       # they show a night, and change nothing
-ACCUSE_LOCK = threading.Lock()      # one accusation at a time: the retry limit must hold
+BP_CHANGES = ("/bp/link", "/bp/accuse", "/bp/observe")                                 # they wait for the night's lock
 
 
 def fault_kind(text: str) -> str:
@@ -144,18 +145,44 @@ def settings_door(path: str, q: dict, text: str) -> str:
     return bridge.line("error", "No such settings route.")
 
 
-def game(name) -> Engine:
-    """The night with this name, made on first use. The handler holds `engine.busy` around a turn, a link,
-    a look and an accusation: each changes the same notebook, so they take turns."""
+def game(name, make: bool = True) -> Engine:
+    """The night with this name. The handler holds `engine.busy` around a turn, a link, a look and an
+    accusation: each changes the same notebook, so they take turns (one lock a night, and no other lock
+    is ever held with it, so there is no order to get wrong).
+
+    Only a change makes a night (`make`): a read of a night that does not exist is shown an empty one that
+    is not kept, so nothing that merely looks can push a night out. When there are too many, the night
+    used longest ago goes, and never one that is in the middle of a turn."""
     if not isinstance(name, str) or not 0 < len(name) <= 64:
         raise ValueError("game must be a short name")
     with _MAKE:
-        if name not in GAMES:
-            while len(GAMES) >= MAX_GAMES:
-                GAMES.pop(next(iter(GAMES)))
-            GAMES[name] = Engine(PROVIDER)
-            GAMES[name].grant(*[i for i in STUBS if i in case.ITEMS])
-        return GAMES[name]
+        if name in GAMES:
+            GAMES[name] = GAMES.pop(name)               # used now: last in line to be dropped
+            return GAMES[name]
+        engine = Engine(PROVIDER)
+        engine.grant(*[i for i in STUBS if i in case.ITEMS])
+        if not make:
+            return engine
+        for old in list(GAMES):
+            if len(GAMES) < MAX_GAMES:
+                break
+            if GAMES[old].busy.acquire(blocking=False):  # not mid-turn
+                GAMES[old].busy.release()
+                del GAMES[old]
+        GAMES[name] = engine
+        return engine
+
+
+def read(engine, show):
+    """What `show()` returns about a night, without waiting for a turn that is running: the notebook must
+    open while a suspect answers. A turn can add a line while we look; then we simply look again."""
+    for _ in range(20):
+        try:
+            return show()
+        except RuntimeError:                # "dictionary changed size during iteration"
+            time.sleep(0.01)
+    with engine.busy:
+        return show()
 
 
 def body_size(headers) -> int:
@@ -169,6 +196,7 @@ def body_size(headers) -> int:
 
 class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.0"       # close after each reply: simple streaming
+    timeout = 10                        # a caller that declares a body and never sends it does not hold a thread for good
 
     def _json(self, obj, code=200):
         data = json.dumps(obj, ensure_ascii=False).encode()
@@ -226,49 +254,48 @@ class Handler(BaseHTTPRequestHandler):
                 return self._text(bridge_ui.forget(PROVIDER, q.get("service", "")))
             if url.path == "/bp/poll":
                 return self._text(bridge.poll(q.get("turn", ""), int(q.get("from", 0))))
-            engine = game(q.get("game", "default"))
-            if url.path == "/bp/turn":      # answers at once with a turn id; the turn itself waits its turn (bridge.py)
+            if url.path in BP_READS:
+                engine = game(q.get("game", "default"), make=False)
+                return self._text(read(engine, lambda: self._bp_show(url, q, engine)))
+            if url.path == "/bp/hint":      # looks at the notebook's length and answers at once, turn or no turn
+                engine = game(q.get("game", "default"), make=False)
+                return self._text(hints().on(q.get("on", ""), len(engine.state.notebook), settings().values))
+            if url.path == "/bp/turn":
                 if q.get("suspect") not in case.SUSPECTS:
                     return self._text("unknown suspect", 400)
                 present = [i for i in q.get("present", "").split(",") if i in case.ITEMS]
-                return self._text(bridge.start_turn(engine, q["suspect"], text, present))
-            # A change waits for the night's lock. A read waits only a moment: the notebook must still open
-            # while a suspect is answering, and what it shows then is at worst one line behind.
-            got = engine.busy.acquire(timeout=0.3 if url.path in BP_READS else -1)
-            try:
-                return self._bp_game(url, q, text, engine)
-            finally:
-                if got:
-                    engine.busy.release()
+                turn_id = bridge.start_turn(game(q.get("game", "default")), q["suspect"], text, present)
+                return self._text(turn_id) if turn_id else self._text("a turn is still running", 409)
+            if url.path in BP_CHANGES:
+                engine = game(q.get("game", "default"))
+                with engine.busy:
+                    return self._text(self._bp_change(url, q, text, engine))
+            return self._text("not found", 404)
         except (ValueError, KeyError, TypeError) as e:
             return self._text("bad request: the question could not be read by the suspects' helper", 400)
         except OSError:                     # Windows refused to read or write a key or a settings file
             return self._text(bridge.line("error", "Windows would not allow that", "Nothing was changed. Try again."))
 
-    def _bp_game(self, url, q: dict, text: str, engine):
-        """The routes that read or change one night's state; the caller holds that night's lock."""
+    def _bp_show(self, url, q: dict, engine) -> str:
         if url.path == "/bp/notebook":
-            return self._text(bridge.notebook_text(engine))
+            return bridge.notebook_text(engine)
         if url.path == "/bp/entries":
-            return self._text(bridge_ui.entries(engine))
+            return bridge_ui.entries(engine)
         if url.path == "/bp/shown":
-            return self._text(bridge_ui.shown(engine, q.get("suspect", "")))
+            return bridge_ui.shown(engine, q.get("suspect", ""))
         if url.path == "/bp/case":
-            return self._text(bridge_ui.case_status(engine))
-        if url.path == "/bp/items":
-            return self._text(bridge.items(engine))
+            return bridge_ui.case_status(engine)
+        return bridge.items(engine)
+
+    def _bp_change(self, url, q: dict, text: str, engine) -> str:
+        """The caller holds the night's lock."""
         if url.path == "/bp/link":
-            return self._text(bridge.link(engine, q.get("a", ""), q.get("b", "")))
+            return bridge.link(engine, q.get("a", ""), q.get("b", ""))
         if url.path == "/bp/accuse":
             if q.get("accused") not in case.SUSPECTS:
-                return self._text(bridge.line("refused", "name one of the three"))
-            with ACCUSE_LOCK:
-                return self._text(bridge.accuse(engine, q["accused"], text))
-        if url.path == "/bp/hint":
-            return self._text(hints().on(q.get("on", ""), len(engine.state.notebook), settings().values))
-        if url.path == "/bp/observe":
-            return self._text(bridge.observe(engine, q.get("item", "")))
-        return self._text("not found", 404)
+                return bridge.line("refused", "name one of the three")
+            return bridge.accuse(engine, q["accused"], text)
+        return bridge.observe(engine, q.get("item", ""))
 
     def _ai(self, path: str, body: dict):
         if not isinstance(PROVIDER, PlayerAI):
@@ -303,15 +330,10 @@ class Handler(BaseHTTPRequestHandler):
         if url.path != "/state":
             return self._json({"error": "not found"}, 404)
         try:
-            engine = game(parse_qs(url.query).get("game", ["default"])[0])
+            engine = game(parse_qs(url.query).get("game", ["default"])[0], make=False)
         except ValueError:
             return self._json({"error": "bad request"}, 400)
-        got = engine.busy.acquire(timeout=0.3)
-        try:
-            self._json(state_for_the_game(engine))
-        finally:
-            if got:
-                engine.busy.release()
+        self._json(read(engine, lambda: state_for_the_game(engine)))
 
     def do_POST(self):
         if not self._trusted():
@@ -333,7 +355,7 @@ class Handler(BaseHTTPRequestHandler):
                 with engine.busy:
                     return self._json(engine.link(body["a"], body["b"]))
             if self.path == "/accuse":
-                with ACCUSE_LOCK, engine.busy:
+                with engine.busy:
                     return self._json(verdict_for_the_game(engine.accuse(body["accused"], str(body.get("text") or ""),
                                                                          body.get("attached") or [])))
             if self.path == "/give" and TEST_ROUTES:

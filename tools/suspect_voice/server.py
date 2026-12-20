@@ -53,10 +53,15 @@ LOCK = threading.Lock()
 KEEP_TURNS = 8
 
 
-def pipeline(name: str) -> VoicePipeline:
+def pipeline(name: str, make: bool = True) -> VoicePipeline:
+    engine = brain.game(name, make)
+    if name not in brain.GAMES:                 # only looking (an idle face) at a night that does not exist: nothing is kept
+        return VoicePipeline(engine, VOICE, seed=0, audio_dir=AUDIO_DIR)
     with LOCK:
-        if name not in PIPELINES:
-            PIPELINES[name] = VoicePipeline(brain.game(name), VOICE, seed=len(PIPELINES), audio_dir=AUDIO_DIR)
+        for old in [n for n in PIPELINES if n not in brain.GAMES]:      # its night was dropped: so is its voice
+            del PIPELINES[old]
+        if name not in PIPELINES or PIPELINES[name].engine is not engine:
+            PIPELINES[name] = VoicePipeline(engine, VOICE, seed=len(PIPELINES), audio_dir=AUDIO_DIR)
         return PIPELINES[name]
 
 
@@ -140,17 +145,18 @@ class Handler(brain.Handler):
                     if q.get("suspect") not in case.SUSPECTS:
                         return self._json({"error": "unknown suspect"}, 400)
                     seconds = max(0.2, min(10.0, float(q.get("ms", 2000)) / 1000))
-                    return self._json(pipeline(q.get("game", "default")).idle(q["suspect"], seconds))
+                    return self._json(pipeline(q.get("game", "default"), make=False).idle(q["suspect"], seconds))
                 return self._json(voice_status())
             except (ValueError, TypeError) as e:
-                return self._json({"error": f"bad request: {e}"}, 400)
+                return self._json({"error": "bad request: " + brain.fault_kind(f"{type(e).__name__}: {e}")}, 400)
         if url.path == "/state":
             if not self._trusted():
                 return
             try:
-                return self._json(brain.state_for_the_game(brain.game(q.get("game", "default"))))
+                engine = brain.game(q.get("game", "default"), make=False)
             except ValueError:
                 return self._json({"error": "bad request"}, 400)
+            return self._json(brain.read(engine, lambda: brain.state_for_the_game(engine)))
         return super().do_GET()
 
     def do_POST(self):
@@ -174,13 +180,14 @@ class Handler(brain.Handler):
             name, suspect = str(body.get("game", "default")), body.get("suspect")
             if suspect not in case.SUSPECTS:
                 return self._json({"error": "unknown suspect"}, 400)
-            text, present = str(body.get("text", "")), list(body.get("present") or [])
+            text = str(body.get("text", ""))
+            present = [i for i in (body.get("present") or []) if isinstance(i, str) and i in case.ITEMS]
             p = pipeline(name)
         except (ValueError, KeyError, TypeError, AttributeError) as e:
             return self._json({"error": "bad request: " + brain.fault_kind(f"{type(e).__name__}: {e}")}, 400)
         if self.path == "/say":
             register = body.get("register") if body.get("register") in ("calm", "evasive", "caught", "cracking") else "calm"
-            return self._json({"events": p.speak(suspect, text[:MAX_SAY], register)})
+            return self._json({"events": [for_the_game(e) for e in p.speak(suspect, text[:MAX_SAY], register)]})
         with LOCK:                              # one turn at a time in a game: a second would race the notebook
             if name in BUSY:
                 return self._json({"error": "a turn is still running", "turn": BUSY[name].id}, 409)

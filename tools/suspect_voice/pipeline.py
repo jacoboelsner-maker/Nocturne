@@ -230,10 +230,11 @@ class VoicePipeline:
         def listen():                           # the engine, the model and the guard
             self.engine.provider.watchers[threading.get_ident()] = overhear
             try:
-                for event in self.engine.turn(suspect, text, present):
-                    if event["type"] == "beat":
-                        early["register"] = event["register"]
-                    work.put(event)
+                with self.engine.busy:          # one change at a time in a night (tools/suspect_brain/server.py, game)
+                    for event in self.engine.turn(suspect, text, present):
+                        if event["type"] == "beat":
+                            early["register"] = event["register"]
+                        work.put(event)
             except Exception as e:              # should not happen: the engine catches its own trouble
                 work.put({"type": "done", "error": f"{type(e).__name__}: {e}", "void": False})
             finally:

@@ -71,6 +71,9 @@ def start_turn(engine, suspect: str, text: str, present=()) -> str:
     turn_id = uuid.uuid4().hex[:12]
     record = {"lines": [], "done": False}
     with _LOCK:
+        if getattr(engine, "turn_running", False):       # one turn at a time in a night; "" means: not started
+            return ""
+        engine.turn_running = True
         if len(TURNS) >= MAX_TURNS:                      # forget the oldest finished turns
             for old in [k for k, v in TURNS.items() if v["done"]][:MAX_TURNS // 2]:
                 del TURNS[old]
@@ -87,6 +90,7 @@ def start_turn(engine, suspect: str, text: str, present=()) -> str:
                                         "Please ask again."))
         finally:
             record["done"] = True
+            engine.turn_running = False
 
     threading.Thread(target=run, daemon=True).start()
     return turn_id
@@ -139,7 +143,7 @@ def save_key(player_ai, service: str, key: str, model: str | None) -> str:
     except (ValueError, KeyError) as e:
         return line("error", "That key was not accepted", str(e).strip("'\""))
     except OSError as e:
-        return line("error", "Windows would not store the key", str(e))
+        return line("error", "Windows would not store the key", "Nothing was saved. Try again.")
 
 
 def items(engine) -> str:
