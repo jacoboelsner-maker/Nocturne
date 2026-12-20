@@ -1,0 +1,45 @@
+{
+ "checks": [
+  {
+   "name": "The notebook is on screen from the start",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Its panel starts closed",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Tab opens it, and it starts empty",
+   "ok": true,
+   "detail": "Nothing yet. What the suspects tell you, and what you examin"
+  },
+  {
+   "name": "Tab closes it again",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "The programme carries its clue id",
+   "ok": true,
+   "detail": "['C01', 'Evidence']"
+  },
+  {
+   "name": "Examining the programme is named by the notebook",
+   "ok": true,
+   "detail": "Notebook:  The printed programme"
+  },
+  {
+   "name": "The notebook now holds the programme",
+   "ok": true,
+   "detail": "THE PRINTED PROGRAMME\n22:45, the Assassin cuts the lights, five minutes of darkn"
+  },
+  {
+   "name": "The naming line clears after a few seconds",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "pass": true
+}

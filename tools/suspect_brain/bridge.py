@@ -17,6 +17,9 @@ by asking again every moment or so, which lets words appear as they arrive.
             problem <kind> <action> <title> <message>
     POST /bp/observe?game=g1&item=C01           the player examined something
          -> one "note <id> <title> <text>" line per new notebook entry, or "none"
+    GET  /bp/notebook?game=g1
+         -> the whole notebook as text ready to show: a heading line per entry, its
+            text under it, a blank line between entries (real line breaks)
     GET  /bp/ai
          -> "ready <0|1> <service> <using>", then one line per service:
             service <id> <name> <has_key 0|1> <key hint> <model choice>
@@ -103,6 +106,14 @@ def observe(engine, item: str) -> str:
         if entry is not None:
             out.append(line("note", entry.id, entry.title, entry.text))
     return ROW.join(out) or "none"
+
+def notebook_text(engine) -> str:
+    """The notebook as the player reads it, oldest first."""
+    entries = list(engine.state.notebook.values())
+    if not entries:
+        return "Nothing yet. What the suspects tell you, and what you examine, is written here."
+    return "\n\n".join(f"{_f(e.title).upper()}\n{_f(e.text)}" for e in entries)
+
 
 def ai_status(player_ai) -> str:
     o = player_ai.options()

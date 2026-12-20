@@ -92,6 +92,8 @@ class Handler(BaseHTTPRequestHandler):
             if url.path == "/bp/poll":
                 return self._text(bridge.poll(q.get("turn", ""), int(q.get("from", 0))))
             engine = game(q.get("game", "default"))
+            if url.path == "/bp/notebook":
+                return self._text(bridge.notebook_text(engine))
             if url.path == "/bp/observe":
                 return self._text(bridge.observe(engine, q.get("item", "")))
             if url.path == "/bp/turn":

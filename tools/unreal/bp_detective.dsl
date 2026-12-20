@@ -13,7 +13,18 @@
     (bind (pc _ok) (cast `PlayerController` (`self.GetController`) :!pure true))
     (`/Game/Nocturne/Blueprints/BP_Suspect.BeginInterview` suspect pc)
     (else
-      (`/Game/InspectionSystemPro/Blueprints/Player/BP_InspectionCharacterComponent.Interact` (`self.InspectionCharacter`)))))
+      (set `self.BestDot` 0.9)
+      (set `self.BestItem` "")
+      (for ev (`GameplayStatics.GetAllActorsWithTag` :`Tag` "Evidence")
+        (bind to_ev (- (`Actor.K2_GetActorLocation` ev) eye_loc))
+        (bind ev_dot (`KismetMathLibrary.Dot_VectorVector` (`KismetMathLibrary.Normal` to_ev) fwd))
+        (if (and (< (`KismetMathLibrary.VSize` to_ev) 260.0) (> ev_dot (`self.BestDot`)))
+          (set `self.BestDot` ev_dot)
+          (set `self.BestItem` (`KismetStringLibrary.Conv_NameToString` (`KismetArrayLibrary.Array_Get` (`Actor.Tags` ev) 0)))))
+      (`/Game/InspectionSystemPro/Blueprints/Player/BP_InspectionCharacterComponent.Interact` (`self.InspectionCharacter`))
+      (`KismetSystemLibrary.Delay` 0.4)
+      (if (and (> (`KismetStringLibrary.Len` (`self.BestItem`)) 0) (`/Game/InspectionSystemPro/Blueprints/Player/BP_InspectionCharacterComponent.bInspectionMenuOpen` (`self.InspectionCharacter`)))
+        (`self.Observe` (`self.BestItem`))))))
 
 (event `self.ReceivePossessed`
   (params (NewController :type "Controller Object Reference"))
@@ -21,6 +32,9 @@
   (`/Game/InspectionSystemPro/Blueprints/Player/BP_InspectionCharacterComponent.OnPossessed_Server` (`self.InspectionCharacter`) NewController))
 
 (event `self.ReceiveBeginPlay`
+  (bind nb (`|CreateWidget` :`Class` "/Game/Nocturne/UI/WBP_Notebook.WBP_Notebook_C" :`OwningPlayer` (`GameplayStatics.GetPlayerController` :`PlayerIndex` 0)))
+  (`UserWidget.AddToViewport` nb 1)
+  (set `self.Notebook` nb)
   (bind ai_req (`HttpRequestProxyObject.CreateHttpRequestProxyObject` "http://127.0.0.1:8765/bp/ai" "GET" (make `HttpHeader`) ""))
   (set `self.Request` ai_req)
   (add `HttpRequestProxyObject.OnRequestComplete` ai_req (delegate `OnAiStatus`)))
@@ -40,3 +54,26 @@
 (event `Key|F2`
   (params (Key))
   (:`Pressed` (`self.OpenKeyScreen`)))
+
+(event `Key|Tab`
+  (params (Key))
+  (:`Pressed` (`/Game/Nocturne/UI/WBP_Notebook.Toggle` (`self.Notebook`))))
+
+(event `Observe`
+  (params (Item :type String))
+  (bind ogm (cast `/Game/Nocturne/Blueprints/BP_NocturneGameMode` (`GameplayStatics.GetGameMode`)))
+  (bind oreq (`HttpRequestProxyObject.CreateHttpRequestProxyObject`
+    (`KismetStringLibrary.Concat_StrStr`
+      (`KismetStringLibrary.Concat_StrStr`
+        (`KismetStringLibrary.Concat_StrStr` "http://127.0.0.1:8765/bp/observe?game=" (`/Game/Nocturne/Blueprints/BP_NocturneGameMode.GameId` ogm))
+        "&item=")
+      Item)
+    "POST" (make `HttpHeader`) ""))
+  (set `self.Request` oreq)
+  (add `HttpRequestProxyObject.OnRequestComplete` oreq (delegate `OnObserved`)))
+
+(event `OnObserved`
+  (params (Response :type String) (bSuccessful :type Boolean) (OutHeader :type "HttpHeader Structure"))
+  (if (and bSuccessful (`KismetStringLibrary.StartsWith` Response "note<t>"))
+    (`/Game/Nocturne/UI/WBP_Notebook.ShowToast` (`self.Notebook`)
+      (`KismetStringLibrary.Concat_StrStr` "Notebook:  " (`KismetArrayLibrary.Array_Get` (`KismetStringLibrary.ParseIntoArray` Response "<t>" false) 2)))))
