@@ -21,7 +21,8 @@ From Python (the conversation engine, or an editor script):
 
 ```python
 from tools import story
-story.evidence()                                   # canon items; include_proposed=True adds the dressing
+story.evidence()                                   # clues and readable dressing; include_proposed=True adds anything still waiting
+story.last_call(state, "06:00")                    # Enzo's last call and the gathering, if the case is still open at six
 story.pages(item)                                  # page texts for the examine view
 story.ambient("lucia", "approach", tokens, "00:20", used)
 story.scene("DAWN_ARRIVAL", tokens, ending="ENOUGH")

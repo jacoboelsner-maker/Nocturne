@@ -35,7 +35,7 @@ class MockVoice:
             phones.append((sound, at, at + d * pace))
             at += d * pace
         seconds = at + 0.03
-        pitch = {"lucia": 190.0, "nico": 140.0, "enzo": 105.0}.get(suspect, 150.0)
+        pitch = {"lucia": 190.0, "nico": 140.0, "enzo": 105.0, "arturo": 90.0}.get(suspect, 150.0)
         samples = array.array("h", bytes(2 * int(seconds * RATE)))
         for sound, start, end in phones:
             if sound == "_":

@@ -54,17 +54,25 @@ _THEFT = (r"thief|thieves|\bst(ole|olen|eal\w*)\b|\bs(old|ell\w*)\b|formula|duva
 # `cite`:  the evidence must be pointed at: each entry is (words that name it,
 #          notebook lines that stand for it when attached to the accusation).
 # `claim`: what the evidence shows must be said in words; attaching is not enough.
+#
+# Support only (DECISIONS.md D17 item 1 and D41): a contradiction caught on Enzo (X_CIGARETTE,
+# X_SCENT, X_ILL) and what he said when it was put to him (E1c, E3c, E4c) may be laid beside the
+# accusation in place of naming the evidence they were caught on. They are never in `needs`:
+# no pillar can be earned with them alone.
+#
+# A `needs` entry "asked:enzo:C02" holds when C02 is in the notebook and Enzo has been spoken
+# to: his card counts only once the detective has sat down with the man who holds it.
 PILLARS = {
     "why": {
         "title": "Why (motive)",
         "claim": "Enzo sold the Nocturne formula to Maison Duvall in Paris and was the thief Arturo meant to expose at midnight.",
         "routes": [
             {"id": "burnt_page", "needs": [["C12"]],
-             "cite": [(r"burn\w*|ashtray|\bpage\b|speech|letterhead", ["C12", "D_SPEECH"])],
+             "cite": [(r"burn\w*|ashtray|\bpage\b|speech|letterhead", ["C12", "D_SPEECH", "X_ILL", "E4c"])],
              "claim": [_THEFT]},
             # C13 alone names no one: it needs the note Arturo passed Enzo (C04).
             {"id": "letter_and_note", "needs": [["C13"], ["C04"]],
-             "cite": [(r"\bletter\b", ["C13", "D_NOTE"]), (r"\bnote\b", ["C04", "D_NOTE"])],
+             "cite": [(r"\bletter\b", ["C13", "D_NOTE", "X_ILL", "E4c"]), (r"\bnote\b", ["C04", "D_NOTE"])],
              "claim": [_THEFT]},
         ]},
     "when": {
@@ -75,8 +83,11 @@ PILLARS = {
              "cite": [(r"lucia|signora|ex[- ]?wife|widow", ["L3", "D_LIGHTER"])],
              "claim": [r"\b(saw|seen|sees|watch\w*|witness\w*|spotted|notic\w*|glimpsed|recogni[sz]ed|caught sight)\b",
                        r"terrace|ashtray|lighter|doors?|lemon"]},
-            {"id": "lights_and_terrace", "needs": [["C01", "C02"], ["C11", "N2"]],
-             "cite": [(r"terrace|french doors?|unlatched|shell|glass", ["C11", "N2", "D_TERRACE"])],
+            # D41: the programme and an unlatched door say that somebody could. This route also
+            # needs Enzo himself: his own account of the blackout (his first, or the terrace
+            # cigarette), or the Assassin's card once the detective has spoken to him.
+            {"id": "lights_and_terrace", "needs": [["C01", "C02"], ["C11", "N2"], ["B_ENZO", "E1", "asked:enzo:C02"]],
+             "cite": [(r"terrace|french doors?|unlatched|shell|glass", ["C11", "N2", "D_TERRACE", "X_CIGARETTE", "E1c"])],
              "claim": [r"lights?|fuse|blackout|dark(ness)?"]},
         ]},
     "how": {
@@ -84,7 +95,7 @@ PILLARS = {
         "claim": "Enzo strangled Arturo with the game's red scarf; his cologne is on the scarf and his cufflink was torn off at the scene.",
         "routes": [
             {"id": "scent_on_scarf", "needs": [["C05"], ["N3"]],
-             "cite": [(r"scarf|sciarpa|\bsilk\b", ["C05", "N3"])],
+             "cite": [(r"scarf|sciarpa|\bsilk\b", ["C05", "N3", "X_SCENT", "E3c"])],
              "claim": [r"cologne|cuoio nero|scent|smell\w*|perfume|fragrance|leather|bergamot|aftershave|reek\w*|stink\w*|stank|odou?r"]},
             {"id": "torn_cufflink", "needs": [["C06"], ["N4"]],
              "cite": [(r"cuff ?-?links?", ["C06", "D_CUFFLINK"])],
@@ -97,6 +108,7 @@ OUTCOMES = {
     "enough": "ENOUGH",              # Enzo + two pillars: arrested at dawn, the trial will be hard
     "not_enough": "NOT_ENOUGH",      # Enzo + one or none: he talks his way out; one retry before dawn
     "wrong_person": None,            # WRONG_LUCIA / WRONG_NICO
+    "silence": "NOT_ENOUGH",         # dawn came and the player named no one (see silence())
 }
 # D17 item 3: the best the written rules may award when no model judged the explanation.
 RULES_ONLY_BEST = "enough"
@@ -143,6 +155,8 @@ Enzo Rinaldi, Arturo Vale's oldest business partner, sold the formula of the per
 - when (opportunity): the explanation says Enzo cut the lights himself and went to the study by the terrace in the dark, or that Lucia saw him come out of the study doors at ten to eleven, and ties it to evidence.
 - how (means): the explanation says Enzo strangled Arturo with the red scarf and ties Enzo to it with his cologne on the scarf, or with his cufflink torn off at the scene.
 
+Enzo caught in a lie is support for a pillar and never meets it alone: a cigarette on the terrace that left no end in the ashtray (when), cologne "days old" that Nico says is gone in hours (how), "Arturo was ill" when he swam to the rocks that morning (why).
+
 A pillar is met only if the detective actually asserts it, with specifics, in their own words. It is NOT met if the evidence is only listed, mentioned in passing, denied, doubted, asked as a question, or attributed to someone else. Vague statements ("he had a reason", "he had the chance") do not meet a pillar.
 
 # Contradictions
@@ -170,8 +184,15 @@ def _norm(text: str) -> str:
     return " ".join(re.sub(r"[^a-z0-9àèéìòù]+", " ", text.lower()).split())
 
 
+def _has(state: GameState, need: str) -> bool:
+    if need.startswith("asked:"):                # "asked:enzo:C02": held, and that suspect has been spoken to
+        _, who, item = need.split(":")
+        return state.has(item) and bool(state.suspects[who].history)
+    return state.has(need)
+
+
 def _held(state: GameState, needs: list) -> bool:
-    return all(any(state.has(i) for i in group) for group in needs)
+    return all(any(_has(state, i) for i in group) for group in needs)
 
 
 def _contradicts(sentence: str) -> str | None:
@@ -224,7 +245,8 @@ def build_request(state: GameState, pre: dict) -> dict:
     """What the judging model sees. Same request shape the suspects use, so any provider works."""
     eligible = [p for p, v in pre["pillars"].items() if v["held"]]
     notebook = "\n".join(f"- {e.id}: {e.title}. {e.text}" for e in state.notebook.values()
-                         if e.kind in ("clue", "testimony", "admission", "deduction", "contradiction", "fact"))
+                         if e.kind in ("clue", "testimony", "admission", "deduction", "contradiction", "fact")
+                         or (e.kind == "claim" and e.id in pre["attached"]))     # what Enzo said when caught, if cited
     cited = ", ".join(pre["attached"]) or "none"
     mark = f"ACCUSATION:{state.token}"
     user = (f"The detective accuses Enzo Rinaldi.\n\n"
@@ -328,3 +350,16 @@ def accuse(state: GameState, accused: str, text: str, attached=(), provider=None
             "attached": pre["attached"], "rejected_attachments": pre["rejected"],
             "judged_by": judged_by, "judge_error": error,
             "attempt": attempt, "final": state.case_closed, "can_retry": not state.case_closed}
+
+
+def silence(state: GameState) -> dict:
+    """Dawn, and the player names no one (CASE.md section 8, "Six o'clock"). At 06:00 Enzo
+    asks the detective to say it properly; if nothing is said, the night ends as "Not
+    enough". It is recorded like an accusation, so the case is closed and the ending
+    scenes can be read from the state. Not a fifth ending: the same NOT_ENOUGH."""
+    if state.case_closed:
+        return {"ok": False, "why": "the case is closed"}
+    state.accusations.append({"accused": None, "outcome": "silence", "pillars": {p: False for p in PILLARS},
+                              "text": "", "attached": []})
+    return {"ok": True, "type": "verdict", "accused": None, "outcome": "silence", "ending": OUTCOMES["silence"],
+            "attempt": len(state.accusations), "final": True, "can_retry": False}

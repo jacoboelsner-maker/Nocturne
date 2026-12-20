@@ -82,6 +82,15 @@ ITEMS = {
             "text": "There is no Turkish cigarette end in the lemon walk ashtray: only ash and the burnt page.",
             "room": "terrace"},
 
+    # Dressing that can be read (DECISIONS.md D40). None is a clue: kind "note" is never shown to the
+    # accusation judge, links to nothing and breaks nobody. Each only points at one person to ask.
+    "D01": {"kind": "note", "title": "The dinner menu",
+            "text": "The dinner menu. Five places laid. The staff left for Capri once dinner was served.", "room": "terrace"},
+    "D02": {"kind": "note", "title": "An old advertisement",
+            "text": "An advertisement for Notturno, 1949. The face is Lucia's.", "room": "parlor"},
+    "D03": {"kind": "note", "title": "A printer's proof",
+            "text": "A proof of the invitation to present Nocturne in Paris, in October. One name on it: Arturo Vale.", "room": "parlor"},
+
     "T1": {"kind": "testimony", "by": "nico", "title": "Nico saw Lucia leave the study",
            "text": "Nico says he saw the Signora come out of the study onto the terrace at about twenty to eleven, from the garden steps.",
            "mention": [[r"\bnico\b.{0,60}\b(saw|seen|spotted|watched|noticed)\b.{0,60}\b(you|her|lucia|signora|study|doors?|terrace)\b"],
@@ -127,6 +136,15 @@ ITEMS = {
     "E4": {"kind": "claim", "by": "enzo", "title": "Enzo: Arturo was ill",
            "text": "Enzo says Arturo saw thieves everywhere this year: he was ill, tired."},
 
+    # Caught: what Enzo says when one of his retreats is put beside the fact that breaks it
+    # (CASE.md 7.3, "Caught on a retreat"). He gives ground and has nothing better. Never a confession.
+    "E1c": {"kind": "claim", "by": "enzo", "title": "Enzo: the cigarette end went into the sea",
+            "text": "Shown that the ashtray holds no cigarette end, Enzo says he threw it over the wall into the sea. He admits it sounds thin."},
+    "E3c": {"kind": "claim", "by": "enzo", "title": "Enzo: no answer for the scent",
+            "text": "Told that bergamot is gone from silk in hours, Enzo no longer says the scent is days old. He says he cannot tell how it comes to be on the scarf."},
+    "E4c": {"kind": "claim", "by": "enzo", "title": "Enzo: Arturo was not ill after all",
+            "text": "Told that Arturo swam to the rocks this morning, Enzo takes back \"ill\". He says he only wished him tired: it was easier than believing Arturo suspected his friends."},
+
     "F_NICO_SCENT": {"kind": "fact", "by": "nico", "title": "How long scent lasts on silk",
                      "text": "Nico: birch tar lasts days, bergamot is gone in hours. If bergamot is on the scarf, it was put there tonight."},
     "F_LUCIA_NOT_ILL": {"kind": "fact", "by": "lucia", "title": "Lucia: Arturo was not ill",
@@ -138,11 +156,14 @@ ITEMS = {
                      "mention": [[r"gold|stopper", r"cuff|\bones\b", r"dinner"]]},
 
     "X_CIGARETTE": {"kind": "contradiction", "title": "The cigarette that left no end",
-                    "text": "Enzo says he smoked a cigarette on the terrace, but the ashtray holds no cigarette end."},
+                    "text": "Enzo says he smoked a cigarette on the terrace, but the ashtray holds no cigarette end.",
+                    "mention": [[r"\bno\b|\bnot\b|n't|empty|where", r"cigarette|\bend\b|\bbutt\b|stub", r"ash ?tray|terrace"]]},
     "X_SCENT": {"kind": "contradiction", "title": "The scent is from tonight",
-                "text": "Enzo says the scent on the scarf is days old. Nico says bergamot is gone in hours."},
+                "text": "Enzo says the scent on the scarf is days old. Nico says bergamot is gone in hours.",
+                "mention": [[r"bergamot|scent|cologne", r"\bhours?\b"]]},
     "X_ILL": {"kind": "contradiction", "title": "Arturo was not ill",
-              "text": "Enzo says Arturo was ill and tired. Arturo swam to the rocks this morning."},
+              "text": "Enzo says Arturo was ill and tired. Arturo swam to the rocks this morning.",
+              "mention": [[r"swam|swim|ate like", r"rocks|morning|\bill\b|tired|wolf"]]},
     "X_GOLD": {"kind": "contradiction", "title": "The cufflink was not lost days ago",
                "text": "Enzo says he lost the cufflink days ago. Lucia saw him wearing the gold pair at dinner."},
     "X_LUCIA": {"kind": "contradiction", "title": "Lucia did see Arturo after dinner",
@@ -204,6 +225,8 @@ OBSERVE = {
     "C11": {"needs": ["flag:STUDY_OPEN"]},
     # R8: the ashtray is only worth a look after L3. Before, it is cigarette ash.
     "C12": {"needs": ["has:L3"], "otherwise": "C12_ASH", "also": ["C16"]},
+    # Readable dressing, there from the start (D40).
+    "D01": {}, "D02": {}, "D03": {},
 }
 
 COMMON_KNOWLEDGE = """\
@@ -213,7 +236,7 @@ COMMON_KNOWLEDGE = """\
 - Tonight's printed programme says: 22:45, the Assassin cuts the lights, five minutes of darkness. 23:00, the discovery: the victim, strangled with the red scarf, slumped across the desk.
 - Dinner was on the terrace from 20:00 to 21:15. Arturo retired to his study at 21:30 "to prepare to die". The men wear white dinner jackets, as always.
 - The lights went out at 22:45 and came back at 22:50. At 23:00 everyone gathered in the study for the discovery and applauded. The detective was the one who noticed Arturo was not acting. He is really dead, strangled with the red scarf.
-- At 23:10 Enzo locked the study's hall door "so nothing is touched before the police" and kept the key. Everyone waits in the parlor. The Carabinieri launch from Capri arrives at dawn, 06:10.
+- At 23:10 Enzo locked the study's hall door "so nothing is touched before the police" and kept the key. The detective then went down to the boathouse and raised Capri on the radio-telephone there. Everyone waits in the parlor. The Carabinieri launch from Capri arrives at dawn, 06:10.
 - Arturo's new perfume, Nocturne, launches in Paris in October."""
 
 SHARED_RULES = """\
@@ -527,6 +550,38 @@ SUSPECTS = {
              "emotion": "cracked", "gesture": "stub_cigarette", "pause_ms": 2500,
              "grants": ["E4"], "reveals": [],
              "leak": [r"saw thieves everywhere", r"\bhe was ill\b"]},
+
+            # Caught on a retreat (CASE.md 7.3, DECISIONS.md D41): the player has connected one of
+            # Enzo's new accounts with the fact that breaks it, and puts the contradiction to him.
+            # He gives ground with nothing better to offer. It is the loop's Connect and Reveal for
+            # Enzo: a notebook line that supports a pillar of the accusation. Never a confession.
+            {"id": "E1c", "title": "caught: the cigarette that left no end",
+             "requires": ["E1"], "alts": [{"present": ["X_CIGARETTE"]}],
+             "reaction": "You go still. The smile comes a moment late, and it is a small one.",
+             "knowledge": "About the cigarette on the terrace: the detective has looked in the lemon walk ashtray and there is no cigarette end in it. Your account is now: you threw the end over the wall into the sea, \"a habit of many summers on that terrace.\" You grant, drily, that it sounds thin. You add nothing else, you still did not go into the study, and you never go back to sitting in the parlor.",
+             "canon": "No cigarette end. Then you have been through the ashtray, my dear Detective. I threw it over the wall, into the sea. A habit of many summers on that terrace. It sounds thin. I can hear that it does.",
+             "admit": [r"\bsea\b|wall", r"threw|habit|thin"],
+             "emotion": "caught", "gesture": "exhale_smoke", "pause_ms": 1600,
+             "grants": ["E1c"], "reveals": [],
+             "leak": [r"\bI threw it (over|into)\b", r"habit of many summers"]},
+            {"id": "E3c", "title": "caught: the scent is from tonight",
+             "requires": ["E3"], "alts": [{"present": ["X_SCENT"]}],
+             "reaction": "You go still, then exhale. For once you do not send the detective to anyone else.",
+             "knowledge": "About your cologne on the scarf: Nico says bergamot is gone from silk in hours, and you do not argue scent with Nico. You no longer say the scent is days old or that it came from an embrace at dinner. Your account is now only this: \"Then I cannot tell you how it comes to be there. I wish I could.\" You offer no new explanation, however you are pressed.",
+             "canon": "Hours. Well. Nico is the nose; I only wear it. Then I cannot tell you how it comes to be there, my dear Detective. I wish I could.",
+             "admit": [r"hours|nose", r"cannot tell|can't tell|wish I could"],
+             "emotion": "caught", "gesture": "exhale_smoke", "pause_ms": 1800,
+             "grants": ["E3c"], "reveals": [],
+             "leak": [r"\bI (cannot|can't) tell you how it c(o|a)mes? to be there\b"]},
+            {"id": "E4c", "title": "caught: Arturo was not ill",
+             "requires": ["E4"], "alts": [{"present": ["X_ILL"]}],
+             "reaction": "A breath. You look at your hands, then at the detective, and you do not smile.",
+             "knowledge": "About Arturo being ill: both of the others saw him swim out to the rocks this morning, and you do not deny it. You no longer say he was ill. Your account is now: \"Then perhaps I only wished him tired. It is easier than believing he suspected his friends.\" You still know nothing about a thief, about Paris or about a burnt page, and you add no detail of your own.",
+             "canon": "He swam to the rocks. Yes. He would. Then perhaps I only wished him tired, Detective. It is easier than believing he suspected his friends.",
+             "admit": [r"swam|rocks", r"tired|suspected"],
+             "emotion": "cracked", "gesture": "still", "pause_ms": 2200,
+             "grants": ["E4c"], "reveals": [],
+             "leak": [r"only wished him tired", r"suspected his friends"]},
         ],
         "never": [
             # From his own mouth, "Enzo killed him" is a confession too.

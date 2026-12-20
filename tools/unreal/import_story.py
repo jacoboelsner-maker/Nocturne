@@ -7,7 +7,8 @@
 #      A new document keeps the example letter's paper material until one of those sets its own.
 #   2. Every table in data/story -> a DataTable in /Game/Nocturne/Data/Story.
 #
-# Text still waiting for Jacob (DECISIONS.md P3) is left out of both steps unless INCLUDE_PROPOSED is True.
+# Text marked proposed is left out of both steps unless INCLUDE_PROPOSED is True. Nothing is marked so since
+# DECISIONS.md D40: the dinner menu, the advertisement and the printer's proof (D01 to D03) are imported.
 #
 # A DataTable needs a row struct. Under D8 (Blueprints only) that is a user-defined struct asset, and as far
 # as I know the editor's stock Python cannot add fields to one (to confirm in the editor; the project's own
@@ -44,7 +45,8 @@ EVIDENCE = '/Game/Nocturne/Data/Evidence/'
 STORY = '/Game/Nocturne/Data/Story/'
 STRUCTS = STORY + 'Structs/'
 # The two assets place_evidence.py already made keep their names.
-DA_NAMES = {'C01': 'DA_C01_Programme', 'C02': 'DA_C02_RoleCards'}
+DA_NAMES = {'C01': 'DA_C01_Programme', 'C02': 'DA_C02_RoleCards',
+            'D01': 'DA_D01_Menu', 'D02': 'DA_D02_Advert', 'D03': 'DA_D03_Proof'}       # the names place_dressing.py uses
 
 eal = unreal.EditorAssetLibrary
 at = unreal.AssetToolsHelpers.get_asset_tools()
