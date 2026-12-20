@@ -5,6 +5,9 @@
 #   windows-scripts the Windows build scripts: checked for errors under the PowerShell that ships
 #                   with Windows, then a dry run of the whole nightly script against a stand-in
 #                   engine, editor and game (tests/ci/dry_run.ps1)
+#   helper-bundle   the folder that ships beside the game: the conversation helper with its own
+#                   Python. Built for real, then started the way a player starts it, with no
+#                   Python on the path (tests/ci/helper_bundle_check.py)
 #
 # The real packaging, in-editor tests and 60 fps check need the PC: run tools\nightly.cmd there.
 name: Tests
@@ -78,3 +81,22 @@ jobs:
       - name: Dry run of the nightly script against a stand-in engine, editor and game
         shell: powershell
         run: powershell -NoProfile -ExecutionPolicy Bypass -File tests\ci\dry_run.ps1
+
+  helper-bundle:
+    name: Helper bundle (the game's own Python, on Windows)
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Build the bundle and start it the way a player does
+        run: python tests/ci/helper_bundle_check.py --out reports/helper
+      - name: Keep the reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: helper-bundle-report
+          path: reports/helper
+          retention-days: 14
