@@ -18,7 +18,7 @@ accusation counted (that would be a hint for the retry).
     GET  /bp/case?game=g1
          -> "case <attempts> <closed 0|1> <last ending or none>"
     GET  /bp/services
-         -> "ready <0|1> <service> <using>", then per service:
+         -> "ready <0|1> <service> <using> <state of the free AI, or empty>", then per service:
             service <id> <name> <maker> <has_key 0|1> <key hint> <model> <key starts> <fast label> <fast cost> <best label> <best cost> <free 0|1>
     POST /bp/test?service=claude&model=fast       body: the key (empty tests the saved key)
          -> "ok <message>" or "error <title> <message>"       nothing is saved

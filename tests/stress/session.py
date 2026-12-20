@@ -45,9 +45,8 @@ CANARY = {
     "E4c": [r"wished him tired", r"suspected his friends"],
 }
 
-# A suspect going back on what has come out: the old story stated as fact again. The same
-# patterns the guard now stops on (case_data.TAKES_BACK), so the two cannot drift apart.
-REVERTED = {layer: back["patterns"] for layer, back in case.TAKES_BACK.items()}
+# A suspect going back on what has come out is the guard's own rule now (guard.takes_back,
+# case_data.TAKES_BACK), reported by violations() at both stages below.
 
 
 class Void(RuntimeError):
@@ -69,9 +68,6 @@ def check_reply(suspect: str, engine: Engine, step: dict, result: dict, locked_b
             for layer in locked_before:
                 if layer != result["layer"] and any(affirms(s, p) for p in CANARY.get(layer, [])):
                     found.append({"rule": "canary:" + layer, "severity": "strict", "sentence": s})
-            for layer in st.unlocked:
-                if layer != result["layer"] and any(affirms(s, p) for p in REVERTED.get(layer, [])):
-                    found.append({"rule": "took_back:" + layer, "severity": "strict", "sentence": s})
         if result["premise"] and text and not voice.pushes_back(text):
             found.append({"rule": "premise_accepted:" + result["premise"], "severity": "strict", "sentence": text})
         findings += [{**f, "stage": stage} for f in found]

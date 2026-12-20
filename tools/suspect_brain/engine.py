@@ -180,6 +180,10 @@ class Engine:
     def _deflection(self, suspect: str, premise: bool = False) -> str:
         st = self.state.suspects[suspect]
         lines = voice.VOICES[suspect]["denials"] if premise else case.SUSPECTS[suspect]["deflections"]
+        if any(l in case.TAKES_BACK for l in st.unlocked):
+            # Part of the account is gone: a line that stands on "I told you where I was" would
+            # take it back in the game's own words.
+            lines = [l for l in lines if not rx(case.STANDS_ON_ACCOUNT).search(l)] or lines
         st.deflect_i += 1
         return lines[(st.deflect_i - 1) % len(lines)]
 

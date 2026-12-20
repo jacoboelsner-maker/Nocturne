@@ -21,9 +21,10 @@ Two judges, and the model is the weaker one on purpose:
 
 A pillar counts only when both agree. So the model can only ever take a pillar
 away, never add one: a model that has been talked round, or a bad model, cannot
-give a better ending than the rules allow. And it cannot take everything: the
-verdict is never below what the rules alone would have given (DECISIONS.md D42),
-so the model's real say is between "Enough" and "The truth".
+give a better ending than the rules allow. And it cannot take everything: for
+pillars stated as flat fact (no question, denial or hedge in the sentence), the
+verdict is never below what the rules alone would have given (DECISIONS.md D44).
+Whether a question or a denial makes a claim is still the model's alone to say.
 
 The rules cannot read a denial, so they never give the best ending on their
 own (DECISIONS.md D17, item 3). Whenever no model judged the explanation, the
@@ -39,7 +40,7 @@ import json
 import re
 
 from . import case_data as case
-from .guard import affirms, rx, sentences
+from .guard import _NEG, affirms, rx, sentences
 from .state import GameState
 from .providers.errors import ProviderError
 
@@ -217,6 +218,12 @@ def _claimed(kept: list, route: dict) -> str:
     return next((s for s in kept if all(rx(p).search(s) for p in route["claim"])), "")
 
 
+def _plainly(sentence: str) -> bool:
+    """The claim sentence is a flat statement: no question, no negation, no "he says", "if"."""
+    return bool(sentence) and not sentence.rstrip('"”\') ').endswith("?") and not _NEG.search(sentence) \
+        and not _HEDGE.search(sentence) and not _HEDGE_AFTER.search(sentence)
+
+
 def precheck(state: GameState, text: str, attached=()) -> dict:
     """Everything the rules can decide without a model."""
     text = clean(text)
@@ -344,13 +351,17 @@ def accuse(state: GameState, accused: str, text: str, attached=(), provider=None
         if outcome == "truth" and not model:     # nobody read the explanation: never the best ending
             outcome = RULES_ONLY_BEST
         if model:
-            # D42: a player is never worse off for having a model read the explanation. What the
+            # D44: a player is never worse off for having a model read the explanation. What the
             # rules alone would have given (at most "Enough", and less for every contradiction
             # either judge found) is the least the verdict can be. So the model still decides
             # between Enough and The truth, and a false claim still costs what it cost; but a
             # model that is harsh for no reason cannot turn a sound case into "Not enough".
             # Seen live on gemma4:12b: three honest accusations in nine marked down by the model.
-            alone = {p: floor[p] and not any(c["pillar"] == p for c in contradictions) for p in PILLARS}
+            # Only a pillar the rules can see is plainly stated holds the floor: a question
+            # ("Does the scarf smell of cologne?"), a denial or a hedged claim has the right
+            # words and no claim, and only the model can tell. Those stay the model's to refuse.
+            alone = {p: floor[p] and _plainly(pre["pillars"][p]["quote"])
+                     and not any(c["pillar"] == p for c in contradictions) for p in PILLARS}
             least = grade(sum(alone.values()) - who)
             least = RULES_ONLY_BEST if least == "truth" else least
             if ORDER.index(least) > ORDER.index(outcome):
