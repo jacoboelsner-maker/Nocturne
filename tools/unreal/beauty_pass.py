@@ -408,6 +408,11 @@ if BUILD_STARS:
     if sm is not None and m:
         stars = piece('Stars', sm, 0.0, 0.0, -200.0, m, B + 'Sky', 0.0, (4500.0, 4500.0, 4500.0))
         setp(stars.static_mesh_component, visible_in_ray_tracing=False, affect_dynamic_indirect_lighting=False)
+        # The dome encloses the whole villa. Left solid, the player's start point counts as blocked and no player
+        # appears at all (seen on the PC: set_collision_enabled alone did not hold on this mesh, the profile did).
+        stars.static_mesh_component.set_collision_profile_name('NoCollision')
+        stars.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+        setp(stars.static_mesh_component, generate_overlap_events=False)
 
 # =====================================================================================================
 # 4. The lemon walk: the bed only (kerb top 55, soil 56). The path, the ashtray and the bench are left alone.
