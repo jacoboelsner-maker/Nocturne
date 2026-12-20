@@ -10,6 +10,22 @@ Unreal Engine 5.9 (Epic Games)
 Assets
 ------
 
+Antique Bookcase
+    By Krag Studio. Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+    Source: https://www.fab.com/listings/e56f2330-2a67-48ff-a66e-09527d07afc5.
+
+Antique Desk
+    By mtcollings. Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+    Source: https://www.fab.com/listings/3ef3b16a-bec9-4c79-bd62-7b6eadd70400.
+
+Antique Mantel Clock
+    By mtcollings. Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+    Source: https://www.fab.com/listings/7b87a384-d0e5-4186-b171-21e8794fe6a2.
+
+Ashtray
+    By dimension Dazzle. Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+    Source: https://www.fab.com/listings/b2e9dd22-6d56-4022-ba13-9bd5361d1a2d.
+
 Bovenkamp vintage chair 1950s
     By Ulucuvute. Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
     Source: https://www.fab.com/listings/2d83359d-6c7e-44b7-9e1b-7f2caa181a30.
@@ -37,6 +53,10 @@ Historic Mansion clock, Wooden Chair, Ceramic Flower Pot
 Inspection System Pro
     By Moonville. Licence: Fab Standard (free), https://www.fab.com/eula
     Source: fab.com.
+
+Leather Books
+    By Krag Studio. Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+    Source: https://www.fab.com/listings/f9053a80-2a0c-4ecc-af1f-890edfe85859.
 
 Mediterranean Vegetation: Plant Pack II
     By Project Nature. Licence: Fab Standard (free), https://www.fab.com/eula
