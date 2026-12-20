@@ -130,6 +130,9 @@ class FakeActor(object):
     def set_actor_relative_location(self, v, sweep, teleport):
         self.rel = Vector(v.x, v.y, v.z)
 
+    def set_actor_relative_rotation(self, r, sweep, teleport):
+        self.rel_rot = r
+
     def get_components_by_class(self, cls):
         return list(getattr(self, 'components', []))
 

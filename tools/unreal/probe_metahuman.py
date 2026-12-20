@@ -1,7 +1,7 @@
 # Run this first, on its own, in the Nocturne editor (execute_python). It changes nothing.
-# It lists what this engine's MetaHuman Creator offers to Python and what is in the project: the classes
-# and their members, the settings each struct holds, and every MetaHuman Character, wardrobe item, groom
-# and outfit asset it can find. The full list is written to Saved/metahuman_probe.json; a summary is
+# It lists what Python can see of this engine's MetaHuman Creator and what is in the project: the classes
+# and the member names dir() shows for each (not always every property), and the assets whose class is one
+# of the names in WANTED below (those class names are guesses; add to them if the lists come back empty). The full list is written to Saved/metahuman_probe.json; a summary is
 # returned. docs/CHARACTERS.md section 7 says what to do with the answer.
 import json
 import os
@@ -46,6 +46,7 @@ try:
     with open(path, 'w', encoding='utf-8') as f:
         json.dump(out, f, indent=1)
 except Exception as e:
+    path = ''
     out['notes'].append('could not write the file: %s' % str(e)[:80])
 
 json.dumps({

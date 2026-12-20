@@ -19,7 +19,6 @@ MIDNIGHT_BLUE = '#16224F'   # Lucia's gown: darker and glossier than the ultrama
 ROSSO_CAPRI = '#B0182C'     # Lucia's lipstick. The print on the study glass (C07) must use this same value
 PEARL = '#EFE7DA'
 ONYX = '#0B0B0D'            # Enzo's cufflinks now (C03): black, no rim, no gold
-GOLD = '#B8893B'            # the stopper cufflinks (C06 under the desk, C15 on Nico): the kit's MI_Brass, as build_study.py uses for C06
 SCARF_RED = '#B3122B'       # build_study.py, MI_Silk_Red. Listed so the tests can keep every other cloth away from it
 
 LISTINGS = {
@@ -67,6 +66,9 @@ CHARACTERS = {
                 'foundation': {'apply_foundation': True, 'intensity': 0.55, 'roughness': 0.7, 'concealer': 0.5},
                 'eyes': {'primary_color': '#6B5A50', 'secondary_color': '#17110E', 'roughness': 0.6, 'opacity': 0.35, 'metalness': 0.35},
                 'blush': {'color': '#B07A68', 'intensity': 0.25, 'roughness': 0.7},
+                # Epic's page says of this Opacity that lower values give a more opaque lip, so 0.08 is meant as
+                # nearly solid colour. A guess to check: if her lips are pale, this is the number to turn round.
+                # No style is chosen here for lips, eyes or blush: pick each by hand, or the colours may not show.
                 'lips': {'color': ROSSO_CAPRI, 'roughness': 0.32, 'opacity': 0.08, 'metalness': 0.0},
             },
         },
@@ -93,7 +95,7 @@ CHARACTERS = {
         'neck': 'collar open, no tie',
     },
     'Enzo': {
-        'age': 64, 'from': 'Milan', 'height_cm': 180, 'legacy_body': 'm_tal_nrw', 'posture': 'seated',
+        'age': 64, 'from': 'Milan', 'height_cm': 180, 'legacy_body': 'm_med_nrw', 'posture': 'seated',
         'quality': 'HIGH', 'rig': 'JOINTS_AND_BLENDSHAPES',
         'look_for': 'a long oval face with a high forehead, an aquiline nose and a thin mouth that rests in a small smile; the kindest face at the table',
         'skin': {'tone': '#D6B397', 'note': 'fair, with a light August tan. Deep fine lines, a few age spots at the temples. Close shaven'},
@@ -131,28 +133,39 @@ MATERIALS = {
     'MI_Onyx': (ONYX, 0.12, 0.0),
 }
 EAR_BONES = {'l': ['FACIAL_L_Ear', 'head'], 'r': ['FACIAL_R_Ear', 'head']}
-HAND_BONES = {'l': ['hand_l'], 'r': ['hand_r']}
+# A cuff sits on the forearm, not the hand: pinned to the hand it would swing out of the sleeve whenever a
+# wrist bends, which is when the cufflinks are looked at. The hand is only the fallback.
+CUFF_BONES = {'l': ['lowerarm_twist_01_l', 'lowerarm_l', 'hand_l'], 'r': ['lowerarm_twist_01_r', 'lowerarm_r', 'hand_r']}
 
 # The stopper cufflink is three shapes: a disc for the base, a neck, and a flattened ball for the stopper.
-# The same recipe is the cufflink under the study desk (C06), so the three of them are the one object.
+# The cufflink under the study desk (C06) must become this same recipe: today build_study.py still makes
+# it a plain brass ball (task M5-P10).
 STOPPER = [('disc', (1.5, 1.5, 0.25), 0.0), ('disc', (0.6, 0.6, 0.35), 0.3), ('sphere', (1.15, 1.15, 0.9), 0.95)]
 ONYX_LINK = [('disc', (1.5, 1.5, 0.3), 0.0)]
 PEARL_CLIP = [('sphere', (1.25, 1.25, 0.95), 0.0)]
 
+
+def _piece(person, name, mesh, recipe, material, bones, offset, rot=(0.0, 0.0, 0.0)):
+    # offset in cm and rot (roll, pitch, yaw) in degrees, both in the bone's own axes. Left and right have
+    # their own rows because right-side bones are usually mirrored: each side is corrected on its own.
+    return {'person': person, 'name': name, 'mesh': mesh, 'recipe': recipe, 'material': material,
+            'bones': bones, 'offset': offset, 'rot': rot}
+
+
 JEWELLERY = [
-    # person, name, mesh, recipe, material, bones, offset (cm, in the bone's axes)
-    ('Lucia', 'Earring_L', 'Face', PEARL_CLIP, 'MI_Pearl', EAR_BONES['l'], (0.0, 0.0, -2.6)),
-    ('Lucia', 'Earring_R', 'Face', PEARL_CLIP, 'MI_Pearl', EAR_BONES['r'], (0.0, 0.0, -2.6)),
-    ('Nico', 'Cufflink_L', 'Body', STOPPER, 'MI_Brass', HAND_BONES['l'], (-5.0, 0.0, 2.8)),
-    ('Nico', 'Cufflink_R', 'Body', STOPPER, 'MI_Brass', HAND_BONES['r'], (-5.0, 0.0, 2.8)),
-    ('Enzo', 'Cufflink_L', 'Body', ONYX_LINK, 'MI_Onyx', HAND_BONES['l'], (-5.0, 0.0, 2.8)),
-    ('Enzo', 'Cufflink_R', 'Body', ONYX_LINK, 'MI_Onyx', HAND_BONES['r'], (-5.0, 0.0, 2.8)),
+    _piece('Lucia', 'Earring_L', 'Face', PEARL_CLIP, 'MI_Pearl', EAR_BONES['l'], (0.0, 0.0, -2.6)),
+    _piece('Lucia', 'Earring_R', 'Face', PEARL_CLIP, 'MI_Pearl', EAR_BONES['r'], (0.0, 0.0, -2.6)),
+    _piece('Nico', 'Cufflink_L', 'Body', STOPPER, 'MI_Brass', CUFF_BONES['l'], (4.0, 0.0, 2.8)),
+    _piece('Nico', 'Cufflink_R', 'Body', STOPPER, 'MI_Brass', CUFF_BONES['r'], (-4.0, 0.0, -2.8)),
+    _piece('Enzo', 'Cufflink_L', 'Body', ONYX_LINK, 'MI_Onyx', CUFF_BONES['l'], (4.0, 0.0, 2.8)),
+    _piece('Enzo', 'Cufflink_R', 'Body', ONYX_LINK, 'MI_Onyx', CUFF_BONES['r'], (-4.0, 0.0, -2.8)),
 ]
 # Arturo has none on purpose: two-button cuffs, covered shirt front. No cufflink, stud or gold button
 # may be in frame except Nico's pair and the one under the desk (CLOSEUPS.md).
 
-# How dress_characters.py finds each person in the level: an actor whose label is one of these, or that
-# carries the person's name as a tag.
+# How dress_characters.py finds each person in the level: an actor that has a Face or Body skeletal mesh
+# and whose label is one of these or, failing that, that carries the person's name as a tag. (The interview
+# marks and cameras carry the same tags, which is why the mesh is asked for first.)
 ACTOR_LABELS = {n: ['BP_%s' % n, 'MH_%s' % n, n] for n in ('Lucia', 'Nico', 'Enzo')}
 
 # ---------- switches for build_characters.py ----------

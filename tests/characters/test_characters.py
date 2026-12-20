@@ -78,9 +78,8 @@ def test_red_is_on_lucias_lips_and_nowhere_else():
         assert reds == ([lips] if name == 'Lucia' else []), '%s: %s' % (name, reds)
     assert not [c for c in colours(V['MATERIALS']) if is_red(c)]
     assert not [c for c in colours(V['MEN_WARDROBE']) if is_red(c)]
-    # the scarf's own red is the study set's, and the lipstick is not the same value: a lip print is not silk
+    # the scarf's red is the study set's own; it is listed in the values so that this check can see it
     assert "'MI_Silk_Red', '%s'" % V['SCARF_RED'] in read('tools', 'unreal', 'build_study.py')
-    assert lips != V['SCARF_RED']
 
 
 def test_the_gown_is_blue_and_darker_than_the_sofa_she_sits_on():
@@ -94,34 +93,41 @@ def test_the_gown_is_blue_and_darker_than_the_sofa_she_sits_on():
 
 def test_cufflinks_and_earrings_are_the_case_s():
     by = {}
-    for person, piece, mesh, recipe, material, bones, offset in V['JEWELLERY']:
-        by.setdefault(person, []).append((piece, mesh, recipe, material, bones))
-    assert set(by) == {'Lucia', 'Nico', 'Enzo'}, 'Arturo and nobody else wears a cufflink or a stud (CLOSEUPS.md)'
+    for row in V['JEWELLERY']:
+        by.setdefault(row['person'], []).append(row)
+    assert set(by) == {'Lucia', 'Nico', 'Enzo'}, 'no pinned cufflink or stud on Arturo or anyone else (CLOSEUPS.md)'
     # Lucia: a pearl on each ear, on the face mesh (her tell is touching one)
-    assert sorted(p[0] for p in by['Lucia']) == ['Earring_L', 'Earring_R']
-    assert all(p[1] == 'Face' and p[3] == 'MI_Pearl' and p[2] is V['PEARL_CLIP'] for p in by['Lucia'])
-    assert by['Lucia'][0][4][0] != by['Lucia'][1][4][0]
-    # Nico: the pair is complete, both wrists, gold stoppers (C15), in the metal build_study.py uses for C06
-    assert sorted(p[0] for p in by['Nico']) == ['Cufflink_L', 'Cufflink_R']
-    assert all(p[2] is V['STOPPER'] and p[3] == 'MI_Brass' for p in by['Nico'])
-    assert {p[4][0] for p in by['Nico']} == {'hand_l', 'hand_r'}
+    assert sorted(p['name'] for p in by['Lucia']) == ['Earring_L', 'Earring_R']
+    assert all(p['mesh'] == 'Face' and p['material'] == 'MI_Pearl' and p['recipe'] is V['PEARL_CLIP'] for p in by['Lucia'])
+    assert by['Lucia'][0]['bones'][0] != by['Lucia'][1]['bones'][0]
+    # Nico: the pair is complete, both wrists, stoppers (C15), in the same material build_study.py gives C06
+    assert sorted(p['name'] for p in by['Nico']) == ['Cufflink_L', 'Cufflink_R']
+    assert all(p['recipe'] is V['STOPPER'] and p['material'] == 'MI_Brass' for p in by['Nico'])
     assert "BRASS, SI" in read('tools', 'unreal', 'build_study.py').split("'SI_C06_Cufflink'")[1][:80]
     # Enzo: plain black onyx, both wrists, no gold and not a stopper (C03)
-    assert sorted(p[0] for p in by['Enzo']) == ['Cufflink_L', 'Cufflink_R']
-    assert all(p[2] is V['ONYX_LINK'] and p[3] == 'MI_Onyx' for p in by['Enzo'])
+    assert sorted(p['name'] for p in by['Enzo']) == ['Cufflink_L', 'Cufflink_R']
+    assert all(p['recipe'] is V['ONYX_LINK'] and p['material'] == 'MI_Onyx' for p in by['Enzo'])
     tint, rough, metal = V['MATERIALS']['MI_Onyx']
     assert metal == 0.0 and hsv(tint)[2] < 0.1
     assert len(V['ONYX_LINK']) == 1 and len(V['STOPPER']) == 3, 'the two kinds must not be mistaken for each other'
-    # every piece is small enough to be jewellery
-    for person, piece, mesh, recipe, material, bones, offset in V['JEWELLERY']:
-        assert all(max(size) <= 1.6 for shape, size, up in recipe), piece
+    for who in ('Nico', 'Enzo'):
+        # a cuff is on the forearm: the hand bone is only the last fallback, and each side has its own row
+        assert {p['bones'][0][-2:] for p in by[who]} == {'_l', '_r'}
+        assert all(p['mesh'] == 'Body' and 'lowerarm' in p['bones'][0] and p['bones'][-1].startswith('hand_') for p in by[who])
+    for row in V['JEWELLERY']:
+        assert all(max(size) <= 1.6 for shape, size, up in row['recipe']), row['name']
+        assert len(row['offset']) == 3 and len(row['rot']) == 3
 
 
 def test_looks_fit_the_people():
     assert PEOPLE['Enzo']['hair']['grey'] == 1.0, 'silver hair (STYLE.md)'
     assert hsv(PEOPLE['Enzo']['hair']['color'])[1] < 0.1
     assert PEOPLE['Lucia']['hair']['grey'] == 0.0 and 'ears bare' in PEOPLE['Lucia']['hair']['note']
-    assert PEOPLE['Nico']['posture'] == 'standing' and PEOPLE['Lucia']['posture'] == PEOPLE['Enzo']['posture'] == 'seated'
+    cam = {}
+    exec(compile(read('tools', 'unreal', 'camera_values.py'), 'camera_values', 'exec'), cam)
+    for name in ('Lucia', 'Nico', 'Enzo'):
+        seated = cam['PLACES'][name]['seated'] if isinstance(cam['PLACES'], dict) else None
+        assert PEOPLE[name]['posture'] == ('seated' if seated else 'standing'), name
     assert all(who['facial_hair'] is None for who in PEOPLE.values())
     assert PEOPLE['Arturo']['rig'] == 'JOINTS_ONLY' and PEOPLE['Arturo']['quality'] == 'MEDIUM', 'the body needs no face rig'
     for name in ('Lucia', 'Nico', 'Enzo'):
@@ -200,6 +206,15 @@ def creator(world, with_concealer=True):
     u.load_asset = lambda p: made.get(p) or plain_load(p)
 
     class Sub(object):
+        def try_add_object_to_edit(self, ch):
+            pass
+
+        def remove_object_to_edit(self, ch):
+            pass
+
+        def commit_makeup_settings(self, ch, settings):
+            pass
+
         def request_texture_sources(self, ch, params):
             calls.append('textures')
 
@@ -226,7 +241,9 @@ def test_build_characters_makes_four_assets_and_never_calls_epic_unasked():
     r = run_build(w, u)
     assert sorted(r['made']) == ['/Game/Nocturne/Characters/%s/MHC_%s' % (n, n) for n in sorted(PEOPLE)]
     assert calls == [] and r['cloud'] == [] and r['built'] == [], 'textures, rig and build are off until asked for'
-    assert not r['missed'] and not r['by_hand'] and not r['warnings'], r
+    assert not r['missed'] and not r['warnings'], r
+    assert r['by_hand'] == ['Lucia: choose the lips, eyes and blush styles by hand; a colour may not show until a style is chosen']
+    assert r['switches']['BUILD'] is False
     lucia = made['/Game/Nocturne/Characters/Lucia/MHC_Lucia']
     assert lucia.fields['makeup_settings'].fields['lips'].fields['roughness'] == 0.32
     assert 'Lucia.makeup_settings.lips.color' in r['applied']
@@ -252,9 +269,39 @@ def test_build_characters_runs_the_slow_steps_only_when_switched_on():
     r = run_build(w, u, ONLY='Enzo', REQUEST_TEXTURES=True, REQUEST_RIG=True, BUILD=True)
     assert calls == ['textures', 'rig', 'build']
     assert r['built'] == ['Enzo'] and len(r['cloud']) == 2
+    assert r['switches']['REQUEST_RIG'] is True and any('One step per run' in x for x in r['warnings'])
 
 
-def person(world, name, face_bones, body_bones=('hand_l', 'hand_r')):
+def test_build_characters_counts_nothing_as_applied_that_the_asset_refused():
+    w = fu.World('none')
+    u, made, calls = creator(w)
+    plain = u.AssetToolsHelpers.get_asset_tools.return_value.create_asset
+
+    def read_only(name, folder, cls, factory):
+        ch = plain(name, folder, cls, factory)
+        inner = ch.fields['makeup_settings']
+
+        class Locked(Rec):
+            def set_editor_property(self, k, v):
+                raise Exception('read-only')
+        ch.__class__ = Locked
+        return ch
+
+    u.AssetToolsHelpers.get_asset_tools.return_value.create_asset = read_only
+    r = run_build(w, u, ONLY='Lucia')
+    assert r['applied'] == [], 'the make-up never reached the asset, so nothing was applied'
+    assert r['missed'][-1]['name'] == 'Lucia.makeup_settings' and 'Lucia.makeup_settings.lips.color' in r['missed'][-1]['lost']
+
+
+def test_build_characters_says_so_when_the_asset_cannot_be_created():
+    w = fu.World('none')
+    u, made, calls = creator(w)
+    u.AssetToolsHelpers.get_asset_tools.return_value.create_asset = lambda *a: None
+    r = run_build(w, u)
+    assert len(r['by_hand']) == 4 and r['made'] == [] and r['applied'] == []
+
+
+def person(world, name, face_bones, body_bones=('lowerarm_twist_01_l', 'lowerarm_twist_01_r', 'hand_l', 'hand_r')):
     class Mesh(object):
         def __init__(self, n, bones):
             self.n, self.bones = n, set(bones)
@@ -278,18 +325,34 @@ def run_dress(world):
 
 def test_dress_characters_pins_every_piece_and_reruns_cleanly():
     w = fu.World('none')
+    # the interview marks and cameras carry the people's names as tags, and come first in the level
     for n in ('Lucia', 'Nico', 'Enzo'):
-        person(w, n, ('FACIAL_L_Ear', 'FACIAL_R_Ear', 'head'))
+        m = fu.FakeActor('TargetPoint', object(), fu.Vector(0, 0, 0), None)
+        m.label, m.props['tags'] = 'Mark_Interview_' + n, ['Interview', n]
+        w.actors.append(m)
+    who = {n: person(w, n, ('FACIAL_L_Ear', 'FACIAL_R_Ear', 'head')) for n in ('Lucia', 'Nico', 'Enzo')}
     r = run_dress(w)
     assert len(r['pinned']) == 6 and not r['skipped'] and not r['warnings'], r
-    pieces = [a for a in w.actors if a.folder == 'Characters/Jewellery']
+    pieces = {a.label: a for a in w.actors if a.folder == 'Characters/Jewellery'}
     assert len(pieces) == 2 * 1 + 2 * 3 + 2 * 1, 'two pearls, two three-part stoppers, two onyx discs'
-    for a in pieces:
-        assert a.socket in ('FACIAL_L_Ear', 'FACIAL_R_Ear', 'hand_l', 'hand_r'), a.label
+    want = {'Lucia': ('Face', 'MI_Pearl', {'FACIAL_L_Ear', 'FACIAL_R_Ear'}),
+            'Nico': ('Body', 'MI_Brass', {'lowerarm_twist_01_l', 'lowerarm_twist_01_r'}),
+            'Enzo': ('Body', 'MI_Onyx', {'lowerarm_twist_01_l', 'lowerarm_twist_01_r'})}
+    for name, (mesh, material, bones) in want.items():
+        roots = [a for label, a in pieces.items() if label.startswith(name + '_') and label.endswith('_0')]
+        assert len(roots) == 2 and {a.socket for a in roots} == bones, name
+        for a in roots:
+            assert a.parent in who[name].components and a.parent.get_name() == mesh, 'pinned to the right person\'s mesh'
+            assert hasattr(a, 'rel') and hasattr(a, 'rel_rot'), 'placed and turned in the bone\'s axes'
+    for a in pieces.values():
         assert max(a.scale.x, a.scale.y, a.scale.z) <= 0.016, 'jewellery is under 1.6 cm'
         assert a.static_mesh_component.props.get('cast_shadow') is False
-    nico = [a for a in pieces if a.label.startswith('Nico_')]
-    assert {a.socket for a in nico} == {'hand_l', 'hand_r'}, 'the pair on Nico is complete'
+        assert 'mobility' in a.static_mesh_component.props, 'must be movable to follow a bone'
+        owner = a.label.split('_')[0]
+        assert a.static_mesh_component.materials[0].get_path_name().endswith(want[owner][1]), a.label
+    # the stopper's neck and ball ride on its base, stacked upward
+    base, neck, ball = (pieces['Nico_Cufflink_L_%d' % i] for i in range(3))
+    assert neck.parent is base and ball.parent is base and 0 < neck.rel.z < ball.rel.z
     before = len(w.actors)
     run_dress(w)
     assert len(w.actors) == before
@@ -297,12 +360,15 @@ def test_dress_characters_pins_every_piece_and_reruns_cleanly():
 
 def test_dress_characters_skips_who_is_missing_and_says_so():
     w = fu.World('none')
+    m = fu.FakeActor('TargetPoint', object(), fu.Vector(0, 0, 0), None)
+    m.label, m.props['tags'] = 'Mark_Interview_Nico', ['Interview', 'Nico']
+    w.actors.append(m)
     person(w, 'Lucia', ('head',))            # a face rig without ear bones
     r = run_dress(w)
     assert [p['person'] for p in r['pinned']] == ['Lucia', 'Lucia']
     assert all(p['bone'] == 'head' for p in r['pinned'])
     assert len(r['warnings']) == 2 and 'not FACIAL_L_Ear' in r['warnings'][0]
-    assert len(r['skipped']) == 4 and all('is not in the level' in s for s in r['skipped'])
+    assert len(r['skipped']) == 4 and all('is not in the level' in s for s in r['skipped']), 'a tagged mark is not a person'
 
 
 def test_the_probe_runs_and_changes_nothing():

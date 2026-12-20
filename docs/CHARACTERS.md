@@ -7,7 +7,7 @@ wear, and how the session with the editor makes them. Drawn from `docs/CASE.md`,
 **What is proven: nothing in Unreal.** No MetaHuman has been made from this. The Fab listings were read on
 2026-12-20 through Fab's own search, from their titles and descriptions only: I did not see a single
 preview image, so every "should suit" below is a guess to be checked by eye. The scripts are proven only by
-a dry run against a stand-in (`tests/characters/test_characters.py`, 13 checks). The Python property names
+a dry run against a stand-in (`tests/characters/test_characters.py`, 15 checks). The Python property names
 come from Epic's documentation page, not from a run.
 
 ## 1. How to run
@@ -15,9 +15,10 @@ come from Epic's documentation page, not from a run.
 1. Jacob's two one-time steps come first (section 9): MetaHuman Creator's Core Data, and signing the
    editor in to MetaHuman.
 2. `tools/unreal/probe_metahuman.py`, alone. It changes nothing and writes `Saved/metahuman_probe.json`:
-   every MetaHuman class, property and asset this engine offers. Read section 7 with it.
-3. `character_values.py` + `build_characters.py`. Makes `/Game/Nocturne/Characters/<Name>/MHC_<Name>`
-   for the four and writes the make-up. Read its `missed` list and correct the names in the values file.
+   the MetaHuman classes and member names Python can see, and the MetaHuman assets it can find (its list
+   of asset classes is itself a guess). Read section 7 with it.
+3. `character_values.py` + `build_characters.py`. Tries to make `/Game/Nocturne/Characters/<Name>/MHC_<Name>`
+   for the four and to write the make-up. Read its `missed` list and correct the names in the values file.
 4. By hand in MetaHuman Creator, per person: sections 3 and 6.
 5. Wardrobe: section 4.
 6. `villa_kit.py` + `character_values.py` + `dress_characters.py`, once the three are in the level:
@@ -27,7 +28,7 @@ come from Epic's documentation page, not from a run.
 
 | Rule | Where it comes from |
 |---|---|
-| The three men wear the same white dinner jacket, one garment and one white (`#F1ECE0`). From a distance, in moonlight, they must look alike | CASE.md, dress code; Lucia's "a man in a white jacket" and Enzo's answer to it |
+| The three men wear the same white dinner jacket: the same design in each man's size, one material, one white (`#F1ECE0`). From a distance, in moonlight, they must look alike | CASE.md, dress code; Lucia's "a man in a white jacket" and Enzo's answer to it |
 | Red is on Lucia's lips and nowhere else on anybody: no red cloth, pocket square, flower, nail varnish or stone | STYLE.md section 1; CLOSEUPS.md |
 | Cufflinks: gold stoppers on Nico, both wrists; plain black onyx on Enzo, both wrists; nobody else wears a cufflink, a shirt stud or a gold button | C03, C06, C15; CLOSEUPS.md |
 | Lucia wears a pearl on each ear, and both ears are bare of hair | Her tell is touching one (CASE.md, VOICES.md) |
@@ -80,8 +81,8 @@ Heights are standing heights. Colours are sRGB hex. "Look for" is the line to ho
 - **Wardrobe:** the white dinner jacket **one size up**, cuffs pushed back; collar open, no tie.
   Section 4.1.
 - **Pinned on him:** the gold stopper cufflinks, both wrists.
-- **Check in the Hands shot:** both cufflinks are there and read as the same object as the one under the
-  study desk.
+- **Check in the Hands shot:** a shirt cuff shows beyond the jacket sleeve with a cufflink on it at each
+  wrist, and they read as the same object as the one under the study desk.
 
 ### Enzo Rinaldi, 64. Milan. The partner
 
@@ -98,7 +99,10 @@ Heights are standing heights. Colours are sRGB hex. "Look for" is the line to ho
 - **Wardrobe:** the white dinner jacket, exact fit, buttoned; black tie. Section 4.1.
 - **Pinned on him:** plain black onyx cufflinks, both wrists.
 - **Check in the Hands shot:** the onyx reads as black and flat at the wrist when he lifts the lighter,
-  and cannot be taken for a stopper.
+  cannot be taken for a stopper, and does not pick up gold from the lighter beside it (if it does, raise
+  its roughness).
+- **Check in the Close shot:** the pale eyes read as mild, not cold. He is the only fair, light-eyed
+  person in the game; if that alone makes him look like the answer, darken the eyes toward hazel.
 
 ### Arturo Vale, 61. The body
 
@@ -113,13 +117,14 @@ the jaw line, the neck, the jacket's back and collar, the hands.
   shirt front**: no cufflink or stud on him.
 - **The marks (C05):** a narrow plum-dark band round the neck, mostly under the scarf, showing at its
   upper edge. Section 5.
-- **Made cheaply:** no face rig, medium quality (section 8). The face still needs to be a face, in case
+- **Made cheaply:** the lightest face rig (joints only), medium quality (section 8). The face still needs to be a face, in case
   the player leans round.
 
 ## 4. Wardrobe from free pieces
 
-**The finding.** On 2026-12-20 Fab had no free dinner jacket, suit jacket, collared dress shirt, long
-dress or heeled shoe in MetaHuman form. Epic's own free MetaHuman garments are casual (T-shirts, hoodie,
+**The finding.** On 2026-12-20, some forty searches of Fab's free listings by title found no dinner
+jacket, suit jacket, collared dress shirt, long dress or heeled shoe in MetaHuman form. A listing under
+an unexpected name could have been missed. Epic's own free MetaHuman garments are casual (T-shirts, hoodie,
 sweater, jeans, shorts, boots, Oxfords, loafers, flats). So the design below leans on one pack and says
 plainly what happens if that pack fails.
 
@@ -133,16 +138,20 @@ plainly what happens if that pack fails.
 | Enzo's tie | whatever the jacket piece carries, in black. A [bow tie mesh](https://www.fab.com/listings/afda29db-75d3-4bee-991e-9487ca66e6c5) exists free (CC BY, credit needed, unrated) and may be pinned at the collar if it passes a 50 cm look | `#0C0C0E` | A bow tie is assumed in CLOSEUPS.md, not stated in the case |
 | Nico's collar | open, no tie | | A swap to fit what is free. VOICES.md already has his cuffs pushed back |
 
-How the pack's clothes fit: they are ordinary rigged meshes cut for fixed body types, so they do **not**
-resize. Each man's body must therefore be set to the body type his jacket was cut for (the last column
-of section 6's table), and left there.
+How the pack's clothes fit, **as far as I know and not checked**: they are ordinary rigged meshes cut for
+six fixed body types, so they would not resize, and whether 5.9's Creator accepts them in a wardrobe slot
+is unknown. Which six types is also unknown; from memory, one height in three weights for men and for
+women. If so:
 
+- Each man's body is set to the body type his jacket was cut for and left there. **The body type wins
+  over the height in section 3**: if the pack has no tall type, Enzo is the same height as Nico, which
+  only helps "from a distance the two men look alike".
 - **Enzo and Arturo:** the jacket cut for their own body type.
-- **Nico, "a little too big":** his body is the slight one (`m_med_unw`), wearing the jacket cut for the
-  normal one (`m_med_nrw`). Expect the shirt underneath to need the same size as the body, and check the
-  shoulders for gaps.
-- **Recolour:** make one material instance of the jacket's material, white as above, and give it to all
-  three. Do not make three.
+- **Nico, "a little too big":** his body is the slight type, wearing the jacket cut for the normal one.
+  If jacket and shirt are one mesh this may gap at the neck; check it first.
+- **Recolour:** one material instance of the jacket's material, white as above, on all three.
+- **Checks before accepting the jacket:** it has lapels; a shirt cuff shows beyond the sleeve (the
+  cufflinks need it); it has no metal or gold buttons (CLOSEUPS.md); the white holds under the candle.
 
 **If the pack fails** (no lapelled jacket, it cannot be recoloured to a clean white, or it does not hold
 up at 85 mm): there is no second free route to a white dinner jacket, and the jacket cannot be swapped
@@ -167,20 +176,21 @@ Tried in this order. The first that passes at 85 mm, seated, wins.
    (Mukilartz), recoloured. A mini dress is wrong for her and for the year; use it only as a stand-in.
 
 Shoes: Epic's [MetaHuman Flats](https://www.fab.com/listings/735c8256-e1b2-4157-b411-9e53ed6f34f2) in dark
-blue satin (`#10173A`). No free heel exists; a seated woman's shoes are below the frame.
+blue satin (`#10173A`). The searches found no free heel. Her shoes are below the interview frame, though the wide shot and
+the `smooth_gown` gesture do show the hem.
 
 The silk: the gown must stay blue under the 1900 K candle. If it goes black, lift the value before
 lifting the saturation.
 
 ### 4.3 Hair
 
-MetaHuman Creator comes with its own grooms; the probe lists them. Prefer one of those, since they are
-made for the engine's hair cost controls. The free Fab grooms are second choices:
+MetaHuman Creator should come with grooms of its own (Epic's page says the wardrobe starts with
+"grooms and an outfit" installed as additional content); the probe should list them. Prefer one of those. The free Fab grooms are second choices:
 
 | For | Free groom | Note |
 |---|---|---|
-| Lucia | Epic's [Updo Messy Bun](https://www.fab.com/listings/513ddbde-b618-42f5-bd8d-17e5073a637b), then Epic's [Slick Ponytail](https://www.fab.com/listings/81e087c3-fffb-4cbb-9ed9-1052bcf3f758) | The bun has the right outline from every side but may be too loose for lacquered hair. The ponytail is sleek from the front and wrong from behind |
-| Nico | [Nomad Wave Undercut](https://www.fab.com/listings/0d3d4066-49b8-4c7c-a416-a0b5c12ba7d0) (Quang Phan, UE 5.7 or later), then [Hairstyle Male 11](https://www.fab.com/listings/eb7f2500-56d2-49ed-bbf4-ce48f639b373) (Superior Content, free sample), then [CGMShortHair02](https://www.fab.com/listings/3909c0bc-b7de-447b-b25e-13d16260398e) | The wave on top is right. If the shaved sides read as a modern undercut, it is out |
+| Lucia | Epic's [Updo Messy Bun](https://www.fab.com/listings/513ddbde-b618-42f5-bd8d-17e5073a637b), then Epic's [Slick Ponytail](https://www.fab.com/listings/81e087c3-fffb-4cbb-9ed9-1052bcf3f758) | Chosen by name only. A bun is the right outline for her; "messy" may be too loose for lacquered hair. A ponytail is the wrong back view for 1962 evening dress |
+| Nico | [Nomad Wave Undercut](https://www.fab.com/listings/0d3d4066-49b8-4c7c-a416-a0b5c12ba7d0) (Quang Phan, UE 5.7 or later), then [Hairstyle Male 11](https://www.fab.com/listings/eb7f2500-56d2-49ed-bbf4-ce48f639b373) (Superior Content, free sample), then [CGMShortHair02](https://www.fab.com/listings/3909c0bc-b7de-447b-b25e-13d16260398e) | Chosen by name only. A wave on top is wanted; if the sides read as a modern undercut, it is out |
 | Enzo, Arturo | a built-in swept-back cut first; then Male 11 or CGMShortHair02 | Silver for Enzo, iron grey for Arturo |
 
 Optional and unrated: [Two Pearl Necklaces](https://www.fab.com/listings/654d0f31-1e0c-4604-810e-f5e17c2b38a6).
@@ -188,29 +198,32 @@ Not needed; her neck is better bare.
 
 ## 5. The small made pieces
 
-There is no free pearl earring on Fab. One listing, a "vintage" earring by Dashen, is free on the
+The searches found no free pearl earring on Fab. One listing, a "vintage" earring by Dashen, is free on the
 personal tier only, is unrated, and is tagged for men. A pearl is a sphere, so the earrings are made, and
 so are the cufflinks, from the engine's basic shapes by `dress_characters.py`:
 
 | Piece | Made of | Material | Pinned to |
 |---|---|---|---|
-| Lucia's pearl clip, each ear | one flattened ball, 12.5 mm across: a 1962 button clip, large enough to catch the lamp | `MI_Pearl` (`#EFE7DA`, roughness 0.22) | the face mesh's ear bone (`FACIAL_L_Ear`, `FACIAL_R_Ear`), or `head` if the rig has none |
-| Stopper cufflink, Nico, each wrist | a 15 mm disc, a short neck, a flattened ball on top: a perfume stopper in small | `MI_Brass`, the metal `build_study.py` already uses for the one under the desk | the body mesh's `hand_l` and `hand_r` |
+| Lucia's pearl clip, each ear | one flattened ball, 12.5 mm across: a 1962 button clip, large enough to catch the lamp | `MI_Pearl` (`#EFE7DA`, roughness 0.22) | the face mesh's ear bone (`FACIAL_L_Ear`, `FACIAL_R_Ear` from memory of the face rig; to confirm), or `head` if the rig has none |
+| Stopper cufflink, Nico, each wrist | a 15 mm disc, a short neck, a flattened ball on top: a perfume stopper in small | `MI_Brass`, the metal `build_study.py` already uses for the one under the desk | the body mesh's forearm, at the cuff (`lowerarm_twist_01_l/_r`, then `lowerarm_l/_r`; the hand only as a last resort, since a piece on the hand leaves the sleeve when the wrist bends) |
 | Onyx cufflink, Enzo, each wrist | one flat 15 mm disc, no rim | `MI_Onyx` (`#0B0B0D`, roughness 0.12, not metal) | the same bones |
 
-The offsets in `character_values.py` are placeholders. After the first run, move each piece into place on
-the lobe or the cuff by hand, read its relative location in the Details panel, and write it back into
-`JEWELLERY`. The pieces cast no shadow.
+The offsets in `character_values.py` are placeholders, and left and right have their own rows. After the
+first run, move and turn the first shape of each piece (its label ends `_0`; the stopper's other two
+shapes ride on it) into place on the lobe or the cuff by hand, read its relative location and rotation in
+the Details panel, and write them back into `JEWELLERY`. The pieces cast no shadow. The script only finds
+people who are placed in the level as actors with a `Face` or `Body` mesh; if the game spawns them at run
+time, the same pieces belong inside their Blueprint.
 
-**The cufflink under the desk (C06)** is still a brass ball in the study. It should be rebuilt from the
-same three shapes (`STOPPER` in the values file), so that the one on the floor and the two on Nico are
-plainly the same thing.
+**The cufflink under the desk (C06)** is still a brass ball in the study, so today it does **not** match
+Nico's pair. It must be rebuilt from the same three shapes (`STOPPER` in the values file), or reveal R5
+is weakened: task M5-P10.
 
-Two more small things, owed and not scripted:
+Two more small things, owed and not scripted (task M4-P10):
 
 - **Nico's stains:** three small decals (ink) on the right thumb, index and middle fingertips and a faint
-  amber one on each hand, each attached to the last finger bone so it moves with the hand. Rigged meshes
-  take decals when "Receives Decals" is on. To check: that they hold at 85 mm and do not swim.
+  amber one on each hand, each attached to the last finger bone so it moves with the hand. Whether MetaHuman
+  skin takes decals well is not checked; if not, the stains are painted into a copy of the hand texture.
 - **The marks on Arturo's neck:** one decal, a plum band (`#4A2433`, not red), attached to the neck bone.
 
 ## 6. Step by step in MetaHuman Creator
@@ -231,7 +244,8 @@ others describe the control and may be labelled differently in 5.9.
    textures with the lines kept. Nico: a young texture with more redness round the eyes. Freckles off for
    all; a few age spots for Enzo if the control exists.
 5. **Eyes.** Iris colour to the hex given. Nico: a little more redness in the whites.
-6. **Materials, Makeup.** Lucia only; `build_characters.py` writes these, so check them by eye.
+6. **Materials, Makeup.** Lucia only; `build_characters.py` tries to write the colours, and the styles
+   are chosen by hand.
    **Foundation**: Apply Foundation on, Intensity about 0.55, matte. **Eyes**: the style nearest a short
    wing; Primary Color taupe `#6B5A50`, Secondary Color `#17110E`. **Blush**: `#B07A68`, low. **Lips**:
    a full classic style, Color `#B0182C`, satin. The men: Apply Foundation off.
@@ -252,8 +266,11 @@ others describe the control and may be labelled differently in 5.9.
 |---|---|---|---|---|
 | Lucia | 166 cm | `f_med_nrw`, then fuller at bust and hip if her dress resizes | High | joints and blend shapes |
 | Nico | 174 cm | `m_med_unw` | High | joints and blend shapes |
-| Enzo | 180 cm | `m_tal_nrw` | High | joints and blend shapes |
+| Enzo | 180 cm if a tall jacket exists | `m_tal_nrw`, else `m_med_nrw` | High | joints and blend shapes |
 | Arturo | 176 cm | `m_med_ovw` | Medium | joints only |
+
+The body codes come from a 2023 list of the Creator's body types; whether 5.9 offers them under those
+names is not known, and section 4.1 says when the body type overrides the height.
 
 The interview cameras were set before these heights (`tools/unreal/camera_values.py`: eyes at 118, 163
 and 120 cm). Nico and Lucia should land close. Enzo at 180 cm may sit a few centimetres above his: change
@@ -269,13 +286,17 @@ Epic documents Python control of MetaHuman Creator from UE 5.8. From that page:
   `Engine/Plugins/MetaHuman/MetaHumanCharacter/Content/Python/examples/`. **Read those before trusting
   anything here.**
 - **Not on that page:** choosing or blending presets. Treat it as hand work.
-- **What `build_characters.py` does:** makes the four assets and writes the make-up through the asset's
-  properties. With `REQUEST_TEXTURES`, `REQUEST_RIG` and `BUILD` switched on in the values file it also
-  runs those three steps. They are off by default because the first one opens Epic's sign-in, and each
-  build takes minutes and memory.
+- **What `build_characters.py` does:** tries to make the four assets and to write the make-up through the
+  asset's properties, registering each character with the Creator's subsystem first. With
+  `REQUEST_TEXTURES`, `REQUEST_RIG` or `BUILD` switched on it also tries that step. They are off by
+  default: Epic's page says the cloud steps need the editor signed in, and a build takes minutes and
+  memory. Switch on one step per run, and the script turns them off again at its end.
 - **What is uncertain:** the property names inside `makeup_settings` (`foundation`, `lips`, `color` and
   so on) are my reading of the documented panel names, not of the API. The script reports each name it
-  cannot find together with the names the object does offer, so one pass corrects the table. The factory
+  cannot find together with the names Python can see on that object (not always every property). When a
+  parent name is wrong the names under it are not tried, so correcting the table can take more than one
+  pass. A name is counted as applied only if the asset accepted the write; whether the write then shows on
+  the face is for the eye. The factory
   class used to create the asset is also a guess; if it is wrong the script says "create by hand".
 - **Face, body, hair and wardrobe are not scripted here.** Once the probe has listed the real item paths
   and parameter names, the wardrobe and hair colours are worth adding (`try_add_item_from_wardrobe_item`,
@@ -307,7 +328,8 @@ this is measured.
 
 **Director, to confirm or change** (each is a choice made here, not a recorded decision):
 
-1. Lucia's gown may end at the knee if that is what the free dress gives.
+1. Lucia's gown may end at the knee if that is what the free dress gives. Her fixed answer in CASE.md is
+   "a midnight-blue silk Fontana gown".
 2. Nico wears his collar open with no tie.
 3. Enzo is clean shaven.
 4. Arturo has two-button cuffs and no studs.

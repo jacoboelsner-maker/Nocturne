@@ -29,27 +29,36 @@ def offers(obj):
     return sorted(n for n in dir(obj) if not n.startswith('_') and not callable(getattr(obj, n, None)))[:40]
 
 
-def write(obj, spec, where):
-    # Writes a nested table of properties. A struct is read, changed and written back, since Python gets a copy.
+def write(obj, spec, where, done):
+    # Writes a nested table of properties. A struct is read, changed and written back, since Python gets a
+    # copy. Returns True if every write at this level was accepted. Names written go into `done`; the
+    # caller counts them as applied only if the struct that holds them was itself written back.
+    ok = True
     for key, val in spec.items():
         try:
             cur = obj.get_editor_property(key)
         except Exception:
-            rep['missed'].append({'name': where + key, 'offers': offers(obj)})
+            rep['missed'].append({'name': where + key, 'offers': offers(obj),
+                                  'note': 'names under it were not tried' if isinstance(val, dict) else ''})
+            ok = False
             continue
+        inner = []
         if isinstance(val, dict):
-            write(cur, val, where + key + '.')
+            write(cur, val, where + key + '.', inner)
             new = cur
         elif isinstance(val, str) and val.startswith('#'):
             new = hexcol(val)
+            inner.append(where + key)
         else:
             new = val
+            inner.append(where + key)
         try:
             obj.set_editor_property(key, new)
-            if not isinstance(val, dict):
-                rep['applied'].append(where + key)
+            done.extend(inner)
         except Exception as e:
-            rep['missed'].append({'name': where + key, 'error': str(e)[:80]})
+            rep['missed'].append({'name': where + key, 'error': str(e)[:80], 'lost': inner if isinstance(val, dict) else []})
+            ok = False
+    return ok
 
 
 def first(names):
@@ -78,8 +87,10 @@ def character(name):
     except Exception as e:
         rep['by_hand'].append('%s: %s' % (path, str(e)[:80]))
         return None
-    if a is not None:
-        rep['made'].append(path)
+    if a is None:
+        rep['by_hand'].append('%s: create_asset returned nothing; create the MetaHuman Character asset by hand' % path)
+        return None
+    rep['made'].append(path)
     return a
 
 
@@ -98,14 +109,26 @@ except Exception as e:
     sub = None
     rep['warnings'].append('MetaHumanCharacterEditorSubsystem is not available: %s' % str(e)[:80])
 
+rep['switches'] = {'CREATE_ASSETS': CREATE_ASSETS, 'REQUEST_TEXTURES': REQUEST_TEXTURES, 'REQUEST_RIG': REQUEST_RIG,
+                   'BUILD': BUILD, 'ONLY': ONLY, 'SAVE': SAVE}
+if sum(1 for x in (REQUEST_TEXTURES, REQUEST_RIG, BUILD) if x) > 1:
+    rep['warnings'].append('more than one slow step in one run: the texture request may not have finished when the next step starts. One step per run is safer.')
+
 for name, who in CHARACTERS.items():
     if ONLY and name != ONLY:
         continue
     ch = character(name)
     if ch is None:
         continue
-    write(ch, who.get('scripted', {}), name + '.')
-    eal.save_asset('%s/%s/MHC_%s' % (CHAR_PATH, name, name))
+    # Epic's page says the Creator's subsystem wants a character registered for editing before it is changed.
+    opened = sub is not None and call(name + ' open for editing', lambda: sub.try_add_object_to_edit(ch))
+    write(ch, who.get('scripted', {}), name + '.', rep['applied'])
+    if who.get('scripted', {}).get('makeup_settings') and sub is not None:
+        call(name + ' commit make-up', lambda: sub.commit_makeup_settings(ch, ch.get_editor_property('makeup_settings')))
+    if name == 'Lucia':
+        rep['by_hand'].append('Lucia: choose the lips, eyes and blush styles by hand; a colour may not show until a style is chosen')
+    if SAVE:
+        eal.save_asset('%s/%s/MHC_%s' % (CHAR_PATH, name, name))
     if sub is None:
         continue
     # The three slow steps. Each reaches Epic's servers or takes minutes; all are off by default.
@@ -129,5 +152,11 @@ for name, who in CHARACTERS.items():
             sub.build_meta_human(ch, p)
         if call(name + ' build', build):
             rep['built'].append(name)
+    if opened:
+        call(name + ' close', lambda: sub.remove_object_to_edit(ch))
+
+# If the editor keeps Python's globals between runs, a switch turned on once would stay on. Turn them off.
+REQUEST_TEXTURES = REQUEST_RIG = BUILD = False
+ONLY = None
 
 json.dumps(rep)
