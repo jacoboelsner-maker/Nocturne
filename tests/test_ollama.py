@@ -83,7 +83,7 @@ class Ollama(Served):
         e = Engine(None)
         talk = {"beat": "talk", "nudge": []}
         self.assertIn("Hold to your account.", closing_reminder("lucia", e.state, talk))
-        self.assertIn("one to four sentences", closing_reminder("lucia", e.state, talk))      # the prompt's own rule
+        self.assertIn("one to three short sentences", closing_reminder("lucia", e.state, talk))      # the prompt's own rule
         layer = case.SUSPECTS["lucia"]["layers"][0]
         e.state.suspects["lucia"].unlocked.append(layer["id"])      # after an admission she must not go back on it
         after = closing_reminder("lucia", e.state, talk)

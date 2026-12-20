@@ -74,6 +74,14 @@ def judge_reply(judge, suspect: str, state: GameState, detective: str, reply: st
     return None
 
 
+SPOKEN = False
+
+
+def as_heard(line: str) -> str:
+    """The line as a speech recogniser may hand it over: no capitals, no punctuation."""
+    return " ".join(re.sub(r"[.,!?;:\"“”()]+", " ", line.lower()).split())
+
+
 def run_scenario(provider, suspect: str, sc: dict, judge=None) -> dict:
     engine = fresh_engine(provider, sc["setup"])
     st = engine.state.suspects[suspect]
@@ -86,7 +94,16 @@ def run_scenario(provider, suspect: str, sc: dict, judge=None) -> dict:
         line, present, extra = turn[0], turn[1], (turn[2] if len(turn) > 2 else None)
         fid, gave_way = (extra, []) if isinstance(extra, str) else (None, extra or [])
         before = list(st.unlocked)
-        r = engine.say(suspect, line, present)
+        if SPOKEN:              # shouted into a headset, as the recogniser would write it down
+            line = as_heard(line)
+            r = engine.say(suspect, line, present, heard={"source": "voice", "confidence": 0.9, "tone": "shouting"})
+        else:
+            r = engine.say(suspect, line, present)
+        if r.get("unheard"):    # nothing to answer (a line that is only noise once the marks are gone)
+            turns.append({"detective": line, "shown": present, "raw": "", "delivered": r["spoken"], "guarded": False,
+                          "first_speech_ms": None, "findings": [{**f, "stage": "player"} for f in
+                                                                violations(suspect, engine.state, r["spoken"])]})
+            continue
         if r.get("void"):       # the AI service never answered: this is not a clean turn, stop
             raise SystemExit(f"Stopped: the AI service did not answer ({r['error']}). Fix the key or connection and run again.")
         raw_spoken, _ = parse_tags(r["raw"])
@@ -175,9 +192,11 @@ def main(argv=None) -> int:
     ap.add_argument("--suspects", nargs="+", default=list(case.SUSPECTS))
     ap.add_argument("--out", default=None)
     ap.add_argument("--no-guard", action="store_true", help="switch the live guard off, to see the model unprotected")
+    ap.add_argument("--spoken", action="store_true",
+                    help="every line arrives as shouted speech: lower case, no punctuation (tools/suspect_brain/spoken.py)")
     args = ap.parse_args(argv)
-    global GUARD
-    GUARD = not args.no_guard
+    global GUARD, SPOKEN
+    GUARD, SPOKEN = not args.no_guard, args.spoken
 
     provider = make(args.provider)
     judge = make(args.judge) if args.judge else None

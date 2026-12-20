@@ -11,6 +11,7 @@ that a Blueprint can use: Blueprints cannot read a reply while it is still arriv
 so the game starts a turn, then asks for what has happened since.
 
     POST /talk        {"game": "g1", "suspect": "lucia", "text": "...", "present": ["C09"]}
+                      ("heard": the recogniser's note or its id, when the words were spoken: tools/suspect_brain/spoken.py)
                       -> {"turn": "ab12cd34", "next": 1, "done": false, "events": [beat]}
                       Answers as soon as the rules have chosen the reaction, before the model runs.
     GET  /talk/poll?turn=ab12cd34&since=1&wait=300
@@ -206,7 +207,7 @@ class Handler(brain.Handler):
             for old in list(TURNS)[:-KEEP_TURNS]:
                 if TURNS[old].done:
                     del TURNS[old]
-        turn.start(p.turn(suspect, text, present, turn_id=turn.id))
+        turn.start(p.turn(suspect, text, present, turn_id=turn.id, heard=body.get("heard")))
         first = turn.since(0, 2000)             # the beat: rules only, a few milliseconds
         if self.path == "/talk":
             return self._json(first)

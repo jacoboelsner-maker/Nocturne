@@ -16,7 +16,7 @@ import hashlib
 import os
 import re
 
-from . import case_data as case, voice
+from . import case_data as case, spoken, voice
 from .state import GameState
 
 MAX_PLAYER_CHARS = 600
@@ -150,6 +150,9 @@ def directive(suspect: str, state: GameState, beat: dict) -> str:
     v = voice.VOICES[suspect]
     register = voice.state_for(st.composure, beat)
     head = f"⟦DIR:{state.token}⟧ beat={kind} layers={','.join(st.unlocked) or '-'} composure={st.composure} register={register}"
+    heard = beat.get("heard")
+    if heard:
+        head += f" tone={heard['tone']}"
     body = []
     shown = [f"\"{case.ITEMS[i]['title']}\" ({case.ITEMS[i]['text']})" for i in beat.get("presented", [])]
     if kind == "crack":
@@ -157,7 +160,7 @@ def directive(suspect: str, state: GameState, beat: dict) -> str:
         body.append(f"The detective has put real evidence in front of you: {'; '.join(shown)}. It breaks you on this: {layer['title']}.")
         body.append(f"How you react: {layer['reaction']} {v['layer_play'][layer['id']]}")
         body.append(f"Now tell it, in your own voice: {layer['knowledge']}")
-        body.append(f"Stay close to: \"{layer['canon']}\" End with [clue:{layer['id']}].")
+        body.append(f"Stay close to: \"{layer['canon']}\" Take the sentences it needs. End with [clue:{layer['id']}].")
     elif kind == "evidence":
         # With a line to volunteer below, "add no new facts" would contradict it.
         tail = "Add nothing new except the line below." if beat.get("nudge") else "Add no new facts."
@@ -174,6 +177,9 @@ def directive(suspect: str, state: GameState, beat: dict) -> str:
         body.append(f"Register, {register}: {v['states'][register]['voice']}")
     if kind != "crack" and st.composure != "calm":
         body.append(f"You are {st.composure}, and it shows ({s['tells_lying']}).")
+    if heard:
+        # How the line was said (spoken.py). Manner only: nothing here can open what the beat above did not.
+        body += spoken.direction(suspect, heard)
     for v in beat.get("nudge", []):
         # Pressed: skipped once already, or asked for by showing the very thing it is about.
         if v["item"] in beat.get("pressed", ()) or any(i in beat.get("presented", ()) for i in v.get("show", ())):
@@ -198,7 +204,9 @@ def closing_reminder(suspect: str, state: GameState, beat: dict) -> str:
         hold = " Hold to what has come out, and to the rest of your account."
     else:
         hold = " Hold to your account."
-    return (f"⟦DIR:{state.token}⟧ Answer now as {first}, aloud, in one to four sentences of 1962 speech. Only the words {first} says: "
+    # Spoken aloud, so short; an admission takes the sentences it needs.
+    length = "in a few plain sentences" if beat["beat"] == "crack" else "in one to three short sentences"
+    return (f"⟦DIR:{state.token}⟧ Answer now as {first}, aloud, {length} of 1962 speech. Only the words {first} says: "
             f"no name in front, no quotation marks, no description of what you do.{hold} "
             f"Then the tags on the same line. ⟦/DIR⟧")
 

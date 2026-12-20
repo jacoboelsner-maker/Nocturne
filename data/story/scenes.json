@@ -56,7 +56,8 @@
         {"id": "OPEN_390", "type": "caption", "text": "Four guests and a dead host. The staff in Capri. Nobody else on the island."},
         {"id": "OPEN_400", "type": "caption", "text": "23:10. Seven hours to first light."},
         {"id": "OPEN_410", "type": "card", "text": "NOCTURNE"},
-        {"id": "OPEN_420", "type": "prompt", "when": "near_person", "key": "interact", "text": "Walk up to someone and ask, in your own words."},
+        {"id": "OPEN_420", "type": "prompt", "when": "near_person", "key": "interact", "text": "Walk up to someone and ask, in your own words.",
+          "text_spoken": "Walk up to someone and ask them, aloud, in your own words."},
         {"id": "OPEN_430", "type": "prompt", "when": "near_thing", "key": "interact", "text": "Look closely at anything that interests you. The notebook keeps what matters."},
         {"id": "OPEN_440", "type": "prompt", "when": "two_entries", "key": "notebook", "text": "In the notebook: join two entries, put one to a suspect, or make your accusation."}
       ]

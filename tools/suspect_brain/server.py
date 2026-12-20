@@ -73,7 +73,7 @@ SAVES = None                        # the saved night (saves.py). None: nothing 
 MAX_BODY = 64 * 1024
 MAX_GAMES = 8                       # the game plays one night at a time; past this the one used longest ago is dropped
 BP_READS = ("/bp/notebook", "/bp/items", "/bp/entries", "/bp/shown", "/bp/case")       # they show a night, and change nothing
-BP_CHANGES = ("/bp/link", "/bp/accuse", "/bp/observe", "/bp/silence")                                 # they wait for the night's lock
+BP_CHANGES = ("/bp/link", "/bp/accuse", "/bp/accuse/say", "/bp/observe", "/bp/silence")                                 # they wait for the night's lock
 
 
 def fault_kind(text: str) -> str:
@@ -366,7 +366,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._text(read(engine, lambda: self._bp_show(url, q, engine)))
             if url.path == "/bp/hint":      # looks at the notebook's length and answers at once, turn or no turn
                 engine = game(q.get("game", "default"), make=False)
-                return self._text(hints().on(q.get("on", ""), len(engine.state.notebook), settings().values))
+                return self._text(hints().on(q.get("on", ""), len(engine.state.notebook), settings().values,
+                                             spoken=q.get("spoken") == "1"))
             if url.path == "/bp/achievements":  # reads the night as it stands and answers at once, like a hint
                 if q.get("all") == "1":
                     return self._text(achievements().all())
@@ -378,7 +379,8 @@ class Handler(BaseHTTPRequestHandler):
                 present = [i for i in q.get("present", "").split(",") if i in case.ITEMS]
                 if clock.last_call(game(q.get("game", "default"), make=False).state):
                     return self._text(LAST_CALL, 409)       # six o'clock: no more questions (clock.py)
-                turn_id = bridge.start_turn(game(q.get("game", "default")), q["suspect"], text, present)
+                turn_id = bridge.start_turn(game(q.get("game", "default")), q["suspect"], text, present,
+                                            heard=q.get("heard"))
                 return self._text(turn_id) if turn_id else self._text("a turn is still running", 409)
             if url.path in BP_CHANGES:
                 engine = game(q.get("game", "default"))
@@ -409,6 +411,8 @@ class Handler(BaseHTTPRequestHandler):
         """The caller holds the night's lock."""
         if url.path == "/bp/link":
             return bridge.link(engine, q.get("a", ""), q.get("b", ""))
+        if url.path == "/bp/accuse/say":
+            return bridge.hear_accusation(engine, text, q.get("heard"))
         if url.path == "/bp/accuse":
             if q.get("accused") not in case.SUSPECTS:
                 return bridge.line("refused", "name one of the three")
@@ -485,6 +489,13 @@ class Handler(BaseHTTPRequestHandler):
                 with engine.busy:
                     return self._json(verdict_for_the_game(engine.accuse(body["accused"], str(body.get("text") or ""),
                                                                          body.get("attached") or [])))
+            if self.path == "/accuse/say":
+                with engine.busy:
+                    r = engine.hear_accusation(str(body.get("text") or ""), body.get("heard"), body.get("attached") or [])
+                    if r["step"] == "verdict":
+                        seen = verdict_for_the_game(r)
+                        return self._json({"step": "verdict" if seen.get("ok") else "refused", "say": "", **seen})
+                    return self._json({k: r.get(k) for k in ("step", "say", "accused", "text", "why") if k in r})
             if self.path == "/silence":
                 with engine.busy:
                     return self._json(verdict_for_the_game(engine.silence()))
@@ -505,7 +516,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "application/x-ndjson; charset=utf-8")
         self.end_headers()
         with engine.busy:                   # one turn at a time in a night
-            for event in engine.turn(body["suspect"], str(body.get("text", "")), present):
+            for event in engine.turn(body["suspect"], str(body.get("text", "")), present, heard=body.get("heard")):
                 self.wfile.write((json.dumps(for_the_game(event), ensure_ascii=False) + "\n").encode())
                 self.wfile.flush()
 

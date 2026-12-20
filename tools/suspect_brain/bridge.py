@@ -16,6 +16,11 @@ by asking again every moment or so, which lets words appear as they arrive.
             note    <id> <title> <text>          a new notebook entry
             reveal  <id>
             problem <kind> <action> <title> <message>
+         (&heard=<id> when the words were spoken: the recogniser's note on how, tools/suspect_brain/spoken.py.
+          An empty body with a note that carries a silence is the detective saying nothing.)
+    POST /bp/accuse/say?game=g1[&heard=<id>]    body: what the detective said, aloud, toward an accusation
+         -> "accuse <step> <accused id> <name> <line to show> <the words so far>", step one of
+            again, who, why, confirm, dropped; after a spoken yes to confirm, the verdict line of /bp/accuse
     POST /bp/observe?game=g1&item=C01           the player examined something
          -> one "note <id> <title> <text>" line per new notebook entry, or "none"
     GET  /bp/notebook?game=g1
@@ -67,7 +72,7 @@ def event_lines(event: dict) -> list[str]:
     return []
 
 
-def start_turn(engine, suspect: str, text: str, present=()) -> str:
+def start_turn(engine, suspect: str, text: str, present=(), heard=None) -> str:
     turn_id = uuid.uuid4().hex[:12]
     record = {"lines": [], "done": False}
     with _LOCK:
@@ -82,7 +87,7 @@ def start_turn(engine, suspect: str, text: str, present=()) -> str:
     def run():
         try:
             with engine.busy:                                # one turn at a time in a night
-                for event in engine.turn(suspect, text, tuple(present)):
+                for event in engine.turn(suspect, text, tuple(present), heard=heard):
                     record["lines"].extend(event_lines(event))
         except Exception as e:                           # the game must never wait forever
             print(f"[bridge] turn failed: {type(e).__name__}", flush=True)   # the type only: never the text
@@ -198,6 +203,23 @@ def accuse(engine, accused: str, text: str) -> str:
         return line("refused", NOT_HEARD)
     title, text = ENDINGS.get(r.get("ending") or "", ("", ""))
     return line("verdict", r.get("outcome"), title, text, 1 if r.get("can_retry") else 0)
+
+
+def hear_accusation(engine, text: str, heard=None) -> str:
+    """The accusation said aloud, one breath at a time (Engine.hear_accusation):
+    accuse<t>step<t>accused id<t>name<t>line to show<t>the words as heard, for again, who, why, confirm
+    and dropped; once it is confirmed, the same answer as `accuse` above."""
+    r = engine.hear_accusation(text, heard)
+    if r["step"] == "refused":
+        return line("refused", r.get("why", ""))
+    if r["step"] == "verdict":
+        if r.get("judge_error") and r.get("judged_by") == "rules":
+            return line("refused", NOT_HEARD)
+        title, words = ENDINGS.get(r.get("ending") or "", ("", ""))
+        return line("verdict", r.get("outcome"), title, words, 1 if r.get("can_retry") else 0)
+    from . import spoken
+    who = r.get("accused") or ""
+    return line("accuse", r["step"], who, spoken.name_of(who) if who else "", r.get("say", ""), r.get("text", ""))
 
 
 def silence(engine) -> str:

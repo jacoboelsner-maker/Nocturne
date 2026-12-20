@@ -201,7 +201,7 @@ class VoicePipeline:
         return out
 
     # ------------------------------------------------------------------ turn
-    def turn(self, suspect: str, text: str, present=(), turn_id: str | None = None) -> Iterator[dict]:
+    def turn(self, suspect: str, text: str, present=(), turn_id: str | None = None, heard=None) -> Iterator[dict]:
         t0 = time.perf_counter()
         turn_id = turn_id or secrets.token_hex(4)
         work: queue.Queue = queue.Queue()       # engine events, in order
@@ -231,7 +231,7 @@ class VoicePipeline:
             self.engine.provider.watchers[threading.get_ident()] = overhear
             try:
                 with self.engine.busy:          # one change at a time in a night (tools/suspect_brain/server.py, game)
-                    for event in self.engine.turn(suspect, text, present):
+                    for event in self.engine.turn(suspect, text, present, heard=heard):
                         if event["type"] == "beat":
                             early["register"] = event["register"]
                         work.put(event)

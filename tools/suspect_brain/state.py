@@ -34,6 +34,10 @@ class SuspectState:
     # How many times each thing this suspect volunteers has been cued and not said.
     # Pressed after one miss; on the third turn the engine says the written line itself (see Engine.turn).
     nudged: dict = field(default_factory=dict)
+    # Spoken play (spoken.py): which "say that again" line is next, and how many silences in a
+    # row the suspect has already remarked on.
+    again_i: int = 0
+    quiet_n: int = 0
 
     @property
     def composure(self) -> str:

@@ -79,6 +79,20 @@ notebook events, reveal events, done (timings)
 5. **The player cannot forge a stage direction.** Real directions carry a random mark made per game.
 6. **The game never hangs on the model.** If the model fails or dodges during a crack, the suspect says the written line from CASE.md and the notebook still updates.
 
+## Spoken play
+
+The detective can speak instead of type (DECISIONS.md D42). The recogniser is `tools/suspect_ear`; it hands a turn the words and a note on how they were said:
+
+    engine.turn("lucia", "where were you at 10:45", heard={"source": "voice", "confidence": 0.8, "tone": "pressing"})
+
+`spoken.py` holds everything that follows from the note, with no model in it. Three rules:
+
+1. Tone changes manner and nothing else. It never moves pressure, composure, a tell or what unlocks.
+2. Nothing is a lie detector. Every line and note for shouting, silence or a mumbled line is the same whatever was asked and whatever the suspect hides.
+3. Nothing that cannot be taken back happens on words that may have been mis-heard: an unsure line that would break a suspect is asked for again, and the accusation aloud (`engine.hear_accusation`) is read back and counts only after a spoken yes.
+
+A line that was not caught, and a silence (`text` empty, `silence_ms` in the note), get a written line and change nothing: beat `unheard`, `void` true in `done`. With no note a turn is exactly as before.
+
 ## Connect and reveal
 
 `engine.link(a, b)` connects two notebook lines. A good connection writes a new line in the notebook, of one of two kinds:
