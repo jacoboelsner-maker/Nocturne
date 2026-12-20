@@ -30,7 +30,8 @@ MADE_BY = {
 }
 # Members my graphs use that the PC session's graphs or the engine define.
 KNOWN = {"bp_detective_ui.dsl": {"Notebook", "Request", "OpenKeyScreen", "GetController", "ReceiveBeginPlay"},
-         "wbp_keysetup_ui.dsl": {"BtnClose"}, "wbp_title.dsl": {"Construct"}, "wbp_pause.dsl": set()}
+         "wbp_keysetup_ui.dsl": {"BtnClose"}, "wbp_title.dsl": {"Construct"}, "wbp_pause.dsl": set(),
+         "wbp_ending.dsl": set(), "wbp_accusation.dsl": set(), "wbp_notebook_ui.dsl": {"BtnAccuse"}}
 
 
 # The notebook's first widgets were made by the M4 version of create_notebook_widget.py (commit 8986845);
@@ -155,6 +156,46 @@ class Graphs(unittest.TestCase):
                 self.assertIn(m, det_has, f"{f.name}: BP_Detective.{m}")
 
 
+class Accusation(unittest.TestCase):
+    """The three-step accusation is new and additive: the old page and its route stay as they are."""
+    def setUp(self):
+        self.g = lambda f: (UI / "graphs" / f).read_text(encoding="utf-8")
+        self.names = {n["name"]: n for n in walk(layout.build()["screens"]["WBP_Accusation"]["tree"])}
+
+    def test_only_the_first_step_shows_at_the_start(self):
+        self.assertFalse(self.names["StepWho"].get("hidden"))
+        self.assertTrue(self.names["StepWhy"]["hidden"] and self.names["StepSay"]["hidden"])
+
+    def test_it_sends_what_the_old_page_sends(self):
+        old = (ROOT / "tools/unreal/wbp_accuse.dsl").read_text(encoding="utf-8")
+        new = self.g("wbp_accusation.dsl")
+        for piece in ('"http://127.0.0.1:8765/bp/accuse?game="', '"&accused="', '"POST"', '"verdict"'):
+            self.assertIn(piece, old)
+            self.assertIn(piece, new)
+        for who in ('"lucia"', '"nico"', '"enzo"'):
+            self.assertIn(who, new)
+
+    def test_one_red_button_and_it_is_the_last_step(self):
+        red = [n["name"] for n in self.names.values() if n.get("btn") == "paper_danger"]
+        self.assertEqual(red, ["BtnSay"])
+        self.assertIn("BtnSay", {n["name"] for n in walk(self.names["StepSay"])})
+
+    def test_the_ending_card_is_told_whether_a_retry_is_left(self):
+        self.assertRegex(self.g("wbp_accusation.dsl"), r"WBP_Ending\.Show` card .*vf 2\).*vf 3\).*vf 4\) \"1\"\)")
+        self.assertIn("(params (Title :type String) (Body :type String) (bRetry :type Boolean))", self.g("wbp_ending.dsl"))
+
+    def test_the_screens_never_say_what_counted_or_who_did_it(self):
+        words = " ".join(str(n.get("text", "")) for s in ("WBP_Accusation", "WBP_Ending")
+                         for n in walk(layout.build()["screens"][s]["tree"])) + self.g("wbp_ending.dsl")
+        for spoiler in ("scarf", "lighter", "formula", "pillar", "motive", "Assassin"):
+            self.assertNotIn(spoiler, words)
+
+    def test_the_old_page_is_not_touched(self):
+        self.assertNotIn("WBP_Accuse\"", self.g("wbp_notebook_ui.dsl"))
+        self.assertIn("WBP_Accuse", layout.RESTYLE)
+        self.assertNotIn("delete", self.g("wbp_notebook_ui.dsl").split("\n(event")[1])
+
+
 # ------------------------------------------------------------------ a stand-in editor
 class Member(str):
     """An enum value or a static function of a stand-in class."""
@@ -252,7 +293,7 @@ class DryRun(unittest.TestCase):
     def test_build_ui_builds_the_title_and_pause_screens(self):
         ed = Editor(existing={"/Game/Nocturne/UI/Fonts/" + f for f in layout.THEME["fonts"]})
         out = ed.run("build_ui.py")
-        self.assertEqual([s["asset"] for s in out["screens"]], ["WBP_Title", "WBP_Pause"])
+        self.assertEqual([s["asset"] for s in out["screens"]], ["WBP_Title", "WBP_Pause", "WBP_Ending", "WBP_Accusation"])
         made = [w.name for kids in ed.tree.values() for w in kids]
         for name, s in layout.build()["screens"].items():
             for node in walk(s["tree"]):
