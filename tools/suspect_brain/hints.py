@@ -14,6 +14,7 @@ The game tells the helper what just happened, through the plain-text door:
     POST /bp/hint?game=<id>&on=thing       something that can be examined is within reach
     POST /bp/hint?game=<id>&on=entry       the notebook has a new line
          (&spoken=1 when the player speaks to the suspects: the line's spoken wording, where it has one)
+         (&pad=1 when the player is holding a gamepad: its button is shown in place of the key)
 
 and gets back either nothing, or one line to show:
 
@@ -54,10 +55,11 @@ class Hints:
         except (OSError, ValueError):
             pass                            # no file, or a damaged one: teach again rather than never
 
-    def on(self, event: str, entries: int = 0, keys: dict | None = None, spoken: bool = False) -> str:
+    def on(self, event: str, entries: int = 0, keys: dict | None = None, spoken: bool = False, pad: bool = False) -> str:
         """The line that is due now, or "". `entries` is how many lines the notebook holds; `keys` is the
         player's settings (key_<action> -> key name). `spoken`: the player talks to the suspects through a
-        headset, so a line that has a spoken wording (`text_spoken` in scenes.json) is shown in that."""
+        headset, so a line that has a spoken wording (`text_spoken` in scenes.json) is shown in that.
+        `pad`: the player is holding a gamepad, so its button is shown in place of the key (first_night.py)."""
         from .bridge import line
         when = MOMENTS.get(event, ("",))[0]
         if not when or (when == "two_entries" and entries < 2):
@@ -77,6 +79,7 @@ class Hints:
                         tmp.replace(self.path)
                     except OSError:
                         pass                # cannot be saved: still shown only once this session
-                    key = (keys or {}).get("key_" + p["key"], "") if p.get("key") else ""
+                    from .first_night import key_words      # the same name the label under the aim dot shows
+                    key = key_words(p["key"], keys, pad) if p.get("key") else ""
                     return line("hint", p["id"], key, (spoken and p.get("text_spoken")) or p["text"], SECONDS)
         return ""

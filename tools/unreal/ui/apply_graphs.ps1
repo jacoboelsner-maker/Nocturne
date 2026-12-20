@@ -42,3 +42,7 @@ foreach($o in $order){
   $c = Tool $B 'CompileBlueprint' @{ blueprint=@{ refPath = ($o[1] + '.' + $o[1].Split('/')[-1]) } }
   $w = 'ok'; if($r -match 'TOOL ERROR'){ $w = Cut $r 1000 }
   ('--- ' + $o[0] + ': write ' + $w + ' | compile ' + (Cut $c 400)) }
+# This script writes bp_detective_ui, whose Hint and OnHint are the older ones (the notebook's toast). The first
+# night's graph replaces them and two look entries (docs/FIRST_NIGHT.md), so it is written again last, every time.
+if(-not $Only){ $fn = Join-Path $repo 'tools\unreal\first_night\apply_first_night.ps1'
+  if(Test-Path $fn){ '--- then the first night''s graphs (apply_first_night.ps1 -GraphsOnly):'; & $fn -GraphsOnly } }

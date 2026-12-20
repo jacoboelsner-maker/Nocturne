@@ -20,7 +20,7 @@
         {"id": "OPEN_030", "type": "line", "speaker": "arturo", "text": "My friends. For the eighth summer running, I regret to announce that one of you will murder me tonight."},
         {"id": "OPEN_040", "type": "sound", "text": "[Laughter at the table]"},
         {"id": "OPEN_050", "type": "line", "speaker": "arturo", "text": "Do it beautifully. At midnight I shall sit up, take my bow, and tell you who it was."},
-        {"id": "OPEN_060", "type": "line", "speaker": "arturo", "text": "And you, Inspector. Before the lights go, walk down to the jetty and look at Capri. A detective should see the whole board before the game begins."},
+        {"id": "OPEN_060", "type": "line", "speaker": "arturo", "text": "And you, Inspector. Tonight you may ask anyone anything, and look wherever you please. They are allowed to lie to you. That is what guests are for. But first, before the lights go, walk down to the jetty and look at Capri. A detective should see the whole board before the game begins."},
         {"id": "OPEN_070", "type": "stage", "text": "Stay on black. The jetty is never shown: the time the detective spends there is told by the time card and the notebook captions alone. The sea is close now, and the dinner is gone."},
         {"id": "OPEN_080", "type": "card", "text": "22:45"},
         {"id": "OPEN_090", "type": "stage", "text": "Still black. The crickets and the sea, and nothing else: the villa's lights going out is told by the caption, not seen."},

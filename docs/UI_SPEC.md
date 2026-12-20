@@ -75,7 +75,9 @@ An ivory card on the dimmed villa. Today's working screen has a drop-down for th
 
 **Target (frame 02), not built:** four service cards with maker, cost per play-through and a "Free" tag on Gemini; the two-model choice; a separate "Test connection"; "Remove this key"; "Where do I get a key?". The data for all of it is served by the new routes in section 6, so the PC session only has to lay the widgets out.
 
-### 4.3 Walking (frame 18) — target, not built
+### 4.3 Walking (frame 18) — scripted as `WBP_Walk`, not yet run in the editor
+**`docs/FIRST_NIGHT.md` is the guide to this screen and to everything a new player meets before the first question.** The aim dot, the label and the teaching lines' own place (the Inspector's card) are built as data and graphs there; the paragraph below is the original target.
+
 A 6-pixel dot for aim. One line near the bottom when something within reach can be spoken to or examined ("E  Speak to Enzo Rinaldi"). Three teaching lines, each shown once: they are the story's three prompts (`data/story/scenes.json`, OPEN_420 to 440), each held for its own moment with the player's key in front, as section 9c says. The interview's "Enter to ask. Esc to leave." is that screen's own hint line and exists today. A new notebook line is named at the top right for six seconds; that exists today.
 
 ### 4.4 Interview (frames 03 to 08) — exists, restyled
@@ -238,7 +240,7 @@ Requirements and what is built: `docs/release/SETTINGS_MENU.md` section 10. Pict
 | Look closely at anything that interests you. The notebook keeps what matters. | the first time something that can be examined is within reach | the same key |
 | In the notebook: join two entries, put one to a suspect, or make your accusation. | the first time the notebook holds two lines | the player's key for the notebook |
 
-The game reports what happened with `POST /bp/hint?game=<id>&on=person|thing|entry`; the helper answers with the line only when one is due, with the key from the player's settings, and remembers it in `hints_shown.json` beside the settings, so a player is taught once on this PC. `BP_Detective` has `Hint` and `OnHint` (`graphs/bp_detective_ui.dsl`), which show the line where a new notebook line is announced. **Queued for the PC:** the three calls to `Hint` (nothing in the game reports "within reach" yet; "entry" belongs after the notebook toast in `OnObserved` and after an interview adds a line), leaving the three prompt beats out of the opening when it is played, and a quieter presentation than the notebook toast, which plays the new-note sound.
+The game reports what happened with `POST /bp/hint?game=<id>&on=person|thing|entry`; the helper answers with the line only when one is due, with the key from the player's settings, and remembers it in `hints_shown.json` beside the settings, so a player is taught once on this PC. `BP_Detective` has `Hint` and `OnHint` (`graphs/bp_detective_ui.dsl`), which show the line where a new notebook line is announced. **Since `docs/FIRST_NIGHT.md`:** "person" and "thing" are called by the walking view's look (`tools/unreal/first_night/bp_detective_walk.dsl`), the lines land on the Inspector's card, and `&pad=1` shows a gamepad's button. **Queued for the PC (older list, kept for the record):** the three calls to `Hint` (nothing in the game reports "within reach" yet; "entry" belongs after the notebook toast in `OnObserved` and after an interview adds a line), leaving the three prompt beats out of the opening when it is played, and a quieter presentation than the notebook toast, which plays the new-note sound.
 
 ## 10. Tests
 
