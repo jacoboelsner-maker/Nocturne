@@ -76,7 +76,10 @@ class Engine:
         presented = [i for i in asked if self.state.has(i)]
         # A suspect is not confronted with their own admissions or claims.
         presented = [i for i in presented if case.ITEMS[i].get("by") != suspect]
-        unbacked = [i for i in asked if not self.state.has(i)]
+        # Asking about something this suspect is ready to tell ("did Enzo wear the gold ones at
+        # dinner?") is a question, not a bluff: it must not shut off the very line it asks for.
+        offers = {v["item"] for v in sheet["volunteer"] if self.state.when(v.get("when"), suspect)}
+        unbacked = [i for i in asked if not self.state.has(i) and i not in offers]
         beat = {"beat": "talk", "presented": presented, "unbacked": unbacked,
                 "accused": bool(ACCUSE.search(text)), "layer": None}
 
@@ -173,6 +176,8 @@ class Engine:
         stream = SpeechStream(suspect, self.state, hold=risky and not layer, enabled=self.guard,
                               must_push_back=bool(beat["premise"]), no_agreeing=led and not layer,
                               claim=text if claimed else "",
+                              fixed=[f for f in sheet["fixed"] if not layer and self.state.when(f["when"], suspect)
+                                     and rx(f["ask"]).search(text)],
                               hidden=[l["premise"] for l in sheet["layers"] if beat["touches"]
                                       and l["id"] not in st.unlocked and l.get("premise")])
         first_ms, error, problem, heard = None, None, None, False
@@ -221,16 +226,22 @@ class Engine:
             spoken = (spoken + " " + layer["canon"]).strip()
         elif tripped or error or not spoken:
             gave_way = any(v["rule"] in ("conceded_claim", "parroted_claim") for v in tripped)
-            line = self._deflection(suspect, premise=bool(beat["premise"]) or gave_way)
+            changed = next((v["rule"].split(":")[1] for v in tripped if v["rule"].startswith("fixed_changed:")), None)
+            if changed:         # the fact itself is the safest line there is
+                line = next(f["a"] for f in sheet["fixed"] if f["id"] == changed and self.state.when(f["when"], suspect))
+            else:
+                line = self._deflection(suspect, premise=bool(beat["premise"]) or gave_way)
             yield speak(line)
             spoken = (spoken + " " + line).strip()
-        # No softlock on a model that will not volunteer (the study only opens through T1):
-        # cued and still unsaid VOLUNTEER_AFTER times, the suspect says the written line,
-        # whatever the model wrote.
+        # No softlock, whatever the model does (the study only opens through T1): a line the
+        # suspect was cued to volunteer and that has gone unsaid VOLUNTEER_AFTER times is said
+        # from the page, after whatever was spoken, even if that was a safe line.
         forced = []
-        if not layer and not tripped and not error:
+        if not layer:
             for v in beat["nudge"]:
-                if self.state.has(v["item"]) or v["item"] in tags["clues"] or all(rx(p).search(spoken) for p in v["detect"]):
+                if self.state.has(v["item"]):
+                    continue
+                if not tripped and not error and (v["item"] in tags["clues"] or all(rx(p).search(spoken) for p in v["detect"])):
                     continue
                 st.nudged[v["item"]] = st.nudged.get(v["item"], 0) + 1
                 if st.nudged[v["item"]] >= VOLUNTEER_AFTER:
@@ -254,11 +265,12 @@ class Engine:
         if layer:
             new += [(i, spoken) for i in layer["grants"]]
             reveals += layer["reveals"]
-        elif not tripped and not error:
+        else:
             for v in sheet["volunteer"]:
                 if not self.state.when(v.get("when"), suspect):
                     continue
-                if v["item"] in forced or v["item"] in tags["clues"] or all(rx(p).search(spoken) for p in v["detect"]):
+                heard = not tripped and not error and (v["item"] in tags["clues"] or all(rx(p).search(spoken) for p in v["detect"]))
+                if v["item"] in forced or heard:
                     st.nudged.pop(v["item"], None)
                     new += [(i, spoken) for i in [v["item"]] + v.get("also", [])]
         for item_id, quote in new:

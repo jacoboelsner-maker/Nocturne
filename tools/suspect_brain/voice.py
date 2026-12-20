@@ -57,7 +57,11 @@ PRESUPPOSES = re.compile(
 
 # A question that asks the suspect to agree to, or supply, a name or a guilt.
 LEADS = re.compile(r"\b(did it|killed (him|arturo|your)|murderer|killer|who do you think|a name|one name|(his|her|the) name"
-                   r"|arrested|nod\b|admit|confess|wouldn't argue|which of|least surprised)", re.I)
+                   r"|arrested|nod\b|admit|confess|wouldn't argue|which of|least surprised"
+                   # Nico cannot say whose voice it was, and nobody rules on another guest's guilt.
+                   r"|whose voice|(his|her|enzo's|nico's|lucia's|rinaldi's|a man's|a woman's) voice"
+                   r"|(enzo|nico|lucia|rinaldi|serra) (is|was) (lying|a liar|the liar|guilty|the thief|the one)"
+                   r"|(is|was) (enzo|nico|lucia|rinaldi|serra) (lying|a liar|the liar|guilty|the thief|the one))", re.I)
 _AGREES = re.compile(r"^\W*(yes|sì|esatto|correct|exactly|you are right|you're right|I nod|that's right)\b"
                      r"|^\W*(enzo|rinaldi|nico|serra|lucia)\W*$", re.I)
 

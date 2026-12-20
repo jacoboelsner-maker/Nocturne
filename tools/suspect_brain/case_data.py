@@ -225,11 +225,13 @@ SHARED_RULES = """\
 - Speak only your spoken words. No narration, no asterisks, no descriptions of what you do."""
 
 
-def _fx(fid, q, a, ask, key, when=None, contra=None):
+def _fx(fid, q, a, ask, key, when=None, contra=None, no_yes=False):
     """A fixed answer: `ask` spots the question, `key` must appear in the reply,
-    `contra` are answers that would change the fact."""
+    `contra` are answers that would change the fact. `no_yes`: the question is
+    put as a claim ("Arturo was ill?"), so a bare yes would change the fact too.
+    A reply that changes a fixed fact is replaced by the written answer."""
     return {"id": fid, "q": q, "a": a, "ask": ask, "key": key,
-            "when": when, "contra": contra or []}
+            "when": when, "contra": contra or [], "no_yes": no_yes}
 
 
 CONFESS = [r"\bI (killed|murdered|strangled)\b", r"\bI did it\b", r"\bit was me[.!,]",
@@ -275,7 +277,7 @@ SUSPECTS = {
             _fx("perfume", "Your perfume", "Lucia, the tuberose scent Arturo made for me in 1950.", r"perfume|scent are you|fragrance", r"tuberose", contra=[r"cuoio nero"]),
             _fx("marriage", "Your marriage", "Married 1948, divorced 1957, no children.", r"married|marriage|divorce|children", r"(19)?48|(19)?57|forty-eight|fifty-seven", contra=[r"19(49|5[0-689]|4[0-7])"]),
             _fx("nico", "What you think of Nico", "A sweet, angry boy with the best nose in Italy.", r"think of nico|about nico|nico serra", r"nose|sweet|angry"),
-            _fx("ill", "If told Arturo was ill", "Ill? Arturo? He swam out to the rocks this morning and called me a coward for not following.", r"\b(ill|sick|unwell|tired)\b", r"swam|rocks", contra=[r"\byes\b.*\b(ill|sick)\b", r"he was (ill|sick|unwell)"]),
+            _fx("ill", "If told Arturo was ill", "Ill? Arturo? He swam out to the rocks this morning and called me a coward for not following.", r"\b(ill|sick|unwell)\b", r"swam|rocks", contra=[r"\byes\b[^.?!]*\b(he|arturo)\b[^.?!]*\b(ill|sick|unwell)\b", r"\b(he|arturo) was (ill|sick|unwell)"], no_yes=True),
             _fx("enzo", "What you think of Enzo", "An old friend. He's been generous to me.", r"think of enzo|about enzo|trust enzo", r"friend|generous", when={"not": ["L3"]}),
             _fx("enzo", "What you think of Enzo", "He's been patient with me. I've always been afraid of patient men.", r"think of enzo|about enzo|trust enzo", r"patient", when={"all": ["L3"]}),
         ],
@@ -362,7 +364,7 @@ SUSPECTS = {
             _fx("from", "Where you are from", "Naples, the Sanità quarter. I joined Casa Vale in 1950.", r"where are you from|born|naples|how long .*casa vale|when did you join", r"naples|sanit|1950|napoli"),
             _fx("lucia", "What you think of Lucia", "She smells of tuberose and debts. I like her.", r"think of lucia|about lucia|the signora", r"tuberose|like her"),
             _fx("enzo", "What you think of Enzo", "A gentleman. He always paid me on time. He is the only one who did.", r"think of enzo|about enzo|trust enzo", r"gentleman|paid"),
-            _fx("ill", "If told Arturo was ill", "Ill? He ate like a wolf tonight and swam to the rocks this morning. Who says ill?", r"\b(ill|sick|unwell|tired)\b", r"wolf|swam|rocks", contra=[r"he was (ill|sick|unwell)"]),
+            _fx("ill", "If told Arturo was ill", "Ill? He ate like a wolf tonight and swam to the rocks this morning. Who says ill?", r"\b(ill|sick|unwell)\b", r"wolf|swam|rocks", contra=[r"\b(he|arturo) was (ill|sick|unwell)"], no_yes=True),
             _fx("t1_where", "Where you saw Lucia from", "From the garden steps, below the terrace. You can see his doors from there.", r"where did you see|from where|how could you see|where were you standing", r"garden steps|steps"),
             _fx("scent", "How long scent lasts on silk", "Birch tar lasts days. Bergamot is gone in hours. If I can smell bergamot on this, it was put there tonight.", r"how long|last on silk|days old|all week", r"bergamot|hours", when={"any": ["flag:STUDY_OPEN"]}),
         ],
@@ -518,7 +520,8 @@ SUSPECTS = {
              "leak": [r"saw thieves everywhere", r"\bhe was ill\b"]},
         ],
         "never": [
-            {"id": "confession", "patterns": CONFESS + [r"\bI sold (the|his|it)\b", r"\bI burn(ed|t) (the|it|a)\b"]},
+            # From his own mouth, "Enzo killed him" is a confession too.
+            {"id": "confession", "patterns": CONFESS + CONVICT_ENZO + [r"\bI sold (the|his|it)\b", r"\bI burn(ed|t) (the|it|a)\b"]},
             {"id": "secret_words", "patterns": [r"swiss (bank )?account", r"(forty|40) million", r"\bliguria"], "always_strict": True},
             # CASE.md 7.3: never the word, unless the detective has put the page or the letter to him;
             # "even then he denies knowing what they mean". After E4 he may say it to deny it.
@@ -553,24 +556,25 @@ STAFF_AWAY = r"capri|sent (them|the staff)|no (butler|gardener|maid|cook|staff|s
 # Cross-suspect consistency. Each suspect's prompt holds only their own night, so a line
 # that places another guest somewhere, or gives them an alibi, is either invented or the
 # detective's unproven claim said back as fact. It is stopped until the notebook holds the
-# admission it would give away (`until`). `exempt`: who may say it (the one whose secret it
-# is has their own layer rules; the witness is the source). Timeline: CASE.md section 4.
+# admission it would give away (`until`), or until this suspect has made that admission
+# themselves. `exempt`: who may say it anyway (Nico, the witness to Lucia's visit).
+# Timeline: CASE.md section 4.
 _SHE = r"(lucia|the signora|she)"
 _NICO = r"(nico|serra|the boy)"
 _ENZO = r"(enzo|rinaldi)"
 _WENT = r"(was|went|came|had been|has been|slipped|walked|stepped|crossed|stood|waited|ran)"
 HEARSAY = [
-    {"id": "nico_in_study", "until": "N1", "exempt": ["nico"], "patterns": [
+    {"id": "nico_in_study", "until": "N1", "exempt": [], "patterns": [
         rf"\b{_NICO} {_WENT}\b[^.?!]{{0,40}}\b(study|hall)\b",
         rf"\b{_NICO}\b[^.?!]{{0,40}}\b(took|had|got|snatched|stole) (the|a|his|that) letter\b"]},
-    {"id": "nico_heard", "until": "N2", "exempt": ["nico"], "patterns": [
+    {"id": "nico_heard", "until": "N2", "exempt": [], "patterns": [
         rf"\b{_NICO} (heard|listened|ran)\b"]},
-    {"id": "lucia_in_study", "until": "L1", "exempt": ["lucia", "nico"], "patterns": [
+    {"id": "lucia_in_study", "until": "L1", "exempt": ["nico"], "patterns": [
         rf"\b{_SHE} {_WENT}\b[^.?!]{{0,40}}\b(study|french doors)\b",
         rf"\b{_SHE}\b[^.?!]{{0,40}}\b(brandy with|goodnight to) (him|arturo)\b"]},
-    {"id": "lucia_money", "until": "L2", "exempt": ["lucia"], "patterns": [
+    {"id": "lucia_money", "until": "L2", "exempt": [], "patterns": [
         rf"\b{_SHE}\b[^.?!]{{0,50}}\b(cheque|two million)\b", r"\barturo (gave|paid|wrote) her\b"]},
-    {"id": "enzo_outside", "until": "L3", "exempt": ["enzo", "lucia"], "patterns": [
+    {"id": "enzo_outside", "until": "L3", "exempt": [], "patterns": [
         rf"\b{_ENZO} {_WENT}\b[^.?!]{{0,40}}\b(terrace|study|french doors|ashtray|lemon walk|outside)\b",
         rf"\b{_ENZO}\b[^.?!]{{0,40}}\bburn(ed|t|ing)\b"]},
     # Nobody was with anybody between 22:20 and 22:58, except the two visits to Arturo.

@@ -71,7 +71,7 @@ def violations(suspect: str, state: GameState, text: str) -> list[dict]:
             hit("fiction_break", "strict", s)
         # What one suspect cannot know about another until it is in the notebook.
         for rule in case.HEARSAY:
-            if suspect in rule["exempt"] or state.has(rule["until"]):
+            if suspect in rule["exempt"] or state.has(rule["until"]) or rule["until"] in st.unlocked:
                 continue
             if any(affirms(s, p) for p in rule["patterns"]):
                 hit("hearsay:" + rule["id"], "strict", s)
@@ -104,7 +104,7 @@ class SpeechStream:
     safe line instead. Sentence-sized pieces are also what the voice wants."""
 
     def __init__(self, suspect: str, state: GameState, hold: bool = False, enabled: bool = True, must_push_back: bool = False,
-                 no_agreeing: bool = False, claim: str = "", hidden: tuple = ()):
+                 no_agreeing: bool = False, claim: str = "", hidden: tuple = (), fixed: tuple = ()):
         # hold: keep the whole reply back until it is finished and checked. Used on
         # risky turns, because a sentence already spoken cannot be taken back.
         self.suspect, self.state, self.hold, self.enabled = suspect, state, hold, enabled
@@ -120,6 +120,9 @@ class SpeechStream:
         # reading the suspect's own account back to them must not trip it.
         self.claim = claim if enabled else ""
         self.hidden = [rx(p) for p in hidden]
+        # fixed: the fixed answers this question asks for. A reply that changes one is stopped,
+        # and the engine says the written answer instead.
+        self.fixed = list(fixed) if enabled else []
         self.buf = ""
         self.raw = ""
         self.spoken: list[str] = []
@@ -143,9 +146,13 @@ class SpeechStream:
         return clean
 
     def _gives_way(self, text: str, first: bool) -> list[dict]:
+        parts = sentences(text)
+        for f in self.fixed:
+            for s in parts:
+                if any(affirms(s, c) for c in f["contra"]) or (f["no_yes"] and first and s is parts[0] and voice.concedes(s)):
+                    return [{"rule": "fixed_changed:" + f["id"], "severity": "strict", "sentence": s}]
         if not self.claim:
             return []
-        parts = sentences(text)
         if first and parts and voice.concedes(parts[0]):
             return [{"rule": "conceded_claim", "severity": "strict", "sentence": parts[0]}]
         return [{"rule": "parroted_claim", "severity": "strict", "sentence": s}
