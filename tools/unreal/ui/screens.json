@@ -6,7 +6,7 @@
    "zorder": 5,
    "graph": "wbp_title.dsl",
    "variables": {
-    "Request": "object:HttpRequestProxyObject",
+    "Request": "object:Object",
     "bReady": "Boolean"
    },
    "events": [
@@ -568,7 +568,7 @@
    "variables": {
     "Accused": "String",
     "AccusedName": "String",
-    "Request": "object:HttpRequestProxyObject"
+    "Request": "object:Object"
    },
    "events": [
     [
