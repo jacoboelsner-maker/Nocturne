@@ -20,7 +20,7 @@
       (for ev (`GameplayStatics.GetAllActorsWithTag` :`Tag` "Evidence")
         (bind to_ev (- (`Actor.K2_GetActorLocation` ev) eye_loc))
         (bind ev_dot (`KismetMathLibrary.Dot_VectorVector` (`KismetMathLibrary.Normal` to_ev) fwd))
-        (if (and (< (`KismetMathLibrary.VSize` to_ev) 230.0) (> ev_dot (`self.BestDot`)))
+        (if (and (not (`Actor.bHidden` ev)) (and (< (`KismetMathLibrary.VSize` to_ev) 230.0) (> ev_dot (`self.BestDot`))))
           (set `self.BestDot` ev_dot)
           (set `self.BestEvidence` ev)))
       (if (`KismetSystemLibrary.IsValid` (`self.BestEvidence`))
