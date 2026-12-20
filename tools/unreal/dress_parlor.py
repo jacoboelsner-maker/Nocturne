@@ -197,9 +197,9 @@ box('Bench_Seat', 1125, 850, 39, 1275, 895, 45, LW, T, collide=True); box('Bench
 # Simple set dressing that carries the light: shades, candles, clock, baize, wall lanterns
 P = 'Dressing/Props'
 cyl('Shade_NE', 555, -345, 125, 160, 45, 'MI_Lampshade_Cream', P, shadow=False); cyl('Shade_SW', -545, 345, 125, 160, 45, 'MI_Lampshade_Cream', P, shadow=False)
-box('CardTable_Baize', -328, -128, 74, -232, -32, 74.4, 'MI_Baize_Green', P, shadow=False)
+cyl('CardTable_Baize', -280, -80, 74, 74.4, 100, 'MI_Baize_Green', P, shadow=False)   # round: the Fab card table is round
 cyl('Candlestick', -280, -80, 74.4, 84, 6, 'MI_Brass', P); cyl('Candle', -280, -80, 84, 92, 2.2, 'MI_Linen_Ivory', P); cyl('Candle_Flame', -280, -80, 92.3, 95, 1.2, 'MI_Candle_Flame', P, shadow=False, mesh=SPH)
-box('Mantel_Clock', 565, -15, 155, 580, 15, 195, 'MI_Walnut_Dark', P); cyl('Mantel_Clock_Face', 564.6, 0, 170, 190, 20, 'MI_Brass', P, shadow=False, mesh=SPH)
+MANTEL_CLOCK_DEFERRED = True
 actors_face = eas.get_all_level_actors()
 for sgn, nm in ((-1, 'N'), (1, 'S')):
     cyl('Mantel_Candelabra_%s' % nm, 572, 90 * sgn, 155, 180, 5, 'MI_Brass', P)
@@ -214,7 +214,7 @@ for nm, x in (('W', -200), ('E', 200)):
     box('Lantern_%s' % nm, x - 10, 431, 215, x + 10, 446, 250, 'MI_Iron_Black', P); box('Lantern_%s_Glass' % nm, x - 7, 446, 220, x + 7, 447, 245, 'MI_Lampshade_Cream', P, shadow=False)
 cyl('Hurricane_Base', 250, 670, 75, 80, 12, 'MI_Brass', T); cyl('Hurricane_Flame', 250, 670, 84, 88, 1.5, 'MI_Candle_Flame', T, shadow=False, mesh=SPH)
 box('Painting_Frame', -600, 140, 135, -597, 260, 225, 'MI_Brass', P); box('Painting_Canvas', -597, 146, 141, -596.5, 254, 219, 'MI_Sea_Night', P, shadow=False)
-box('Bookcase', -450, -400, 0, -210, -365, 220, 'MI_Walnut_Dark', P, collide=True)
+BOOKCASE = box('Bookcase', -450, -400, 0, -210, -365, 220, 'MI_Walnut_Dark', P, collide=True)
 
 # ---------- 2b. furniture built from parts; the greybox boxes stay as invisible collision ----------
 F = 'Dressing/Furniture'
@@ -271,8 +271,9 @@ for nm, y0, y1, back_lo in (('N', -260, -170, True), ('S', 170, 260, False)):
 legs('CoffeeTable', 410, -60, 490, 60, 36, 5)
 box('CoffeeTable_Frame', 412, -58, 34, 488, 58, 39, 'MI_Walnut_Dark', F); box('CoffeeTable_Top', 410, -60, 39, 490, 60, 42, 'MI_Marble_White', F)
 # Card table and four chairs
-legs('CardTable', -330, -130, -230, -30, 68, 6)
-box('CardTable_Top', -330, -130, 68, -230, -30, 74, 'MI_Walnut_Dark', F)
+if not fab('CardTable_Fab', 'Megascans/3D/Wooden_Table_uc1kebzfa/Raw/uc1kebzfa_tier_0/StaticMeshes/uc1kebzfa_tier_0', -280, -80, 74, YAW_CARDTABLE):
+    legs('CardTable', -330, -130, -230, -30, 68, 6)
+    box('CardTable_Top', -330, -130, 68, -230, -30, 74, 'MI_Walnut_Dark', F)
 for k, (cx, cy, bx, by) in enumerate([(-280, -170, 0, -1), (-280, 10, 0, 1), (-370, -80, -1, 0), (-190, -80, 1, 0)]):
     nm = 'CardChair_%d' % k
     if fab(nm, 'Megascans/3D/Wooden_Chair_uknjbb2bw/Medium/uknjbb2bw_tier_2/StaticMeshes/uknjbb2bw_tier_2', cx, cy, 86, YAW_CHAIR + math.degrees(math.atan2(-by, -bx))):
@@ -296,9 +297,10 @@ for i, x in enumerate((-105, -90)):
     if not fab('Trolley_Decanter_%d' % i, 'Faceted_Glass_Decanter_with_Stopper/Decanter', x, -352, 27, i * 40, DECANTER_Z, F):
         cyl('Trolley_Decanter_%d' % i, x, -352, 80, 100, 9, 'MI_Mirror_Smoked', F); cyl('Trolley_Stopper_%d' % i, x, -352, 100, 106, 4, 'MI_Mirror_Smoked', F, mesh=SPH)
 # Writing desk
-legs('WritingDesk', 100, -400, 240, -340, 60, 5)
-box('WritingDesk_Drawers', 102, -398, 60, 238, -342, 72, 'MI_Walnut_Dark', F); box('WritingDesk_Top', 100, -400, 72, 240, -340, 76, 'MI_Walnut_Dark', F)
-box('WritingDesk_Blotter', 140, -392, 76, 200, -352, 76.4, 'MI_Baize_Green', F, shadow=False)
+if not fab('WritingDesk_Fab', 'Antique_Desk/model', 170, -366, DESK_H, YAW_DESK):
+    legs('WritingDesk', 100, -400, 240, -340, 60, 5)
+    box('WritingDesk_Drawers', 102, -398, 60, 238, -342, 72, 'MI_Walnut_Dark', F); box('WritingDesk_Top', 100, -400, 72, 240, -340, 76, 'MI_Walnut_Dark', F)
+    box('WritingDesk_Blotter', 140, -392, 76, 200, -352, 76.4, 'MI_Baize_Green', F, shadow=False)
 # Terrace table: white iron pedestal, marble top
 cyl('TerraceTable_Base', 250, 670, 0, 3, 50, 'MI_Iron_White', F); cyl('TerraceTable_Stem', 250, 670, 3, 72, 8, 'MI_Iron_White', F)
 box('TerraceTable_Top', 200, 620, 72, 300, 720, 75, 'MI_Marble_White', F)
@@ -309,6 +311,48 @@ fab('Lounger_Terrace', LOUNGER, 120, 640, 76, YAW_LOUNGER + 15)
 if not fab('DeskLamp', 'Vintage_desk_lamp/desk_lamp1', 170, -372, 38, YAW_LAMP, 76, P):
     cyl('DeskLamp_Stem', 170, -370, 76, 100, 3, 'MI_Brass', P); cyl('DeskLamp_Shade', 170, -370, 98, 116, 20, 'MI_Lampshade_Cream', P, shadow=False)
 fab('Radio', 'Vintage_Mid_Century_Wooden_Radio_-_Game_Ready_PBR/radio/StaticMeshes/radio', 118, -372, 30, YAW_RADIO, 76, P)
+# Bookcases and the mantel clock from Fab; the plain box stays as the invisible collider
+cases = [fab('Bookcase_Fab_%d' % i, 'Antique_Bookcase/sm_bookcase', bx, -374, 215, YAW_BOOKCASE) for i, bx in enumerate((-414, -330, -246))]
+if all(cases):
+    BOOKCASE.static_mesh_component.set_editor_property('visible', False); BOOKCASE.static_mesh_component.set_editor_property('cast_shadow', False)
+    # Books: find each shelf by tracing down through the case, then stand a row of leather books on it
+    BOOKCASE.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+    books = [unreal.load_asset(FAB + 'Leather_Books/SM_Book_%d' % k) for k in range(1, 9)]
+    rnd = random.Random(1962)
+    ew = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
+    for ci, (case, bx) in enumerate(zip(cases, (-414, -330, -246))):
+        case.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.QUERY_ONLY)
+        o, e = case.get_actor_bounds(False)
+        shelves, z = [], 200.0
+        for _ in range(12):
+            hit = unreal.SystemLibrary.line_trace_single(ew, unreal.Vector(bx, BOOK_Y, z), unreal.Vector(bx, BOOK_Y, 1.0), unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, True, [], unreal.DrawDebugTrace.NONE, True)
+            if not hit:
+                break
+            hz = hit.to_tuple()[4].z
+            if hz < 185:
+                shelves.append(hz)
+            z = hz - 1.0
+        case.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+        warn.append('note: bookcase %d shelves %s' % (ci, [round(v) for v in shelves]))
+        if not all(books):
+            continue
+        half = e.x - 9.0
+        for si, sz in enumerate(shelves):
+            x = bx - half + rnd.uniform(0, 4)
+            stop = bx + half - (0 if rnd.random() < 0.6 else rnd.uniform(8, 26))
+            nb = 0
+            while x + 6 < stop:
+                b = rnd.choice(books)
+                sc = rnd.uniform(0.95, 1.2)
+                a = eas.spawn_actor_from_object(b, unreal.Vector(x + 2.5 * sc, BOOK_Y, sz + 0.1), unreal.Rotator(roll=0, pitch=0, yaw=YAW_BOOK))
+                a.set_actor_scale3d(unreal.Vector(sc, 1.0, sc))
+                a.set_actor_label('Book_%d_%d_%d' % (ci, si, nb)); a.set_folder_path('Dressing/Books')
+                a.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+                a.static_mesh_component.set_editor_property('cast_shadow', False)
+                made[0] += 1; nb += 1
+                x += 5.2 * sc
+if not fab('Mantel_Clock', 'Antique_Mantel_Clock/ClockOpen_low', 572, 0, 38, YAW_MANTELCLOCK, 155, P):
+    box('Mantel_Clock', 565, -15, 155, 580, 15, 195, 'MI_Walnut_Dark', P); cyl('Mantel_Clock_Face', 564.6, 0, 170, 190, 20, 'MI_Brass', P, shadow=False, mesh=SPH)
 fab('Candelabra_Radiogram', 'Candlestick___Chandelier___Candle_Holder/Object002', -575, 30, 42, 90, 62, P)
 # ---------- 2c. plants and fruit from Megascans (skipped quietly if not installed yet) ----------
 random.seed(1962)

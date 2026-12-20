@@ -34,7 +34,9 @@ try:
     check('Its panel starts closed', not panel.is_visible())
     nb.call_method('Toggle')
     await asyncio.sleep(1.0)
-    check('Tab opens it, and it starts empty', panel.is_visible() and 'Nothing yet' in str(body.get_text()), str(body.get_text())[:60])
+    # M4: every game starts holding the three stub items (PLAN.md M4), so the page is not empty
+    start = str(body.get_text())
+    check('Tab opens it, showing only what the game starts with', panel.is_visible() and ('Nothing yet' in start or ('NICO SAW' in start and 'PROGRAMME' not in start)), start[:60])
     nb.call_method('Toggle')
     await asyncio.sleep(0.2)
     check('Tab closes it again', not panel.is_visible())

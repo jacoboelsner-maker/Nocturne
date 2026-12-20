@@ -13,7 +13,7 @@
   {
    "name": "Player walks forward (>200 cm in 1.5 s)",
    "ok": true,
-   "detail": "577 cm"
+   "detail": "457 cm"
   },
   {
    "name": "Walk speed is a stroll (top speed 250 to 330 cm/s)",
@@ -48,7 +48,7 @@
   {
    "name": "Leaving returns the camera to the player",
    "ok": true,
-   "detail": "0.0010006427764892578"
+   "detail": "0.0013496875762939453"
   },
   {
    "name": "Interview UI is gone",

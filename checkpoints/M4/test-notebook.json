@@ -11,9 +11,9 @@
    "detail": ""
   },
   {
-   "name": "Tab opens it, and it starts empty",
+   "name": "Tab opens it, showing only what the game starts with",
    "ok": true,
-   "detail": "Nothing yet. What the suspects tell you, and what you examin"
+   "detail": "NICO SAW LUCIA LEAVE THE STUDY\nNico says he saw the Signora "
   },
   {
    "name": "Tab closes it again",
@@ -33,7 +33,7 @@
   {
    "name": "The notebook now holds the programme",
    "ok": true,
-   "detail": "THE PRINTED PROGRAMME\n22:45, the Assassin cuts the lights, five minutes of darkn"
+   "detail": "NICO SAW LUCIA LEAVE THE STUDY\nNico says he saw the Signora come out of the stud"
   },
   {
    "name": "The naming line clears after a few seconds",
