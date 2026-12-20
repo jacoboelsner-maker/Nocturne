@@ -57,6 +57,13 @@
     (for nsky2 (`GameplayStatics.GetAllActorsOfClass` :`ActorClass` "/Script/Engine.SkyLight")
       (`SkyLightComponent.SetLightColor` (`SkyLight.LightComponent` (cast `SkyLight` nsky2)) (`KismetMathLibrary.MakeColor` (`KismetStringLibrary.Conv_StringToDouble` (`KismetArrayLibrary.Array_Get` Fields 1)) (`KismetStringLibrary.Conv_StringToDouble` (`KismetArrayLibrary.Array_Get` Fields 2)) (`KismetStringLibrary.Conv_StringToDouble` (`KismetArrayLibrary.Array_Get` Fields 3)) 1.0))))
 
+  ; dome <r> <g> <b>: the sky itself, as a multiple of its night brightness per channel (1 1 1 until five).
+  ; Least sure in 5.9: `SkyAtmosphere.SkyAtmosphereComponent` read as a property. If it is refused, take the
+  ; component with Actor.GetComponentByClass (SkyAtmosphereComponent) and cast it.
+  (if (and (`KismetStringLibrary.EqualEqual_StrStr` nk "dome") (> nn 3))
+    (for ndome (`GameplayStatics.GetAllActorsOfClass` :`ActorClass` "/Script/Engine.SkyAtmosphere")
+      (`SkyAtmosphereComponent.SetSkyLuminanceFactor` (`SkyAtmosphere.SkyAtmosphereComponent` (cast `SkyAtmosphere` ndome)) (`KismetMathLibrary.MakeColor` (`KismetStringLibrary.Conv_StringToDouble` (`KismetArrayLibrary.Array_Get` Fields 1)) (`KismetStringLibrary.Conv_StringToDouble` (`KismetArrayLibrary.Array_Get` Fields 2)) (`KismetStringLibrary.Conv_StringToDouble` (`KismetArrayLibrary.Array_Get` Fields 3)) 1.0))))
+
   ; sea <r> <g> <b>: the Tint of the sea's material (M_Nocturne_Base), on every surface tagged as sea
   (if (and (`KismetStringLibrary.EqualEqual_StrStr` nk "sea") (> nn 3))
     (for nsea (`GameplayStatics.GetAllActorsWithTag` :`Tag` "NIGHT_SEA")
