@@ -106,7 +106,7 @@ What the player sees when they lift or look at each thing, what the notebook wri
 - **Up close:** Plain black onyx in a thin silver rim. Sober for a white dinner jacket, and very clean.
 
 - **Notebook:** "Enzo wears plain onyx cufflinks."
-- **Ask about:** Lucia: what did Enzo wear at dinner? *(only if has:C06)*
+- **Ask about:** Lucia: what did Enzo wear at dinner? *(only if has:C06, lucia:L2)*
 
 ### C05 — The red silk scarf
 

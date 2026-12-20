@@ -62,20 +62,21 @@ class GameState:
         return entry
 
     # -- conditions -------------------------------------------------------
-    def token_true(self, tok: str, suspect: str) -> bool:
+    def token_true(self, tok: str, suspect: str, showing=()) -> bool:
         """`L1` = this suspect's layer is unlocked; `shown:C06`; `flag:X`; `has:C05`."""
         if tok.startswith("shown:"):
-            return tok[6:] in self.suspects[suspect].shown
+            return tok[6:] in self.suspects[suspect].shown or tok[6:] in showing
         if tok.startswith("flag:"):
             return tok[5:] in self.flags
         if tok.startswith("has:"):
             return self.has(tok[4:])
         return tok in self.suspects[suspect].unlocked
 
-    def when(self, cond: dict | None, suspect: str) -> bool:
+    def when(self, cond: dict | None, suspect: str, showing=()) -> bool:
+        """`showing`: what is put in front of the suspect this very turn."""
         if not cond:
             return True
-        t = lambda k: self.token_true(k, suspect)
+        t = lambda k: self.token_true(k, suspect, showing)
         return (all(t(k) for k in cond.get("all", []))
                 and (not cond.get("any") or any(t(k) for k in cond["any"]))
                 and not any(t(k) for k in cond.get("not", [])))

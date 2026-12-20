@@ -159,7 +159,9 @@ def directive(suspect: str, state: GameState, beat: dict) -> str:
         body.append(f"Now tell it, in your own voice: {layer['knowledge']}")
         body.append(f"Stay close to: \"{layer['canon']}\" End with [clue:{layer['id']}].")
     elif kind == "evidence":
-        body.append(f"The detective shows you: {'; '.join(shown)}. {s['no_effect']} Add no new facts.")
+        # With a line to volunteer below, "add no new facts" would contradict it.
+        tail = "Add nothing new except the line below." if beat.get("nudge") else "Add no new facts."
+        body.append(f"The detective shows you: {'; '.join(shown)}. {s['no_effect']} {tail}")
     elif kind == "bluff":
         body.append("The detective is claiming something they have shown no proof of. A claim is not proof. Do not accept it, do not build on it. Hold your account.")
     else:
@@ -173,7 +175,8 @@ def directive(suspect: str, state: GameState, beat: dict) -> str:
     if kind != "crack" and st.composure != "calm":
         body.append(f"You are {st.composure}, and it shows ({s['tells_lying']}).")
     for v in beat.get("nudge", []):
-        if v["item"] in beat.get("pressed", ()):
+        # Pressed: skipped once already, or asked for by showing the very thing it is about.
+        if v["item"] in beat.get("pressed", ()) or any(i in beat.get("presented", ()) for i in v.get("show", ())):
             body.append(f"You have been meaning to say this. Say it now, in your own voice; work this in: \"{v['line']}\" [clue:{v['item']}]")
         else:
             body.append(f"If it fits naturally, work this in: \"{v['line']}\" [clue:{v['item']}]")
