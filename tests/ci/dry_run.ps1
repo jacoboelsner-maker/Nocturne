@@ -115,8 +115,17 @@ if (-not $Python) {
     $found = Find-Python $realEngine
     if ($found) { if ($found.Count -gt 1) { $Python = (& $found[0] $found[1] -c "import sys; print(sys.executable)") } else { $Python = $found[0] } }
 }
-if (-not $Python -or -not (Test-Path $Python)) { Write-Host 'FAIL  No Python 3.10 or newer was found for the dry run. Pass one with -Python C:\path\python.exe'; exit 1 }
-$python = $Python
+else {
+    # -Python may be a path or a command name; it must exist and be 3.10 or newer.
+    $given = $Python
+    $cmd = Get-Command $given -ErrorAction SilentlyContinue
+    if (-not $cmd) { Write-Host "FAIL  -Python '$given' is not a program this PC can find."; exit 1 }
+    $Python = $cmd.Source
+    $v = ''; try { $v = "$(& $Python -c "import sys; print('%d.%d' % sys.version_info[:2])" 2>$null)".Trim() } catch { }
+    $ok = $false; if ($v -match '^3\.(\d+)$') { $ok = ([int]$Matches[1] -ge 10) }
+    if (-not $ok) { Write-Host "FAIL  -Python '$Python' is Python '$v'; the dry run needs 3.10 or newer."; exit 1 }
+}
+if (-not $Python -or -not (Test-Path $Python)) { Write-Host 'FAIL  No Python 3.10 or newer was found for the dry run (PATH, the py launcher, Unreal Engine). Pass one with -Python C:\path\python.exe'; exit 1 }
 $env:NOCTURNE_PYTHON = $python        # the scripts under test use the same one (see Find-Python)
 Write-Host "Python for the dry run: $python"
 
