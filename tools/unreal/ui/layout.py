@@ -235,12 +235,15 @@ def ending():
             anchor=[0.5, 0.5, 0.5, 0.5], align=[0.5, 0.5], pos=[0, 0], auto=True))
 
 SETTINGS_TABS = [(t, title) for t, title, _ in SET.TABS]
-SETTINGS_TABS.insert(1, ("ai", "AI service"))                      # S-1: five tabs; the AI tab says where the player's words go
-AI_LINE = ("What you type to a suspect is sent to the AI service you chose, to write their answers. Nocturne runs no "
+SETTINGS_TABS.insert(1, ("ai", "AI service"))                      # S-1: the tabs; the AI tab says where the player's words go
+# Where the player's voice goes (docs/SPEAKING.md): said on the check screen and in Settings, in the same words.
+VOICE_LINE = ("Your voice is turned into words on this PC. It is not recorded and it never leaves this PC: "
+              "only the words go on, as if you had typed them.")
+AI_LINE = ("What you say or type to a suspect is sent, as words, to the AI service you chose, to write their answers. Nocturne runs no "
            "server; your notebook and saved game stay on this PC. If you chose the AI on this PC, nothing you type leaves it.")
 
 def settings_screen():
-    """One ivory card, five tabs, one row per setting: its name, "less", the value, "more" (docs/release/SETTINGS_MENU.md).
+    """One ivory card, six tabs, one row per setting: its name, "less", the value, "more" (docs/release/SETTINGS_MENU.md).
     Rows are buttons and text only, so mouse, keyboard and gamepad all work the same way (S-6)."""
     def row(key, label):
         return hbox("Row_" + key,
@@ -260,6 +263,9 @@ def settings_screen():
                           border("ValBox_key_" + a, text("Val_key_" + a, "", "type_big", var=True, just="center"), width=330),
                           pad=[0, 0, 0, 6]) for a, label, _k in SET.ACTIONS]
         kids.append(text("Note_" + name, "", "p_small", var=True, wrap=True, pad=[0, 10, 0, 12]))
+        if name == "speaking":
+            kids.append(text("VoiceWords", VOICE_LINE, "p_small", wrap=True, pad=[0, 0, 0, 14]))
+            kids.append(button("BtnMicCheck", "Check the microphone", "paper", h="left", pad=[0, 0, 0, 8]))
         kids.append(button("BtnReset_" + name, "Reset this tab", "paper_quiet", h="left"))
         tabs.append(tab(name, *kids, hidden=name != "picture"))
     tabs.insert(1, tab("ai",
@@ -278,6 +284,42 @@ def settings_screen():
                 spacer("Gap", h=18),
                 button("BtnDone", "Done", "paper_primary", h="left")),
             color="paper", pad=[60, 44, 60, 36], anchor=[0.5, 0.5, 0.5, 0.5], align=[0.5, 0.5], pos=[0, 0], size=[1180, 900]))
+
+def mic_check():
+    """Before the first question: put on a headset, say one line, see that it was heard (docs/SPEAKING.md).
+    An ivory card like the key screen. Two steps on one card; only one shows at a time. Every word that changes
+    comes from the helper (tools/suspect_ear), so this screen and the tests read the same lines."""
+    def step(name, *kids, hidden=False):
+        return border(name, vbox(name + "Box", *kids), var=True, hidden=hidden)
+    return modal(
+        border("Panel",
+            vbox("Stack",
+                text("Over", "Before you question anyone", "p_caps"),
+                text("Head", "Put on a headset", "p_h", pad=[0, 10, 0, 10]),
+                text("Body", "Tonight you question them aloud, in your own voice, and they answer in theirs. "
+                             "They hear how you say a thing as well as what you say.", "p_body", wrap=True, pad=[0, 0, 0, 26]),
+                step("StepHow",
+                    text("HowOver", "How are you listening?", "p_caps", pad=[0, 0, 0, 12]),
+                    hbox("HowButtons", button("BtnHeadset", "On a headset", "paper_primary"),
+                         button("BtnSpeakers", "On speakers", "paper", pad=[10, 0, 0, 0]),
+                         button("BtnType", "I would rather type", "paper_quiet", pad=[10, 0, 0, 0], v="center")),
+                    text("HowNote", "On speakers you hold a key while you speak, so the microphone does not hear the game. "
+                                    "You can change any of this in Settings.", "p_small", wrap=True, pad=[0, 16, 0, 0])),
+                step("StepSay",
+                    text("SayOver", "Say this aloud", "p_caps"),
+                    text("SayLine", "“Good evening. I have a few questions.”", "p_accuse", pad=[0, 8, 0, 18]),
+                    # The level: one bar that grows from its middle (the graph sets its scale, 0 to 1).
+                    border("MeterBack", border("MeterFill", color="green", var=True, height=10), color="paper2", line=["inkrule", 1],
+                           width=560, h="left"),
+                    text("CheckLine", "", "p_body", var=True, wrap=True, pad=[0, 16, 0, 6]),
+                    text("HeardLine", "", "type", var=True, wrap=True, pad=[0, 0, 0, 18]),
+                    hbox("SayButtons", button("BtnBegin", "Begin", "paper_primary"),
+                         button("BtnAgain", "Try again", "paper", pad=[10, 0, 0, 0]),
+                         button("BtnTypeInstead", "Type instead", "paper_quiet", pad=[10, 0, 0, 0], v="center")),
+                    hidden=True),
+                spacer("Gap", h=22),
+                text("VoiceWords", VOICE_LINE, "p_small", wrap=True)),
+            color="paper", pad=[64, 50, 64, 40], anchor=[0.5, 0.5, 0.5, 0.5], align=[0.5, 0.5], pos=[0, 0], size=[980, 660]))
 
 GRAPH_HEAD = """; WBP_Settings: the Settings screen. GENERATED by tools/unreal/ui/layout.py from tools/suspect_brain/settings.py:
 ; change those and run layout.py, do not edit this file. Write onto /Game/Nocturne/UI/WBP_Settings after build_ui.py.
@@ -354,6 +396,14 @@ GRAPH_HEAD = """; WBP_Settings: the Settings screen. GENERATED by tools/unreal/u
   (`Widget.RemoveFromParent` self))
 """
 
+MIC_CHECK_BUTTON = """; The Speaking tab's way back to the microphone check. It opens over this screen and is removed by its own buttons.
+(event `self.BtnMicCheck.OnClicked`
+  (bind mpc (`UserWidget.GetOwningPlayer` self))
+  (bind mw (`|CreateWidget` :`Class` "/Game/Nocturne/UI/WBP_MicCheck.WBP_MicCheck_C" :`OwningPlayer` mpc))
+  (`UserWidget.AddToViewport` mw 14)
+  (`WidgetBlueprintLibrary.SetInputMode_UIOnlyEx` mpc mw "DoNotLock" false))
+"""
+
 def settings_graph():
     """The Settings screen's graph, written out from the same list of rows. The graph is small on purpose: every press
     goes to the helper (tools/suspect_brain/settings.py), and the answer says what to show and what to do."""
@@ -379,6 +429,7 @@ def settings_graph():
     parts = [out]
     for t, _ in SETTINGS_TABS:
         parts.append('(event `self.BtnTab_%s.OnClicked`\n  (`self.ShowTab` "%s"))\n' % (t, t))
+    parts.append(MIC_CHECK_BUTTON)
     for t, _title, rows in SET.TABS:
         parts.append('(event `self.BtnReset_%s.OnClicked`\n  (`self.Ask` "/bp/settings/reset?tab=%s" "POST"))\n' % (t, t))
         for key, _l, _c, _d in rows:
@@ -425,6 +476,9 @@ SCREENS = {
     "WBP_Settings": {"tree": settings_screen(), "zorder": 12, "graph": "wbp_settings.dsl",
                      "variables": {"Request": "object:Object", "KeepLeft": "Float"}},
     "WBP_Credits": {"tree": credits_screen(), "zorder": 12, "graph": "wbp_credits.dsl", "variables": {}},
+    # Above Settings (12), which can open it; below the accusation (20).
+    "WBP_MicCheck": {"tree": mic_check(), "zorder": 14, "graph": "wbp_miccheck.dsl",
+                     "variables": {"Request": "object:Object", "PollRequest": "object:Object", "bChecking": "Boolean", "bFromGame": "Boolean"}},
     "WBP_Accusation": {"tree": accusation(), "zorder": 20, "graph": "wbp_accusation.dsl",
                        "variables": {"Accused": "String", "AccusedName": "String", "Request": "object:Object"}},
 }
@@ -435,10 +489,16 @@ BLUEPRINTS = {       # graph files for Blueprints that are not widgets, and the 
                            "variables": {"TitleScreen": "object:UserWidget", "PauseScreen": "object:UserWidget",
                                          "SettingsRequest": "object:Object", "LastSetting": "String",
                                          "HintRequest": "object:Object",
-                                         "SaveRequest": "object:Object", "ContinueRequest": "object:Object"}},
+                                         "SaveRequest": "object:Object", "ContinueRequest": "object:Object",
+                                         "EarRequest": "object:Object"}},
     # The saved night (docs/release/SAVE_GAME.md): the time of night lives here, so whatever moves the clock and
     # whatever saves it agree on one number. Minutes since 23:10.
     BP + "/BP_NocturneGameMode": {"graph": "bp_gamemode_save.dsl", "variables": {"NightMinutes": "Float"}},
+    # The detective's own voice (docs/SPEAKING.md): the suspect listens while its interview is open.
+    BP + "/BP_Suspect": {"graph": "bp_suspect_ear.dsl",
+                         "variables": {"EarRequest": "object:Object", "EarPollRequest": "object:Object", "EarKeyRequest": "object:Object",
+                                       "bEarOn": "Boolean", "bEarPolling": "Boolean", "EarFrom": "Integer",
+                                       "PendingQuestion": "String", "PendingHeard": "String", "bShowHeard": "Boolean"}},
 }
 
 # ----------------------------------------------------------------------------- existing screens (style_ui.py)
@@ -459,8 +519,12 @@ RESTYLE = {
         "Notes":       {"style": "note", "just": "center", "wrap": True, "slot": {"pad": [0, 0, 0, 14], "h": "center"}},
         "SuspectName": {"style": "name", "just": "center", "slot": {"pad": [0, 0, 0, 10], "h": "center"}},
         "SuspectLine": {"style": "subtitle", "just": "center", "wrap": True, "slot": {"pad": [0, 0, 0, 22]}},
-        "PlayerInput": {"style": "input", "field": "line", "hint": "Ask in your own words…", "slot": {"pad": [0, 0, 0, 8]}},
-        "Hint":        {"style": "hint", "just": "center", "text": "Enter to ask.  Esc to leave.", "slot": {"h": "center"}},
+        # Added by tools/unreal/add_interview_ear.py: the detective's own words as they were heard, and one line
+        # that says what the microphone is doing (its words come from the helper with every poll).
+        "HeardLine":   {"style": "you", "just": "center", "wrap": True, "slot": {"pad": [0, 0, 0, 10], "h": "center"}},
+        "PlayerInput": {"style": "input", "field": "line", "hint": "Ask aloud, or type here…", "slot": {"pad": [0, 0, 0, 8]}},
+        "EarLine":     {"style": "hint", "just": "center", "slot": {"h": "center", "pad": [0, 0, 0, 4]}},
+        "Hint":        {"style": "hint", "just": "center", "text": "Esc to leave.", "slot": {"h": "center"}},
         "Buttons":     {"slot": {"h": "center", "pad": [0, 6, 0, 0]}},
         "BtnNotebook": b("quiet", "BtnNotebookLabel", text="Notebook"),
         "BtnLeave":    b("quiet", "BtnLeaveLabel", text="Leave"),
