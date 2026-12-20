@@ -254,6 +254,20 @@ and `data/story/evidence.json`; the opening's lines describe the figure under it
 objects' captions are read by the script from the story data (`look`), with the old lines kept only as a
 fallback. The looser phrase "under the desk" remains in conversation data and the notebook.
 
+**Three props remade for the close view** (after the PC session saw the first versions read as flat cards
+in the examine view). All three are modelled by the script, written as OBJ files and imported under new
+names, so the first versions in the project are not picked up again. The crushed shell
+(`SM_Study_ShellCrushed`) is 46 curved fragments with real thickness and 150 grains of grit, about 30 cm
+across. The cigarette ash for the lemon walk ashtray (`SM_Grounds_Ash`, used by
+`place_grounds_evidence.py`) is a low uneven heap with six fallen lengths of ash, in a new grey
+`MI_Ash_Grey`; no cigarette end, no paper. The brandy glass (`SM_Study_BrandyGlass_B`) has a rounder bowl
+and three material parts: the glass, a finger of brandy (`MI_Brandy`), and the print of a lower lip under
+the rim in `MI_Lipstick_RossoCapri` (`#B0182C`, D33). **Unproven:** whether Unreal's OBJ import keeps the
+three parts as three material slots. The script reports `glass_parts` (3 is right) and warns if not, and
+then the whole glass gets the glass material, as before. The shapes were checked here by a simple render
+outside Unreal, not in the editor; the starting turns set by eye for the flat shell and ash may want
+another look.
+
 **Examine views.** Each object's starting turn and centre in the examine view were set by eye in the
 editor and are written in the script's `item(...)` calls, so a rerun keeps them. Run
 `place_examine_stages.py` afterwards: the examine camera follows the clue actor's own rotation, so no clue
