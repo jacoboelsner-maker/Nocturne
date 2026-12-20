@@ -36,7 +36,7 @@ So the body uses **one** free animation, a standing idle, for the breathing and 
 everything else is made the way the face already is: the helper writes a track of curves, and the animation
 blueprint turns the curves into bones. Lucia and Enzo are sat down by lowering the hips to the seat and holding
 the feet on the floor; the legs fold by themselves. Hands are moved by naming where they go.
-This is decision D42. If Jacob later buys a seated pack, it replaces the idle underneath and nothing else changes.
+This is decision D46. If Jacob later buys a seated pack, it replaces the idle underneath and nothing else changes.
 
 ## 3. What the track says
 
