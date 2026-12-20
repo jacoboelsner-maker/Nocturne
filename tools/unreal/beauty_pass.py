@@ -1,4 +1,4 @@
-# The art-direction pass (docs/BEAUTY.md, decision D48, task M6-P3): what read plain or unfinished in each room,
+# The art-direction pass (docs/BEAUTY.md, decision D50, task M6-P3): what read plain or unfinished in each room,
 # dressed in Look A with what the project already has and with pictures and shapes the studio made itself.
 #
 #   Parlor       a patterned rug, majolica tiles in the floor border, a plaster cornice, curtains that hang in

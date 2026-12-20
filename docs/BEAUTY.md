@@ -1,7 +1,7 @@
 # BEAUTY.md: the art-direction pass on the villa
 
 What read plain or unfinished in each room, what was chosen to fix it in Look A (Riviera Technicolor,
-`docs/STYLE.md`), and the editor script that places it. Decision D48, task M6-P3.
+`docs/STYLE.md`), and the editor script that places it. Decision D50, task M6-P3.
 
 **Status, honestly.** Written in a cloud thread with no Unreal editor, from the room screenshots in the
 project files and from the build scripts. The pictures and shapes were looked at here (the sheet below);
