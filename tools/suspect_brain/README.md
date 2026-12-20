@@ -83,7 +83,7 @@ notebook events, reveal events, done (timings)
 
 ## Spoken play
 
-The detective can speak instead of type (DECISIONS.md D42). The recogniser is `tools/suspect_ear`; it hands a turn the words and a note on how they were said:
+The detective can speak instead of type (DECISIONS.md D44). The recogniser is `tools/suspect_ear`; it hands a turn the words and a note on how they were said:
 
     engine.turn("lucia", "where were you at 10:45", heard={"source": "voice", "confidence": 0.8, "tone": "pressing"})
 
@@ -168,6 +168,10 @@ player does moves it: `turn`, `observe` and `link` spend their minutes themselve
 time, the room, and the chimes and captions that are due. From 06:00 the servers answer `lastcall` to a new question.
 
     python -m unittest tests.test_clock
+
+The same answer carries the hour's light and air (`atmosphere.py`, data in `data/night/atmosphere.json`, guide
+`docs/NIGHT_LIGHT.md`): rows for the moon, the candles, the grade, the fog, the sea and the sounds, each sent only
+when it has changed since that game last asked. `fresh=1` on the request asks for everything.
 
 ## Events the game receives
 

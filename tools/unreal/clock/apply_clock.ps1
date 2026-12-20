@@ -20,15 +20,20 @@ $vars = @(
   @($GM,'Phase','String'),                       # String
   @($GM,'Room','String'),                        # String
   @($DET,'ClockRequest','Object Object Reference'),   # holds an HttpRequestProxyObject, as the other requests do
-  @($DET,'bLastCall','Boolean'))                 # Boolean
+  @($DET,'bLastCall','Boolean'),                 # Boolean
+  @($DET,'bNightSeen','Boolean'))                # Boolean, default false: the light of the hour (docs/NIGHT_LIGHT.md)
 if(-not $GraphsOnly){
   foreach($v in $vars){ $name = $v[0].Split('/')[-1]; $ref = @{ refPath = ($v[0] + '.' + $name) }
     Tool $B 'RemoveVariable' @{ blueprint=$ref; variableName=$v[1] } | Out-Null
     ($name + '.' + $v[1] + ': ' + (Tool $B 'AddVariable' @{ blueprint=$ref; variableName=$v[1]; typeName=$v[2] })) } }
-$order = @(@('bp_gamemode_clock',$GM),@('bp_detective_clock',$DET))
+# the light and the air of the night (..\night\bp_gamemode_night.dsl) sits between the two: the detective's graph calls it
+$order = @(@('bp_gamemode_clock',$GM),@('..\night\bp_gamemode_night',$GM),@('bp_detective_clock',$DET))
+$failed = $false
 foreach($o in $order){
+  # the detective's graph calls the two before it: written over a game mode that lacks them, it would not compile and the clock would stop
+  if($failed -and $o[1] -eq $DET){ '--- ' + $o[0] + ': NOT written, because a game mode graph above was refused. Fix that graph and run again with -GraphsOnly. The detective keeps the graph it had.'; continue }
   $dsl = [IO.File]::ReadAllText((Join-Path $PSScriptRoot ($o[0] + '.dsl'))) -replace "`r",""
   $r = Tool 'BlueprintToolsets.BlueprintDslToolset' 'Write' @{ assetPath=$o[1]; scope=''; dsl=$dsl }
   $c = Tool $B 'CompileBlueprint' @{ blueprint=@{ refPath = ($o[1] + '.' + $o[1].Split('/')[-1]) } }
-  $w = 'ok'; if($r -match 'TOOL ERROR'){ $w = Cut $r 1000 }
+  $w = 'ok'; if($r -match 'TOOL ERROR'){ $w = Cut $r 1000; $failed = $true }
   ('--- ' + $o[0] + ': write ' + $w + ' | compile ' + (Cut $c 400)) }

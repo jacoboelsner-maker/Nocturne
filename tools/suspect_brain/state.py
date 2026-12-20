@@ -27,6 +27,7 @@ class Entry:
 class SuspectState:
     unlocked: list = field(default_factory=list)   # layer ids, in the order they cracked
     shown: list = field(default_factory=list)      # notebook ids put in front of this suspect
+    asked: list = field(default_factory=list)      # ids named in a question to them (ITEMS[..]["asked"], D42)
     pressure: int = 0                              # 0..100, drives composure and tells only
     history: list = field(default_factory=list)    # [{"detective", "shown", "reply"}]
     guard_log: list = field(default_factory=list)  # what the guard stopped, for QA

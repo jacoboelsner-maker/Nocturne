@@ -1,4 +1,4 @@
-"""Spoken play: the detective talks to the suspects through a headset (DECISIONS.md D42).
+"""Spoken play: the detective talks to the suspects through a headset (DECISIONS.md D44).
 
 The recogniser lives in tools/suspect_ear (another package). It hands the engine the
 words it heard and a small note about how they were said:

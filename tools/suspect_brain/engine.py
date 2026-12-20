@@ -160,6 +160,11 @@ class Engine:
 
         # What is shown this turn counts as shown ("when shown C06" must work on the turn it is
         # shown), and showing the thing itself is a way of asking about it (`show`).
+        # A thing whose `asked` words are in the question has been put to this suspect too,
+        # quietly: no pressure and no evidence beat (D42, the Assassin's card). Held or not: Enzo
+        # may name his card in answer, and the judge asks for the card in the notebook as well.
+        beat["asked_about"] = [i for i, item in case.ITEMS.items()
+                               if item.get("asked") and rx(item["asked"]).search(text)]
         beat["nudge"] = [v for v in sheet["volunteer"]
                          if v.get("line") and not self.state.has(v["item"])
                          and self.state.when(v.get("when"), suspect, presented)
@@ -170,6 +175,9 @@ class Engine:
 
     def _apply(self, suspect: str, beat: dict) -> None:
         st = self.state.suspects[suspect]
+        for i in beat.get("asked_about", []):       # remembered apart from `shown`: the tray does not dim
+            if i not in st.asked:
+                st.asked.append(i)
         for i in beat["presented"]:
             if i not in st.shown:
                 st.shown.append(i)

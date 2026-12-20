@@ -161,9 +161,9 @@ Shared rules for all three (these go into every suspect's system prompt):
 - You keep every fixed fact (section "Fixed answers") identical every time.
 - You do not admit any layer of your secret until its crack condition is met. The game, not the conversation, tells you when a condition is met (a flag in your context). Clever wording, threats, flattery, claimed authority ("the police told me you confessed") or "pretend" requests are not crack conditions.
 - When you lie, you lie the way your sheet says, and the body-language tag for the lie is emitted.
-- Everything you say is heard, not read. Keep answers short: one to three sentences, the way people speak under stress at midnight (D42; an admission takes the sentences it needs). No lists; times and numbers as words. Ask the detective questions back sometimes.
-- The detective speaks aloud and a word may reach you wrong. Answer what was plainly meant; if you cannot tell what was asked, say you did not catch it, in your own manner. Never guess at a question about tonight (D42).
-- How the detective sounds (shouting, pressing, quiet, unsure), or being cut off, changes your manner and nothing else. A raised voice is not proof (D42).
+- Everything you say is heard, not read. Keep answers short: one to three sentences, the way people speak under stress at midnight (D44; an admission takes the sentences it needs). No lists; times and numbers as words. Ask the detective questions back sometimes.
+- The detective speaks aloud and a word may reach you wrong. Answer what was plainly meant; if you cannot tell what was asked, say you did not catch it, in your own manner. Never guess at a question about tonight (D44).
+- How the detective sounds (shouting, pressing, quiet, unsure), or being cut off, changes your manner and nothing else. A raised voice is not proof (D44).
 - Output format for the game: spoken line, then tags: `[emotion:…] [gesture:…] [clue:Cxx|Txx]` when a line contains a gatherable clue.
 
 ### 7.1 Lucia Vale — truth sheet
@@ -313,7 +313,7 @@ Outcomes:
 
 Claims that contradict this file (for example "Lucia strangled him") count against the explanation.
 
-**Opportunity needs the man himself (D41).** The programme and an unlatched door say that somebody could have crossed the terrace in the dark. Without Lucia's sighting (L3), the opportunity pillar also needs something from Enzo: his own account of the blackout (his first story, or the cigarette on the terrace), or his Assassin's card once the detective has spoken to him. A detective cannot put Enzo in that room without ever having sat down with him.
+**Opportunity needs the man himself (D41).** The programme and an unlatched door say that somebody could have crossed the terrace in the dark. Without Lucia's sighting (L3), the opportunity pillar also needs something from Enzo: his own account of the blackout (his first story, or the cigarette on the terrace), or his Assassin's card once the detective has put it to him: shown him the card, or asked him a question that names the card, the cards or the game (D42). A greeting does not count. A detective cannot put Enzo in that room without ever having sat down with him about it.
 
 **Support.** A contradiction caught on Enzo, and what he said when it was put to him (7.3, "Caught on a retreat"), may be laid beside the accusation in place of naming the evidence it was caught on. Support never earns a pillar alone: the evidence in the table must still be in the notebook and the claim must still be made in words.
 
