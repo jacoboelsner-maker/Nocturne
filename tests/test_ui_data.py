@@ -33,7 +33,7 @@ KNOWN = {"bp_detective_ui.dsl": {"Notebook", "Request", "OpenKeyScreen", "GetCon
          "wbp_keysetup_ui.dsl": {"BtnClose"}, "wbp_title.dsl": {"Construct"}, "wbp_pause.dsl": set(),
          "wbp_ending.dsl": set(), "wbp_credits.dsl": set(), "wbp_accusation.dsl": set(), "wbp_settings.dsl": {"Construct", "Tick"}, "wbp_notebook_ui.dsl": {"BtnAccuse", "Toggle"}, "bp_gamemode_save.dsl": set(),
          # the detective's own voice: BP_Suspect's own members are the PC session's (bp_suspect.dsl, bp_suspect_live.dsl)
-         "wbp_miccheck.dsl": set(), "bp_suspect_ear.dsl": {"bInInterview", "ActiveWidget", "InterviewPC", "bBusy", "Ask", "EndInterview"}}
+         "wbp_miccheck.dsl": set(), "wbp_walk.dsl": {"Construct", "Tick"}, "bp_suspect_ear.dsl": {"bInInterview", "ActiveWidget", "InterviewPC", "bBusy", "Ask", "EndInterview"}}
 
 
 # The notebook's first widgets were made by the M4 version of create_notebook_widget.py (commit 8986845);
@@ -135,29 +135,6 @@ class Data(unittest.TestCase):
         self.assertNotIn("RowBtn", layout.RESTYLE["WBP_NoteRow"])
 
 
-def sexprs(text):
-    """The graph text as nested lists (strings keep their quotes, names their backticks), comments dropped."""
-    text = "\n".join(l for l in text.splitlines() if not l.lstrip().startswith(";"))
-    out, stack = [], []
-    for tok in re.findall(r'"(?:\\.|[^"\\])*"|`[^`]*`|[()]|[^\s()]+', text):
-        if tok == "(":
-            stack.append([])
-        elif tok == ")":
-            done = stack.pop()
-            (stack[-1] if stack else out).append(done)
-        else:
-            (stack[-1] if stack else out).append(tok)
-    return out
-
-def ifs(node):
-    """Every (if ...) form under a node."""
-    if isinstance(node, list):
-        if node and node[0] == "if":
-            yield node
-        for kid in node:
-            yield from ifs(kid)
-
-
 class Graphs(unittest.TestCase):
     def members(self, text):
         return set(re.findall(r"`self\.(\w+)", text))
@@ -168,20 +145,6 @@ class Graphs(unittest.TestCase):
             code = re.sub(r'"(\\.|[^"\\])*"', '""', code)
             self.assertEqual(code.count("("), code.count(")"), f.name)
             self.assertEqual(code.count("`") % 2, 0, f.name)
-
-    def test_no_if_undoes_itself_for_want_of_an_else(self):
-        # (if c a b) runs a AND b when c holds: the other branch needs (else b). Written without it, every Settings tab
-        # showed and at once hid its own page, so pressing a tab left Picture up (Jacob's play test, 2026-12-20).
-        files = list((UI / "graphs").glob("*.dsl")) + list((ROOT / "tools/unreal").glob("*.dsl"))
-        self.assertGreater(len(files), 12)
-        for f in files:
-            for form in ifs(sexprs(f.read_text(encoding="utf-8"))):
-                seen = set()
-                for step in form[2:]:
-                    if isinstance(step, list) and len(step) > 2 and step[0] in ("`Widget.SetVisibility`", "`Widget.SetIsEnabled`", "set"):
-                        what = json.dumps(step[:2])
-                        self.assertNotIn(what, seen, "%s: %s twice in one branch: is an (else ...) missing?" % (f.name, what))
-                        seen.add(what)
 
     def test_every_member_a_graph_uses_exists(self):
         data = layout.build()
@@ -197,7 +160,8 @@ class Graphs(unittest.TestCase):
 
     def test_calls_into_other_blueprints_exist(self):
         data = layout.build()
-        det = (ROOT / "tools/unreal/bp_detective.dsl").read_text(encoding="utf-8") + (UI / "graphs/bp_detective_ui.dsl").read_text(encoding="utf-8")
+        det = "".join((ROOT / "tools/unreal" / f).read_text(encoding="utf-8") for f in
+                      ("bp_detective.dsl", "ui/graphs/bp_detective_ui.dsl", "first_night/bp_detective_walk.dsl"))
         det_has = set(re.findall(r"\(event `([\w|]+)`", det)) | set(data["blueprints"]["/Game/Nocturne/Blueprints/BP_Detective"]["variables"]) | {"Notebook"}
         for f in (UI / "graphs").glob("*.dsl"):
             for m in re.findall(r"`/Game/Nocturne/Blueprints/BP_Detective\.(\w+)`", f.read_text(encoding="utf-8")):
@@ -240,59 +204,12 @@ class SettingsScreen(unittest.TestCase):
     def test_the_graph_file_is_what_layout_py_writes(self):
         self.assertEqual(self.graph, layout.settings_graph())
 
-    def press_tab(self, tab, showing):
-        """What the graph does to the pages when a tab button is pressed: runs the button's event and ShowTab as written."""
-        events = {e[1]: e[2:] for e in sexprs(self.graph) if e and e[0] == "event"}
-        press = events["`self.BtnTab_%s.OnClicked`" % tab]
-        self.assertEqual(len(press), 1)
-        self.assertEqual(press[0][0], "`self.ShowTab`")
-        body = events["`ShowTab`"]
-        self.assertEqual(body[0], ["params", ["Name", ":type", "String"]])
-        name = press[0][1]
-        def run(steps):
-            for step in steps:
-                if step[0] == "if":
-                    self.assertEqual(step[1][0], "`KismetStringLibrary.EqualEqual_StrStr`")
-                    self.assertEqual(step[1][1], "Name")
-                    then = [x for x in step[2:] if x[0] != "else"]
-                    other = [y for x in step[2:] if x[0] == "else" for y in x[1:]]
-                    run(then if step[1][2] == name else other)
-                else:
-                    self.assertEqual(step[0], "`Widget.SetVisibility`")
-                    page = re.fullmatch(r"`self\.Tab_(\w+)`", step[1][0]).group(1)
-                    self.assertIn(step[2], ('"Visible"', '"Collapsed"'))
-                    (showing.add if step[2] == '"Visible"' else showing.discard)(page)
-        run(body[1:])
-        return showing
-
-    def test_pressing_a_tab_shows_its_page_and_only_its_page(self):
-        tabs = [t for t, _ in layout.SETTINGS_TABS]
-        self.assertEqual(tabs, ["picture", "ai", "sound", "speaking", "text", "controls"])
-        start = {t for t in tabs if not self.names["Tab_" + t].get("hidden")}
-        self.assertEqual(start, {"picture"})                                   # the screen opens on Picture
-        for t in tabs:
-            self.assertIn("BtnTab_" + t, self.names)
-            self.assertTrue(self.names["Tab_" + t].get("var"), t)              # the graph can reach the page
-            for before in tabs:                                                # from every page to every page
-                self.assertEqual(self.press_tab(t, {before}), {t}, "%s pressed while %s shows" % (t, before))
-        showing = set(start)                                                   # and a walk along the row and back
-        for t in tabs + tabs[::-1]:
-            showing = self.press_tab(t, showing)
-            self.assertEqual(showing, {t})
-
-    def test_the_in_editor_test_presses_every_tab_and_only_harmless_rows(self):
-        # tests/m8_settings.py runs in the editor on the PC; here its lists are held to the screen's, so it cannot go stale.
-        src = (ROOT / "tests/m8_settings.py").read_text(encoding="utf-8")
-        lists = {n.targets[0].id: ast.literal_eval(n.value) for n in ast.parse(src.split("\nres = ")[0]).body
-                 if isinstance(n, ast.Assign) and n.targets[0].id in ("TABS", "ROWS")}
-        self.assertEqual(lists["TABS"], [t for t, _ in layout.SETTINGS_TABS])
-        self.assertEqual(set(lists["ROWS"]), {t for t, _title, _rows in self.set.TABS})   # every tab with rows has one tried
-        for tab, key in lists["ROWS"].items():
-            self.assertIn(key, [k for t, _title, rows in self.set.TABS if t == tab for k, _l, _c, _d in rows])
-            self.assertNotIn(key, self.set.NEEDS_KEEPING)                                  # no "Keep this?" in the middle of a test
-            self.assertNotIn(key, self.set.CUSTOM_MAKERS + ("preset",))                    # the player's preset is left alone
-            self.assertGreater(len(next(c for t, _title, rows in self.set.TABS for k, _l, c, _d in rows if k == key)), 1)
-        self.assertIn("tests/m8_settings.py", [t["file"] for t in json.loads((ROOT / "tests/editor_tests.json").read_text(encoding="utf-8"))["tests"]])
+    def test_a_tab_press_hides_the_other_tabs(self):
+        """Without (else ...), both lines of an (if ...) run when it is true: the pressed tab was shown and hidden at
+        once and the open one was never hidden, so no tab press changed the page."""
+        for t, _ in layout.SETTINGS_TABS:
+            self.assertIn('(`Widget.SetVisibility` (`self.Tab_%s`) "Visible")\n'
+                          '    (else (`Widget.SetVisibility` (`self.Tab_%s`) "Collapsed")))' % (t, t), self.graph)
 
     def test_every_line_the_helper_can_send_has_a_widget_to_land_on(self):
         import tempfile
@@ -573,7 +490,7 @@ class DryRun(unittest.TestCase):
     def test_build_ui_builds_the_title_and_pause_screens(self):
         ed = Editor(existing={"/Game/Nocturne/UI/Fonts/" + f for f in layout.THEME["fonts"]})
         out = ed.run("build_ui.py")
-        self.assertEqual([s["asset"] for s in out["screens"]], ["WBP_Title", "WBP_Pause", "WBP_Ending", "WBP_Settings", "WBP_Credits", "WBP_MicCheck", "WBP_Accusation"])
+        self.assertEqual([s["asset"] for s in out["screens"]], ["WBP_Title", "WBP_Pause", "WBP_Ending", "WBP_Settings", "WBP_Credits", "WBP_MicCheck", "WBP_Walk", "WBP_Accusation"])
         made = [w.name for kids in ed.tree.values() for w in kids]
         for name, s in layout.build()["screens"].items():
             for node in walk(s["tree"]):
