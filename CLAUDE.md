@@ -68,11 +68,15 @@ C:\Users\jacob\nocturne\                 <- this repo: design, plans, agents, to
     PITCH.md       one-page pitch
     looks\         the two candidate looks (M1)
   checkpoints\     M1.md ... M8.md, screenshots in checkpoints\M<n>\
+  data\story\      every written word in the game, as JSON and DataTable CSVs (docs\STORY_TEXT.md is the readable copy)
   tools\           Python and command-line scripts (builds, bulk jobs, tests)  [from M2]
   tests\           automated tests and scripted interrogations               [from M2]
+  reports\, builds\   nightly reports and packaged builds, on the PC only (not in Git)
 
 C:\Users\jacob\Documents\Unreal Projects\Nocturne\   <- the Unreal project (Nocturne.uproject, UE 5.9)
 ```
+
+Build and test: `tools\nightly.cmd` on the PC runs every test, packages Windows and writes `reports\nightly\latest.md`. GitHub runs the Python tests on every pull request. Guide: `docs/BUILD.md`.
 
 Unreal content convention (from M2): `/Game/Nocturne/{Maps,Characters,Environment,Props,Materials,Audio,UI,Blueprints,Data}`. Large binaries go to Diversion, code and text to Git/GitHub.
 

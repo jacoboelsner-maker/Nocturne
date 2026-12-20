@@ -1,0 +1,32 @@
+---,Text
+clock_quarter,[The parlor clock strikes the quarter]
+clock_hour,[The parlor clock strikes {hour}]
+clock_midnight,[The parlor clock strikes midnight]
+clock_tick,[A clock ticking]
+sea_below,"[The sea, below the cliff]"
+crickets,[Crickets]
+crickets_stop,[The crickets stop]
+wind_lemons,[Wind in the lemon trees]
+shutter,[A shutter knocks]
+house_settles,[The house creaks]
+radio_hum,[The radio hums]
+ice_glass,[Ice in a glass]
+glass_set_down,[A glass set down]
+lighter,[A lighter]
+silence,[Silence]
+paper,[Paper]
+door_latch,[A latch lifts]
+door_glass,[Glass shivers in its frame]
+key_lock,[A key turns in a lock]
+steps_tile,[Footsteps on tile]
+steps_shell,[Footsteps on crushed shell]
+steps_rug,"[Footsteps, muffled]"
+chair,[A chair scrapes]
+applause,[Applause]
+applause_stops,[The applause stops]
+laughter_table,[Laughter at the table]
+launch_far,"[A launch engine, far off, coming nearer]"
+launch_arrives,[The engine cuts. Boots on the jetty steps]
+music_score,[Music: piano and a far-off trumpet]
+music_radio,"[Music from the radio, a slow dance band]"
+pause_long,[A long pause]
