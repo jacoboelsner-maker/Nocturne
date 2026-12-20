@@ -72,7 +72,8 @@ for (x0, x1, y0, y1) in AREAS.values():
                 await asyncio.sleep(0)
             p = pawn.get_actor_location()
             stood += 1
-            if pawn.get_movement_component().is_falling() or p.z < 50 or not inside(p):
+            stairhead = -470 <= x <= -390 and 830 <= y <= 910     # M5: the garden steps go down from here, so the player is meant to descend
+            if not stairhead and (pawn.get_movement_component().is_falling() or p.z < 50 or not inside(p)):
                 bad.append((x, y, round(p.x), round(p.y), round(p.z)))
             y += 80
         x += 80

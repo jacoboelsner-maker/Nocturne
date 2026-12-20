@@ -152,7 +152,7 @@ ivy_n = climber('WalkClimber', WX0 + 90, WX1 - 40, 431, 40, 230, W)
 # The lemon bed: a low limestone kerb, dark soil, six trees
 box('LemonBed_Kerb', 1470, BED_Y0, 0, WX1, BED_Y1, 55, LW, W, collide=True)      # too high to step onto
 box('LemonBed_Soil', 1476, BED_Y0 + 6, 55, WX1 - 6, BED_Y1 - 6, 56, 'MI_Soil_Dark', W, shadow=False)
-TREES_X = (1620, 1860, 2100, 2340, 2580, 2820)       # the last stands clear of the pergola
+TREES_X = (1740, 1920, 2120, 2340, 2580, 2820)       # first tree moved east: at 1620 its leaves hid the ashtray (first editor run)       # the last stands clear of the pergola
 for k, x in enumerate(TREES_X):
     tree('WalkLemon_%d' % k, x, (BED_Y0 + BED_Y1) / 2.0, 55, LEMON_TREE_H, k, W)
 # South: balustrade on the cliff edge, and the short return that closes the terrace's south-east corner
