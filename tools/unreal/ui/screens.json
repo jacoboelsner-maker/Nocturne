@@ -5572,7 +5572,16 @@
    "variables": {
     "Accused": "String",
     "AccusedName": "String",
-    "Request": "object:Object"
+    "Request": "object:Object",
+    "Picks": "String",
+    "PickAt": "Integer",
+    "PickRequest": "object:Object",
+    "Laid1": "String",
+    "Laid2": "String",
+    "Laid3": "String",
+    "LaidName1": "String",
+    "LaidName2": "String",
+    "LaidName3": "String"
    },
    "events": [
     [
@@ -5597,6 +5606,21 @@
     ],
     [
      "BtnBack",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnPickPrev",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnPickNext",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnLay",
      "OnClicked",
      "Button"
     ],
@@ -5916,8 +5940,120 @@
               "var": true,
               "style": "type_big",
               "field": "paper",
-              "height": 300,
+              "height": 210,
               "hint": "How did they do it, when, and why?"
+             },
+             {
+              "type": "TextBlock",
+              "name": "AttachHead",
+              "slot": {
+               "pad": [
+                0,
+                18,
+                0,
+                8
+               ]
+              },
+              "text": "Lay notebook entries beside your words",
+              "style": "p_caps"
+             },
+             {
+              "type": "HorizontalBox",
+              "name": "PickRow",
+              "children": [
+               {
+                "type": "Button",
+                "name": "BtnPickPrev",
+                "var": true,
+                "slot": {
+                 "v": "center"
+                },
+                "btn": "paper_quiet",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnPickPrevLabel",
+                  "var": true,
+                  "text": "Earlier",
+                  "style": "p_small"
+                 }
+                ]
+               },
+               {
+                "type": "Button",
+                "name": "BtnPickNext",
+                "var": true,
+                "slot": {
+                 "pad": [
+                  8,
+                  0,
+                  16,
+                  0
+                 ],
+                 "v": "center"
+                },
+                "btn": "paper_quiet",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnPickNextLabel",
+                  "var": true,
+                  "text": "Later",
+                  "style": "p_small"
+                 }
+                ]
+               },
+               {
+                "type": "TextBlock",
+                "name": "PickTitle",
+                "var": true,
+                "slot": {
+                 "v": "center",
+                 "pad": [
+                  0,
+                  0,
+                  16,
+                  0
+                 ]
+                },
+                "text": "",
+                "style": "p_body"
+               },
+               {
+                "type": "Button",
+                "name": "BtnLay",
+                "var": true,
+                "slot": {
+                 "v": "center"
+                },
+                "btn": "paper",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnLayLabel",
+                  "var": true,
+                  "text": "Lay it down, or take it back",
+                  "style": "btn_dark"
+                 }
+                ]
+               }
+              ]
+             },
+             {
+              "type": "TextBlock",
+              "name": "LaidList",
+              "var": true,
+              "slot": {
+               "pad": [
+                0,
+                10,
+                0,
+                0
+               ]
+              },
+              "text": "",
+              "style": "p_italic",
+              "wrap": true
              },
              {
               "type": "TextBlock",
@@ -6040,6 +6176,22 @@
                 "wrap": true
                }
               ]
+             },
+             {
+              "type": "TextBlock",
+              "name": "SayLaid",
+              "var": true,
+              "slot": {
+               "pad": [
+                0,
+                12,
+                0,
+                0
+               ]
+              },
+              "text": "",
+              "style": "p_italic",
+              "wrap": true
              },
              {
               "type": "TextBlock",

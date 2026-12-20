@@ -83,9 +83,10 @@ HINTS = None                        # which teaching lines this player has seen 
 SETTINGS = None                     # the player's settings (settings.py); made on first use
 FRAMES = None                       # the frame record (frames.py); made on first use, off unless asked for
 SAVES = None                        # the saved night (saves.py). None: nothing is kept; see start_saving
+MAX_ATTACHED = 3                    # notebook lines laid beside an accusation through the game's door (the screen has three places)
 MAX_BODY = 64 * 1024
 MAX_GAMES = 8                       # the game plays one night at a time; past this the one used longest ago is dropped
-BP_READS = ("/bp/notebook", "/bp/items", "/bp/entries", "/bp/shown", "/bp/case")       # they show a night, and change nothing
+BP_READS = ("/bp/notebook", "/bp/items", "/bp/entries", "/bp/shown", "/bp/case", "/bp/attachable")       # they show a night, and change nothing
 BP_CHANGES = ("/bp/link", "/bp/accuse", "/bp/accuse/say", "/bp/observe", "/bp/silence")                                 # they wait for the night's lock
 
 
@@ -498,6 +499,8 @@ class Handler(BaseHTTPRequestHandler):
             return bridge_ui.shown(engine, q.get("suspect", ""))
         if url.path == "/bp/case":
             return bridge_ui.case_status(engine)
+        if url.path == "/bp/attachable":
+            return bridge_ui.attachable(engine)
         return bridge.items(engine)
 
     def _bp_change(self, url, q: dict, text: str, engine) -> str:
@@ -510,7 +513,7 @@ class Handler(BaseHTTPRequestHandler):
             if q.get("accused") not in case.SUSPECTS:
                 return bridge.line("refused", "name one of the three")
             # &attached=C12,E1c: notebook lines laid beside the words (the judge drops any that are not held)
-            attached = [i for i in q.get("attached", "").split(",") if i in case.ITEMS]
+            attached = [i for i in q.get("attached", "").split(",") if i in case.ITEMS][:MAX_ATTACHED]
             return bridge.accuse(engine, q["accused"], text, attached)
         if url.path == "/bp/silence":
             return bridge.silence(engine)
@@ -655,6 +658,34 @@ def warm_up() -> None:
             pass
 
 
+def use_test_settings(test: bool, folder: str = "") -> str:
+    """Where this helper keeps settings.json and the files beside it. A helper started for the automated
+    tests (--test) must never write the player's own folder (%APPDATA%\\Nocturne): a scripted press on the
+    Settings screen changed Jacob's real settings. `--settings <folder>` names one; with --test and none
+    named (and NOCTURNE_SETTINGS_DIR not already set) a temporary folder is made. Returns the folder in
+    use, or "" for the player's own. Saved AI keys are not files and are not moved by this."""
+    import os
+    import shutil
+    import tempfile
+    from . import keystore
+    if folder:
+        os.environ[keystore.SETTINGS_DIR_ENV] = folder
+    elif test and not os.environ.get(keystore.SETTINGS_DIR_ENV, "").strip():
+        own = keystore.settings_dir()
+        made = tempfile.mkdtemp(prefix="nocturne-test-")
+        # Which AI the player chose comes along as a copy, so a live test still talks to the service they
+        # set up; whatever the test then changes stays in the copy.
+        try:
+            shutil.copyfile(own / "ai_settings.json", os.path.join(made, "ai_settings.json"))
+        except OSError:
+            pass                            # none chosen yet
+        os.environ[keystore.SETTINGS_DIR_ENV] = made
+    chosen = os.environ.get(keystore.SETTINGS_DIR_ENV, "").strip()
+    if chosen:
+        print(f"Settings are kept in {chosen} (not the player's own folder)", flush=True)
+    return chosen
+
+
 def main():
     global PROVIDER, STUBS, PROVIDER_NAME, TEST_ROUTES
     ap = argparse.ArgumentParser(description="Nocturne suspect brain server (this PC only).")
@@ -665,9 +696,12 @@ def main():
     ap.add_argument("--test", action="store_true", help="answer /give, which puts items straight into a notebook (tests only)")
     ap.add_argument("--save", default="", help="keep the night in this file instead of the player's own folder")
     ap.add_argument("--no-save", action="store_true", help="keep nothing on disk")
+    ap.add_argument("--settings", default="", help="keep settings, hints and achievements in this folder instead of the player's own "
+                                                   "(with --test and no folder named, a temporary one is made)")
     ap.add_argument("--frame-log", action="store_true", help="record how smoothly the game draws (frames.py); also NOCTURNE_FRAME_LOG=1")
     args = ap.parse_args()
     TEST_ROUTES = args.test
+    use_test_settings(args.test, args.settings)
     STUBS = [i.strip() for i in args.stub.split(",") if i.strip()]
     PROVIDER_NAME = args.provider
     if STUBS:

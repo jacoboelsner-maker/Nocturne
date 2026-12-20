@@ -671,6 +671,12 @@ Jacob's first hand test: the game should default to a headset and speech. The sp
 - Jacob does not want to be asked about calls of this size, so the five left open in part 1 were made for a first-time player and written down as D50: the clock reads 06:10 once a verdict is given; a thing a suspect brings up unasked counts as asked about (Enzo's card); the joining lesson waits for two usable lines; saying nothing is refused before 06:00; "The garden steps" has its words and "The hall" is gone.
 - Helper and story data only; tables and `docs/STORY_TEXT.md` regenerated. **Not proven:** on stand-in models. PC: nothing to rerun except the story import when it next runs (one UI string changed).
 
+## 2026-12-20 — Cloud thread: bug hunt, part 4 (lines beside the accusation, D51; tests out of the player's settings)
+
+- The accusation's second step has a picker: Earlier / Later through the notebook lines that can be laid down, one button to lay the line on show or take it back, three places, and the read-back names them. Only those ids are sent (`&attached=`); the helper lists what can be laid at `/bp/attachable` and takes three at most through the game's door.
+- A helper started with `--test` (the editor's own, `tools/unreal/init_unreal.py`, and `tools\start_brain.ps1 -Test`) wrote `settings.json`, hints and achievements into the player's real folder, so a scripted press on the Settings screen changed Jacob's settings. It now keeps them in a temporary folder (`NOCTURNE_SETTINGS_DIR`, or `--settings <folder>`), with a copy of which AI the player chose so live tests still reach it. Saved AI keys are in Windows' own store and are not touched by this.
+- **Not proven:** the picker has not run in Unreal. **PC queue:** restart the editor's helper (so `--test` takes the new folder); run `tools/unreal/build_ui.py` and `tools/unreal/ui/apply_graphs.ps1` for WBP_Accusation (ten new variables, six new widgets); then check: step two lists notebook lines, a fourth line is refused in words, the read-back names what was laid, and Jacob's `%APPDATA%\Nocturne\settings.json` keeps its date after a test run.
+
 ## 2026-12-20 — Cloud thread: the grey before dawn lifts (M6-P2, D43, after the PC's first look)
 
 - The PC saw it: at clock 395 (05:45) the grey grade only took colour out, the sky stayed black and the terrace read darker than at 23:10. Cause: the moon is the sky atmosphere's only light and the data dimmed it from 1.0 to 0.5 lux over the last hour, and the grey grade had no lift.
