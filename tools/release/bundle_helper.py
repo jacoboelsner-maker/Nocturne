@@ -160,6 +160,8 @@ def copy_app(dest: Path) -> int:
         n += 1
     # The helper reads the written story (notebook lines, the three teaching lines): tools/story and its data.
     story = [REPO / "tools" / "story" / "__init__.py"] + sorted((REPO / "data" / "story").glob("*.json"))
+    # ... and the light and the air of the night (tools/suspect_brain/atmosphere.py): data/night.
+    story += sorted((REPO / "data" / "night").glob("*.json"))
     for f in story:
         target = dest / f.relative_to(REPO)
         target.parent.mkdir(parents=True, exist_ok=True)

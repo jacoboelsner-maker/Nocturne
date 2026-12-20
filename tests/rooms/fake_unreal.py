@@ -108,10 +108,14 @@ class FakeActor(object):
         self.props, self.parent, self.hidden = {}, None, False
         self.static_mesh_component = FakeComponent()
         self.light_component = self.point_light_component = self.component = self.static_mesh_component
+        self.audio_component = self.static_mesh_component          # an AmbientSound's (place_night.py)
         self.settings = MagicMock()
 
     def set_actor_scale3d(self, v):
         self.scale = Vector(v.x, v.y, v.z)
+
+    def get_actor_scale3d(self):
+        return Vector(self.scale.x, self.scale.y, self.scale.z)
 
     def set_actor_label(self, s):
         self.label = s
@@ -407,7 +411,7 @@ def make(world):
     u.get_editor_subsystem = lambda c: subs[c]
     for k in ('PointLight', 'DirectionalLight', 'SkyLight', 'SkyAtmosphere', 'ExponentialHeightFog', 'PostProcessVolume',
               'PlayerStart', 'NavMeshBoundsVolume', 'TargetPoint', 'SpotLight', 'RectLight', 'StaticMeshActor', 'CineCameraActor',
-              'LevelSequence', 'MovieSceneCameraCutTrack', 'MovieScene3DTransformTrack', 'MovieSceneFloatTrack',
+              'AmbientSound', 'LevelSequence', 'MovieSceneCameraCutTrack', 'MovieScene3DTransformTrack', 'MovieSceneFloatTrack',
               'MovieSceneFadeTrack', 'MovieSceneVisibilityTrack'):
         setattr(u, k, type(k, (), {'_kind': k}))
 

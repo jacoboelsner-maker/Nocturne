@@ -1,7 +1,9 @@
 ; BP_Detective additions for the clock of the night (tools/suspect_brain/clock.py, docs/CLOCK.md).
 ; Write onto /Game/Nocturne/Blueprints/BP_Detective AFTER ui/graphs/bp_detective_ui.dsl, whose ReceiveBeginPlay
 ; starts the two-second timer on AskClock (tools/unreal/clock/apply_clock.ps1 does it). NOT yet run in the editor.
-; Variables (apply_clock.ps1 adds them): ClockRequest (HttpRequestProxyObject, held as Object), bLastCall (Boolean).
+; Variables (apply_clock.ps1 adds them): ClockRequest (HttpRequestProxyObject, held as Object), bLastCall, bNightSeen (Boolean).
+; fresh is 1 until an answer has carried the hour's light: on such an asking the helper sends it whole
+; (tools/suspect_brain/atmosphere.py), and BP_NocturneGameMode.NightRow sets it (tools/unreal/night/).
 ;
 ; AskClock tells the helper where the player stands and is told the time. The helper works out the room, counts a
 ; minute for a change of room, and answers with lines:
@@ -17,7 +19,7 @@
   (bind (kx ky _kz) (`KismetMathLibrary.BreakVector` (`Actor.K2_GetActorLocation` self)))
   (bind kbusy (or (or (`Actor.bHidden` self) (`/Game/InspectionSystemPro/Blueprints/Player/BP_InspectionCharacterComponent.bInspectionMenuOpen` (`self.InspectionCharacter`))) (`Widget.IsVisible` (`/Game/Nocturne/UI/WBP_Notebook.Panel` (`self.Notebook`)))))
   (bind kreq (`HttpRequestProxyObject.CreateHttpRequestProxyObject`
-    (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`/Game/Nocturne/Blueprints/BP_NocturneGameMode.BrainUrl` kgm) "/bp/clock?game=") (`/Game/Nocturne/Blueprints/BP_NocturneGameMode.GameId` kgm)) "&x=") (`KismetStringLibrary.Conv_DoubleToString` kx)) "&y=") (`KismetStringLibrary.Conv_DoubleToString` ky)) "&walking=") (`KismetMathLibrary.SelectString` "0" "1" kbusy))
+    (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`/Game/Nocturne/Blueprints/BP_NocturneGameMode.BrainUrl` kgm) "/bp/clock?game=") (`/Game/Nocturne/Blueprints/BP_NocturneGameMode.GameId` kgm)) "&x=") (`KismetStringLibrary.Conv_DoubleToString` kx)) "&y=") (`KismetStringLibrary.Conv_DoubleToString` ky)) "&walking=") (`KismetMathLibrary.SelectString` "0" "1" kbusy)) "&fresh=") (`KismetMathLibrary.SelectString` "0" "1" (`self.bNightSeen`)))
     "POST" (make `HttpHeader`) ""))
   (set `self.ClockRequest` kreq)
   (add `HttpRequestProxyObject.OnRequestComplete` kreq (delegate `OnClock`)))
@@ -28,8 +30,13 @@
     (bind ogm (cast `/Game/Nocturne/Blueprints/BP_NocturneGameMode` (`GameplayStatics.GetGameMode`)))
     ; the same test AskClock sends as walking: the last call never opens over an interview, a clue held up or the notebook
     (bind obusy (or (or (`Actor.bHidden` self) (`/Game/InspectionSystemPro/Blueprints/Player/BP_InspectionCharacterComponent.bInspectionMenuOpen` (`self.InspectionCharacter`))) (`Widget.IsVisible` (`/Game/Nocturne/UI/WBP_Notebook.Panel` (`self.Notebook`)))))
+    ; once an answer has carried the hour (a moon row), the level has been told it: fresh goes to 0 (AskClock)
+    (if (`KismetStringLibrary.Contains` Response "<br>moon<t>" false false)
+      (set `self.bNightSeen` true))
     (for orow (`KismetStringLibrary.ParseIntoArray` Response "<br>" true)
       (bind of (`KismetStringLibrary.ParseIntoArray` orow "<t>" false))
+      ; the hour's light and air: every row goes to the game mode, which sets what it knows (bp_gamemode_night.dsl)
+      (`/Game/Nocturne/Blueprints/BP_NocturneGameMode.NightRow` ogm of)
       (if (and (`KismetStringLibrary.EqualEqual_StrStr` (`KismetArrayLibrary.Array_Get` of 0) "clock") (> (`KismetArrayLibrary.Array_Length` of) 7))
         (set `/Game/Nocturne/Blueprints/BP_NocturneGameMode.NightMinutes` ogm (`KismetStringLibrary.Conv_StringToDouble` (`KismetArrayLibrary.Array_Get` of 1)))
         (set `/Game/Nocturne/Blueprints/BP_NocturneGameMode.Phase` ogm (`KismetArrayLibrary.Array_Get` of 3))

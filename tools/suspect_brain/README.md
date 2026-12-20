@@ -155,6 +155,10 @@ time, the room, and the chimes and captions that are due. From 06:00 the servers
 
     python -m unittest tests.test_clock
 
+The same answer carries the hour's light and air (`atmosphere.py`, data in `data/night/atmosphere.json`, guide
+`docs/NIGHT_LIGHT.md`): rows for the moon, the candles, the grade, the fog, the sea and the sounds, each sent only
+when it has changed since that game last asked. `fresh=1` on the request asks for everything.
+
 ## Events the game receives
 
 | Event | Fields | Use |
