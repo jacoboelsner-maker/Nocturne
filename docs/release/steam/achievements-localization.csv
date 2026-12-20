@@ -1,0 +1,29 @@
+api_name,field,english
+ACH_FIRST_WORDS,name,Good Evening
+ACH_FIRST_WORDS,description,Put your first question to a guest.
+ACH_FIRST_LOOK,name,A Closer Look
+ACH_FIRST_LOOK,description,Examine something in the villa.
+ACH_WHOLE_TABLE,name,The Whole Table
+ACH_WHOLE_TABLE,description,Speak to all three guests.
+ACH_FIRST_LINK,name,Two and Two
+ACH_FIRST_LINK,description,Connect two lines in the notebook that belong together.
+ACH_ON_THE_CONTRARY,name,On the Contrary
+ACH_ON_THE_CONTRARY,description,Put a contradiction in front of a guest.
+ACH_SMALL_CORRECTION,name,A Small Correction
+ACH_SMALL_CORRECTION,description,Hear a guest change their story.
+ACH_EVERYONE,name,Everyone Has Something
+ACH_EVERYONE,description,Hear all three guests change their stories.
+ACH_LOCKED_ROOM,name,The Locked Room
+ACH_LOCKED_ROOM,description,Open a door that was closed to you.
+ACH_LOOSE_ENDS,name,Loose Ends
+ACH_LOOSE_ENDS,description,Make every connection the notebook allows.
+ACH_FULL_NOTEBOOK,name,Nothing Left to Ask
+ACH_FULL_NOTEBOOK,description,Fill the notebook. Every line of it.
+ACH_ACCUSED,name,Before the Launch
+ACH_ACCUSED,description,Name someone before the police arrive.
+ACH_RIGHT_NAME,name,The Right Name
+ACH_RIGHT_NAME,description,See the right person taken away at dawn.
+ACH_THE_TRUTH,name,The Truth
+ACH_THE_TRUTH,description,Tell it so well there is nothing left to deny.
+ACH_ONE_BREATH,name,In One Breath
+ACH_ONE_BREATH,description,Reach the truth with your first accusation.

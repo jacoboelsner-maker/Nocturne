@@ -79,6 +79,10 @@ Three additions from Jacob later the same day, all part of D13:
 
 **D36 — 2026-12-20 — With no key, the suspects run free on the player's PC through Ollama.** Jacob asked for the on-device AI in place of a key for his own play and installed Ollama on the PC; the PC session pulled `gemma4:12b` (about 8 GB). So the no-key route of D13, which until now pointed at an on-device AI that did not exist, is real: no key saved means Ollama on this PC answers, with that model, at no cost and with no account. A saved key still takes over (D13 stands). The route uses Ollama's own chat format with thinking off, asks for 8,192 tokens of memory, loads the model when the helper starts and never makes a question wait for a load (`tools/suspect_brain/providers/ollama.py`, README section "The free AI on this PC"). The guard, the notebook and the crack rules are unchanged, and a locked secret is still not in the prompt. **Not decided here, for Jacob:** how a player who is not Jacob gets Ollama and the model. Today they install Ollama and run one command themselves, and the cards say so. Shipping or downloading it from inside the game is a separate choice (size, licences of Ollama and of the model, and the team rule against installing software). **Not proven:** how well this model plays a suspect, the wait before the first word, and 60 fps with the model loaded beside the game; D16's guess of a 12 GB graphics card stands until measured. If gemma4:12b fails the interrogation suite the default model is one line (`DEFAULT_MODEL`). *By: the on-device thread, on Jacob's instruction relayed by the coordinator; the PC session measured the three faults the route answers.*
 
+**D37 — 2026-12-20 — Steam achievements go in (was proposal P10).** Jacob lifted the approval gates on 2026-12-20 ("If you can do it do it... Forget what I said about my permission for phases"), and the director asked for them to be wired. Fourteen, each marking a step of the loop itself (a first question, a first look, a good connection, a changed story, the accusation); three are hidden, and no wording names a guest or hints at the solution. Nothing is asked of the player and nothing is added to a screen; the game plays the same without Steam. The list is `data/steam/achievements.json`, the rules are in the helper (`tools/suspect_brain/achievements.py`, `POST /bp/achievements`), and the files Steam takes are generated into `docs/release/steam/`. Still owed: the Unreal side (the engine's Steam plugin and one call), which waits for Jacob's Steamworks account and app id, a sign-up and a fee that are his alone. If he would rather not have them, deleting the module, its route and `tests/test_achievements.py` removes them whole. Guide: `docs/release/ACHIEVEMENTS.md`. *By: director, relayed by the coordinator.*
+
+**D38 — 2026-12-20 — Players' problem reports go to a pinned Steam discussion and one mail address.** `Report a problem.cmd` makes a zip and sends nothing; the player posts in the pinned discussion or mails the zip. The mail address is a placeholder until Jacob makes one for the game, so none is written into the tool or the store draft yet. No hosted crash service for release, and no issues on the public repository, which also holds the solution. *By: director, relayed by the coordinator, on this thread's recommendation.*
+
 ## Due before M4
 **Suspect-AI runtime options with costs:** done. Written as proposal P1 below, decided by Jacob as D16, then replaced by D13 (the player's own key).
 
@@ -86,15 +90,9 @@ Three additions from Jacob later the same day, all part of D13:
 
 ## Proposals (waiting for Jacob)
 
-### P5 — 2026-12-20 — A save, so a player can stop and come back
+### P11 — 2026-12-20 — May a problem report hold the last things said
 
-**Decided and built: see D35.**
-
-**Note, not a proposal (P4, the typefaces, was decided as D-UI1 above):** `docs/AI_KEY_SETUP.md` shows the key screen's main button in red. STYLE.md keeps red for the accusation and for contradictions, so the UI scripts make that button amber. Details in `docs/UI_SPEC.md`.
-
-### P3 — 2026-12-19 — How the released game carries the suspect brain
-
-**Status: answered by D20 (the helper ships with its own Python beside the game), made by the builds thread as director under D25; Jacob can still overrule it.** In development the brain is a Python program started by the editor. A player has no Unreal editor and no Python. Options: (A) ship a small helper program next to the game, started and stopped by the game (needs a packaging tool or Python's official embeddable files added to the build: a download Jacob would approve); (B) rewrite the rules inside the game in C++ (needs C++ build tools on this PC, which D8 rules out today); (C) rewrite them in Blueprints (weeks of work, hard to test, and the 241-turn interrogation suite would no longer test what ships). The director recommends A: the tested code is the shipped code. To decide before M8, sooner if a packaged test build is wanted.
+**Status: waiting for Jacob. Nothing is built for it.** A wrong or broken answer from a suspect cannot be looked into without the words. The helper keeps no conversation text for reports today, and `docs/release/HELPER_BUNDLE.md` promises that. The proposal: the helper keeps the last twenty exchanges in a file on the player's PC only, and the report tool asks before adding it. *Recommended: yes, asked each time, off unless the player says yes.* Where reports go is decided (D38). Details: `docs/release/BUG_REPORTS.md`.
 
 ### P9 (was the voice thread's P6) — 2026-12-20 — An acted online voice on the player's own Google key
 

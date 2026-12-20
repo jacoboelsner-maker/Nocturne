@@ -7,11 +7,12 @@ Decision D20. The suspects' minds are the Python program in `tools/suspect_brain
 ```
 Nocturne\
   Play Nocturne.cmd        what the player starts (a store's Play button runs the same line)
+  Report a problem.cmd     gathers logs and crash files into a zip on the Desktop; sends nothing (BUG_REPORTS.md)
   Nocturne.exe             the game
   Nocturne\ Engine\        the game's own folders
   Helper\
     python\                Python 3.14, the Python Software Foundation's own Windows package
-    app\                   tools/suspect_brain and the launcher (launch.py)
+    app\                   tools/suspect_brain, the launcher (launch.py) and the report tool (report.py)
     site\                  Anthropic's SDK and the 15 libraries it needs (the Claude route)
     licenses\              the licence of everything in Helper
     manifest.json          exactly what went in, with versions and checksums
