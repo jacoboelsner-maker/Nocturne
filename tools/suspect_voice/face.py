@@ -90,7 +90,7 @@ GESTURE = {
     "bite_nail":        [("gazePitch", -6, 0.0, 0.15, 0.50, 0.20)],
 }
 # Gestures with nothing for the face to do: hands and props only.
-BODY_ONLY = {"turn_glass", "lower_hand", "hands_on_knees", "turn_lighter", "light_cigarette", "tap_ash", "open_hand"}
+BODY_ONLY = {"turn_glass", "lower_hand", "hands_on_knees", "turn_lighter", "light_cigarette", "tap_ash", "open_hand", "smooth_gown", "step_forward", "hands_still"}
 
 # The jolt of being caught: over in half a second, and the same in every face. How much
 # shows is the suspect's `leak` (casting.py): Nico cannot hide it, Enzo's is the size of a breath.
