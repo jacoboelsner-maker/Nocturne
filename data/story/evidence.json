@@ -1,0 +1,721 @@
+{
+  "about": "SPOILERS. Every examinable thing in Nocturne: what is on it, what the detective sees, what the notebook writes, and the questions it points to. Facts come from docs/CASE.md; places and notebook wording from docs/EVIDENCE.md; object text from docs/PROPS_TEXT.md. This file adds wording only. Checked by tests/test_story_text.py.",
+  "version": 1,
+  "rules": {
+    "pages": "For a readable object, pages are shown in order. An Italian page is followed by its English reading (reading: true), the same two-page convention the parlor already uses for C01 and C02.",
+    "available": "start | flag:STUDY_OPEN | flag:ASHTRAY | lucia:L1 | lucia:L2 | nico:N1 | nico:N4 | enzo:asked_card | interview:enzo | interview:nico. Flags and layers are the ones in tools/suspect_brain.",
+    "ask": "Each line names one person and a subject. It never names a conclusion. 'anyone' is used only where docs/EVIDENCE.md already does. An ask line with requires is shown under the entry only once those tokens hold (has:C06 = that entry is in the notebook), so the notebook never hands the player something a suspect has not yet said.",
+    "status": "canon = already in CASE.md and EVIDENCE.md. proposed = new dressing that adds no clue; it waits for sign-off (DECISIONS.md P3). tools.story.evidence() leaves it out unless asked; the CSVs carry every row with a Status column so the game can filter."
+  },
+  "items": [
+    {
+      "id": "C01",
+      "clue": "C01",
+      "status": "canon",
+      "title": "The programme",
+      "kind": "document",
+      "form": "printed",
+      "room": "parlor",
+      "place": "On the card table. Other copies on the drinks table and an armchair.",
+      "available": "start",
+      "look": "A cream card, folded once. Letterpress, black, one line in deep blue. Printed in Florence for the house.",
+      "pages": [
+        {
+          "lang": "it",
+          "text": "CASA VALE\n\nDELITTO A VILLA NOTTURNA\nOttava edizione\n\nIsola di Vale\nSabato 18 agosto 1962\n\nPROGRAMMA DELLA SERATA\n\n20:00   Cena in terrazza. Si pescano le carte.\n\n21:30   La vittima si ritira nello studio.\n\n22:45   L'Assassino spegne le luci: cinque minuti di buio.\n\n23:00   La scoperta: la vittima, strangolata con la sciarpa rossa, riversa sulla scrivania.\n\n24:00   La soluzione."
+        },
+        {
+          "lang": "en",
+          "reading": true,
+          "text": "The evening's programme.\n\n20:00. Dinner on the terrace. The cards are drawn.\n\n21:30. The victim retires to the study.\n\n22:45. The Assassin cuts the lights. Five minutes of darkness.\n\n23:00. The discovery: the victim, strangled with the red scarf, slumped across the desk.\n\nMidnight. The solution."
+        }
+      ],
+      "notebook": "The game's programme. The murder was scheduled, to the minute.",
+      "ask": [
+        {
+          "to": "anyone",
+          "about": "where were you at 22:45?"
+        },
+        {
+          "to": "enzo",
+          "about": "who knew the schedule?"
+        }
+      ],
+      "must_not_say": [
+        "Enzo",
+        "Rinaldi",
+        "Duvall",
+        "Parigi",
+        "Paris",
+        "ladro",
+        "thief"
+      ]
+    },
+    {
+      "id": "C02",
+      "clue": "C02",
+      "status": "canon",
+      "title": "The role cards",
+      "kind": "document",
+      "form": "printed",
+      "room": "parlor",
+      "place": "On the card table: three cards. The fourth is not there.",
+      "available": "start",
+      "look": "Stiff cards, ivory face, midnight-blue back with a small gold perfume stopper. One title on each. The corners are soft: the same deck every year.",
+      "pages": [
+        {
+          "lang": "it",
+          "text": "LA VEDOVA\n\nIL TESTIMONE\n\nL'ISPETTORE"
+        },
+        {
+          "lang": "en",
+          "reading": true,
+          "text": "Three role cards.\n\nThe Widow. The Witness. The Inspector.\n\nThere were four at dinner. The Assassin's card is not on the table. Nothing on these says who drew which."
+        }
+      ],
+      "notebook": "The role cards. Three lie here. Someone still holds the Assassin.",
+      "ask": [
+        {
+          "to": "anyone",
+          "about": "which card did you draw?"
+        },
+        {
+          "to": "enzo",
+          "about": "your part in the game"
+        }
+      ],
+      "must_not_say": [
+        "Enzo",
+        "Rinaldi",
+        "Lucia",
+        "Nico",
+        "Duvall",
+        "Paris"
+      ]
+    },
+    {
+      "id": "C02_ASSASSINO",
+      "clue": "C02",
+      "status": "canon",
+      "title": "The Assassin's card",
+      "kind": "document",
+      "form": "printed",
+      "room": "parlor",
+      "place": "In Enzo's breast pocket. He takes it out and shows it when asked about his card or his part in the game.",
+      "available": "enzo:asked_card",
+      "look": "The fourth card of the deck, held between two fingers. Same ivory face, same blue back. No mark, no bent corner, nothing to tell it from the others but the word.",
+      "pages": [
+        {
+          "lang": "it",
+          "text": "L'ASSASSINO"
+        },
+        {
+          "lang": "en",
+          "reading": true,
+          "text": "The Assassin.\n\nHe shows it without being pressed. By the programme, the Assassin is the one who cuts the lights."
+        }
+      ],
+      "notebook": "Enzo holds the Assassin's card. He shows it, amused.",
+      "ask": [
+        {
+          "to": "enzo",
+          "about": "what the Assassin does at 22:45"
+        }
+      ],
+      "must_not_say": [
+        "Duvall",
+        "Paris",
+        "rigged",
+        "truccat"
+      ]
+    },
+    {
+      "id": "C03",
+      "clue": "C03",
+      "status": "canon",
+      "title": "Enzo's cufflinks",
+      "kind": "worn",
+      "room": "parlor",
+      "place": "On Enzo, in any close interview shot.",
+      "available": "interview:enzo",
+      "look": "Plain black onyx in a thin silver rim. Sober for a white dinner jacket, and very clean.",
+      "notebook": "Enzo wears plain onyx cufflinks.",
+      "ask": [
+        {
+          "to": "lucia",
+          "about": "what did Enzo wear at dinner?",
+          "requires": [
+            "has:C06"
+          ]
+        }
+      ],
+      "must_not_say": [
+        "changed",
+        "gold",
+        "stopper"
+      ]
+    },
+    {
+      "id": "C05",
+      "clue": "C05",
+      "status": "canon",
+      "title": "The red silk scarf",
+      "kind": "object",
+      "room": "study",
+      "place": "On the body, at the neck.",
+      "available": "flag:STUDY_OPEN",
+      "look": "The game's red scarf, where the programme said it would be. But the silk is twisted to a cord and has bitten in, and the marks under it are real. Close to, it carries a man's scent: leather, smoke, and something bright and bitter, like peel.",
+      "notebook": "The scarf from the game. It was really used. It smells of a man's cologne.",
+      "ask": [
+        {
+          "to": "nico",
+          "about": "what is this scent?"
+        }
+      ],
+      "must_not_say": [
+        "Enzo",
+        "Cuoio Nero",
+        "birch",
+        "bergamot"
+      ]
+    },
+    {
+      "id": "C06",
+      "clue": "C06",
+      "status": "canon",
+      "title": "A gold cufflink",
+      "kind": "object",
+      "room": "study",
+      "place": "On the floor under the desk, against the leg.",
+      "available": "flag:STUDY_OPEN",
+      "look": "Small and heavy. Gold, shaped like the stopper of a perfume bottle. The post is bent and a thread of white cotton is still caught in it. It did not fall off. It was pulled.",
+      "notebook": "A gold cufflink, torn off. Shaped like a perfume stopper.",
+      "ask": [
+        {
+          "to": "nico",
+          "about": "have you seen this before?"
+        },
+        {
+          "to": "lucia",
+          "about": "who wore these at dinner?"
+        },
+        {
+          "to": "enzo",
+          "about": "is this yours?"
+        }
+      ],
+      "must_not_say": [
+        "Enzo's",
+        "Rinaldi",
+        "two pairs",
+        "1959"
+      ]
+    },
+    {
+      "id": "C07",
+      "clue": "C07",
+      "status": "canon",
+      "title": "The brandy glass",
+      "kind": "object",
+      "room": "study",
+      "place": "On the desk, on the visitor's side, beside the decanter. Present only after Lucia has admitted her visit (L1).",
+      "available": "lucia:L1",
+      "look": "A balloon glass with a finger of brandy left in it. Red lipstick on the rim. On this side of the desk the air is sweet and heavy: tuberose.",
+      "notebook": "A glass with red lipstick. Someone wearing tuberose sat here.",
+      "ask": [
+        {
+          "to": "lucia",
+          "about": "your visit to the study"
+        }
+      ],
+      "must_not_say": [
+        "cheque",
+        "letter",
+        "debt"
+      ]
+    },
+    {
+      "id": "C08",
+      "clue": "C08",
+      "status": "canon",
+      "title": "A carbon copy",
+      "kind": "document",
+      "form": "typed",
+      "room": "study",
+      "place": "The top sheet in the letter file on the desk.",
+      "available": "flag:STUDY_OPEN",
+      "look": "Thin copy paper, two punch holes, a blue-black carbon impression gone soft at the edges. Typed on the Olivetti: the small e sits a little high. Unsigned, as carbons are. The signed original is not in the room.",
+      "pages": [
+        {
+          "lang": "en",
+          "text": "Isola di Vale, 18 August 1962\n\nSignor Nico Serra\n\nCaro Nico,\n\nNocturne will be presented in October as the work of Arturo Vale. No other name will appear on it, in print or in conversation. That includes yours.\n\nYour contract with Casa Vale ends on 31 December 1962. It will not be renewed. You will be paid to the last day.\n\nYou have a fine nose. Find a house that needs one.\n\nA. V."
+        }
+      ],
+      "notebook": "A carbon of a letter to Nico Serra, dated today. The original is gone.",
+      "ask": [
+        {
+          "to": "nico",
+          "about": "this letter"
+        },
+        {
+          "to": "nico",
+          "about": "when did you last see Arturo?"
+        }
+      ],
+      "must_not_say": [
+        "Enzo",
+        "Rinaldi",
+        "Duvall",
+        "Paris",
+        "thief",
+        "midnight"
+      ]
+    },
+    {
+      "id": "C08_ORIGINAL",
+      "clue": "C08",
+      "status": "canon",
+      "title": "The letter to Nico, signed",
+      "kind": "document",
+      "form": "typed",
+      "room": "parlor",
+      "place": "Nico pulls it from his jacket and throws it on the table when he admits he was in the study (N1). Not a separate clue: it confirms the carbon.",
+      "available": "nico:N1",
+      "look": "The same letter, on heavy Casa Vale paper this time. Crushed in a fist and smoothed out again, more than once. Signed over the typed initials in blue-black ink, with a long bar on the t.",
+      "pages": [
+        {
+          "lang": "en",
+          "text": "CASA VALE\n\nIsola di Vale, 18 August 1962\n\nSignor Nico Serra\n\nCaro Nico,\n\nNocturne will be presented in October as the work of Arturo Vale. No other name will appear on it, in print or in conversation. That includes yours.\n\nYour contract with Casa Vale ends on 31 December 1962. It will not be renewed. You will be paid to the last day.\n\nYou have a fine nose. Find a house that needs one.\n\nArturo\nA. V."
+        }
+      ],
+      "notebook": "The signed letter, from Nico's jacket. Word for word the carbon.",
+      "ask": [
+        {
+          "to": "nico",
+          "about": "what Arturo said when you read it"
+        },
+        {
+          "to": "nico",
+          "about": "where you went when you left him"
+        }
+      ],
+      "must_not_say": [
+        "Enzo",
+        "Rinaldi",
+        "Duvall",
+        "thief",
+        "midnight",
+        "Parigi"
+      ]
+    },
+    {
+      "id": "C09",
+      "clue": "C09",
+      "status": "canon",
+      "title": "A cheque stub",
+      "kind": "document",
+      "form": "handwritten",
+      "room": "study",
+      "place": "In the desk drawer: the cheque book, dark green cloth.",
+      "available": "flag:STUDY_OPEN",
+      "look": "The last cheque has been torn out along the perforation. The stub is filled in quickly, in blue-black ink, in the same upright hand as the calendar.",
+      "pages": [
+        {
+          "lang": "it",
+          "text": "BANCO MERCANTILE TOSCANO · FIRENZE\n\nData: 18/8\nA favore di: L.\nLit.: 2.000.000"
+        },
+        {
+          "lang": "en",
+          "reading": true,
+          "text": "A cheque stub.\n\nDate: 18 August.\nPay to: L.\nTwo million lire.\n\nHe wrote the name as a single letter. The cheque itself is gone."
+        }
+      ],
+      "notebook": "A cheque stub. Two million lire to 'L.', today.",
+      "ask": [
+        {
+          "to": "lucia",
+          "about": "money from Arturo"
+        }
+      ],
+      "must_not_say": [
+        "Lucia",
+        "Enzo",
+        "debt",
+        "loan"
+      ]
+    },
+    {
+      "id": "C10",
+      "clue": "C10",
+      "status": "canon",
+      "title": "The desk calendar",
+      "kind": "document",
+      "form": "handwritten",
+      "room": "study",
+      "place": "On the desk, in a brass frame, open at today.",
+      "available": "flag:STUDY_OPEN",
+      "look": "A page to a day. One line under the printed date, in blue-black ink, underlined once.",
+      "pages": [
+        {
+          "lang": "it",
+          "text": "AGOSTO 1962\n18\nSABATO\nS. Elena\n\nMezzanotte — la verità."
+        },
+        {
+          "lang": "en",
+          "reading": true,
+          "text": "Saturday 18 August.\n\nIn his hand: \"Midnight. The truth.\""
+        }
+      ],
+      "notebook": "Arturo's calendar for tonight: 'Midnight: the truth.'",
+      "ask": [
+        {
+          "to": "anyone",
+          "about": "what was Arturo going to say at midnight?"
+        }
+      ],
+      "must_not_say": [
+        "Enzo",
+        "Rinaldi",
+        "Duvall",
+        "Parigi",
+        "Paris",
+        "ladro",
+        "thief"
+      ]
+    },
+    {
+      "id": "C11",
+      "clue": "C11",
+      "status": "canon",
+      "title": "The terrace doors",
+      "kind": "object",
+      "room": "study",
+      "place": "The study's French doors, and the rug inside them.",
+      "available": "flag:STUDY_OPEN",
+      "look": "The latch is up. The doors give at a touch and the glass shivers in the frame. On the rug, just inside, a scatter of crushed white shell from the terrace path. Dry, and not trodden in.",
+      "notebook": "The study's terrace doors are unlatched. Shell from the path is on the rug.",
+      "ask": [
+        {
+          "to": "nico",
+          "about": "did you hear anyone at the terrace doors?"
+        },
+        {
+          "to": "lucia",
+          "about": "how did you leave the study?"
+        }
+      ],
+      "must_not_say": [
+        "Enzo",
+        "Rinaldi",
+        "white jacket"
+      ]
+    },
+    {
+      "id": "C12_ASH",
+      "clue": "C12",
+      "status": "canon",
+      "title": "The lemon walk ashtray",
+      "kind": "object",
+      "room": "terrace",
+      "place": "The stone ashtray on the lemon walk. This is all it shows until Lucia has said what she saw (L3).",
+      "available": "start",
+      "look": "A stone ashtray on the wall, under the lemons. Grey ash, still soft. The breeze has not got at it yet.",
+      "notebook": "The lemon walk ashtray: cigarette ash.",
+      "ask": [],
+      "must_not_say": [
+        "page",
+        "paper",
+        "burnt",
+        "letterhead",
+        "Duvall",
+        "Enzo"
+      ]
+    },
+    {
+      "id": "C12",
+      "clue": "C12",
+      "status": "canon",
+      "title": "A burnt page",
+      "kind": "document",
+      "form": "handwritten",
+      "room": "terrace",
+      "place": "The same ashtray, looked at again after L3.",
+      "available": "flag:ASHTRAY",
+      "look": "Not cigarette ash. A sheet of heavy letter paper, folded in four and burnt from one corner: black, curled, brittle. One tongue of cream paper did not catch. Part of an engraved letterhead, and under it a few words in blue-black ink gone brown with the heat. The same upright hand as the calendar.",
+      "pages": [
+        {
+          "lang": "it",
+          "text": "CASA VA\n        ·  Fire\n\n…a mezzanotte… il ladro che siede alla mia tavola… Duvall, Parigi… quarant…"
+        },
+        {
+          "lang": "en",
+          "reading": true,
+          "text": "Casa Vale paper. What is left reads:\n\n\"…at midnight… the thief who sits at my own table… Duvall, Paris… fort…\"\n\nThe rest is ash. No name survives."
+        }
+      ],
+      "notebook": "A burnt page. 'at midnight… the thief who sits at my table… Duvall, Paris… forty…'",
+      "ask": [
+        {
+          "to": "enzo",
+          "about": "Duvall, Paris"
+        },
+        {
+          "to": "lucia",
+          "about": "the thief at the table"
+        }
+      ],
+      "must_not_say": [
+        "Enzo",
+        "Rinaldi",
+        "milioni",
+        "million",
+        "Svizzera",
+        "Swiss"
+      ]
+    },
+    {
+      "id": "C16",
+      "clue": "C16",
+      "status": "canon",
+      "title": "No cigarette end",
+      "kind": "object",
+      "room": "terrace",
+      "place": "The same ashtray. Noted when the burnt page is found.",
+      "available": "flag:ASHTRAY",
+      "look": "Under the page, paper ash and nothing else. No cigarette end, no match, no tobacco.",
+      "notebook": "No cigarette end in the ashtray.",
+      "ask": [
+        {
+          "to": "enzo",
+          "about": "your cigarette on the terrace",
+          "requires": [
+            "enzo:E1"
+          ]
+        }
+      ],
+      "must_not_say": [
+        "lied",
+        "Turkish"
+      ]
+    },
+    {
+      "id": "C13",
+      "clue": "C13",
+      "status": "canon",
+      "title": "Arturo's letter to Lucia",
+      "kind": "document",
+      "form": "handwritten",
+      "room": "parlor",
+      "place": "Lucia takes it from her evening bag and hands it over when she admits the money (L2).",
+      "available": "lucia:L2",
+      "look": "One sheet of heavy cream paper, folded in three, in an envelope opened with a thumb. The envelope says only her name. Blue-black ink, a fast upright hand. It smells faintly of tuberose, from the bag.",
+      "pages": [
+        {
+          "lang": "en",
+          "text": "Lucia, cara,\n\nAll these summers, and you still look at me as if I had forgotten your line. I never forgot one.\n\nTonight at midnight I end our little game for good. I will name the thief who sits at my own table, the one who has been selling Nocturne to Paris. Do not be frightened, cara. Be in the front row.\n\nSempre tuo,\nArturo"
+        }
+      ],
+      "notebook": "Arturo's letter to Lucia. He meant to name a thief tonight.",
+      "ask": [
+        {
+          "to": "enzo",
+          "about": "the thief"
+        },
+        {
+          "to": "nico",
+          "about": "was Arturo ill or afraid?"
+        }
+      ],
+      "must_not_say": [
+        "Enzo",
+        "Rinaldi",
+        "Duvall",
+        "forty",
+        "quarant"
+      ]
+    },
+    {
+      "id": "C14",
+      "clue": "C14",
+      "status": "canon",
+      "title": "Enzo's lighter",
+      "kind": "worn",
+      "room": "parlor",
+      "place": "In Enzo's right hand in every interview. He lights a cigarette with it.",
+      "available": "interview:enzo",
+      "look": "A gold Dunhill, engraved, worn bright at the corners from years in one hand. It throws a tall, clean flame. For a moment it lights the whole of his face.",
+      "notebook": "Enzo lights his cigarettes with a gold lighter.",
+      "ask": [
+        {
+          "to": "lucia",
+          "about": "the lighter flare you saw",
+          "requires": [
+            "lucia:L3"
+          ]
+        }
+      ],
+      "must_not_say": [
+        "burn",
+        "page",
+        "ashtray"
+      ]
+    },
+    {
+      "id": "C15",
+      "clue": "C15",
+      "status": "canon",
+      "title": "Nico's cufflinks",
+      "kind": "worn",
+      "room": "parlor",
+      "place": "On Nico. He holds up both wrists when shown the gold cufflink (N4).",
+      "available": "nico:N4",
+      "look": "Two gold perfume stoppers, one at each cuff of a jacket a size too large. Scratched from the bench. Both there.",
+      "notebook": "Nico has both of his. Only two pairs exist.",
+      "ask": [
+        {
+          "to": "enzo",
+          "about": "where is your pair?"
+        }
+      ],
+      "must_not_say": [
+        "killer",
+        "murder"
+      ]
+    },
+    {
+      "id": "D01",
+      "clue": null,
+      "status": "proposed",
+      "title": "The dinner menu",
+      "kind": "document",
+      "form": "printed",
+      "room": "terrace",
+      "place": "On the dinner table on the terrace, propped against a glass. One line added by hand at the foot.",
+      "available": "start",
+      "look": "A small cream card, the same stock as the programme. Printed, with one line in blue-black ink at the foot, in a fast upright hand.",
+      "pages": [
+        {
+          "lang": "it",
+          "text": "CASA VALE\n\nCENA DEL DELITTO\nSabato 18 agosto 1962\n\nInsalata di polpo\n\nLinguine al limone\n\nPezzogna all'acqua pazza\n\nFichi e pesche bianche\n\nCinque coperti. Il personale a Capri dopo il servizio."
+        },
+        {
+          "lang": "en",
+          "reading": true,
+          "text": "The murder dinner.\n\nOctopus salad. Linguine with lemon. Sea bream in tomato broth. Figs and white peaches.\n\nIn his hand, at the foot: \"Five covers. Staff to Capri after service.\""
+        }
+      ],
+      "notebook": "The dinner menu. Five places laid. The staff left for Capri once dinner was served.",
+      "ask": [
+        {
+          "to": "lucia",
+          "about": "what happened at dinner?"
+        }
+      ],
+      "must_not_say": [
+        "Enzo",
+        "Rinaldi",
+        "Duvall",
+        "Parigi",
+        "Paris",
+        "biglietto",
+        "note"
+      ],
+      "why_proposed": "Says in the world what CASE.md section 1 says: five at table, nobody else on the island. Sends the player to Lucia about dinner, which is where she gives the note (C04). Adds the four dishes; the fruit is where CASE.md has the note pass."
+    },
+    {
+      "id": "D02",
+      "clue": null,
+      "status": "proposed",
+      "title": "An old advertisement",
+      "kind": "document",
+      "form": "printed",
+      "room": "parlor",
+      "place": "Framed on the parlor wall, by the radio.",
+      "available": "start",
+      "look": "A page from an illustrated weekly, framed in brass, the colours gone soft. A woman's face in three-quarter profile above a black bottle with a gold stopper. Younger, but the same face that is sitting on the sofa.",
+      "pages": [
+        {
+          "lang": "it",
+          "text": "NOTTURNO\ndi Casa Vale\n\nLa notte ha un profumo.\n\nLucia Ferrante porta Notturno.\n\nFirenze\n1949"
+        },
+        {
+          "lang": "en",
+          "reading": true,
+          "text": "Notturno, by Casa Vale. 1949.\n\n\"The night has a perfume.\"\n\n\"Lucia Ferrante wears Notturno.\""
+        }
+      ],
+      "notebook": "An advertisement for Notturno, 1949. The face is Lucia's.",
+      "ask": [
+        {
+          "to": "lucia",
+          "about": "you and Arturo"
+        }
+      ],
+      "must_not_say": [
+        "Enzo",
+        "Rinaldi",
+        "Duvall",
+        "Nocturne",
+        "debt"
+      ],
+      "why_proposed": "CASE.md section 2: Lucia was the face of Notturno (1949) in its first advertising. Gives the player a warm first question for her. The slogan is new."
+    },
+    {
+      "id": "D03",
+      "clue": null,
+      "status": "proposed",
+      "title": "A printer's proof",
+      "kind": "document",
+      "form": "printed",
+      "room": "parlor",
+      "place": "On the writing table in the parlor, under a paperweight.",
+      "available": "start",
+      "look": "A printer's proof of an invitation card, crop marks at the corners. Across one corner, in blue-black ink, a fast upright hand has passed it for press.",
+      "pages": [
+        {
+          "lang": "it",
+          "text": "CASA VALE\nha l'onore di presentare\n\nNOCTURNE\n\ncreazione di Arturo Vale\n\nParigi, ottobre 1962\n\nVa bene. Si stampi. A. V."
+        },
+        {
+          "lang": "en",
+          "reading": true,
+          "text": "Casa Vale has the honour to present Nocturne, a creation of Arturo Vale. Paris, October 1962.\n\nIn his hand, across the corner: \"Good. Print it. A. V.\"\n\nOne name on the card."
+        }
+      ],
+      "notebook": "A proof of the invitation to present Nocturne in Paris, in October. One name on it: Arturo Vale.",
+      "ask": [
+        {
+          "to": "nico",
+          "about": "who made Nocturne?"
+        }
+      ],
+      "must_not_say": [
+        "Enzo",
+        "Rinaldi",
+        "Duvall",
+        "ladro",
+        "thief",
+        "Serra"
+      ],
+      "why_proposed": "CASE.md section 2: Nocturne launches in Paris in October and Arturo has told the press it is his own. Nico says this openly from the start, so nothing hidden is given away. Paris appears here only as the city of the launch."
+    }
+  ],
+  "not_props": [
+    {
+      "what": "The note at dinner (C04)",
+      "why": "Burnt at 22:49 and never found. Testimony only, from Lucia."
+    },
+    {
+      "what": "The full midnight page",
+      "why": "Only the fragment C12 survives. The whole speech is heard once, in the ending THE_TRUTH (data/story/scenes.json)."
+    },
+    {
+      "what": "The cheque itself",
+      "why": "Lucia has it. Only the stub (C09) is a clue."
+    },
+    {
+      "what": "A knife",
+      "why": "There is none in this case. The weapon is the scarf (EVIDENCE.md rule 7)."
+    }
+  ]
+}

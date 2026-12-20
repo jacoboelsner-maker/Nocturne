@@ -1,0 +1,289 @@
+"""A stand-in for Unreal's `unreal` module, just enough to dry-run the room build scripts outside the editor.
+
+It proves three things only: the scripts are valid Python that runs start to finish, every actor they
+would spawn has a known position and size (so layouts can be checked and drawn), and they behave when
+the free Fab meshes are missing as well as when they are present. It proves nothing about how Unreal
+itself behaves: property names, material looks and lighting are untested until the scripts run in the editor.
+"""
+import math
+from unittest.mock import MagicMock
+
+
+class Vector(object):
+    def __init__(self, x=0.0, y=0.0, z=0.0):
+        self.x, self.y, self.z = float(x), float(y), float(z)
+
+    def __repr__(self):
+        return 'V(%.1f, %.1f, %.1f)' % (self.x, self.y, self.z)
+
+
+class Rotator(object):
+    def __init__(self, roll=0.0, pitch=0.0, yaw=0.0):
+        self.roll, self.pitch, self.yaw = float(roll), float(pitch), float(yaw)
+
+
+class Simple(object):
+    def __init__(self, *a, **k):
+        self.a, self.k = a, k
+
+
+class Name(str):
+    pass
+
+
+class FakeMesh(object):
+    def __init__(self, path, extent=(50.0, 50.0, 50.0), origin=(0.0, 0.0, 0.0)):
+        self.path, self.extent, self.origin = path, extent, origin
+
+    def get_bounds(self):
+        b = MagicMock()
+        b.box_extent = Vector(*self.extent)
+        b.origin = Vector(*self.origin)
+        return b
+
+    def get_path_name(self):
+        return self.path + '.' + self.path.split('/')[-1]
+
+    def get_name(self):
+        return self.path.split('/')[-1]
+
+
+class FakeComponent(object):
+    def __init__(self):
+        self.materials, self.props, self.collision = {}, {}, True
+        self.intensity = self.radius = None
+
+    def set_material(self, i, m):
+        if m is None:
+            raise Exception('set_material(None)')
+        self.materials[i] = m
+
+    def set_editor_property(self, k, v):
+        self.props[k] = v
+
+    def get_editor_property(self, k):
+        return self.props.get(k)
+
+    def set_collision_enabled(self, v):
+        self.collision = False
+
+    def set_mobility(self, v):
+        self.props['mobility'] = v
+
+    def set_intensity(self, v):
+        self.intensity = v
+
+    def set_attenuation_radius(self, v):
+        self.radius = v
+
+    def set_light_color(self, v):
+        pass
+
+    def __getattr__(self, n):
+        if n.startswith('__'):
+            raise AttributeError(n)
+        return MagicMock()
+
+
+class FakeActor(object):
+    def __init__(self, kind, obj, loc, rot):
+        self.kind, self.obj = kind, obj
+        self.loc = Vector(loc.x, loc.y, loc.z)
+        self.rot = rot or Rotator()
+        self.scale = Vector(1, 1, 1)
+        self.label, self.folder = '', ''
+        self.props, self.parent, self.hidden = {}, None, False
+        self.static_mesh_component = FakeComponent()
+        self.light_component = self.point_light_component = self.component = self.static_mesh_component
+        self.settings = MagicMock()
+
+    def set_actor_scale3d(self, v):
+        self.scale = Vector(v.x, v.y, v.z)
+
+    def set_actor_label(self, s):
+        self.label = s
+
+    def get_actor_label(self):
+        return self.label
+
+    def set_folder_path(self, s):
+        self.folder = s
+
+    def get_folder_path(self):
+        return self.folder
+
+    def set_actor_location(self, v, sweep, teleport):
+        self.loc = Vector(v.x, v.y, v.z)
+
+    def set_actor_hidden_in_game(self, b):
+        self.hidden = b
+
+    def set_editor_property(self, k, v):
+        self.props[k] = v
+
+    def attach_to_actor(self, parent, socket, a, b, c, weld):
+        self.parent = parent
+
+    def get_actor_bounds(self, only_colliding):
+        # imported meshes: pivot at the centre of the base, as most furniture exports are
+        e = self.obj.extent if isinstance(self.obj, FakeMesh) else (50.0, 50.0, 50.0)
+        ex, ey, ez = e[0] * self.scale.x, e[1] * self.scale.y, e[2] * self.scale.z
+        r = math.radians(self.rot.yaw)
+        bx = abs(ex * math.cos(r)) + abs(ey * math.sin(r))
+        by = abs(ex * math.sin(r)) + abs(ey * math.cos(r))
+        return Vector(self.loc.x, self.loc.y, self.loc.z + ez), Vector(bx, by, ez)
+
+    def footprint(self):
+        """Corner points (x, y) and the z range, for cubes (pivot at the min corner) and centred shapes."""
+        name = self.obj.path if isinstance(self.obj, FakeMesh) else ''
+        sx, sy, sz = self.scale.x * 100, self.scale.y * 100, self.scale.z * 100
+        r = math.radians(self.rot.yaw)
+        c, s = math.cos(r), math.sin(r)
+        if name.endswith('SM_Cube'):
+            pts = [(0, 0), (sx, 0), (sx, sy), (0, sy)]
+            z0, z1 = self.loc.z, self.loc.z + sz
+        else:
+            pts = [(-sx / 2, -sy / 2), (sx / 2, -sy / 2), (sx / 2, sy / 2), (-sx / 2, sy / 2)]
+            z0, z1 = self.loc.z - sz / 2, self.loc.z + sz / 2
+        return [(self.loc.x + x * c - y * s, self.loc.y + x * s + y * c) for x, y in pts], z0, z1
+
+
+class World(object):
+    """One fake level and one fake content folder."""
+
+    def __init__(self, installed):
+        self.actors = []
+        self.installed = installed        # 'none' or 'all': are the free Fab meshes in the project?
+        self.created = set()
+        self.saved = 0
+
+    def exists(self, path):
+        if path in self.created:
+            return True
+        if path.startswith('/Game/Nocturne/Materials/'):
+            n = path.split('/')[-1]
+            return n in KIT or n == 'M_Nocturne_Base'
+        if path.startswith('/Game/Nocturne/Environment/'):
+            return True
+        if path.startswith(('/Engine/', '/Game/LevelPrototyping/', '/Game/Nocturne/Maps/')):
+            return True
+        if path.startswith(('/Game/Fab/', '/Game/Vefects/', '/Game/PN_', '/Game/GV_')):
+            return self.installed == 'all'
+        return False
+
+
+# the M3 material kit (tools/unreal/create_materials.py)
+KIT = set('''MI_Plaster_White MI_Limestone_Honey MI_Terracotta MI_Majolica_Blue MI_Majolica_Yellow MI_Marble_White
+MI_Walnut_Dark MI_Brass MI_Linen_Ivory MI_Velvet_Plum MI_Velvet_Ultramarine MI_Shutter_Green MI_Iron_Black MI_Soot_Black
+MI_Sea_Night MI_Lampshade_Cream MI_Ember MI_Candle_Flame MI_Baize_Green MI_Mirror_Smoked MI_Stucco_White MI_Shell_White
+MI_Rug_Navy MI_Limestone_Weathered MI_Brick_Soot MI_Iron_White MI_Paving_Stone'''.split())
+
+
+def make(world):
+    """Returns a module-like object to pass to the scripts as `unreal`."""
+    u = MagicMock()
+    u.Vector, u.Rotator, u.Name = Vector, Rotator, Name
+    u.LinearColor = u.Vector4 = u.Text = Simple
+
+    class EAS(object):
+        def get_all_level_actors(self):
+            return list(world.actors)
+
+        def destroy_actor(self, a):
+            if a in world.actors:
+                world.actors.remove(a)
+
+        def spawn_actor_from_object(self, obj, loc, rot=None):
+            if obj is None:
+                raise Exception('spawn_actor_from_object(None)')
+            a = FakeActor('mesh', obj, loc, rot)
+            world.actors.append(a)
+            return a
+
+        def spawn_actor_from_class(self, cls, loc, rot=None):
+            a = FakeActor(getattr(cls, '_kind', 'class'), cls, loc, rot)
+            world.actors.append(a)
+            return a
+
+    class LES(object):
+        def load_level(self, p):
+            pass
+
+        def new_level(self, p):
+            pass
+
+        def save_current_level(self):
+            world.saved += 1
+
+    class UES(object):
+        def get_editor_world(self):
+            w = MagicMock()
+            w.get_name.return_value = 'Lvl_Parlor'
+            return w
+
+    subs = {}
+    for name, cls in (('EditorActorSubsystem', EAS), ('LevelEditorSubsystem', LES), ('UnrealEditorSubsystem', UES)):
+        marker = type(name, (), {})
+        setattr(u, name, marker)
+        subs[marker] = cls()
+    u.get_editor_subsystem = lambda c: subs[c]
+    for k in ('PointLight', 'DirectionalLight', 'SkyLight', 'SkyAtmosphere', 'ExponentialHeightFog', 'PostProcessVolume',
+              'PlayerStart', 'NavMeshBoundsVolume', 'TargetPoint', 'SpotLight', 'RectLight', 'StaticMeshActor'):
+        setattr(u, k, type(k, (), {'_kind': k}))
+
+    def load_asset(path):
+        if not world.exists(path):
+            return None
+        if path.endswith('NS_Candle_Flame_01'):
+            return FakeMesh(path, (2, 2, 5))
+        return FakeMesh(path)
+
+    u.load_asset = load_asset
+
+    class EAL(object):
+        @staticmethod
+        def does_asset_exist(p):
+            return world.exists(p)
+
+        @staticmethod
+        def does_directory_exist(p):
+            return p.startswith('/Game/Fab/') and world.installed == 'all'
+
+        @staticmethod
+        def list_assets(p, recursive=True, include_folder=False):
+            return [p + '/SM_Main.SM_Main', p + '/T_Main_BaseColor.T_Main_BaseColor']
+
+        @staticmethod
+        def find_asset_data(p):
+            d = MagicMock()
+            d.asset_class_path.asset_name = 'StaticMesh' if '/SM_' in p else 'Texture2D'
+            return d
+
+        @staticmethod
+        def save_asset(p):
+            pass
+
+    u.EditorAssetLibrary = EAL
+
+    tools = MagicMock()
+
+    def create_asset(name, folder, cls, factory):
+        world.created.add(folder.rstrip('/') + '/' + name)
+        return MagicMock()
+
+    tools.create_asset = create_asset
+    u.AssetToolsHelpers.get_asset_tools.return_value = tools
+    return u
+
+
+def run(world, files, extra=None):
+    """Concatenates the files the way the editor runner does and executes them. Returns the last expression."""
+    import ast
+    src = '\n'.join(open(f).read() for f in files)
+    tree = ast.parse(src)
+    last = tree.body.pop() if isinstance(tree.body[-1], ast.Expr) else None
+    g = {'unreal': make(world), '__name__': 'room_script'}
+    g.update(extra or {})
+    exec(compile(tree, 'room_script', 'exec'), g)
+    if last is not None:
+        return eval(compile(ast.Expression(last.value), 'room_script', 'eval'), g)
