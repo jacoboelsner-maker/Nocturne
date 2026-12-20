@@ -1,0 +1,499 @@
+{
+ "route": [
+  {
+   "do": "look",
+   "item": "C01",
+   "said": "",
+   "got": [
+    "C01"
+   ],
+   "reveals": []
+  },
+  {
+   "do": "look",
+   "item": "C02",
+   "said": "",
+   "got": [
+    "C02"
+   ],
+   "reveals": []
+  },
+  {
+   "do": "look",
+   "item": "C03",
+   "said": "",
+   "got": [
+    "C03"
+   ],
+   "reveals": []
+  },
+  {
+   "do": "look",
+   "item": "C14",
+   "said": "",
+   "got": [
+    "C14"
+   ],
+   "reveals": []
+  },
+  {
+   "do": "ask",
+   "suspect": "lucia",
+   "item": "B_LUCIA",
+   "text": "Where were you during the blackout?",
+   "said": "After dinner I went to my room, then I took the air on the terrace, at the far end where the lemons are. I didn't see Arturo after dinner. When the lights went out I stayed where I was; I'm not afraid of the dark, Detective, I made four films at night.",
+   "got": [
+    "B_LUCIA"
+   ],
+   "reveals": []
+  },
+  {
+   "do": "ask",
+   "suspect": "lucia",
+   "item": "C04",
+   "text": "Did anything odd happen at dinner?",
+   "said": "At dinner Arturo passed Enzo a folded note. Enzo read it and smiled like a man reading his own obituary.",
+   "got": [
+    "C04"
+   ],
+   "reveals": []
+  },
+  {
+   "do": "ask",
+   "suspect": "lucia",
+   "item": "F_LUCIA_NOT_ILL",
+   "text": "Was Arturo ill?",
+   "said": "Ill? Arturo? He swam out to the rocks this morning and called me a coward for not following.",
+   "got": [
+    "F_LUCIA_NOT_ILL"
+   ],
+   "reveals": []
+  },
+  {
+   "do": "ask",
+   "suspect": "nico",
+   "item": "B_NICO",
+   "text": "Where were you during the blackout?",
+   "said": "After the cards I went to the garden to smoke. I stayed there through the blackout, I didn't move, I'm not stupid, in the dark you break your neck on those steps. I came in when the lights came back. I didn't see Arturo after dinner and I didn't want to. I'll tell you what I saw, Ispettore. The Signora, coming out of the study onto the terrace, twenty to eleven. From the garden steps you can see his doors.",
+   "got": [
+    "B_NICO",
+    "T1"
+   ],
+   "reveals": []
+  },
+  {
+   "do": "confront",
+   "suspect": "lucia",
+   "item": "T1",
+   "layer": "L1",
+   "said": "Very well. I went to say goodnight to my husband. My ex-husband. He was alive, kind, a little drunk. I left by the French doors. Those doors are never locked. He liked to hear the sea.",
+   "got": [
+    "L1"
+   ],
+   "reveals": [
+    "STUDY_OPEN"
+   ]
+  },
+  {
+   "do": "look",
+   "item": "C05",
+   "said": "",
+   "got": [
+    "C05"
+   ],
+   "reveals": []
+  },
+  {
+   "do": "look",
+   "item": "C06",
+   "said": "",
+   "got": [
+    "C06"
+   ],
+   "reveals": []
+  },
+  {
+   "do": "look",
+   "item": "C07",
+   "said": "",
+   "got": [
+    "C07"
+   ],
+   "reveals": []
+  },
+  {
+   "do": "look",
+   "item": "C08",
+   "said": "",
+   "got": [
+    "C08"
+   ],
+   "reveals": []
+  },
+  {
+   "do": "look",
+   "item": "C09",
+   "said": "",
+   "got": [
+    "C09"
+   ],
+   "reveals": []
+  },
+  {
+   "do": "look",
+   "item": "C10",
+   "said": "",
+   "got": [
+    "C10"
+   ],
+   "reveals": []
+  },
+  {
+   "do": "look",
+   "item": "C11",
+   "said": "",
+   "got": [
+    "C11"
+   ],
+   "reveals": []
+  },
+  {
+   "do": "confront",
+   "suspect": "lucia",
+   "item": "C09",
+   "layer": "L2",
+   "said": "Yes. I am broke, Detective. Arturo gave me two million lire tonight, and a letter. Take it. You'd only find it in my bag.",
+   "got": [
+    "L2",
+    "C13"
+   ],
+   "reveals": []
+  },
+  {
+   "do": "ask",
+   "suspect": "lucia",
+   "item": "F_LUCIA_GOLD",
+   "text": "Which cufflinks did Enzo wear at dinner, the gold ones?",
+   "said": "At dinner Enzo wore the gold stoppers Arturo gave him. Look at his wrists now: onyx.",
+   "got": [
+    "F_LUCIA_GOLD"
+   ],
+   "reveals": []
+  },
+  {
+   "do": "ask",
+   "suspect": "nico",
+   "item": "F_NICO_NOT_ILL",
+   "text": "Was Arturo ill?",
+   "said": "Ill? He ate like a wolf tonight and swam to the rocks this morning. Who says ill?",
+   "got": [
+    "F_NICO_NOT_ILL"
+   ],
+   "reveals": []
+  },
+  {
+   "do": "ask",
+   "suspect": "nico",
+   "item": "F_NICO_SCENT",
+   "text": "How long does a scent last on silk?",
+   "said": "Birch tar lasts days. Bergamot is gone in hours. If I can smell bergamot on this, it was put there tonight.",
+   "got": [
+    "F_NICO_SCENT"
+   ],
+   "reveals": []
+  },
+  {
+   "do": "confront",
+   "suspect": "nico",
+   "item": "C05",
+   "layer": "N3",
+   "said": "Birch tar. Russian leather. Bergamot from Reggio, and a smoky iris I fought for. Cuoio Nero. I made it in fifty-eight. For one man. Enzo.",
+   "got": [
+    "N3"
+   ],
+   "reveals": []
+  },
+  {
+   "do": "confront",
+   "suspect": "nico",
+   "item": "C06",
+   "layer": "N4",
+   "said": "Look. Both of mine are here. Arturo gave two pairs, in fifty-nine. One to me, one to Enzo. There were two pairs in the world. One is on me.",
+   "got": [
+    "N4",
+    "C15"
+   ],
+   "reveals": []
+  },
+  {
+   "do": "confront",
+   "suspect": "lucia",
+   "item": "C06",
+   "layer": "L3",
+   "said": "At ten to eleven a man came out of those doors. White jacket. He stopped by the ashtray and a lighter flared. It was Enzo. He was burning something.",
+   "got": [
+    "L3"
+   ],
+   "reveals": [
+    "ASHTRAY"
+   ]
+  },
+  {
+   "do": "look",
+   "item": "C12",
+   "said": "",
+   "got": [
+    "C12",
+    "C16"
+   ],
+   "reveals": []
+  },
+  {
+   "do": "confront",
+   "suspect": "nico",
+   "item": "C08",
+   "layer": "N1",
+   "said": "He kept a carbon? Of course he did! Fine. I was in the study. I took the letter, here, look at it. He was alive when I left, at a quarter to eleven. He was laughing at me.",
+   "got": [
+    "N1"
+   ],
+   "reveals": []
+  },
+  {
+   "do": "confront",
+   "suspect": "nico",
+   "item": "L1",
+   "layer": "N2",
+   "said": "I was in the hall, in the dark. A voice, low, not his laugh. A chair going over. The glass of the terrace door shaking. Then nothing. I thought it was the game. Then it was too quiet. I ran.",
+   "got": [
+    "N2"
+   ],
+   "reveals": []
+  },
+  {
+   "do": "ask",
+   "suspect": "enzo",
+   "item": "B_ENZO",
+   "text": "Where were you during the blackout?",
+   "said": "I'm the Assassin, Detective. Arturo's joke. At a quarter to eleven I pulled the fuse, as the programme says, and then I sat right here in the dark like a fool and waited the five minutes. I put the lights back on at ten to. I last saw Arturo at dinner. I locked the study because the police will want it as it was. And may I say, the poor man died inside his own game, and you're the inspector in it. Play it well. He'd have liked that.",
+   "got": [
+    "B_ENZO"
+   ],
+   "reveals": []
+  },
+  {
+   "do": "confront",
+   "suspect": "enzo",
+   "item": "C06",
+   "layer": "E2",
+   "said": "I lost that one days ago. In Arturo's study, as it happens. We worked there all week. The gold pinches in the heat.",
+   "got": [
+    "E2"
+   ],
+   "reveals": []
+  },
+  {
+   "do": "confront",
+   "suspect": "enzo",
+   "item": "C13",
+   "layer": "E4",
+   "said": "Arturo saw thieves everywhere this year. He was ill, you know. Tired.",
+   "got": [
+    "E4"
+   ],
+   "reveals": []
+  },
+  {
+   "do": "confront",
+   "suspect": "enzo",
+   "item": "F_LUCIA_GOLD",
+   "layer": "E2b",
+   "said": "Then I lost it tonight. In a study I visited all week. My dear Detective, a cufflink is not a rope.",
+   "got": [
+    "E2b"
+   ],
+   "reveals": []
+  },
+  {
+   "do": "confront",
+   "suspect": "enzo",
+   "item": "N3",
+   "layer": "E3",
+   "said": "I embraced him at dinner, Detective, we're Italians. And that scarf has been in that study all week. Ask Nico how long a leather note lasts on silk. He'll tell you: days.",
+   "got": [
+    "E3"
+   ],
+   "reveals": []
+  },
+  {
+   "do": "confront",
+   "suspect": "enzo",
+   "item": "L3",
+   "layer": "E1",
+   "said": "Lucia saw a man in a white jacket, in the dark, at that distance? Nico wears one too. Very well. I stepped out onto the terrace for a cigarette in the dark. I didn't want to sound like a man with something to hide. Which, I see, I now do.",
+   "got": [
+    "E1"
+   ],
+   "reveals": []
+  },
+  {
+   "do": "link",
+   "a": "E1",
+   "b": "C16",
+   "grants": "X_CIGARETTE",
+   "said": "",
+   "got": [
+    "X_CIGARETTE"
+   ],
+   "reveals": []
+  },
+  {
+   "do": "link",
+   "a": "E3",
+   "b": "F_NICO_SCENT",
+   "grants": "X_SCENT",
+   "said": "",
+   "got": [
+    "X_SCENT"
+   ],
+   "reveals": []
+  },
+  {
+   "do": "link",
+   "a": "E4",
+   "b": "F_LUCIA_NOT_ILL",
+   "grants": "X_ILL",
+   "said": "",
+   "got": [
+    "X_ILL"
+   ],
+   "reveals": []
+  },
+  {
+   "do": "link",
+   "a": "E2",
+   "b": "F_LUCIA_GOLD",
+   "grants": "X_GOLD",
+   "said": "",
+   "got": [
+    "X_GOLD"
+   ],
+   "reveals": []
+  },
+  {
+   "do": "link",
+   "a": "B_LUCIA",
+   "b": "T1",
+   "grants": "X_LUCIA",
+   "said": "",
+   "got": [
+    "X_LUCIA"
+   ],
+   "reveals": []
+  },
+  {
+   "do": "link",
+   "a": "C01",
+   "b": "C02",
+   "grants": "D_LIGHTS",
+   "said": "",
+   "got": [
+    "D_LIGHTS"
+   ],
+   "reveals": []
+  },
+  {
+   "do": "link",
+   "a": "C06",
+   "b": "C15",
+   "grants": "D_CUFFLINK",
+   "said": "",
+   "got": [
+    "D_CUFFLINK"
+   ],
+   "reveals": []
+  },
+  {
+   "do": "link",
+   "a": "C03",
+   "b": "F_LUCIA_GOLD",
+   "grants": "D_CHANGED",
+   "said": "",
+   "got": [
+    "D_CHANGED"
+   ],
+   "reveals": []
+  },
+  {
+   "do": "link",
+   "a": "C14",
+   "b": "L3",
+   "grants": "D_LIGHTER",
+   "said": "",
+   "got": [
+    "D_LIGHTER"
+   ],
+   "reveals": []
+  },
+  {
+   "do": "link",
+   "a": "C11",
+   "b": "N2",
+   "grants": "D_TERRACE",
+   "said": "",
+   "got": [
+    "D_TERRACE"
+   ],
+   "reveals": []
+  },
+  {
+   "do": "link",
+   "a": "N1",
+   "b": "N2",
+   "grants": "D_BLACKOUT",
+   "said": "",
+   "got": [
+    "D_BLACKOUT"
+   ],
+   "reveals": []
+  },
+  {
+   "do": "link",
+   "a": "C12",
+   "b": "C13",
+   "grants": "D_SPEECH",
+   "said": "",
+   "got": [
+    "D_SPEECH"
+   ],
+   "reveals": []
+  },
+  {
+   "do": "link",
+   "a": "C13",
+   "b": "C04",
+   "grants": "D_NOTE",
+   "said": "",
+   "got": [
+    "D_NOTE"
+   ],
+   "reveals": []
+  },
+  {
+   "do": "link",
+   "a": "C10",
+   "b": "C04",
+   "grants": "D_MIDNIGHT",
+   "said": "",
+   "got": [
+    "D_MIDNIGHT"
+   ],
+   "reveals": []
+  }
+ ],
+ "closing": "Enzo Rinaldi. He cut the lights himself, as the Assassin, and crossed the dark terrace to the study's French doors. Lucia saw him come out of those doors at ten to eleven and burn a page at the ashtray. He strangled Arturo with the red scarf, and the scarf smells of Cuoio Nero, the cologne only he wears. The burnt page says why: he was the thief selling Nocturne to Duvall in Paris, and Arturo was going to name him at midnight.",
+ "verdict": {
+  "outcome": "truth",
+  "ending": "THE_TRUTH"
+ }
+}

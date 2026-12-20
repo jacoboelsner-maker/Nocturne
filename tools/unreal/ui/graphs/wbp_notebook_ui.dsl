@@ -8,4 +8,5 @@
   (bind aw (`|CreateWidget` :`Class` "/Game/Nocturne/UI/WBP_Accusation.WBP_Accusation_C" :`OwningPlayer` apc))
   (`UserWidget.AddToViewport` aw 20)
   (`WidgetBlueprintLibrary.SetInputMode_UIOnlyEx` apc aw "DoNotLock" false)
-  (set `PlayerController.bShowMouseCursor` apc true))
+  (set `PlayerController.bShowMouseCursor` apc true)
+  (`self.Toggle`))   ; the page is put away, so it does not show through the accusation and the ending card
