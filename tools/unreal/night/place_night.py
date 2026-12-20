@@ -89,6 +89,19 @@ if RIGHT_LEVEL and not by.get('HeightFog'):
 if RIGHT_LEVEL and not by.get('SkyLight'):
     out['problems'].append('SkyLight not found (dress_parlor.py makes it): the sky will keep its night colour')
 
+if RIGHT_LEVEL:
+    dome = by.get('SkyAtmosphere')
+    if not dome:
+        out['problems'].append('SkyAtmosphere not found (dress_parlor.py makes it): the sky itself will stay black before dawn')
+    else:
+        try:
+            f = dome[0].get_component_by_class(unreal.SkyAtmosphereComponent).get_editor_property('sky_luminance_factor')
+            if isinstance(getattr(f, 'r', None), (int, float)) and max(abs(f.r - built['dome'][0]), abs(f.g - built['dome'][1]), abs(f.b - built['dome'][2])) > 0.01:
+                out['problems'].append('SkyAtmosphere sky luminance factor is %.2f %.2f %.2f in the level, the data opens the night at %s: the first row will reset it. Change "built" and scale dome_gain in data/night/atmosphere.json'
+                                       % (f.r, f.g, f.b, built['dome']))
+        except Exception as e:
+            out['problems'].append('SkyAtmosphere: could not read its sky luminance factor (%s); the dome row sets it all the same' % str(e)[:60])
+
 # ---------- the candles ----------
 for label, light in named(NIGHT['candles']['lights']).items():
     a = one(label, 'dress_parlor.py or build_grounds.py makes it; that candle light will not dim')
