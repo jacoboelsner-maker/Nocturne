@@ -461,3 +461,11 @@ A dated log of every work session.
 - Not changed, noted: other programs running as the same Windows user can ask Windows for the key, as `keystore.py` already says; the helper trusts any local program that is not a browser.
 - Playtest script for Jacob's first real session: project files, `release/PLAYTEST.md` (not in the repository). The notebook key is Tab, as the graphs have it; `checkpoints/M4.md` and `M5.md` said N and are corrected (director's call, relayed by the coordinator).
 - Packaging (S-7): the bundle step now copies `THIRD_PARTY_NOTICES.txt` beside the game and each typeface's licence text into `Licenses\Fonts`, and stops if a typeface has none. This closes release check 5 in `docs/release/CREDITS_PROCESS.md` as far as a dry run can; nobody has looked at a real packaged folder yet.
+
+## 2026-12-20 — Cloud thread: the saved night (M8-P8, D35)
+
+- One save, kept by itself: `tools/suspect_brain/saves.py`. The helper writes the night after every question, look, connection and accusation (one hook, `Engine.on_change`, so every route is covered, the spoken one too), and the game reports where the player stands and the time of night. `GET /bp/save`, `POST /bp/save`, `POST /bp/continue`.
+- The file holds ids and the player's own words, never the case's wording or the guard's QA log; a file edited by hand gives a night the rules still hold, or none. A different night never destroys the one before (`save.previous.json`). A night that has ended is not kept.
+- The game's side as data and graphs: "Continue the night" and the new-night question on the title, the kept line on the pause menu, `SaveNow`, `ContinueNight` and `Restore`.
+- A brain started with `--test` keeps nothing unless given `--save`, so the editor's scripted play-throughs and Jacob's own save never meet.
+- **Not proven:** nothing was run in Unreal. No clock exists in the game, so the time of night is carried (`BP_NocturneGameMode.NightMinutes`) and nothing moves it yet. Queue for the PC: `docs/release/SAVE_GAME.md` section 6.

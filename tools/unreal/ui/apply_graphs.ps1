@@ -1,5 +1,5 @@
 # UI step 4: fixes the object-reference variables build_ui.py makes (UE 5.9's Python gives them the
-# wrong type), then writes the seven graphs in the order docs/UI_SPEC.md section 9 gives.
+# wrong type), then writes the graphs in the order docs/UI_SPEC.md section 9 gives.
 # Run from the repo root with the Nocturne editor open:  .\tools\unreal\ui\apply_graphs.ps1
 # -GraphsOnly skips the variable fix (removing a variable that graphs already use breaks them).
 param([switch]$GraphsOnly, [string[]]$Only)
@@ -17,13 +17,17 @@ $vars = @(
   # Added by a cloud thread for the Settings screen and the teaching lines; not yet run on the PC.
   @('/Game/Nocturne/UI/WBP_Settings','Request','Object Object Reference'),
   @('/Game/Nocturne/Blueprints/BP_Detective','SettingsRequest','Object Object Reference'),
-  @('/Game/Nocturne/Blueprints/BP_Detective','HintRequest','Object Object Reference'))
+  @('/Game/Nocturne/Blueprints/BP_Detective','HintRequest','Object Object Reference'),
+  # Added by a cloud thread for the saved night (docs/release/SAVE_GAME.md); not yet run on the PC.
+  @('/Game/Nocturne/UI/WBP_Title','SaveRequest','Object Object Reference'),
+  @('/Game/Nocturne/Blueprints/BP_Detective','SaveRequest','Object Object Reference'),
+  @('/Game/Nocturne/Blueprints/BP_Detective','ContinueRequest','Object Object Reference'))
 if(-not $GraphsOnly){
   foreach($v in $vars){ $name = $v[0].Split('/')[-1]; $ref = @{ refPath = ($v[0] + '.' + $name) }
     Tool $B 'RemoveVariable' @{ blueprint=$ref; variableName=$v[1] } | Out-Null
     ($name + '.' + $v[1] + ': ' + (Tool $B 'AddVariable' @{ blueprint=$ref; variableName=$v[1]; typeName=$v[2] })) } }
 $G = Join-Path $PSScriptRoot 'graphs'
-$order = @(@('wbp_title','/Game/Nocturne/UI/WBP_Title'),@('bp_detective_ui','/Game/Nocturne/Blueprints/BP_Detective'),@('wbp_pause','/Game/Nocturne/UI/WBP_Pause'),@('wbp_settings','/Game/Nocturne/UI/WBP_Settings'),@('wbp_credits','/Game/Nocturne/UI/WBP_Credits'),@('wbp_keysetup_ui','/Game/Nocturne/UI/WBP_KeySetup'),@('wbp_ending','/Game/Nocturne/UI/WBP_Ending'),@('wbp_accusation','/Game/Nocturne/UI/WBP_Accusation'),@('wbp_notebook_ui','/Game/Nocturne/UI/WBP_Notebook'))
+$order = @(@('bp_gamemode_save','/Game/Nocturne/Blueprints/BP_NocturneGameMode'),@('wbp_title','/Game/Nocturne/UI/WBP_Title'),@('bp_detective_ui','/Game/Nocturne/Blueprints/BP_Detective'),@('wbp_pause','/Game/Nocturne/UI/WBP_Pause'),@('wbp_settings','/Game/Nocturne/UI/WBP_Settings'),@('wbp_credits','/Game/Nocturne/UI/WBP_Credits'),@('wbp_keysetup_ui','/Game/Nocturne/UI/WBP_KeySetup'),@('wbp_ending','/Game/Nocturne/UI/WBP_Ending'),@('wbp_accusation','/Game/Nocturne/UI/WBP_Accusation'),@('wbp_notebook_ui','/Game/Nocturne/UI/WBP_Notebook'))
 foreach($o in $order){
   if($Only -and ($Only -notcontains $o[0])){ continue }
   $dsl = [IO.File]::ReadAllText((Join-Path $G ($o[0] + '.dsl'))) -replace "`r",""

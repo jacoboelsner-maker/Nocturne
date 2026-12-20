@@ -21,6 +21,8 @@
   (`GameplayStatics.PlaySound2D` :`Sound` "/Game/Nocturne/Audio/Music/MU_Salone_2310.MU_Salone_2310")   ; the salon's music, looping (AUDIO_MAP section 3)
   (`self.WatchEvidence`)   ; from bp_detective.dsl: notes a clue when its examine view opens
   (`self.ApplySavedSettings`)
+  ; the saved night: where the player stands is reported every minute (SaveNow, below)
+  (`KismetSystemLibrary.K2_SetTimer` self "SaveNow" 60.0 true)
   (`self.ShowTitle`))
 
 ; The player's saved settings take hold when the game starts (tools/suspect_brain/settings.py):
@@ -89,7 +91,8 @@
   (`UserWidget.AddToViewport` pause_w 8)
   (`GameplayStatics.SetGamePaused` true)
   (`WidgetBlueprintLibrary.SetInputMode_UIOnlyEx` ppc pause_w "DoNotLock" false)
-  (set `PlayerController.bShowMouseCursor` ppc true))
+  (set `PlayerController.bShowMouseCursor` ppc true)
+  (`self.SaveNow`))
 
 ; While a clue is held up to look at, Escape belongs to the examine view (it closes it), not to the pause menu.
 (event `Key|P`
@@ -133,3 +136,62 @@
     (if (> (`KismetArrayLibrary.Array_Length` hf) 3)
       (`/Game/Nocturne/UI/WBP_Notebook.ShowToast` (`self.Notebook`)
         (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`KismetArrayLibrary.Array_Get` hf 2) "   ") (`KismetArrayLibrary.Array_Get` hf 3))))))
+
+; ---------------------------------------------------------------------------------------------------------------
+; The saved night (tools/suspect_brain/saves.py, docs/release/SAVE_GAME.md). NOT yet run in the editor.
+; The helper keeps the notebook, the conversations and what has opened by itself, after every question, look,
+; connection and accusation. All the game adds is where the player stands and the time of night:
+;   SaveNow        tells the helper both. Called when the pause menu opens, every minute by the timer set in
+;                  ReceiveBeginPlay, and by anything else that wants the place kept (leaving an interview).
+;                  Before anything has happened in a night the helper answers saved<t>0 and keeps nothing,
+;                  so the timer running under the title screen is harmless.
+;   ContinueNight  called by the title's "Continue the night". The helper makes the saved night this game's night
+;                  and answers with lines:  continue<t>1   where<t>x<t>y<t>z<t>yaw<t>room   clock<t>minutes
+;                  reveal<t>id (one per thing that has opened)   or   continue<t>0<t>why
+; Least sure in the editor: K2_SetTimer by function name on a custom event, BreakVector/BreakRotator outputs by
+; position, Conv_DoubleToString, and K2_TeleportTo (the pawn must end up standing, not falling: z is the pawn's own).
+; The room is not sent: nothing in the level says which room the player is in. The place alone restores it.
+(event `SaveNow`
+  (bind vgm (cast `/Game/Nocturne/Blueprints/BP_NocturneGameMode` (`GameplayStatics.GetGameMode`)))
+  (bind (vx vy vz) (`KismetMathLibrary.BreakVector` (`Actor.K2_GetActorLocation` self)))
+  (bind (_vroll _vpitch vyaw) (`KismetMathLibrary.BreakRotator` (`Pawn.GetControlRotation` self)))
+  (bind vreq (`HttpRequestProxyObject.CreateHttpRequestProxyObject`
+    (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`/Game/Nocturne/Blueprints/BP_NocturneGameMode.BrainUrl` (cast `/Game/Nocturne/Blueprints/BP_NocturneGameMode` (`GameplayStatics.GetGameMode`))) "/bp/save?game=") (`/Game/Nocturne/Blueprints/BP_NocturneGameMode.GameId` vgm)) "&x=") (`KismetStringLibrary.Conv_DoubleToString` vx)) "&y=") (`KismetStringLibrary.Conv_DoubleToString` vy)) "&z=") (`KismetStringLibrary.Conv_DoubleToString` vz)) "&yaw=") (`KismetStringLibrary.Conv_DoubleToString` vyaw)) "&clock=") (`KismetStringLibrary.Conv_DoubleToString` (`/Game/Nocturne/Blueprints/BP_NocturneGameMode.NightMinutes` vgm)))
+    "POST" (make `HttpHeader`) ""))
+  (set `self.SaveRequest` vreq)
+  (add `HttpRequestProxyObject.OnRequestComplete` vreq (delegate `OnSaved`)))
+
+; The pause menu says the night is kept only once the helper has really written it.
+(event `OnSaved`
+  (params (Response :type String) (bSuccessful :type Boolean) (OutHeader :type "HttpHeader Structure"))
+  (if (and bSuccessful (`KismetStringLibrary.StartsWith` Response "saved<t>1"))
+    (if (`KismetSystemLibrary.IsValid` (`self.PauseScreen`))
+      (`TextBlock.SetText` (`/Game/Nocturne/UI/WBP_Pause.SaveLine` (cast `/Game/Nocturne/UI/WBP_Pause` (`self.PauseScreen`))) "The night is kept as you go. You can leave and come back to it."))))
+
+(event `ContinueNight`
+  (bind cgm (cast `/Game/Nocturne/Blueprints/BP_NocturneGameMode` (`GameplayStatics.GetGameMode`)))
+  (bind creq (`HttpRequestProxyObject.CreateHttpRequestProxyObject`
+    (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`/Game/Nocturne/Blueprints/BP_NocturneGameMode.BrainUrl` (cast `/Game/Nocturne/Blueprints/BP_NocturneGameMode` (`GameplayStatics.GetGameMode`))) "/bp/continue?game=") (`/Game/Nocturne/Blueprints/BP_NocturneGameMode.GameId` cgm))
+    "POST" (make `HttpHeader`) ""))
+  (set `self.ContinueRequest` creq)
+  (add `HttpRequestProxyObject.OnRequestComplete` creq (delegate `OnContinued`)))
+
+(event `OnContinued`
+  (params (Response :type String) (bSuccessful :type Boolean) (OutHeader :type "HttpHeader Structure"))
+  (if (and bSuccessful (`KismetStringLibrary.StartsWith` Response "continue<t>1"))
+    (bind ngm (cast `/Game/Nocturne/Blueprints/BP_NocturneGameMode` (`GameplayStatics.GetGameMode`)))
+    (for nrow (`KismetStringLibrary.ParseIntoArray` Response "<br>" true)
+      (bind nf (`KismetStringLibrary.ParseIntoArray` nrow "<t>" false))
+      (if (and (`KismetStringLibrary.EqualEqual_StrStr` (`KismetArrayLibrary.Array_Get` nf 0) "where") (> (`KismetArrayLibrary.Array_Length` nf) 4))
+        (bind nyaw (`KismetMathLibrary.MakeRotator` 0.0 0.0 (`KismetStringLibrary.Conv_StringToDouble` (`KismetArrayLibrary.Array_Get` nf 4))))
+        (`Actor.K2_TeleportTo` self
+          (`KismetMathLibrary.MakeVector` (`KismetStringLibrary.Conv_StringToDouble` (`KismetArrayLibrary.Array_Get` nf 1)) (`KismetStringLibrary.Conv_StringToDouble` (`KismetArrayLibrary.Array_Get` nf 2)) (`KismetStringLibrary.Conv_StringToDouble` (`KismetArrayLibrary.Array_Get` nf 3)))
+          nyaw)
+        (`Controller.SetControlRotation` (`self.GetController`) nyaw))
+      (if (and (`KismetStringLibrary.EqualEqual_StrStr` (`KismetArrayLibrary.Array_Get` nf 0) "clock") (> (`KismetArrayLibrary.Array_Length` nf) 1))
+        (set `/Game/Nocturne/Blueprints/BP_NocturneGameMode.NightMinutes` ngm (`KismetStringLibrary.Conv_StringToDouble` (`KismetArrayLibrary.Array_Get` nf 1))))
+      (if (and (`KismetStringLibrary.EqualEqual_StrStr` (`KismetArrayLibrary.Array_Get` nf 0) "reveal") (> (`KismetArrayLibrary.Array_Length` nf) 1))
+        (`/Game/Nocturne/Blueprints/BP_NocturneGameMode.Restore` ngm (`KismetArrayLibrary.Array_Get` nf 1))))
+    (else
+      ; the night could not be read after all: the player is in a new night, and is told so in the one line the walking view has
+      (`/Game/Nocturne/UI/WBP_Notebook.ShowToast` (`self.Notebook`) "The night you left could not be read. This is a new one."))))

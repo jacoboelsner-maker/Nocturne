@@ -242,6 +242,7 @@ def main():
     ap.add_argument("--port", type=int, default=8765)
     args = ap.parse_args()
     brain.PROVIDER = make_provider(args.provider)
+    brain.start_saving()                        # the night is kept as the player goes (tools/suspect_brain/saves.py)
     VOICE, AUDIO_DIR = tts.make(args.voice), args.audio_dir
     status = voice_status()                     # load the voice now, not on the first question
     print(f"Suspects on http://127.0.0.1:{args.port}  voice: {status['voice']}"

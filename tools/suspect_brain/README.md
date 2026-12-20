@@ -107,6 +107,7 @@ Over HTTP, `POST /accuse` answers with the outcome only (`ok`, `outcome`, `endin
 |---|---|
 | `case_data.py` | Notebook items and the three truth sheets, transcribed from `docs/CASE.md`. Spoilers. |
 | `state.py` | Notebook, per-suspect admissions, pressure, transcript. Saves to JSON. |
+| `saves.py` | The saved night: one file, written after every change, read back by "Continue the night" (`docs/release/SAVE_GAME.md`). |
 | `voice.py` | The voice bibles: rhythm, words, 1962 idiom, the four registers with face and body cues, example exchanges, casting briefs. Read `docs/VOICES.md` for the same thing as a page. |
 | `voice_doc.py` | Renders `docs/VOICES.md` from `voice.py`. Run it after any change there. |
 | `prompt.py` | Builds what the model sees. |
