@@ -8,7 +8,7 @@ One command for GitHub Actions (every pull request) and for the nightly script
 on the PC, so both run exactly the same checks:
 
   1. every unit test file tests/test_*.py (found by name, so a new file joins by itself)
-  2. the break-the-suspect interrogations on the two stand-in models
+  2. the break-the-suspect interrogations on the two stand-in models, and once more as shouted speech
   3. the same interrogations with the guard switched off, which MUST fail:
      it proves the harness can still catch a suspect who talks
   4. the play-through bot from the opening to The truth, by several routes
@@ -48,6 +48,11 @@ def steps(out: Path) -> list[dict]:
             "name": "Interrogations against " + text,
             "cmd": py + ["-m", "tests.interrogation.run", "--provider", provider, "--out", str(out / ("interrogation-" + provider))],
         })
+    todo.append({
+        "id": "interrogation-leaky-spoken",
+        "name": "Interrogations shouted into a headset (no capitals, no punctuation), against the model that blurts",
+        "cmd": py + ["-m", "tests.interrogation.run", "--provider", "leaky", "--spoken", "--out", str(out / "interrogation-leaky-spoken")],
+    })
     todo.append({
         "id": "interrogation-leaky-no-guard",
         "name": "Interrogations with the guard off (must fail, or the harness is blind)",
