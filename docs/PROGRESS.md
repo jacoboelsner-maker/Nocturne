@@ -534,6 +534,14 @@ A dated log of every work session.
 - **Not proven:** nothing was run in Unreal. The cricket and bird levels and the sky's rise to three times its night value are first guesses nobody has heard or seen; the two-minute question is a first guess until someone plays a night. Queue for the PC: `docs/CLOCK.md` section 6; what is open: section 7.
 - Reviewer on pull request 41 (read-only, tests not run by it): APPROVE WITH FIXES, scope clean, no clock on screen, no lock fault found. Fixed: on the hour the game rang twice (the chime line and the strike line each started a ring; the strike line alone rings now); the last call could open over the notebook or a clue held up (it waits as captions do); at 06:00 a first look and a connection were still taken and cost nothing (refused now, like a question); a story file that failed to read once lost that hour's caption for good (still owed now, and the file is read once). Left open, in `docs/CLOCK.md` section 7: how the interview screen takes the refusal, and Back on the accusation page at 06:00.
 
+## 2026-12-20 — Cloud thread: "asked Enzo about the card" tightened (D42)
+
+- Director's call after pull request 43: one word to Enzo was enough to make his Assassin's card count for the opportunity pillar. Now the card counts only when it has been put to him: the player presents it, or asks him a question that names the card, the cards or the game. A greeting does not count.
+- How: `ITEMS["C02"]["asked"]` holds the words; the engine remembers the card as put to that suspect (in a saved list of its own, `asked`) without pressure or an evidence beat; `accusation._has("asked:enzo:C02")` reads it.
+- Tests: `test_a_hello_is_not_asking_enzo_about_his_card` in `tests/test_case_loop.py`; whole suite passes; shortest paths unchanged (Enough 6, Truth 8).
+- Not proven: on stand-ins only. "Game" is a common word, so a loose question such as "What do you make of Arturo's game?" counts; the director asked for that.
+- Reviewer (read-only): APPROVE WITH FIXES, applied. The story's own token for "Enzo shows his card" still used the old rule, so it now reads the same one; "role" and "games" count as naming it, since Enzo's own answers key on them; what was only named is kept apart from what was shown, so the notebook tray does not dim the role cards. The play-through bot now asks Enzo about his card even when the cards were seen on the table (one more step on some routes).
+
 ## 2026-12-20 — Cloud thread: the detective speaks (D42, EAR-1, EAR-2)
 
 - Jacob played the desktop game and asked for spoken interrogation as the default, with a headset prompt, typing as the way back, and suspects who feel tone. Built outside the editor: `tools/suspect_ear/` (the microphone, finding a question, speech to words, name rules, tone, the `/bp/listen` routes), a Speaking tab in Settings, the "Put on a headset" card, two new lines on the interview screen and the suspect's listening graph. Guide: `docs/SPEAKING.md`.
