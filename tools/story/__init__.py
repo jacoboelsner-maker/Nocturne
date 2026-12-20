@@ -70,14 +70,36 @@ def night_minutes(hhmm: str) -> int:
 
 def tokens_from_state(state) -> set[str]:
     """Tokens from a tools.suspect_brain GameState."""
-    out = {f"flag:{f}" for f in state.flags}
+    out = {"start"} | {f"flag:{f}" for f in state.flags}
+    out |= {f"has:{i}" for i in state.notebook}
+    # interview:<name> = the detective has spoken to them. enzo:asked_card = Enzo has shown his card.
+    out |= {f"interview:{name}" for name, s in state.suspects.items() if s.history}
+    if state.has("C02") and state.suspects["enzo"].history:
+        out.add("enzo:asked_card")
     for name, s in state.suspects.items():
         out |= {f"{name}:{layer}" for layer in s.unlocked}
     if state.accusations and not state.case_closed:
         out.add("flag:ACCUSED_ONCE")
     # The pillar the last accusation lacked: the "Enough" epilogue names it (DAWN_E30 to E32).
     if state.accusations and state.accusations[-1]["outcome"] == "enough":
-        out |= {f"missing:{p}" for p, met in state.accusations[-1]["pillars"].items() if not met}
+        out |= {f"missing:{p}" for p, met in state.accusations[-1].get("pillars", {}).items() if not met}
+    return out
+
+
+def leads_on_screen(state, include_proposed: bool = False) -> list[dict]:
+    """The "Ask about" lines the notebook shows now: [{entry, clue, to, about}]. An entry's
+    lines show once its clue is in the notebook, the thing can be examined (`available`)
+    and the line's own conditions hold. `to` is one name; "anyone" becomes three rows."""
+    tokens, out = tokens_from_state(state), []
+    for item in evidence(include_proposed):
+        held = state.has(item["clue"]) if item.get("clue") else True
+        if item["id"] == "C12_ASH":                        # the ash, until the page is found in it
+            held = state.has("C12_ASH") and not state.has("C12")
+        if not held or item["available"] not in tokens:
+            continue
+        for a in ask_lines(item, tokens):
+            for to in (SUSPECTS if a["to"] == "anyone" else (a["to"],)):
+                out.append({"entry": item["id"], "clue": item.get("clue"), "to": to, "about": a["about"]})
     return out
 
 

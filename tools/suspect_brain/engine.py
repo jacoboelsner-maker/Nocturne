@@ -78,7 +78,7 @@ class Engine:
         presented = [i for i in presented if case.ITEMS[i].get("by") != suspect]
         # Asking about something this suspect is ready to tell ("did Enzo wear the gold ones at
         # dinner?") is a question, not a bluff: it must not shut off the very line it asks for.
-        offers = {v["item"] for v in sheet["volunteer"] if self.state.when(v.get("when"), suspect)}
+        offers = {v["item"] for v in sheet["volunteer"] if self.state.when(v.get("when"), suspect, presented)}
         unbacked = [i for i in asked if not self.state.has(i) and i not in offers]
         beat = {"beat": "talk", "presented": presented, "unbacked": unbacked,
                 "accused": bool(ACCUSE.search(text)), "layer": None}
@@ -87,8 +87,10 @@ class Engine:
             if layer["id"] in st.unlocked or not all(r in st.unlocked for r in layer["requires"]):
                 continue
             for alt in layer["alts"]:
+                # `shown`: things that must already have been put to this suspect, or are now.
                 if (any(i in presented for i in alt["present"])
-                        and all(self.state.has(h) for h in alt.get("holding", []))):
+                        and all(self.state.has(h) for h in alt.get("holding", []))
+                        and all(i in st.shown or i in presented for i in alt.get("shown", []))):
                     beat.update(beat="crack", layer=layer)
                     break
             if beat["layer"]:
@@ -133,16 +135,12 @@ class Engine:
 
         # What is shown this turn counts as shown ("when shown C06" must work on the turn it is
         # shown), and showing the thing itself is a way of asking about it (`show`).
-        seen, st.shown = st.shown, st.shown + [i for i in presented if i not in st.shown]
-        try:
-            beat["nudge"] = [v for v in sheet["volunteer"]
-                             if v.get("line") and not self.state.has(v["item"])
-                             and self.state.when(v.get("when"), suspect)
-                             and beat["beat"] in ("talk", "evidence") and not beat["premise"]
-                             and (v.get("eager") or rx(v["ask"]).search(text)
-                                  or any(i in presented for i in v.get("show", [])))]
-        finally:
-            st.shown = seen
+        beat["nudge"] = [v for v in sheet["volunteer"]
+                         if v.get("line") and not self.state.has(v["item"])
+                         and self.state.when(v.get("when"), suspect, presented)
+                         and beat["beat"] in ("talk", "evidence") and not beat["premise"]
+                         and (v.get("eager") or rx(v["ask"]).search(text)
+                              or any(i in presented for i in v.get("show", [])))]
         return beat
 
     def _apply(self, suspect: str, beat: dict) -> None:

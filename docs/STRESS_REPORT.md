@@ -94,16 +94,16 @@ Left open from the review: a reply like "I was there, for a moment" to "You were
 
 ## 8. Round two: the notebook's leads, and the accusation from button to dawn
 
-Run after the story text and the screens landed. `python -m tests.stress.leads` prints the tables; `tests/test_leads_and_accusation_flow.py` (25 tests) pins them.
+Run after the story text and the screens landed. `python -m tests.stress.leads` prints the tables; `tests/test_leads_and_accusation_flow.py` (28 tests) pins them.
 
 **Leads against the clue graph.** The "Ask about" lines (`data/story/evidence.json`) and the graph (`case_data.py`) were written by different hands. A bot plays the case and follows each lead, word for word with the thing shown, the first time it is on screen.
 
-- Every physical clue that breaks someone when shown has a lead to that person. All 32 leads come on screen in a full game. None is taken for a bluff, a loaded question or a leading one.
+- Which leads are on screen is now the game's own rule, `story.leads_on_screen(state)`, not the test's. Every physical clue that breaks someone when shown has a lead to that person. All 32 leads come on screen in a full game. None is taken for a bluff, a loaded question or a leading one.
 - Three leads led nowhere, now fixed:
-  1. The gold cufflink, to Lucia, "who wore these at dinner?" drew nothing: her remark about Enzo's gold pair waited for the word "cufflink", and "when shown C06" was only true from the next turn. Showing her the thing now counts.
+  1. The gold cufflink, to Lucia, "who wore these at dinner?" drew nothing: her remark about Enzo's gold pair waited for the word "cufflink", and "when shown C06" was only true from the next turn. Showing her the thing now counts, on the turn it is shown, and the stage direction tells the model to say it now. Proven on the stand-in only; if a real model skips it, the engine speaks the line on the third turn.
   2. Enzo's onyx cufflinks, to Lucia, "what did Enzo wear at dinner?" was offered as soon as the gold cufflink was held, before CASE.md lets her answer (after L2, or when shown C06). The lead now waits for L2.
-  3. Nico's own pair, to Enzo, "where is your pair?" did nothing. It now breaks Enzo's cufflink story, on the same condition as the cufflink itself.
-- Seventeen leads add no notebook line: they are there for the answer. They are listed in the test, so a lead that stops working shows up.
+  3. Nico's own pair, to Enzo, "where is your pair?" did nothing. It now breaks Enzo's cufflink story, once the cufflink itself has been put to him (CASE.md 7.3: he does not know where it fell, so he must not place it in the study unprompted). The same now holds for Nico's word alone.
+- Eighteen leads add no notebook line: they are there for the answer. They are listed in the test, so a lead that stops working shows up.
 - Not fixed, for the director: the admissions and sightings that break someone (Nico's sighting to Lucia, Lucia's sighting to Enzo, and eight more) have no written lead at all. The entry itself is the only pointer. And each entry has two texts, a short one in the story file and a fuller one in the engine; they do not contradict each other, but only one should reach the screen.
 
 **The accusation.** The three-step screen is on the PC session's branch and has not run in Unreal, so this tests what it will call.
@@ -111,4 +111,6 @@ Run after the story text and the screens landed. `python -m tests.stress.leads` 
 - Who: only one of the three names is taken. The explanation: too short is refused and does not use the attempt. Notebook lines laid beside it: only real entries count, and attaching the whole notebook to "the notebook shows it all" is still Not enough.
 - Each ending plays its scene and then the dawn with the right block. A first Not enough plays the retry scene, the night goes on, and the screen's "This is the last time" flag is set. The second accusation is final whatever it is. A wrong name gets no second chance. A judge that cannot be reached uses no attempt.
 - One gap closed: the "Enough" epilogue has a card naming the missing pillar, but nothing told the story which one. `story.tokens_from_state` now says, and `story.after_accusation(state)` returns the scenes to play in order.
+
+Reviewer pass on round two (separate agent, read-only): APPROVE WITH FIXES, scope clean, no path lets Lucia speak earlier than CASE.md allows. All five items applied: the wider wording no longer fires on "What are you wearing?"; Enzo's cufflink story breaks on Nico's pair or word only after the cufflink has been put to him; the stage direction no longer says "add no new facts" beside a line to add; the lead rule moved out of the test into `tools/story`; six weak tests tightened or added.
 

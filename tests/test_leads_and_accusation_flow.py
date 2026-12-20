@@ -15,7 +15,7 @@ import copy
 import unittest
 
 from tools import story
-from tools.suspect_brain import Engine, GameState, case_data as case
+from tools.suspect_brain import Engine, GameState, case_data as case, graph, prompt
 from tools.suspect_brain.providers.errors import ProviderError
 from tools.suspect_brain.providers.mock import MockProvider
 
@@ -36,6 +36,7 @@ TALK_ONLY = {("C01", "lucia", "where were you at 22:45?"),          # her first 
              ("C10", "lucia", "what was Arturo going to say at midnight?"),
              ("C10", "nico", "what was Arturo going to say at midnight?"),
              ("C10", "enzo", "what was Arturo going to say at midnight?"),
+             ("C15", "enzo", "where is your pair?"),                 # works once the cufflink has been put to him (tested below)
              ("C11", "lucia", "how did you leave the study?"), ("C12", "lucia", "the thief at the table"),
              ("C14", "lucia", "the lighter flare you saw"), ("C16", "enzo", "your cigarette on the terrace")}
 
@@ -90,19 +91,68 @@ class Leads(unittest.TestCase):
         for _ in range(4):
             e.say("lucia", "what did Enzo wear at dinner?", ["C03"])
         self.assertFalse(e.state.has("F_LUCIA_GOLD"))
+        e.say("enzo", "Good evening.")                       # the onyx pair is seen in an interview with him
         lead = next(l for l in leads.leads() if l["entry"] == "C03")
-        self.assertFalse(leads.on_screen(lead, e, {"enzo", "lucia"}), "the lead must not be offered before it can work")
+        self.assertFalse(leads.on_screen(lead, e), "the lead must not be offered before it can work")
         e.grant("L2")
         e.state.suspects["lucia"].unlocked += ["L1", "L2"]
-        self.assertTrue(leads.on_screen(lead, e, {"enzo", "lucia"}))
+        self.assertTrue(leads.on_screen(lead, e))
         e.say("lucia", "what did Enzo wear at dinner?", ["C03"])
         self.assertTrue(e.state.has("F_LUCIA_GOLD"))
 
+    def test_nothing_else_draws_it_early_or_by_accident(self):
+        e = Engine(MockProvider())
+        for line in ("What did Enzo wear at dinner?", "What are you wearing tonight?", "Did he wear the gold ones?",
+                     "I found the gold cufflink under the desk in the study."):   # typed, not held: a bluff
+            for _ in range(4):
+                e.say("lucia", line)
+        self.assertFalse(e.state.has("F_LUCIA_GOLD"))
+        e.state.suspects["lucia"].unlocked += ["L1", "L2"]      # now she may; but not about her own gown or a lighter
+        for line in ("What are you wearing tonight?", "Is that a gold lighter?", "Who wore that gown first?"):
+            for _ in range(4):
+                e.say("lucia", line)
+        self.assertFalse(e.state.has("F_LUCIA_GOLD"))
+        e.say("lucia", "What did Enzo wear at dinner?")
+        self.assertTrue(e.state.has("F_LUCIA_GOLD"))
+
+    def test_showing_something_does_not_change_what_has_been_shown_until_the_turn_happens(self):
+        e = Engine(MockProvider())
+        e.grant("C06")
+        st = e.state.suspects["lucia"]
+        before = st.shown
+        beat = e.resolve("lucia", "who wore these at dinner?", ["C06"])
+        self.assertIn("F_LUCIA_GOLD", [v["item"] for v in beat["nudge"]])
+        self.assertIs(st.shown, before)
+        self.assertEqual(st.shown, [])
+        graph.available(e)
+        self.assertEqual(st.shown, [])
+
+    def test_the_stage_direction_does_not_contradict_itself_when_a_thing_is_shown(self):
+        e = Engine(MockProvider())
+        e.grant("C06")
+        beat = e.resolve("lucia", "who wore these at dinner?", ["C06"])
+        beat["pressed"] = []
+        text = prompt.directive("lucia", e.state, beat)
+        self.assertNotIn("Add no new facts", text)
+        self.assertIn("Say it now", text)
+        plain = e.resolve("nico", "have you seen this before?", ["C06"])     # no line to volunteer: the old wording stays
+        e2 = Engine(MockProvider())
+        self.assertIn("Add no new facts", prompt.directive("lucia", e2.state, {**e2.resolve("lucia", "Hello."), "beat": "evidence", "presented": []}))
+
     def test_nicos_own_pair_put_to_enzo_breaks_his_cufflink_story(self):
         e = Engine(MockProvider())
-        e.grant("C06", "N4", "C15")
+        e.grant("C06")
+        self.assertIsNone(e.say("enzo", "is this yours?", ["C06"])["layer"])      # alone it proves nothing yet
+        e.grant("N4", "C15")
         r = e.say("enzo", "where is your pair?", ["C15"])
         self.assertEqual(r["layer"], "E2")
+        # CASE.md 7.3: he does not know where it fell. Until the cufflink itself has been put
+        # to him, Nico's pair or Nico's word does not make him place it in the study.
+        e = Engine(MockProvider())
+        e.grant("C06", "N4", "C15")
+        self.assertIsNone(e.say("enzo", "where is your pair?", ["C15"])["layer"])
+        self.assertIsNone(e.say("enzo", "Nico says it is yours.", ["N4"])["layer"])
+        self.assertEqual(e.say("enzo", "is this yours?", ["C06"])["layer"], "E2")
         e = Engine(MockProvider())
         e.grant("C15")                                       # without the cufflink from the study it proves nothing
         self.assertIsNone(e.say("enzo", "where is your pair?", ["C15"])["layer"])
@@ -195,8 +245,9 @@ class AccusationFlow(unittest.TestCase):
         self.assertEqual([s for s, _ in self.scenes(e)], ["ENDING_NOT_ENOUGH_RETRY"])
         self.assertIn("flag:ACCUSED_ONCE", story.tokens_from_state(e.state))    # the screen shows "This is the last time."
         # The night goes on: suspects still answer, clues can still be shown, links still work.
-        self.assertTrue(e.say("lucia", "Tell me about Capri.")["spoken"])
-        self.assertIsNotNone(e.resolve("enzo", "Is this yours?", ["C06"]))
+        e.state.suspects["nico"].unlocked.remove("N3")
+        self.assertEqual(e.say("nico", "what is this scent?", ["C05"])["layer"], "N3")
+        self.assertTrue(e.observe("C01")["ok"])
 
     def test_the_second_time_is_final_whatever_it_is(self):
         for second, who, sid, block in ((TEXT["notenough-1"], "enzo", "ENDING_NOT_ENOUGH", "NOT_ENOUGH"),
@@ -208,7 +259,11 @@ class AccusationFlow(unittest.TestCase):
             v = e.accuse(who, second)
             self.assertTrue(v["final"], sid)
             self.assertEqual(v["attempt"], 2)
-            self.assertEqual([s for s, _ in self.scenes(e)], [sid, "DAWN_ARRIVAL"])
+            played = self.scenes(e)
+            self.assertEqual([s for s, _ in played], [sid, "DAWN_ARRIVAL"])
+            self.assertTrue(all(beats for _, beats in played))
+            self.assertTrue({b["for"] for b in played[1][1] if b.get("for")} <= {block, "WRONG_LUCIA,WRONG_NICO"}, sid)
+            self.assertTrue(any(b.get("for") for b in played[1][1]), sid)
             self.assertNotIn("flag:ACCUSED_ONCE", story.tokens_from_state(e.state))
             third = e.accuse("enzo", TEXT["truth-1"])
             self.assertFalse(third["ok"])
@@ -241,7 +296,7 @@ class AccusationFlow(unittest.TestCase):
         v = e.accuse("enzo", TEXT["truth-1"] + " And Lucia helped him hold the scarf.")
         self.assertEqual(v["outcome"], "enough")
         cards = [b["id"] for b in dict(self.scenes(e))["DAWN_ARRIVAL"] if b["id"].startswith("DAWN_E3")]
-        self.assertEqual(len(cards), 1)
+        self.assertEqual(cards, ["DAWN_E33"])
 
     def test_a_judge_that_cannot_be_reached_does_not_use_the_attempt(self):
         e = game("full", Unreachable())
@@ -261,12 +316,14 @@ class AccusationFlow(unittest.TestCase):
                 if not told:
                     e.state.suspects["lucia"].unlocked = [l for l in e.state.suspects["lucia"].unlocked if l != "L3"]
                 e.accuse(accused, text)
-                tokens = story.tokens_from_state(e.state)
+                ids = {b["id"] for sid, beats in self.scenes(e) for b in beats}
                 for sid, beats in self.scenes(e):
                     self.assertTrue(beats, sid)
-                    for b in beats:
-                        self.assertTrue(all(t in tokens for t in b.get("requires", [])), b["id"])
-                        self.assertFalse(any(t in tokens for t in b.get("unless", [])), b["id"])
+                # Lines that lean on her sighting play only once it is told, and the others only before.
+                leaning, innocent = {"TRUTH_120", "ENOUGH_050", "WL_061"}, {"ENOUGH_040", "WL_060"}
+                self.assertFalse(ids & (innocent if told else leaning), f"{cid} told={told}: {ids & (leaning | innocent)}")
+                if told or cid != "truth-1":                 # the truth has no line for "she never told"
+                    self.assertTrue(ids & (leaning if told else innocent), f"{cid} told={told}")
 
     def test_a_saved_game_plays_the_same_scenes(self):
         e = game()

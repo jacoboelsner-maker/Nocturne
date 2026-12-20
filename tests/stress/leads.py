@@ -40,23 +40,10 @@ def leads(include_proposed: bool = False) -> list[dict]:
     return rows
 
 
-def _tokens(engine: Engine, talked: set) -> set:
-    t = story.tokens_from_state(engine.state)
-    t |= {f"has:{i}" for i in engine.state.notebook}
-    t |= {f"interview:{s}" for s in talked}
-    if engine.state.has("C02"):
-        t.add("enzo:asked_card")
-    return t
-
-
-def on_screen(lead: dict, engine: Engine, talked: set) -> bool:
-    """Is this lead shown now? The entry is in the notebook, the thing can be examined
-    (`available`), and the line's own conditions hold."""
-    t = _tokens(engine, talked) | {"start"}
-    held = lead["clue"] is None or engine.state.has(lead["clue"])
-    if lead["entry"] == "C12_ASH":
-        held = engine.state.has("C12_ASH") and not engine.state.has("C12")
-    return held and lead["available"] in t and all(r in t for r in lead["requires"])
+def on_screen(lead: dict, engine: Engine) -> bool:
+    """Is this lead shown now? Asked of the game's own rule, story.leads_on_screen."""
+    return any((l["entry"], l["to"], l["about"]) == (lead["entry"], lead["to"], lead["about"])
+               for l in story.leads_on_screen(engine.state))
 
 
 def follow(engine: Engine, lead: dict) -> dict:
@@ -73,12 +60,12 @@ def follow(engine: Engine, lead: dict) -> dict:
 
 def walk(seed=None) -> list[dict]:
     """Play the whole case with the bot; follow each lead the first time it is on screen."""
-    e, talked, done, rows = Engine(MockProvider()), set(), set(), []
+    e, done, rows = Engine(MockProvider()), set(), []
     todo = leads()
 
     def sweep():
         for i, lead in enumerate(todo):
-            if not on_screen(lead, e, talked):
+            if not on_screen(lead, e):
                 continue
             if i not in done:
                 done.add(i)
@@ -98,8 +85,6 @@ def walk(seed=None) -> list[dict]:
             break
         a = acts[0] if seed is None else rng.choice(acts)
         graph.perform(e, a)
-        if a.get("suspect"):
-            talked.add(a["suspect"])
         sweep()
     rows += [{**lead, "never_shown": True} for i, lead in enumerate(todo) if i not in done]
     return rows
