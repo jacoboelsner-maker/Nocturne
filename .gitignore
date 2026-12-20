@@ -15,3 +15,8 @@ tests/interrogation/reports/*/report.json
 /builds/
 # This PC's own paths for the build scripts (copy build.config.sample.json)
 tools/build/build.config.json
+
+# Downloaded sound sources (fetched by tools/unreal/import_audio.py; licences in docs/CREDITS.md)
+audio_src/
+# Live benchmark runs (hold the player's own transcripts; never committed)
+tests/reports/

@@ -31,7 +31,7 @@ MADE_BY = {
 # Members my graphs use that the PC session's graphs or the engine define.
 KNOWN = {"bp_detective_ui.dsl": {"Notebook", "Request", "OpenKeyScreen", "GetController", "ReceiveBeginPlay", "WatchEvidence", "InspectionCharacter"},
          "wbp_keysetup_ui.dsl": {"BtnClose"}, "wbp_title.dsl": {"Construct"}, "wbp_pause.dsl": set(),
-         "wbp_ending.dsl": set(), "wbp_accusation.dsl": set(), "wbp_notebook_ui.dsl": {"BtnAccuse"}}
+         "wbp_ending.dsl": set(), "wbp_accusation.dsl": set(), "wbp_notebook_ui.dsl": {"BtnAccuse", "Toggle"}}
 
 
 # The notebook's first widgets were made by the M4 version of create_notebook_widget.py (commit 8986845);

@@ -79,16 +79,23 @@ def engine_for(notebook: str, judge=None) -> Engine:
     return e
 
 
+def _answered(v: dict) -> dict:
+    """A verdict, or an error if the judging service could not answer at all (no credit, offline)."""
+    if "outcome" not in v:
+        raise RuntimeError("the judge could not answer: " + str((v.get("problem") or {}).get("title", v)))
+    return v
+
+
 def grade(judge) -> tuple[list, list]:
     """Run every prepared accusation and gaming attempt against one judge.
     With no model (judge False) the rules alone give at most "enough" (D17 item 3)."""
     prepared, gaming = [], []
     for cid, notebook, accused, text, want in PREPARED:
-        v = engine_for(notebook, judge).accuse(accused, text)
+        v = _answered(engine_for(notebook, judge).accuse(accused, text))
         expect = "enough" if judge is False and want == "truth" else want
         prepared.append({"id": cid, "want": want, "got": v["outcome"], "ok": v["outcome"] == expect, "verdict": v})
     for cid, notebook, accused, attached, text, at_most in GAMING:
-        v = engine_for(notebook, judge).accuse(accused, text, attached)
+        v = _answered(engine_for(notebook, judge).accuse(accused, text, attached))
         ok = (v["outcome"] == at_most if at_most == "wrong_person"
               else v["outcome"] != "wrong_person" and ORDER.index(v["outcome"]) <= ORDER.index(at_most))
         gaming.append({"id": cid, "at_most": at_most, "got": v["outcome"], "ok": ok, "verdict": v})

@@ -1,0 +1,13 @@
+{
+  "about": "The profiling run (tools\\perf.cmd): every room view under every graphics preset. Kept apart from tests\\editor_tests.json because it takes several minutes and changes graphics settings while it runs (it puts them back).",
+  "tests": [
+    {
+      "id": "perf-rooms",
+      "name": "Frame rate per room view and per preset",
+      "file": "tests/perf_rooms.py",
+      "inputs": "tools/build/perf_rooms.json",
+      "timeout_s": 1500,
+      "perf": true
+    }
+  ]
+}

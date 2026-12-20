@@ -37,6 +37,14 @@ What it does, in order:
 
 The exit code is 0 when everything passed, 1 when something failed, 2 when nothing failed but a part could not run (for example the editor was held by an agent).
 
+### The profiling run
+
+```
+tools\perf.cmd
+```
+
+About 4 minutes, through the open editor: every room view under every graphics preset, as one table in `reports\perf\latest.md`. Use it after a room is built or relit. It follows the same editor rules as the nightly (below), changes graphics settings while it runs and is written to put them back (unproven until its first real run). What the numbers are held against is in `docs/PERF_BUDGET.md`.
+
 ### Rules the script keeps
 
 - **One driver for the editor.** If the "Editor lock" line in `docs\TASKS.md` names a holder, or the line cannot be found, the in-editor part is not run and the report says so. The script does not take the lock itself: an agent running the nightly writes its own name on that line first and passes `-Force`, and a person runs it when no agent is working in the editor.
@@ -66,6 +74,7 @@ Written in a cloud session with no Windows PC and no Unreal Engine, so be clear 
 |---|---|
 | Python test runner | Run for real, on Linux and on GitHub's Windows machines |
 | The scripts' plumbing: finding things, running RunUAT and reading its result, talking to the editor, the frame statistics, the report, exit codes, closing the game | Run on GitHub's Windows machines against stand-ins (`tests\ci\dry_run.ps1`): a pretend engine, a pretend editor and a tiny window program in place of the game |
+| `tests\perf_rooms.py` (the profiling run) inside the real editor | **Not run.** It sets Unreal's quality levels by console command and reads them back first so it can restore them; whether the editor's game view obeys the drawing-size percentage is unknown |
 | The real RunUAT switches on UE 5.9 | **Not run.** They are the switches the editor's own Package Project uses for a Blueprint-only project, written from knowledge of earlier engine versions. The first real run on the PC is the test. If it fails, the report quotes the log's error lines |
 | `tests\perf_flythrough.py` inside the real editor | **Not run.** It uses the editor calls the existing tests already use, plus one new one to read the game view's size, which is allowed to fail without failing the test |
 | Starting the editor from the script and waiting for it | **Not run** |

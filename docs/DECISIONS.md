@@ -76,7 +76,15 @@ Three additions from Jacob later the same day, all part of D13:
 
 **Status: waiting for Jacob, at the M4 checkpoint. Nothing is built for it.** In development the brain is a Python program started by the editor. A player has no Unreal editor and no Python. Options: (A) ship a small helper program next to the game, started and stopped by the game (needs a packaging tool or Python's official embeddable files added to the build: a download Jacob would approve); (B) rewrite the rules inside the game in C++ (needs C++ build tools on this PC, which D8 rules out today); (C) rewrite them in Blueprints (weeks of work, hard to test, and the 241-turn interrogation suite would no longer test what ships). The director recommends A: the tested code is the shipped code. To decide before M8, sooner if a packaged test build is wanted.
 
-### P6 (was the story thread's P3) — 2026-12-20 — Small story details written into the game's text
+### P8 (was the stress-test thread's P5) — 2026-12-20 — Make connections pay off, and tighten the opportunity pillar
+
+From the stress test (`docs/STRESS_REPORT.md`, sections 3 and 4). Not built. Both change CASE.md, so they wait here.
+
+1. Catching Enzo in a contradiction (the cigarette with no end, tonight's scent, "Arturo was ill") gives a notebook line and nothing more. Proposed: a short written "caught" reaction for Enzo on each, and each counts as support for its pillar in the accusation. Twelve of the 50 notebook lines currently lead nowhere; this would give three of them a use.
+2. The opportunity pillar can be earned with the programme and the unlatched doors alone, so "Enough" is reachable in 6 actions without ever speaking to Enzo. Proposed: also require Enzo's card or his own account.
+
+*By: the qa cloud thread; for the director and Jacob.*
+
 ### P7 (was the builds thread's P4) — 2026-12-20 — Accessibility and performance options beyond the plan
 
 From the settings-menu requirements (`docs/release/SETTINGS_MENU.md`, section 8). None is built. Each needs a yes or no from Jacob.
@@ -87,6 +95,7 @@ From the settings-menu requirements (`docs/release/SETTINGS_MENU.md`, section 8)
 4. **A screen reader for menus and the notebook.** Valuable and not small. *Recommended: no for release; say so on the store page.*
 5. **Three options that depart from STYLE.md**, marked *(proposal)* in the settings draft: a Performance preset with Lumen off (against section 2), a field of view slider (section 5 fixes 80 degrees), a film grain switch (section 1 makes grain part of the look). *Recommended: yes to the field of view slider, for players who get motion-sick; no to the other two unless testing on a weak PC forces it.*
 
+### P6 (was the story thread's P3) — 2026-12-20 — Small story details written into the game's text
 
 The story text (`data/story/`, readable in `docs/STORY_TEXT.md`) changes nothing in CASE.md. Writing it out needed a few details the case does not fix. Items 1, 2, 3 and 7, and the two-names card in 6, are marked PROPOSED in the data and are left out unless switched on; the game plays without them. Items 4, 5, 8 and the other cards in 6 are wording that is simply there; saying no to one means rewriting those lines. Recommended: accept all.
 
