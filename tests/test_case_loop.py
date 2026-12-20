@@ -556,12 +556,30 @@ class Server(unittest.TestCase):
         # the judging model failed and only the rules read it: nothing counted, so no outcome is shown
         unheard = server.verdict_for_the_game({**full_verdict, "judged_by": "rules", "judge_error": "TimeoutError: slow"})
         self.assertEqual(unheard, {"ok": False, "why": server.bridge.NOT_HEARD})
-        refused = server.verdict_for_the_game({"ok": False, "why": "Name someone.", "pillars": {"who": 1}})
-        self.assertEqual(refused, {"ok": False, "why": "Name someone."})
+        refused = server.verdict_for_the_game({"ok": False, "why": "Name someone.", "problem": {"kind": "bad_key"}, "pillars": {"who": 1}})
+        self.assertEqual(refused, {"ok": False, "why": "Name someone.", "problem": {"kind": "bad_key"}})
         # a fault's message is free text and stays in the process; a service problem keeps its kind
-        self.assertEqual(server.for_the_game({"type": "done", "error": "ValueError: he said I did it"})["error"], "ValueError")
-        self.assertEqual(server.for_the_game({"type": "done", "error": "ProviderError: auth"})["error"], "ProviderError: auth")
+        told = server.for_the_game({"type": "done", "error": "ValueError: he said I did it", "fault": "voice pipeline: OSError: he said: I did it",
+                                    "voice_error": "RuntimeError: I did it"})
+        self.assertEqual((told["error"], told["fault"], told["voice_error"]), ("ValueError", "voice pipeline: OSError", "RuntimeError"))
+        self.assertEqual(server.for_the_game({"type": "done", "error": "ProviderError: bad_key"})["error"], "ProviderError: bad_key")
         self.assertIsNone(server.for_the_game({"type": "done", "error": None})["error"])
+
+    def test_an_accusation_the_judge_could_not_read_is_not_heard_and_not_counted(self):
+        server.GAMES.clear()
+        server.PROVIDER = MockProvider()
+        engine = full(Says(fail=True))
+        server.GAMES["deaf"] = engine
+        httpd = ThreadingHTTPServer(("127.0.0.1", 0), server.Handler)
+        threading.Thread(target=httpd.serve_forever, daemon=True).start()
+        try:
+            req = urllib.request.Request(f"http://127.0.0.1:{httpd.server_port}/accuse",
+                                         data=json.dumps({"game": "deaf", "accused": "enzo", "text": TRUTH}).encode())
+            self.assertEqual(json.loads(urllib.request.urlopen(req, timeout=5).read()), {"ok": False, "why": server.bridge.NOT_HEARD})
+            self.assertEqual(engine.state.accusations, [])
+        finally:
+            httpd.shutdown()
+            httpd.server_close()
 
     def test_accuse_over_http(self):
         server.GAMES.clear()

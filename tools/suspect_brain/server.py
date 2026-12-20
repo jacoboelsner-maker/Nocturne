@@ -32,6 +32,7 @@ ported into the game) is open; the event format is the contract either way.
 """
 import argparse
 import json
+import re
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
@@ -49,14 +50,22 @@ MAX_BODY = 64 * 1024
 ACCUSE_LOCK = threading.Lock()      # one accusation at a time: the retry limit must hold
 
 
+def fault_kind(text: str) -> str:
+    """The kind of a fault, without its message, which is free text: 'ValueError: ...' becomes
+    'ValueError', 'voice pipeline: OSError: ...' becomes 'voice pipeline: OSError'. A service
+    problem keeps its kind ('ProviderError: bad_key'): the game needs it."""
+    m = re.match(r"((?:voice pipeline: )?)(ProviderError: \w+|\w+)", text)
+    return m.group(0) if m else "fault"
+
+
 def for_the_game(event: dict) -> dict:
     """An event as the game may see it. Words the guard stopped never leave this
     process: they stay in the engine's QA log (state.suspects[...].guard_log),
     which /state leaves out too."""
     event = {k: v for k, v in event.items() if k != "raw"}
-    error = event.get("error")
-    if isinstance(error, str) and not error.startswith("ProviderError:"):
-        event["error"] = error.split(":", 1)[0]     # the kind of fault only: its message is free text
+    for key in ("error", "fault", "voice_error"):
+        if isinstance(event.get(key), str):
+            event[key] = fault_kind(event[key])
     if event.get("type") == "guard":
         event["violations"] = [{"rule": v.get("rule"), "severity": v.get("severity")}
                                for v in event.get("violations") or []]

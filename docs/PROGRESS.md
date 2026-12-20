@@ -420,5 +420,6 @@ A dated log of every work session.
 ## 2026-12-20 — Cloud thread: two more things the suspect server kept telling (M4-P11 leads)
 
 - From the reviewer's pass on M4-P11. The plain `POST /accuse` route returned the judge's whole working: which pillars landed, what was held and said, contradictions. The game uses `/bp/accuse`, which withholds this on purpose, but anything else on the PC could read it and tune the one retry. It now answers with the outcome only (`verdict_for_the_game`), and when the judging model failed and only the rules read the accusation it answers "not heard, nothing counted", as the bridge does.
-- `error` in `guard` and `done` events carried a fault's full message (free text). It now carries the fault's kind only; a service problem keeps its kind (`ProviderError: auth`), which the game needs.
+- `error` in `guard` and `done` events, and the voice server's `fault` and `voice_error`, carried a fault's full message (free text). They now carry the fault's kind only; a service problem keeps its kind (for example `ProviderError: bad_key`), which the game needs.
+- Reviewer (separate agent, read-only, ran nothing): APPROVE WITH FIXES, applied (the voice side's `fault` and `voice_error` trimmed too, an HTTP test of the "not heard" answer, doc lines).
 - QA and the play-through bots call the engine in process and still get everything. Tests in `tests/test_case_loop.py`.

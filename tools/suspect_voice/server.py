@@ -82,7 +82,7 @@ class Turn:
                     self.changed.notify_all()
         except Exception as e:                  # never leave the game asking for a turn that will not end
             with self.changed:
-                self.events.append({"type": "done", "turn": self.id, "fault": f"{type(e).__name__}: {e}"})
+                self.events.append(for_the_game({"type": "done", "turn": self.id, "fault": f"{type(e).__name__}: {e}"}))
         finally:
             with self.changed:
                 self.done = True
