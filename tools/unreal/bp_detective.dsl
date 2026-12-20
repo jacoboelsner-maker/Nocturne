@@ -65,7 +65,15 @@
 
 (event `Key|Tab`
   (params (Key))
-  (:`Pressed` (`/Game/Nocturne/UI/WBP_Notebook.Toggle` (`self.Notebook`))))
+  (:`Pressed`
+    (`/Game/Nocturne/UI/WBP_Notebook.Toggle` (`self.Notebook`))
+    (bind (tpc _tok) (cast `PlayerController` (`self.GetController`) :!pure true))
+    (if (`Widget.IsVisible` (`/Game/Nocturne/UI/WBP_Notebook.Panel` (`self.Notebook`)))
+      (`WidgetBlueprintLibrary.SetInputMode_GameAndUIEx` tpc :`InMouseLockMode` "DoNotLock" :`bHideCursorDuringCapture` false)
+      (set `PlayerController.bShowMouseCursor` tpc true)
+      (else
+        (`WidgetBlueprintLibrary.SetInputMode_GameOnly` tpc false)
+        (set `PlayerController.bShowMouseCursor` tpc false)))))
 
 (event `Observe`
   (params (Item :type String))

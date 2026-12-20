@@ -109,22 +109,27 @@ class Handler(BaseHTTPRequestHandler):
             engine = game(q.get("game", "default"))
             if url.path == "/bp/notebook":
                 return self._text(bridge.notebook_text(engine))
-            if url.path == "/bp/observe":
-                return self._text(bridge.observe(engine, q.get("item", "")))
             if url.path == "/bp/entries":
                 return self._text(bridge_ui.entries(engine))
             if url.path == "/bp/shown":
                 return self._text(bridge_ui.shown(engine, q.get("suspect", "")))
             if url.path == "/bp/case":
                 return self._text(bridge_ui.case_status(engine))
+            if url.path == "/bp/items":
+                return self._text(bridge.items(engine))
             if url.path == "/bp/link":
-                return self._text(bridge_ui.link(engine, q.get("a", ""), q.get("b", "")))
+                return self._text(bridge.link(engine, q.get("a", ""), q.get("b", "")))
             if url.path == "/bp/accuse":
-                return self._text(bridge_ui.accuse(engine, q.get("accused", ""), text, q.get("attached", ""), ACCUSE_LOCK))
+                if q.get("accused") not in case.SUSPECTS:
+                    return self._text(bridge.line("refused", "name one of the three"))
+                with ACCUSE_LOCK:
+                    return self._text(bridge.accuse(engine, q["accused"], text))
+            if url.path == "/bp/observe":
+                return self._text(bridge.observe(engine, q.get("item", "")))
             if url.path == "/bp/turn":
                 if q.get("suspect") not in case.SUSPECTS:
                     return self._text("unknown suspect", 400)
-                present = [i for i in q.get("present", "").split(",") if i]
+                present = [i for i in q.get("present", "").split(",") if i in case.ITEMS]
                 return self._text(bridge.start_turn(engine, q["suspect"], text, present))
         except (ValueError, KeyError, TypeError) as e:
             return self._text(f"bad request: {e}", 400)
@@ -154,7 +159,7 @@ class Handler(BaseHTTPRequestHandler):
         if not self._trusted():
             return
         url = urlparse(self.path)
-        if url.path in ("/bp/poll", "/bp/notebook", "/bp/ai", "/bp/who", "/bp/entries", "/bp/shown", "/bp/case", "/bp/services"):      # reads only; the rest need POST
+        if url.path in ("/bp/poll", "/bp/notebook", "/bp/items", "/bp/entries", "/bp/shown", "/bp/case", "/bp/services", "/bp/ai", "/bp/who"):      # reads only; the rest need POST
             return self._bp(url, b"")
         if url.path.startswith("/bp/"):
             return self._text("use POST", 405)

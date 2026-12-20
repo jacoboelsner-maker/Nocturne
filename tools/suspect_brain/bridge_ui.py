@@ -1,6 +1,7 @@
 """More of the plain-text door (bridge.py), for the screens in docs/UI_SPEC.md:
-the notebook as rows, connecting two lines, the accusation, and the AI key
-screen's test, select and forget. Same format: fields split by "<t>", rows by
+the notebook as rows with their index tab, label and "Ask about" lines, what a
+suspect has been shown, the state of the case, and the AI key screen's
+services, test, select and forget. Connecting and accusing are in bridge.py. Same format: fields split by "<t>", rows by
 "<br>". No reply contains a key, and no reply says which parts of an
 accusation counted (that would be a hint for the retry).
 
@@ -13,13 +14,6 @@ accusation counted (that would be a hint for the retry).
             time   the in-game clock when the line was written; empty until the game has a clock
     GET  /bp/shown?game=g1&suspect=lucia
          -> "shown <id> <id> ..."                 lines this suspect has already been shown
-    POST /bp/link?game=g1&a=E1&b=C16
-         -> "linked <id> <kind> <title> <text> <new 0|1> <leads>"   or   "none <message>"
-    POST /bp/accuse?game=g1&accused=enzo&attached=C05,N3      body: the explanation, as typed
-         -> "verdict <outcome> <ending> <can_retry 0|1>"
-            "short <message>"                     too few words; not counted as an attempt
-            "closed <ending>"                     the case was already closed
-            "problem <kind> <action> <title> <message>"   not judged, not counted
     GET  /bp/case?game=g1
          -> "case <attempts> <closed 0|1> <last ending or none>"
     GET  /bp/services
@@ -38,8 +32,6 @@ from .leads import leads_for
 ROOMS = {"parlor": "Seen in the parlor", "study": "Seen in the study", "terrace": "Seen on the terrace"}
 BY_KIND = {"admission": "{name}, admitted", "claim": "{name}, a new story", "story": "{name}",
            "testimony": "{name}", "fact": "{name}"}
-NO_LINK = "These two don't connect."
-TOO_SHORT = "Say how, when and why."
 
 
 def _leads(item_id: str) -> str:
@@ -69,31 +61,6 @@ def shown(engine, suspect: str) -> str:
     if suspect not in case.SUSPECTS:
         return line("shown")
     return line("shown", *engine.state.suspects[suspect].shown)
-
-
-def link(engine, a: str, b: str) -> str:
-    result = engine.link(a, b)
-    if not result.get("ok"):
-        return line("none", NO_LINK)
-    return line("linked", result["added"], result["kind"], result["title"], result["text"],
-                1 if result["new"] else 0, _leads(result["added"]))
-
-
-def accuse(engine, accused: str, text: str, attached: str, lock=None) -> str:
-    ids = [i.strip() for i in (attached or "").split(",") if i.strip()]
-    if lock is not None:
-        with lock:
-            result = engine.accuse(accused, text, ids)
-    else:
-        result = engine.accuse(accused, text, ids)
-    if result.get("ok"):
-        return line("verdict", result["outcome"], result["ending"], 1 if result["can_retry"] else 0)
-    if result.get("problem"):
-        p = result["problem"]
-        return line("problem", p.get("kind"), p.get("action"), p.get("title"), p.get("message"))
-    if result.get("why") == "the case is closed":
-        return line("closed", _last_ending(engine))
-    return line("short", TOO_SHORT)
 
 
 def _last_ending(engine) -> str:

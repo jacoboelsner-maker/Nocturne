@@ -1,5 +1,5 @@
 (event `Ask`
-  (params (Question :type String))
+  (params (Question :type String) (Present :type String))
   (if (not (`self.bBusy`))
     (set `self.bBusy` true)
     (set `self.bTurnDone` false)
@@ -8,7 +8,7 @@
     (bind gm (cast `/Game/Nocturne/Blueprints/BP_NocturneGameMode` (`GameplayStatics.GetGameMode`)))
     (`TextBlock.SetText` (`/Game/Nocturne/UI/WBP_Interview.SuspectLine` (`self.ActiveWidget`)) "...")
     (bind req (`HttpRequestProxyObject.CreateHttpRequestProxyObject`
-      (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`self.BrainUrl`) "/bp/turn?game=") (`/Game/Nocturne/Blueprints/BP_NocturneGameMode.GameId` gm)) "&suspect=") (`self.SuspectId`))
+      (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`self.BrainUrl`) "/bp/turn?game=") (`/Game/Nocturne/Blueprints/BP_NocturneGameMode.GameId` gm)) "&suspect=") (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`self.SuspectId`) "&present=") Present))
       "POST" (make `HttpHeader`) Question))
     (set `self.Request` req)
     (add `HttpRequestProxyObject.OnRequestComplete` req (delegate `OnTurnStarted`))))

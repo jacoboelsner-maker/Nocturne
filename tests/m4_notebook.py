@@ -5,6 +5,9 @@
 import json, time, base64, os
 
 res = {'checks': [], 'pass': True}
+def page(nb):
+    return ' | '.join(str(c.get_editor_property('RowTitle').get_text()) + ': ' + str(c.get_editor_property('RowText').get_text()) for c in nb.get_editor_property('List').get_all_children())
+
 def check(name, ok, detail=''):
     res['checks'].append({'name': name, 'ok': bool(ok), 'detail': str(detail)})
     if not ok:
@@ -35,7 +38,7 @@ try:
     nb.call_method('Toggle')
     await asyncio.sleep(1.0)
     # M4: every game starts holding the three stub items (PLAN.md M4), so the page is not empty
-    start = str(body.get_text())
+    start = page(nb) or str(body.get_text())
     check('Tab opens it, showing only what the game starts with', panel.is_visible() and ('Nothing yet' in start or ('NICO SAW' in start and 'PROGRAMME' not in start)), start[:60])
     nb.call_method('Toggle')
     await asyncio.sleep(0.2)
@@ -70,7 +73,7 @@ try:
     await asyncio.sleep(1.0)
     nb.call_method('Toggle')
     await asyncio.sleep(1.0)
-    check('The notebook now holds the programme', 'PRINTED PROGRAMME' in str(body.get_text()), str(body.get_text())[:80])
+    check('The notebook now holds the programme', 'PRINTED PROGRAMME' in page(nb), page(nb)[-120:])
     if SHOT_DIR:
         r = await call_tool('SceneCaptureToolset.SceneCaptureToolset.CaptureGameViewport', world=world, maxResolution=1600)
         img = r['image']; data = img.get('data') if isinstance(img, dict) else img

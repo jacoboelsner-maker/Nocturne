@@ -87,48 +87,6 @@ class NotebookRows(unittest.TestCase):
             self.assertNotIn("\n", "".join(r))
 
 
-class Connect(unittest.TestCase):
-    def setUp(self):
-        self.e = Engine(MockProvider())
-        self.e.grant("E1", "C16", "C01")
-
-    def test_a_good_pair_writes_a_line(self):
-        r = rows(bridge_ui.link(self.e, "C16", "E1"))[0]
-        self.assertEqual(r[:3], ["linked", "X_CIGARETTE", "contradiction"])
-        self.assertEqual(r[5], "1")
-        self.assertIn("Enzo:", r[6])
-        self.assertEqual(rows(bridge_ui.link(self.e, "E1", "C16"))[0][5], "0")     # again: nothing new
-
-    def test_a_wrong_pair_says_nothing_about_why(self):
-        for a, b in (("E1", "C01"), ("E1", "E1"), ("E1", "NOPE"), ("", "")):
-            self.assertEqual(rows(bridge_ui.link(self.e, a, b)), [["none", bridge_ui.NO_LINK]])
-
-
-class Accuse(unittest.TestCase):
-    def setUp(self):
-        self.e = Engine(MockProvider())
-        graph.play(self.e)
-
-    def test_verdict_row_shows_the_ending_and_nothing_else(self):
-        r = rows(bridge_ui.accuse(self.e, "enzo", TRUTH, "C12,NOPE"))
-        self.assertEqual(r, [["verdict", "truth", "THE_TRUTH", "0"]])
-        self.assertEqual(rows(bridge_ui.accuse(self.e, "enzo", TRUTH, "")), [["closed", "THE_TRUTH"]])
-        self.assertEqual(rows(bridge_ui.case_status(self.e)), [["case", "1", "1", "THE_TRUTH"]])
-
-    def test_too_short_is_not_an_attempt(self):
-        self.assertEqual(rows(bridge_ui.accuse(self.e, "enzo", "It was him.", "")), [["short", bridge_ui.TOO_SHORT]])
-        self.assertEqual(rows(bridge_ui.case_status(self.e)), [["case", "0", "0", "none"]])
-
-    def test_not_enough_allows_one_more(self):
-        weak = "Enzo did it because I do not like him at all."
-        self.assertEqual(rows(bridge_ui.accuse(self.e, "enzo", weak, "")), [["verdict", "not_enough", "NOT_ENOUGH", "1"]])
-        self.assertEqual(rows(bridge_ui.accuse(self.e, "enzo", weak, "")), [["verdict", "not_enough", "NOT_ENOUGH", "0"]])
-
-    def test_the_wrong_person(self):
-        self.assertEqual(rows(bridge_ui.accuse(self.e, "lucia", TRUTH, "")), [["verdict", "wrong_person", "WRONG_LUCIA", "0"]])
-        self.assertEqual(rows(bridge_ui.case_status(self.e))[0][3], "WRONG_LUCIA")
-
-
 class OverHttp(unittest.TestCase):
     def setUp(self):
         d = tempfile.TemporaryDirectory()
@@ -158,15 +116,15 @@ class OverHttp(unittest.TestCase):
         code, text = self.call("/bp/entries?game=g")
         self.assertEqual(code, 200)
         self.assertEqual(int(rows(text)[0][1]), len(rows(text)) - 1)
-        self.assertEqual(self.call("/bp/link?game=g&a=C01&b=C02", "")[1].split(bridge.FIELD)[0], "linked")
-        self.assertEqual(self.call("/bp/link?game=g&a=C01&b=C05", "")[1], "none<t>" + bridge_ui.NO_LINK)
         self.assertTrue(self.call("/bp/shown?game=g&suspect=lucia")[1].startswith("shown"))
-        self.assertEqual(self.call("/bp/accuse?game=g&accused=enzo&attached=C12", TRUTH)[1], "verdict<t>truth<t>THE_TRUTH<t>0")
+        self.assertEqual(self.call("/bp/case?game=g")[1], "case<t>0<t>0<t>none")
+        self.assertTrue(self.call("/bp/accuse?game=g&accused=enzo", TRUTH)[1].startswith("verdict<t>truth<t>The truth"))
         self.assertEqual(self.call("/bp/case?game=g")[1], "case<t>1<t>1<t>THE_TRUTH")
+        server.game("w").accuse("lucia", TRUTH)
+        self.assertEqual(self.call("/bp/case?game=w")[1], "case<t>1<t>1<t>WRONG_LUCIA")
 
     def test_changing_routes_refuse_get(self):
-        for path in ("/bp/link?game=g&a=C01&b=C02", "/bp/accuse?game=g&accused=enzo", "/bp/test?service=claude",
-                     "/bp/select?service=claude", "/bp/forget?service=claude"):
+        for path in ("/bp/test?service=claude", "/bp/select?service=claude", "/bp/forget?service=claude"):
             self.assertEqual(self.call(path)[0], 405, path)
 
     def test_confronting_with_a_note_over_the_door(self):
