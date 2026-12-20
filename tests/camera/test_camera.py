@@ -131,16 +131,18 @@ def test_the_camera_stays_on_one_side_of_the_line_and_the_push_moves_straight_in
 def test_what_is_behind_each_suspect():
     w, cam, _ = world()
     by = {a.label: a for a in w.actors}
-    # no clock face in any of Lucia's frames
-    for shot, s in cam['rigs']['Lucia']['shots'].items():
-        for clock, pt in (('Mantel_Clock', (572, 0, 175)), ('Longcase_Clock', (330, -383, 150))):
-            assert not in_frame(s['pos'], s['look'], s['focal'], pt, 1.15), 'Lucia %s has the %s in frame' % (shot, clock)
-    # Enzo: the drinks cart and its sconce are behind him in the close shots
+    # no clock face behind anyone in the shots that are close-ups (the wide is not one)
+    for name, rig in cam['rigs'].items():
+        for shot in ('OTS', 'Close', 'Push', 'Hands'):
+            s = rig['shots'][shot]
+            for clock, pt in (('Mantel_Clock', (572, 0, 175)), ('Longcase_Clock', (330, -383, 150))):
+                assert not in_frame(s['pos'], s['look'], s['focal'], pt, 1.15), '%s %s has the %s in frame' % (name, shot, clock)
+    # Enzo: the drinks cart is behind him (its sconce lights it from just above the frame)
     e = cam['rigs']['Enzo']
-    sconce = by['Sconce_Trolley']
-    for shot, pt, what in (('OTS', (sconce.loc.x, sconce.loc.y, sconce.loc.z), 'sconce'), ('Close', (-80.0, -355.0, 95.0), 'decanters on the cart')):
+    for shot in ('OTS', 'Close'):
         s = e['shots'][shot]
-        assert in_frame(s['pos'], s['look'], s['focal'], pt, 1.0), 'Enzo %s: the %s is out of frame' % (shot, what)
+        pt = (-80.0, -355.0, 95.0)
+        assert in_frame(s['pos'], s['look'], s['focal'], pt, 1.0), 'Enzo %s: the decanters on the cart are out of frame' % shot
         assert math.dist(s['pos'], pt) > math.dist(s['pos'], e['eyes']) + 100
     # Nico: the line through his eyes leaves by the west arch (x -480..-320 at y 400)
     n = cam['rigs']['Nico']
@@ -156,15 +158,13 @@ def test_grammar_file_matches_the_code_and_speaks_the_engine_s_language():
     doc = json.load(open(path, encoding='utf-8'))
     assert doc['rules'] == json.loads(json.dumps(director.RULES)), 'run: python -m tools.camera.director'
     assert tuple(doc['registers']) == tuple(voice.STATES)
-    gestures = set()
-    for v in voice.VOICES.values():
-        for st in v['states'].values():
-            gestures |= set(st['gestures'])
-    for g in director.RULES['insert_gestures']:
-        assert g in gestures, 'the grammar names a gesture the voice bible does not have: ' + g
-    src = open(os.path.join(ROOT, 'tools', 'suspect_brain', 'engine.py')).read()
-    for k in ('"register"', '"gesture"', '"pause_ms"', '"tell"', '"presented"', '"layer"', '"pressure"'):
-        assert k in src, 'the engine no longer emits ' + k
+    from tools.suspect_brain import case_data as case
+    owners = {}
+    for name, sheet in case.SUSPECTS.items():
+        for layer in sheet['layers']:
+            owners[layer['id']] = name
+    # one hands insert each: no suspect gets a camera move the others do not
+    assert sorted(owners[l] for l in director.RULES['insert_layers']) == ['enzo', 'lucia', 'nico']
 
 
 def _turn(beat, pressure=0, state=None):
@@ -178,55 +178,118 @@ def test_grammar_rules():
     st = director.new_state()
     b = director.begin(st)
     assert b[0]['shot'] == 'Two' and b[1]['shot'] == 'OTS' and st['shot'] == 'OTS'
-    # calm and unpressed: nothing moves
-    assert _turn({'register': 'calm', 'gesture': 'still'})[0] == []
+    # unpressed talk: nothing moves
+    assert _turn({'beat': 'talk'})[0] == []
     # pressure alone: the close shot, then a slow creep that never reaches the full push
-    cmds, st = _turn({'register': 'calm'}, 55)
-    assert cmds[0] == {'at': 'beat', 'do': 'cut', 'shot': 'Close', 'focus': 'eyes'}
+    cmds, st = _turn({'beat': 'talk'}, 55)
+    assert cmds[0] == {'at': 'beat', 'do': 'cut', 'shot': 'Close', 'focus': 'eyes', 'push_at': 0.0}
     push = [c for c in cmds if c['do'] == 'push'][0]
-    assert 0 < push['to'] <= director.RULES['creep_max'] and push['seconds'] >= 4.0
-    assert _turn({'register': 'calm'}, 100)[0][-1]['to'] == director.RULES['creep_max']
-    # a lie exposed: close, and the 1.5 s push STYLE.md asks for
-    cmds, st = _turn({'register': 'caught', 'pause_ms': 900})
-    assert cmds[0]['shot'] == 'Close' and cmds[1] == {'at': 'beat', 'do': 'push', 'to': 1.0, 'seconds': 1.5}
-    # the truth: the camera stops
-    cmds, st = _turn({'register': 'cracking', 'layer': 'L3', 'pause_ms': 1800}, 70, st)
-    assert any(c['do'] == 'hold' for c in cmds) and not any(c['do'] == 'cut' for c in cmds)
-    # Lucia hands over the letter, Nico shows his cufflinks: the hands, once the words are out
-    for layer in ('L2', 'N4'):
-        cmds, _ = _turn({'register': 'cracking', 'layer': layer})
-        ins = [c for c in cmds if c.get('shot') == 'Hands']
-        assert len(ins) == 1 and ins[0]['at'] == 'done' and ins[0]['then'] == 'Close'
+    assert 0 < push['to'] < director.RULES['creep_max'] and push['seconds'] >= 4.0
+    assert _turn({'beat': 'talk'}, 100)[0][-1]['to'] == director.RULES['creep_max']
+    # high pressure with no admission is still only the creep: the engine's "caught" register at
+    # pressure 60 and over is composure, not a lie exposed
+    cmds, _ = _turn({'beat': 'talk', 'register': 'caught', 'pause_ms': 900}, 75)
+    assert max(c.get('to', 0) for c in cmds) <= director.RULES['creep_max'] and all(c.get('seconds', 9) >= 4.0 for c in cmds if c['do'] == 'push')
+    # an admission: close, the 1.5 s push STYLE.md asks for, a hold, and a slow release after the last word
+    for layer in ('L1', 'N2', 'E1', 'L3'):
+        cmds, st = _turn({'beat': 'crack', 'layer': layer, 'pause_ms': 900})
+        assert cmds[0]['shot'] == 'Close' and cmds[1] == {'at': 'beat', 'do': 'push', 'to': 1.0, 'seconds': 1.5}
+        assert cmds[2]['do'] == 'hold' and cmds[-1]['at'] == 'done' and cmds[-1]['seconds'] == 3.0
+        assert not any(c.get('shot') == 'Hands' for c in cmds)
+    # the three admissions that are an action of the hand: the insert once the words are out, then back
+    for layer in ('L2', 'N4', 'E4'):
+        cmds, _ = _turn({'beat': 'crack', 'layer': layer})
+        i = [k for k, c in enumerate(cmds) if c.get('shot') == 'Hands']
+        assert len(i) == 1 and cmds[i[0]]['at'] == 'done' and cmds[i[0] + 1]['shot'] == 'Close' and cmds[i[0] + 1]['after_s'] == 2.0
     # evidence: the thing sharp first, then the focus goes to the eyes
-    cmds, _ = _turn({'register': 'evasive', 'presented': ['C09'], 'pause_ms': 0}, 20)
-    assert cmds[0]['focus'] == 'evidence' and cmds[0]['item'] == 'C09' and cmds[0]['shot'] == 'OTS'
+    cmds, _ = _turn({'beat': 'evidence', 'presented': ['C09'], 'pause_ms': 0}, 20)
+    assert cmds[0]['focus'] == 'evidence' and cmds[0]['item'] == 'C09'
     assert cmds[1]['do'] == 'rack' and cmds[1]['focus'] == 'eyes' and cmds[1]['after_s'] >= 0.8
-    # every cut lands on a joint of the answer
-    for beat in ({'register': 'calm', 'gesture': 'light_cigarette'}, {'register': 'caught', 'presented': ['C12']}, {'register': 'cracking', 'layer': 'L2'}):
-        for c in _turn(beat, 50)[0]:
-            assert c['at'] in director.RULES['cut_points'], c
+    assert cmds[2]['shot'] == 'Close' and cmds[2]['at'] == 'speech'
+    # leaving and coming back starts clean
+    director.end(st)
+    assert st['shot'] is None and director.begin(st)[0]['shot'] == 'Two' and st['creep'] == 0.0
 
 
-def test_a_tell_is_never_pointed_at():
-    for gesture in ('reach_lighter', 'touch_earring', 'rub_fingertips', 'light_cigarette', 'stub_cigarette'):
-        for pressure in (0, 40, 90):
-            cmds, st = _turn({'register': 'evasive', 'tell': True, 'gesture': gesture, 'pause_ms': 300}, pressure)
-            assert st['shot'] == 'Close', 'a tell must be seen from close'
-            assert not any(c.get('shot') == 'Hands' or c['do'] in ('rack', 'push') for c in cmds), 'the camera gives the tell away: %s' % cmds
-            assert any(c['do'] == 'hold' for c in cmds)
+def test_commands_come_in_an_order_that_can_be_played():
+    order = {'beat': 0, 'speech': 1, 'done': 2}
+    st = director.new_state()
+    director.begin(st)
+    script = [({'beat': 'talk'}, 0), ({'beat': 'bluff'}, 10), ({'beat': 'talk'}, 40), ({'beat': 'evidence', 'presented': ['C12']}, 50),
+              ({'beat': 'crack', 'layer': 'E4', 'presented': ['C12'], 'pause_ms': 2500}, 60), ({'beat': 'talk'}, 85), ({'beat': 'talk'}, 20),
+              ({'beat': 'crack', 'layer': 'L2', 'pause_ms': 1800}, 20), ({'beat': 'talk'}, 0)]
+    for beat, pressure in script:
+        shot = st['shot']
+        cmds = director.turn(st, beat, pressure)
+        keys = [(order[c['at']], c.get('after_s', 0.0)) for c in cmds]
+        assert keys == sorted(keys), cmds
+        for c in cmds:
+            assert c['at'] in director.RULES['cut_points']
+            if c['do'] == 'cut':
+                assert c['shot'] != shot, 'a cut to the shot already up: %s' % cmds
+                shot = c['shot']
+            if c['do'] == 'push':
+                assert shot == 'Close', 'a push on a shot that is not Close: %s' % cmds
+        assert shot == st['shot'] and shot in ('OTS', 'Close')
+
+
+def test_the_camera_cannot_be_used_as_a_lie_detector():
+    """Same pressure, same kind of question: the camera does the same whether or not the question
+    touched a standing lie, whatever register and gesture the engine chose."""
+    for pressure in (0, 25, 40, 70, 95):
+        for kind in ('talk', 'bluff'):
+            plain = _turn({'beat': kind, 'register': 'calm', 'gesture': 'still', 'tell': False, 'pause_ms': 0}, pressure)[0]
+            for gesture in ('reach_lighter', 'touch_earring', 'rub_fingertips', 'hold_smile'):
+                sore = _turn({'beat': kind, 'register': 'evasive', 'gesture': gesture, 'tell': True, 'pause_ms': 700}, pressure)[0]
+                assert sore == plain, 'the camera reacts to a tell at pressure %d: %s' % (pressure, sore)
+    src = open(os.path.join(ROOT, 'tools', 'camera', 'director.py'), encoding='utf-8').read()
+    body = src[src.index('def turn('):src.index('def write_grammar')]
+    for field in ('"tell"', '"register"', '"gesture"', '"emotion"'):
+        assert field not in body, 'director.turn reads ' + field
+
+
+def test_with_the_real_engine_a_sore_question_and_a_plain_one_look_the_same():
+    from tools.suspect_brain import Engine
+    from tools.suspect_brain.providers.mock import MockProvider
+    asks = {'lucia': ('Tell me about your debts and the money.', 'Tell me about your films.'),
+            'nico': ('Where were you during the blackout?', 'Tell me about Naples.'),
+            'enzo': ('What happened at a quarter to eleven, in the blackout?', 'Tell me about Milan.')}
+    seen_tell = 0
+    for suspect, (sore, plain) in asks.items():
+        got = []
+        for text in (sore, plain):
+            e = Engine(MockProvider())
+            events = list(e.turn(suspect, text))
+            beat = [ev for ev in events if ev['type'] == 'beat'][0]
+            for k in ('beat', 'layer', 'presented', 'pause_ms', 'tell', 'register'):
+                assert k in beat, 'the engine no longer emits ' + k
+            assert 'pressure' in [ev for ev in events if ev['type'] == 'done'][0]
+            seen_tell += 1 if beat['tell'] else 0
+            got.append((beat['tell'], _turn(beat, 0)[0]))
+        assert got[0][0] and not got[1][0], '%s: the test questions no longer split into sore and plain' % suspect
+        assert got[0][1] == got[1][1] == [], suspect
+    assert seen_tell == 3
 
 
 def test_the_grammar_treats_the_three_suspects_alike():
     import inspect
     assert 'suspect' not in inspect.signature(director.turn).parameters, 'the camera must not know who it is looking at'
-    assert not any(n in json.dumps(director.RULES).lower() for n in ('enzo', 'lucia', 'nico'))
+    rules = dict(director.RULES)
+    rules.pop('insert_layers')                 # one each, checked above
+    assert not any(n in json.dumps(rules).lower() for n in ('enzo', 'lucia', 'nico', 'lighter', 'cigarette', 'earring'))
 
 
-def test_optional_inserts_are_rationed():
-    st = director.new_state()
-    director.begin(st)
-    seen = [any(c.get('shot') == 'Hands' for c in director.turn(st, {'register': 'calm', 'gesture': 'light_cigarette'}, 0)) for _ in range(8)]
-    assert seen == [True, False, False, False, True, False, False, False], seen
+def test_hands_and_evidence_are_in_the_working_shot():
+    w, cam, _ = world()
+    for name, rig in cam['rigs'].items():
+        s = rig['shots']['OTS']
+        assert in_frame(s['pos'], s['look'], s['focal'], rig['hands'], 0.92), '%s: the hands are out of the working shot' % name
+        assert in_frame(s['pos'], s['look'], s['focal'], rig['evidence'], 0.85), '%s: the presented item is out of frame' % name
+        d = math.dist(s['pos'], rig['evidence'])
+        assert 45 <= d <= 80 and not inside_any(w, tuple(rig['evidence'])), name
+        dh, _ = off_axis(s['pos'], s['look'], rig['evidence'])
+        dh_eyes, _ = off_axis(s['pos'], s['look'], rig['eyes'])
+        assert abs(dh - dh_eyes) > 4.0, '%s: the item is in front of the face' % name
 
 
 # ---------------------------------------------------------------------------------------------------
@@ -244,12 +307,14 @@ def test_the_opening_sequences_carry_every_beat_in_order():
     got = []
     for name in ('SEQ_Opening_A', 'SEQ_Opening_B', 'SEQ_Opening_C'):
         marked = sorted(w.sequences['/Game/Nocturne/Cinematics/' + name].marked)
-        assert [f for f, _ in marked] == sorted(f for f, _ in marked)
+        # marked frames are kept in ticks (24000 a second here): each must land on its beat's display frame
+        assert [(f // 1000, l) for f, l in marked] == sorted((f, l) for l, f in S[name]['beats'].items()), name
+        assert marked[-1][0] > 24000, 'marked frames are bunched in the first second: wrong time base'
         got += [label for _, label in marked]
         if name == 'SEQ_Opening_A':
             got += first_person
     assert got + prompts == beats, 'beats missing or out of order: %s' % (sorted(set(beats) ^ set(got + prompts)))
-    # nothing of the jetty is shown (D20): the jetty beats play over black
+    # nothing of the jetty is shown: the jetty beats play over black
     a = {s['id']: s for s in S['SEQ_Opening_A']['shots']}
     assert a['A1_Black_Toast']['black'] and a['A2_Black_2245']['black']
     assert not [x.label for x in w.actors if x.folder.startswith('Vista/Jetty')]
@@ -308,6 +373,44 @@ def test_every_sequence_camera_stands_in_free_air_and_sees_its_subject():
                 assert not hit, '%s %s: the camera is inside %s' % (name, r['id'], hit)
                 hit = clear_line(w, p, look, stop_short=45.0)
                 assert hit is None, '%s %s: %s hides the subject' % (name, r['id'], hit)
+
+
+LIVE = {'SEQ_Opening_A': ('Drinks', 'Arch', 'Nico_Hall', 'Threshold'), 'SEQ_Opening_B': ('_In',), 'SEQ_Opening_C': ('Key', '2310')}
+
+
+def test_people_have_room_to_stand_and_no_camera_is_in_their_faces():
+    w, _, seq = world()
+    marks = {a.label: a for a in w.actors if a.kind == 'TargetPoint' and a.folder.startswith('Cameras/Cinematics')}
+    for group in (('Threshold',), ('_In',)):
+        g = [m for l, m in marks.items() if any(k in l for k in group)]
+        assert len(g) == 3
+        for i, a in enumerate(g):
+            for b in g[i + 1:]:
+                assert math.dist((a.loc.x, a.loc.y), (b.loc.x, b.loc.y)) >= 60, 'two people overlap: %s %s' % (a.label, b.label)
+    study = [a for a in solids(w) if a.label != 'Door_StudyHall_Locked']         # that door stands open in the opening
+    for l, m in marks.items():
+        hit = [a.label for a in (study if 'Threshold' in l else solids(w)) if tr.inside(a, m.loc.x, m.loc.y, m.loc.z + 90)]
+        assert not hit, '%s stands inside %s' % (l, hit)
+    # a camera is never within 60 cm of where somebody stands, unless that somebody is its subject
+    for name, rep in seq['sequences'].items():
+        for r in rep['shots']:
+            if r['black']:
+                continue
+            for p, look in ((r['p0'], r['look0']), (r['p1'], r['look1'])):
+                for l, m in marks.items():
+                    near = math.dist((p[0], p[1]), (m.loc.x, m.loc.y))
+                    subject = math.dist((look[0], look[1]), (m.loc.x, m.loc.y)) < 30
+                    live = any(k in l for k in LIVE.get(name, ('Dawn',)))        # is anybody on that mark during this sequence?
+                    assert near >= 60 or subject or not live, '%s %s: the camera is on top of %s' % (name, r['id'], l)
+    # from the desk, each of the three faces can be taken alone
+    b = {r['id']: r for r in seq['sequences']['SEQ_Opening_B']['shots']}
+    faces = {'B1_Lucia_Reads': 'Mark_Open_Lucia_In', 'B2_Nico_Reads': 'Mark_Open_Nico_In', 'B3_Enzo_Reads': 'Mark_Open_Enzo_In'}
+    for shot, own in faces.items():
+        r = b[shot]
+        for l in faces.values():
+            m = marks[l]
+            seen = in_frame(r['p0'], r['look0'], r['focal'], (m.loc.x, m.loc.y, 160.0), 1.05)
+            assert seen == (l == own), '%s: %s is %s frame' % (shot, l, 'in' if seen else 'out of')
 
 
 def test_the_dawn_adds_no_light_to_the_night_and_the_launch_keeps_to_open_water():

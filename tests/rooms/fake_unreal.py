@@ -159,6 +159,11 @@ class FakeActor(object):
 
 # ---- a small Sequencer: it records what a script keys, so shot lists can be checked. It does not prove
 # that Unreal's Sequencer accepts the same calls. ----
+class FrameRate(object):
+    def __init__(self, numerator=24, denominator=1):
+        self.numerator, self.denominator = numerator, denominator
+
+
 class FrameNumber(object):
     def __init__(self, value=0):
         self.value = int(value)
@@ -201,6 +206,9 @@ class FakeSection(Props):
     def set_camera_binding_id(self, b):
         self.camera = b
 
+    def set_completion_mode(self, m):
+        self.props['completion_mode'] = m
+
 
 class FakeTrack(object):
     CHANNELS = {'MovieScene3DTransformTrack': 9, 'MovieSceneCameraCutTrack': 0}
@@ -238,6 +246,9 @@ class FakeSequence(object):
     def set_display_rate(self, r):
         self.rate = r
 
+    def get_tick_resolution(self):
+        return FrameRate(24000, 1)
+
     def set_playback_start(self, f):
         self.start = f
 
@@ -260,7 +271,7 @@ class FakeSequence(object):
         return b
 
     def add_marked_frame(self, mf):
-        self.marked.append((mf.props['frame_number'].value, mf.props['label']))
+        self.marked.append((mf.props['frame_number'].value, mf.props['label']))     # in ticks, as Unreal keeps them
 
 
 class World(object):
@@ -299,8 +310,8 @@ def make(world):
     """Returns a module-like object to pass to the scripts as `unreal`."""
     u = MagicMock()
     u.Vector, u.Rotator, u.Name = Vector, Rotator, Name
-    u.LinearColor = u.Vector4 = u.Text = u.FrameRate = Simple
-    u.FrameNumber = FrameNumber
+    u.LinearColor = u.Vector4 = u.Text = Simple
+    u.FrameNumber, u.FrameRate = FrameNumber, FrameRate
     u.MovieSceneMarkedFrame = u.CameraFilmbackSettings = u.CameraFocusSettings = Props
 
     class EAS(object):
@@ -410,7 +421,7 @@ def make(world):
 def run(world, files, extra=None):
     """Concatenates the files the way the editor runner does and executes them. Returns the last expression."""
     import ast
-    src = '\n'.join(open(f).read() for f in files)
+    src = '\n'.join(open(f, encoding='utf-8').read() for f in files)
     tree = ast.parse(src)
     last = tree.body.pop() if isinstance(tree.body[-1], ast.Expr) else None
     g = {'unreal': make(world), '__name__': 'room_script'}

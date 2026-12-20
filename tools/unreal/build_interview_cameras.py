@@ -43,7 +43,15 @@ for name, p in PLACES.items():
     mark('Mark_Interview_' + name, p['x'], p['y'], p['z'], p['yaw'], CI + name, ['Interview', name, 'Seated' if p['seated'] else 'Standing'])
     hx, hy, hz = hands
     mark('Mark_Hands_' + name, hx, hy, hz, p['yaw'], CI + name, ['InterviewHands', name])
-    ex, ey, ez = place_point(p, EVIDENCE_HOLD['f'], EVIDENCE_HOLD['r'], p['eye'] + EVIDENCE_HOLD['dz'])
+    o = SHOTS['OTS']
+    opos = place_point(p, o['f'], o['r'], p['eye'] + o['dz'])
+    oyaw, opitch, odist = aim(opos, (eyes[0], eyes[1], eyes[2] + o['dzl']))
+    ca, cp = math.radians(oyaw), math.radians(opitch)
+    k = EVIDENCE_HOLD['along']
+    # along the line of sight, then to the camera's left (the suspect's side of frame stays clear) and down
+    ex = opos[0] + k * math.cos(cp) * math.cos(ca) + EVIDENCE_HOLD['side'] * math.sin(ca)
+    ey = opos[1] + k * math.cos(cp) * math.sin(ca) - EVIDENCE_HOLD['side'] * math.cos(ca)
+    ez = opos[2] + k * math.sin(cp) - EVIDENCE_HOLD['down']
     mark('Mark_Evidence_' + name, ex, ey, ez, p['yaw'] + 180.0, CI + name, ['InterviewEvidence', name])
     rigs[name] = {'eyes': eyes, 'hands': hands, 'evidence': (ex, ey, ez), 'shots': {}}
     for shot, s0 in SHOTS.items():

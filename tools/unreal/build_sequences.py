@@ -48,13 +48,21 @@ def near_yaw(yaw, ref):
 
 def float_track(binding, prop, f0, f1, keys, interp=AUTO):
     t = binding.add_track(unreal.MovieSceneFloatTrack)
-    t.set_property_name_and_path(prop, prop)
+    t.set_property_name_and_path(prop.split('.')[-1], prop)
     s = t.add_section()
     s.set_range(f0, f1)
     c = channels(s, 1)[0]
     for f, v in keys:
         key(c, f, v, interp)
     return s
+
+
+def restore(section):
+    # when the sequence ends, put back what it changed (the night's light, the launch under the sea)
+    try:
+        section.set_completion_mode(unreal.MovieSceneCompletionMode.RESTORE_STATE)
+    except Exception as e:
+        warn.append('restore state not set on a section: %s' % str(e)[:80])
 
 
 def launch_at(u):
@@ -71,7 +79,8 @@ sun.set_actor_label('Dawn_Sun')
 sun.set_folder_path(CC + 'Dawn')
 sun.light_component.set_intensity(0.0)
 sun.light_component.set_light_color(unreal.LinearColor(1.0, 0.80, 0.66, 1.0))
-setp(sun.light_component, atmosphere_sun_light=False)
+# the second atmosphere light, so the sky has a sun to scatter at dawn while the moon keeps slot 0 (to be checked in the editor)
+setp(sun.light_component, atmosphere_sun_light=True, atmosphere_sun_light_index=1)
 ensure_mat('MI_Launch_Grey', '#6E7478', 0.6)
 lx0, ly0, lz0 = launch_at(0.0)
 lyaw = math.degrees(math.atan2(LAUNCH_PATH[1][1] - LAUNCH_PATH[0][1], LAUNCH_PATH[1][0] - LAUNCH_PATH[0][0]))
@@ -96,6 +105,10 @@ for name, (shots, dawn_light, show_launch) in SEQUENCES.items():
     if eal.does_asset_exist(path):
         eal.delete_asset(path)
     seq = tools_.create_asset(name, SEQ_PATH, unreal.LevelSequence, unreal.LevelSequenceFactoryNew())
+    if seq is None:
+        raise Exception('build_sequences: could not create %s. Close it in the editor if it is open, then run again.' % path)
+    tick = seq.get_tick_resolution()
+    ticks_per_frame = float(tick.numerator) / float(tick.denominator) / FPS      # marked frames are kept in ticks, not display frames
     seq.set_display_rate(unreal.FrameRate(FPS, 1))
     total = sum(fr(s['s']) for s in shots)
     seq.set_playback_start(0)
@@ -110,7 +123,7 @@ for name, (shots, dawn_light, show_launch) in SEQUENCES.items():
         for i, b in enumerate(s['beats']):                      # the beats of a shot are spread evenly along it
             bf = f0 + int(n * i / float(len(s['beats'])))
             mf = unreal.MovieSceneMarkedFrame()
-            setp(mf, frame_number=unreal.FrameNumber(bf), label=b)
+            setp(mf, frame_number=unreal.FrameNumber(int(round(bf * ticks_per_frame))), label=b)
             seq.add_marked_frame(mf)
             rep['beats'][b] = bf
         if s['black']:
@@ -170,15 +183,14 @@ for name, (shots, dawn_light, show_launch) in SEQUENCES.items():
             ba = seq.add_possessable(actor)
             bc = seq.add_possessable(actor.light_component)
             bc.set_parent(ba)
-            sct = float_track(bc, 'Intensity', 0, total + 1, [(0, value)], LIN)
-            setp(sct, completion_mode=unreal.MovieSceneCompletionMode.RESTORE_STATE)
+            restore(float_track(bc, 'Intensity', 0, total + 1, [(0, value)], LIN))
     if show_launch:
         d3 = [r for r in rep['shots'] if r['id'] == 'D3_Launch'][0]
         bl = seq.add_possessable(launch)
         lt = bl.add_track(unreal.MovieScene3DTransformTrack)
         ls = lt.add_section()
         ls.set_range(0, total + 1)
-        setp(ls, completion_mode=unreal.MovieSceneCompletionMode.RESTORE_STATE)
+        restore(ls)
         lch = channels(ls, 6)
         for f, u in ((d3['from'], 0.25), (d3['to'] - 1, 0.75)):
             p = launch_at(u)

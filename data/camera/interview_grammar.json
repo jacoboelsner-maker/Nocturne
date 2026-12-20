@@ -7,8 +7,11 @@
     "cracking"
   ],
   "rules": {
-    "caught_push_s": 1.5,
-    "cracking_hold": true,
+    "close_on": [
+      "evidence",
+      "bluff"
+    ],
+    "crack_push_s": 1.5,
     "creep_max": 0.6,
     "creep_min_step": 0.08,
     "creep_s": 4.0,
@@ -28,16 +31,12 @@
     "evidence_min_hold_s": 0.8,
     "evidence_rack_s": 0.6,
     "evidence_shot": "OTS",
-    "insert_gap_turns": 4,
-    "insert_gestures": {
-      "light_cigarette": "optional",
-      "set_down_lighter": "always",
-      "stub_cigarette": "always"
-    },
-    "insert_layers": {
-      "L2": "always",
-      "N4": "always"
-    },
+    "focus_tracks_eyes": true,
+    "insert_layers": [
+      "L2",
+      "N4",
+      "E4"
+    ],
     "insert_s": 2.0,
     "leave": {
       "blend_to_player_s": 0.6,
@@ -46,8 +45,7 @@
     },
     "pressure_close_at": 30,
     "pressure_full_at": 80,
-    "release_s": 3.0,
-    "tell_min_shot": "Close"
+    "release_s": 3.0
   },
   "shots": [
     "Two",
