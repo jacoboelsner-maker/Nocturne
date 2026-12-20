@@ -13,7 +13,7 @@ whether a spine bends the right way round, and how any of it looks are for the P
 
 | Piece | File | Proven by |
 |---|---|---|
-| The body engine | `tools/suspect_voice/body.py` | `tests/test_suspect_body.py`, 46 tests |
+| The body engine | `tools/suspect_voice/body.py` | `tests/test_suspect_body.py`, 45 tests |
 | Sent with the voice and face | `tools/suspect_voice/pipeline.py`, `server.py` (`body` on `beat`, `say` and `tags`; `/body`, `/face?body=1`) | the same file |
 | Everything Unreal needs, as data | `data/animation/suspect_body.json` (written by `python -m tools.suspect_voice.body_doc`) | a test compares it with the code |
 | Where hands, hips and feet go | `tools/unreal/body_values.py` | `tests/animation/test_animation.py`, 13 dry-run checks, in CI through `tests/test_scene_dry_runs.py` |
