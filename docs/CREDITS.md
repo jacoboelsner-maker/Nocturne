@@ -47,9 +47,11 @@ Not assets, but the released game must name them too. "Ships" says whether it is
 | Anthropic Python SDK | Anthropic | MIT | the Claude route of the player's own key | not yet (M8) | Copyright Anthropic, PBC. MIT License. |
 
 
-## Sound and music (added 2026-12-20, sources in `docs/AUDIO_MAP.md`)
+## Sound sourced, not in the game yet
 
-Not yet in the game: these are the sounds `tools/unreal/import_audio.py` fetches. Keep only the rows for files that ship.
+Added 2026-12-20, sources in `docs/AUDIO_MAP.md`. These are the sounds `tools/unreal/import_audio.py` fetches. When one
+is placed in the game, move its row to an "In ... now" section (columns Asset, Author, Licence, Used for, Link) so the
+credits tool picks it up; CC BY 3.0 must first be added to that tool's licence list.
 CC BY rows must appear in the credits screen as "Title" by Author, with the link to the sound, the licence name with
 its link (creativecommons.org/licenses/by/4.0 or /3.0), and the words "edited" where the sound was cut, pitched or
 filtered, which is nearly all of them. `audio_src/provenance.json` on the PC that ran the import says which source each
