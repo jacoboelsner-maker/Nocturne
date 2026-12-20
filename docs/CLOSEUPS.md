@@ -118,8 +118,8 @@ No interview happens here. The close-ups are the examine views (Inspection Syste
 player leaning in. This table was written against the earlier reference layout: in the room as built
 (`build_study.py`, ROOMS.md section 3) there are no `Mark_` points in the study, each clue is the examine
 actor tagged with its id, the body is under a sheet (D23), the cufflink lies just south of the desk and
-outside the moon patch, the cheque book is on the side table, and there is no credenza. The asset notes
-still hold.
+outside the moon patch, the cheque book is on the side table, and there is no credenza. The rows below
+have not been rewritten: read them with that in mind.
 
 | At | Within one metre | Asset | Note |
 |---|---|---|---|

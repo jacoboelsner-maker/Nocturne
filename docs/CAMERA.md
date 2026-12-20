@@ -229,8 +229,8 @@ MetaHumans, their animation, the cards and captions, and sound to the marks and 
 2. **The study.** A7 and B were restaged on 2026-12-20 to the study as built (`build_study.py` is now
    that room): the hall door at x 700 to 820 in the north wall, the desk at (1010, 60). A7 starts 1.2 m
    inside the door and dollies toward the sheeted figure; B takes the three faces from the north-west
-   corner of the desk, Lucia with the dark doorway behind her. The dry run holds them clear of the walls
-   and of each other, but with no furniture in it: check in the editor that the lamp, the chair and the
+   corner of the desk, Lucia with the dark doorway behind her. The dry run holds them clear of the walls,
+   of each other and of the furniture's blockers, but with no furniture meshes in it: check in the editor that the lamp, the chair and the
    first bookcase do not cross the lens. `build_sequences.py` must be run again for the new marks.
 3. **Interview frames**, per suspect: the three sizes, the push, the evidence rack (CLOSEUPS.md
    section 7 lists what must and must not be in frame).

@@ -252,8 +252,18 @@ cufflink: the desk stands north and west of the patch.
 need a drawer made and left open) or the written place is reworded ("at the foot of the desk", "on the
 side table"). Neither changes what the clue means. The dry-run tests describe the level as it is.
 
+**Three more for the director, found in review.** (1) The opening's text (`data/story/scenes.json`,
+OPEN_180 and OPEN_230 to 250) has the guests and the player see Arturo slumped across the desk with the
+scarf at his neck; the level holds a shape under a sheet (D23), and shot A7 now aims at it. Either the
+opening needs a state without the sheet or those lines need rewording. (2) The carbon copy (C08) is a
+loose sheet on the desk; the case calls it the top sheet in the letter file, and there is no letter file.
+(3) The captions of the four objects (C05, C06, C07, C11) are written in the script, not read from
+`data/story/evidence.json` as the three documents are, and they differ a little.
+
 **Not proven here.** The dry run checks positions, tags, the two lights and that the player can walk to
-the desk, behind it and to the side table. It cannot see the room. Whether the cufflink is easy to find
+the desk, behind it and to the side table, and that the opening's cameras and sight lines clear the desk's,
+the body's and the armchair's blockers and the open door leaf. It has no furniture meshes in it and it
+cannot see the room: the lamp will sit in the foreground of A7, near the head, and wants a look in the editor. Whether the cufflink is easy to find
 by lamp light alone is a check for the editor.
 
 ---

@@ -37,9 +37,9 @@ get a wider exposure, as eyes do, and each volume blends over a few steps at its
 
 Why these exposures: the parlor is the brightest place and sets the anchor. Stepping out to the
 terrace opens up 0.4 stop; walking east into the lemon walk opens another 0.7 over three metres, so
-the white shell path and the fruit come up out of the dark without a lamp. The study is locked 0.2
-below the parlor so that, with one lamp, it is the darkest room and the moon patch on the floor is
-the second brightest thing in it.
+the white shell path and the fruit come up out of the dark without a lamp. The study as built is locked
+at the parlor's own -2.6: with its one lamp and a faint fill it is still the darkest room, and the
+moon patch on the floor is the second brightest thing in it.
 
 ## Budgets
 

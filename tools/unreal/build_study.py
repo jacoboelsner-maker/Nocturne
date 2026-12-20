@@ -9,7 +9,8 @@
 # Units cm, +X east, +Y south, +Z up. Interior: x 630..1400 (7.7 m), y -200..400 (6.0 m), z 0..400.
 #
 # NOT YET IN THE LEVEL (added in the merge, appears on the next run): section 1b, the hall door standing
-# open on a dark backing for the opening at 23:00 (D22). Everything else is what the level holds.
+# open on a dark backing for the opening at 23:00 (D22), and the north skirting now stops either side of that
+# door (it ran across the doorway). Everything else is what the level holds.
 #
 # Two places differ from the written case, and wait for the director: the cheque book (C09) lies on the side
 # table by the armchair (the case: in the desk drawer; the free desk has no drawer that opens), and the
@@ -128,7 +129,7 @@ box('Study_HallDoor_Dark', 700, -200, 0, 820, -199.6, 220, 'MI_Soot_Black', coll
 hall_leaf = box('Study_HallDoor_OpenLeaf', 700, -195, 0, 704, -75, 220, 'MI_Walnut_Dark', 'Study/Doors', collide=False)   # swung in against the west jamb
 hall_leaf.tags = ['STUDY_HALL_OPEN']; hall_leaf.set_actor_hidden_in_game(True)
 # Skirting
-for nm, (a0, b0, a1, b1) in {'N': (630, -200, 1400, -197), 'E': (1397, -200, 1400, 400), 'W': (632, -200, 635, 400)}.items():
+for nm, (a0, b0, a1, b1) in {'N_W': (630, -200, 690, -197), 'N': (830, -200, 1400, -197), 'E': (1397, -200, 1400, 400), 'W': (632, -200, 635, 400)}.items():
     box('Study_Skirt_' + nm, a0, b0, 0, a1, b1, 12, 'MI_Walnut_Dark', collide=False, shadow=False)
 
 # The French doors: shut until Lucia admits she left by them (reveal STUDY_OPEN, BP_NocturneGameMode.Reveal).
