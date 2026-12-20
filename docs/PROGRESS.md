@@ -119,7 +119,7 @@ A dated log of every work session.
 - Director calls on connection and accusation rules recorded as D17.
 - Tests after the fixes: walk 5/5 at 118 fps, play 15/15, evidence 8/9. `checkpoints/M3.md` written; waiting for Jacob.
 
-## 2026-12-20 — Sixth session (M4 starts: Lucia answers live)
+## 2026-12-19 — Sixth session (M4 starts: Lucia answers live)
 - Jacob's answer to the M3 checkpoint: "Do whatever you think looks good". Taken as the go-ahead. M3 leftovers are carried into M4.
 - Merged main (the player's-own-key work) into the M3 branch; the own-key decision is D13 and the on-device one D16 everywhere. Merged M3 to main after its review. New branch `task/M4-01-lucia-live`.
 - Jacob's PC has no Python of its own. The suspect brain runs on the Python that ships inside Unreal Engine; nothing was installed. Its unit tests there: 140 of 144, the four failures are Windows-only differences (M4-09).
@@ -129,3 +129,6 @@ A dated log of every work session.
 - Tests on the scripted stand-in model: live interview 13 of 13 (first words on screen in 0.02 s, which measures the plumbing, not a model), key screen 6 of 6, notebook 8 of 8, walk 5 of 5 at 120 fps, play 13 of 13 (the two canned-reply checks left with the canned reply), evidence 8 of 9. Lucia's interrogation suite on the stand-in: pass, 85 turns.
 - **Not done:** no real model has spoken yet (needs Jacob's key, typed by him). No face, no voice, no lip sync.
 - Files of Jacob's project changed that I did not create: `Nocturne.uproject` (three plugins). New in the project: `Content/Python/init_unreal.py`, which starts the brain when the editor opens.
+- Later the same evening: five more free Fab props placed (three bookcases with leather books, antique desk, round card table, mantel clock); still 120 fps. The brain's unit tests now pass on Windows (144 run, 11 skipped; the earlier "140 of 144" is superseded).
+- Jacob asked whether the director could do the installs and the key. The Launcher was opened to the right window, but its switch cannot be pressed without his screen-control approval, which timed out. The director may not type or store API keys, so the key he sent in chat was not used; he pastes it into the game himself.
+- Reviewer pass on the M4 branch: approve with fixes. Fixed: the editor start-up script did not parse (so the brain would not have started with the editor); stubs now off by default and announced; tests write a failing result on a crash and the weak "no confession" check is strict; state-changing routes refuse GET; no raw error text reaches the player; F2 no longer stacks key screens; a question typed while she is answering is kept. Left open, listed in TASKS: polling after Esc, the view-direction pick for examined items, hard-coded port in three graphs, unit tests for the `/bp` routes.

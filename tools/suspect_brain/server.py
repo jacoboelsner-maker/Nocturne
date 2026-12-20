@@ -39,6 +39,7 @@ from .providers import make
 
 GAMES: dict = {}
 PROVIDER = None
+PROVIDER_NAME = ""
 STUBS: list = []                    # M4 only: items every new game starts with (--stub). Must not ship.
 MAX_BODY = 64 * 1024
 ACCUSE_LOCK = threading.Lock()      # one accusation at a time: the retry limit must hold
@@ -83,6 +84,8 @@ class Handler(BaseHTTPRequestHandler):
         q = {k: v[0] for k, v in parse_qs(url.query).items()}
         text = body.decode("utf-8", "replace")
         try:
+            if url.path == "/bp/who":
+                return self._text(PROVIDER_NAME)
             if url.path == "/bp/ai":
                 if not isinstance(PROVIDER, PlayerAI):
                     return self._text(bridge.line("ready", 1, "fixed", "fixed"))
@@ -130,8 +133,10 @@ class Handler(BaseHTTPRequestHandler):
         if not self._trusted():
             return
         url = urlparse(self.path)
-        if url.path.startswith("/bp/"):
+        if url.path in ("/bp/poll", "/bp/notebook", "/bp/ai", "/bp/who"):      # reads only; the rest need POST
             return self._bp(url, b"")
+        if url.path.startswith("/bp/"):
+            return self._text("use POST", 405)
         if url.path == "/ai":
             return self._ai("/ai", {})
         if url.path != "/state":
@@ -181,7 +186,7 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main():
-    global PROVIDER, STUBS
+    global PROVIDER, STUBS, PROVIDER_NAME
     ap = argparse.ArgumentParser(description="Nocturne suspect brain server (this PC only).")
     ap.add_argument("--provider", default="player",
                     help="player (the key from Settings, default), claude, openai, grok, local, online, mock")
@@ -189,6 +194,9 @@ def main():
     ap.add_argument("--stub", default="", help="M4 only: comma-separated items each new game starts holding, e.g. T1,C07,C09")
     args = ap.parse_args()
     STUBS = [i.strip() for i in args.stub.split(",") if i.strip()]
+    PROVIDER_NAME = args.provider
+    if STUBS:
+        print("*** STUB ITEMS ON (M4 only, must not ship): every game starts holding " + ", ".join(STUBS) + " ***", flush=True)
     PROVIDER = make(args.provider)
     print(f"Suspect brain on http://127.0.0.1:{args.port}")
     ThreadingHTTPServer(("127.0.0.1", args.port), Handler).serve_forever()

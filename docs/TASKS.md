@@ -36,21 +36,29 @@ Status: `todo` · `doing` · `review` · `done` · `blocked`. Each task gets a b
 
 ## M4 — One living suspect: Lucia (in the editor)
 
-Started 2026-12-20 on Jacob's go-ahead ("Do whatever you think looks good"). Branch `task/M4-01-lucia-live`.
+Started 2026-12-19 on Jacob's go-ahead ("Do whatever you think looks good"). Branch `task/M4-01-lucia-live`.
 
 | Id | Task | Owner | Status | Notes |
 |---|---|---|---|---|
-| M4-01 | Live interview: the interview screen sends the player's words to the suspect brain and shows the answer as it arrives | gameplay-engineer | review | `bridge.py` (plain-text door), `bp_suspect_live.dsl`; `tests/m4_live_interview.py` 13 of 13 on the stand-in model |
-| M4-02 | Key screen: opens at the start with no key saved and on F2; tests a key before saving it | gameplay-engineer | review | `create_key_widget.py`, `wbp_keysetup.dsl`; `tests/m4_key_screen.py` 6 of 6. No real key has been through it |
-| M4-03 | Notebook: Tab opens it; it writes itself from answers and from examined evidence | gameplay-engineer | review | `create_notebook_widget.py`, `wbp_notebook.dsl`; `tests/m4_notebook.py` 8 of 8. Not reachable inside an interview yet |
-| M4-04 | Confrontation stubs: every new game starts holding T1, C07 and C09 (PLAN.md M4) | gameplay-engineer | review | `server.py --stub`; must not ship. L1 and L2 come out in the in-game test |
-| M4-05 | The brain starts with the editor, on the Python inside Unreal Engine | gameplay-engineer | review | `tools/unreal/init_unreal.py` copied to the project's `Content/Python`; `tools/start_brain.ps1` |
-| M4-06 | Lucia as a MetaHuman in place of the grey stand-in | art-agent | blocked | Needs "MetaHuman Creator Core Data" installed from the Epic Games Launcher (asked 2026-12-20) |
+| M4-01 | Live interview: the interview screen sends the player's words to the suspect brain and shows the answer as it arrives | gameplay-engineer | reviewed | `bridge.py`, `bp_suspect_live.dsl`; `tests/m4_live_interview.py` 12 of 12 on the stand-in model. Open from review: polling goes on after Esc; no unit tests for the `/bp` routes |
+| M4-02 | Key screen: opens at the start with no key saved and on F2; tests a key before saving it | gameplay-engineer | reviewed | `tests/m4_key_screen.py` 6 of 6. Key path reviewed and sound. No real key has been through it |
+| M4-03 | Notebook: Tab opens it; it writes itself from answers and from examined evidence | gameplay-engineer | reviewed | `tests/m4_notebook.py` 8 of 8. Open from review: not reachable inside an interview; the examined item is found by view direction, not from the examine system |
+| M4-04 | Confrontation stubs: games start holding T1, C07 and C09 (PLAN.md M4) | gameplay-engineer | reviewed | `server.py --stub`, off by default, announced loudly when on; the editor start-up passes it. Removal is M5-03 |
+| M4-05 | The brain starts with the editor, on the Python inside Unreal Engine | gameplay-engineer | review | The reviewer found the start-up script did not parse; fixed. Not yet proven by a real editor restart |
+| M4-06 | Lucia as a MetaHuman in place of the grey stand-in | art-agent | blocked | Needs "MetaHuman Creator Core Data" installed from the Epic Games Launcher (asked 2026-12-19) |
 | M4-07 | First run on a real model: first-word times over 50 turns, Lucia's interrogation suite | qa-agent | blocked | Needs a key typed into the game by Jacob (same as M4-P6) |
 | M4-08 | Voice, lip sync, and face and body from the emitted tags | story-audio-agent, gameplay-engineer | todo | No voice source is chosen or connected; options go to Jacob at the checkpoint |
-| M4-09 | Windows fixes for the brain's unit tests (4 of 144 fail on Windows only) | qa-agent | todo | File permissions, slower refused connections, one first-launch case |
-| M4-10 | M3 leftovers carried in: box props, sound levels, bench ashtray | level-builder, story-audio-agent | todo | |
-| M4-11 | Reviewer pass, screenshots, checkpoints/M4.md | reviewer, director | todo | |
+| M4-09 | Windows fixes for the brain's unit tests | qa-agent | reviewed | 144 run, all pass, 11 skipped |
+| M4-10 | M3 leftovers carried in: box props, sound levels, bench ashtray | level-builder, story-audio-agent | doing | Done: bookcases with books, antique desk, round card table, mantel clock (free Fab). Left: coffee table, radiogram, mantel candelabra, sound levels |
+| M4-11 | Reviewer pass, screenshots, checkpoints/M4.md | reviewer, director | doing | First review 2026-12-19: approve with fixes; fixes 1, 3, 4, 5, 6 and part of 7 applied the same night |
+All M4 tasks share the branch `task/M4-01-lucia-live` (one commit per task): they all edit the same few Blueprints, so separate branches could not be merged by tool. Director's call, noted by the reviewer.
+
+## M5 — carried forward
+
+| Id | Task | Owner | Status | Notes |
+|---|---|---|---|---|
+| M5-03 | Remove the M4 starting stubs (`--stub` in `init_unreal.py`, the tests and `server.py`) once the study and Nico exist | gameplay-engineer | todo | CASE.md: C07 can only be found after L1 |
+
 ## M4 groundwork (outside the editor, done in parallel with M3)
 
 | Id | Task | Owner | Status | Notes |

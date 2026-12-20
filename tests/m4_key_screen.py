@@ -50,8 +50,11 @@ try:
         w.get_editor_property('BtnClose').on_clicked.broadcast()
         await asyncio.sleep(0.3)
         check('Close removes the screen and hides the cursor', not w.is_in_viewport() and not pc.get_editor_property('show_mouse_cursor'))
+except Exception as e:                 # a crash is a failed run, and the result file must say so
+    res['pass'] = False
+    res['error'] = repr(e)
 finally:
     les.editor_request_end_play()
-if OUT_FILE:
-    open(OUT_FILE, 'w').write(json.dumps(res, indent=1))
+    if OUT_FILE:
+        open(OUT_FILE, 'w').write(json.dumps(res, indent=1))
 json.dumps(res, indent=1)

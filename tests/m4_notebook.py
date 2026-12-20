@@ -77,8 +77,11 @@ try:
         open(os.path.join(SHOT_DIR, 'm4-notebook-open.png'), 'wb').write(base64.b64decode(data) if isinstance(data, str) else bytes(data))
     await asyncio.sleep(6.0)
     check('The naming line clears after a few seconds', str(toast.get_text()) == '', str(toast.get_text()))
+except Exception as e:                 # a crash is a failed run, and the result file must say so
+    res['pass'] = False
+    res['error'] = repr(e)
 finally:
     les.editor_request_end_play()
-if OUT_FILE:
-    open(OUT_FILE, 'w').write(json.dumps(res, indent=1))
+    if OUT_FILE:
+        open(OUT_FILE, 'w').write(json.dumps(res, indent=1))
 json.dumps(res, indent=1)

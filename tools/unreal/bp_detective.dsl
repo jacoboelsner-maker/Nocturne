@@ -45,8 +45,16 @@
     (`self.OpenKeyScreen`)))
 
 (event `OpenKeyScreen`
+  (if (`KismetSystemLibrary.IsValid` (`self.KeyScreen`))
+    (if (not (`UserWidget.IsInViewport` (`self.KeyScreen`)))
+      (`self.ShowKeyScreen`))
+    (else
+      (`self.ShowKeyScreen`))))
+
+(event `ShowKeyScreen`
   (bind (kpc _kok) (cast `PlayerController` (`self.GetController`) :!pure true))
   (bind kw (`|CreateWidget` :`Class` "/Game/Nocturne/UI/WBP_KeySetup.WBP_KeySetup_C" :`OwningPlayer` kpc))
+  (set `self.KeyScreen` kw)
   (`UserWidget.AddToViewport` kw 10)
   (`WidgetBlueprintLibrary.SetInputMode_UIOnlyEx` kpc (`/Game/Nocturne/UI/WBP_KeySetup.KeyBox` kw) "DoNotLock" false)
   (set `PlayerController.bShowMouseCursor` kpc true))

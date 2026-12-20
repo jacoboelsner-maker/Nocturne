@@ -48,7 +48,7 @@
   {
    "name": "Leaving returns the camera to the player",
    "ok": true,
-   "detail": "0.0013496875762939453"
+   "detail": "0.0008885860443115234"
   },
   {
    "name": "Interview UI is gone",

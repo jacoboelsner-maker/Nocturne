@@ -31,6 +31,7 @@ Blueprint strings cannot hold a tab or a line break, so fields are separated by
 never in the address. No reply contains a key.
 """
 import threading
+import re
 import uuid
 
 TURNS: dict = {}
@@ -41,7 +42,7 @@ MAX_TURNS = 200
 
 def _f(value) -> str:
     """One field: no separators or line breaks inside."""
-    return " ".join(str(value if value is not None else "").replace(FIELD, " ").replace(ROW, " ").split())
+    return " ".join(re.sub(r"<\s*(t|br)\s*/?>", " ", str(value if value is not None else ""), flags=re.I).split())
 
 
 def line(*fields) -> str:
@@ -79,8 +80,9 @@ def start_turn(engine, suspect: str, text: str) -> str:
             for event in engine.turn(suspect, text, ()):
                 record["lines"].extend(event_lines(event))
         except Exception as e:                           # the game must never wait forever
+            print(f"[bridge] turn failed: {type(e).__name__}", flush=True)   # the type only: never the text
             record["lines"].append(line("problem", "bad_request", "retry", "Something went wrong",
-                                        f"{type(e).__name__}: {e}"))
+                                        "Please ask again."))
         finally:
             record["done"] = True
 

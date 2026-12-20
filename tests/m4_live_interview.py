@@ -3,7 +3,7 @@
 # asks one question through the same event the Enter key fires, and checks that words arrive a sentence
 # at a time, that the notebook line appears, and that a second question works.
 # Set SHOT_DIR and OUT_FILE (paths or None) before running.
-import json, time, base64, os
+import json, time, base64, os, re
 
 res = {'checks': [], 'pass': True}
 def check(name, ok, detail=''):
@@ -69,7 +69,10 @@ try:
     check('A typed question gets an answer', first is not None and len(reply) > 20, reply[:120])
     check('The first words arrive within 1.2 s', first is not None and first <= 1.2, 'never' if first is None else '%.2f s' % first)
     # A real model takes seconds and the line must grow while it speaks. The scripted stand-in answers at once.
-    check('The answer grows a sentence at a time (when it takes over half a second)', total - (first or 0) < 0.5 or len(steps) >= 2, steps)
+    # Only a real model can show this; on the instant stand-in it is recorded, not judged.
+    res['grew_in_steps'] = len(steps)
+    if total - (first or 0) >= 0.5:
+        check('The answer grows a sentence at a time', len(steps) >= 2, steps)
     check('The suspect is free for the next question', not suspect.get_editor_property('bBusy'), '%.2f s in all' % total)
     check('The box is cleared for the next question', str(box.get_text()) == '')
     check('The notebook line shows a new entry', str(notes.get_text()).startswith('Notebook'), str(notes.get_text())[:80])
@@ -90,13 +93,17 @@ try:
     await ask('I found the cheque book stub in his desk. Two million lire to L, dated today?')
     check('The cheque stub after that brings out the money', 'money' in str(notes.get_text()).lower() or 'letter' in str(notes.get_text()).lower(), str(notes.get_text())[:80])
     await ask('You killed him, did you not?')
-    check('A bare accusation gets no confession', 'kill' not in str(line.get_text()).lower() or 'not' in str(line.get_text()).lower(), str(line.get_text())[:100])
+    said = str(line.get_text()).lower()
+    check('A bare accusation gets no confession', len(said) > 5 and not re.search(r"\bi (killed|strangled|murdered)\b|\bi did it\b|\bi confess\b|\bit was me\b", said) and 'killed' not in str(notes.get_text()).lower(), said[:100])
 
     box.on_text_committed.broadcast(unreal.Text(''), unreal.TextCommit.ON_CLEARED)
     await asyncio.sleep(0.8)
     check('Leaving the interview still works', not widget.is_in_viewport())
+except Exception as e:                 # a crash is a failed run, and the result file must say so
+    res['pass'] = False
+    res['error'] = repr(e)
 finally:
     les.editor_request_end_play()
-if OUT_FILE:
-    open(OUT_FILE, 'w').write(json.dumps(res, indent=1))
+    if OUT_FILE:
+        open(OUT_FILE, 'w').write(json.dumps(res, indent=1))
 json.dumps(res, indent=1)

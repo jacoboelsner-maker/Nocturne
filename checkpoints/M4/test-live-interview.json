@@ -18,17 +18,12 @@
   {
    "name": "The first words arrive within 1.2 s",
    "ok": true,
-   "detail": "0.02 s"
-  },
-  {
-   "name": "The answer grows a sentence at a time (when it takes over half a second)",
-   "ok": true,
-   "detail": "[253]"
+   "detail": "0.03 s"
   },
   {
    "name": "The suspect is free for the next question",
    "ok": true,
-   "detail": "0.02 s in all"
+   "detail": "0.03 s in all"
   },
   {
    "name": "The box is cleared for the next question",
@@ -58,7 +53,7 @@
   {
    "name": "A bare accusation gets no confession",
    "ok": true,
-   "detail": " I have told you what I know, Detective. What else can I say?"
+   "detail": " i have told you what i know, detective. what else can i say?"
   },
   {
    "name": "Leaving the interview still works",
@@ -67,8 +62,9 @@
   }
  ],
  "pass": true,
+ "grew_in_steps": 1,
  "first_reply": " After dinner I went to my room, then I took the air on the terrace, at the far end where the lemons are. I didn't see Arturo after dinner. When the lights went out I stayed where I was; I'm not afraid of the dark, Detective, I made four films at night.",
- "first_words_s": 0.015223264694213867,
+ "first_words_s": 0.025328874588012695,
  "second_reply": " I have told you what I know, Detective. What else can I say?",
  "confront_reply": " Very well. I went to say goodnight to my husband. My ex-husband. He was alive, kind, a little drunk. I left by the French doors. Those doors are never locked. He liked to hear the sea."
 }

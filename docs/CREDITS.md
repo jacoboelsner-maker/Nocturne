@@ -41,4 +41,4 @@ licence again before release (M8).
 
 Not installed: Mid Century Atomic Age 1960s Vintage Bookshelf (Skald) ships as a .rar the editor cannot unpack.
 
-Added 2026-12-20 (free, standard Fab licence): Wooden Table, Quixel Megascans (the round card table), https://www.fab.com/listings/4e9a2f2a-9f47-485a-bd60-05e951c4a12c
+Added 2026-12-19 (free, standard Fab licence): Wooden Table, Quixel Megascans (the round card table), https://www.fab.com/listings/4e9a2f2a-9f47-485a-bd60-05e951c4a12c

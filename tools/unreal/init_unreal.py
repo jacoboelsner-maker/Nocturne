@@ -1,4 +1,4 @@
-# Nocturne editor start-up (copied to <project>/Content/Python/init_unreal.py by tools/unreal/install_startup.ps1).
+# Nocturne editor start-up (copied to <project>/Content/Python/init_unreal.py by hand; keep the two copies the same).
 # Starts the suspect brain on this PC when the editor opens, so pressing Play is enough.
 # It uses the Python that ships inside Unreal Engine; nothing is installed. The brain listens on
 # 127.0.0.1 only and is stopped when the editor closes.
@@ -32,7 +32,8 @@ else:
     if exe is None:
         unreal.log_warning('[Nocturne] No python.exe inside the engine; start tools/start_brain.ps1 by hand')
     else:
-        proc = subprocess.Popen([exe, '-m', 'tools.suspect_brain.server', '--port', str(PORT), '--stub', 'T1,C07,C09']   # stubs: M4 only, see PLAN.md, cwd=REPO,
+        # --stub: M4 only (PLAN.md M4). Remove in M5 when the study and Nico exist (TASKS M5-03).
+        proc = subprocess.Popen([exe, '-m', 'tools.suspect_brain.server', '--port', str(PORT), '--stub', 'T1,C07,C09'], cwd=REPO,
                                 creationflags=0x08000000)   # no console window
         atexit.register(proc.terminate)
         unreal.log('[Nocturne] Suspect brain started (process %d)' % proc.pid)
