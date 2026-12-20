@@ -1,0 +1,271 @@
+{
+  "about": "SPOILERS. Every scripted scene in Nocturne: the opening, the hours of the night, the accusation and its endings, and the dawn. These lines are written, not improvised: the suspects' AI is not used here. Facts and times come from docs/CASE.md sections 3, 4 and 8. Checked by tests/test_story_text.py.",
+  "version": 1,
+  "rules": {
+    "beats": "card = a title card in the period serif. caption = the detective's notebook, typewriter face, no voice. line = a spoken line with its subtitle. sound = a sound caption, shown only with captions on. stage = a direction for camera and staging, never shown. prompt = one of the three one-line prompts STYLE.md allows.",
+    "detective": "The detective never speaks in a scripted scene. What they think is a notebook caption. No player voice is cast.",
+    "tags": "emotion and gesture use the closed lists in tools/suspect_brain/voice.py. Arturo has none: he is only heard.",
+    "requires": "A beat with requires is played only if every token holds: lucia:L3, nico:N2, missing:why and so on. A beat with unless is skipped if any token holds. Lines without requires are safe in every state of the case.",
+    "confession": "Only the scene ENDING_THE_TRUTH may contain a confession, and only Enzo's (CASE.md section 8)."
+  },
+  "scenes": [
+    {
+      "id": "OPENING",
+      "title": "The discovery",
+      "trigger": "New game.",
+      "letterbox": true,
+      "beats": [
+        {"id": "OPEN_010", "type": "stage", "text": "Black. The sea below a cliff, crickets, cutlery, a glass touched with a knife. The dinner is heard and never seen."},
+        {"id": "OPEN_020", "type": "card", "text": "Isola di Vale, off Capri\nSaturday, 18 August 1962"},
+        {"id": "OPEN_030", "type": "line", "speaker": "arturo", "text": "My friends. For the eighth summer running, I regret to announce that one of you will murder me tonight."},
+        {"id": "OPEN_040", "type": "sound", "text": "[Laughter at the table]"},
+        {"id": "OPEN_050", "type": "line", "speaker": "arturo", "text": "Do it beautifully. At midnight I shall sit up, take my bow, and tell you who it was."},
+        {"id": "OPEN_060", "type": "line", "speaker": "arturo", "text": "And you, Inspector. Before the lights go, walk down to the jetty and look at Capri. A detective should see the whole board before the game begins."},
+        {"id": "OPEN_070", "type": "stage", "text": "Cut to the stone jetty, night. First person. Across the water the lights of Capri. Behind and above, the villa glowing amber on the cliff."},
+        {"id": "OPEN_080", "type": "card", "text": "22:45"},
+        {"id": "OPEN_090", "type": "stage", "text": "The villa goes dark, all at once. Moonlight only."},
+        {"id": "OPEN_100", "type": "caption", "text": "A quarter to eleven. The villa goes dark, on the minute. The programme promised five minutes of it."},
+        {"id": "OPEN_110", "type": "caption", "text": "You start back up the steps by moonlight. Before you reach the top the lights come on again."},
+        {"id": "OPEN_120", "type": "card", "text": "22:58"},
+        {"id": "OPEN_130", "type": "stage", "text": "The parlor. Enzo at the drinks table, pouring. Lucia comes in through the terrace doors. Nico comes in from the garden side, by the hall. Nobody looks at anybody for long."},
+        {"id": "OPEN_140", "type": "line", "speaker": "enzo", "emotion": "warm", "gesture": "small_smile", "text": "There you are. Then we are all here, and it is nearly eleven. Arturo does hate to be discovered late."},
+        {"id": "OPEN_150", "type": "line", "speaker": "lucia", "emotion": "amused", "gesture": "quick_smile", "text": "Then let us go and weep over him. I am the widow tonight. I have been practising."},
+        {"id": "OPEN_160", "type": "line", "speaker": "nico", "emotion": "bitter", "gesture": "bite_nail", "text": "Let's have it over with."},
+        {"id": "OPEN_170", "type": "card", "text": "23:00"},
+        {"id": "OPEN_180", "type": "stage", "text": "The study, by the hall door. The tableau exactly as printed: Arturo Vale slumped across his desk, the red silk scarf at his neck. Slow dolly in. The three guests stop on the threshold as an audience does."},
+        {"id": "OPEN_190", "type": "sound", "text": "[Applause]"},
+        {"id": "OPEN_200", "type": "line", "speaker": "lucia", "emotion": "amused", "gesture": "tilt_head", "text": "Arturo! Who has done this to my husband? There. Was that too much? He likes it too much."},
+        {"id": "OPEN_210", "type": "line", "speaker": "enzo", "emotion": "warm", "gesture": "open_hand", "text": "Beautifully staged, as ever. Inspector, the body is yours. You have until midnight."},
+        {"id": "OPEN_220", "type": "stage", "text": "First person again. The player walks to the desk. The applause thins out behind them."},
+        {"id": "OPEN_230", "type": "caption", "text": "He holds a pose well. He has had seven summers of practice."},
+        {"id": "OPEN_240", "type": "caption", "text": "The scarf is not draped. It is pulled tight."},
+        {"id": "OPEN_250", "type": "caption", "text": "No breath on the back of your hand. Nothing at the wrist."},
+        {"id": "OPEN_260", "type": "sound", "text": "[The applause stops]"},
+        {"id": "OPEN_270", "type": "stage", "text": "The player turns from the desk. The three of them read the detective's face. Hold on each in turn."},
+        {"id": "OPEN_280", "type": "line", "speaker": "lucia", "emotion": "afraid", "gesture": "still", "text": "Why do you look at us like that? Arturo. Arturo, basta."},
+        {"id": "OPEN_290", "type": "line", "speaker": "nico", "emotion": "shaken", "gesture": "freeze", "text": "No. No, no. Nun è possibile."},
+        {"id": "OPEN_300", "type": "line", "speaker": "enzo", "emotion": "calm", "gesture": "still", "text": "Nobody touches him. Nobody touches anything. Come away, all of you."},
+        {"id": "OPEN_310", "type": "card", "text": "23:10"},
+        {"id": "OPEN_320", "type": "stage", "text": "The hall. Enzo turns the key in the study door and puts it in his pocket. Nobody says anything about any other way in."},
+        {"id": "OPEN_330", "type": "sound", "text": "[A key turns in a lock]"},
+        {"id": "OPEN_340", "type": "line", "speaker": "enzo", "emotion": "calm", "gesture": "small_smile", "text": "There. The police will want it as it was. The key stays with me until they ask for it."},
+        {"id": "OPEN_350", "type": "line", "speaker": "nico", "emotion": "defensive", "gesture": "half_rise", "text": "What police? There is no telephone. The launch is in Capri with the staff."},
+        {"id": "OPEN_360", "type": "caption", "text": "The radio-telephone in the boathouse raises Capri at the third attempt. The Carabinieri will put out at first light. Ten past six."},
+        {"id": "OPEN_370", "type": "line", "speaker": "lucia", "emotion": "guarded", "gesture": "glance_terrace", "text": "Madonna. Until dawn, then. I shall wait in the parlor, where there is light."},
+        {"id": "OPEN_380", "type": "line", "speaker": "enzo", "emotion": "warm", "gesture": "turn_lighter", "text": "My dear Detective. Arturo dealt you the Inspector tonight, and the poor man has died inside his own game. Play it properly until dawn. He'd have liked that."},
+        {"id": "OPEN_390", "type": "caption", "text": "Four guests and a dead host. The staff in Capri. Nobody else on the island."},
+        {"id": "OPEN_400", "type": "caption", "text": "23:10. Seven hours to first light."},
+        {"id": "OPEN_410", "type": "card", "text": "NOCTURNE"},
+        {"id": "OPEN_420", "type": "prompt", "text": "Walk up to someone and ask, in your own words."},
+        {"id": "OPEN_430", "type": "prompt", "text": "Look closely at anything that interests you. The notebook keeps what matters."},
+        {"id": "OPEN_440", "type": "prompt", "text": "In the notebook: join two entries, put one to a suspect, or make your accusation."}
+      ]
+    },
+    {
+      "id": "NIGHT_HOURS",
+      "title": "The hours of the night",
+      "trigger": "The clock. Each beat is shown once, when the game clock first passes its time and the player is not in an interview.",
+      "letterbox": false,
+      "beats": [
+        {"id": "HOUR_0000", "type": "caption", "at": "00:00", "text": "Midnight. The hour of the solution. Nobody sits up."},
+        {"id": "HOUR_0200", "type": "caption", "at": "02:00", "text": "Two o'clock. The crickets have thinned. The sea is louder for it."},
+        {"id": "HOUR_0400", "type": "caption", "at": "04:00", "text": "Four o'clock. The lamps look tired. So does everyone under them."},
+        {"id": "HOUR_0515", "type": "caption", "at": "05:15", "text": "A grey line where the sea ends. Less than an hour."},
+        {"id": "HOUR_0545", "type": "caption", "at": "05:45", "text": "The sky is going pale over Capri. Whatever you mean to say, say it soon."}
+      ]
+    },
+    {
+      "id": "STUDY_OPENS",
+      "title": "Another way in",
+      "trigger": "Reveal R1: Lucia has admitted leaving the study by the French doors (L1).",
+      "letterbox": false,
+      "beats": [
+        {"id": "R1_010", "type": "caption", "text": "The study has a second door, onto the terrace. She says it is never locked."}
+      ]
+    },
+    {
+      "id": "DAWN_LAST_CALL",
+      "title": "Six o'clock",
+      "status": "proposed",
+      "trigger": "06:00, if the case is still open. It leads straight into ACCUSATION_GATHER. If the player will not name anyone, the game plays ENDING_SILENCE.",
+      "letterbox": true,
+      "beats": [
+        {"id": "LAST_010", "type": "sound", "text": "[The parlor clock strikes six]"},
+        {"id": "LAST_020", "type": "stage", "text": "The parlor in grey light, the lamps still on and no longer needed. Through the terrace doors, far out, a launch."},
+        {"id": "LAST_030", "type": "caption", "text": "Six o'clock. There is a launch on the water, and ten minutes of the night left."},
+        {"id": "LAST_040", "type": "line", "speaker": "enzo", "emotion": "calm", "gesture": "turn_lighter", "text": "The Carabinieri are rounding the point, my dear Detective. If you have something to say, say it properly. In front of everyone. That's how Arturo's game ends."}
+      ]
+    },
+    {
+      "id": "ACCUSATION_GATHER",
+      "title": "In front of everyone",
+      "trigger": "The player opens the accusation from the notebook, or DAWN_LAST_CALL has played.",
+      "letterbox": true,
+      "beats": [
+        {"id": "GATH_010", "type": "stage", "text": "The parlor. Lucia on the sofa, Nico on the edge of a card chair, Enzo in the armchair by the lamp. A locked-off wide shot, then each face."},
+        {"id": "GATH_020", "type": "caption", "text": "You ask the three of them to sit."},
+        {"id": "GATH_030", "type": "line", "speaker": "lucia", "emotion": "guarded", "gesture": "turn_glass", "text": "All of us in one room, and nobody acting. Arturo would have hated it."},
+        {"id": "GATH_040", "type": "line", "speaker": "nico", "emotion": "defensive", "gesture": "rub_fingertips", "text": "Say it. Whatever it is, say it."},
+        {"id": "GATH_050", "type": "line", "speaker": "enzo", "emotion": "warm", "gesture": "open_hand", "text": "The floor is yours, my dear Detective. Name your Assassin, and tell us how, when and why. That is how he always ended it."}
+      ]
+    },
+    {
+      "id": "ENDING_THE_TRUTH",
+      "title": "The truth",
+      "ending": "THE_TRUTH",
+      "trigger": "Verdict: Enzo, with all three pillars.",
+      "letterbox": true,
+      "beats": [
+        {"id": "TRUTH_010", "type": "stage", "text": "Enzo has heard it out without moving. The lighter has stopped turning in his hand. Three seconds of nothing. Slow push in."},
+        {"id": "TRUTH_020", "type": "line", "speaker": "enzo", "emotion": "cracked", "gesture": "still", "text": "How, when and why. You have left me nothing to correct."},
+        {"id": "TRUTH_030", "type": "stage", "text": "He takes out a cigarette and lights it with the gold lighter. The flare fills his face, exactly as it did on the lemon walk. Hold on Lucia, who has seen this before."},
+        {"id": "TRUTH_040", "type": "sound", "text": "[A lighter]"},
+        {"id": "TRUTH_050", "type": "line", "speaker": "enzo", "emotion": "calm", "gesture": "exhale_smoke", "text": "He had a speech for midnight. He read me a line of it by candlelight, in the dark I had made for him. He was so pleased with the phrasing."},
+        {"id": "TRUTH_060", "type": "line", "speaker": "enzo", "emotion": "calm", "gesture": "still", "quotes": "arturo", "text": "\"My friends. Every summer I have died for you, and at midnight I have told you who did it. Tonight, at midnight, I tell you something true.\""},
+        {"id": "TRUTH_070", "type": "line", "speaker": "enzo", "emotion": "calm", "gesture": "still", "quotes": "arturo", "text": "\"There is a thief who sits at my own table. He has sat at it for twenty-four years. He sold Nocturne to Maison Duvall, Paris, for forty million lire.\""},
+        {"id": "TRUTH_080", "type": "line", "speaker": "enzo", "emotion": "cracked", "gesture": "still", "quotes": "arturo", "text": "\"Enzo, old friend. Take your bow.\""},
+        {"id": "TRUTH_090", "type": "line", "speaker": "enzo", "emotion": "calm", "gesture": "tap_ash", "text": "I can tell you to the lira what twenty-four years are worth, my dear Detective, because I sold them. I asked him to stop. He would not. He turned his back on me to blow out the candle."},
+        {"id": "TRUTH_100", "type": "line", "speaker": "enzo", "emotion": "calm", "gesture": "still", "text": "The scarf was on the desk. It was on the programme. I killed him with his own stage property, and then I arranged him as printed."},
+        {"id": "TRUTH_110", "type": "line", "speaker": "lucia", "emotion": "cold", "gesture": "level_stare", "text": "And then you poured us all a drink."},
+        {"id": "TRUTH_120", "type": "line", "speaker": "lucia", "emotion": "afraid", "gesture": "still", "requires": ["lucia:L3"], "text": "I have always been afraid of patient men."},
+        {"id": "TRUTH_130", "type": "line", "speaker": "nico", "emotion": "shaken", "gesture": "meet_eyes", "text": "You always paid me on time. You were the only one who did."},
+        {"id": "TRUTH_140", "type": "line", "speaker": "enzo", "emotion": "warm", "gesture": "small_smile", "text": "I did, Nico. Put it in the account. There is very little else on that side."},
+        {"id": "TRUTH_150", "type": "stage", "text": "He takes the fourth role card from his breast pocket and lays it on the card table with the other three, face up: L'ASSASSINO. He sets the lighter down beside it."},
+        {"id": "TRUTH_160", "type": "line", "speaker": "enzo", "emotion": "calm", "gesture": "set_down_lighter", "text": "I shall finish this on the terrace, and when the launch comes I shall be on the jetty. You played it properly, my dear Detective. He'd have liked that."}
+      ]
+    },
+    {
+      "id": "ENDING_ENOUGH",
+      "title": "Enough",
+      "ending": "ENOUGH",
+      "trigger": "Verdict: Enzo, with two pillars.",
+      "letterbox": true,
+      "beats": [
+        {"id": "ENOUGH_010", "type": "stage", "text": "Enzo listens to the end. A long exhale of smoke. The smile comes back, a little rueful."},
+        {"id": "ENOUGH_020", "type": "line", "speaker": "enzo", "emotion": "caught", "gesture": "exhale_smoke", "text": "You argue it well, my dear Detective. A stool with two legs, and you ask a court to sit on it."},
+        {"id": "ENOUGH_030", "type": "line", "speaker": "enzo", "emotion": "calm", "gesture": "open_hand", "text": "I shall go with the Carabinieri, naturally. One does not make a scene on a jetty. But I shall tell them what I tell you: Arturo was my friend, and you cannot show the rest."},
+        {"id": "ENOUGH_040", "type": "line", "speaker": "lucia", "emotion": "guarded", "gesture": "touch_earring", "unless": ["lucia:L3"], "text": "Madonna. Enzo? He has been generous to me. I do not know what to think, and I am not used to that."},
+        {"id": "ENOUGH_050", "type": "line", "speaker": "lucia", "emotion": "afraid", "gesture": "glance_door", "requires": ["lucia:L3"], "text": "I told you what I saw, Detective. I shall tell it again to anyone in a uniform. Only do not leave me in a room with him."},
+        {"id": "ENOUGH_060", "type": "line", "speaker": "nico", "emotion": "shaken", "gesture": "look_floor", "text": "Enzo is a gentleman. There must be a reason. There must be."},
+        {"id": "ENOUGH_070", "type": "line", "speaker": "enzo", "emotion": "warm", "gesture": "small_smile", "text": "Thank you, Nico. Keep saying so. I shall need the reference."}
+      ]
+    },
+    {
+      "id": "ENDING_NOT_ENOUGH_RETRY",
+      "title": "Not enough",
+      "ending": "NOT_ENOUGH",
+      "trigger": "Verdict: Enzo, with one pillar or none, and one accusation still allowed.",
+      "letterbox": true,
+      "beats": [
+        {"id": "NOTYET_010", "type": "stage", "text": "Enzo waits until the detective has quite finished. He does not look troubled. He looks sorry for his guest."},
+        {"id": "NOTYET_020", "type": "line", "speaker": "enzo", "emotion": "warm", "gesture": "small_smile", "text": "My dear Detective. I am the Assassin. Arturo dealt me the card himself. Of course his game points at me; it was built to."},
+        {"id": "NOTYET_030", "type": "line", "speaker": "enzo", "emotion": "calm", "gesture": "turn_lighter", "text": "You have given us a feeling, and I do not blame you for it. It has been a cruel night. But a feeling is not an account. It does not balance."},
+        {"id": "NOTYET_040", "type": "line", "speaker": "lucia", "emotion": "guarded", "gesture": "quick_smile", "text": "That was a first reading, Detective. Not a performance."},
+        {"id": "NOTYET_050", "type": "line", "speaker": "nico", "emotion": "defensive", "gesture": "half_rise", "text": "You can't hang a man on that. You can't hang anybody on that."},
+        {"id": "NOTYET_060", "type": "line", "speaker": "enzo", "emotion": "warm", "gesture": "open_hand", "text": "Pazienza. The night is not over. Bring me the how, the when and the why, and I shall listen as carefully as I did just now."},
+        {"id": "NOTYET_070", "type": "caption", "text": "Not enough. You may say it once more before dawn."}
+      ]
+    },
+    {
+      "id": "ENDING_NOT_ENOUGH",
+      "title": "Not enough",
+      "ending": "NOT_ENOUGH",
+      "trigger": "Verdict: Enzo, with one pillar or none, and no accusation left.",
+      "letterbox": true,
+      "beats": [
+        {"id": "NOT_010", "type": "stage", "text": "Enzo hears it out a second time with the same courtesy. Lucia looks at the terrace doors. Nico looks at the floor."},
+        {"id": "NOT_020", "type": "line", "speaker": "enzo", "emotion": "warm", "gesture": "small_smile", "text": "You did what you could with a cruel evening, my dear Detective. I shall tell the Carabinieri so myself."},
+        {"id": "NOT_030", "type": "line", "speaker": "enzo", "emotion": "calm", "gesture": "light_cigarette", "text": "They will take our statements. They will find a house full of Arturo's jokes and no one to explain them. It is a pity. He did love an ending."},
+        {"id": "NOT_040", "type": "line", "speaker": "lucia", "emotion": "grieving", "gesture": "look_away", "text": "Seven summers he got up and bowed. I keep waiting for it."},
+        {"id": "NOT_050", "type": "line", "speaker": "nico", "emotion": "bitter", "gesture": "look_floor", "text": "So nobody did it. Fine. Nobody ever does anything in this house."}
+      ]
+    },
+    {
+      "id": "ENDING_SILENCE",
+      "title": "Nothing to say",
+      "ending": "NOT_ENOUGH",
+      "status": "proposed",
+      "trigger": "Dawn, and the player names no one.",
+      "letterbox": true,
+      "beats": [
+        {"id": "SILENT_010", "type": "caption", "text": "You have nothing to tell them that they could write down."},
+        {"id": "SILENT_020", "type": "line", "speaker": "enzo", "emotion": "warm", "gesture": "small_smile", "text": "No? Then we shall each tell the Carabinieri our own evening, and let them make what they can of it. You look tired, my dear Detective. Sit. It is over."}
+      ]
+    },
+    {
+      "id": "ENDING_WRONG_LUCIA",
+      "title": "The widow",
+      "ending": "WRONG_LUCIA",
+      "trigger": "Verdict: the player accused Lucia.",
+      "letterbox": true,
+      "beats": [
+        {"id": "WL_010", "type": "stage", "text": "Lucia does not move. The smile goes. Her hand comes down from her earring to her lap."},
+        {"id": "WL_020", "type": "line", "speaker": "lucia", "emotion": "cold", "gesture": "lower_hand", "text": "So. The widow did it. Arturo wrote me that part for a joke, Detective, and you are the first person to believe it."},
+        {"id": "WL_030", "type": "line", "speaker": "lucia", "emotion": "cold", "gesture": "level_stare", "text": "I did not hurt him. I shall say so to you, to the Carabinieri, and to every photographer in Naples, and it will change nothing. Yours is the better story."},
+        {"id": "WL_040", "type": "line", "speaker": "nico", "emotion": "angry", "gesture": "half_rise", "text": "Her? No. No, no. She smells of tuberose and debts. Not of this."},
+        {"id": "WL_050", "type": "line", "speaker": "enzo", "emotion": "warm", "gesture": "open_hand", "text": "Lucia, my dear, say nothing more until you have an advocate. I shall find you one. She has had a hard year, Detective. I did try to help."},
+        {"id": "WL_060", "type": "line", "speaker": "lucia", "emotion": "guarded", "gesture": "look_away", "unless": ["lucia:L3"], "text": "Thank you, Enzo. You have always been generous to me."},
+        {"id": "WL_061", "type": "line", "speaker": "lucia", "emotion": "afraid", "gesture": "still", "requires": ["lucia:L3"], "text": "Yes, Enzo. You have always been very patient with me."}
+      ]
+    },
+    {
+      "id": "ENDING_WRONG_NICO",
+      "title": "The witness",
+      "ending": "WRONG_NICO",
+      "trigger": "Verdict: the player accused Nico.",
+      "letterbox": true,
+      "beats": [
+        {"id": "WN_010", "type": "stage", "text": "Nico is on his feet before the detective has finished. Then the colour goes out of him and he sits."},
+        {"id": "WN_020", "type": "line", "speaker": "nico", "emotion": "furious", "gesture": "half_rise", "text": "Me? Me? Maronna mia. Because I shouted? Because he took my name off my own work? I shout, Detective. All my life, that is all I have ever done."},
+        {"id": "WN_030", "type": "line", "speaker": "nico", "emotion": "afraid", "gesture": "meet_eyes", "text": "I did not touch him. Look at my hands. They smell of iris and cheap tobacco. That is all that is on them."},
+        {"id": "WN_040", "type": "line", "speaker": "lucia", "emotion": "cold", "gesture": "level_stare", "text": "A sweet, angry boy with the best nose in Italy. You have cast the easy part, Detective."},
+        {"id": "WN_050", "type": "line", "speaker": "enzo", "emotion": "warm", "gesture": "open_hand", "text": "He has a temper, and tonight Arturo gave him a reason. I am sorry to have been right. Nico, you shall have an advocate. I shall see to the account myself."},
+        {"id": "WN_060", "type": "line", "speaker": "nico", "emotion": "shaken", "gesture": "look_floor", "text": "You see? A gentleman. He is the only one who ever paid."}
+      ]
+    },
+    {
+      "id": "DAWN_ARRIVAL",
+      "title": "Ten past six",
+      "trigger": "After any final ending scene. The game clock jumps to 06:10 if the accusation came earlier. One block of beats is chosen by ending; the shared beats always play.",
+      "letterbox": true,
+      "beats": [
+        {"id": "DAWN_010", "type": "card", "text": "06:10"},
+        {"id": "DAWN_020", "type": "stage", "text": "The terrace at first light. The lamps inside are still on and look small. The sea is flat and the colour of slate. A grey launch comes round the point and makes for the stone jetty. The launch, its engine and boots on stone are all that is seen and heard of the police: no faces, no voices."},
+        {"id": "DAWN_030", "type": "sound", "text": "[A launch engine, far off, coming nearer]"},
+        {"id": "DAWN_040", "type": "caption", "text": "First light. The crickets have stopped. A grey launch rounds the point from Capri."},
+        {"id": "DAWN_050", "type": "sound", "text": "[The engine cuts. Boots on the jetty steps]"},
+        {"id": "DAWN_060", "type": "caption", "text": "Ten past six. The night is over, and the game with it."},
+
+        {"id": "DAWN_T10", "type": "stage", "for": "THE_TRUTH", "text": "Enzo is already on the jetty, alone, in his white dinner jacket, hands folded, waiting as a man waits for a train. On the card table in the parlor, four role cards and a gold lighter."},
+        {"id": "DAWN_T20", "type": "card", "for": "THE_TRUTH", "text": "Enzo Rinaldi gave his statement on the jetty, in full, and asked only that the figures be typed correctly."},
+        {"id": "DAWN_T30", "type": "card", "for": "THE_TRUTH", "status": "proposed", "text": "Nocturne was presented in Paris in October. Two names appeared on it."},
+        {"id": "DAWN_T40", "type": "card", "for": "THE_TRUTH", "text": "Arturo Vale was murdered at his own party eight times. Once, it was solved."},
+
+        {"id": "DAWN_E10", "type": "stage", "for": "ENOUGH", "text": "Enzo walks down the jetty steps between two uniforms, unhurried, as if seeing guests to their boat. He does not look back at the villa."},
+        {"id": "DAWN_E20", "type": "card", "for": "ENOUGH", "text": "Enzo Rinaldi left the island at ten past six, under arrest, with perfect manners."},
+        {"id": "DAWN_E30", "type": "card", "for": "ENOUGH", "requires": ["missing:why"], "text": "The trial will be hard. Nobody has yet told the court why he should have wanted his oldest friend dead."},
+        {"id": "DAWN_E31", "type": "card", "for": "ENOUGH", "requires": ["missing:when"], "text": "The trial will be hard. Nobody has yet put him in that room in the dark."},
+        {"id": "DAWN_E32", "type": "card", "for": "ENOUGH", "requires": ["missing:how"], "text": "The trial will be hard. Nobody has yet put the scarf in his hands."},
+        {"id": "DAWN_E40", "type": "card", "for": "ENOUGH", "text": "He has engaged the best advocate in Milan."},
+
+        {"id": "DAWN_N10", "type": "stage", "for": "NOT_ENOUGH", "text": "The launch leaves again with its statements. Enzo stands at the head of the jetty steps and watches it go, then turns back to the house as its host."},
+        {"id": "DAWN_N20", "type": "card", "for": "NOT_ENOUGH", "text": "The Carabinieri took four statements and nobody else."},
+        {"id": "DAWN_N30", "type": "card", "for": "NOT_ENOUGH", "text": "No charge was brought for the death of Arturo Vale."},
+        {"id": "DAWN_N40", "type": "card", "for": "NOT_ENOUGH", "text": "Enzo Rinaldi runs Casa Vale."},
+
+        {"id": "DAWN_WL10", "type": "stage", "for": "WRONG_LUCIA", "text": "Lucia goes down the jetty steps in the midnight-blue gown, chin up, playing it for a camera that is not there."},
+        {"id": "DAWN_WL20", "type": "card", "for": "WRONG_LUCIA", "text": "Lucia Vale left the island at ten past six, between two Carabinieri."},
+        {"id": "DAWN_WL30", "type": "card", "for": "WRONG_LUCIA", "text": "The illustrated weeklies had their cover for a month. It was the best notice of her career."},
+        {"id": "DAWN_WL40", "type": "card", "for": "WRONG_LUCIA", "text": "Enzo Rinaldi runs Casa Vale."},
+
+        {"id": "DAWN_WN10", "type": "stage", "for": "WRONG_NICO", "text": "Nico goes down the jetty steps in a white dinner jacket a size too large, talking, and nobody is listening."},
+        {"id": "DAWN_WN20", "type": "card", "for": "WRONG_NICO", "text": "Nico Serra left the island at ten past six, between two Carabinieri."},
+        {"id": "DAWN_WN30", "type": "card", "for": "WRONG_NICO", "text": "Nocturne was presented in October as the work of Arturo Vale. No other name appeared on it."},
+        {"id": "DAWN_WN40", "type": "card", "for": "WRONG_NICO", "text": "Enzo Rinaldi runs Casa Vale."},
+
+        {"id": "DAWN_W90", "type": "stage", "for": "WRONG_LUCIA,WRONG_NICO", "text": "Last shot. The lemon walk in daylight, the stone ashtray on the wall. Enzo, alone, takes out a cigarette and lights it with the gold lighter. The flare on his face. He smokes it to the end. Cut to black on the sound of the sea."},
+        {"id": "DAWN_W91", "type": "sound", "for": "WRONG_LUCIA,WRONG_NICO", "text": "[A lighter]"}
+      ]
+    }
+  ]
+}

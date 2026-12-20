@@ -59,6 +59,7 @@ Status: `todo` · `doing` · `review` · `done` · `blocked`. Each task gets a b
 | ID | Task | Owner | Status | Notes |
 |---|---|---|---|---|
 | X-1 | Sweep Fab for free assets and systems; ranked shortlist, flagged list, swaps where a need changes to fit a free asset (D15) | art-agent (cloud thread) | review | `docs/FAB_SHORTLIST.md`; reviewer: APPROVE WITH FIXES, fixes applied; nothing opened in Unreal yet |
+| X-2 | All story text as data: every examinable document, the opening, the night's captions, the accusation and five endings, the dawn, ambient lines, interface words, subtitles and sound captions; engine tables and checks against CASE.md | story-audio-agent (cloud thread) | review | `data/story/`, `tools/story/`, `tests/test_story_text.py` (34 tests), `docs/STORY_TEXT.md`; proposal P3 waits for Jacob |
 
 ## M3 — The parlor at final quality
 

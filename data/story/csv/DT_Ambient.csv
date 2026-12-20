@@ -1,0 +1,62 @@
+---,Suspect,Moment,Emotion,Gesture,Requires,Unless,After,Before,Text
+LUCIA_A01,lucia,approach,amused,half_smile,,,,,Detective. Come and sit. I promise to be only a little difficult.
+LUCIA_A02,lucia,approach,amused,tilt_head,,,,,You again. Good. I was beginning to hear the clock.
+LUCIA_A03,lucia,approach,amused,turn_glass,,,,,"Ask, Detective. I have been questioned by worse men in better light."
+LUCIA_A04,lucia,approach,warm,half_smile,,,,,Sit where the lamp is kind to both of us.
+LUCIA_A05,lucia,approach,cold,level_stare,lucia:L1,lucia:L3,,,"No more scenes, Detective. Ask me plainly and I shall answer plainly."
+LUCIA_A06,lucia,approach,ashamed,look_away,lucia:L2,lucia:L3,,,You have my letter and you have my accounts. There is not much of me left to question.
+LUCIA_A07,lucia,approach,afraid,glance_door,lucia:L3,,,,Close the door behind you. Sit here. Nearer.
+LUCIA_A08,lucia,approach,grieving,look_away,,,00:00,01:00,"Midnight. This is when he sits up and bows. Do not look at the door, Detective. I already have."
+LUCIA_A09,lucia,approach,amused,half_smile,,,03:00,,Three in the morning is a bad hour for a face. Be kind and look at the lamp.
+LUCIA_A10,lucia,approach,grieving,glance_terrace,,,05:00,,It will be light soon. I always look my age at dawn. Tonight I feel it as well.
+LUCIA_P01,lucia,pass,grieving,look_away,,,,,Seven summers. He always got up.
+LUCIA_P02,lucia,pass,calm,turn_glass,,,,,"Madonna, this heat. Even the sea is holding its breath."
+LUCIA_P03,lucia,pass,grieving,still,,,,,"The widow. Arturo, caro, you might have asked me first."
+LUCIA_P04,lucia,pass,afraid,glance_door,lucia:L3,,,,"Do not be long, Detective. This room has got smaller."
+LUCIA_S01,lucia,silence,amused,tilt_head,,,,,"You are staring, Detective. In my day one bought a ticket."
+LUCIA_S02,lucia,silence,calm,turn_glass,,,,,Take your time. I have been lit worse and kept waiting longer.
+LUCIA_S03,lucia,silence,afraid,still,lucia:L3,,,,Say something. I do not like it quiet tonight.
+LUCIA_L01,lucia,leave,calm,half_smile,,,,,"Go on, then. I shall be here. Where else is there?"
+LUCIA_L02,lucia,leave,amused,tilt_head,,,,,"Come back with a better question, Detective. I shall find you a better answer."
+LUCIA_L03,lucia,leave,calm,still,lucia:L1,,,,Allora. You know where to find me. I have run out of exits.
+NICO_A01,nico,approach,bitter,lean_in,,nico:N1,,,Ispettore. Me again? Good. Ask me what he did to me.
+NICO_A02,nico,approach,calm,sniff_air,,nico:N1,,,"You smell of salt and the jetty steps, Ispettore. Sit. Ask."
+NICO_A03,nico,approach,bitter,bite_nail,,nico:N1,,,"Uè, Ispettore. I'm here. Where would I go? I can't swim to Naples."
+NICO_A04,nico,approach,calm,lean_in,,,,,"Quick, then. I think better when I talk."
+NICO_A05,nico,approach,defensive,rub_fingertips,nico:N1,nico:N2,,,"You have the letter, Detective. You have read it. So don't look at me as if you were still guessing."
+NICO_A06,nico,approach,afraid,hands_on_knees,nico:N2,,,,Detective. Sit. I keep hearing that chair.
+NICO_A07,nico,approach,shaken,meet_eyes,nico:N3,,,,"A gentleman. There must be a reason, Detective. There must be."
+NICO_A08,nico,approach,shaken,look_floor,,,00:00,01:00,Midnight. He should be up and bowing by now. Gesù.
+NICO_A09,nico,approach,calm,sniff_air,,,03:00,,The crickets have stopped. You notice? The whole island smells of wet stone now.
+NICO_A10,nico,approach,afraid,sniff_air,,,05:00,,"Nearly light. I can smell the sea turning. They come with the light, no?"
+NICO_P01,nico,pass,calm,sniff_air,,,,,"Candle wax, cold ash, whisky. This room is all base notes tonight."
+NICO_P02,nico,pass,bitter,bite_nail,,,,,Twelve years. Twelve years at his bench.
+NICO_P03,nico,pass,bitter,rub_fingertips,,,,,The heart of it is mine. Let them print that.
+NICO_P04,nico,pass,bitter,bite_nail,,,,,Mannaggia. Is there no water in this house without a lemon in it?
+NICO_S01,nico,silence,defensive,half_rise,,,,,What? Say it. Don't stand there measuring me.
+NICO_S02,nico,silence,calm,sniff_air,,,,,You're thinking. I can almost smell it. Go on.
+NICO_S03,nico,silence,afraid,hands_on_knees,nico:N2,,,,"Don't go quiet on me, Detective. Not tonight."
+NICO_L01,nico,leave,bitter,bite_nail,,nico:N1,,,"Go, go. Ask the others. Then come back and ask me properly."
+NICO_L02,nico,leave,defensive,look_floor,,nico:N1,,,"That's all? Fine. I'm not going anywhere, Ispettore."
+NICO_L03,nico,leave,calm,meet_eyes,nico:N1,,,,"Go on, Detective. I have told you. It is easier to breathe, you know that?"
+ENZO_A01,enzo,approach,warm,small_smile,,enzo:E4,,,"My dear Detective. Sit, please. May I give you something? No. You are working."
+ENZO_A02,enzo,approach,warm,open_hand,,enzo:E4,,,Ah. My turn again. Ask whatever you like. I shall answer what I can.
+ENZO_A03,enzo,approach,calm,light_cigarette,,enzo:E4,,,Permette? I shall smoke. It has been that kind of evening.
+ENZO_A04,enzo,approach,warm,small_smile,,enzo:E4,,,"You look tired, my dear Detective. Take the good chair."
+ENZO_A05,enzo,approach,warm,turn_lighter,lucia:L2,enzo:E4,,,You have been a long time with Lucia. She has had a hard year. I have tried to help.
+ENZO_A06,enzo,approach,warm,turn_lighter,nico:N1,enzo:E4,,,"Be fair with the boy, my dear Detective. He has a temper, and tonight Arturo gave him a reason, I'm afraid."
+ENZO_A07,enzo,approach,amused,small_smile,enzo:E1,enzo:E4,,,"Ah. The man with something to hide. Sit, my dear Detective. I shall try to deserve the reputation."
+ENZO_A08,enzo,approach,guarded,still,enzo:E4,,,,Detective. Ask your question.
+ENZO_A09,enzo,approach,warm,open_hand,flag:ACCUSED_ONCE,enzo:E4,,,"No hard feelings, my dear Detective. You said it in front of everyone. That took some courage."
+ENZO_A10,enzo,approach,calm,hold_smile,,,00:00,01:00,"Midnight. The solution, by the programme. Forgive me. One keeps expecting him."
+ENZO_A11,enzo,approach,warm,small_smile,,enzo:E4,03:00,,"At my age, my dear Detective, three in the morning is simply tomorrow, come early."
+ENZO_A12,enzo,approach,calm,turn_lighter,,,05:00,,"It will be light within the hour. The Carabinieri are punctual, in my experience. It is their only vice."
+ENZO_P01,enzo,pass,grieving,still,,,,,Twenty-four years.
+ENZO_P02,enzo,pass,calm,turn_lighter,,,,,He would have had his ending ready by now. He always did.
+ENZO_P03,enzo,pass,calm,small_smile,,,,,One whisky. I am not young.
+ENZO_S01,enzo,silence,warm,small_smile,,,,,Take your time. Silence does not frighten a man who has kept books.
+ENZO_S02,enzo,silence,warm,open_hand,,,,,Is there something I can make clearer?
+ENZO_S03,enzo,silence,guarded,still,enzo:E4,,,,"It is late, Detective."
+ENZO_L01,enzo,leave,warm,small_smile,,,,,Of course. I shall be here until the launch comes.
+ENZO_L02,enzo,leave,warm,open_hand,,enzo:E4,,,"Go gently with the others, my dear Detective. It is a hard night to be asked questions."
+ENZO_L03,enzo,leave,calm,exhale_smoke,enzo:E1,enzo:E4,,,"If you believe it, my dear Detective, say it properly. In front of everyone."
