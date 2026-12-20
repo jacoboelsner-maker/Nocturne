@@ -453,7 +453,7 @@ Scripted, not improvised. The detective never speaks: their thoughts are noteboo
 - *Stage: The parlor. Enzo at the drinks table, pouring. Lucia comes in through the terrace doors. Nico comes in from the garden side, by the hall. Nobody looks at anybody for long.*
 - **Enzo** [warm, small_smile]: There you are. Then we are all here, and it is nearly eleven. Arturo does hate to be discovered late.
 - **Lucia** [amused, quick_smile]: Then let us go and weep over him. I am the widow tonight. I have been practising.
-- **Nico** [bitter, bite_nail]: Let's have it over with.
+- **Nico** [bitter, bite_nail]: Let's go, let's go. Every year the same: he dies, we clap, he bows. Let's have it over with.
 - Card: 23:00
 - *Stage: The study, by the hall door. The tableau exactly as printed: Arturo Vale slumped across his desk, the red silk scarf at his neck. Slow dolly in. The three guests stop on the threshold as an audience does.*
 - Sound: [Applause]
@@ -467,7 +467,7 @@ Scripted, not improvised. The detective never speaks: their thoughts are noteboo
 - *Stage: The player turns from the desk. The three of them read the detective's face. Hold on each in turn.*
 - **Lucia** [afraid, still]: Why do you look at us like that? Arturo. Arturo, basta.
 - **Nico** [shaken, freeze]: No. No, no. Nun è possibile.
-- **Enzo** [calm, still]: Nobody touches him. Nobody touches anything. Come away, all of you.
+- **Enzo** [calm, still]: Please. Nobody touches him, and nobody touches anything. Come away, all of you.
 - Card: 23:10
 - *Stage: The hall. Enzo turns the key in the study door and puts it in his pocket. Nobody says anything about any other way in.*
 - Sound: [A key turns in a lock]
@@ -652,7 +652,7 @@ Said outside an interview. Written, so they play with no wait. None carries a cl
 - `LUCIA_A03` [amused, turn_glass] Ask, Detective. I have been questioned by worse men in better light.
 - `LUCIA_A04` [warm, half_smile] Sit where the lamp is kind to both of us.
 - `LUCIA_A05` [cold, level_stare] No more scenes, Detective. Ask me plainly and I shall answer plainly. *(only if lucia:L1; not if lucia:L3)*
-- `LUCIA_A06` [ashamed, look_away] You have my letter and you have my accounts. There is not much of me left to question. *(only if lucia:L2; not if lucia:L3)*
+- `LUCIA_A06` [ashamed, look_away] You have my letter and you have my accounts. What is left for you to ask, Detective? The costume? *(only if lucia:L2; not if lucia:L3)*
 - `LUCIA_A07` [afraid, glance_door] Close the door behind you. Sit here. Nearer. *(only if lucia:L3)*
 - `LUCIA_A08` [grieving, look_away] Midnight. This is when he sits up and bows. Do not look at the door, Detective. I already have. *(from 00:00 to 01:00)*
 - `LUCIA_A09` [amused, half_smile] Three in the morning is a bad hour for a face. Be kind and look at the lamp. *(from 03:00)*
@@ -722,7 +722,7 @@ Said outside an interview. Written, so they play with no wait. None carries a cl
 - `ENZO_A05` [warm, turn_lighter] You have been a long time with Lucia. She has had a hard year. I have tried to help. *(only if lucia:L2; not if enzo:E4)*
 - `ENZO_A06` [warm, turn_lighter] Be fair with the boy, my dear Detective. He has a temper, and tonight Arturo gave him a reason, I'm afraid. *(only if nico:N1; not if enzo:E4)*
 - `ENZO_A07` [amused, small_smile] Ah. The man with something to hide. Sit, my dear Detective. I shall try to deserve the reputation. *(only if enzo:E1; not if enzo:E4)*
-- `ENZO_A08` [guarded, still] Detective. Ask your question. *(only if enzo:E4)*
+- `ENZO_A08` [guarded, still] Detective. Please. Ask your question. *(only if enzo:E4)*
 - `ENZO_A09` [warm, open_hand] No hard feelings, my dear Detective. You said it in front of everyone. That took some courage. *(only if flag:ACCUSED_ONCE; not if enzo:E4)*
 - `ENZO_A10` [calm, hold_smile] Midnight. The solution, by the programme. Forgive me. One keeps expecting him. *(from 00:00 to 01:00)*
 - `ENZO_A11` [warm, small_smile] At my age, my dear Detective, three in the morning is simply tomorrow, come early. *(not if enzo:E4; from 03:00)*

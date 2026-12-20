@@ -20,6 +20,31 @@ CSV_DIR = DATA / "csv"
 DOC = ROOT / "docs" / "STORY_TEXT.md"
 
 
+# Row struct for each table: (field, Unreal type). Field order and names are the CSV header.
+# Text = shown to the player (FText, so it can be localised); String = ids and tags.
+SCHEMA = {
+    "DT_Evidence": ("S_StoryEvidence", [("Clue", "String"), ("Status", "String"), ("Title", "Text"), ("Kind", "String"),
+                                       ("Form", "String"), ("Room", "String"), ("Place", "String"), ("Available", "String"),
+                                       ("Look", "Text"), ("Notebook", "Text"), ("PageCount", "Integer")]),
+    "DT_EvidencePages": ("S_StoryEvidencePage", [("Evidence", "String"), ("Page", "Integer"), ("Language", "String"),
+                                                ("IsReading", "Boolean"), ("Text", "Text")]),
+    "DT_AskAbout": ("S_StoryAskAbout", [("Evidence", "String"), ("Order", "Integer"), ("Suspect", "String"),
+                                        ("Subject", "Text"), ("Requires", "String")]),
+    "DT_SceneBeats": ("S_StorySceneBeat", [("Scene", "String"), ("Order", "Integer"), ("Type", "String"), ("Speaker", "String"),
+                                          ("Emotion", "String"), ("Gesture", "String"), ("Requires", "String"),
+                                          ("Unless", "String"), ("ForEnding", "String"), ("At", "String"),
+                                          ("Status", "String"), ("Text", "Text")]),
+    "DT_Scenes": ("S_StoryScene", [("Title", "Text"), ("Ending", "String"), ("Trigger", "String"), ("Letterbox", "Boolean"),
+                                   ("Status", "String")]),
+    "DT_Ambient": ("S_StoryAmbient", [("Suspect", "String"), ("Moment", "String"), ("Emotion", "String"), ("Gesture", "String"),
+                                      ("Requires", "String"), ("Unless", "String"), ("After", "String"), ("Before", "String"),
+                                      ("Text", "Text")]),
+    "DT_Subtitles": ("S_StorySubtitle", [("Line", "String"), ("Cue", "Integer"), ("SpeakerLabel", "Text"), ("Text", "Text")]),
+    "DT_UIText": ("S_StoryText", [("Text", "Text")]),
+    "DT_SoundCaptions": ("S_StoryText", [("Text", "Text")]),
+}
+
+
 def _csv(header: list[str], rows: list[list]) -> str:
     buf = io.StringIO()
     w = csv.writer(buf, lineterminator="\n", quoting=csv.QUOTE_MINIMAL)

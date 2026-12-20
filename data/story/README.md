@@ -30,4 +30,4 @@ story.cues("A spoken line.")                       # subtitle cues, two lines of
 
 `tokens` is a set such as `{"lucia:L1", "flag:STUDY_OPEN", "missing:why"}`; `story.tokens_from_state(state)` builds it from the engine's game state.
 
-In Unreal, import each CSV as a DataTable under `/Game/Nocturne/Data/Story/` with a row struct whose fields match the header (all text). The first column, `---`, is the row name.
+In Unreal, run `tools/unreal/import_story.py` in the editor's Python. It makes the evidence documents' data assets and one DataTable per CSV under `/Game/Nocturne/Data/Story/`. Each table needs a Blueprint struct made first under `/Game/Nocturne/Data/Story/Structs/`; the names, fields and types are `SCHEMA` in `tools/story/build.py`, and the script reports any that are missing. The first CSV column, `---`, is the row name.

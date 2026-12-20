@@ -4,7 +4,7 @@ LUCIA_A02,lucia,approach,amused,tilt_head,,,,,You again. Good. I was beginning t
 LUCIA_A03,lucia,approach,amused,turn_glass,,,,,"Ask, Detective. I have been questioned by worse men in better light."
 LUCIA_A04,lucia,approach,warm,half_smile,,,,,Sit where the lamp is kind to both of us.
 LUCIA_A05,lucia,approach,cold,level_stare,lucia:L1,lucia:L3,,,"No more scenes, Detective. Ask me plainly and I shall answer plainly."
-LUCIA_A06,lucia,approach,ashamed,look_away,lucia:L2,lucia:L3,,,You have my letter and you have my accounts. There is not much of me left to question.
+LUCIA_A06,lucia,approach,ashamed,look_away,lucia:L2,lucia:L3,,,"You have my letter and you have my accounts. What is left for you to ask, Detective? The costume?"
 LUCIA_A07,lucia,approach,afraid,glance_door,lucia:L3,,,,Close the door behind you. Sit here. Nearer.
 LUCIA_A08,lucia,approach,grieving,look_away,,,00:00,01:00,"Midnight. This is when he sits up and bows. Do not look at the door, Detective. I already have."
 LUCIA_A09,lucia,approach,amused,half_smile,,,03:00,,Three in the morning is a bad hour for a face. Be kind and look at the lamp.
@@ -46,7 +46,7 @@ ENZO_A04,enzo,approach,warm,small_smile,,enzo:E4,,,"You look tired, my dear Dete
 ENZO_A05,enzo,approach,warm,turn_lighter,lucia:L2,enzo:E4,,,You have been a long time with Lucia. She has had a hard year. I have tried to help.
 ENZO_A06,enzo,approach,warm,turn_lighter,nico:N1,enzo:E4,,,"Be fair with the boy, my dear Detective. He has a temper, and tonight Arturo gave him a reason, I'm afraid."
 ENZO_A07,enzo,approach,amused,small_smile,enzo:E1,enzo:E4,,,"Ah. The man with something to hide. Sit, my dear Detective. I shall try to deserve the reputation."
-ENZO_A08,enzo,approach,guarded,still,enzo:E4,,,,Detective. Ask your question.
+ENZO_A08,enzo,approach,guarded,still,enzo:E4,,,,Detective. Please. Ask your question.
 ENZO_A09,enzo,approach,warm,open_hand,flag:ACCUSED_ONCE,enzo:E4,,,"No hard feelings, my dear Detective. You said it in front of everyone. That took some courage."
 ENZO_A10,enzo,approach,calm,hold_smile,,,00:00,01:00,"Midnight. The solution, by the programme. Forgive me. One keeps expecting him."
 ENZO_A11,enzo,approach,warm,small_smile,,enzo:E4,03:00,,"At my age, my dear Detective, three in the morning is simply tomorrow, come early."
