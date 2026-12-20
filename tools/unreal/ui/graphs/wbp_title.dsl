@@ -3,6 +3,10 @@
 ; Begin puts the title away; with no AI key saved it then opens the key screen (docs/AI_KEY_SETUP.md section 1).
 
 (event `self.Construct`
+  (`self.RefreshAi`))
+
+; Asked again by the key screen when it closes over the title, so a key saved there shows at once.
+(event `RefreshAi`
   (bind req (`HttpRequestProxyObject.CreateHttpRequestProxyObject` "http://127.0.0.1:8765/bp/ai" "GET" (make `HttpHeader`) ""))
   (set `self.Request` req)
   (add `HttpRequestProxyObject.OnRequestComplete` req (delegate `OnAi`)))

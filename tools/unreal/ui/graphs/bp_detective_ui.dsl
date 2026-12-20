@@ -51,6 +51,8 @@
 
 (event `OpenPause`
   (bind (ppc _pok) (cast `PlayerController` (`self.GetController`) :!pure true))
+  (if (`Widget.IsVisible` (`/Game/Nocturne/UI/WBP_Notebook.Panel` (`self.Notebook`)))
+    (`/Game/Nocturne/UI/WBP_Notebook.Toggle` (`self.Notebook`)))
   (bind pause_w (`|CreateWidget` :`Class` "/Game/Nocturne/UI/WBP_Pause.WBP_Pause_C" :`OwningPlayer` ppc))
   (set `self.PauseScreen` pause_w)
   (`UserWidget.AddToViewport` pause_w 8)

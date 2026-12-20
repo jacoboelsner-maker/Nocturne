@@ -111,6 +111,8 @@ def select(player_ai, service: str, model: str | None) -> str:
         player_ai.select(service, model)
     except (ValueError, KeyError) as e:
         return line("error", "Not available", str(e).strip("'\""))
+    except OSError:
+        return line("error", "Windows would not save that", "Nothing was changed. Try again.")
     return services(player_ai)
 
 
@@ -119,4 +121,6 @@ def forget(player_ai, service: str) -> str:
         player_ai.forget(service)
     except (ValueError, KeyError) as e:
         return line("error", "Not available", str(e).strip("'\""))
+    except OSError:
+        return line("error", "Windows would not save that", "Nothing was changed. Try again.")
     return services(player_ai)

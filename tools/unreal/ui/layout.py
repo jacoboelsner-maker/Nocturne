@@ -204,7 +204,7 @@ RESTYLE = {
         "KeyBox":       {"style": "type_big", "field": "paper", "slot": {"pad": [0, 6, 0, 20]}},
         "BtnSave":      b("paper_primary", "BtnSaveText", text="Test and save"),
         "BtnClose":     b("paper_quiet", "BtnCloseText", text="Close", slot={"pad": [16, 0, 0, 0], "v": "center"}),
-        "Status":       {"style": "p_status", "wrap": True, "slot": {"pad": [0, 18, 0, 14]}},
+        "Status":       {"style": "p_body", "wrap": True, "slot": {"pad": [0, 18, 0, 14]}},
         "SmallPrint":   {"style": "p_small", "wrap": True},
     },
     "WBP_Notebook": {       # an ivory page down the right side, so the suspect stays in view
@@ -214,7 +214,7 @@ RESTYLE = {
         "Title":      {"style": "p_h3", "text": "Notebook"},
         "Sub":        {"style": "p_caps", "text": "It writes itself. Pick two lines to connect them.", "slot": {"pad": [0, 4, 0, 18]}},
         "Body":       {"style": "type_dim", "wrap": True},
-        "Result":     {"style": "hand", "wrap": True, "slot": {"pad": [0, 14, 0, 10]}},
+        "Result":     {"style": "type", "wrap": True, "slot": {"pad": [0, 14, 0, 10]}},
         "BtnConnect": b("paper_primary", "BtnConnectLabel", text="Connect these two"),
         "BtnShow":    b("paper", "BtnShowLabel", text="Show this to the suspect"),
         "BtnAccuse":  b("paper_danger", "BtnAccuseLabel", text="Accuse"),

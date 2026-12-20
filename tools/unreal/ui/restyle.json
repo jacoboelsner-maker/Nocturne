@@ -184,7 +184,7 @@
    }
   },
   "Status": {
-   "style": "p_status",
+   "style": "p_body",
    "wrap": true,
    "slot": {
     "pad": [
@@ -257,7 +257,7 @@
    "wrap": true
   },
   "Result": {
-   "style": "hand",
+   "style": "type",
    "wrap": true,
    "slot": {
     "pad": [

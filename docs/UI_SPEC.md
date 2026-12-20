@@ -15,7 +15,7 @@ What the player sees and presses at each step of Talk, Gather, Connect, Reveal a
 3. The player never types a note and is never shown an objective, a marker, a score or a clock. Time is the parlor clock's chime (STYLE.md section 7).
 4. A wrong guess costs nothing and explains nothing: a pair that does not connect, or a note that does not break a story, gets one plain line.
 5. Nothing on screen says which clue matters. "Ask about" lines name a person and a subject, never a conclusion (EVIDENCE.md rule 2).
-6. Red (`#C2375B`) appears in the UI only for the accusation and for a contradiction the player has found. STYLE.md keeps red for danger and desire. Buttons that confirm ordinary things are lamp amber. This differs from AI_KEY_SETUP.md, which asked for a red primary button and red error text on the key screen: the key screen's button is amber and its errors are ink on ivory with the title in bold.
+6. Red (`#C2375B`) appears in the UI only for the accusation and for a contradiction the player has found. STYLE.md keeps red for danger and desire. Buttons that confirm ordinary things are lamp amber. This differs from AI_KEY_SETUP.md, which asked for a red primary button and red error text on the key screen: the key screen's button is amber and its status line, errors included, is ink on ivory.
 7. Every word a player reads is in `layout.py` or comes from the suspect brain, so it can be proofread in two places.
 
 ## 2. Type and colour
@@ -28,7 +28,7 @@ What the player sees and presses at each step of Talk, Gather, Connect, Reveal a
 | Notebook lines, slips, typed boxes | Special Elite | A worn typewriter face |
 | The detective's own conclusions | Homemade Apple | Handwriting: only for lines made by connecting two others |
 
-All four are free to ship in a game: Jost and Bodoni Moda under the SIL Open Font License, Special Elite and Homemade Apple under Apache 2.0. The font files and their licence texts are in `art/fonts/`. Jost and Bodoni Moda were cut to fixed weights from their variable files, because Unreal does not pick weights from a variable font. This settles the "license to be confirmed" note in STYLE.md section 9; the choice of faces is proposal P4.
+All four are free to ship in a game: Jost and Bodoni Moda under the SIL Open Font License, Special Elite and Homemade Apple under Apache 2.0. The font files and their licence texts are in `art/fonts/`. Jost and Bodoni Moda were cut to fixed weights from their variable files, because Unreal does not pick weights from a variable font. This settles the "license to be confirmed" note in STYLE.md section 9; the choice of faces is decision D-UI1 in DECISIONS.md.
 
 Colours are STYLE.md's Look A palette, with three paper tones (`#F1E7D2`, `#E6D9BE`, `#FFF8E6`), ink (`#141A33`) and ivory text (`#F6F0E4`). Sizes are set for 1920 by 1080 and scale with the window.
 
@@ -103,7 +103,7 @@ After the restyle: an ivory page with a leather edge down the right side of the 
 | One line picked | The row is amber. "Show this to the suspect" lights up during an interview |
 | Two lines picked | Both amber. "Connect these two" lights up |
 | A third pick | Replaces nothing: picking a picked row lets it go |
-| Connected | In red handwriting: "New in the notebook: <title>". Both picks clear and the new line appears in the list |
+| Connected | In typewriter ink: "New in the notebook: <title>". Both picks clear and the new line appears in the list |
 | Not connected | "Those two lines do not connect." Nothing else |
 | Accuse | Lit only outside an interview. Opens the accusation |
 
@@ -142,7 +142,7 @@ All of it is in `restyle.json`, keyed by the widget names the PC session's scrip
 |---|---|
 | `WBP_Interview` | The box becomes a full-width low shade. Name, subtitle and hint centred. Question line with no box. Buttons become quiet text |
 | `WBP_KeySetup` | Dark panel becomes an ivory card, 980 by 640. Bodoni heading, ink text, amber "Test and save" |
-| `WBP_Notebook` | Ivory page with a leather edge, 640 wide, down the right side. Typewriter rows. Result line in red handwriting. Amber "Connect these two", red "Accuse" |
+| `WBP_Notebook` | Ivory page with a leather edge, 640 wide, down the right side. Typewriter rows. Result line in typewriter ink (the graph writes every outcome to that one line, so it cannot be red until the graph can tell a contradiction apart). Amber "Connect these two", red "Accuse" |
 | `WBP_NoteRow` | Label in small capitals, text in typewriter. The row button itself is left alone, because the notebook's graph colours a picked row through it |
 | `WBP_Accuse` | Ivory page, 1040 by 800. Typewriter reason box, 250 high. Red "Say it in front of everyone". Verdict in end-title type |
 
@@ -163,7 +163,7 @@ In `tools/suspect_brain/bridge_ui.py`, served by `server.py`. Same format as `br
 
 ## 7. Open points for the director and Jacob
 
-- **P4, the four font families** (section 2). In DECISIONS.md as a proposal.
+- The four font families (section 2) are decided: D-UI1 in DECISIONS.md.
 - **P5, saving.** A few hours of play with no way to stop and come back. A save would add "Continue" to the title and nothing else. The state already serialises (`/state`). Not built; in DECISIONS.md as a proposal because it is outside the five steps.
 - **Subtitle size.** One size is specified. A size setting would be the first setting that is not the AI service; not proposed until someone asks.
 - **Notebook wording.** EVIDENCE.md's table gives each clue a notebook sentence that differs from the one in `case_data.py`. The screens show what the brain sends. The story-audio-agent should pick one.
@@ -187,9 +187,11 @@ In `tools/suspect_brain/bridge_ui.py`, served by `server.py`. Same format as `br
 Commit the Unreal project first. Run each script through unreal-mcp's `execute_python`, as the other `tools/unreal/*.py` scripts are run. Each returns a JSON result; `skipped` lists any cosmetic property this engine version refused, and nothing else stops for it.
 
 1. `tools/unreal/import_ui_fonts.py`. If a font reports FAILED, its line says how to import that one by hand. Without fonts the next steps still work, in the default font.
-2. `tools/unreal/style_ui.py`. Check each screen reports `compiled: true` and an empty `missing` list. Take screenshots of the five screens and compare with frames 03, 02, 09, 12.
+2. `tools/unreal/style_ui.py`. Check each screen reports `compiled: true` and an empty `missing` list. The script calls a compile failed if the tool's reply contains the word "error" and then does not save; if a good compile is reported as failed for that reason, read the `compile` text and adjust the check in `umg.py`. Take screenshots of the five screens and compare with frames 03, 02, 09, 12.
 3. `tools/unreal/build_ui.py`. Builds `WBP_Title` and `WBP_Pause` and adds the variables. Any it could not add are listed under `variables_to_add_by_hand`.
-4. Write the graphs with the Blueprint graph tool, in this order: `graphs/wbp_title.dsl` onto `WBP_Title`; `graphs/wbp_pause.dsl` onto `WBP_Pause`; `graphs/bp_detective_ui.dsl` onto `BP_Detective`; `graphs/wbp_keysetup_ui.dsl` onto `WBP_KeySetup`. Node names follow the ones already used in `tools/unreal/*.dsl`. The ones not used there before, to check with FindNodeReferences if a write is refused: `self.Construct`, `UserWidget.IsInViewport`, `KismetSystemLibrary.QuitGame`, `GameplayStatics.SetGamePaused`, `GameplayStatics.OpenLevel`, `GameplayStatics.GetCurrentLevelName`, `Key|P`, `Key|Escape`.
+4. Write the graphs with the Blueprint graph tool, in this order, because each uses members the one before adds: `graphs/wbp_title.dsl` onto `WBP_Title`; `graphs/bp_detective_ui.dsl` onto `BP_Detective`; `graphs/wbp_pause.dsl` onto `WBP_Pause`; `graphs/wbp_keysetup_ui.dsl` onto `WBP_KeySetup`. Node names follow the ones already used in `tools/unreal/*.dsl`. The ones not used there before, to check with FindNodeReferences if a write is refused: `self.Construct`, `UserWidget.IsInViewport`, `KismetSystemLibrary.QuitGame`, `GameplayStatics.SetGamePaused`, `GameplayStatics.OpenLevel`, `GameplayStatics.GetCurrentLevelName`, `Key|P`, `Key|Escape`.
+Known small gap: if Begin is pressed before the brain has answered whether a key is saved, the key screen opens even though one is.
+
 5. Tests that will need a line changed, because the title now comes first: `tests/m4_key_screen.py` expects the key screen at the moment play starts (it now opens when Begin is pressed with no key), and every in-game test should click `BtnBegin` on `WBP_Title` after play starts, the way they close the key screen today.
 
 To change the look later: edit `tools/unreal/ui/layout.py`, run it, run `style_ui.py` again.
