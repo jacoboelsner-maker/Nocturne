@@ -45,6 +45,8 @@ Three additions from Jacob later the same day, all part of D13:
 
 **D18 — 2026-12-19 — M4 go-ahead; how the game reaches the suspect brain during development.** Jacob answered the M3 checkpoint with "Do whatever you think looks good": M4 started, M3 leftovers carried in. Because the project is Blueprints only (D8), the game does not contain the conversation rules; it talks to `tools/suspect_brain` running beside it on the same PC, over a plain-text door on 127.0.0.1 (`bridge.py`). In development the brain runs on the Python inside Unreal Engine and starts with the editor. How the released game carries it is proposal P3. Until the study and Nico exist, every new game starts holding T1, C07 and C09 (PLAN.md M4); that stub must be removed in M5. *By: Jacob (go-ahead), director.*
 
+**D19 — 2026-12-19 — Work straight through; checkpoints are reports, not stops.** Jacob, late on 2026-12-19: "This is an entire video game. String out a bunch of agents plug away at this whole beast. [...] Keep working. Non stop." From now on milestones overlap: M5 work starts while M4 waits on his two steps (MetaHuman core data, his AI key). A `checkpoints/M<n>.md` is still written as each milestone completes, with its question, but work does not wait for the answer. Everything else in the team rules stands: the scope rule, review before merge, tests and a screenshot before "done", one agent in the editor at a time, nothing bought or signed up for. This changes the "wait for my go-ahead" rule only, at Jacob's instruction. *By: Jacob.*
+
 ## Due before M4
 **Suspect-AI runtime options with costs:** done. Written as proposal P1 below, decided by Jacob as D16, then replaced by D13 (the player's own key).
 

@@ -66,7 +66,7 @@ def event_lines(event: dict) -> list[str]:
     return []
 
 
-def start_turn(engine, suspect: str, text: str) -> str:
+def start_turn(engine, suspect: str, text: str, present=()) -> str:
     turn_id = uuid.uuid4().hex[:12]
     record = {"lines": [], "done": False}
     with _LOCK:
@@ -77,7 +77,7 @@ def start_turn(engine, suspect: str, text: str) -> str:
 
     def run():
         try:
-            for event in engine.turn(suspect, text, ()):
+            for event in engine.turn(suspect, text, tuple(present)):
                 record["lines"].extend(event_lines(event))
         except Exception as e:                           # the game must never wait forever
             print(f"[bridge] turn failed: {type(e).__name__}", flush=True)   # the type only: never the text
@@ -138,3 +138,50 @@ def save_key(player_ai, service: str, key: str, model: str | None) -> str:
         return line("error", "That key was not accepted", str(e).strip("'\""))
     except OSError as e:
         return line("error", "Windows would not store the key", str(e))
+
+
+def items(engine) -> str:
+    """The notebook as rows the game can list and select: item<t>id<t>kind<t>title<t>text."""
+    rows = [line("item", e.id, getattr(e, "kind", "") or case_kind(e.id), e.title, e.text)
+            for e in engine.state.notebook.values()]
+    return ROW.join(rows) or "none"
+
+
+def case_kind(item_id: str) -> str:
+    from . import case_data as case
+    return (case.ITEMS.get(item_id) or {}).get("kind", "")
+
+
+def link(engine, a: str, b: str) -> str:
+    """Connect two notebook lines: link<t>1<t>id<t>title<t>text<t>new, or link<t>0<t>why."""
+    r = engine.link(a, b)
+    if not r.get("ok"):
+        return line("link", 0, r.get("why", ""))
+    return line("link", 1, r["added"], r["title"], r["text"], 1 if r.get("new") else 0)
+
+
+def accuse(engine, accused: str, text: str) -> str:
+    """Name the killer and say why: verdict<t>outcome<t>ending title<t>ending text<t>can_retry,
+    or refused<t>why (not counted as an attempt)."""
+    r = engine.accuse(accused, text, ())
+    if not r.get("ok"):
+        return line("refused", r.get("why", ""))
+    title, text = ENDINGS.get(r.get("ending") or "", ("", ""))
+    return line("verdict", r.get("outcome"), title, text, 1 if r.get("can_retry") else 0)
+
+
+# Ending cards, from CASE.md section 8. First wording by the director; story-audio-agent owns the final text.
+ENDINGS = {
+    "THE_TRUTH": ("The truth",
+                  "Enzo hears you out. He lights a last cigarette with the gold lighter and finishes Arturo's "
+                  "midnight speech himself, word for word. The launch comes in at dawn."),
+    "ENOUGH": ("Enough",
+               "Enzo Rinaldi is arrested at dawn, protesting with dignity. It is enough to hold him. "
+               "The trial will be hard."),
+    "NOT_ENOUGH": ("Not enough",
+                   "Enzo talks his way out in front of everyone, gently. No charge. By autumn he is running Casa Vale."),
+    "WRONG_LUCIA": ("The wrong person",
+                    "Lucia Vale leaves the island between two carabinieri. On the lemon walk, Enzo lights a cigarette."),
+    "WRONG_NICO": ("The wrong person",
+                   "Nico Serra leaves the island between two carabinieri. On the lemon walk, Enzo lights a cigarette."),
+}

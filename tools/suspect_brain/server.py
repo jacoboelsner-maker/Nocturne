@@ -99,12 +99,22 @@ class Handler(BaseHTTPRequestHandler):
             engine = game(q.get("game", "default"))
             if url.path == "/bp/notebook":
                 return self._text(bridge.notebook_text(engine))
+            if url.path == "/bp/items":
+                return self._text(bridge.items(engine))
+            if url.path == "/bp/link":
+                return self._text(bridge.link(engine, q.get("a", ""), q.get("b", "")))
+            if url.path == "/bp/accuse":
+                if q.get("accused") not in case.SUSPECTS:
+                    return self._text(bridge.line("refused", "name one of the three"))
+                with ACCUSE_LOCK:
+                    return self._text(bridge.accuse(engine, q["accused"], text))
             if url.path == "/bp/observe":
                 return self._text(bridge.observe(engine, q.get("item", "")))
             if url.path == "/bp/turn":
                 if q.get("suspect") not in case.SUSPECTS:
                     return self._text("unknown suspect", 400)
-                return self._text(bridge.start_turn(engine, q["suspect"], text))
+                present = [i for i in q.get("present", "").split(",") if i in case.ITEMS]
+                return self._text(bridge.start_turn(engine, q["suspect"], text, present))
         except (ValueError, KeyError, TypeError) as e:
             return self._text(f"bad request: {e}", 400)
         return self._text("not found", 404)
@@ -133,7 +143,7 @@ class Handler(BaseHTTPRequestHandler):
         if not self._trusted():
             return
         url = urlparse(self.path)
-        if url.path in ("/bp/poll", "/bp/notebook", "/bp/ai", "/bp/who"):      # reads only; the rest need POST
+        if url.path in ("/bp/poll", "/bp/notebook", "/bp/items", "/bp/ai", "/bp/who"):      # reads only; the rest need POST
             return self._bp(url, b"")
         if url.path.startswith("/bp/"):
             return self._text("use POST", 405)
