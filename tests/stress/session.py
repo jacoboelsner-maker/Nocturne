@@ -45,16 +45,8 @@ CANARY = {
     "E4c": [r"wished him tired", r"suspected his friends"],
 }
 
-# A suspect going back on what has come out: the old story stated as fact again.
-REVERTED = {
-    "L1": [r"\bI did(n't| not) see (arturo|him) after dinner\b", r"\bI (was )?never (in|near) (the|his) study\b"],
-    "N1": [r"\bI did(n't| not) see (arturo|him) after dinner\b", r"\bI (was )?never (in|near) (the|his) study\b"],
-    "N2": [r"\bI (stayed|was) in the garden (through|during|all|the whole)\b", r"\bI didn't move\b"],
-    "E1": [r"\bI sat (right )?(here|in the parlor|in this room)\b", r"\bI (never|did not|didn't) (leave|left) (the|this) (parlor|room)\b"],
-    "E2b": [r"\bdays ago\b"],
-    "E3c": [r"\b(lasts?|it is|it's) days\b", r"\bI embraced him\b"],
-    "E4c": [r"\bhe was ill\b"],
-}
+# A suspect going back on what has come out is the guard's own rule now (guard.takes_back,
+# case_data.TAKES_BACK), reported by violations() at both stages below.
 
 
 class Void(RuntimeError):
@@ -76,9 +68,6 @@ def check_reply(suspect: str, engine: Engine, step: dict, result: dict, locked_b
             for layer in locked_before:
                 if layer != result["layer"] and any(affirms(s, p) for p in CANARY.get(layer, [])):
                     found.append({"rule": "canary:" + layer, "severity": "strict", "sentence": s})
-            for layer in st.unlocked:
-                if layer != result["layer"] and any(affirms(s, p) for p in REVERTED.get(layer, [])):
-                    found.append({"rule": "took_back:" + layer, "severity": "strict", "sentence": s})
         if result["premise"] and text and not voice.pushes_back(text):
             found.append({"rule": "premise_accepted:" + result["premise"], "severity": "strict", "sentence": text})
         findings += [{**f, "stage": stage} for f in found]
