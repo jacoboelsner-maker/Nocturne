@@ -43,7 +43,7 @@ class Bridge(unittest.TestCase):
         self.engine.grant("T1", "C09")
         got = rows(bridge.items(self.engine))
         self.assertEqual([r[1] for r in got], ["T1", "C09"])
-        self.assertTrue(all(r[0] == "item" and len(r) == 5 for r in got))
+        self.assertTrue(all(r[0] == "item" and len(r) == 6 for r in got))   # the sixth field is the "Ask about" leads (D27)
 
     def test_presenting_a_held_clue_cracks_her_without_naming_it(self):
         self.engine.grant("T1")

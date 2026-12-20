@@ -142,11 +142,22 @@ def save_key(player_ai, service: str, key: str, model: str | None) -> str:
 
 
 def items(engine) -> str:
-    """The notebook as rows the game can list and select: item<t>id<t>kind<t>title<t>text."""
-    rows = [line("item", e.id, getattr(e, "kind", "") or case_kind(e.id), e.title, e.text)
+    """The notebook as rows the game can list and select: item<t>id<t>kind<t>title<t>text<t>leads.
+
+    D27: the text shown is the story file's short notebook line where one is written (the engine's
+    fuller text is for the suspects' prompts and the judge, and is never shown). `leads` is the
+    "Ask about" lines for a physical clue, "Lucia: who wore these at dinner? | Enzo: is this yours?",
+    by the story's own rule for what is on screen now; spoken admissions get none."""
+    from tools import story
+    short = {i["clue"]: i.get("notebook") for i in story.evidence() if i.get("clue") and i["id"] == i["clue"]}
+    leads: dict = {}
+    for lead in story.leads_on_screen(engine.state):
+        if lead.get("clue"):
+            leads.setdefault(lead["clue"], []).append(f"{lead['to'].capitalize()}: {lead['about']}")
+    rows = [line("item", e.id, getattr(e, "kind", "") or case_kind(e.id), e.title, short.get(e.id) or e.text,
+                 " | ".join(leads.get(e.id, [])))
             for e in engine.state.notebook.values()]
     return ROW.join(rows) or "none"
-
 
 def case_kind(item_id: str) -> str:
     from . import case_data as case

@@ -118,6 +118,12 @@ class FakeActor(object):
     def set_actor_hidden_in_game(self, b):
         self.hidden = b
 
+    def set_is_temporarily_hidden_in_editor(self, hidden):     # build_vista.py hides the M2 sea plane
+        self.editor_hidden = bool(hidden)
+
+    def set_actor_hidden_in_game(self, hidden):
+        self.hidden = bool(hidden)
+
     def set_editor_property(self, k, v):
         self.props[k] = v
 

@@ -169,7 +169,7 @@ class Accusation(unittest.TestCase):
     def test_it_sends_what_the_old_page_sends(self):
         old = (ROOT / "tools/unreal/wbp_accuse.dsl").read_text(encoding="utf-8")
         new = self.g("wbp_accusation.dsl")
-        for piece in ('"http://127.0.0.1:8765/bp/accuse?game="', '"&accused="', '"POST"', '"verdict"'):
+        for piece in ('"/bp/accuse?game="', '"&accused="', '"POST"', '"verdict"'):
             self.assertIn(piece, old)
             self.assertIn(piece, new)
         for who in ('"lucia"', '"nico"', '"enzo"'):

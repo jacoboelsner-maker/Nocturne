@@ -33,7 +33,11 @@
       (set `/Game/Nocturne/UI/WBP_NoteRow.ItemId` w (`KismetArrayLibrary.Array_Get` f 1))
       (set `/Game/Nocturne/UI/WBP_NoteRow.Owner` w self)
       (`TextBlock.SetText` (`/Game/Nocturne/UI/WBP_NoteRow.RowTitle` w) (`KismetTextLibrary.Conv_StringToText` (`KismetStringLibrary.ToUpper` (`KismetArrayLibrary.Array_Get` f 3))))
-      (`TextBlock.SetText` (`/Game/Nocturne/UI/WBP_NoteRow.RowText` w) (`KismetTextLibrary.Conv_StringToText` (`KismetArrayLibrary.Array_Get` f 4)))
+      ; D27: under a physical clue, whom it suggests asking and about what. Spoken lines carry none.
+      (if (and (> (`KismetArrayLibrary.Array_Length` f) 5) (> (`KismetStringLibrary.Len` (`KismetArrayLibrary.Array_Get` f 5)) 0))
+        (`TextBlock.SetText` (`/Game/Nocturne/UI/WBP_NoteRow.RowText` w) (`KismetTextLibrary.Conv_StringToText` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`KismetArrayLibrary.Array_Get` f 4) "   Ask  ") (`KismetStringLibrary.Replace` (`KismetArrayLibrary.Array_Get` f 5) " | " "  ·  "))))
+        (else
+          (`TextBlock.SetText` (`/Game/Nocturne/UI/WBP_NoteRow.RowText` w) (`KismetTextLibrary.Conv_StringToText` (`KismetArrayLibrary.Array_Get` f 4)))))
       (if (or (`KismetStringLibrary.EqualEqual_StrStr` (`KismetArrayLibrary.Array_Get` f 1) (`self.SelA`)) (`KismetStringLibrary.EqualEqual_StrStr` (`KismetArrayLibrary.Array_Get` f 1) (`self.SelB`)))
         (`Button.SetBackgroundColor` (`/Game/Nocturne/UI/WBP_NoteRow.RowBtn` w) (struct :`R` 0.95 :`G` 0.72 :`B` 0.2 :`A` 0.55)))
       (`PanelWidget.AddChild` (`self.List`) w)))
