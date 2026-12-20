@@ -246,6 +246,27 @@ class Scenes(unittest.TestCase):
         self.assertTrue(any("key stays with me" in t for t in enzo))
         self.assertTrue(any("Play it properly" in t and "He'd have liked that" in t for t in enzo))
 
+    def test_staging_follows_the_camera_plan(self):
+        # Director's staging, DECISIONS.md D22 (relayed by the coordinator on 2026-12-20 from the camera work, PR 20): the jetty is never shown, people leave by the garden
+        # steps, the truth's dawn is the card table alone, the study's hall door stands open at 23:00.
+        stage = {b["id"]: b["text"] for s in SC["scenes"] for b in s["beats"] if b["type"] == "stage"}
+        for bid, text in stage.items():
+            if "jetty" in text.lower():
+                self.assertRegex(text, r"jetty is never shown", bid)
+        self.assertRegex(stage["OPEN_070"], r"(?i)\bblack\b")
+        self.assertRegex(stage["OPEN_090"], r"(?i)\bblack\b")
+        self.assertRegex(stage["OPEN_320"], r"(?i)\bblack\b.*heard, not seen")
+        self.assertRegex(stage["OPEN_180"], r"shut until now.*at 23:00 it stands open")
+        self.assertIn("black backing", stage["OPEN_180"], "the hall is not built")
+        self.assertNotRegex(stage["OPEN_070"], r"(?i)quarter of an hour|\bminutes\b", "no time CASE.md does not give")
+        for bid, text in stage.items():
+            self.assertNotRegex(text, r"(?i)carabinier|officer|policem[ae]n|\buniforms?\b|maresciallo", bid)
+            self.assertNotRegex(text, r"(?i)\bnot black\b|on the jetty|jetty steps|to the jetty", bid)
+        for bid in ("DAWN_E10", "DAWN_N10", "DAWN_WL10", "DAWN_WN10"):
+            self.assertIn("garden steps", stage[bid], bid)
+        self.assertIn("Enzo is not seen", stage["DAWN_T10"])
+        self.assertIn("far off", stage["DAWN_020"])
+
     def test_no_new_people(self):
         for s, b in self.beats(("line", "caption", "card")):
             self.assertNotRegex(b["text"], r"(?i)\b(butler|gardener|maid|cook|chauffeur|servant|housekeeper|maresciallo|doctor|priest)\b", b["id"])
