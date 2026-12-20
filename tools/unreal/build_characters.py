@@ -5,13 +5,15 @@
 #   base     MHC_<Name> becomes a copy of a Creator preset, so the person starts as a finished Epic character
 #            (skin, eyes, body, hair, clothes). An asset that is there already and is not such a copy is kept
 #            beside it as MHC_<Name>_Blank; nothing is deleted.
-#   face     the face model is moved toward other presets by the shares in FACE, plus a small fixed variation.
-#            The result depends only on the recipe, so running twice gives the same face. A face rig made for
-#            the old face is removed first, and the step is skipped if this recipe was already applied.
+#   face     NOT in the default STEPS: it crashed the 5.9 editor on Jacob's PC (character_values.py). When
+#            asked for by name, the face model is moved toward other presets by the shares in FACE, plus a
+#            small fixed variation. A face rig made for the old face is removed first.
 #   body     height and a few measurements (BODY), once per recipe.
 #   makeup   the `scripted` settings in CHARACTERS (Lucia's make-up, none for the men), committed.
 #   hair     the groom whose name fits HAIR best is worn, facial hair is cleared, the hair is coloured.
 #   clothes  the garments whose names fit CLOTHES best are worn and coloured (CLOTH_SET).
+#   colour   (by name only) the hair and cloth colours again, on whatever is worn. BUILD does this itself
+#            before it builds, and reports when the Creator offered no colours to set.
 # and, each only when switched on, one per run, without the steps above unless STEPS is given as well:
 #   REQUEST_TEXTURES, REQUEST_RIG   Epic's MetaHuman service (the editor must be signed in to MetaHuman)
 #   BUILD                           assembles the figure to BUILT_PATH (minutes, and gigabytes of memory)
@@ -252,6 +254,7 @@ def coefficients(path, label):
 
 
 def face(name, ch):
+    # Only when STEPS names 'face': this call crashed the 5.9 editor on Jacob's PC (character_values.py).
     recipe = FACE[name]
     base = rep['based'].get(name)
     sig = json.dumps([base, recipe['blend'], recipe['vary'], recipe['seed']])
@@ -391,6 +394,9 @@ def wardrobe(name, ch):
     return coll, inst, slots
 
 
+WORN = {}      # name -> slot -> the key of what this run put on, for the colours
+
+
 def wear(name, coll, inst, slot, item_path, into):
     item = unreal.load_asset(item_path)
     if item is None:
@@ -415,6 +421,7 @@ def wear(name, coll, inst, slot, item_path, into):
                 raise Exception('the selection was refused')
     if call('%s wear %s' % (name, item_path.split('/')[-1]), select)[0]:
         into.setdefault('worn', {})[slot] = item_path.split('/')[-1]
+        WORN.setdefault(name, {})[slot] = key
         return True
     return False
 
@@ -442,7 +449,11 @@ def hair(name, ch):
     if not out.get('cleared'):
         rep['warnings'].append('%s: no beard or moustache slot was cleared (slots: %s). Check by eye that the face is bare (D33)' % (name, slots))
     slot = next((s for s in slots if fits(s, HAIR_SLOT) and not fits(s, NOT_HEAD_HAIR)), None)
-    grooms = [p for p in WARDROBE if fits(p, ('hair', 'groom')) and not fits(p.split('/')[-1], NOT_HEAD_HAIR)]
+    grooms = [p for p in WARDROBE if any(d in p for d in HAIR_DIRS)]
+    if not grooms:
+        grooms = [p for p in WARDROBE if fits(p, ('hair', 'groom')) and not fits(p.split('/')[-1], NOT_HEAD_HAIR + CLEAR_SLOTS + ('goatee', 'stubble'))]
+        if grooms:
+            rep['warnings'].append('%s: no item is in a folder named %s, so head hair was told from beards by words alone. Check the pick by eye' % (name, HAIR_DIRS))
     rep['available']['hair'] = [p.split('/')[-1] for p in grooms]
     picks = ranked(grooms, HAIR[name]['want'], HAIR[name]['avoid'])
     if slot is None or not any(wear(name, coll, inst, slot, p, out) for p in picks):
@@ -480,23 +491,64 @@ def kind_of(p):
     return 'other'
 
 
-def colour(name, ch):
-    # Colours everything worn, whoever chose it. Parameters exist only after a preview assembly.
+def worn_keys(name, coll):
+    # (key, slot, shown name) of what the person may be wearing: what this run put on, then every item of the
+    # wardrobe that the person's collection holds. An item that is held but not worn has no parameters.
+    out, had = [], set()
+    for slot, key in WORN.get(name, {}).items():
+        out.append(key)
+    for p in WARDROBE:
+        try:
+            item = unreal.load_asset(p)
+            out.extend(list(coll.get_item_keys_for_wardrobe_item(item)) if item is not None else [])
+        except Exception:
+            pass
+    rows = []
+    for key in out:
+        try:
+            slot, shown = str(coll.get_item_slot_name(key)), str(coll.get_item_display_name(key))
+        except Exception:
+            continue
+        if (slot, shown) not in had:
+            had.add((slot, shown))
+            rows.append((key, slot, shown))
+    return rows
+
+
+def colour(name, ch, everything=False):
+    # Colours everything worn, whoever chose it, and returns how many values it set. Parameters exist only
+    # after a preview assembly. Each item is asked for by a path made from its own key, as Epic's examples
+    # do: on Jacob's PC the instance's own list of paths came back empty for all three (2026-12-20). That
+    # list is still read, for anything the wardrobe folders do not hold.
     w = wardrobe(name, ch)
     if w is None:
-        return
+        return 0
     coll, inst, slots = w
     call(name + ' assemble for preview', lambda: sub.assemble_for_preview(ch))
+    todo, had = [], set()
+    for key, slot, shown in worn_keys(name, coll):
+        try:
+            todo.append((unreal.MetaHumanPaletteItemPath(item_key=key), slot, shown))
+            had.add((slot, shown))
+        except Exception as e:
+            rep['missed'].append({'name': '%s path of %s' % (name, shown), 'error': str(e)[:80]})
     ok, paths = call(name + ' parameters', lambda: list(inst.get_instance_parameter_item_paths()))
-    seen = rep['parameters'].setdefault(name, {})
     for path in (paths or []):
         try:
             key = path.get_editor_property('item')
             slot, shown = str(coll.get_item_slot_name(key)), str(coll.get_item_display_name(key))
         except Exception:
-            slot, shown = '', ''
+            continue
+        if (slot, shown) not in had:
+            had.add((slot, shown))
+            todo.append((path, slot, shown))
+    seen = rep['parameters'].setdefault(name, {})
+    count = 0
+    for path, slot, shown in todo:
         hairish = fits(slot, HAIRISH_SLOTS)
-        if (hairish and 'hair' not in STEPS) or (not hairish and 'clothes' not in STEPS) or not slot or slot == 'None':
+        if not slot or slot == 'None':
+            continue
+        if not everything and ((hairish and 'hair' not in STEPS) or (not hairish and 'clothes' not in STEPS)):
             continue
         rules = HAIR[name]['set'] if hairish else CLOTH_SET[name]
         ok, params = call('%s parameters of %s' % (name, shown or slot), lambda: list(inst.get_instance_parameters(path)))
@@ -519,10 +571,16 @@ def colour(name, ch):
                         row['set'] = val if p.set_bool(val) else 'refused'
                     else:
                         continue                    # the words fit but the kind does not: try the next row
+                    count += 1 if row['set'] != 'refused' else 0
                     break
             except Exception as e:
                 row['error'] = str(e)[:80]
             seen.setdefault('%s: %s' % (slot, shown), {})[pname] = row
+    rep.setdefault('coloured', {})[name] = count
+    if not count:
+        rep['warnings'].append('%s: no hair or cloth colour was set: the Creator offered no parameters (they may exist only once textures are in, or once built). '
+                               'The person wears the preset\'s colours. Run STEPS=(\'colour\',) again after the textures, and BUILD after that' % name)
+    return count
 
 
 # ---------- the three slow steps ----------
@@ -553,6 +611,11 @@ def cloud_and_build(name, who, ch):
         except Exception:
             textured = None
         ready = call(name + ' ready to build', lambda: sub.can_build_meta_human(ch, True))
+        # The colours belong in the built figure, so they are set again just before it is made: the first
+        # runs on the PC found no parameters to set on a person without textures.
+        before = colour(name, ch, everything=True)
+        if SAVE:
+            eal.save_asset('%s/%s/MHC_%s' % (CHAR_PATH, name, name))
         if textured is False or (ready[0] and ready[1] is False):
             rep['built'][name] = 'not built: %s' % ('it has no texture sources yet (REQUEST_TEXTURES, which needs Jacob\'s yes to the download)' if textured is False
                                                     else 'the Creator says it is not ready (textures and rig first; the reason is in the Output Log)')
@@ -571,6 +634,9 @@ def cloud_and_build(name, who, ch):
             call(name + ' save the build', lambda: eal.save_directory(BUILT_PATH, False, True))
             made = [p for p in assets_of('Blueprint') if p.startswith(BUILT_PATH + '/') and ('/%s/' % name in p or p.endswith('_' + name)) and '/Common/' not in p]
             rep['built'][name] = made or 'built, but no Blueprint was found under %s: look for it and name it in place_characters.py' % BUILT_PATH
+            if not before and colour(name, ch, everything=True):
+                # Only now did the Creator offer colours: they are on the person but not in the figure just built.
+                rep['warnings'].append('%s: the colours could be set only after the build. Run BUILD for %s once more so the built figure has them' % (name, name))
 
 
 rep['switches'] = {'STEPS': list(STEPS), 'FORCE': FORCE, 'CREATE_ASSETS': CREATE_ASSETS, 'REQUEST_TEXTURES': REQUEST_TEXTURES,
@@ -610,8 +676,8 @@ def person(name):
             hair(name, ch)
         if 'clothes' in STEPS:
             clothes(name, ch)
-        if 'hair' in STEPS or 'clothes' in STEPS:
-            colour(name, ch)
+        if 'hair' in STEPS or 'clothes' in STEPS or 'colour' in STEPS:
+            colour(name, ch, everything='colour' in STEPS)
         if SAVE:
             eal.save_asset(path)
         if SLOW:

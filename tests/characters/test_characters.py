@@ -216,8 +216,8 @@ class Key(object):
 
 
 class Path(object):
-    def __init__(self, key):
-        self.key = key
+    def __init__(self, key=None, item_key=None):
+        self.key = item_key if item_key is not None else key
 
     def get_editor_property(self, k):
         return {'item': self.key}[k]
@@ -228,7 +228,7 @@ class Path(object):
 # are the two parameter names Epic's examples use. The groom styles and the other parameters are invented.
 SLOTS = ['Beards', 'Eyebrows', 'Eyelashes', 'Hair', 'Mustaches', 'Outfits', 'Peachfuzz']
 GROOMS = ['Hair/WI_Hair_S_Updo', 'Hair/WI_Hair_M_SweptBack', 'Hair/WI_Hair_S_WavyTop', 'Hair/WI_Hair_L_StraightBangs', 'Hair/WI_Hair_S_Buzz',
-          'Eyebrows/WI_Eyebrows_M_Thick', 'Beards/WI_Beards_Full', 'Mustaches/WI_Mustaches_Handlebar']
+          'Eyebrows/WI_Eyebrows_M_Thick', 'Beards/WI_Goatee_L_Wavy', 'Beards/WI_Beards_Full', 'Mustaches/WI_Mustaches_Handlebar']
 GARMENTS = ['WI_DefaultGarment']
 ITEM_PARAMS = {'Hair': [('Melanin', 0.5), ('Redness', 0.5), ('Whiteness', 0.3), ('Roughness', 0.5), ('DyeColor', '#123456'), ('UseDye', True)],
                'Eyebrows': [('Melanin', 0.5)], 'Beards': [('Melanin', 0.5)], 'Mustaches': [('Melanin', 0.5)],
@@ -288,7 +288,7 @@ class Coll(object):
 
 class Inst(object):
     def __init__(self, coll):
-        self.coll, self.sel, self.assembled = coll, {}, False
+        self.coll, self.sel, self.assembled, self.lists_paths, self.bare = coll, {}, False, False, False
 
     def set_single_slot_selection(self, slot, key):
         if key.item is None:
@@ -297,10 +297,14 @@ class Inst(object):
             self.sel[str(slot)] = key
 
     def get_instance_parameter_item_paths(self):
-        # parameters exist only after a preview assembly; the empty path is the collection itself
-        return [Path(Key())] + [Path(k) for k in self.sel.values()] if self.assembled else []
+        # On Jacob's PC this list came back empty for all three (2026-12-20), so the stand-in's is empty
+        # too unless a test says otherwise; the empty path is the collection itself.
+        return [Path(Key())] + [Path(k) for k in self.sel.values()] if self.assembled and self.lists_paths else []
 
     def get_instance_parameters(self, path):
+        # parameters exist only after a preview assembly, and only for what is worn
+        if not self.assembled or path.key not in self.sel.values() or self.bare:
+            return []
         return list(getattr(path.key, 'params', []))
 
     def worn(self):
@@ -458,6 +462,7 @@ def creator(world, presets=PC_PRESETS, with_concealer=True, old_assets=(), ready
     u.MetaHumanCharacterEditorSubsystem = marker
     u.get_editor_subsystem = lambda c: Sub() if c is marker else plain_sub(c)
     u.MetaHumanPaletteItemKey = Key
+    u.MetaHumanPaletteItemPath = Path
 
     def enum(*members):
         return type('Enum', (), {m: m for m in members})
@@ -514,11 +519,68 @@ def test_the_presets_and_wardrobe_are_found_even_if_the_registry_has_not_read_th
     assert r['hair']['Lucia']['worn'] == {'Hair': 'WI_Hair_S_Updo'}
 
 
+# The face step is asked for by name: it crashed the 5.9 editor on Jacob's PC and is out of the default run.
+WITH_FACE = ('base', 'face', 'body', 'makeup', 'hair', 'clothes')
+
+
+def test_a_plain_run_never_touches_the_face_model():
+    # set_face_model_coefficients brought the editor down on the PC (2026-12-20): no default run calls it
+    w = fu.World('none')
+    u, made, calls = creator(w)
+    r = run_build(w, u)
+    presets = {p.split('/')[-1]: c.coeffs for p, c in made.items() if p.startswith(PRESET_ROOT)}
+    for n, base in (('Lucia', 'Vivian'), ('Nico', 'Lorenzo'), ('Enzo', 'Walter')):
+        assert mhc(made, n).coeffs == presets[base], '%s keeps the face of the base preset' % n
+    assert r['face'] == {} and 'rig removed' not in calls
+    assert 'face' not in read('tools', 'unreal', 'character_values.py').split("else ('base'")[1].split('\n')[0]
+
+
+def test_a_goatee_is_never_head_hair_and_colours_are_set_without_the_engine_s_list():
+    # the PC's first run: Nico got WI_Goatee_L_Wavy for hair, and the instance listed no parameter paths
+    w = fu.World('none')
+    u, made, calls = creator(w)
+    r = run_build(w, u)
+    assert all('Goatee' not in x and 'Beards' not in x for x in r['available']['hair'])
+    assert mhc(made, 'Nico').internal_collection.inst.worn()['Hair'].startswith('WI_Hair_')
+    assert not mhc(made, 'Nico').internal_collection.inst.lists_paths, 'the stand-in lists no paths, like the PC'
+    assert r['coloured']['Nico'] > 3 and mhc(made, 'Nico').internal_collection.inst.params('Hair')['Melanin'] == 0.98
+    # an engine that does list them gives the same result, once each
+    w2 = fu.World('none')
+    u2, made2, calls2 = creator(w2)
+    run_build(w2, u2, STEPS=('base',))
+    for n in ('Lucia', 'Nico', 'Enzo'):
+        mhc(made2, n).internal_collection.inst.lists_paths = True
+    r2 = run_build(w2, u2, STEPS=('body', 'makeup', 'hair', 'clothes'))
+    assert r2['coloured'] == r['coloured'] and r2['parameters'] == r['parameters']
+
+
+def test_colours_that_cannot_be_set_yet_are_said_and_tried_again_at_the_build():
+    w = fu.World('none')
+    u, made, calls = creator(w)
+    run_build(w, u, STEPS=('base',))
+    enzo = mhc(made, 'Enzo')
+    enzo.internal_collection.inst.bare = True                 # no parameters before the textures, as on the PC
+    r = run_build(w, u, ONLY='Enzo', STEPS=('hair', 'clothes'))
+    assert r['coloured']['Enzo'] == 0 and any('no hair or cloth colour was set' in x for x in r['warnings'])
+    assert enzo.internal_collection.inst.params('Outfits')['PrimaryColorShirt'] == '#444444'
+    enzo.internal_collection.inst.bare = False
+    # the colour step alone, on what is already worn
+    r = run_build(w, u, ONLY='Enzo', STEPS=('colour',))
+    assert r['coloured']['Enzo'] > 3 and enzo.internal_collection.inst.params('Hair')['Whiteness'] == 1.0
+    assert r['hair'] == {} and r['clothes'] == {}, 'nothing was put on again'
+    # and a build colours first, whatever the steps
+    nico = mhc(made, 'Nico')
+    assert nico.internal_collection.inst.params('Outfits')['PrimaryColorShirt'] == '#444444'
+    r = run_build(w, u, ONLY='Nico', BUILD=True)
+    assert 'build' not in calls and r['coloured']['Nico'] > 0
+    assert nico.internal_collection.inst.params('Outfits')['PrimaryColorShirt'] != '#444444'
+
+
 def test_no_two_faces_are_alike_and_none_is_a_preset_as_it_comes():
     def faces(**k):
         w = fu.World('none')
         u, made, calls = creator(w)
-        run_build(w, u, **k)
+        run_build(w, u, STEPS=WITH_FACE, **k)
         return made
     made = faces()
     got = {n: mhc(made, n).coeffs for n in ('Lucia', 'Nico', 'Enzo')}
@@ -542,16 +604,16 @@ def test_no_two_faces_are_alike_and_none_is_a_preset_as_it_comes():
 def test_a_rig_is_not_thrown_away_by_a_second_run_and_a_forced_face_is_the_same_face():
     w = fu.World('none')
     u, made, calls = creator(w)
-    run_build(w, u, ONLY='Nico')
+    run_build(w, u, ONLY='Nico', STEPS=WITH_FACE)
     first = list(mhc(made, 'Nico').coeffs)
     mhc(made, 'Nico').rigged = True                       # the rig comes back from Epic
-    run_build(w, u, ONLY='Nico')
+    run_build(w, u, ONLY='Nico', STEPS=WITH_FACE)
     assert mhc(made, 'Nico').rigged and 'rig removed' not in calls, 'a second run with the same recipe must not throw the rig away'
-    r = run_build(w, u, ONLY='Nico', FORCE=True)
+    r = run_build(w, u, ONLY='Nico', STEPS=WITH_FACE, FORCE=True)
     assert not mhc(made, 'Nico').rigged and calls.count('rig removed') == 1 and 'REQUEST_RIG' in r['face']['Nico']['then']
     assert mhc(made, 'Nico').coeffs == first, 'forcing works from the base preset again: no drift'
     # a changed recipe is worked out from the base too
-    r = run_build(w, u, edit="FACE['Nico']['blend'] = []", ONLY='Nico')
+    r = run_build(w, u, edit="FACE['Nico']['blend'] = []", ONLY='Nico', STEPS=WITH_FACE)
     assert r['face']['Nico']['toward'] == [] and mhc(made, 'Nico').coeffs != first
 
 
@@ -731,7 +793,7 @@ def test_switches_do_not_outlive_the_run_if_the_editor_keeps_python_s_globals():
     exec(compile(ast.parse(src), 'kept', 'exec'), g)
     assert not [k for k in ('REQUEST_TEXTURES', 'REQUEST_RIG', 'BUILD', 'FORCE', 'ONLY', 'STEPS') if k in g]
     exec(compile(ast.parse(src), 'kept', 'exec'), g)          # the next plain run is a plain run
-    assert g['rep']['switches']['BUILD'] is False and g['rep']['switches']['STEPS'] == ['base', 'face', 'body', 'makeup', 'hair', 'clothes']
+    assert g['rep']['switches']['BUILD'] is False and g['rep']['switches']['STEPS'] == ['base', 'body', 'makeup', 'hair', 'clothes']
     assert sorted(g['rep']['based']) == ['Enzo', 'Lucia', 'Nico']
 
 

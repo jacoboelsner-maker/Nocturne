@@ -202,6 +202,10 @@ MH_RETARGET_DIR = '/MetaHumanCharacter/Animation/Retargeting'
 # a wrong word costs one more run and nothing else.
 PRESET_DIRS = ('/MetaHumanCharacter/Optional/Presets',)
 WARDROBE_DIRS = ('/MetaHumanCharacter/Optional/Grooms/Bindings', '/MetaHumanCharacter/Optional/Clothing')
+# Head hair is only what sits in a folder of this name. The PC's first run put a goatee on Nico's head: its
+# name, WI_Goatee_L_Wavy, has "wavy" in it and the Bindings folder holds beards and brows beside the hair.
+# Where no item is in such a folder (another install), the script falls back to words and says so.
+HAIR_DIRS = ('/Bindings/Hair/',)
 
 # Who is built. Arturo is under the linen sheet in the study and nothing of him is modelled (D23). His rows
 # stay below as a record of the look only; making him would need a decision first.
@@ -244,8 +248,8 @@ HAIR = {
     'Lucia': {'want': ['chignon', 'updo', 'bun', 'twist', 'pinned', 'tied', 'slick', 'ponytail', 'pixie', 'short'],
               'avoid': ['afro', 'braid', 'dread', 'mohawk', 'buzz', 'bob', 'fringe', 'bangs', 'coil'],
               'set': [(('melanin',), 0.88), (('redness',), 0.22), (('white', 'grey', 'gray', 'salt'), 0.0), (('roughness',), 0.25), (('dye',), False), (('dye',), 0.0)]},
-    'Nico': {'want': ['wavy', 'wave', 'curl', 'quiff', 'messy', 'tousled', 'short', 'side'],
-             'avoid': ['afro', 'braid', 'dread', 'mohawk', 'buzz', 'fade', 'undercut', 'bun', 'ponytail', 'bald', 'coil'],
+    'Nico': {'want': ['hair_s_casual', 'hair_s_messy', 'wavy', 'wave', 'curl', 'quiff', 'messy', 'tousled', 'short', 'side'],
+             'avoid': ['goatee', 'beard', 'stubble', 'mustache', 'afro', 'braid', 'dread', 'mohawk', 'buzz', 'fade', 'undercut', 'bun', 'ponytail', 'bald', 'coil'],
              'set': [(('melanin',), 0.98), (('redness',), 0.08), (('white', 'grey', 'gray', 'salt'), 0.0), (('roughness',), 0.3), (('dye',), False), (('dye',), 0.0)]},
     'Enzo': {'want': ['swept', 'slick', 'back', 'side', 'part', 'comb', 'classic', 'short'],
              'avoid': ['afro', 'braid', 'dread', 'mohawk', 'buzz', 'fade', 'undercut', 'bun', 'ponytail', 'bald', 'messy', 'coil'],
@@ -307,5 +311,11 @@ ONLY = globals().get('ONLY', None)          # a name, to work on one person. The
 # (textures, rig) or take minutes and gigabytes of memory (build), so each is asked for by name, one per
 # run. A run that asks for one of them does none of the STEPS unless STEPS is given too: changing a face or
 # a body after its textures and rig have come back would throw them away.
-STEPS = globals().get('STEPS', () if (REQUEST_TEXTURES or REQUEST_RIG or BUILD) else ('base', 'face', 'body', 'makeup', 'hair', 'clothes'))
+# 'face' is NOT among them: on Jacob's PC (5.9, 2026-12-20) set_face_model_coefficients brought the whole
+# editor down ("Autorigger: failure to set state parameters ... Deserialize from vector failed", then an
+# access violation in MetaHumanCoreTechLib), which no script can catch. It runs only when STEPS names it,
+# on a saved project, by someone ready to restart the editor. Until then a person's face is the base
+# preset's own, and the three differ by preset, body, make-up, hair and clothes.
+# 'colour' alone sets the hair and cloth colours again on what is already worn (a BUILD run does it too).
+STEPS = globals().get('STEPS', () if (REQUEST_TEXTURES or REQUEST_RIG or BUILD) else ('base', 'body', 'makeup', 'hair', 'clothes'))
 FORCE = globals().get('FORCE', False)       # redo the face and body even if this recipe was already applied (removes the rig)
