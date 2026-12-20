@@ -927,6 +927,75 @@
    "attenuation": null,
    "use": "Verdict: it does not",
    "local": "art/audio/original/ST_Verdict_Wrong.flac"
+  },
+  {
+   "name": "MU_Gramophone_Beguine",
+   "folder": "Music",
+   "class": "SC_Music_Source",
+   "plan": "source music",
+   "level_db": -24,
+   "loop": false,
+   "attenuation": "Att_Spot_Room",
+   "use": "A dance-band record for a gramophone or radio: the party before the blackout. Not in the parlor at 23:10",
+   "local": "art/audio/original/MU_Gramophone_Beguine.ogg"
+  },
+  {
+   "name": "SFX_Candle_Flame",
+   "folder": "Spot",
+   "class": "SC_SFX_Spot",
+   "plan": "S5",
+   "level_db": -40,
+   "loop": true,
+   "attenuation": "Att_Tiny",
+   "use": "Each lit candle, heard only up close",
+   "local": "art/audio/original/SFX_Candle_Flame.flac",
+   "place": [
+    "candle"
+   ]
+  },
+  {
+   "name": "SFX_Shutter_Knock_01",
+   "folder": "Spot",
+   "class": "SC_SFX_Spot",
+   "plan": "S8",
+   "level_db": -24,
+   "loop": false,
+   "attenuation": "Att_Chime",
+   "use": "Loose upper-floor shutter above the terrace, one at random every 90 to 240 s",
+   "local": "art/audio/original/SFX_Shutter_Knock_01.flac"
+  },
+  {
+   "name": "SFX_Shutter_Knock_02",
+   "folder": "Spot",
+   "class": "SC_SFX_Spot",
+   "plan": "S8",
+   "level_db": -24,
+   "loop": false,
+   "attenuation": "Att_Chime",
+   "use": "Loose upper-floor shutter above the terrace, one at random every 90 to 240 s",
+   "local": "art/audio/original/SFX_Shutter_Knock_02.flac"
+  },
+  {
+   "name": "SFX_Shutter_Knock_03",
+   "folder": "Spot",
+   "class": "SC_SFX_Spot",
+   "plan": "S8",
+   "level_db": -24,
+   "loop": false,
+   "attenuation": "Att_Chime",
+   "use": "Loose upper-floor shutter above the terrace, one at random every 90 to 240 s",
+   "local": "art/audio/original/SFX_Shutter_Knock_03.flac"
+  },
+  {
+   "name": "SFX_Shutter_Knock_04",
+   "folder": "Spot",
+   "class": "SC_SFX_Spot",
+   "plan": "S8",
+   "level_db": -24,
+   "loop": false,
+   "attenuation": "Att_Chime",
+   "use": "Loose upper-floor shutter above the terrace, one at random every 90 to 240 s",
+   "local": "art/audio/original/SFX_Shutter_Knock_04.flac"
   }
  ],
  "existing_assets": [
@@ -975,20 +1044,12 @@
  ],
  "gaps": [
   {
-   "need": "S5 candle flame",
-   "status": "Nothing free and clean found. It is nearly inaudible at -40 dB: leave silent."
-  },
-  {
-   "need": "S8 shutter knocking",
-   "status": "Nothing usable found (a windstorm and a 330 MB barn recording were rejected). Cut a wooden knock from SFX_Door_Bolt_RAW, or leave out."
+   "need": "Source music",
+   "status": "Filled by the studio's own MU_Gramophone_Beguine. Free period tracks stay as leads in section 6."
   },
   {
    "need": "G4 sitting down in an armchair, D2 metal on wood, D3 lighter",
    "status": "Not searched to the end. Try the free Fab kits above and the CC0 pack https://opengameart.org/content/100-cc0-sfx first."
-  },
-  {
-   "need": "Source music for a radio or gramophone",
-   "status": "No track verified to file level. Leads in docs/AUDIO_MAP.md section 6. AUDIO_M3 keeps the radio silent tonight, so nothing in the parlor waits on this."
   },
   {
    "need": "Public-domain period recordings",

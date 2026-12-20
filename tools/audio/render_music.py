@@ -10,7 +10,8 @@ Run (outside Unreal):
     pip install numpy scipy soundfile pyloudnorm
     python tools/audio/render_music.py <path to VSCO-2-CE> [output dir]
 
-Output: art/audio/original/*.flac (stingers) and *.ogg (long cues), 48 kHz stereo.
+Output: art/audio/original/*.flac (stingers, candle, shutter) and *.ogg (long cues), 48 kHz stereo.
+MU_Gramophone_Beguine is a dance-band piece played back through a shellac-record filter.
 The vibraphone is the library's glockenspiel played an octave or more down with a slow motor
 tremolo, because VSCO 2 CE has no vibraphone.
 """
@@ -90,6 +91,14 @@ def load(root):
     I['vlntr'] = Inst(root, 'Strings/Violin Section/Trem', r'_([A-G]#?\d)_v1', octave=1)
     I['cbp'] = Inst(root, 'Strings/Solo Contrabass/Pizz', r'Pizz_([A-G]#?\d)_v3_rr1', octave=1)
     I['cb'] = Inst(root, 'Strings/Solo Contrabass/SusVib', r'SusVib_([A-G]#?\d)_v1_rr1', octave=1)
+    I['clar'] = Inst(root, 'Woodwinds/Clarinet/susLong', r'susLong_([A-G]#?\d)_v2', octave=1, skip=('F#5',))
+    I['perc'] = {}
+    for key, name in (('clave', 'Claves1_Hit_v2_rr1'), ('conga', 'Conga-HitN_v2_rr1'), ('tap', 'Conga-Tap1_v1_rr1'),
+                      ('guiro', 'Guiro-Hit_v1_rr1'), ('guirolong', 'Guiro-Slow_v1'), ('log', 'LogDrumLo_MedM_v2_rr1'),
+                      ('log2', 'LogDrumLo_MedM_v2_rr2'), ('latch', 'Triangle3-HitM_v1_rr1'), ('brush', 'Snare2-taps_v1_rr1')):
+        y, sr0 = sf.read(os.path.join(root, 'Percussion', name + '_Sum.wav'), always_2d=True)
+        if y.shape[1] == 1: y = np.repeat(y, 2, axis=1)
+        I['perc'][key] = (y / np.abs(y).max(), sr0)
     x, sr = sf.read(os.path.join(root, 'Percussion/Timpani/Rolls/Timpani2_Roll_v3_rr1_Sum.wav'), always_2d=True)
     I['timp'] = (x / np.abs(x).max(), sr)
     return I
@@ -103,9 +112,10 @@ CHAR = {
     'vln': (0.12, 5500, 0.50, 1.6, 0.9), 'vla': (0.125, 4500, 0.50, 1.6, 0.9), 'vc': (0.15, 4000, 0.50, 1.6, 0.9),
     'vctr': (0.16, 3500, 0.50, 1.2, 0.8), 'vlntr': (0.12, 5000, 0.50, 1.2, 0.8),
     'cbp': (0.50, 1800, 0.20, 0.6, 0.003), 'cb': (0.22, 1500, 0.35, 1.5, 0.7),
+    'clar': (0.20, 4500, 0.35, 0.25, 0.04),
 }
 PAN = {'pno': -0.15, 'pnof': -0.15, 'vib': 0.25, 'harp': -0.35, 'tpt': 0.4, 'vln': -0.3, 'vla': 0.1, 'vc': 0.3,
-       'vctr': 0.3, 'vlntr': -0.3, 'cbp': 0.15, 'cb': 0.15}
+       'vctr': 0.3, 'vlntr': -0.3, 'cbp': 0.15, 'cb': 0.15, 'clar': -0.25}
 
 
 def render(I, events, length, tail=4.0, wet=1.0, seed=7):
@@ -248,6 +258,127 @@ def cue_accusation(I):
     return x[: int(62 * SR)]
 
 
+def hit(I, key, semis=0.0, gain=1.0, length=None, lp=None):
+    """One percussion one-shot, pitched by resampling."""
+    x, sr = I['perc'][key]
+    ratio = 2 ** (semis / 12.0) * sr / SR
+    n = int(len(x) / ratio) - 2
+    if length: n = min(n, int(length * SR))
+    pos = np.arange(n) * ratio; i = pos.astype(int); f = (pos - i)[:, None]
+    y = (x[i] * (1 - f) + x[i + 1] * f) * gain
+    r = min(n, int(0.03 * SR)); y[-r:] *= np.linspace(1, 0, r)[:, None]
+    return lowpass(y, lp) if lp else y
+
+
+def add(buf, y, t):
+    a = int(t * SR); b = min(len(buf), a + len(y))
+    if b > a: buf[a:b] += y[:b - a]
+
+
+def cue_beguine(I):
+    """Source music: a small dance band playing a slow beguine in D minor, as if on a record.
+    Written for this game; it quotes no existing tune. 38 bars at 104, about 1:30."""
+    B = 60.0 / 104
+    CH = {'Dm': (('D4', 'F4', 'A4'), 'D2', 'A2'), 'Gm': (('D4', 'G4', 'Bb4'), 'G2', 'D3'), 'A7': (('C#4', 'E4', 'G4'), 'A2', 'E3'),
+          'F': (('C4', 'F4', 'A4'), 'F2', 'C3'), 'C7': (('C4', 'E4', 'Bb4'), 'C3', 'G2'), 'D7': (('C4', 'D4', 'F#4'), 'D2', 'A2')}
+    A = ['Dm', 'Dm', 'Gm', 'Gm', 'A7', 'A7', 'Dm', 'A7']
+    Bsec = ['F', 'F', 'C7', 'C7', 'F', 'D7', 'Gm', 'A7']
+    bars = ['Dm', 'Dm', 'Dm', 'A7'] + A + A + Bsec + A + ['Dm', 'Dm']
+    tuneA = [[('A4', 0, 1.5), ('D5', 1.5, .5), ('F5', 2, 2)], [('E5', 0, 1), ('D5', 1, 1), ('A4', 2, 2)],
+             [('Bb4', 0, 1.5), ('D5', 1.5, .5), ('G5', 2, 2)], [('F5', 0, 1), ('D5', 1, 1), ('Bb4', 2, 2)],
+             [('A4', 0, 1.5), ('C#5', 1.5, .5), ('E5', 2, 1), ('G5', 3, 1)], [('F5', 0, 1), ('E5', 1, 1), ('C#5', 2, 2)],
+             [('D5', 0, 3)], [('A4', 3, 1)]]
+    tuneB = [[('C5', 0, 1), ('F5', 1, 1), ('A5', 2, 2)], [('G5', 0, 1), ('F5', 1, 1), ('C5', 2, 2)],
+             [('Bb4', 0, 1), ('E5', 1, 1), ('G5', 2, 2)], [('F5', 0, 1), ('E5', 1, 1), ('C5', 2, 2)],
+             [('A4', 0, 1), ('C5', 1, 1), ('F5', 2, 2)], [('F#5', 0, 2), ('D5', 2, 2)],
+             [('G5', 0, 1), ('Bb5', 1, 1), ('D5', 2, 2)], [('C#5', 0, 2), ('E5', 2, 1), ('A4', 3, 1)]]
+    hold = {'Dm': 'F4', 'Gm': 'Bb4', 'A7': 'G4'}
+    e = []
+    for n, ch in enumerate(bars):
+        t = n * 4 * B; notes, root, fifth = CH[ch]; last = n >= len(bars) - 1
+        e += [(t, 'cbp', root, 1.4 * B, .8), (t + 2 * B, 'cbp', fifth, .9 * B, .65)]
+        if not last:
+            e += [(t + 3 * B, 'cbp', root, .9 * B, .6)]
+            for off in (.5, 1.5, 2, 3):
+                e += [(t + off * B, 'pno', nn, .16, .42, {'rel': .12}) for nn in notes]
+        else:
+            e += [(t, 'pno', nn, 3.0, .5) for nn in notes]
+    def tune(inst, start_bar, lines, vel, octave=0):
+        out = []
+        for i, line in enumerate(lines):
+            for name, beat, dur in line:
+                if octave: name = name[:-1] + str(int(name[-1]) + octave)
+                out.append(((start_bar + i) * 4 * B + beat * B, inst, name, dur * B * .92, vel))
+        return out
+    e += tune('tpt', 4, tuneA, .95) + tune('clar', 12, tuneA, .7)
+    e += tune('pnof', 20, tuneB, .45) + tune('pnof', 20, tuneB, .3, 1)
+    e += tune('tpt', 28, tuneA, 1.0)
+    e += [((28 + i) * 4 * B, 'clar', hold[ch], 3.6 * B, .5) for i, ch in enumerate(A)]
+    e += [(36 * 4 * B, 'tpt', 'D5', 6 * B, .9), (36 * 4 * B, 'clar', 'F4', 6 * B, .5)]
+    for k in ('tpt',):                                        # the band's trumpet sits in front here, not at the back
+        pass
+    x = render(I, [(t, i, nn, d, v, dict(o[0] if o else {}, **({'rv': .35} if i == 'tpt' else {}))) for (t, i, nn, d, v, *o) in e],
+               len(bars) * 4 * B, tail=3.0, wet=0.7)
+    for n in range(len(bars) - 1):
+        t = n * 4 * B
+        for beat in ((0, 1.5, 3) if n % 2 == 0 else (1, 2)):
+            add(x, hit(I, 'clave', gain=.20), t + beat * B)
+        for beat, key, g in ((.5, 'tap', .12), (1.5, 'tap', .12), (2.5, 'tap', .12), (3, 'conga', .2), (3.5, 'conga', .16)):
+            add(x, hit(I, key, gain=g, lp=3000), t + beat * B)
+        add(x, hit(I, 'guirolong', gain=.07, length=B), t)
+        add(x, hit(I, 'guiro', gain=.07), t + 2 * B); add(x, hit(I, 'guiro', gain=.07), t + 3 * B)
+    return x
+
+
+def phonograph(x, seed=3, lead=1.6, tail=3.0):
+    """Play a mix back as a shellac record: mono, narrow band, a little wow, hiss, crackle, a thump each turn."""
+    rng = np.random.default_rng(seed)
+    m = x.mean(axis=1); m = m / np.abs(m).max()
+    m = np.concatenate([np.zeros(int(lead * SR)), m, np.zeros(int(tail * SR))])
+    k = np.arange(len(m))
+    warp = k + 0.0016 * SR / (2 * math.pi * 1.3) * np.sin(2 * math.pi * 1.3 * k / SR)      # 78 turns a minute
+    m = np.interp(warp, k, m)
+    m = lowpass(highpass(m, 230, 4), 3600, 4)
+    m = np.tanh(m * 1.6) / 1.6
+    hiss = lowpass(highpass(rng.standard_normal(len(m)), 1200), 5000) * 0.012
+    ticks = np.zeros(len(m)); idx = rng.integers(0, len(m), int(len(m) / SR * 9)); ticks[idx] = rng.standard_normal(len(idx)) * 0.12
+    ticks = lowpass(highpass(ticks, 900), 6000)
+    thump = np.zeros(len(m)); thump[:: int(SR / 1.3)] = 0.5; thump = lowpass(thump, 70, 2) * 0.9
+    y = m * 0.8 + hiss + ticks + thump
+    return np.repeat(y[:, None], 2, axis=1)
+
+
+def candle(seconds=15.0, seed=11):
+    """A single candle flame heard very close: a soft flutter and the odd wick tick. Loops."""
+    rng = np.random.default_rng(seed); n = int(seconds * SR)
+    body = lowpass(highpass(np.cumsum(rng.standard_normal(n + SR)) * 0.002, 60), 420)
+    flut = lowpass(np.abs(lowpass(rng.standard_normal(n + SR), 11)), 6); flut = flut / flut.max()
+    y = body * (0.35 + 0.65 * flut)
+    for t in rng.uniform(1.0, seconds - 1.0, 5):
+        b = highpass(rng.standard_normal(int(0.004 * SR)), 2500) * np.linspace(1, 0, int(0.004 * SR)) ** 2
+        a = int(t * SR); y[a:a + len(b)] += b * 0.02 * np.abs(y).max() / 0.02 * 0.25
+    f = SR                                                     # one-second crossfade makes the seam
+    y[:f] = y[:f] * np.linspace(0, 1, f) + y[n:n + f] * np.linspace(1, 0, f)
+    y = y[:n]
+    return np.repeat(y[:, None], 2, axis=1)
+
+
+def shutter(I, variant):
+    """A loose wooden shutter knocking once or twice against the wall, heard from below."""
+    rng = np.random.default_rng(40 + variant)
+    x = np.zeros((int(2.2 * SR), 2))
+    t = 0.05
+    for j in range((2, 1, 2, 3)[variant]):
+        add(x, hit(I, ('log', 'log2')[j % 2], semis=-7 - rng.uniform(0, 2), gain=(0.9, 0.5, 0.3)[j], length=0.35, lp=900), t)
+        if j == 0:
+            add(x, hit(I, 'latch', semis=-10, gain=0.05, length=0.07), t + 0.03)
+        t += rng.uniform(0.17, 0.32)
+    rngn = np.random.default_rng(1); k = np.arange(int(0.5 * SR)) / SR
+    ir = lowpass(rngn.standard_normal((len(k), 2)) * np.exp(-k * 6.9 / 0.35)[:, None], 2500); ir /= np.sqrt((ir ** 2).sum(axis=0))
+    wet = np.stack([fftconvolve(x[:, c], ir[:, c])[: len(x)] for c in (0, 1)], axis=1)
+    return x + 0.2 * wet
+
+
 def stingers(I):
     S = {}
     # Reveal: a new admission. Rising vibraphone over a breath of strings.
@@ -315,6 +446,10 @@ def main():
     save('MU_Salone_2310', cue_salone(), -6.0, '.ogg')
     save('MU_Dawn', cue_dawn(), -6.0, '.ogg')
     save('MU_Accusation_Bed', cue_accusation(I), -8.0, '.ogg', fade=3.0)
+    save('MU_Gramophone_Beguine', phonograph(cue_beguine(I)), -6.0, '.ogg')
+    x = candle(); sf.write(os.path.join(out, 'SFX_Candle_Flame.flac'), x * (10 ** (-20 / 20) / np.abs(x).max()), SR, format='FLAC', subtype='PCM_16')
+    for v in range(4):
+        save('SFX_Shutter_Knock_%02d' % (v + 1), shutter(I, v), -6.0, '.flac')
     for r in report:
         print('%-28s %6.1f s  peak %5.1f dBFS  %6.1f LUFS  %7.0f KB' % (r[0], r[1], r[2], r[3], r[4] / 1024))
 

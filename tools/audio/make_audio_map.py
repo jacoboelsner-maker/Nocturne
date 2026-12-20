@@ -32,6 +32,7 @@ mixes = '\n'.join('| `%s` | %s | %s | %s |' % (m['name'], ('automatic while `%s`
         ', '.join('%s %+d dB' % (a['class'], a['db']) for a in m['adjust']), m['why']) for m in M['mixes'])
 packs = '\n'.join('| [%s](%s) | %s | `%s` | %s |' % (p['name'], p['page'], p['licence'], p['class'], p['use']) for p in M['packs'])
 leads = '; '.join('[%s](%s) by %s, %s. %s' % (l['title'], l['page'], l['author'], l['licence'], l['note']) for l in M['leads'])
+originals = '\n'.join('  - `%s`: [%s](%s)%s' % (x['name'], x['sources'][0]['title'].replace('|', '/'), x['sources'][0]['page'], ' (loops)' if x['loop'] else ' (needs cutting)') for x in M['sounds'] if x.get('sources') and (x['loop'] or x.get('cut')))
 gaps = '\n'.join('- **%s.** %s' % (g['need'], g['status']) for g in M['gaps'])
 
 DOC = f"""# AUDIO_MAP.md: free sound and music for the villa
@@ -52,7 +53,7 @@ CC BY) and music the studio renders itself from public-domain samples. The table
   and the recordings wait for originals from a free Freesound account. MP3 loops also click at the seam, so the looped
   beds (tick, crickets, room tone, hum) want the originals anyway.
 - **Proven here:** the manifest is consistent, every Freesound source is CC0 or CC BY, every author is named in
-  `docs/CREDITS.md`, and the downloader and level maths work (`tests/test_audio_manifest.py`, 9 tests). The 15 music
+  `docs/CREDITS.md`, and the downloader and level maths work (`tests/test_audio_manifest.py`, 9 tests). The 21 studio-made
   files render and are peak-normalised to -6 dBFS (-8 for the accusation bed). Pitches were spot-checked by hand once,
   not by a test. The Fab packs are under the Fab Standard licence, as in D15.
 - **Format:** AUDIO_M3 asked for 24-bit WAV at set loudness. Delivered are 16-bit FLAC and Ogg (Epic's page advises
@@ -86,7 +87,7 @@ records which source each downloaded file came from, for the credits.
 {table([('AMB_Parlor_RoomTone', 'Whole room, always'), ('MU_Salone_2310', 'On entering, then again after 20 to 40 s of silence. Fades out over 4 s on the terrace'),
         ('SFX_Clock_Tick', 'Longcase clock, north wall'), ('SFX_Clock_Chime_Quarter', 'Same clock, at :15 :30 :45 and four times before the hour'),
         ('SFX_Clock_Strike', 'Same clock, once per hour stroke'), ('SFX_Radio_Hum', 'The valve radio'),
-        ('SFX_Ice_Settle', 'Drinks trolley, random every 40 to 110 s'), ('SFX_GlassDoor_Creak', 'Open glass door leaf, random every 60 to 150 s'),
+        ('SFX_Ice_Settle', 'Drinks trolley, random every 40 to 110 s'), ('SFX_Candle_Flame', 'Each lit candle'), ('SFX_GlassDoor_Creak', 'Open glass door leaf, random every 60 to 150 s'),
         ('SFX_Door_Creaks_RAW', 'Ceiling and hall doorway once cut: the house settling, one every 2 to 5 min, never during an answer'),
         ('AMB_Sea_Rocks', 'Heard through the open doors: low-passed at 1.2 kHz and 12 dB down indoors'),
         ('FS_Tile_RAW', 'Player steps on the cement tiles'), ('FS_Rug_RAW', 'Player steps on the rugs')])}
@@ -99,7 +100,7 @@ A record's run-out groove was planned (AUDIO_M3 S4b) but D15 turned the radiogra
 {table([('AMB_Sea_Rocks', 'Along the cliff edge below the balustrade, with the procedural sea already placed'),
         ('AMB_Crickets_Bed', 'Whole terrace. Down 6 dB after 00:00 and another 6 dB after 03:00'),
         ('AMB_Cricket_Solo', 'Two emitters in the pots'), ('AMB_Cicada_Lamp', 'By the wall lamp, one rasp every 3 to 8 min'),
-        ('AMB_Leaves_Breeze', 'Lemon trees, only if the procedural wind needs a leaf layer'), ('SFX_Lamp_Moths', 'Terrace wall lamp'),
+        ('AMB_Leaves_Breeze', 'Lemon trees, only if the procedural wind needs a leaf layer'), ('SFX_Lamp_Moths', 'Terrace wall lamp'), ('SFX_Shutter_Knock_01', 'Upper-floor shutter above the terrace: `SFX_Shutter_Knock_01`, `SFX_Shutter_Knock_02`, `SFX_Shutter_Knock_03`, `SFX_Shutter_Knock_04` at random, every 90 to 240 s'),
         ('FS_Stone_RAW', 'Player steps on the limestone'), ('FS_Shell_RAW', 'Player steps on the crushed-shell path')])}
 
 No music on the terrace: the sea is its score.
@@ -169,7 +170,7 @@ SC_Master
 
 ### The studio's own cues and stingers (in the repository now)
 
-Fifteen files in `art/audio/original/`, also in the project's files under `audio/`. They are written note by note
+Twenty-one files in `art/audio/original/`, also in the project's files under `audio/`. They are written note by note
 in `tools/audio/render_music.py` and played on a public-domain sample library (VSCO 2 Community Edition, CC0): upright
 piano, strings, harp, harmon-muted trumpet, contrabass, timpani, and a glockenspiel played low with a slow tremolo
 to stand in for the vibraphone. No AI service, no existing tune, nothing to license. They follow STYLE.md 8 (small
@@ -180,6 +181,8 @@ ensemble, sparse) and AUDIO_M3 section 7's structure for "Salone, 23:10".
 | `MU_Salone_2310.ogg` | 2:24 | Parlor score bed, D minor: piano alone, vibraphone answers, strings, a far trumpet, an unresolved close |
 | `MU_Accusation_Bed.ogg` | 1:02 | Tension under the accusation, loops |
 | `MU_Dawn.ogg` | 0:47 | D major at last, for the ending |
+| `MU_Gramophone_Beguine.ogg` | 1:35 | A small dance band (muted trumpet, clarinet, piano, bass, claves, conga, guiro) playing a slow beguine, heard as a 78 rpm record: mono, narrow, with wow, hiss and crackle |
+| `SFX_Candle_Flame.flac`, `SFX_Shutter_Knock_01` to `04` | 15 s loop, 1 s each | Made, not recorded: filtered noise for the flame, a pitched-down log drum for the shutter |
 | `ST_Reveal_Admission`, `ST_Reveal_Room` | 6 to 7 s | Reveals |
 | `ST_Lie_A`, `ST_Lie_B` | 5 to 6 s | Caught in a lie |
 | `ST_Connect_Good`, `ST_Connect_None` | 4 s, 2 s | Connections |
@@ -189,10 +192,13 @@ ensemble, sparse) and AUDIO_M3 section 7's structure for "Salone, 23:10".
 They are placeholders that may stay if they work: a sampled sketch, not a recording of players. To change a note,
 edit the cue in `render_music.py` and run it again (instructions at the top of the file).
 
-### Source music for a radio or gramophone: leads, not verified
+### Source music for a radio or gramophone
 
-AUDIO_M3 keeps the parlor's radio silent tonight, so nothing waits on this. If the opening scene shows the party before
-the blackout, it wants a dance-band record. None of these was checked to the file, and none has been heard:
+`MU_Gramophone_Beguine` is the studio's own record, in the style STYLE.md 8 asks for ("original pieces in that style,
+never real songs"). AUDIO_M3 keeps the parlor's radio silent at 23:10, so it is for the party before the blackout in
+the opening, or for a room that has a gramophone. Where it plays is the director's call.
+
+Free tracks by others, as leads only. None was checked to the file, and none has been heard:
 
 - Kevin MacLeod, CC BY (credit required). Listed on [his Jazz Sampler at Free Music Archive](https://freemusicarchive.org/music/Kevin_MacLeod/Jazz_Sampler):
   [Night on the Docks - Sax](https://freemusicarchive.org/music/Kevin_MacLeod/Jazz_Sampler/Night_on_the_Docks_-_Sax_1206/) (2:54),
@@ -239,7 +245,9 @@ Some of these sounds could mislead a player about the case if they read wrongly:
 
 ## 10. Needs from Jacob (none blocks the import)
 
-- **A free Freesound account**, only if the full-quality originals are wanted. The previews work without one.
+- **A free Freesound account**, for the full-quality originals of the sounds below. The previews work without one, but
+  these either loop (an MP3 loop clicks at its seam) or need cutting (better done once, from the original):
+{originals}
 - **Add the four free Fab packs above to the project** from Fab (already signed in). Essential Footsteps is the one that matters.
 - Nothing was bought, signed up for or installed.
 """

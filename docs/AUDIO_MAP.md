@@ -16,7 +16,7 @@ CC BY) and music the studio renders itself from public-domain samples. The table
   and the recordings wait for originals from a free Freesound account. MP3 loops also click at the seam, so the looped
   beds (tick, crickets, room tone, hum) want the originals anyway.
 - **Proven here:** the manifest is consistent, every Freesound source is CC0 or CC BY, every author is named in
-  `docs/CREDITS.md`, and the downloader and level maths work (`tests/test_audio_manifest.py`, 9 tests). The 15 music
+  `docs/CREDITS.md`, and the downloader and level maths work (`tests/test_audio_manifest.py`, 9 tests). The 21 studio-made
   files render and are peak-normalised to -6 dBFS (-8 for the accusation bed). Pitches were spot-checked by hand once,
   not by a test. The Fab packs are under the Fab Standard licence, as in D15.
 - **Format:** AUDIO_M3 asked for 24-bit WAV at set loudness. Delivered are 16-bit FLAC and Ogg (Epic's page advises
@@ -56,6 +56,7 @@ records which source each downloaded file came from, for the credits.
 | `SFX_Clock_Strike` | Same clock, once per hour stroke | one-shot | -12 dB (asset volume 1.00) | Att_Chime |
 | `SFX_Radio_Hum` | The valve radio | loop | -38 dB (asset volume 0.05) | Att_Spot_Small |
 | `SFX_Ice_Settle` | Drinks trolley, random every 40 to 110 s | one-shot | -24 dB (asset volume 0.25) | Att_Spot_Room |
+| `SFX_Candle_Flame` | Each lit candle | loop | -40 dB (asset volume 0.04) | Att_Tiny |
 | `SFX_GlassDoor_Creak` | Open glass door leaf, random every 60 to 150 s | one-shot | -22 dB (asset volume 0.32) | Att_Spot_Room |
 | `SFX_Door_Creaks_RAW` | Ceiling and hall doorway once cut: the house settling, one every 2 to 5 min, never during an answer | one-shot | -26 dB (asset volume 0.20) | Att_Spot_Room |
 | `AMB_Sea_Rocks` | Heard through the open doors: low-passed at 1.2 kHz and 12 dB down indoors | loop | -22 dB (asset volume 0.32) | Att_Sea |
@@ -75,6 +76,7 @@ A record's run-out groove was planned (AUDIO_M3 S4b) but D15 turned the radiogra
 | `AMB_Cicada_Lamp` | By the wall lamp, one rasp every 3 to 8 min | one-shot | -28 dB (asset volume 0.16) | Att_Spot_Small |
 | `AMB_Leaves_Breeze` | Lemon trees, only if the procedural wind needs a leaf layer | loop | -28 dB (asset volume 0.16) | Att_Trees |
 | `SFX_Lamp_Moths` | Terrace wall lamp | loop | -36 dB (asset volume 0.06) | Att_Tiny |
+| `SFX_Shutter_Knock_01` | Upper-floor shutter above the terrace: `SFX_Shutter_Knock_01`, `SFX_Shutter_Knock_02`, `SFX_Shutter_Knock_03`, `SFX_Shutter_Knock_04` at random, every 90 to 240 s | one-shot | -24 dB (asset volume 0.25) | Att_Chime |
 | `FS_Stone_RAW` | Player steps on the limestone | one-shot | -21 dB (asset volume 0.35) | 2D |
 | `FS_Shell_RAW` | Player steps on the crushed-shell path | one-shot | -19 dB (asset volume 0.45) | 2D |
 
@@ -157,7 +159,7 @@ SC_Master
 
 ### The studio's own cues and stingers (in the repository now)
 
-Fifteen files in `art/audio/original/`, also in the project's files under `audio/`. They are written note by note
+Twenty-one files in `art/audio/original/`, also in the project's files under `audio/`. They are written note by note
 in `tools/audio/render_music.py` and played on a public-domain sample library (VSCO 2 Community Edition, CC0): upright
 piano, strings, harp, harmon-muted trumpet, contrabass, timpani, and a glockenspiel played low with a slow tremolo
 to stand in for the vibraphone. No AI service, no existing tune, nothing to license. They follow STYLE.md 8 (small
@@ -168,6 +170,8 @@ ensemble, sparse) and AUDIO_M3 section 7's structure for "Salone, 23:10".
 | `MU_Salone_2310.ogg` | 2:24 | Parlor score bed, D minor: piano alone, vibraphone answers, strings, a far trumpet, an unresolved close |
 | `MU_Accusation_Bed.ogg` | 1:02 | Tension under the accusation, loops |
 | `MU_Dawn.ogg` | 0:47 | D major at last, for the ending |
+| `MU_Gramophone_Beguine.ogg` | 1:35 | A small dance band (muted trumpet, clarinet, piano, bass, claves, conga, guiro) playing a slow beguine, heard as a 78 rpm record: mono, narrow, with wow, hiss and crackle |
+| `SFX_Candle_Flame.flac`, `SFX_Shutter_Knock_01` to `04` | 15 s loop, 1 s each | Made, not recorded: filtered noise for the flame, a pitched-down log drum for the shutter |
 | `ST_Reveal_Admission`, `ST_Reveal_Room` | 6 to 7 s | Reveals |
 | `ST_Lie_A`, `ST_Lie_B` | 5 to 6 s | Caught in a lie |
 | `ST_Connect_Good`, `ST_Connect_None` | 4 s, 2 s | Connections |
@@ -177,10 +181,13 @@ ensemble, sparse) and AUDIO_M3 section 7's structure for "Salone, 23:10".
 They are placeholders that may stay if they work: a sampled sketch, not a recording of players. To change a note,
 edit the cue in `render_music.py` and run it again (instructions at the top of the file).
 
-### Source music for a radio or gramophone: leads, not verified
+### Source music for a radio or gramophone
 
-AUDIO_M3 keeps the parlor's radio silent tonight, so nothing waits on this. If the opening scene shows the party before
-the blackout, it wants a dance-band record. None of these was checked to the file, and none has been heard:
+`MU_Gramophone_Beguine` is the studio's own record, in the style STYLE.md 8 asks for ("original pieces in that style,
+never real songs"). AUDIO_M3 keeps the parlor's radio silent at 23:10, so it is for the party before the blackout in
+the opening, or for a room that has a gramophone. Where it plays is the director's call.
+
+Free tracks by others, as leads only. None was checked to the file, and none has been heard:
 
 - Kevin MacLeod, CC BY (credit required). Listed on [his Jazz Sampler at Free Music Archive](https://freemusicarchive.org/music/Kevin_MacLeod/Jazz_Sampler):
   [Night on the Docks - Sax](https://freemusicarchive.org/music/Kevin_MacLeod/Jazz_Sampler/Night_on_the_Docks_-_Sax_1206/) (2:54),
@@ -258,14 +265,32 @@ Some of these sounds could mislead a player about the case if they read wrongly:
 
 ## 9. Gaps
 
-- **S5 candle flame.** Nothing free and clean found. It is nearly inaudible at -40 dB: leave silent.
-- **S8 shutter knocking.** Nothing usable found (a windstorm and a 330 MB barn recording were rejected). Cut a wooden knock from SFX_Door_Bolt_RAW, or leave out.
+- **Source music.** Filled by the studio's own MU_Gramophone_Beguine. Free period tracks stay as leads in section 6.
 - **G4 sitting down in an armchair, D2 metal on wood, D3 lighter.** Not searched to the end. Try the free Fab kits above and the CC0 pack https://opengameart.org/content/100-cc0-sfx first.
-- **Source music for a radio or gramophone.** No track verified to file level. Leads in docs/AUDIO_MAP.md section 6. AUDIO_M3 keeps the radio silent tonight, so nothing in the parlor waits on this.
 - **Public-domain period recordings.** Leads only (pre-1926 Victor sides of Torna a Surriento). Not verified.
 
 ## 10. Needs from Jacob (none blocks the import)
 
-- **A free Freesound account**, only if the full-quality originals are wanted. The previews work without one.
+- **A free Freesound account**, for the full-quality originals of the sounds below. The previews work without one, but
+  these either loop (an MP3 loop clicks at its seam) or need cutting (better done once, from the original):
+  - `AMB_Sea_Rocks`: [Sea medium - a few waves on rocks](https://freesound.org/people/lazymonk/sounds/214317/) (loops)
+  - `AMB_Crickets_Bed`: [Crickets At Night - Clean sound](https://freesound.org/people/Defelozedd94/sounds/522298/) (loops)
+  - `AMB_Cricket_Solo`: [Cricket sound](https://freesound.org/people/bolkmar/sounds/401952/) (loops)
+  - `AMB_Leaves_Breeze`: [Wind Rustling Trees.mp3](https://freesound.org/people/FunWithSound/sounds/381381/) (loops)
+  - `AMB_Parlor_RoomTone`: [room-tone empty church in village Bokhoven 357 PM 241220_0967](https://freesound.org/people/klankbeeld/sounds/788451/) (loops)
+  - `AMB_Dawn_Birds`: [Morning chirping of birds.wav](https://freesound.org/people/dibko/sounds/624126/) (loops)
+  - `SFX_Lamp_Moths`: [Wing Flap Flutter](https://freesound.org/people/clgood/sounds/498180/) (loops)
+  - `SFX_Clock_Tick`: [Antique Clock Ticking then Strikes Once](https://freesound.org/people/iainmccurdy/sounds/646411/) (loops)
+  - `SFX_Clock_Chime_Quarter`: [Grandfather Clock Chime.wav](https://freesound.org/people/lonemonk/sounds/62579/) (needs cutting)
+  - `SFX_Clock_Strike`: [Old clock - 4 o'clock](https://freesound.org/people/Snowback/sounds/718923/) (needs cutting)
+  - `SFX_Radio_Hum`: [old-radio-noise-defective-medium-wave-2.wav](https://freesound.org/people/DrNI/sounds/27510/) (loops)
+  - `SFX_Ice_Settle`: [IceJangle44.wav](https://freesound.org/people/ahill86/sounds/206161/) (needs cutting)
+  - `SFX_Door_Creaks_RAW`: [R29-47-Giant Door Creaks and Rattles.wav](https://freesound.org/people/craigsmith/sounds/483357/) (needs cutting)
+  - `SFX_Door_Bolt_RAW`: [door_open_close_bolt_lock.wav](https://freesound.org/people/Mystikuum/sounds/376461/) (needs cutting)
+  - `FOL_Pages_RAW`: [Pages- Turning and Riffling.flac](https://freesound.org/people/Hephaestus/sounds/232167/) (needs cutting)
+  - `FS_Tile_RAW`: [R10-22-Shoes on Tile Floor.wav](https://freesound.org/people/craigsmith/sounds/480606/) (needs cutting)
+  - `FS_Rug_RAW`: [FOLEY_Footsteps_Carpet_001.wav](https://freesound.org/people/conleec/sounds/148466/) (needs cutting)
+  - `FS_Stone_RAW`: [CrunchyFootsteps3.aif](https://freesound.org/people/Halleck/sounds/44714/) (needs cutting)
+  - `FS_Shell_RAW`: [FOLEY_Gravel Pebble Beach Walk Run Sit_fthrll.wav](https://freesound.org/people/fthrll/sounds/583318/) (needs cutting)
 - **Add the four free Fab packs above to the project** from Fab (already signed in). Essential Footsteps is the one that matters.
 - Nothing was bought, signed up for or installed.

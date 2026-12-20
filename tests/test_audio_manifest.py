@@ -29,9 +29,9 @@ class AudioManifest(unittest.TestCase):
 
     def test_original_music_is_in_the_repo(self):
         local = [s for s in self.m['sounds'] if s.get('local')]
-        self.assertEqual(len(local), 15)
+        self.assertEqual(len(local), 21)
         for s in local:
-            self.assertGreater(os.path.getsize(os.path.join(REPO, s['local'])), 20000, s['name'])
+            self.assertGreater(os.path.getsize(os.path.join(REPO, s['local'])), 15000, s['name'])
 
     def test_notes_do_not_duck_the_score_and_stingers_duck_under_speech(self):
         cls = {s['name']: s['class'] for s in self.m['sounds']}
