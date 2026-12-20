@@ -162,6 +162,8 @@ def test_enzos_lighter_is_what_the_hands_insert_looks_at():
         assert tc.in_frame(s['pos'], s['look'], s['focal'], rig['hands'], 0.92), shot
     s = rig['shots']['Hands']
     assert tc.in_frame(s['pos'], s['look'], s['focal'], room_point(PLACES['Enzo'], *at('Enzo', 'set')), 0.95), 'where he sets it down is in the insert too'
+    # E4 is played on this insert (CAMERA.md 2.2): the cigarette going out in the ashtray must be in it as well
+    assert tc.in_frame(s['pos'], s['look'], s['focal'], room_point(PLACES['Enzo'], *V['ASHTRAY']['Enzo']), 0.95), 'the ashtray is out of the insert'
 
 
 # --------------------------------------------------------------------------------------------------- the scripts

@@ -24,7 +24,7 @@ VARIABLES = {
     "BaseIdle": "AnimSequence: the standing idle underneath (body_values.py BASE_IDLE)",
     "PelvisOffset": "Vector, cs cm: hips to the seat (seated), plus pelvisFwd along the body's forward and pelvisSide to its left",
     "FootTargetL": "Vector, cs", "FootTargetR": "Vector, cs", "KneeTarget": "Vector, cs",
-    "FootAlpha": "Float: 1 for a seated suspect; for Nico 1 while pelvisFwd, pelvisSide or stepR is not zero, else 0",
+    "FootAlpha": "Float: 1, always. The feet are held where they stand or rest",
     "LeanFwd": "Float, degrees", "LeanSide": "Float, degrees", "Twist": "Float, degrees", "Breath": "Float 0..1",
     "ShrugL": "Float 0..1", "ShrugR": "Float 0..1",
     "HandTargetL": "Vector, cs", "HandTargetR": "Vector, cs", "HandAlphaL": "Float 0..1", "HandAlphaR": "Float 0..1",
@@ -76,7 +76,7 @@ TICK = [
     "PelvisOffset = (seated: the Seat_ mark minus where the idle has the pelvis, read once at BeginPlay) + forward * pelvisFwd + left * pelvisSide.",
     "FootTarget: seated, the Foot_ marks. Standing, where the idle has each foot at BeginPlay; the right one moved forward by stepR * step_cm and lifted by 5 * sin(pi * stepR) cm.",
     "Props: a prop is in its hand while its curve is below 0.5, otherwise at its Prop_ mark. lighterTurn turns the lighter once end over end (0 and 1 are the same way up). flame, ember and smoke are levels 0..1 for the lighter's flame, the cigarette's glow and a breath of smoke.",
-    "When less than half a second of body is left, GET /face?game=..&suspect=..&ms=2000&body=1 and append both tracks. A `body` on a beat or tags (flush) replaces the track and sets BodyStart to now.",
+    "When less than half a second of body is left, GET /face?game=..&suspect=..&ms=2000&body=1 and append both tracks. Ask then and not sooner: the helper works out what the game has shown from the clock.", "A `body` on any event (a beat, a say, tags) has flush true: it replaces the track and sets BodyStart to now. It was made from the moment the game had reached, so the join does not jump.",
     "On opening an interview call /face once with &attend=1, on closing it with &attend=0.",
 ]
 # The face and mouth curves, and the MetaHuman (ARKit) curves each one drives (docs/VOICE_PIPELINE.md section 4).
@@ -113,11 +113,10 @@ def seconds(steps) -> float:
 def build() -> dict:
     suspects = {}
     for who in body.ANCHORS:
-        tells = body.tells(who)
         gestures = {}
         for g in bible.gestures(who):
             steps = body.BODY[who].get(g)
-            gestures[g] = {"body": steps is not None, "face": g in face.GESTURE, "tell": g in tells,
+            gestures[g] = {"body": steps is not None, "face": g in face.GESTURE,
                            "seconds": seconds(steps) if steps else 0.0,
                            "hands": sorted({s[1] for s in steps or () if s[0] == body.H}),
                            "places": sorted({s[2] for s in steps or () if s[0] == body.H and s[2]})}

@@ -111,9 +111,10 @@ class Coverage(unittest.TestCase):
 
 
 class Tells(unittest.TestCase):
-    def test_nothing_done_while_waiting_listening_or_talking_looks_like_a_tell(self):
+    def test_nothing_done_while_waiting_listening_or_talking_uses_a_tells_place_or_fingers(self):
         """Ten minutes of each suspect with no gesture named: waiting, listening, talking in every
-        register, with flinches. The place and the fingers of the tell are never used."""
+        register, with flinches. The place and the fingers of the tell are never used. (The hand may
+        be: Nico talks with the hand he rubs his fingertips with, but never there and never pinching.)"""
         for who in WHO:
             places, fingers = signature(who)
             self.assertTrue(places, who)
@@ -132,25 +133,50 @@ class Tells(unittest.TestCase):
                             rest = body.CURL[who][c[-1]] if c.startswith("curl") else 0.0
                             self.assertAlmostEqual(f[c], rest, 6, (who, c))
 
-    def test_no_fidget_is_written_with_a_tells_hand_place_or_fingers(self):
+    def test_no_fidget_is_written_with_a_tells_place_or_fingers_or_moves_a_hand_to_the_mouth(self):
         for who in WHO:
             places, fingers = signature(who)
             for name, steps in body.FIDGET[who].items():
                 self.assertFalse(places_of(steps) & places, (who, name))
                 self.assertFalse(curves_of(steps) & fingers, (who, name))
                 self.assertNotIn(name, bible.gestures(who), (who, name, "a fidget is never a written gesture"))
+                self.assertFalse(any("mouth" in place for _, place in places_of(steps)), (who, name))
+        # Enzo exhales smoke when he is caught (CASE.md): he does not draw on the cigarette while waiting.
+        b = body.Body("enzo")
+        self.assertTrue(all(f["R_mouth_r"] == 0.0 and f["smoke"] == 0.0 for f in frames(b, 300.0)))
 
     def test_lucias_hand_goes_to_her_earring_only_when_it_is_her_tell(self):
         for g in body.BODY["lucia"]:
             if g != "touch_earring":
                 self.assertNotIn(("R", "ear"), places_of(body.BODY["lucia"][g]), g)
 
-    def test_a_tell_starts_at_once_so_it_is_seen_before_the_first_word(self):
+    def test_a_tell_is_under_way_before_the_first_word(self):
+        """Played as the engine plays it, with the flinch a tell comes with: something of it is moving
+        within half a second, which is sooner than any model has answered. (Enzo's begins last, as written:
+        his pause on a sore spot is 900 ms.)"""
         for who in WHO:
             for g in body.tells(who):
-                steps = body.BODY[who].get(g)
-                if steps:
-                    self.assertLessEqual(min(s[3] for s in steps if s[0] in (body.H, body.E, body.O)), 0.3, (who, g))
+                if g not in body.BODY[who]:
+                    continue
+                b = body.Body(who)
+                b.attend(True)
+                still = frames(b, 20.0)[-1]
+                b.react(register="evasive", emotion="guarded", gesture=g, flinch=0.45)
+                early = frames(b, 0.5)[-1]
+                watched = [f"{side}_{place}" for side, place in places_of(body.BODY[who][g])] or sorted(curves_of(body.BODY[who][g]))
+                self.assertTrue(any(abs(early[c] - still[c]) > 0.02 for c in watched), (who, g))
+
+    def test_the_models_own_choice_never_brings_a_tell_an_admission_or_a_change_to_a_prop(self):
+        """A player could otherwise ask for it: "throw the letter down", "put that cigarette out"."""
+        for who in WHO:
+            for g in body.tells(who):
+                self.assertFalse(body.from_tags(who, g), (who, g))
+        for who, g in (("nico", "throw_letter"), ("nico", "show_wrists"), ("nico", "smell_eyes_closed"),
+                       ("enzo", "stub_cigarette"), ("enzo", "set_down_lighter"), ("lucia", "touch_earring"), ("lucia", "no_such")):
+            self.assertFalse(body.from_tags(who, g), (who, g))
+        for who, g in (("lucia", "smooth_gown"), ("lucia", "still"), ("nico", "lean_in"), ("nico", "step_forward"),
+                       ("enzo", "turn_lighter"), ("enzo", "exhale_smoke"), ("enzo", "light_cigarette")):
+            self.assertTrue(body.from_tags(who, g), (who, g))
 
     def test_the_tell_is_played_when_named(self):
         for who in WHO:
@@ -165,7 +191,7 @@ class Tells(unittest.TestCase):
         self.assertEqual(list(inspect.signature(body.Body.react).parameters), list(inspect.signature(face.Face.react).parameters))
         with open(os.path.join(ROOT, "tools", "suspect_voice", "body.py"), encoding="utf-8") as f:
             imports = [line.strip() for line in f if line.lstrip().startswith(("from ", "import "))]
-        allowed = ("from __future__", "import math", "import random", "from .casting", "from .face", "from .visemes",
+        allowed = ("from __future__", "import copy", "import math", "import random", "from .casting", "from .face", "from .visemes",
                    "from ..suspect_brain import case_data as case, voice as bible")       # the last only to list the tells by name
         for line in imports:
             self.assertTrue(line.startswith(allowed), line)
@@ -219,15 +245,62 @@ class Motion(unittest.TestCase):
                         self.assertLessEqual(total, 1.0 + 1e-6, (who, side))
 
     def test_nothing_jumps(self):
-        """Whatever interrupts whatever, no hand, shoulder or spine moves more than a little in one frame.
+        """Whatever interrupts whatever, nothing crosses its range in a frame: a jump would be most of it.
+        The spine and hips move at most a tenth of theirs (2 degrees of lean, under a centimetre of hip).
+        A hand's fastest written move (Nico's throw, 0.18 s) is under a third of its way a frame. Fingers
+        rubbing three times a second, a wrist and a caught shoulder are quick, and stay under 0.35.
         (A flame, a letter appearing and the lighter's turn coming round are switches, and may.)"""
+        slow = set(body.SIGNED) - {"rollR", "rollL"}
         for who in WHO:
-            _, got = self.stress(who, 2)
-            for a, c in zip(got, got[1:]):
-                for name in a:
-                    if name in body.PROPS[who]:
-                        continue
-                    self.assertLess(abs(c[name] - a[name]), 0.35, (who, name))
+            for seed in (2, 12, 22, 32):
+                _, got = self.stress(who, seed)
+                for a, c in zip(got, got[1:]):
+                    for name in a:
+                        if name in body.PROPS[who]:
+                            continue
+                        most = 0.10 if name in slow else 0.30 if name[1] == "_" else 0.35
+                        self.assertLess(abs(c[name] - a[name]), most, (who, name))
+
+    def test_an_interrupted_gesture_fades_and_takes_its_unfinished_business_with_it(self):
+        b = body.Body("enzo")
+        b.react(register="cracking", emotion="cracked", gesture="stub_cigarette")
+        frames(b, 0.8)                                                 # the hand is at the ashtray; the cigarette is not out yet
+        b.react(register="caught", emotion="caught", gesture="shrug")
+        got = frames(b, 4.0)
+        self.assertTrue(all(f["cigOut"] == 0.0 for f in got), "a cigarette he never reached the end of stubbing is still lit")
+        self.assertAlmostEqual(got[-1]["R_knee_r"], 1.0, 3)
+        self.assertAlmostEqual(body.real("leanFwd", got[30]["leanFwd"]), body.real("leanFwd", got[-1]["leanFwd"]), delta=1.0)   # the lean to the ashtray is gone in a second
+        b = body.Body("enzo")
+        b.react(register="calm", emotion="warm", gesture="turn_lighter")
+        frames(b, 0.5)
+        b.react(register="caught", emotion="caught", gesture="still")
+        self.assertTrue(all(f["lighterTurn"] in (0.0, 1.0) or f["lighterTurn"] < 1.0 for f in frames(b, 3.0)))
+        self.assertLess(max(abs(f["rollL"] - 0.5) for f in frames(b, 1.0)), 1e-6, "the wrist is not still turning under the next gesture")
+
+    def test_a_new_track_starts_where_the_game_has_reached_not_where_the_old_one_ended(self):
+        """The track is made ahead. Two seconds are sent with her hand going to the earring and home;
+        one second in, on screen, the hand is at her ear. A track made then must start there."""
+        b = body.Body("lucia")
+        b.react(register="evasive", emotion="guarded", gesture="touch_earring")
+        sent = frames(b, 2.0)
+        self.assertLess(sent[-1]["R_ear"], 0.1)                        # as made, she is nearly home
+        on_screen = sent[29]
+        self.assertGreater(on_screen["R_ear"], 0.9)
+        self.assertLessEqual(1.0 - b.rewind(1.0), 0.1 + 1e-9)
+        b.react(emotion="amused")
+        again = frames(b, 1.0)
+        self.assertLess(abs(again[0]["R_ear"] - on_screen["R_ear"]), 0.12, "no jump at the join")
+        self.assertLess(again[-1]["R_ear"], 0.1, "and the gesture still ends as written")
+        self.assertEqual(b.rewind(99.0), b.t)                          # nothing to go back to: nothing happens
+
+    def test_going_back_changes_nothing_that_was_already_shown(self):
+        one, two = body.Body("nico", 9), body.Body("nico", 9)
+        for b in (one, two):
+            b.react(register="evasive", emotion="defensive", gesture="rub_fingertips", flinch=0.45)
+        whole = one.chunk(4.0).frames
+        two.chunk(4.0)
+        at = two.rewind(2.0)
+        self.assertEqual(two.chunk(4.0 - at).frames, whole[round(at * 30):])
 
     def test_left_alone_every_hand_comes_home(self):
         for who in WHO:
@@ -240,22 +313,28 @@ class Motion(unittest.TestCase):
                     self.assertAlmostEqual(last[f"{side}_{place}"], 1.0 if place == rest else 0.0, 3, (who, side, place))
 
     def test_stillness_is_still(self):
-        """`still`, `freeze`, `level_stare`, `meet_eyes`: once it has settled, nothing below the neck moves."""
-        for who, g in (("lucia", "still"), ("lucia", "level_stare"), ("nico", "meet_eyes"), ("enzo", "still")):
-            b = body.Body(who)
-            frames(b, 3.0)
-            b.react(register="caught", emotion="cold", gesture=g)
-            got = frames(b, 2.0)[36:]                                  # after 1.2 s
-            for a, c in zip(got, got[1:]):
-                for name in ("leanSide", "twist", "leanFwd", "pelvisSide"):
-                    self.assertLess(abs(c[name] - a[name]), 0.002, (who, g, name))
+        """`still`, `freeze`, `level_stare`, `meet_eyes`, `hands_still`: once it has settled (a third of a
+        second), the sway stops dead, and it would not have without the hold."""
+        for who, g in (("lucia", "still"), ("lucia", "level_stare"), ("nico", "meet_eyes"), ("nico", "freeze"),
+                       ("nico", "hands_still"), ("enzo", "still")):
+            held, free = body.Body(who, 1), body.Body(who, 1)
+            for b in (held, free):
+                b.attend(True)
+                frames(b, 20.0)                                        # the lean toward the detective has settled
+            held.react(register="calm", emotion="bitter", gesture=g)
+            free.react(register="calm", emotion="bitter")
+            a, c = frames(held, 1.5)[21:], frames(free, 1.5)[21:]      # from 0.7 s
+            for name in ("leanSide", "twist", "pelvisSide"):
+                self.assertLess(max(abs(y[name] - x[name]) for x, y in zip(a, a[1:])), 1e-9, (who, g, name))
+            self.assertGreater(max(abs(y["twist"] - x["twist"]) for x, y in zip(c, c[1:])), 1e-5, (who, "it sways when not held"))
 
     def test_the_same_night_plays_the_same_and_a_track_continues_where_it_stopped(self):
         one, two, three = body.Body("lucia", 4), body.Body("lucia", 4), body.Body("lucia", 5)
         for b in (one, two, three):
             b.react(register="evasive", emotion="guarded", gesture="touch_earring")
-        self.assertEqual(one.chunk(1.0).frames + one.chunk(1.0).frames, two.chunk(2.0).frames)
-        self.assertNotEqual(two.chunk(20.0).frames, three.chunk(2.0).frames + three.chunk(20.0).frames[:540])
+        same = two.chunk(22.0).frames
+        self.assertEqual(one.chunk(1.0).frames + one.chunk(1.0).frames + one.chunk(20.0).frames, same)
+        self.assertNotEqual(three.chunk(22.0).frames, same)            # another night, another seed: not the same waiting
 
     def test_listening_leans_in_and_being_left_alone_sits_back(self):
         for who in WHO:
@@ -283,8 +362,6 @@ class Props(unittest.TestCase):
             got = self.play(b, g)
             self.assertTrue(all(f["cigOut"] == 1.0 and f["ember"] == 0.0 and f["smoke"] == 0.0 for f in got), g)
             self.assertTrue(all(f["R_mouth_r"] == 0.0 and f["R_ashtray"] == 0.0 for f in got), (g, "no cigarette to smoke"))
-        for _ in range(40):                                            # nor does he drag on it while waiting
-            self.assertTrue(all(f["R_mouth_r"] == 0.0 for f in frames(b, 10.0)))
         got = self.play(b, "light_cigarette")
         self.assertEqual(got[-1]["cigOut"], 0.0)
         self.assertGreater(max(f["flame"] for f in got), 0.9)
@@ -331,6 +408,19 @@ class Talking(unittest.TestCase):
             moved = max(abs(f[f"R_{p}"] - got[0][f"R_{p}"]) for f in got for p in body.ANCHORS[who]["R"])
             self.assertEqual(moved > 0.5, who == "nico", who)
             self.assertAlmostEqual(frames(b, 3.0)[-1].get("R_talk", 0.0), 0.0, 3, who)       # and it comes home when he stops
+
+    def test_a_stressed_word_is_marked_when_it_is_spoken(self):
+        """Told when the clip starts, the body leans on the stress at that moment, not when it heard of it."""
+        b, quiet = body.Body("nico", 3), body.Body("nico", 3)
+        for x in (b, quiet):
+            x.react(register="calm", emotion="calm")
+        b.speaking(2.0, [0.5], at=b.t + 1.0)                            # the clip starts in a second; the stress is half a second in
+        got, base = frames(b, 3.0), frames(quiet, 3.0)
+        diff = [abs(x["leanFwd"] - y["leanFwd"]) for x, y in zip(got, base)]
+        self.assertEqual(max(diff[:44]), 0.0)                          # nothing before 1.5 s
+        self.assertGreater(max(diff[45:54]), 0.02)                     # the mark, at 1.5 s
+        self.assertEqual(got[15]["R_talk"], 0.0)                       # and his hand waits for the words
+        self.assertGreater(got[50]["R_talk"], 0.5)
 
     def test_a_cornered_man_keeps_his_hands_to_himself(self):
         for register in ("caught", "cracking"):
@@ -417,6 +507,56 @@ class Pipeline(unittest.TestCase):
         ear = track.channels.index("R_ear")
         self.assertGreater(max(f[ear] for f in track.frames), 0.95)    # her hand is at her earring inside the first two seconds
         self.assertGreater(p.bodies["lucia"].talk_until, 0.0)          # and the body knows she spoke
+
+    def test_each_clip_brings_the_body_made_again_from_where_the_game_is(self):
+        p = self.pipeline()
+        events = list(p.turn("nico", "Good evening. Tell me about the perfume."))
+        says = [e for e in events if e["type"] == "say" and e.get("audio")]
+        self.assertTrue(says)
+        for say in says:
+            self.assertTrue(say["body"]["flush"])
+            self.assertEqual(len(say["body"]["curves"]), 60 * say["body"]["count"] * 2)
+
+    def test_what_the_model_picks_cannot_replay_the_tell_or_play_an_admissions_gesture(self):
+        """The tags of an answer: a changed emotion alone must not send the cue's gesture to the body
+        a second time, and a gesture the rules keep for a beat is not played at all."""
+        class Fake:                                                    # an engine that says what it is told to
+            provider = type("P", (), {"watchers": {}})()
+            busy = threading.RLock()
+
+            def __init__(self, events):
+                self.events = events
+
+            def turn(self, suspect, text, present):
+                yield from self.events
+        beat = {"type": "beat", "register": "evasive", "emotion": "guarded", "gesture": "touch_earring", "pause_ms": 350, "tell": True}
+        for tags, played in (({"emotion": "amused", "gesture": "touch_earring"}, None), ({"emotion": "guarded", "gesture": "smooth_gown"}, "smooth_gown")):
+            p = VoicePipeline(Fake([beat, {"type": "tags", **tags}, {"type": "done"}]), tts.make("mock"))
+            seen = []
+            real = p.bodies["lucia"].react
+            p.bodies["lucia"].react = lambda **kw: (seen.append(kw.get("gesture")), real(**kw))[1]
+            list(p.turn("lucia", "x"))
+            self.assertEqual(seen, ["touch_earring", played], tags)
+        p = VoicePipeline(Fake([dict(beat, gesture="bite_nail"), {"type": "tags", "emotion": "furious", "gesture": "throw_letter"}, {"type": "done"}]), tts.make("mock"))
+        list(p.turn("nico", "Throw the letter down."))
+        self.assertEqual(p.bodies["nico"].kept["letterDown"], 0.0)
+        p.bodies["nico"].chunk(5.0)
+        self.assertEqual(p.bodies["nico"].kept["letterDown"], 0.0)
+
+    def test_a_replacing_track_goes_back_by_the_clock(self):
+        p, now = self.pipeline(), [100.0]
+        p.clock = lambda: now[0]
+        p._body("lucia", 2.0, flush=True, register="evasive", emotion="guarded", gesture="touch_earring")
+        self.assertAlmostEqual(p.bodies["lucia"].t, 2.0)
+        now[0] += 1.0                                                  # a second has been shown
+        p._body("lucia", 2.0, flush=True, emotion="amused")
+        self.assertAlmostEqual(p.bodies["lucia"].t, 3.0, delta=0.11)   # back to 1 s, and two more made
+        now[0] += 0.5
+        p._body("lucia", 2.0)                                          # more of the same track: nothing goes back
+        self.assertAlmostEqual(p.bodies["lucia"].t, 5.0, delta=0.11)
+        now[0] += 60.0                                                 # the game stopped asking for a minute
+        p._body("lucia", 2.0, flush=True, emotion="cold")
+        self.assertAlmostEqual(p.bodies["lucia"].t, 7.0, delta=0.11)   # it cannot have shown more than was made
 
     def test_more_body_is_there_for_the_asking_alone_or_with_the_face(self):
         p = self.pipeline()

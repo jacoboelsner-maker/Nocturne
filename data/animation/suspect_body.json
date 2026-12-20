@@ -67,7 +67,6 @@
     "touch_earring": {
      "body": true,
      "face": true,
-     "tell": true,
      "seconds": 1.75,
      "hands": [
       "R"
@@ -79,7 +78,6 @@
     "still": {
      "body": true,
      "face": true,
-     "tell": false,
      "seconds": 2.2,
      "hands": [],
      "places": []
@@ -87,7 +85,6 @@
     "look_away": {
      "body": true,
      "face": true,
-     "tell": false,
      "seconds": 2.1,
      "hands": [],
      "places": []
@@ -95,7 +92,6 @@
     "glance_door": {
      "body": true,
      "face": true,
-     "tell": false,
      "seconds": 1.1,
      "hands": [],
      "places": []
@@ -103,7 +99,6 @@
     "smooth_gown": {
      "body": true,
      "face": false,
-     "tell": false,
      "seconds": 1.8,
      "hands": [
       "R"
@@ -116,7 +111,6 @@
     "half_smile": {
      "body": false,
      "face": true,
-     "tell": false,
      "seconds": 0.0,
      "hands": [],
      "places": []
@@ -124,7 +118,6 @@
     "tilt_head": {
      "body": true,
      "face": true,
-     "tell": false,
      "seconds": 2.15,
      "hands": [],
      "places": []
@@ -132,7 +125,6 @@
     "glance_terrace": {
      "body": true,
      "face": true,
-     "tell": true,
      "seconds": 1.15,
      "hands": [],
      "places": []
@@ -140,7 +132,6 @@
     "quick_smile": {
      "body": false,
      "face": true,
-     "tell": true,
      "seconds": 0.0,
      "hands": [],
      "places": []
@@ -148,7 +139,6 @@
     "lower_hand": {
      "body": true,
      "face": false,
-     "tell": false,
      "seconds": 2.7,
      "hands": [
       "L",
@@ -159,7 +149,6 @@
     "level_stare": {
      "body": true,
      "face": true,
-     "tell": false,
      "seconds": 2.6,
      "hands": [],
      "places": []
@@ -229,7 +218,6 @@
     "rub_fingertips": {
      "body": true,
      "face": true,
-     "tell": true,
      "seconds": 1.95,
      "hands": [
       "R"
@@ -241,7 +229,6 @@
     "meet_eyes": {
      "body": true,
      "face": true,
-     "tell": false,
      "seconds": 2.6,
      "hands": [],
      "places": []
@@ -249,7 +236,6 @@
     "throw_letter": {
      "body": true,
      "face": true,
-     "tell": false,
      "seconds": 1.45,
      "hands": [
       "R"
@@ -262,7 +248,6 @@
     "smell_eyes_closed": {
      "body": true,
      "face": true,
-     "tell": false,
      "seconds": 3.1,
      "hands": [
       "R"
@@ -274,7 +259,6 @@
     "show_wrists": {
      "body": true,
      "face": true,
-     "tell": false,
      "seconds": 2.7,
      "hands": [
       "L",
@@ -288,7 +272,6 @@
     "bite_nail": {
      "body": true,
      "face": true,
-     "tell": false,
      "seconds": 1.6,
      "hands": [
       "R"
@@ -300,7 +283,6 @@
     "sniff_air": {
      "body": true,
      "face": true,
-     "tell": false,
      "seconds": 0.9,
      "hands": [],
      "places": []
@@ -308,7 +290,6 @@
     "lean_in": {
      "body": true,
      "face": true,
-     "tell": false,
      "seconds": 2.7,
      "hands": [],
      "places": []
@@ -316,7 +297,6 @@
     "look_floor": {
      "body": true,
      "face": true,
-     "tell": true,
      "seconds": 1.9,
      "hands": [],
      "places": []
@@ -324,7 +304,6 @@
     "step_forward": {
      "body": true,
      "face": true,
-     "tell": false,
      "seconds": 2.4,
      "hands": [],
      "places": []
@@ -332,7 +311,6 @@
     "freeze": {
      "body": true,
      "face": true,
-     "tell": false,
      "seconds": 1.6,
      "hands": [],
      "places": []
@@ -340,7 +318,6 @@
     "quick_look_up": {
      "body": true,
      "face": true,
-     "tell": false,
      "seconds": 0.73,
      "hands": [],
      "places": []
@@ -348,7 +325,6 @@
     "hands_still": {
      "body": true,
      "face": false,
-     "tell": false,
      "seconds": 3.0,
      "hands": [
       "L",
@@ -359,7 +335,6 @@
     "close_eyes": {
      "body": true,
      "face": true,
-     "tell": false,
      "seconds": 2.2,
      "hands": [],
      "places": []
@@ -438,7 +413,6 @@
     "reach_lighter": {
      "body": true,
      "face": true,
-     "tell": true,
      "seconds": 1.4,
      "hands": [
       "L"
@@ -450,7 +424,6 @@
     "exhale_smoke": {
      "body": true,
      "face": true,
-     "tell": false,
      "seconds": 3.0,
      "hands": [
       "R"
@@ -462,7 +435,6 @@
     "shrug": {
      "body": true,
      "face": true,
-     "tell": false,
      "seconds": 0.9,
      "hands": [],
      "places": []
@@ -470,7 +442,6 @@
     "stub_cigarette": {
      "body": true,
      "face": true,
-     "tell": false,
      "seconds": 2.5,
      "hands": [
       "R"
@@ -482,7 +453,6 @@
     "still": {
      "body": true,
      "face": true,
-     "tell": false,
      "seconds": 2.2,
      "hands": [],
      "places": []
@@ -490,7 +460,6 @@
     "turn_lighter": {
      "body": true,
      "face": false,
-     "tell": false,
      "seconds": 1.6,
      "hands": [],
      "places": []
@@ -498,7 +467,6 @@
     "light_cigarette": {
      "body": true,
      "face": false,
-     "tell": false,
      "seconds": 3.4,
      "hands": [
       "L",
@@ -512,7 +480,6 @@
     "small_smile": {
      "body": false,
      "face": true,
-     "tell": false,
      "seconds": 0.0,
      "hands": [],
      "places": []
@@ -520,7 +487,6 @@
     "hold_smile": {
      "body": false,
      "face": true,
-     "tell": true,
      "seconds": 0.0,
      "hands": [],
      "places": []
@@ -528,7 +494,6 @@
     "tap_ash": {
      "body": true,
      "face": false,
-     "tell": false,
      "seconds": 1.5,
      "hands": [
       "R"
@@ -540,7 +505,6 @@
     "open_hand": {
      "body": true,
      "face": false,
-     "tell": false,
      "seconds": 2.0,
      "hands": [
       "R"
@@ -552,7 +516,6 @@
     "set_down_lighter": {
      "body": true,
      "face": true,
-     "tell": false,
      "seconds": 1.5,
      "hands": [
       "L"
@@ -563,7 +526,6 @@
     }
    },
    "fidgets": [
-    "drag",
     "settle",
     "sigh"
    ]
@@ -577,7 +539,7 @@
    "FootTargetL": "Vector, cs",
    "FootTargetR": "Vector, cs",
    "KneeTarget": "Vector, cs",
-   "FootAlpha": "Float: 1 for a seated suspect; for Nico 1 while pelvisFwd, pelvisSide or stepR is not zero, else 0",
+   "FootAlpha": "Float: 1, always. The feet are held where they stand or rest",
    "LeanFwd": "Float, degrees",
    "LeanSide": "Float, degrees",
    "Twist": "Float, degrees",
@@ -758,7 +720,8 @@
    "PelvisOffset = (seated: the Seat_ mark minus where the idle has the pelvis, read once at BeginPlay) + forward * pelvisFwd + left * pelvisSide.",
    "FootTarget: seated, the Foot_ marks. Standing, where the idle has each foot at BeginPlay; the right one moved forward by stepR * step_cm and lifted by 5 * sin(pi * stepR) cm.",
    "Props: a prop is in its hand while its curve is below 0.5, otherwise at its Prop_ mark. lighterTurn turns the lighter once end over end (0 and 1 are the same way up). flame, ember and smoke are levels 0..1 for the lighter's flame, the cigarette's glow and a breath of smoke.",
-   "When less than half a second of body is left, GET /face?game=..&suspect=..&ms=2000&body=1 and append both tracks. A `body` on a beat or tags (flush) replaces the track and sets BodyStart to now.",
+   "When less than half a second of body is left, GET /face?game=..&suspect=..&ms=2000&body=1 and append both tracks. Ask then and not sooner: the helper works out what the game has shown from the clock.",
+   "A `body` on any event (a beat, a say, tags) has flush true: it replaces the track and sets BodyStart to now. It was made from the moment the game had reached, so the join does not jump.",
    "On opening an interview call /face once with &attend=1, on closing it with &attend=0."
   ]
  },

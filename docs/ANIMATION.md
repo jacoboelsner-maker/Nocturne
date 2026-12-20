@@ -13,8 +13,8 @@ whether a spine bends the right way round, and how any of it looks are for the P
 
 | Piece | File | Proven by |
 |---|---|---|
-| The body engine | `tools/suspect_voice/body.py` | `tests/test_suspect_body.py`, 37 tests |
-| Sent with the voice and face | `tools/suspect_voice/pipeline.py`, `server.py` (`/body`, `/face?body=1`) | the same file |
+| The body engine | `tools/suspect_voice/body.py` | `tests/test_suspect_body.py`, 46 tests |
+| Sent with the voice and face | `tools/suspect_voice/pipeline.py`, `server.py` (`body` on `beat`, `say` and `tags`; `/body`, `/face?body=1`) | the same file |
 | Everything Unreal needs, as data | `data/animation/suspect_body.json` (written by `python -m tools.suspect_voice.body_doc`) | a test compares it with the code |
 | Where hands, hips and feet go | `tools/unreal/body_values.py` | `tests/animation/test_animation.py`, 13 dry-run checks, in CI through `tests/test_scene_dry_runs.py` |
 | Editor scripts | `tools/unreal/probe_body_anim.py` (read-only), `build_suspect_anim.py` | the same dry run |
@@ -69,11 +69,11 @@ this suspect (`attend`), and when the suspect is speaking and where the stressed
 
 | State | What the body does |
 |---|---|
-| Left alone | sits back, sways a little, a small movement now and then (a settle, a sigh; Enzo draws on his cigarette) |
+| Left alone | sits back, sways a little, a small movement now and then (a settle, a sigh, a shift of weight). Enzo does not draw on his cigarette while waiting: smoke is what he does when caught |
 | Listening | leans in a few degrees, fidgets far less |
-| The beat lands | the flinch (shoulders, a caught breath) scaled by how much each of them lets show: Nico all of it, Lucia about half, Enzo a quarter. Then the written gesture, inside the written pause, before the first word |
-| Speaking | marks stressed words: Nico with his whole body and a talking hand, Lucia a little, Enzo almost not at all. Cornered, Nico's hands stay down |
-| `still`, `freeze`, `level_stare`, `meet_eyes`, `hands_still` | nothing below the neck moves |
+| The beat lands | the flinch (shoulders, a caught breath) scaled by how much each of them lets show: Nico all of it, Lucia about half, Enzo a quarter. The written gesture begins with it, and is under way within half a second, before any model has answered. It is not always finished inside the written pause: Lucia's hand reaches the pearl about half a second after the beat, and her pause is 350 ms |
+| Speaking | marks stressed words where they are spoken: each `say` tells the body when its clip will be heard and brings the track made again from there. Nico with his whole body and a talking hand, Lucia a little, Enzo almost not at all. Cornered, Nico's hands stay down. A written line spoken through `/say` has no clock to go by, so its marks are approximate |
+| `still`, `freeze`, `level_stare`, `meet_eyes`, `hands_still` | the sway, the fidgets and the talking hand stop dead. A hand already on its way finishes its move |
 
 ## 4. The gestures
 
@@ -114,6 +114,11 @@ hand's places into a target and an alpha (`body.hand_target()` is the reference)
 show or move the props. It asks for more track with the face's own call: `GET /face?...&body=1` returns both, so the
 two never drift. `&attend=1` when an interview opens, `&attend=0` when it closes.
 
+**Replacing the track.** A `body` on a `beat`, a `say` or `tags` replaces what the game holds. The helper makes the
+track up to two seconds ahead, so before it makes a replacement it goes back to the moment the game has reached, by
+the clock (`Body.rewind`, `VoicePipeline._body`): the new track starts where the hands are on screen. For that to hold
+the game must start playing a track when it arrives and ask for more only when under half a second is left.
+
 **The lip sync** is unchanged: the mouth and face curves and the MetaHuman curve each one drives are listed in the
 same data file under `face`, so step 11 of VOICE_PIPELINE.md can be wired from data instead of from a table in prose.
 
@@ -145,7 +150,7 @@ same data file under `face`, so step 11 of VOICE_PIPELINE.md can be wired from d
 ## 8. Rules, and where each is checked
 
 1. **The camera reads none of this.** A tell that moved the camera would make it a lie detector (CAMERA.md 2.2). `director.py` does not import the voice package and the grammar names no gesture or body curve (test).
-2. **A tell is only seen when the engine names it.** Ten minutes of each suspect waiting, listening, talking and flinching with no gesture named: the place and the fingers of the tell are never used. No fidget is written with them (tests).
+2. **A tell is only seen when the rules name it, on a beat.** The model's own choice of gesture (its tags) reaches the body only if it is an everyday one: never a tell, never an admission's gesture, never one that changes a prop for the night (`body.from_tags`), so nobody can talk Nico into throwing his letter down or Enzo into putting his cigarette out early. A changed emotion alone does not play the gesture twice. Ten minutes of each suspect waiting, listening, talking and flinching with no gesture named: the place and the fingers of the tell are never used, and no fidget is written with them (tests). **The face is not filtered this way yet**: its share of a tell can still come from the model's tags, as before this work (`pipeline.py`, the `tags` branch).
 3. **The body cannot know who is lying.** It is told what the face is told and imports nothing of the engine (test).
 4. **Lucia's hand goes to her earring for one reason.** No other gesture of hers uses that place (test).
 5. **Nobody but Enzo has a flame** (CLOSEUPS.md, the lighter is how Lucia knew him): only his track has the curve (test).
@@ -168,6 +173,8 @@ same data file under `face`, so step 11 of VOICE_PIPELINE.md can be wired from d
 ## 10. Known limits
 
 - A stubbed cigarette and a set-down lighter are remembered by the helper, not in the save: after Continue, Enzo has both in hand again.
+- When he lights another after E4, `cigOut` falls in a tenth of a second: the stubbed cigarette would jump from the ashtray to his hand. The prop needs a second cigarette, or the stub left in the dish.
+- The face track is still replaced without going back (it was built that way before this work), so the eyes can jump at a join where the hands no longer do.
 - The idle underneath is a standing one. Seated, the upper body keeps a standing person's small sway, which may read as restless.
 - Fingers are two numbers a hand. A hand that should hold a cigarette between two fingers needs the finger poses pack or a hand-made pose.
 - The legs of a seated suspect are wherever the IK puts them. Lucia's gown hides most of it; Enzo's trousers will not.

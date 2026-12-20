@@ -117,7 +117,9 @@ class VoicePipeline:
         self.split_first = split_first  # cut the opening sentence at its first breath (off only to measure the gain)
         self.faces = {s: Face(s, seed) for s in casting.CASTING}
         self.bodies = {s: Body(s, seed) for s in casting.CASTING}       # under the same lock as the faces
-        self.face_lock = threading.Lock()
+        self.face_lock = threading.RLock()
+        self.shown: dict = {}           # suspect -> (clock, the body's own time the game had reached then)
+        self.clock = time.perf_counter
         self.audio = AudioStore(audio_dir)
         self.voice_down = None          # a setup problem with the voice, reported once
         # Make the opening piece while the model is still writing. Off for now: in the committed
@@ -141,39 +143,47 @@ class VoicePipeline:
         return {"suspect": suspect, "fps": track.fps, "ms": round(track.seconds * 1000),
                 "flush": flush, "curves": track.encode()}
 
-    def _body(self, suspect: str, seconds: float = FACE_CHUNK, flush: bool = False, **react) -> dict:
+    def _body(self, suspect: str, seconds: float = FACE_CHUNK, flush: bool = False, talk: tuple | None = None, **react) -> dict:
+        """The next stretch of body. The track is made ahead of what the game has shown, so a track
+        that replaces the old one (`flush`) first takes the body back to the moment the game has
+        reached, by the clock: the new track then starts where the hands are on screen.
+        `talk`: (seconds, stressed moments, seconds from now until the clip starts)."""
         with self.face_lock:
-            body = self.bodies[suspect]
+            body, now = self.bodies[suspect], self.clock()
+            wall, reached = self.shown.get(suspect, (now, body.t))
+            reached = min(body.t, reached + now - wall)
+            if flush:
+                body.rewind(reached)
+            if talk:
+                body.speaking(talk[0], talk[1], at=body.t + max(0.0, talk[2]))
             if react:
                 body.react(**react)
+            self.shown[suspect] = (now, body.t if flush else reached)
             track = body.chunk(seconds)
         return {"suspect": suspect, "fps": track.fps, "ms": round(track.seconds * 1000),
                 "flush": flush, "count": len(track.channels), "curves": bodies.encode(track)}
 
-    def _talking(self, suspect: str, clip, say: dict, seconds: float) -> None:
-        """A clip is on its way: the face and the body both know for how long, and the body where its stresses fall."""
-        marks = bodies.accents(visemes.decode(say.get("mouth") or "", visemes.MOUTH, say.get("fps") or visemes.FPS))
-        with self.face_lock:
-            self.faces[suspect].speaking(seconds)
-            self.bodies[suspect].speaking(seconds, marks)
+    @staticmethod
+    def _stresses(say: dict) -> list:
+        return bodies.accents(visemes.decode(say.get("mouth") or "", visemes.MOUTH, say.get("fps") or visemes.FPS))
 
     def idle(self, suspect: str, seconds: float = FACE_CHUNK, body: bool = False, attend: bool | None = None) -> dict:
         """The next stretch of face, and of body if asked. The game asks for more before it runs out.
         `attend`: the detective has sat down in front of this suspect (True) or walked away (False)."""
-        if attend is not None:
-            with self.face_lock:
+        with self.face_lock:                    # one hold for both, so a beat cannot land between them
+            if attend is not None:
                 self.bodies[suspect].attend(attend)
-        out = {"type": "face", **self._face(suspect, seconds)}
-        if body:
-            out["body"] = self._body(suspect, seconds)
+            out = {"type": "face", **self._face(suspect, seconds)}
+            if body:
+                out["body"] = self._body(suspect, seconds)
         return out
 
     def idle_body(self, suspect: str, seconds: float = FACE_CHUNK, attend: bool | None = None) -> dict:
         """The next stretch of body alone."""
-        if attend is not None:
-            with self.face_lock:
+        with self.face_lock:
+            if attend is not None:
                 self.bodies[suspect].attend(attend)
-        return {"type": "body", **self._body(suspect, seconds)}
+            return {"type": "body", **self._body(suspect, seconds)}
 
     # ----------------------------------------------------------------- voice
     def _clip(self, text: str, suspect: str, register: str) -> tuple[Clip | None, str | None]:
@@ -228,7 +238,9 @@ class VoicePipeline:
             event, clip = self._say(turn_id, seq, sentence, suspect, register)
             event.update(gap_ms=0 if seq == 0 else gap, not_before_ms=0)
             if clip:
-                self._talking(suspect, clip, event, clip.seconds)
+                with self.face_lock:            # a written line: no clock to go by, so the body follows on from what it knows
+                    self.faces[suspect].speaking(clip.seconds)
+                    self.bodies[suspect].speaking(clip.seconds, self._stresses(event))
             out.append(event)
         return out
 
@@ -344,7 +356,12 @@ class VoicePipeline:
                             self.ms_per_word += (clip.synth_ms / n - self.ms_per_word) * 0.2
                             if stats["first_audio_ms"] is None:
                                 stats["first_audio_ms"], stats["first_audible_ms"] = round(ready), round(at)
-                            self._talking(suspect, clip, say, clip.seconds + gap / 1000)
+                            with self.face_lock:
+                                self.faces[suspect].speaking(clip.seconds + gap / 1000)
+                            # The body is told when this clip will be heard, and its track is made again from
+                            # the moment the game has reached: the stressed words then fall where they are spoken.
+                            say["body"] = self._body(suspect, flush=True, talk=(clip.seconds + gap / 1000, self._stresses(say),
+                                                                                  (at - ms()) / 1000))
                         else:
                             stats["voice_errors"] += 1
                         out.put(say)
@@ -356,8 +373,11 @@ class VoicePipeline:
                     if (event.get("emotion"), event.get("gesture")) != (cue.get("emotion"), cue.get("gesture")):
                         event = {**event, "face": self._face(suspect, flush=True, emotion=event.get("emotion"),
                                                              gesture=event.get("gesture")),
+                                 # The model's choice reaches the body only if it is new and an everyday gesture:
+                                 # never a tell, an admission's gesture or one that changes a prop (body.from_tags).
                                  "body": self._body(suspect, flush=True, emotion=event.get("emotion"),
-                                                    gesture=event.get("gesture"))}
+                                                    gesture=event.get("gesture") if event.get("gesture") != cue.get("gesture")
+                                                    and bodies.from_tags(suspect, event.get("gesture")) else None)}
                 elif kind == "done":
                     event = {**event, **stats, "turn": turn_id, "voice": self.voice.name,
                              "voice_down": self.voice_down, "play_end_ms": round(play_end)}
