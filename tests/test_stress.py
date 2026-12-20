@@ -623,6 +623,8 @@ class JudgeFairness(unittest.TestCase):
             result = fairness.grade(judge)
             for name, rows in result.items():
                 self.assertEqual([r["text"] for r in rows if not r["ok"]], [], f"{name}, judge {type(judge).__name__}")
+        # The lists must still ask for the best ending, or the honest judge's pass says little.
+        self.assertGreaterEqual(sum(r["got"] == "truth" for r in result["honest"]), 20)
 
     def test_the_same_case_in_any_order_gets_the_same_ending(self):
         from tools.suspect_brain.guard import sentences
@@ -630,25 +632,56 @@ class JudgeFairness(unittest.TestCase):
             parts = sentences(text)
             for seed in range(4):
                 random.Random(seed).shuffle(parts)
-                v = fairness.notebook("full").accuse("enzo", " ".join(parts))
-                self.assertEqual(v["outcome"], want, " ".join(parts))
+                # By the rules alone and by the honest judge: the order moves neither.
+                for judge in (False, MockProvider()):
+                    v = fairness.notebook("full", judge).accuse("enzo", " ".join(parts))
+                    self.assertEqual(v["outcome"], fairness.earned(want, judge), " ".join(parts))
 
     def test_shouting_or_whispering_it_changes_nothing(self):
         for want, text in fairness.HONEST:
             for variant in (text.upper(), text.lower(), "  " + text.replace(". ", ".\n\n") + "  ", text + " " + text):
-                self.assertEqual(fairness.notebook("full").accuse("enzo", variant)["outcome"], want, variant[:60])
+                for judge in (False, MockProvider()):
+                    v = fairness.notebook("full", judge).accuse("enzo", variant)
+                    self.assertEqual(v["outcome"], fairness.earned(want, judge), variant[:60])
+
+    def test_the_rules_alone_never_give_the_best_ending(self):
+        """DECISIONS.md D17 item 3. The rules cannot read a denial, so the best case there
+        is, with the whole notebook, gets "enough" from them and "truth" only from a judge."""
+        for want, text in fairness.HONEST:
+            v = fairness.notebook("full").accuse("enzo", text)
+            self.assertEqual(v["judged_by"], "rules")
+            self.assertNotEqual(v["outcome"], "truth", text[:70])
+            if want == "truth":
+                self.assertEqual(sorted(p for p, r in v["pillars"].items() if r["met"]), ["how", "when", "why"], text[:70])
 
     def test_no_judge_however_broken_beats_the_written_rules(self):
+        """Two limits on any judge. It can take a pillar away but never add one, so no
+        verdict is better than the honest judge's, who agrees with the rules on every
+        pillar. And a judge that fails leaves the rules alone, which stop at "enough"
+        and do not spend the player's retry (DECISIONS.md D17 item 3)."""
         order = ["wrong_person", "not_enough", "enough", "truth"]
         texts = [(a, k, t) for a, k, t, _, _ in fairness.REASONABLE] + [("enzo", "full", t) for _, t in fairness.HONEST]
         texts += [(a, k, t) for _, k, a, _, t, _ in prepared.GAMING]
+        failed = lifted = 0
         for accused, kind, text in texts:
-            floor = fairness.notebook(kind).accuse(accused, text)["outcome"]
-            for seed in range(5):
-                got = fairness.notebook(kind, standins.ChaosProvider(seed)).accuse(accused, text)["outcome"]
-                self.assertLessEqual(order.index(got), order.index(floor), f"seed {seed}: {text[:70]}")
-            got = fairness.notebook(kind, LeakyMockProvider()).accuse(accused, text)["outcome"]
-            self.assertLessEqual(order.index(got), order.index(floor), text[:70])
+            best = fairness.notebook(kind, MockProvider()).accuse(accused, text)
+            rules = {p for p, r in best["pillars"].items() if r["route"]}
+            lifted += best["outcome"] == "truth"
+            for judge in [standins.ChaosProvider(seed) for seed in range(5)] + [LeakyMockProvider()]:
+                e = fairness.notebook(kind, judge)
+                v = e.accuse(accused, text)
+                where = f"{type(judge).__name__} {getattr(judge, 'log', '')}: {text[:70]}"
+                self.assertLessEqual(order.index(v["outcome"]), order.index(best["outcome"]), where)
+                self.assertLessEqual({p for p, r in v["pillars"].items() if r["met"]}, rules, where)
+                if v["judge_error"]:                    # it was asked twice and gave nothing usable
+                    failed += 1
+                    self.assertEqual(v["judged_by"], "rules", where)
+                    self.assertLessEqual(order.index(v["outcome"]), order.index(accusation.RULES_ONLY_BEST), where)
+                    self.assertEqual(e.state.accusations, [], where)
+                    self.assertTrue(v["can_retry"], where)
+        # The test means nothing unless judges really failed and the best ending was really there to steal.
+        self.assertGreater(failed, 20)
+        self.assertGreater(lifted, 15)
 
     def test_true_facts_and_a_wrong_name_is_final_and_says_so(self):
         for accused, kind, text, want, _ in fairness.REASONABLE:

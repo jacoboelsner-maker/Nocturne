@@ -75,8 +75,10 @@
     (`TextBlock.SetText` (`self.Result`) (`KismetTextLibrary.Conv_StringToText` (`KismetStringLibrary.Concat_StrStr` "New in the notebook:  " (`KismetArrayLibrary.Array_Get` lf 3))))
     (set `self.SelA` "")
     (set `self.SelB` "")
+    (`GameplayStatics.PlaySound2D` :`Sound` "/Game/Nocturne/Audio/Stingers/ST_Connect_Good.ST_Connect_Good")
     (`self.Refresh`)
     (else
+      (`GameplayStatics.PlaySound2D` :`Sound` "/Game/Nocturne/Audio/Stingers/ST_Connect_None.ST_Connect_None")
       (`TextBlock.SetText` (`self.Result`) "Those two lines do not connect."))))
 
 (event `self.BtnShow.OnClicked`
@@ -87,6 +89,7 @@
 
 (event `ShowToast`
   (params (Message :type String))
+  (`GameplayStatics.PlaySound2D` :`Sound` "/Game/Nocturne/Audio/Stingers/ST_Note_01.ST_Note_01")   ; a new line in the notebook (AUDIO_MAP section 4)
   (`TextBlock.SetText` (`self.Toast`) (`KismetTextLibrary.Conv_StringToText` Message))
   (if (`Widget.IsVisible` (`self.Panel`))
     (`self.Refresh`))

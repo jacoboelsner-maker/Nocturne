@@ -5,6 +5,11 @@
 
 (event `Show`
   (params (Title :type String) (Body :type String) (bRetry :type Boolean))
+  ; docs/AUDIO_MAP.md section 4: the verdict stinger
+  (if (`KismetStringLibrary.EqualEqual_StrStr` Title "The truth")
+    (`GameplayStatics.PlaySound2D` :`Sound` "/Game/Nocturne/Audio/Stingers/ST_Verdict_Right.ST_Verdict_Right")
+    (else
+      (`GameplayStatics.PlaySound2D` :`Sound` "/Game/Nocturne/Audio/Stingers/ST_Verdict_Wrong.ST_Verdict_Wrong")))
   (`TextBlock.SetText` (`self.EndTitle`) (`KismetTextLibrary.Conv_StringToText` Title))
   (`TextBlock.SetText` (`self.EndText`) (`KismetTextLibrary.Conv_StringToText` Body))
   (if bRetry

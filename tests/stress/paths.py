@@ -33,11 +33,14 @@ ORDER = ["not_enough", "enough", "truth"]
 
 
 def best_outcome(state: GameState) -> dict:
-    """The best verdict the rules would give this notebook, arguing every route it holds."""
+    """The best verdict this notebook can reach, arguing every route it holds.
+    The honest stand-in judges, and it only repeats what the written rules found, so
+    the answer is still the rules' own. With no judge at all the rules stop at
+    "enough" (DECISIONS.md D17 item 3) and no notebook could ever show "truth"."""
     held = [r["id"] for p in accusation.PILLARS.values() for r in p["routes"] if accusation._held(state, r["needs"])]
     trial = GameState.from_dict(state.to_dict())
     trial.accusations = []
-    v = accusation.accuse(trial, "enzo", "It was Enzo. " + " ".join(SAY[r] for r in held), provider=None)
+    v = accusation.accuse(trial, "enzo", "It was Enzo. " + " ".join(SAY[r] for r in held), provider=MockProvider())
     return {"outcome": v["outcome"] if v["ok"] else "not_enough",
             "pillars": [p for p, r in v["pillars"].items() if r["met"]] if v["ok"] else []}
 
@@ -108,7 +111,7 @@ def _replay(actions: list[dict], target: int) -> list[dict] | None:
 
 
 def shortest(target: str = "enough", seeds: int = 12) -> list[dict]:
-    """A short list of actions from the opening to this ending, by the written rules.
+    """A short list of actions from the opening to this ending, as best_outcome reads it.
     Found by playing the whole case, then dropping every action the ending does not
     need, over several orders of play. The graph only ever adds, so what is left is a
     way through that cannot lose a step; it is short, though not proven the shortest."""

@@ -16,6 +16,7 @@
   (bind ai_req (`HttpRequestProxyObject.CreateHttpRequestProxyObject` "http://127.0.0.1:8765/bp/ai" "GET" (make `HttpHeader`) ""))
   (set `self.Request` ai_req)
   (add `HttpRequestProxyObject.OnRequestComplete` ai_req (delegate `OnAiStatus`))
+  (`GameplayStatics.PlaySound2D` :`Sound` "/Game/Nocturne/Audio/Music/MU_Salone_2310.MU_Salone_2310")   ; the salon's music, looping (AUDIO_MAP section 3)
   (`self.WatchEvidence`)   ; from bp_detective.dsl: notes a clue when its examine view opens
   (`self.ShowTitle`))
 
