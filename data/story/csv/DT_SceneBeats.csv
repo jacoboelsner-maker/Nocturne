@@ -15,7 +15,7 @@ OPEN_120,OPENING,12,card,,,,,,,,canon,22:58
 OPEN_130,OPENING,13,stage,,,,,,,,canon,"The parlor. Enzo at the drinks table, pouring. Lucia comes in through the terrace doors. Nico comes in from the garden side, by the hall. Nobody looks at anybody for long."
 OPEN_140,OPENING,14,line,enzo,warm,small_smile,,,,,canon,"There you are. Then we are all here, and it is nearly eleven. Arturo does hate to be discovered late."
 OPEN_150,OPENING,15,line,lucia,amused,quick_smile,,,,,canon,Then let us go and weep over him. I am the widow tonight. I have been practising.
-OPEN_160,OPENING,16,line,nico,bitter,bite_nail,,,,,canon,Let's have it over with.
+OPEN_160,OPENING,16,line,nico,defensive,rub_fingertips,,,,,canon,"Let's go, let's go. Every year the same: he dies, we clap, he bows. Let's have it over with."
 OPEN_170,OPENING,17,card,,,,,,,,canon,23:00
 OPEN_180,OPENING,18,stage,,,,,,,,canon,"The study, by the hall door. The tableau exactly as printed: Arturo Vale slumped across his desk, the red silk scarf at his neck. Slow dolly in. The three guests stop on the threshold as an audience does."
 OPEN_190,OPENING,19,sound,,,,,,,,canon,[Applause]
@@ -29,7 +29,7 @@ OPEN_260,OPENING,26,sound,,,,,,,,canon,[The applause stops]
 OPEN_270,OPENING,27,stage,,,,,,,,canon,The player turns from the desk. The three of them read the detective's face. Hold on each in turn.
 OPEN_280,OPENING,28,line,lucia,afraid,still,,,,,canon,"Why do you look at us like that? Arturo. Arturo, basta."
 OPEN_290,OPENING,29,line,nico,shaken,freeze,,,,,canon,"No. No, no. Nun è possibile."
-OPEN_300,OPENING,30,line,enzo,calm,still,,,,,canon,"Nobody touches him. Nobody touches anything. Come away, all of you."
+OPEN_300,OPENING,30,line,enzo,calm,still,,,,,canon,"Please. Nobody touches him, and nobody touches anything. Come away, all of you."
 OPEN_310,OPENING,31,card,,,,,,,,canon,23:10
 OPEN_320,OPENING,32,stage,,,,,,,,canon,The hall. Enzo turns the key in the study door and puts it in his pocket. Nobody says anything about any other way in.
 OPEN_330,OPENING,33,sound,,,,,,,,canon,[A key turns in a lock]
