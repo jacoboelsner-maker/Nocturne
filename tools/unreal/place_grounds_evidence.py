@@ -59,6 +59,10 @@ def document(cid, name, title, pages, loc, yaw, scale, tex=None):
     if not eal.does_asset_exist(path):
         eal.duplicate_asset(doc_src, path)
     da = unreal.load_asset(path)
+    story = E + 'DA_' + cid                       # the written text, once tools/unreal/import_story.py has run
+    if eal.does_asset_exist(story):
+        sda = unreal.load_asset(story)
+        title = str(sda.get_editor_property('title')); pages = [str(t) for t in sda.get_editor_property('text')]
     da.set_editor_property('title', unreal.Text(title))
     da.set_editor_property('text', [unreal.Text(p) for p in pages])
     da.set_editor_property('use_sounds', False)
