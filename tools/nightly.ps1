@@ -10,7 +10,8 @@
 #   2. In-editor tests through the Nocturne editor: play test, walk test, evidence test,
 #      the 60 fps fly-through, and screenshots of the rooms. Starts the editor if it is not
 #      open and closes it again; leaves an open editor open. Skipped if an agent holds the editor.
-#   3. Packages the Windows Shipping build and a Development build of the same content.
+#   3. Packages the Windows Shipping build and a Development build of the same content, and puts
+#      the conversation helper with its own Python beside the Shipping game (Helper folder).
 #   4. Starts the packaged game, checks it stays up, and measures its frame rate at 1440p.
 #   5. Writes reports\nightly\<date-time>\report.md (and a copy at reports\nightly\latest.md).
 #
@@ -126,6 +127,25 @@ else {
         if (-not $r) { Add-Step $label 'fail' 'The packaging script did not finish.' }
         elseif ($r.ok) { Add-Step $label 'pass' ("{0} MB in {1} minutes: {2}" -f $r.size_mb, $r.minutes, $r.exe) }
         else { Add-Step $label 'fail' ((@($r.errors) | Select-Object -First 3) -join ' | ') }
+        if ($conf -eq 'Shipping' -and $r -and $r.ok) {
+            # The suspects' conversation logic, with its own Python, goes beside the game (decision D20).
+            $hName = 'Conversation helper in the Shipping build'
+            if (-not $python) { $python = Find-Python $engine }
+            if (-not $python) { Add-Step $hName 'not run' 'No Python 3.10 or newer was found on this PC to build it with.' }
+            else {
+                $rest = @(); if ($python.Count -gt 1) { $rest = $python[1..($python.Count - 1)] }
+                $hDir = Split-Path -Parent $r.exe
+                $hOut = @(); $hCode = 1
+                Push-Location $script:NocturneRepo
+                try {
+                    $hOut = @(& $python[0] @rest -m tools.release.bundle_helper --out $hDir | ForEach-Object { Write-Host "   $_"; "$_" })
+                    $hCode = $LASTEXITCODE
+                } catch { $hOut = @("$($_.Exception.Message)") }
+                Pop-Location
+                $hText = (($hOut | Select-Object -First 2) -join ' ').Trim()
+                if ($hCode -eq 0) { Add-Step $hName 'pass' $hText } else { Add-Step $hName 'fail' $hText }
+            }
+        }
     }
 }
 
