@@ -1,5 +1,5 @@
 # Shapes of the parlor props that are modelled by script instead of bought or built from boxes:
-# the mantel candelabra, the coffee table and the radiogram cabinet (tasks M4-10 and M3-06).
+# the mantel candelabra, the coffee table and the radio's cabinet (tasks M4-10 and M3-06).
 # Plain Python and plain numbers, centimetres. No Unreal calls here, so the dry run and the preview
 # renderer read the same shapes that create_prop_meshes.py turns into meshes in the editor.
 # Prepend this file to create_prop_meshes.py.
@@ -35,7 +35,7 @@ REVOLVED = {
     'SM_Parlor_Candle_Taper': [(1.0, 0), (1.0, 0.3), (0.95, 6.0), (0.86, 11.2), (0.7, 11.7), (0.3, 12.0)],
     # A tapered furniture leg, 10 tall; stretched in z to the height wanted
     'SM_Parlor_Leg_Taper': [(1.25, 0), (1.3, 0.1), (2.4, 10.0)],
-    # A radio knob, 2.2 deep: skirt and grip
+    # A small knob, 2.2 deep: skirt and grip (the cabinet's door pulls)
     'SM_Parlor_Knob': [(1.7, 0), (1.7, 0.35), (1.3, 0.5), (1.25, 1.8), (1.05, 2.2)],
 }
 
@@ -43,9 +43,9 @@ REVOLVED = {
 SLABS = {
     'SM_Parlor_CoffeeTop': (_rounded(-40, -60, 40, 60, 10), 2.4),
     'SM_Parlor_CoffeeApron': (_rounded(-36, -56, 36, 56, 7), 4.4),
-    # The radiogram stands against the west wall: local x 0 is the wall side, the front corners are rounded
-    'SM_Parlor_Radiogram_Body': (_rounded(0, -58, 44, 58, 6, (False, True, True, False)), 70.5),
-    'SM_Parlor_Radiogram_Lid': (_rounded(0, -60, 45.5, 60, 7, (False, True, True, False)), 3.5),
+    # The radio's cabinet stands against the west wall: local x 0 is the wall side, the front corners are rounded
+    'SM_Parlor_Cabinet_Body': (_rounded(0, -58, 44, 58, 6, (False, True, True, False)), 70.5),
+    'SM_Parlor_Cabinet_Lid': (_rounded(0, -60, 45.5, 60, 7, (False, True, True, False)), 3.5),
 }
 
 # Cut from a plate: an outline in elevation (x, z), counter-clockwise seen from the north, pushed south (local +y) by a depth.

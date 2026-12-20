@@ -37,7 +37,7 @@ Invoke-UnrealPython -Code ((Get-Content tools\unreal\villa_kit.py, tools\unreal\
 ```
 
 - Run order: `build_parlor_blockout.py`, `create_materials.py`, `create_meshes.py`, `prop_shapes.py` + `create_prop_meshes.py`, `dress_parlor.py`, then these.
-- `create_prop_meshes.py` makes the parlor's modelled props (mantel candelabra, coffee table, radiogram cabinet) under `/Game/Nocturne/Props`. Until it has run, `dress_parlor.py` builds those three from boxes as before and lists them under `props_still_boxes` in its report.
+- `create_prop_meshes.py` makes the parlor's modelled props (mantel candelabra, coffee table, the radio's cabinet) under `/Game/Nocturne/Props`. Until it has run, `dress_parlor.py` builds those three from boxes as before and lists them under `props_still_boxes` in its report. With the cabinet modelled, the Fab radio moves from the writing desk onto it with its dial glow (D15: a valve radio on a cabinet); `RADIO_ON_CABINET = False` keeps it on the desk. If a flat top comes out inside out, set `SLAB_REVERSE = True` and rerun `create_prop_meshes.py`.
 - **Rerun these after any rerun of the parlor scripts.** The parlor scripts put back the provisional
   M3 pieces (the east planter, the small terrace table) that these remove.
 - Each script deletes and rebuilds only its own outliner folder (`Grounds/`, `Passage/`, `Study/`, `Vista/`, `Post/`).

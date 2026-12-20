@@ -1,10 +1,11 @@
-# Makes the modelled parlor props (mantel candelabra, coffee table, radiogram cabinet) as static meshes
+# Makes the modelled parlor props (mantel candelabra, coffee table, radio cabinet) as static meshes
 # under /Game/Nocturne/Props, with Geometry Script, from the shapes in prop_shapes.py.
 # Run prop_shapes.py + create_prop_meshes.py through unreal-mcp execute_python, then dress_parlor.py.
 # Idempotent (existing assets are replaced). dress_parlor.py falls back to the old box props for any mesh missing.
 # The revolve and extrude calls are the ones create_meshes.py already uses in the editor (arches, balusters).
-# NOT yet run in the editor: the flat extrude along z (slab) is new, and its winding may need reversing
-# if a top comes out inside out (set SLAB_REVERSE = True and rerun).
+# NOT yet run in the editor. The flat extrude along z (slab) is a new use of the extrude call; its outlines run
+# counter-clockwise like the ones create_meshes.py feeds, so it should come out right. If a top is inside out,
+# set SLAB_REVERSE = True and rerun.
 import json
 
 GP = unreal.GeometryScript_Primitives

@@ -4,6 +4,8 @@
 # Run after build_parlor_blockout.py and create_materials.py. Idempotent: deletes and rebuilds the
 # Dressing/ and Lighting/ outliner folders and re-applies materials. Does not touch Gameplay/.
 # Run through unreal-mcp execute_python. Set the tuning values first (see tools/unreal/dress_parlor_values.py).
+# Optional step before this one: prop_shapes.py + create_prop_meshes.py make the modelled props (mantel candelabra,
+# coffee table, radio cabinet); without them those three are built from boxes as before.
 import json, math, random
 
 M = '/Game/Nocturne/Materials/'
@@ -299,26 +301,10 @@ for nm, y0, y1, back_lo in (('N', -260, -170, True), ('S', 170, 260, False)):
     box('Armchair_%s_Back' % nm, 420, by0, 30, 510, by1, 85, LN, F)
     box('Armchair_%s_Seat' % nm, 434, sy0, 30, 496, sy1, 44, LN, F)
     box('Armchair_%s_Arm_W' % nm, 420, sy0, 30, 434, sy1, 62, LN, F); box('Armchair_%s_Arm_E' % nm, 496, sy0, 30, 510, sy1, 62, LN, F)
-# Coffee table, 80 x 120 and 42 high, its long side toward the sofa. First choice is the free Fab marble table
-# already in the project, if it fits between the sofa and the armchairs; then the modelled one (rounded marble
-# top on a brass band, walnut apron, tapered legs in brass ferrules); then the old boxes.
-def coffee_table_fab():
-    for turn in (0, 90):
-        a = fab('CoffeeTable_Fab', 'Fancy_Marble_Coffee_Table/Coffee_Table', 450, 0, 42, globals().get('YAW_COFFEETABLE', 0.0) + turn)
-        if a is None:
-            return None
-        o, e = a.get_actor_bounds(False)
-        if e.x <= 55 and e.y <= 80:
-            return a
-        eas.destroy_actor(a); made[0] -= 1
-        if e.y <= 55 and e.x <= 80:
-            continue                                   # it fits the other way round
-        warn.append('note: the Fab coffee table is %.0f x %.0f at 42 high, too big for its place; the modelled one is used' % (e.x * 2, e.y * 2))
-        return None
-    return None
-if globals().get('COFFEE_TABLE_FAB', True) and coffee_table_fab():
-    pass
-elif have('SM_Parlor_CoffeeTop', 'SM_Parlor_CoffeeApron', 'SM_Parlor_Leg_Taper'):
+# Coffee table, 80 x 120 and 42 high, its long side toward the sofa: a rounded marble top on a brass band,
+# walnut apron, tapered legs in brass ferrules. (The Fab marble table in the project is too ornate and heavy,
+# docs/CREDITS.md, so it is not used.) The old boxes are the fallback.
+if have('SM_Parlor_CoffeeTop', 'SM_Parlor_CoffeeApron', 'SM_Parlor_Leg_Taper'):
     props_made.append('coffee table')
     for i, (lx, ly) in enumerate(((419, -51), (481, -51), (419, 51), (481, 51))):
         prop('CoffeeTable_Leg_%d' % i, 'SM_Parlor_Leg_Taper', lx, ly, 0, 'MI_Walnut_Dark', F, scale=(1.0, 1.0, 3.5))
@@ -346,32 +332,29 @@ for k, (cx, cy, bx, by) in enumerate([(-280, -170, 0, -1), (-280, 10, 0, 1), (-3
     else:
         y0 = cy + by * 22 - (4 if by > 0 else 0)
         box(nm + '_Back', cx - 22, y0, 47, cx + 22, y0 + 4, 90, 'MI_Walnut_Dark', F)
-# Radiogram against the west wall, 120 wide and 90 high like the greybox, which stays as the collider.
-# A 1950s console: walnut cabinet with rounded front corners on four tapered legs, a lid that overhangs,
-# a framed speaker cloth behind three brass bars, and a lit tuning dial between two pairs of knobs.
+# The radio's cabinet against the west wall (D15: the radiogram became a 1940s valve radio on a cabinet), 120 wide
+# and 90 high like the greybox 'Radiogram', which stays as the collider. Walnut, rounded front corners, four
+# tapered legs in brass ferrules, an overhanging top, two plain doors with brass pulls. The radio itself is the
+# Fab set, placed further down: on this cabinet when it is modelled, on the writing desk as before when it is not.
 RX = -555.0                                    # the cabinet's front face
-if have('SM_Parlor_Radiogram_Body', 'SM_Parlor_Radiogram_Lid', 'SM_Parlor_Leg_Taper', 'SM_Parlor_Knob'):
-    props_made.append('radiogram')
+CABINET = have('SM_Parlor_Cabinet_Body', 'SM_Parlor_Cabinet_Lid', 'SM_Parlor_Leg_Taper', 'SM_Parlor_Knob')
+if CABINET:
+    props_made.append('radio cabinet')
     hide('Radiogram')
     for i, (lx, ly) in enumerate(((-593, 9), (-562, 9), (-593, 111), (-562, 111))):
-        prop('Radiogram_Leg_%d' % i, 'SM_Parlor_Leg_Taper', lx, ly, 0, 'MI_Walnut_Dark', F, scale=(1.0, 1.0, 1.7))
-        cyl('Radiogram_Ferrule_%d' % i, lx, ly, 0, 2.4, 3.1, 'MI_Brass', F, shadow=False)
-    prop('Radiogram_Body', 'SM_Parlor_Radiogram_Body', -599, 60, 16, 'MI_Walnut_Dark', F)
-    prop('Radiogram_Lid', 'SM_Parlor_Radiogram_Lid', -599.5, 60, 86.5, 'MI_Walnut_Dark', F)
-    box('Radiogram_Grille', RX, 10, 22, RX + 0.4, 110, 58, 'MI_Linen_Ivory', F, shadow=False)
-    for nm, (y0, z0, y1, z1) in (('Sill', (8.5, 20.5, 111.5, 22)), ('Head', (8.5, 58, 111.5, 59.5)), ('N', (8.5, 22, 10, 58)), ('S', (110, 22, 111.5, 58))):
-        box('Radiogram_GrilleFrame_' + nm, RX, y0, z0, RX + 1.0, y1, z1, 'MI_Walnut_Dark', F, shadow=False)
-    for i, y in enumerate((35, 60, 85)):
-        box('Radiogram_GrilleBar_%d' % i, RX + 0.4, y - 0.4, 22, RX + 0.9, y + 0.4, 58, 'MI_Brass', F, shadow=False)
-    box('Radiogram_Dial', RX, 40, 66, RX + 0.5, 80, 74, 'MI_Lampshade_Cream', P, shadow=False)
-    for nm, (y0, z0, y1, z1) in (('Sill', (39, 65, 81, 66)), ('Head', (39, 74, 81, 75)), ('N', (39, 66, 40, 74)), ('S', (80, 66, 81, 74))):
-        box('Radiogram_DialFrame_' + nm, RX, y0, z0, RX + 0.9, y1, z1, 'MI_Brass', F, shadow=False)
-    box('Radiogram_DialNeedle', RX + 0.5, 66.8, 66.5, RX + 0.7, 67.1, 73.5, 'MI_Soot_Black', F, shadow=False)
-    # a knob is turned about its own z axis; pitched a quarter turn down, that axis points into the room (+x)
-    for i, (y, sc) in enumerate(((20, 1.0), (30, 0.75), (90, 0.75), (100, 1.0))):
-        prop('Radiogram_Knob_%d' % i, 'SM_Parlor_Knob', RX, y, 70, 'MI_Brass', F, unreal.Rotator(roll=0, pitch=-90, yaw=0), (sc, sc, 1.0), shadow=False)
+        prop('RadioCabinet_Leg_%d' % i, 'SM_Parlor_Leg_Taper', lx, ly, 0, 'MI_Walnut_Dark', F, scale=(1.0, 1.0, 1.7))
+        cyl('RadioCabinet_Ferrule_%d' % i, lx, ly, 0, 2.4, 3.1, 'MI_Brass', F, shadow=False)
+    prop('RadioCabinet_Body', 'SM_Parlor_Cabinet_Body', -599, 60, 16, 'MI_Walnut_Dark', F)
+    prop('RadioCabinet_Top', 'SM_Parlor_Cabinet_Lid', -599.5, 60, 86.5, 'MI_Walnut_Dark', F)
+    for nm, y0, y1, py in (('N', 9, 59.6, 55), ('S', 60.4, 111, 65)):
+        box('RadioCabinet_Door_' + nm, RX, y0, 21, RX + 0.7, y1, 82, 'MI_Walnut_Dark', F, shadow=False)
+        # a pull is turned about its own z axis; pitched a quarter turn down, that axis points into the room (+x)
+        prop('RadioCabinet_Pull_' + nm, 'SM_Parlor_Knob', RX + 0.7, py, 54, 'MI_Brass', F, unreal.Rotator(roll=0, pitch=-90, yaw=0), (0.8, 0.8, 1.0), shadow=False)
 else:
-    props_boxes.append('radiogram')
+    props_boxes.append('radio cabinet')
+    g = actors.get('Radiogram')
+    if g:                                      # a run without the meshes after a run with them: show the box again
+        g.static_mesh_component.set_editor_property('visible', True); g.static_mesh_component.set_editor_property('cast_shadow', True)
     box('Radiogram_Grille', -555, 8, 18, -554.4, 112, 58, 'MI_Linen_Ivory', F, shadow=False)
     box('Radiogram_Dial', -555, 50, 66, -554.5, 70, 72, 'MI_Lampshade_Cream', P, shadow=False)
 # Drinks trolley: brass frame, two smoked-glass tiers, ice bucket and decanters
@@ -396,7 +379,11 @@ fab('Lounger_Parlor', LOUNGER, -470, 250, 76, YAW_LOUNGER - 45)
 fab('Lounger_Terrace', LOUNGER, 120, 640, 76, YAW_LOUNGER + 15)
 if not fab('DeskLamp', 'Vintage_desk_lamp/desk_lamp1', 170, -372, 38, YAW_LAMP, 76, P):
     cyl('DeskLamp_Stem', 170, -370, 76, 100, 3, 'MI_Brass', P); cyl('DeskLamp_Shade', 170, -370, 98, 116, 20, 'MI_Lampshade_Cream', P, shadow=False)
-fab('Radio', 'Vintage_Mid_Century_Wooden_Radio_-_Game_Ready_PBR/radio/StaticMeshes/radio', 118, -372, 30, YAW_RADIO, 76, P)
+RADIO_ON_CABINET = CABINET and globals().get('RADIO_ON_CABINET', True)
+if RADIO_ON_CABINET:
+    fab('Radio', 'Vintage_Mid_Century_Wooden_Radio_-_Game_Ready_PBR/radio/StaticMeshes/radio', -577, 84, 30, YAW_RADIO, 90, P)
+else:
+    fab('Radio', 'Vintage_Mid_Century_Wooden_Radio_-_Game_Ready_PBR/radio/StaticMeshes/radio', 118, -372, 30, YAW_RADIO, 76, P)
 # Bookcases and the mantel clock from Fab; the plain box stays as the invisible collider
 cases = [fab('Bookcase_Fab_%d' % i, 'Antique_Bookcase/sm_bookcase', bx, -374, 215, YAW_BOOKCASE) for i, bx in enumerate((-414, -330, -246))]
 if all(cases):
@@ -549,7 +536,11 @@ lamp('Lamp_Desk', 170, -370, 108, 20, 450, 2700, 5, False)
 lamp('Sconce_Trolley', -80, -388, 180, 20, 500, 2700, 5, False)
 lamp('Candles_Mantel_N', 566, -90, 197, 6, 300, 1900, 2, False)
 lamp('Candles_Mantel_S', 566, 90, 197, 6, 300, 1900, 2, False)
-lamp('Radiogram_Dial_Light', -548, 60, 70, 1.5, 150, 2200, 2, False)
+# the radio is on: a small glow at its dial, in front of the set wherever it stands
+if RADIO_ON_CABINET:
+    lamp('Radiogram_Dial_Light', -560, 84, 104, 1.5, 150, 2200, 2, False)
+else:
+    lamp('Radiogram_Dial_Light', -548, 60, 70, 1.5, 150, 2200, 2, False)
 lamp('Lantern_W_Light', -200, 455, 232, 5, 600, 2700, 5, False)
 lamp('Lantern_E_Light', 200, 455, 232, 5, 600, 2700, 5, False)
 lamp('Candle_Terrace', 250, 670, 92, 6, 400, 1900, 1, True)
