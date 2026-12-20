@@ -470,7 +470,7 @@ def settings_graph():
     for a, _label, _k in SET.ACTIONS:
         rows.append('  (if %s\n    (`TextBlock.SetText` (`self.Val_key_%s`) %s))' % (eq("Key", '"key_%s"' % a), a, T("Words")))
     for t, _ in SETTINGS_TABS:
-        tabs.append('  (if %s\n    (`Widget.SetVisibility` (`self.Tab_%s`) "Visible")\n    (`Widget.SetVisibility` (`self.Tab_%s`) "Collapsed"))' % (eq("Name", '"%s"' % t), t, t))
+        tabs.append('  (if %s\n    (`Widget.SetVisibility` (`self.Tab_%s`) "Visible")\n    (else (`Widget.SetVisibility` (`self.Tab_%s`) "Collapsed")))' % (eq("Name", '"%s"' % t), t, t))
     fill["ROWS"], fill["NOTES"], fill["TABS"] = "\n".join(rows), "\n".join(notes), "\n".join(tabs)
     out = GRAPH_HEAD
     for k, v in fill.items():

@@ -204,6 +204,13 @@ class SettingsScreen(unittest.TestCase):
     def test_the_graph_file_is_what_layout_py_writes(self):
         self.assertEqual(self.graph, layout.settings_graph())
 
+    def test_a_tab_press_hides_the_other_tabs(self):
+        """Without (else ...), both lines of an (if ...) run when it is true: the pressed tab was shown and hidden at
+        once and the open one was never hidden, so no tab press changed the page."""
+        for t, _ in layout.SETTINGS_TABS:
+            self.assertIn('(`Widget.SetVisibility` (`self.Tab_%s`) "Visible")\n'
+                          '    (else (`Widget.SetVisibility` (`self.Tab_%s`) "Collapsed")))' % (t, t), self.graph)
+
     def test_every_line_the_helper_can_send_has_a_widget_to_land_on(self):
         import tempfile
         with tempfile.TemporaryDirectory() as d:
