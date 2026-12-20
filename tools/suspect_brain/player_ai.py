@@ -212,6 +212,7 @@ class PlayerAI:
                 # wait=False: in the game a question never hangs on a model that is still loading.
                 # The helper may start an installed Ollama, and picks the model by this PC's graphics memory.
                 self._local_provider = self._build(LOCAL, wait=False, vram_gb=local_setup.video_memory_gb,
+                                                   vram_used_gb=local_setup.video_memory_used_gb,
                                                    starter=local_setup.start_ollama)
                 if self.using != LOCAL and hasattr(self._local_provider, "_released"):
                     self._local_provider._released = True       # a key answers: nothing of ours is to be loaded
@@ -239,6 +240,7 @@ class PlayerAI:
                       | too_small (this card cannot hold it: advise a key) | busy
         model         the model chosen for this PC
         vram_gb       this PC's graphics memory, or null if it could not be told
+        tight         true when the model does not fit beside the game on this card: it plays, more slowly
         """
         out = {"using": self.using == LOCAL, "state": "off", "model": "", "download_gb": 0.0, "percent": 0,
                "vram_gb": None, "download_page": local_setup.DOWNLOAD_PAGE}
@@ -249,6 +251,7 @@ class PlayerAI:
             out["download_gb"] = choice.get("download_gb", 0.0)
             vram = p._vram() if hasattr(p, "_vram") else None
             out["vram_gb"] = round(vram, 1) if vram else None
+            out["tight"] = bool(choice.get("tight"))     # the card is over-full with this model beside the game
         except Exception:
             pass
         if out["state"] == "off" and not self._installed():

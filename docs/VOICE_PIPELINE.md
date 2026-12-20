@@ -157,7 +157,7 @@ The two tracks never touch the same curve, so the game adds nothing together: mo
 
 The face track never ends. The game holds about two seconds of it and asks `GET /face` for more before it runs out.
 
-Gestures are also body animations (a hand to an earring, a lighter turned over). This pipeline plays only the face's share of each; the body animation of the same name is the PC session's work. Seven gestures have no face share at all (`face.BODY_ONLY`).
+Gestures are also body animations (a hand to an earring, a lighter turned over). The face track plays the face's share of each; the body's share travels beside it as a `body` on the same `beat` and `tags`, and on `GET /face?...&body=1` (`docs/ANIMATION.md`). Seven gestures have no face share at all (`face.BODY_ONLY`).
 
 ## 5. The three voices
 
