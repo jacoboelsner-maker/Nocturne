@@ -18,7 +18,7 @@ accusation counted (that would be a hint for the retry).
     GET  /bp/case?game=g1
          -> "case <attempts> <closed 0|1> <last ending or none>"
     GET  /bp/services
-         -> "ready <0|1> <service> <using>", then per service:
+         -> "ready <0|1> <service> <using> <state of the free AI, or empty>", then per service:
             service <id> <name> <maker> <has_key 0|1> <key hint> <model> <key starts> <fast label> <fast cost> <best label> <best cost> <free 0|1>
     POST /bp/test?service=claude&model=fast       body: the key (empty tests the saved key)
          -> "ok <message>" or "error <title> <message>"       nothing is saved
@@ -27,7 +27,7 @@ accusation counted (that would be a hint for the retry).
          -> the same reply as /bp/services
 """
 from . import case_data as case
-from .bridge import ROW, line
+from .bridge import ROW, line, ready_line
 from .clock import hhmm
 from .leads import leads_for
 
@@ -85,7 +85,7 @@ def _money(usd) -> str:
 
 def services(player_ai) -> str:
     o = player_ai.options()
-    out = [line("ready", 1 if o["ready"] else 0, o["service"] or "", o["using"] or "")]
+    out = [ready_line(player_ai, o)]
     for s in o["services"]:
         m = {x["choice"]: x for x in s["models"]}
         free = any(x.get("free_daily") for x in s["models"])
