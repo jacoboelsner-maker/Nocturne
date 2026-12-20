@@ -66,7 +66,7 @@ TABS = [
                                ("quality", "Quality"), ("cinematic", "Cinematic"), ("custom", "Custom")], "auto"),
         ("resolution", "Resolution", [("desktop", "Same as the desktop")] + [(r, r.replace("x", " x ")) for r in RESOLUTIONS], "desktop"),
         ("window", "Window", [("fullscreen", "Full screen"), ("borderless", "Borderless"), ("windowed", "Windowed")], "borderless"),
-        ("fps_limit", "Frame rate limit", [("30", "30"), ("60", "60"), ("120", "120"), ("0", "No limit")], "60"),
+        ("fps_limit", "Frame rate limit", [("30", "30"), ("60", "60"), ("120", "120"), ("0", "No limit")], "0"),   # no limit with V-Sync on: frames follow the screen. A 60 limit on a 164 Hz screen judders (Jacob's first hand test)
         ("vsync", "V-Sync", ON_OFF, "on"),
         ("brightness", "Brightness", [(f"{v / 10:.1f}", str(i + 1)) for i, v in enumerate(range(16, 29))], "2.2"),
         ("motion_blur", "Motion blur", ON_OFF, "off"),
