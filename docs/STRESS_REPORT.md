@@ -114,3 +114,8 @@ Run after the story text and the screens landed. `python -m tests.stress.leads` 
 
 Reviewer pass on round two (separate agent, read-only): APPROVE WITH FIXES, scope clean, no path lets Lucia speak earlier than CASE.md allows. All five items applied: the wider wording no longer fires on "What are you wearing?"; Enzo's cufflink story breaks on Nico's pair or word only after the cufflink has been put to him; the stage direction no longer says "add no new facts" beside a line to add; the lead rule moved out of the test into `tools/story`; six weak tests tightened or added.
 
+**Two calls taken on the open points above** (by this thread, at the coordinator's word; for the PC session to record in DECISIONS.md):
+
+1. Spoken admissions and sightings get no written "Ask about" line. The entry names the person it is about, and that is the pointer. A written lead from "Nico saw Lucia leave the study" to "ask Lucia" would do the Connect step for the player. Physical evidence keeps its leads, because an object does not say whom to ask.
+2. The screen shows the story file's notebook line (`data/story/evidence.json`, the short one). The engine's fuller text stays what the suspects' prompts and the accusation judge read, and is never shown. A test already checks that the short line names nobody the full one does not.
+
