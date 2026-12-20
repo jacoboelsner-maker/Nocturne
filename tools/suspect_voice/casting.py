@@ -84,12 +84,46 @@ CASTING = {
     },
 }
 
+# Heard and never seen (DECISIONS.md D40): Arturo speaks three lines of his toast over black at
+# the start of the game, and nothing else. A fourth voice for those lines only: no face, no
+# registers beyond the one, no place in the interviews. NOBODY HAS HEARD THIS EITHER; the pace
+# of the blend at speed 1.0 is a guess until `bench --calibrate` has measured it.
+HEARD = {
+    "arturo": {
+        # A host of 61 holding a table: a big, pleased, rounded bass-baritone, the Italian man
+        # for the vowels over two deep stock voices. Slower than anyone alive in the house.
+        "wpm": 118.0, "base_wpm": 190.0,
+        "kokoro": {"blend": {"im_nicola": 0.40, "am_michael": 0.35, "bm_lewis": 0.25},
+                   "english": "en-gb", "pitch": 0.90,
+                   "accent": ["tap_r", "open_a"]},
+        "gemini": {"voice": "Charon",    # "Informative"
+                   "style": "An Italian perfume tycoon of 61 giving a toast at his own dinner table, a big warm "
+                            "bass-baritone, Italian-accented English, theatrical and enjoying every word."},
+        "registers": {
+            "calm": {"gain": 1.00, "mouth": 1.00, "gap_ms": 380, "style": "a toast to a table of friends, glass in hand, relishing the joke"},
+        },
+        "face": None,
+    },
+}
+
+
+def cast(name: str) -> dict:
+    """The voice table for a suspect, or for someone only heard."""
+    return CASTING[name] if name in CASTING else HEARD[name]
+
+
+def base_wpm(name: str) -> float:
+    return BASE_WPM[name] if name in BASE_WPM else HEARD[name]["base_wpm"]
+
+
 _WPM = re.compile(r"(\d{2,3})(?: to (\d{2,3}))? words a minute")
 
 
 def wpm(suspect: str, register: str) -> float:
     """The pace the voice bible asks for. Enzo's evasive register says "the same pace
     exactly", so a register with no figure takes the calm one."""
+    if suspect in HEARD:                 # not in the voice bible: never interviewed
+        return HEARD[suspect]["wpm"]
     states = bible.VOICES[suspect]["states"]
     m = _WPM.search(states[register]["delivery"]) or _WPM.search(states["calm"]["delivery"])
     lo, hi = int(m.group(1)), int(m.group(2) or m.group(1))
@@ -99,12 +133,12 @@ def wpm(suspect: str, register: str) -> float:
 def speed(suspect: str, register: str) -> float:
     """The on-device voice's speed setting for this register, inside its safe range."""
     lo, hi = SPEED_LIMITS
-    return round(max(lo, min(hi, wpm(suspect, register) / BASE_WPM[suspect])), 3)
+    return round(max(lo, min(hi, wpm(suspect, register) / base_wpm(suspect))), 3)
 
 
 def settings(suspect: str, register: str) -> dict:
     """Everything a backend needs to say one line."""
-    c = CASTING[suspect]
+    c = cast(suspect)
     reg = c["registers"][register if register in c["registers"] else "calm"]
     return {"suspect": suspect, "register": register, "wpm": wpm(suspect, register),
             "speed": speed(suspect, register), **reg,

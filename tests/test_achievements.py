@@ -67,9 +67,9 @@ class Rules(unittest.TestCase):
     def test_every_rule_is_reached_by_playing_to_the_truth(self):
         engine = night_played_out()
         before = set(ach.earned(engine.state))
-        self.assertEqual(before, set(ach.ORDER) - ENDING - {"ACH_ON_THE_CONTRARY"})
-        engine.say("lucia", graph.CONFRONT, [a_contradiction(engine)])
-        self.assertIn("ACH_ON_THE_CONTRARY", ach.earned(engine.state))
+        # Since D41 the way to the truth puts a contradiction to Enzo (his caught beats), so
+        # "On the contrary" is earned by playing and no longer needs a turn of its own.
+        self.assertEqual(before, set(ach.ORDER) - ENDING)
         self.assertEqual(the_truth(engine)["outcome"], "truth")
         self.assertEqual(ach.earned(engine.state), ach.ORDER)
 
