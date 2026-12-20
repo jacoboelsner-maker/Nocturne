@@ -7,7 +7,8 @@
 #      A new document keeps the example letter's paper material until one of those sets its own.
 #   2. Every table in data/story -> a DataTable in /Game/Nocturne/Data/Story.
 #
-# Text still waiting for Jacob (DECISIONS.md P3) is left out of both steps unless INCLUDE_PROPOSED is True.
+# Text marked proposed is left out of both steps unless INCLUDE_PROPOSED is True. Nothing is marked so since
+# DECISIONS.md D36: the dinner menu, the advertisement and the printer's proof (D01 to D03) are imported.
 #
 # A DataTable needs a row struct. Under D8 (Blueprints only) that is a user-defined struct asset, and as far
 # as I know the editor's stock Python cannot add fields to one (to confirm in the editor; the project's own

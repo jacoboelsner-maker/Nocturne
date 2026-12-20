@@ -12,9 +12,11 @@ from __future__ import annotations
 import ast
 import csv
 import io
+import json
 import itertools
 import re
 import unittest
+from unittest import mock
 
 from tools import story
 from tools.story import build
@@ -76,7 +78,7 @@ class Evidence(unittest.TestCase):
         for i in EV["items"]:
             for key in ("status", "title", "kind", "room", "place", "available", "look", "notebook", "ask", "must_not_say"):
                 self.assertIn(key, i, i["id"])
-            self.assertIn(i["status"], ("canon", "proposed"))
+            self.assertIn(i["status"], ("canon", "dressing", "proposed"))
             self.assertIn(i["kind"], ("document", "object", "worn"))
             self.assertIn(i["room"], ("parlor", "terrace", "study"))
             if i["kind"] == "document":
@@ -90,7 +92,7 @@ class Evidence(unittest.TestCase):
             if i["status"] == "canon":
                 self.assertIsNotNone(i["clue"], i["id"])
             else:
-                self.assertIsNone(i["clue"], f"{i['id']}: proposed dressing may not be a clue")
+                self.assertIsNone(i["clue"], f"{i['id']}: dressing may not be a clue")
 
     def test_notebook_and_ask_lines_are_the_ones_in_evidence_md(self):
         for cid in sorted(k for k in ITEMS if re.fullmatch(r"C\d\d", k)):
@@ -543,22 +545,113 @@ class Interface(unittest.TestCase):
             self.assertEqual(len(names), len(set(names)), f"{name}: row names must be unique")
             self.assertTrue(all(len(r) == len(rows[0]) for r in rows), name)
 
-    def test_proposed_text_can_be_left_out(self):
-        self.assertEqual({i["id"] for i in EV["items"]} - {i["id"] for i in story.evidence()}, {"D01", "D02", "D03"})
-        self.assertEqual(story.scene("DAWN_LAST_CALL"), [])
-        self.assertEqual(story.scene("ENDING_SILENCE"), [])
-        self.assertTrue(story.scene("DAWN_LAST_CALL", include_proposed=True))
+    def test_the_details_that_waited_as_p6_are_in(self):
+        """DECISIONS.md D36: nothing is marked proposed any more."""
+        self.assertEqual([i["id"] for i in EV["items"] if i["status"] == "proposed"], [])
+        self.assertEqual({i["id"] for i in story.evidence() if i["status"] == "dressing"}, {"D01", "D02", "D03"})
+        for s in SC["scenes"]:
+            self.assertNotEqual(s.get("status"), "proposed", s["id"])
+            for b in s["beats"]:
+                self.assertNotEqual(b.get("status"), "proposed", b["id"])
         opening = [b["id"] for b in story.scene("OPENING")]
-        self.assertNotIn("OPEN_030", opening)
-        self.assertEqual(opening[:2], ["OPEN_010", "OPEN_020"])
-        self.assertEqual(len([b for b in story.scene("DAWN_ARRIVAL", ending="ENOUGH") if "trial will be hard" in b["text"]]), 1)
-        lean = "".join(build.tables(include_proposed=False).values())
-        for gone in ("D01", "D02", "D03", "OPEN_030", "OPEN_360", "LAST_040", "SILENT_020", "DAWN_T30", "proposed"):
-            self.assertNotIn(gone, lean)
-        self.assertIn("OPEN_140_S1", lean)
-        kept = [b["id"] for b in story.scene("DAWN_ARRIVAL", ending="THE_TRUTH", include_proposed=False)]
-        self.assertNotIn("DAWN_T30", kept)
-        self.assertIn("DAWN_T40", kept)
+        self.assertEqual(opening[:6], ["OPEN_010", "OPEN_020", "OPEN_030", "OPEN_040", "OPEN_050", "OPEN_060"])
+        self.assertIn("OPEN_360", opening)
+        self.assertIn("DAWN_T30", [b["id"] for b in story.scene("DAWN_ARRIVAL", ending="THE_TRUTH")])
+        self.assertTrue(story.scene("DAWN_LAST_CALL") and story.scene("ENDING_SILENCE"))
+        # Arturo is heard for the toast and nowhere else, and the case file says how the police were called.
+        heard = [b["id"] for s in SC["scenes"] for b in s["beats"] if b.get("speaker") == "arturo"]
+        self.assertEqual(heard, ["OPEN_030", "OPEN_050", "OPEN_060"])
+        self.assertIn("radio-telephone", case.COMMON_KNOWLEDGE)
+        self.assertRegex(CASE, r"raises Capri on the radio-telephone")
+
+    def test_proposed_text_can_still_be_left_out(self):
+        """The switch stays for the next thing that waits for sign-off: a beat, a scene or an
+        item marked proposed is in no scene, list or table unless asked for."""
+        ev, sc = json.loads(json.dumps(EV)), json.loads(json.dumps(SC))
+        next(i for i in ev["items"] if i["id"] == "D02")["status"] = "proposed"
+        next(s for s in sc["scenes"] if s["id"] == "ENDING_SILENCE")["status"] = "proposed"
+        opening = next(s for s in sc["scenes"] if s["id"] == "OPENING")
+        next(b for b in opening["beats"] if b["id"] == "OPEN_030")["status"] = "proposed"
+        real = story.load
+        fake = lambda name: {"evidence": ev, "scenes": sc}.get(name) or real(name)
+        with mock.patch.object(story, "load", fake), mock.patch.object(build, "load", fake):
+            self.assertNotIn("D02", [i["id"] for i in story.evidence()])
+            self.assertIn("D02", [i["id"] for i in story.evidence(include_proposed=True)])
+            self.assertEqual(story.scene("ENDING_SILENCE"), [])
+            self.assertTrue(story.scene("ENDING_SILENCE", include_proposed=True))
+            self.assertNotIn("OPEN_030", [b["id"] for b in story.scene("OPENING")])
+            lean = "".join(build.tables(include_proposed=False).values())
+            for gone in ("D02", "OPEN_030", "SILENT_020", "proposed"):
+                self.assertNotIn(gone, lean)
+            for kept in ("D01", "OPEN_050", "OPEN_140_S1"):
+                self.assertIn(kept, lean)
+
+    def test_six_o_clock(self):
+        """CASE.md section 8, "Six o'clock": the last call, and the night that ends with nothing said."""
+        from tools.suspect_brain import Engine
+        from tools.suspect_brain.providers.mock import MockProvider
+        e = Engine(MockProvider(), judge=False)
+        self.assertEqual(story.last_call(e.state, "05:59"), [])
+        self.assertEqual(story.last_call(e.state, "23:30"), [])
+        played = story.last_call(e.state, "06:00")
+        self.assertEqual([sid for sid, _ in played], ["DAWN_LAST_CALL", "ACCUSATION_GATHER"])
+        self.assertIn("say it properly", " ".join(b["text"] for b in played[0][1]))
+        v = e.silence()
+        self.assertEqual((v["outcome"], v["ending"], v["final"], v["can_retry"]), ("silence", "NOT_ENOUGH", True, False))
+        self.assertTrue(e.state.case_closed)
+        self.assertFalse(e.silence()["ok"])
+        self.assertFalse(e.accuse("enzo", "He did it with the scarf in the dark for money.")["ok"])
+        self.assertEqual(story.last_call(e.state, "06:05"), [])
+        after = story.after_accusation(e.state)
+        self.assertEqual([sid for sid, _ in after], ["ENDING_SILENCE", "DAWN_ARRIVAL"])
+        cards = [b["text"] for b in after[1][1] if b["type"] == "card"]
+        self.assertIn("No charge was brought for the death of Arturo Vale.", cards)
+        # After a first "not enough" the last call still comes, and silence then ends the night.
+        e = Engine(MockProvider(), judge=False)
+        self.assertEqual(e.accuse("enzo", "He did it, I am quite sure of that.")["outcome"], "not_enough")
+        self.assertTrue(story.last_call(e.state, "06:00"))
+        self.assertTrue(e.silence()["ok"])
+        self.assertEqual([sid for sid, _ in story.after_accusation(e.state)], ["ENDING_SILENCE", "DAWN_ARRIVAL"])
+        # The same through the game's plain-text door, with nothing of the judge's working in it.
+        from tools.suspect_brain import bridge, bridge_ui
+        e = Engine(MockProvider(), judge=False)
+        row = bridge.silence(e).split(bridge.FIELD)
+        self.assertEqual((row[0], row[1], row[2], row[-1]), ("verdict", "silence", "Not enough", "0"))
+        self.assertEqual(bridge.silence(e).split(bridge.FIELD)[0], "refused")
+        self.assertIn("NOT_ENOUGH", bridge_ui.case_status(e))
+
+    def test_readable_dressing_is_never_a_clue(self):
+        """CASE.md section 5, "Readable dressing": a notebook line and a question, and nothing else."""
+        from tools.suspect_brain import Engine, accusation
+        from tools.suspect_brain.leads import LEADS
+        from tools.suspect_brain.providers.mock import MockProvider
+        dressing = [i for i in story.evidence() if i["status"] == "dressing"]
+        self.assertEqual(len(dressing), 3)
+        used = {i for l in case.LINKS for i in l["pair"]}
+        used |= {i for s in case.SUSPECTS.values() for l in s["layers"] for a in l["alts"]
+                 for i in a["present"] + a.get("holding", []) + a.get("shown", [])}
+        used |= {i.split(":")[-1] for p in accusation.PILLARS.values() for r in p["routes"]
+                 for g in r["needs"] for i in g} | {i for p in accusation.PILLARS.values() for r in p["routes"] for _, c in r["cite"] for i in c}
+        e = Engine(MockProvider(), judge=False)
+        self.assertEqual(story.leads_on_screen(e.state), [], "nothing is pointed at before it has been read")
+        for i in dressing:
+            item = case.ITEMS[i["id"]]
+            self.assertEqual((item["kind"], item["text"], item["title"]), ("note", i["notebook"], i["title"]))
+            self.assertNotIn("mention", item)
+            self.assertNotIn(i["id"], used)
+            self.assertIn(f"| {i['id']} |", CASE)
+            self.assertIn(f'"{i["notebook"]}"', EVIDENCE_MD)
+            self.assertEqual(i["available"], "start")
+            self.assertEqual([(w, t.lower()) for w, t in LEADS[i["id"]]], [(a["to"], a["about"].lower()) for a in i["ask"]],
+                             "the notebook row's lead (tools/suspect_brain/leads.py) is the story's")
+            self.assertEqual(e.observe(i["id"]), {"ok": True, "added": [i["id"]]})
+            lead = [l for l in story.leads_on_screen(e.state) if l["entry"] == i["id"]]
+            self.assertEqual([(l["to"], l["about"]) for l in lead], [(a["to"], a["about"]) for a in i["ask"]])
+            for who in story.SUSPECTS:                       # put to anyone, it breaks nobody
+                self.assertIsNone(e.resolve(who, "What do you say to this?", [i["id"]])["layer"], (who, i["id"]))
+        request = accusation.build_request(e.state, accusation.precheck(e.state, "Enzo did it for the money."))
+        for i in dressing:                                   # the judge never reads them
+            self.assertNotIn(i["id"] + ":", request["messages"][0]["content"])
 
 
 if __name__ == "__main__":

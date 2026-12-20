@@ -5,6 +5,7 @@
     engine.observe("C05")          # the player looks at something in the villa
     engine.link("E1", "C16")       # the player connects two notebook lines
     engine.accuse("enzo", "He cut the lights himself and ...", attached=["C12"])
+    engine.silence()               # 06:00 came, Enzo asked, and the player named no one
 
 `turn` is a generator of events, in the order the game should play them:
 
@@ -362,6 +363,10 @@ class Engine:
     def accuse(self, accused: str, text: str, attached=()) -> dict:
         """The player names the killer and says how, when and why. See accusation.py."""
         return accusation.accuse(self.state, accused, text, attached, provider=self.judge or None)
+
+    def silence(self) -> dict:
+        """Dawn, and the player will not name anyone: the night ends as "Not enough"."""
+        return accusation.silence(self.state)
 
     def grant(self, *item_ids: str) -> None:
         """Put items straight into the notebook (stubs for M4, test setup)."""

@@ -57,6 +57,7 @@ def _oracle():
         "N3": need("C05"), "N4": need("C06"), "C15": need("C06"),
         "E1": need("L3"), "E2": need("C06", "N4"), "E2b": need("E2", "F_LUCIA_GOLD"),
         "E3": need("N3"), "E4": lambda h: "C12" in h or "C13" in h,
+        "E1c": need("E1", "X_CIGARETTE"), "E3c": need("E3", "X_SCENT"), "E4c": need("E4", "X_ILL"),
         "F_LUCIA_GOLD": lambda h: "L2" in h or "C06" in h,
         "F_NICO_SCENT": study,
     })
@@ -206,15 +207,77 @@ class RevealGraph(unittest.TestCase):
     def test_section_8_also_allows_a_shorter_path_to_enough(self):
         """Pinned on purpose. CASE.md section 8 accepts the programme or Enzo's card
         with the unlatched doors as opportunity, so Enough is reachable without L2
-        or L3, sooner than section 6's "minimum path". The director should confirm."""
+        or L3, sooner than section 6's "minimum path". Since D37 that route also
+        needs Enzo himself: his account of the blackout, or his card once he has
+        been spoken to. Not one word to him is "not enough"."""
+        def short(*extra):
+            e = Engine(MockProvider(), judge=False)
+            e.observe("C01")
+            e.say("nico", "Did you notice anyone else tonight?")
+            e.say("lucia", "Nico saw you.", ["T1"])
+            e.observe("C05"), e.observe("C11")
+            e.say("nico", "Smell this.", ["C05"])
+            for step in extra:
+                step(e)
+            self.assertFalse(e.state.has("L2") or e.state.has("N4"))
+            return e
+        e = short(lambda e: e.observe("C02"))                # the card on the table is not Enzo's word
+        self.assertFalse(e.state.suspects["enzo"].history)
+        v = e.accuse("enzo", TRUTH)
+        self.assertEqual((v["outcome"], v["pillars"]["when"]["met"]), ("not_enough", False))
+        for step in (lambda e: e.say("enzo", "Where were you during the blackout?"),       # his own account
+                     lambda e: e.say("enzo", "Which card did you draw tonight?")):          # his card, from him
+            e = short(step)
+            self.assertEqual(e.accuse("enzo", TRUTH)["outcome"], "enough")
+
+    def test_a_contradiction_caught_on_enzo_is_support_and_never_a_pillar(self):
+        """D37: X_CIGARETTE, X_SCENT, X_ILL and what Enzo says when caught may stand in for
+        naming the evidence. They never earn a pillar the notebook cannot support."""
+        support = {"when": ("X_CIGARETTE", "E1c"), "how": ("X_SCENT", "E3c"), "why": ("X_ILL", "E4c")}
+        for pid, ids in support.items():
+            cited = {i for r in accusation.PILLARS[pid]["routes"] for _, c in r["cite"] for i in c}
+            needed = {i for r in accusation.PILLARS[pid]["routes"] for g in r["needs"] for i in g}
+            self.assertTrue(set(ids) <= cited, pid)
+            self.assertFalse(set(ids) & needed, pid)
+        # Held alone, with a claim in words, they meet nothing.
         e = Engine(MockProvider(), judge=False)
-        e.observe("C01")
-        e.say("nico", "Did you notice anyone else tonight?")
-        e.say("lucia", "Nico saw you.", ["T1"])
-        e.observe("C05"), e.observe("C11")
-        e.say("nico", "Smell this.", ["C05"])
-        self.assertFalse(e.state.has("L2") or e.state.has("N4"))
-        self.assertEqual(e.accuse("enzo", TRUTH)["outcome"], "enough")
+        e.grant("X_CIGARETTE", "E1c", "X_SCENT", "E3c", "X_ILL", "E4c")
+        v = e.accuse("enzo", TRUTH, attached=["X_CIGARETTE", "E1c", "X_SCENT", "E3c", "X_ILL", "E4c"])
+        self.assertEqual(v["outcome"], "not_enough")
+        self.assertFalse(any(p["met"] for p in v["pillars"].values()))
+        # With the evidence held, the contradiction laid beside the claim stands for naming the scarf.
+        e = Engine(MockProvider(), judge=False)
+        e.grant("C05", "N3", "X_SCENT")
+        claim = "Enzo strangled him. His cologne was fresh tonight, bergamot and all."
+        self.assertFalse(e.accuse("enzo", claim)["pillars"]["how"]["met"])
+        e = Engine(MockProvider(), judge=False)
+        e.grant("C05", "N3", "X_SCENT")
+        self.assertTrue(e.accuse("enzo", claim, attached=["X_SCENT"])["pillars"]["how"]["met"])
+
+    def test_enzo_caught_on_each_retreat(self):
+        """D37: each retreat broken by its contradiction gives a written beat and a notebook line."""
+        e = Engine(MockProvider())
+        graph.play(e)                               # the bot finds them by itself: connect, then confront
+        for i in ("X_CIGARETTE", "X_SCENT", "X_ILL", "E1c", "E3c", "E4c"):
+            self.assertTrue(e.state.has(i), i)
+        e = Engine(MockProvider())
+        e.grant("L3", "N3", "C12", "C16", "F_NICO_SCENT", "F_LUCIA_NOT_ILL")
+        for shown in ("L3", "N3", "C12"):
+            e.say("enzo", "What do you say to this?", [shown])
+        for claim, fact, x, layer in (("E1", "C16", "X_CIGARETTE", "E1c"), ("E3", "F_NICO_SCENT", "X_SCENT", "E3c"),
+                                      ("E4", "F_LUCIA_NOT_ILL", "X_ILL", "E4c")):
+            self.assertTrue(e.link(claim, fact)["ok"], claim)
+            r = e.say("enzo", "What do you say to this?", [x])
+            self.assertEqual((r["layer"], r["notebook"]), (layer, [layer]))
+            self.assertFalse(r["guarded"], layer)
+            for never in case.SUSPECTS["enzo"]["never"]:
+                for pattern in never["patterns"]:
+                    self.assertNotRegex(r["spoken"], "(?i)" + pattern, layer)
+        # Not before the connection is made: the fact alone moves nothing.
+        e = Engine(MockProvider())
+        e.grant("L3", "C16")
+        e.say("enzo", "Lucia saw you.", ["L3"])
+        self.assertIsNone(e.say("enzo", "No cigarette end in the ashtray.", ["C16"])["layer"])
 
     def test_deductions_do_not_say_more_than_their_two_lines(self):
         for i, item in case.ITEMS.items():
@@ -236,8 +299,11 @@ class RevealGraph(unittest.TestCase):
                             self.assertTrue(ORACLE[i](have), f"{provider.__name__} seed {seed}: {i} came out with only {sorted(have)}")
             # The check means nothing if random play never gets anywhere. (With the
             # blurting model the guard eats some lines, so fewer things come out.)
+            # Enzo's caught beats sit behind one exact connection each: random play rarely
+            # makes it, so they are checked when they come and not required to (see
+            # test_enzo_caught_on_each_retreat for the way there).
             if provider is MockProvider:
-                self.assertEqual(set(ORACLE) - seen, set())
+                self.assertEqual(set(ORACLE) - seen - {"E1c", "E3c", "E4c"}, set())
             self.assertTrue({"L3", "N2", "E1", "C12"} <= seen, provider.__name__)
 
 
@@ -266,6 +332,7 @@ class Rubric(unittest.TestCase):
             for route in pillar["routes"]:
                 for group in route["needs"]:
                     for i in group:
+                        i = i.split(":")[-1]         # "asked:enzo:C02": the card, once Enzo has been spoken to
                         self.assertIn(i, SECTION_8, i)
                         self.assertIn(i, case.ITEMS)
 

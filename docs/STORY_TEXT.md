@@ -4,7 +4,7 @@
 
 **Do not edit this page by hand.** It is rendered from `data/story/*.json`. Change those files, then run `python -m tools.story.build`. A test fails if the two differ. The same files are written out as DataTable CSVs in `data/story/csv/`.
 
-Anything marked PROPOSED is new and waits for sign-off (DECISIONS.md, proposal P3). The game works without it.
+Anything marked PROPOSED is new, waits for sign-off and is left out of the game. Nothing is at present: the details that waited as proposal P6 are in (DECISIONS.md D36).
 
 ## 1. Evidence
 
@@ -327,9 +327,9 @@ What the player sees when they lift or look at each thing, what the notebook wri
 - **Notebook:** "Nico has both of his. Only two pairs exist."
 - **Ask about:** Enzo: where is your pair?
 
-### D01 — The dinner menu (PROPOSED)
+### D01 — The dinner menu (dressing, not a clue)
 
-- **Where:** terrace. On the dinner table on the terrace, propped against a glass. One line added by hand at the foot.
+- **Where:** terrace. On the dinner table on the terrace, lying between two of the places. One line added by hand at the foot.
 - **Available:** start
 - **Up close:** A small cream card, the same stock as the programme. Printed, with one line in blue-black ink at the foot, in a fast upright hand.
 
@@ -360,11 +360,11 @@ What the player sees when they lift or look at each thing, what the notebook wri
 
 - **Notebook:** "The dinner menu. Five places laid. The staff left for Capri once dinner was served."
 - **Ask about:** Lucia: what happened at dinner?
-- **Why proposed:** Says in the world what CASE.md section 1 says: five at table, nobody else on the island. Sends the player to Lucia about dinner, which is where she gives the note (C04). Adds the four dishes; the fruit is where CASE.md has the note pass.
+- **Why it is there:** Says in the world what CASE.md section 1 says: five at table, nobody else on the island. Sends the player to Lucia about dinner, which is where she gives the note (C04). Adds the four dishes; the fruit is where CASE.md has the note pass.
 
-### D02 — An old advertisement (PROPOSED)
+### D02 — An old advertisement (dressing, not a clue)
 
-- **Where:** parlor. Framed on the parlor wall, by the radio.
+- **Where:** parlor. Framed in brass on the parlor wall, above the radio.
 - **Available:** start
 - **Up close:** A page from an illustrated weekly, framed in brass, the colours gone soft. A woman's face in three-quarter profile above a black bottle with a gold stopper. Younger, but the same face that is sitting on the sofa.
 
@@ -390,11 +390,11 @@ What the player sees when they lift or look at each thing, what the notebook wri
 
 - **Notebook:** "An advertisement for Notturno, 1949. The face is Lucia's."
 - **Ask about:** Lucia: you and Arturo
-- **Why proposed:** CASE.md section 2: Lucia was the face of Notturno (1949) in its first advertising. Gives the player a warm first question for her. The slogan is new.
+- **Why it is there:** CASE.md section 2: Lucia was the face of Notturno (1949) in its first advertising. Gives the player a warm first question for her. The slogan is new.
 
-### D03 — A printer's proof (PROPOSED)
+### D03 — A printer's proof (dressing, not a clue)
 
-- **Where:** parlor. On the writing table in the parlor, under a paperweight.
+- **Where:** parlor. On the writing desk in the parlor, under a paperweight.
 - **Available:** start
 - **Up close:** A printer's proof of an invitation card, crop marks at the corners. Across one corner, in blue-black ink, a fast upright hand has passed it for press.
 
@@ -421,7 +421,7 @@ What the player sees when they lift or look at each thing, what the notebook wri
 
 - **Notebook:** "A proof of the invitation to present Nocturne in Paris, in October. One name on it: Arturo Vale."
 - **Ask about:** Nico: who made Nocturne?
-- **Why proposed:** CASE.md section 2: Nocturne launches in Paris in October and Arturo has told the press it is his own. Nico says this openly from the start, so nothing hidden is given away. Paris appears here only as the city of the launch.
+- **Why it is there:** CASE.md section 2: Nocturne launches in Paris in October and Arturo has told the press it is his own. Nico says this openly from the start, so nothing hidden is given away. Paris appears here only as the city of the launch.
 
 ### Written things that are never held
 
@@ -440,10 +440,10 @@ Scripted, not improvised. The detective never speaks: their thoughts are noteboo
 
 - *Stage: Black. The sea below a cliff, crickets, cutlery, a glass touched with a knife. The dinner is heard and never seen.*
 - Card: Isola di Vale, off Capri / Saturday, 18 August 1962
-- **Arturo**: My friends. For the eighth summer running, I regret to announce that one of you will murder me tonight. *(PROPOSED)*
-- Sound: [Laughter at the table] *(PROPOSED)*
-- **Arturo**: Do it beautifully. At midnight I shall sit up, take my bow, and tell you who it was. *(PROPOSED)*
-- **Arturo**: And you, Inspector. Before the lights go, walk down to the jetty and look at Capri. A detective should see the whole board before the game begins. *(PROPOSED)*
+- **Arturo**: My friends. For the eighth summer running, I regret to announce that one of you will murder me tonight.
+- Sound: [Laughter at the table]
+- **Arturo**: Do it beautifully. At midnight I shall sit up, take my bow, and tell you who it was.
+- **Arturo**: And you, Inspector. Before the lights go, walk down to the jetty and look at Capri. A detective should see the whole board before the game begins.
 - *Stage: Stay on black. The jetty is never shown: the time the detective spends there is told by the time card and the notebook captions alone. The sea is close now, and the dinner is gone.*
 - Card: 22:45
 - *Stage: Still black. The crickets and the sea, and nothing else: the villa's lights going out is told by the caption, not seen.*
@@ -473,7 +473,7 @@ Scripted, not improvised. The detective never speaks: their thoughts are noteboo
 - Sound: [A key turns in a lock]
 - **Enzo** [calm, small_smile]: There. The police will want it as it was. The key stays with me until they ask for it.
 - **Nico** [defensive, step_forward]: What police? There is no telephone. The launch is in Capri with the staff.
-- Caption: The radio-telephone in the boathouse raises Capri at the third attempt. The Carabinieri will put out at first light. Ten past six. *(PROPOSED)*
+- Caption: The radio-telephone in the boathouse raises Capri at the third attempt. The Carabinieri will put out at first light. Ten past six.
 - **Lucia** [guarded, glance_terrace]: Madonna. Until dawn, then. I shall wait in the parlor, where there is light.
 - **Enzo** [warm, turn_lighter]: My dear Detective. Arturo dealt you the Inspector tonight, and the poor man has died inside his own game. Play it properly until dawn. He'd have liked that.
 - Caption: Four guests and a dead host. The staff in Capri. Nobody else on the island.
@@ -499,9 +499,9 @@ Scripted, not improvised. The detective never speaks: their thoughts are noteboo
 
 - Caption: The study has a second door, onto the terrace. She says it is never locked.
 
-### DAWN_LAST_CALL — Six o'clock (PROPOSED)
+### DAWN_LAST_CALL — Six o'clock
 
-*Plays when:* 06:00, if the case is still open. It leads straight into ACCUSATION_GATHER. If the player will not name anyone, the game plays ENDING_SILENCE.
+*Plays when:* 06:00, if the case is still open (tools.story.last_call). It leads straight into ACCUSATION_GATHER. If the player will not name anyone, the game calls the brain's silence route and plays ENDING_SILENCE.
 
 - Sound: [The parlor clock strikes six]
 - *Stage: The parlor in grey light, the lamps still on and no longer needed. Through the terrace doors, far out, a launch.*
@@ -573,9 +573,9 @@ Scripted, not improvised. The detective never speaks: their thoughts are noteboo
 - **Lucia** [grieving, look_away]: Seven summers he got up and bowed. I keep waiting for it.
 - **Nico** [bitter, look_floor]: So nobody did it. Fine. Nobody ever does anything in this house.
 
-### ENDING_SILENCE — Nothing to say (PROPOSED)
+### ENDING_SILENCE — Nothing to say
 
-*Plays when:* Dawn, and the player names no one.
+*Plays when:* Dawn, and the player names no one (engine.silence). The verdict is NOT_ENOUGH; DAWN_ARRIVAL follows with that block.
 
 - Caption: You have nothing to tell them that they could write down.
 - **Enzo** [warm, small_smile]: No? Then we shall each tell the Carabinieri our own evening, and let them make what they can of it. You look tired, my dear Detective. Sit. It is over.
@@ -615,7 +615,7 @@ Scripted, not improvised. The detective never speaks: their thoughts are noteboo
 - Caption: Ten past six. The night is over, and the game with it.
 - *Stage: The card table in the parlor, and nothing else: four role cards face up, L'ASSASSINO among them, and a gold lighter. A slow move in. Enzo is not seen.* *(ending THE_TRUTH)*
 - Card: Enzo Rinaldi gave his statement on the jetty, in full, and asked only that the figures be typed correctly. *(ending THE_TRUTH)*
-- Card: Nocturne was presented in Paris in October. Two names appeared on it. *(ending THE_TRUTH; PROPOSED)*
+- Card: Nocturne was presented in Paris in October. Two names appeared on it. *(ending THE_TRUTH)*
 - Card: Arturo Vale was murdered at his own party eight times. Once, it was solved. *(ending THE_TRUTH)*
 - *Stage: From the terrace, Enzo goes down the garden steps alone, unhurried, as if seeing guests to their boat. He does not look back at the villa.* *(ending ENOUGH)*
 - Card: Enzo Rinaldi left the island at ten past six, under arrest, with perfect manners. *(ending ENOUGH)*

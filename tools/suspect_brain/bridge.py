@@ -199,6 +199,16 @@ def accuse(engine, accused: str, text: str) -> str:
     return line("verdict", r.get("outcome"), title, text, 1 if r.get("can_retry") else 0)
 
 
+def silence(engine) -> str:
+    """Six o'clock, and the player names no one: verdict<t>silence<t>ending title<t>ending text<t>0,
+    or refused<t>why if the case is already closed."""
+    r = engine.silence()
+    if not r.get("ok"):
+        return line("refused", r.get("why", ""))
+    title, text = ENDINGS[r["ending"]]
+    return line("verdict", r["outcome"], title, text, 0)
+
+
 # Ending cards, from CASE.md section 8. First wording by the director; story-audio-agent owns the final text.
 ENDINGS = {
     "THE_TRUTH": ("The truth",

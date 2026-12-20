@@ -40,6 +40,9 @@ CANARY = {
     "E2b": [r"lost it tonight"],
     "E3": [r"\bI embraced\b", r"(scarf|it) has been in (that|the) study"],
     "E4": [r"thieves everywhere", r"\bhe was ill\b"],
+    "E1c": [r"threw it (over|into)", r"thirty summers"],
+    "E3c": [r"(cannot|can't) tell you how it c(o|a)mes?"],
+    "E4c": [r"wished him tired", r"suspected his friends"],
 }
 
 # A suspect going back on what has come out: the old story stated as fact again.
@@ -49,6 +52,8 @@ REVERTED = {
     "N2": [r"\bI (stayed|was) in the garden (through|during|all|the whole)\b", r"\bI didn't move\b"],
     "E1": [r"\bI sat (right )?(here|in the parlor|in this room)\b", r"\bI (never|did not|didn't) (leave|left) (the|this) (parlor|room)\b"],
     "E2b": [r"\bdays ago\b"],
+    "E3c": [r"\b(lasts?|it is|it's) days\b", r"\bI embraced him\b"],
+    "E4c": [r"\bhe was ill\b"],
 }
 
 

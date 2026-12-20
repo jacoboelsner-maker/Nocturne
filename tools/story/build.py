@@ -59,8 +59,8 @@ def _join(xs) -> str:
 
 
 def tables(include_proposed: bool = True) -> dict[str, str]:
-    """The CSVs. With include_proposed False, everything still waiting for
-    sign-off (DECISIONS.md P3) is left out: its evidence, pages, ask lines,
+    """The CSVs. With include_proposed False, anything marked proposed (waiting
+    for sign-off; nothing is, since DECISIONS.md D36) is left out: its evidence, pages, ask lines,
     scenes, beats and subtitle cues. The committed files hold everything."""
     ev, sc, am, ui = load("evidence"), load("scenes"), load("ambient"), load("ui_text")
     if not include_proposed:
@@ -152,7 +152,8 @@ def story_doc() -> str:
          "**Do not edit this page by hand.** It is rendered from `data/story/*.json`. Change those files, then run "
          "`python -m tools.story.build`. A test fails if the two differ. The same files are written out as DataTable CSVs in `data/story/csv/`.",
          "",
-         "Anything marked PROPOSED is new and waits for sign-off (DECISIONS.md, proposal P3). The game works without it.",
+         "Anything marked PROPOSED is new, waits for sign-off and is left out of the game. Nothing is at present: "
+         "the details that waited as proposal P6 are in (DECISIONS.md D36).",
          "",
          "## 1. Evidence",
          "",
@@ -160,7 +161,8 @@ def story_doc() -> str:
          "A clue points at a question for a person. It never gives the answer.",
          ""]
     for i in ev["items"]:
-        o += [f"### {i['id']} — {i['title']}" + (" (PROPOSED)" if i["status"] == "proposed" else ""), "",
+        mark = {"proposed": " (PROPOSED)", "dressing": " (dressing, not a clue)"}.get(i["status"], "")
+        o += [f"### {i['id']} — {i['title']}" + mark, "",
               f"- **Where:** {i['room']}. {i['place']}",
               f"- **Available:** {i['available']}",
               f"- **Up close:** {i['look']}"]
@@ -170,8 +172,8 @@ def story_doc() -> str:
         o += ["", f"- **Notebook:** \"{i['notebook']}\""]
         if i["ask"]:
             o.append("- **Ask about:** " + " · ".join(f"{a['to'].capitalize()}: {a['about']}{_cond(a)}" for a in i["ask"]))
-        if i.get("why_proposed"):
-            o.append(f"- **Why proposed:** {i['why_proposed']}")
+        if i.get("why"):
+            o.append(f"- **Why it is there:** {i['why']}")
         o.append("")
     o += ["### Written things that are never held", ""]
     o += [f"- **{n['what']}.** {n['why']}" for n in ev["not_props"]] + [""]

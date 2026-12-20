@@ -145,6 +145,59 @@ def test_study_evidence_sits_where_the_level_has_it():
         assert not inside(body, a.loc.x, a.loc.y, a.loc.z), c + ' is inside the body'
 
 
+def dressing(installed='none', extra=None):
+    """The world with the readable dressing placed (tools/unreal/place_dressing.py), on a copy of nothing:
+    the script only adds its own folder, so it is run on the shared world and may be run again."""
+    w, _ = build(installed)
+    r = json.loads(fu.run(w, [T + 'place_dressing.py'], dict({'TEX_SRC': os.path.join(ROOT, 'art', 'textures')}, **(extra or {}))))
+    return w, r, {a.tags[0]: a for a in w.actors if 'Evidence' in a.tags and a.folder == 'Dressing/Readable'}
+
+
+def test_the_readable_dressing_is_placed_where_the_story_says():
+    """D36: the dinner menu, the framed advertisement and the printer's proof. Not clues, but picked up and
+    read like one. This proves where they go and that the script runs twice; nothing about Unreal."""
+    story = {i['id']: i for i in json.load(open(os.path.join(ROOT, 'data', 'story', 'evidence.json'), encoding='utf-8'))['items']}
+    for installed in ('none', 'all'):
+        w, r, ev = dressing(installed)
+        assert r['ok'] and not r['errors'], r
+        assert sorted(ev) == ['D01', 'D02', 'D03']
+        for cid, a in ev.items():
+            assert story[cid]['status'] == 'dressing' and story[cid]['clue'] is None
+            assert r['placed'][cid]['pages'] == len(story[cid]['pages']) == 2
+            assert r['placed'][cid]['paper'] == 'printed', cid + ': its picture is in art/textures'
+        # D01: on the dinner table's marble, clear of every plate, the dish, the bottle and the carafe
+        menu = ev['D01']
+        table = [a for a in w.actors if a.label == 'DinnerTable_Collision'][0]
+        pts, z0, z1 = table.footprint()
+        xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+        assert min(xs) + 8 < menu.loc.x < max(xs) - 8 and min(ys) + 8 < menu.loc.y < max(ys) - 8, 'the menu is on the table'
+        assert 0 < menu.loc.z - z1 < 1.0
+        for a in w.actors:
+            if a.label.startswith(('Dinner_Plate', 'Dinner_FruitDish', 'Dinner_Bottle', 'Dinner_WaterCarafe', 'Dinner_Candle', 'Dinner_Glass')) and visible(a) and not a.label.endswith('_VFX'):   # a flame effect has no size here
+                assert not inside(a, menu.loc.x, menu.loc.y, a.loc.z), 'the menu lies under ' + a.label
+        assert 'terrace' == story['D01']['room'] and 'dinner table' in story['D01']['place']
+        # D03: on the parlor writing desk, with a paperweight on it
+        proof = ev['D03']
+        assert 100 <= proof.loc.x <= 240 and -400 <= proof.loc.y <= -340 and 76 <= proof.loc.z <= 80
+        weight = [a for a in w.actors if a.label == 'Dressing_Proof_Paperweight'][0]
+        assert math.dist((weight.loc.x, weight.loc.y), (proof.loc.x, proof.loc.y)) < 12 and weight.loc.z > proof.loc.z
+        assert 'paperweight' in story['D03']['place'] and 'writing desk' in story['D03']['place']
+        # D02: on the west wall above the radio's cabinet, in a frame, facing the room
+        advert = ev['D02']
+        frame = [a for a in w.actors if a.label == 'Dressing_Advert_Frame'][0]
+        assert -600 < advert.loc.x < -590 and 0 <= advert.loc.y <= 120 and 130 < advert.loc.z < 200
+        assert frame.loc.x < advert.loc.x and abs(advert.rot.pitch) == 90, 'the page stands in front of its frame'
+        assert 'wall' in story['D02']['place'] and 'radio' in story['D02']['place']
+        # run again: the same three, nothing doubled
+        w, r, again = dressing(installed)
+        assert sorted(again) == ['D01', 'D02', 'D03']
+        assert len([a for a in w.actors if a.folder == 'Dressing/Readable']) == 7
+    # the fallback if the examine pack cannot lift a page off a wall: leaning on the cabinet
+    w, r, ev = dressing('none', {'ADVERT_ON_WALL': False})
+    assert r['ok'] and 80 < ev['D02'].loc.z < 120 and ev['D02'].loc.x > -600
+    dressing('none')                                    # leave the shared world as the other tests expect
+
+
 def test_the_study_doors_open_by_tag():
     w, _ = build('none')
     tagged = lambda t: sorted(a.label for a in w.actors if t in a.tags)

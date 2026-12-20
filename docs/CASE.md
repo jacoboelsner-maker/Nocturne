@@ -10,7 +10,8 @@ Supersedes the first draft at `Documents\Unreal Projects\Nocturne\CASE.md` (same
 
 - **Date:** Saturday, 18 August 1962. Night, a bright moon, warm sirocco air, a calm sea.
 - **Place:** Villa Notturna, on Isola di Vale, a small private island two kilometres off the south coast of Capri. One villa, a lemon walk along the cliff, a stone jetty. No telephone line; the radio-telephone is in the boathouse and the launch is in Capri for the night. As every year on game night, Arturo sent the staff to Capri on the launch after dinner was served: tonight there are only the four guests and the host on the island.
-- **The police:** the Carabinieri launch from Capri arrives at dawn, **06:10**. That is the game's clock. The detective has from 23:10 to dawn.
+- **The police:** after the study is locked at 23:10 the detective goes down to the boathouse and raises Capri on the radio-telephone; the Carabinieri put out at first light. Their launch arrives at dawn, **06:10**. That is the game's clock. The detective has from 23:10 to dawn. The police are a launch, an engine and boots on stone: no faces and no voices, so no new characters.
+- **Arturo is heard once and never seen.** The game opens on three lines of his toast at dinner, over black. Nothing else of him is voiced or shown (D23, D36).
 - **The party game:** every summer since 1955 Arturo Vale has staged his own murder. Guests draw role cards at dinner, a printed programme sets the evening's beats, and at 23:00 the guests "discover" Arturo posed as the victim. Then they play detective until midnight, when Arturo sits up, takes a bow and reveals the solution. Everyone has done it before. Everyone knows the rules.
 - **Dress code:** white dinner jackets for men, as always. This matters: from a distance, in moonlight, the two men look alike.
 
@@ -79,7 +80,9 @@ He killed Arturo inside Arturo's own game. Everything that points at him can be 
 | 22:51–22:56 | Changes cufflinks, back to parlor | Stays on the lemon walk | Garden | — | Steps |
 | 22:58 | Parlor, pouring drinks | Comes in from the terrace | Comes in from the garden | — | Arrives in parlor |
 | 23:00 | The discovery | The discovery | The discovery | — | The discovery |
-| 23:10 | Locks the study, keeps the key | Parlor | Parlor | — | The investigation begins |
+| 23:10 | Locks the study, keeps the key | Parlor | Parlor | — | Raises Capri on the boathouse radio-telephone; the investigation begins |
+| 06:00 | If nobody has been accused: asks the detective to "say it properly, in front of everyone" | Parlor | Parlor | — | Must accuse now, or has nothing to say (section 8) |
+| 06:10 | The Carabinieri launch arrives | | | — | The night is over |
 
 ---
 
@@ -107,6 +110,16 @@ Clue ids are used in code, the notebook and tests. "Gathered" means how it enter
 | C16 | No Turkish cigarette end in the lemon walk ashtray: only ash and the burnt page | Terrace ashtray | Noted when C12 is found | Enzo's "I stepped out for a cigarette" (E1) is false |
 
 Player-facing names and descriptions for each clue live in the game's data table, generated from this file.
+
+### Readable dressing (not clues)
+
+Three things in the villa can be read and are not evidence (D36). Each restates something this file already says, writes one plain line in the notebook, and points at one person with one question. None can be connected to anything, put to a suspect to any effect, or counted in the accusation.
+
+| Id | What | Where | Says | Points to |
+|---|---|---|---|---|
+| D01 | The dinner menu | Terrace, on the dinner table | Five covers; the staff to Capri after service (section 1) | Lucia: what happened at dinner? (where she gives C04) |
+| D02 | A framed 1949 advertisement for Notturno | Parlor wall, above the radio | Lucia Ferrante was the face of Notturno (section 2) | Lucia: you and Arturo |
+| D03 | A printer's proof of the Paris invitation | Parlor writing desk | Nocturne, October, one name on it: Arturo Vale (section 2) | Nico: who made Nocturne? |
 
 ---
 
@@ -251,10 +264,15 @@ Shared rules for all three (these go into every suspect's system prompt):
 - **E2** — confronted with **C06** with **N4** (his cufflink): "I lost that one days ago. In Arturo's study, as it happens. We worked there all week." (He changed to onyx "because the gold pinches in the heat.") **E2b**, if the player says Lucia saw the gold pair at dinner: "Then I lost it tonight. In a study I visited all week. My dear Detective, a cufflink is not a rope."
 - **E3** — confronted with **N3** (his scent on the scarf): "I embraced him at dinner, Detective, we're Italians. And that scarf has been in that study all week. Ask Nico how long a leather note lasts on silk. He'll tell you: days." (A lie: the scarf was set out by Arturo tonight, and Nico's fixed answer contradicts him.)
 - **E4** — confronted with **C12** or **C13** (the thief, Paris): composure cracks for one beat (a pause of two to three seconds, he puts out his cigarette). "Arturo saw thieves everywhere this year. He was ill, you know. Tired." (Arturo was not ill. Lucia and Nico both have fixed answers that disprove it.)
+- **Caught on a retreat** (D37). Each of E1, E3 and E4 can be broken by connecting it, in the notebook, with the fact that disproves it. When that contradiction is put to him he gives ground, has nothing better, and says so with his manners intact. Each puts a line in the notebook and is support for one pillar of the accusation (section 8). None is a confession, and none adds a fact about the crime.
+  - **E1c** — E1 with **C16** (no cigarette end), the opportunity pillar: "No cigarette end. Then you have been through the ashtray, my dear Detective. I threw it over the wall, into the sea. A habit of thirty summers on that terrace. It sounds thin. I can hear that it does."
+  - **E3c** — E3 with Nico's fixed answer on bergamot, the means pillar: "Hours. Well. Nico is the nose; I only wear it. Then I cannot tell you how it comes to be there, my dear Detective. I wish I could." He stops saying "days" and stops sending the detective to Nico.
+  - **E4c** — E4 with Lucia's or Nico's "he swam to the rocks", the motive pillar: "He swam to the rocks. Yes. He would. Then perhaps I only wished him tired, Detective. It is easier than believing he suspected his friends." He stops saying "ill". He still knows nothing of a thief, Paris or a page.
+  - (The cufflink already has its own: E2b.)
 - **Never:** a confession during interviews. He says, if pushed hard: "If you believe that, my dear Detective, then say it properly. In front of everyone. That's how Arturo's game ends."
 
 **Lying style:** calm, minimal, precise; offers small true details to make the lie feel generous ("I put the lights back on at ten to" is true). Never over-explains. Uses humour to deflate. Turns questions into sympathy for others.
-**Tells when lying:** the tells are tiny and only visible up close: a slightly longer pause before answering about 22:45–22:50, he reaches for the lighter, his smile stays a fraction too long. When caught (E1–E4): he goes still, then exhales smoke, then smiles.
+**Tells when lying:** the tells are tiny and only visible up close: a slightly longer pause before answering about 22:45–22:50, he reaches for the lighter, his smile stays a fraction too long. When caught (E1–E4, and E1c, E3c, E4c): he goes still, then exhales smoke, then smiles.
 
 **Fixed answers:**
 - Drink tonight: Fernet at dinner, then whisky, "one, I'm not young."
@@ -281,9 +299,9 @@ The judge (an AI grader working only from this file) maps the explanation to thr
 
 | Pillar | Accepted support (any one with specifics) |
 |---|---|
-| **Why (motive)** | Enzo sold Nocturne / was the thief Arturo meant to expose at midnight (C12, C13, C10 + C04) |
-| **When (opportunity)** | Enzo cut the lights himself and went to the study by the terrace in the dark; seen leaving at 22:49 (C01/C02 + C11, L3, N2) |
-| **How (means)** | Strangled him with the game's red scarf; his cologne on the scarf; his cufflink torn off at the scene (C05 + N3, C06 + N4, C03) |
+| **Why (motive)** | Enzo sold Nocturne / was the thief Arturo meant to expose at midnight (C12, C13, C10 + C04; support: "Arturo was ill" disproved, E4c) |
+| **When (opportunity)** | Enzo cut the lights himself and went to the study by the terrace in the dark; seen leaving at 22:49 (L3; or C01/C02 + C11 or N2 + Enzo himself: his account of the blackout, B_ENZO or E1, or his card once the detective has spoken to him; support: the cigarette with no end, E1c) |
+| **How (means)** | Strangled him with the game's red scarf; his cologne on the scarf; his cufflink torn off at the scene (C05 + N3, C06 + N4, C03; support: the scent is from tonight, E3c) |
 
 Outcomes:
 - **The truth** (Enzo + all three pillars): Enzo hears the case out, lights a last cigarette with the lighter, and finishes Arturo's midnight speech himself. The only confession in the game. The launch arrives at dawn.
@@ -292,6 +310,12 @@ Outcomes:
 - **The wrong person** (Lucia or Nico): that person's ending, and a final shot of Enzo lighting a cigarette on the lemon walk.
 
 Claims that contradict this file (for example "Lucia strangled him") count against the explanation.
+
+**Opportunity needs the man himself (D37).** The programme and an unlatched door say that somebody could have crossed the terrace in the dark. Without Lucia's sighting (L3), the opportunity pillar also needs something from Enzo: his own account of the blackout (his first story, or the cigarette on the terrace), or his Assassin's card once the detective has spoken to him. A detective cannot put Enzo in that room without ever having sat down with him.
+
+**Support.** A contradiction caught on Enzo, and what he said when it was put to him (7.3, "Caught on a retreat"), may be laid beside the accusation in place of naming the evidence it was caught on. Support never earns a pillar alone: the evidence in the table must still be in the notebook and the claim must still be made in words.
+
+**Six o'clock (D36).** If the clock reaches 06:00 and nobody has been accused, or a first "not enough" has not been followed by a second attempt, Enzo says: "The Carabinieri are on the water, my dear Detective. If you have something to say, say it properly. In front of everyone. That's how Arturo's game ends." The three gather and the accusation opens. If the player still names no one, a short scene plays ("Nothing to say") and the night ends as **Not enough**. It is not a fifth ending.
 
 ---
 

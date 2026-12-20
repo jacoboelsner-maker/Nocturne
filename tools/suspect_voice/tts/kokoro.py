@@ -75,14 +75,14 @@ class KokoroVoice:
     def style(self, suspect: str):
         """The suspect's voice: a weighted blend of stock voices."""
         if suspect not in self._styles:
-            blend = casting.CASTING[suspect]["kokoro"]["blend"]
+            blend = casting.cast(suspect)["kokoro"]["blend"]
             total = sum(blend.values())
             self._styles[suspect] = sum(self._k.get_voice_style(v) * (w / total) for v, w in blend.items())
         return self._styles[suspect]
 
     def sounds(self, text: str, suspect: str) -> str:
         """The line as sounds: English through the suspect's accent, Italian as Italian."""
-        cfg = casting.CASTING[suspect]["kokoro"]
+        cfg = casting.cast(suspect)["kokoro"]
         rules = cfg["accent"] if self.accent is None else [r for r in self.accent.split("+") if r in ACCENT]
         out = []
         for lang, piece in words.spans(words.spoken(text)):
@@ -107,7 +107,7 @@ class KokoroVoice:
         # for the opposite change of pace and the line still lands on the voice bible's tempo.
         speed = max(0.5, min(2.0, s["speed"] / pitch))
         # A register slower than the model can speak cleanly gets its slowness from longer breaths.
-        breath = max(1.0, casting.SPEED_LIMITS[0] * casting.BASE_WPM[suspect] / s["wpm"]) ** 2
+        breath = max(1.0, casting.SPEED_LIMITS[0] * casting.base_wpm(suspect) / s["wpm"]) ** 2
         t0 = time.perf_counter()
         with self._lock:
             sounds = self.sounds(text, suspect)
