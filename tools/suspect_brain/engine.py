@@ -58,6 +58,17 @@ class Engine:
         # The engine itself takes no lock. A server that lets several requests reach one night holds this
         # around each turn, link, look and accusation, so two can never change the notebook at once.
         self.busy = threading.RLock()
+        # Called after anything that changes the night (a turn that happened, a look, a connection, an
+        # accusation), by whoever made the change and so under their lock. The server keeps the night
+        # on disk from here (saves.py). It is never allowed to stop the game.
+        self.on_change = None
+
+    def _changed(self) -> None:
+        if self.on_change is not None:
+            try:
+                self.on_change()
+            except Exception as e:              # a save that fails is not the player's problem
+                print(f"[engine] on_change failed: {type(e).__name__}", flush=True)
 
     # ------------------------------------------------------------ rules
     def mentioned(self, text: str) -> list[str]:
@@ -316,6 +327,7 @@ class Engine:
 
         st.history.append({"detective": text, "shown": beat["presented"], "reply": spoken,
                            "beat": beat["beat"], "safe_line": bool(tripped or error)})
+        self._changed()
         yield {"type": "done", "beat": beat["beat"], "layer": layer["id"] if layer else None,
                "spoken": spoken, "raw": stream.raw, "guarded": bool(tripped), "error": error,
                "register": cue["state"], "premise": beat["premise"],
@@ -340,9 +352,11 @@ class Engine:
             if "otherwise" not in rule:
                 return {"ok": False, "why": "not reachable yet"}
             self.state.add(rule["otherwise"], "look")
+            self._changed()
             return {"ok": True, "added": [rule["otherwise"]]}
         self.state.notebook.pop(rule.get("otherwise", ""), None)
         added = [i for i in [item_id] + rule.get("also", []) if self.state.add(i, "look")]
+        self._changed()
         return {"ok": True, "added": added}
 
     def link(self, a: str, b: str) -> dict:
@@ -354,6 +368,7 @@ class Engine:
         for l in case.LINKS:
             if set(l["pair"]) == {a, b}:
                 entry = self.state.add(l["grants"], "link")
+                self._changed()
                 item = case.ITEMS[l["grants"]]
                 return {"ok": True, "added": l["grants"], "new": entry is not None,
                         "title": item["title"], "text": item["text"], "kind": item["kind"]}
@@ -362,7 +377,11 @@ class Engine:
     # ----------------------------------------------------------- accuse
     def accuse(self, accused: str, text: str, attached=()) -> dict:
         """The player names the killer and says how, when and why. See accusation.py."""
-        return accusation.accuse(self.state, accused, text, attached, provider=self.judge or None)
+        before = len(self.state.accusations)
+        verdict = accusation.accuse(self.state, accused, text, attached, provider=self.judge or None)
+        if len(self.state.accusations) != before:       # counted: the retry is spent, or the night is over
+            self._changed()
+        return verdict
 
     def silence(self) -> dict:
         """Dawn, and the player will not name anyone: the night ends as "Not enough"."""

@@ -10,7 +10,13 @@ brain without knowing Python. It listens on this PC only.
     POST /accuse   {"game": "g1", "accused": "enzo", "text": "...", "attached": ["C12"]}
     POST /silence  {"game": "g1"}       06:00, and the player names no one: the night ends as "Not enough"
     POST /give     {"game": "g1", "items": ["T1"]}          (stubs for M4)
-    GET  /state?game=g1                                      the save-game data
+    GET  /state?game=g1                                      the night's data, for tools
+
+The night is kept on disk as the player goes, and read back by "Continue the night" (saves.py):
+
+    GET  /bp/save                                            is there a night to go back to
+    POST /bp/save?game=g1&x=&y=&z=&yaw=&clock=                where the player stands, what time it is
+    POST /bp/continue?game=g1                                the saved night becomes this night
 
 With `--provider player` (the default) it also serves the first-launch key
 prompt and the Settings screen (docs/AI_KEY_SETUP.md):
@@ -42,6 +48,7 @@ from urllib.parse import parse_qs, urlparse
 from . import Engine, bridge, bridge_ui, case_data as case
 from .settings import Settings
 from .hints import Hints
+from .saves import NOTHING as NOTHING_KEPT, Saves, place_from
 from .player_ai import PlayerAI
 from .providers import make
 
@@ -52,6 +59,7 @@ TEST_ROUTES = False                 # --test: /give is answered. For the automat
 STUBS: list = []                    # M4 only: items every new game starts with (--stub). Must not ship.
 HINTS = None                        # which teaching lines this player has seen (hints.py); made on first use
 SETTINGS = None                     # the player's settings (settings.py); made on first use
+SAVES = None                        # the saved night (saves.py). None: nothing is kept; see start_saving
 MAX_BODY = 64 * 1024
 MAX_GAMES = 8                       # the game plays one night at a time; past this the one used longest ago is dropped
 BP_READS = ("/bp/notebook", "/bp/items", "/bp/entries", "/bp/shown", "/bp/case")       # they show a night, and change nothing
@@ -122,6 +130,48 @@ def hints() -> Hints:
         return HINTS
 
 
+def start_saving(path=None) -> Saves:
+    """From now on every night that changes is kept on disk. Each program that serves a real game calls
+    this once as it starts (this server's main, the voice server's, the released game's launcher). It is
+    not on by itself, so a test that only borrows the handler writes nothing to the player's folder."""
+    global SAVES
+    SAVES = Saves(path)
+    return SAVES
+
+
+def keep(name: str, engine: Engine) -> bool:
+    """Write this night as the save. The caller holds the night's lock."""
+    return SAVES is not None and SAVES.keep(name, engine.state)
+
+
+def save_door(path: str, q: dict, verb: str) -> str:
+    """The saved night's routes (saves.py says what the lines mean)."""
+    if SAVES is None:
+        if verb == "GET":
+            return bridge.line("save", 0, NOTHING_KEPT)
+        return bridge.line("saved", 0) if path == "/bp/save" else bridge.line("continue", 0, NOTHING_KEPT)
+    if path == "/bp/save" and verb == "GET":
+        return SAVES.status()
+    name = q.get("game", "default")
+    if path == "/bp/save":
+        SAVES.report(name, place_from(q))
+        engine = game(name, make=False)
+        # Only a night in which something has happened is kept, and never half a turn: if a suspect is
+        # answering, the place is remembered and written with the turn's own save when it ends.
+        if name not in GAMES or not engine.busy.acquire(blocking=False):
+            return bridge.line("saved", 0)
+        try:
+            return bridge.line("saved", 1 if keep(name, engine) else 0)
+        finally:
+            engine.busy.release()
+    state, lines = SAVES.resume(name)
+    if state is not None:
+        engine = game(name)
+        with engine.busy:
+            engine.state = state
+    return bridge.ROW.join(lines)
+
+
 def settings_door(path: str, q: dict, text: str) -> str:
     """The Settings screen's routes (settings.py says what the lines mean)."""
     st = settings()
@@ -149,7 +199,8 @@ def settings_door(path: str, q: dict, text: str) -> str:
 def game(name, make: bool = True) -> Engine:
     """The night with this name. The handler holds `engine.busy` around a turn, a link, a look and an
     accusation: each changes the same notebook, so they take turns (one lock a night, and no other lock
-    is ever held with it, so there is no order to get wrong).
+    that can wait is ever held with it, so there is no order to get wrong; the save's own short lock is
+    only ever taken after it, saves.py).
 
     Only a change makes a night (`make`): a read of a night that does not exist is shown an empty one that
     is not kept, so nothing that merely looks can push a night out. When there are too many, the night
@@ -164,6 +215,7 @@ def game(name, make: bool = True) -> Engine:
         engine.grant(*[i for i in STUBS if i in case.ITEMS])
         if not make:
             return engine
+        engine.on_change = lambda: keep(name, engine)       # the night is kept as the player goes (saves.py)
         for old in list(GAMES):
             if len(GAMES) < MAX_GAMES:
                 break
@@ -235,6 +287,8 @@ class Handler(BaseHTTPRequestHandler):
                                 "/bp/settings/screen", "/bp/settings/bench") and self.command != "POST":
                     return self._text("use POST", 405)
                 return self._text(settings_door(url.path, q, text))
+            if url.path in ("/bp/save", "/bp/continue"):
+                return self._text(save_door(url.path, q, self.command))
             if url.path == "/bp/ai":
                 if not isinstance(PROVIDER, PlayerAI):
                     return self._text(bridge.line("ready", 1, "fixed", "fixed"))
@@ -324,7 +378,7 @@ class Handler(BaseHTTPRequestHandler):
         if not self._trusted():
             return
         url = urlparse(self.path)
-        if url.path in BP_READS + ("/bp/poll", "/bp/services", "/bp/ai", "/bp/who", "/bp/settings", "/bp/settings/apply"):      # reads only; the rest need POST
+        if url.path in BP_READS + ("/bp/poll", "/bp/services", "/bp/ai", "/bp/who", "/bp/settings", "/bp/settings/apply", "/bp/save"):      # reads only; the rest need POST
             return self._bp(url, b"")
         if url.path.startswith("/bp/"):
             return self._text("use POST", 405)
@@ -398,6 +452,8 @@ def main():
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("--stub", default="", help="M4 only: comma-separated items each new game starts holding, e.g. T1,C07,C09")
     ap.add_argument("--test", action="store_true", help="answer /give, which puts items straight into a notebook (tests only)")
+    ap.add_argument("--save", default="", help="keep the night in this file instead of the player's own folder")
+    ap.add_argument("--no-save", action="store_true", help="keep nothing on disk")
     args = ap.parse_args()
     TEST_ROUTES = args.test
     STUBS = [i.strip() for i in args.stub.split(",") if i.strip()]
@@ -405,6 +461,10 @@ def main():
     if STUBS:
         print("*** STUB ITEMS ON (M4 only, must not ship): every game starts holding " + ", ".join(STUBS) + " ***", flush=True)
     PROVIDER = make(args.provider)
+    # A brain started for the automated tests (--test) keeps nothing unless it is told where: the editor's
+    # scripted play-throughs must always find a title screen with no night to continue.
+    if args.save or not (args.test or args.no_save):
+        print(f"The night is kept in {start_saving(args.save or None).path}", flush=True)
     print(f"Suspect brain on http://127.0.0.1:{args.port}")
     ThreadingHTTPServer(("127.0.0.1", args.port), Handler).serve_forever()
 
