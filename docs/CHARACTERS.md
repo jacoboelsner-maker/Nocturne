@@ -113,7 +113,7 @@ report; read it before the next step. After any editor restart, confirm the MCP 
 idle exists, `docs/ANIMATION.md`); faces do not move with speech until the voice and face hookup
 (`docs/VOICE_PIPELINE.md` section 6); the clothes are the Creator's one casual garment recoloured, not a
 lapelled dinner jacket or a gown, and if its sleeves are short the cufflinks have no cuff to sit on
-(section 9, D52); Nico's stains and bitten nails are owed (M4-P13).
+(section 9, D53); Nico's stains and bitten nails are owed (M4-P13).
 
 ## 2. Rules that hold for all four
 
@@ -211,7 +211,7 @@ the jaw line, the neck, the jacket's back and collar, the hands.
 - **Made cheaply:** the lightest face rig (joints only), medium quality (section 8). The face still needs to be a face, in case
   the player leans round.
 
-## 4. Wardrobe from free pieces (the wish: none of it is installed, see section 9 and D52)
+## 4. Wardrobe from free pieces (the wish: none of it is installed, see section 9 and D53)
 
 **The finding.** On 2026-12-20, about fifty searches of Fab's free listings by title found no dinner
 jacket, suit jacket, collared dress shirt, long dress or heeled shoe in MetaHuman form. A listing under
@@ -366,7 +366,7 @@ script sets the height and a few measurements (`BODY` in `character_values.py`),
 garment is installed that would override them.
 
 The interview cameras in `tools/unreal/camera_values.py` were set for seated places (eyes at 118 and 120
-cm for Lucia and Enzo) that are not in use: under D52 all three stand and the game uses `BP_Suspect`'s own
+cm for Lucia and Enzo) that are not in use: under D53 all three stand and the game uses `BP_Suspect`'s own
 camera, which looks at about 160 cm. `place_characters.py` reports each head's height above the floor;
 if a face is cut off, move that camera, not the person's height.
 
@@ -436,7 +436,7 @@ refuses and section 10 applies. Done already: the Creator's Core Data and the Me
    12.99 USD, unrated), which would dress all three men; "Satin Cowl Neck Midi Dress" (GUS Studio, 13.99
    USD, unrated); "Mermaid Gown Dress" (2AwesomeWork, 34.99 USD, unrated).
 
-**Director's calls, second pass (D52, 2026-12-20)**, made so the three can be finished without waiting:
+**Director's calls, second pass (D53, 2026-12-20)**, made so the three can be finished without waiting:
 
 1. Each person starts as a copy of an Epic preset and is moved away from it by the script. A finished
    Epic face that is a little too near its preset beats a mannequin.

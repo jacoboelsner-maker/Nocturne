@@ -275,7 +275,7 @@ MEN_CLOTH_SET = [
     (('color', 'colour', 'tint', 'shirt', 'top', 'jacket', 'fabric'), WHITE_JACKET),
 ]
 # Lucia wears the same garment as the men, there being one: all of it midnight blue, which reads as the
-# evening trouser suit Capri wore in 1962 (D52). A gown takes its place if a dress is ever installed.
+# evening trouser suit Capri wore in 1962 (D53). A gown takes its place if a dress is ever installed.
 CLOTHES = {
     'Lucia': [
         {'slot': ('outfit', 'top', 'torso', 'upper', 'dress', 'garment', 'cloth'), 'want': ['gown', 'dress', 'sheath', 'turtleneck', 'sleeveless', 'blouse', 'garment'],

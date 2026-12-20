@@ -666,7 +666,7 @@ def test_the_men_are_dressed_alike_in_white_over_black_and_nothing_worn_is_red()
     assert repr(col(men[0]['PrimaryColorShirt'])) == repr(col(men[1]['PrimaryColorShirt'])), 'one white: from a distance the men look alike'
     for m in men:
         assert min(col(m['PrimaryColorShirt'])) > 0.7 and min(col(m['SecondaryColorShirt'])) > 0.7, 'white, and the preset\'s red trim is gone'
-        assert max(col(m['PrimaryColorPants'])) < 0.02 and max(col(m['PrimaryColorShoes'])) < 0.02 and max(col(m['SoleColor'])) < 0.02, 'black below (D52)'
+        assert max(col(m['PrimaryColorPants'])) < 0.02 and max(col(m['PrimaryColorShoes'])) < 0.02 and max(col(m['SoleColor'])) < 0.02, 'black below (D53)'
         assert m['ShowLogo'] is False, 'nothing after August 1962'
     lucia = inst['Lucia'].params('Outfits')
     for k in ('PrimaryColorShirt', 'SecondaryColorShirt', 'PrimaryColorPants'):
