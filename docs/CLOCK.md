@@ -88,7 +88,7 @@ Commit the Unreal project first.
 
 ## 7. Open, for whoever builds next
 
-- **The scene at 06:00.** `LastCall` shows one caption and opens the accusation page. The story-extras work adds the scene before it (DAWN_LAST_CALL), and the ending if nobody is named (`POST /bp/silence`); both hang on `LastCall`.
+- **The scene at 06:00.** `LastCall` shows one caption and opens the accusation page. The helper has the rest since D40: `story.last_call(state, clock.hhmm(state.clock))` gives the scenes to play first (DAWN_LAST_CALL, then the gathering), and `POST /bp/silence` ends the night if nobody is named. Neither is wired into `LastCall` in the game yet.
 - **An interview open at 06:00.** The helper refuses the next question with `lastcall` and status 409; the interview screen does not yet say why or close itself (`bp_suspect_live.dsl` may read the answer as a turn's id, or as the helper not running).
 - **Back on the accusation page at 06:00** puts the player in the villa again with nothing left to do but open the notebook and accuse; the page is not opened a second time by itself. `BP_Suspect.OnTurnStarted` should end the interview on that answer, and the next `AskClock` then makes the last call.
 - **The suspects' lines for the hour** are written and take the clock, but nothing in the game plays ambient lines yet.

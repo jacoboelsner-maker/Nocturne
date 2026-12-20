@@ -1,4 +1,5 @@
 """The plain-text door the Unreal game uses (tools/suspect_brain/bridge.py), on the scripted stand-in."""
+import json
 import time
 import unittest
 
@@ -100,6 +101,17 @@ class ServerHardening(unittest.TestCase):
                 return r.status, r.read().decode()
         except urllib.error.HTTPError as e:
             return e.code, e.read().decode()
+
+    def test_silence_at_six_through_both_doors(self):
+        """D40: the game's plain-text door wants POST; the answer carries no pillar."""
+        self.assertEqual(self.call("/bp/silence?game=s1")[0], 405)
+        status, text = self.call("/bp/silence?game=s1", body=b"")
+        self.assertEqual((status, text.split(bridge.FIELD)[:2]), (200, ["verdict", "silence"]))
+        self.assertEqual(self.call("/bp/silence?game=s1", body=b"")[1].split(bridge.FIELD)[0], "refused")
+        status, text = self.call("/silence", body=json.dumps({"game": "s2"}).encode(), headers={"Content-Type": "application/json"})
+        answer = json.loads(text)
+        self.assertEqual((status, answer["outcome"], answer["ending"]), (200, "silence", "NOT_ENOUGH"))
+        self.assertNotIn("pillars", answer)
 
     def test_a_negative_length_is_refused_not_waited_on(self):
         import socket

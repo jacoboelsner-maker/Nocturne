@@ -133,6 +133,34 @@ class Casting(unittest.TestCase):
             self.assertTrue(set(c["kokoro"]["accent"]) <= set(ACCENT))
             self.assertIn(c["kokoro"]["english"], ("en-gb", "en-us"))
 
+    def test_arturo_is_cast_for_the_toast_and_nothing_else(self):
+        """D40: heard once, over black. A voice, no face, no place among the suspects."""
+        import tempfile
+        from types import SimpleNamespace
+        from tools import story
+        from tools.suspect_voice import audition, tts
+        self.assertEqual(set(casting.HEARD), {"arturo"})
+        self.assertNotIn("arturo", casting.CASTING)
+        self.assertNotIn("arturo", case.SUSPECTS)
+        s = casting.settings("arturo", "calm")
+        self.assertTrue(casting.SPEED_LIMITS[0] <= s["speed"] <= casting.SPEED_LIMITS[1])
+        self.assertAlmostEqual(sum(s["kokoro"]["blend"].values()), 1.0)
+        self.assertTrue(set(s["kokoro"]["accent"]) <= set(ACCENT))
+        self.assertIsNone(s["face"])
+        self.assertLess(s["wpm"], min(casting.wpm(x, "calm") for x in case.SUSPECTS), "the slowest voice in the house")
+        self.assertFalse(set(s["kokoro"]["blend"]) == set(casting.CASTING["enzo"]["kokoro"]["blend"]), "not Enzo's voice")
+        self.assertNotEqual(s["gemini"]["voice"], casting.CASTING["enzo"]["gemini"]["voice"])
+        lines = audition.toast_lines()
+        self.assertEqual([b for b, _ in lines], ["OPEN_030", "OPEN_050", "OPEN_060"])
+        spoken = [b["id"] for sc in story.load("scenes")["scenes"] for b in sc["beats"] if b.get("speaker") == "arturo"]
+        self.assertEqual(spoken, [b for b, _ in lines], "the toast is everything he says")
+        with tempfile.TemporaryDirectory() as out:
+            files = audition.toast(SimpleNamespace(out=out, model_dir=None), voice=tts.make("mock"))
+            self.assertEqual(files, ["arturo-OPEN_030.wav", "arturo-OPEN_050.wav", "arturo-OPEN_060.wav"])
+            for f in files:
+                with open(os.path.join(out, f), "rb") as fh:
+                    self.assertEqual(fh.read(4), b"RIFF")
+
     def test_nico_leaks_most_and_enzo_least(self):
         leak = {s: c["face"]["leak"] for s, c in casting.CASTING.items()}
         self.assertTrue(leak["nico"] > leak["lucia"] > leak["enzo"] > 0)

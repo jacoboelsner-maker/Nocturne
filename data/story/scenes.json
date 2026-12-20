@@ -17,10 +17,10 @@
       "beats": [
         {"id": "OPEN_010", "type": "stage", "text": "Black. The sea below a cliff, crickets, cutlery, a glass touched with a knife. The dinner is heard and never seen."},
         {"id": "OPEN_020", "type": "card", "text": "Isola di Vale, off Capri\nSaturday, 18 August 1962"},
-        {"id": "OPEN_030", "status": "proposed", "type": "line", "speaker": "arturo", "text": "My friends. For the eighth summer running, I regret to announce that one of you will murder me tonight."},
-        {"id": "OPEN_040", "status": "proposed", "type": "sound", "text": "[Laughter at the table]"},
-        {"id": "OPEN_050", "status": "proposed", "type": "line", "speaker": "arturo", "text": "Do it beautifully. At midnight I shall sit up, take my bow, and tell you who it was."},
-        {"id": "OPEN_060", "status": "proposed", "type": "line", "speaker": "arturo", "text": "And you, Inspector. Before the lights go, walk down to the jetty and look at Capri. A detective should see the whole board before the game begins."},
+        {"id": "OPEN_030", "type": "line", "speaker": "arturo", "text": "My friends. For the eighth summer running, I regret to announce that one of you will murder me tonight."},
+        {"id": "OPEN_040", "type": "sound", "text": "[Laughter at the table]"},
+        {"id": "OPEN_050", "type": "line", "speaker": "arturo", "text": "Do it beautifully. At midnight I shall sit up, take my bow, and tell you who it was."},
+        {"id": "OPEN_060", "type": "line", "speaker": "arturo", "text": "And you, Inspector. Before the lights go, walk down to the jetty and look at Capri. A detective should see the whole board before the game begins."},
         {"id": "OPEN_070", "type": "stage", "text": "Stay on black. The jetty is never shown: the time the detective spends there is told by the time card and the notebook captions alone. The sea is close now, and the dinner is gone."},
         {"id": "OPEN_080", "type": "card", "text": "22:45"},
         {"id": "OPEN_090", "type": "stage", "text": "Still black. The crickets and the sea, and nothing else: the villa's lights going out is told by the caption, not seen."},
@@ -50,7 +50,7 @@
         {"id": "OPEN_330", "type": "sound", "text": "[A key turns in a lock]"},
         {"id": "OPEN_340", "type": "line", "speaker": "enzo", "emotion": "calm", "gesture": "small_smile", "text": "There. The police will want it as it was. The key stays with me until they ask for it."},
         {"id": "OPEN_350", "type": "line", "speaker": "nico", "emotion": "defensive", "gesture": "step_forward", "text": "What police? There is no telephone. The launch is in Capri with the staff."},
-        {"id": "OPEN_360", "status": "proposed", "type": "caption", "text": "The radio-telephone in the boathouse raises Capri at the third attempt. The Carabinieri will put out at first light. Ten past six."},
+        {"id": "OPEN_360", "type": "caption", "text": "The radio-telephone in the boathouse raises Capri at the third attempt. The Carabinieri will put out at first light. Ten past six."},
         {"id": "OPEN_370", "type": "line", "speaker": "lucia", "emotion": "guarded", "gesture": "glance_terrace", "text": "Madonna. Until dawn, then. I shall wait in the parlor, where there is light."},
         {"id": "OPEN_380", "type": "line", "speaker": "enzo", "emotion": "warm", "gesture": "turn_lighter", "text": "My dear Detective. Arturo dealt you the Inspector tonight, and the poor man has died inside his own game. Play it properly until dawn. He'd have liked that."},
         {"id": "OPEN_390", "type": "caption", "text": "Four guests and a dead host. The staff in Capri. Nobody else on the island."},
@@ -86,8 +86,7 @@
     {
       "id": "DAWN_LAST_CALL",
       "title": "Six o'clock",
-      "status": "proposed",
-      "trigger": "06:00, if the case is still open. It leads straight into ACCUSATION_GATHER. If the player will not name anyone, the game plays ENDING_SILENCE.",
+      "trigger": "06:00, if the case is still open (tools.story.last_call). It leads straight into ACCUSATION_GATHER. If the player will not name anyone, the game calls the brain's silence route and plays ENDING_SILENCE.",
       "letterbox": true,
       "beats": [
         {"id": "LAST_010", "type": "sound", "text": "[The parlor clock strikes six]"},
@@ -184,8 +183,7 @@
       "id": "ENDING_SILENCE",
       "title": "Nothing to say",
       "ending": "NOT_ENOUGH",
-      "status": "proposed",
-      "trigger": "Dawn, and the player names no one.",
+      "trigger": "Dawn, and the player names no one (engine.silence). The verdict is NOT_ENOUGH; DAWN_ARRIVAL follows with that block.",
       "letterbox": true,
       "beats": [
         {"id": "SILENT_010", "type": "caption", "text": "You have nothing to tell them that they could write down."},
@@ -238,7 +236,7 @@
 
         {"id": "DAWN_T10", "type": "stage", "for": "THE_TRUTH", "text": "The card table in the parlor, and nothing else: four role cards face up, L'ASSASSINO among them, and a gold lighter. A slow move in. Enzo is not seen."},
         {"id": "DAWN_T20", "type": "card", "for": "THE_TRUTH", "text": "Enzo Rinaldi gave his statement on the jetty, in full, and asked only that the figures be typed correctly."},
-        {"id": "DAWN_T30", "type": "card", "for": "THE_TRUTH", "status": "proposed", "text": "Nocturne was presented in Paris in October. Two names appeared on it."},
+        {"id": "DAWN_T30", "type": "card", "for": "THE_TRUTH", "text": "Nocturne was presented in Paris in October. Two names appeared on it."},
         {"id": "DAWN_T40", "type": "card", "for": "THE_TRUTH", "text": "Arturo Vale was murdered at his own party eight times. Once, it was solved."},
 
         {"id": "DAWN_E10", "type": "stage", "for": "ENOUGH", "text": "From the terrace, Enzo goes down the garden steps alone, unhurried, as if seeing guests to their boat. He does not look back at the villa."},

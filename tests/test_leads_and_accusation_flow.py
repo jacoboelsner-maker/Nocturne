@@ -38,7 +38,8 @@ TALK_ONLY = {("C01", "lucia", "where were you at 22:45?"),          # her first 
              ("C10", "enzo", "what was Arturo going to say at midnight?"),
              ("C15", "enzo", "where is your pair?"),                 # works once the cufflink has been put to him (tested below)
              ("C11", "lucia", "how did you leave the study?"), ("C12", "lucia", "the thief at the table"),
-             ("C14", "lucia", "the lighter flare you saw"), ("C16", "enzo", "your cigarette on the terrace")}
+             ("C14", "lucia", "the lighter flare you saw"), ("C16", "enzo", "your cigarette on the terrace"),
+             ("D02", "lucia", "you and Arturo")}                     # readable dressing: a warm first question, no clue
 
 
 class Leads(unittest.TestCase):
@@ -161,7 +162,8 @@ class Leads(unittest.TestCase):
         """The story file and the engine each hold a line for the same entry. They may differ in
         length; the story's line must not name someone the engine's does not."""
         for item in story.evidence():
-            engine_text = (case.ITEMS[item["clue"]]["title"] + " " + case.ITEMS[item["clue"]]["text"]).lower()
+            entry = case.ITEMS[item["clue"] or item["id"]]       # readable dressing has its own entry
+            engine_text = (entry["title"] + " " + entry["text"]).lower()
             for name in ("enzo", "nico", "lucia", "duvall"):
                 if name in item["notebook"].lower():
                     self.assertIn(name, engine_text, f"{item['id']}: the notebook line names {name}")

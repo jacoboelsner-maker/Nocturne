@@ -430,6 +430,16 @@ class Door(unittest.TestCase):
         self.assertEqual(verdict.split("<t>")[0], "verdict")
         self.assertEqual(self.clock("game=g&x=0&y=0")[0][3], "over")
 
+    def test_at_six_naming_nobody_is_still_taken_and_ends_the_night(self):
+        self.call("/bp/observe?game=g&item=C01", b"")
+        state = server.GAMES["g"].state
+        state.clock = float(clock.LAST_CALL)
+        self.assertEqual([sid for sid, _ in story.last_call(state, clock.hhmm(state.clock))][0], "DAWN_LAST_CALL")
+        status, verdict = self.call("/bp/silence?game=g", b"")
+        self.assertEqual((status, verdict.split("<t>")[0]), (200, "verdict"))
+        self.assertTrue(state.case_closed)
+        self.assertEqual(self.clock("game=g&x=0&y=0")[0][3], "over")
+
     def test_the_voice_server_refuses_the_same_question(self):
         import inspect
         from tools.suspect_voice import server as voice_server

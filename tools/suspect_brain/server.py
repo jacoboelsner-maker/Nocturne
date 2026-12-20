@@ -8,6 +8,7 @@ brain without knowing Python. It listens on this PC only.
     POST /observe  {"game": "g1", "item": "C05"}
     POST /link     {"game": "g1", "a": "E1", "b": "C16"}
     POST /accuse   {"game": "g1", "accused": "enzo", "text": "...", "attached": ["C12"]}
+    POST /silence  {"game": "g1"}       06:00, and the player names no one: the night ends as "Not enough"
     POST /give     {"game": "g1", "items": ["T1"]}          (stubs for M4)
     GET  /state?game=g1                                      the night's data, for tools
 
@@ -72,7 +73,7 @@ SAVES = None                        # the saved night (saves.py). None: nothing 
 MAX_BODY = 64 * 1024
 MAX_GAMES = 8                       # the game plays one night at a time; past this the one used longest ago is dropped
 BP_READS = ("/bp/notebook", "/bp/items", "/bp/entries", "/bp/shown", "/bp/case")       # they show a night, and change nothing
-BP_CHANGES = ("/bp/link", "/bp/accuse", "/bp/observe")                                 # they wait for the night's lock
+BP_CHANGES = ("/bp/link", "/bp/accuse", "/bp/observe", "/bp/silence")                                 # they wait for the night's lock
 
 
 def fault_kind(text: str) -> str:
@@ -384,7 +385,7 @@ class Handler(BaseHTTPRequestHandler):
                 with engine.busy:
                     # six o'clock: only the accusation is left (clock.py). A look or a connection would be free
                     # and without end, since nothing can carry the clock further.
-                    if url.path != "/bp/accuse" and clock.last_call(engine.state):
+                    if url.path in ("/bp/observe", "/bp/link") and clock.last_call(engine.state):
                         return self._text("none" if url.path == "/bp/observe" else bridge.line("link", 0, SIX))
                     return self._text(self._bp_change(url, q, text, engine))
             return self._text("not found", 404)
@@ -412,6 +413,8 @@ class Handler(BaseHTTPRequestHandler):
             if q.get("accused") not in case.SUSPECTS:
                 return bridge.line("refused", "name one of the three")
             return bridge.accuse(engine, q["accused"], text)
+        if url.path == "/bp/silence":
+            return bridge.silence(engine)
         return bridge.observe(engine, q.get("item", ""))
 
     def _ai(self, path: str, body: dict):
@@ -482,6 +485,9 @@ class Handler(BaseHTTPRequestHandler):
                 with engine.busy:
                     return self._json(verdict_for_the_game(engine.accuse(body["accused"], str(body.get("text") or ""),
                                                                          body.get("attached") or [])))
+            if self.path == "/silence":
+                with engine.busy:
+                    return self._json(verdict_for_the_game(engine.silence()))
             if self.path == "/give" and TEST_ROUTES:
                 with engine.busy:
                     engine.grant(*[i for i in body["items"] if i in case.ITEMS])
