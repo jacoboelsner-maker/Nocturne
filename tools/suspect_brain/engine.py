@@ -131,11 +131,18 @@ class Engine:
                         for alt in l["alts"] for i in alt["present"]}
         beat["bluffs_them"] = bool(set(unbacked) & locked_needs)
 
-        beat["nudge"] = [v for v in sheet["volunteer"]
-                         if v.get("line") and not self.state.has(v["item"])
-                         and self.state.when(v.get("when"), suspect)
-                         and beat["beat"] in ("talk", "evidence") and not beat["premise"]
-                         and (v.get("eager") or rx(v["ask"]).search(text))]
+        # What is shown this turn counts as shown ("when shown C06" must work on the turn it is
+        # shown), and showing the thing itself is a way of asking about it (`show`).
+        seen, st.shown = st.shown, st.shown + [i for i in presented if i not in st.shown]
+        try:
+            beat["nudge"] = [v for v in sheet["volunteer"]
+                             if v.get("line") and not self.state.has(v["item"])
+                             and self.state.when(v.get("when"), suspect)
+                             and beat["beat"] in ("talk", "evidence") and not beat["premise"]
+                             and (v.get("eager") or rx(v["ask"]).search(text)
+                                  or any(i in presented for i in v.get("show", [])))]
+        finally:
+            st.shown = seen
         return beat
 
     def _apply(self, suspect: str, beat: dict) -> None:

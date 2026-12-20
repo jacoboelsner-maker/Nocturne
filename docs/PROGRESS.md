@@ -208,3 +208,12 @@ A dated log of every work session.
 - Proposal P5 in DECISIONS.md (make connections pay off, tighten the opportunity pillar). D17 item 3 is still unbuilt.
 - Reviewer (a separate agent, read-only): APPROVE WITH FIXES, scope clean. All seven must-fix items applied with tests: the new guards gagged truthful answers (a plain yes to an innocent question, Enzo's own idiom, common knowledge taken for a bluff, hearsay rules stopping what everybody saw); the benchmark's cap did not stop the run and a failed judge lost the report. Four of the five should-fix items applied too. Left open: an indirect concession ("I was there, for a moment").
 - Process note: the branch name was set by the thread, and one branch carries four tasks.
+
+## 2026-12-20 — Cloud thread: stress round two, leads and the accusation flow
+- PR 16 merged after the reviewer pass (approve with fixes, all seven must-fix items applied). Branch restarted from main under the same name.
+- Followed every "Ask about" lead in `data/story/evidence.json` through the engine with a bot (`tests/stress/leads.py`). Three led nowhere and are fixed: the gold cufflink shown to Lucia, the onyx cufflinks lead offered before CASE.md lets her answer, and Nico's pair put to Enzo. CASE.md not changed.
+- Tested the accusation from the three-step screen's inputs to the scenes that follow. Added `story.after_accusation(state)` and the missing-pillar token the "Enough" epilogue card needs.
+- Tests: `tests/test_leads_and_accusation_flow.py`, 25 pass. `python -m tools.ci.run_python_tests` passes.
+- **Not done:** the screen itself has not run in Unreal; no real model, as before.
+- For the director: spoken admissions that break someone have no written lead; each notebook entry has two texts (story file and engine). See STRESS_REPORT section 8.
+

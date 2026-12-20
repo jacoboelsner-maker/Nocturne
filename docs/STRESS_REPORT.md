@@ -86,6 +86,29 @@ Left open from the review: a reply like "I was there, for a moment" to "You were
 
 ## 7. What is still unproven
 
+(Round two is in section 8.)
+
 - How any real model acts, judges, how fast and at what price. All of section 2's guards work by patterns and were tuned on stand-ins; a real model will find wording they miss, and may trip them on innocent lines. The benchmark's "guard stepped in" column shows the second.
 - Carrying earlier answers forward (hole 4) adds up to about 600 tokens to the changing part of the prompt late in a night. Its effect on cost and on consistency is unmeasured.
 - Fairness lists were written by the same hand as the rules. A real judge on `--provider player` is the test that counts.
+
+## 8. Round two: the notebook's leads, and the accusation from button to dawn
+
+Run after the story text and the screens landed. `python -m tests.stress.leads` prints the tables; `tests/test_leads_and_accusation_flow.py` (25 tests) pins them.
+
+**Leads against the clue graph.** The "Ask about" lines (`data/story/evidence.json`) and the graph (`case_data.py`) were written by different hands. A bot plays the case and follows each lead, word for word with the thing shown, the first time it is on screen.
+
+- Every physical clue that breaks someone when shown has a lead to that person. All 32 leads come on screen in a full game. None is taken for a bluff, a loaded question or a leading one.
+- Three leads led nowhere, now fixed:
+  1. The gold cufflink, to Lucia, "who wore these at dinner?" drew nothing: her remark about Enzo's gold pair waited for the word "cufflink", and "when shown C06" was only true from the next turn. Showing her the thing now counts.
+  2. Enzo's onyx cufflinks, to Lucia, "what did Enzo wear at dinner?" was offered as soon as the gold cufflink was held, before CASE.md lets her answer (after L2, or when shown C06). The lead now waits for L2.
+  3. Nico's own pair, to Enzo, "where is your pair?" did nothing. It now breaks Enzo's cufflink story, on the same condition as the cufflink itself.
+- Seventeen leads add no notebook line: they are there for the answer. They are listed in the test, so a lead that stops working shows up.
+- Not fixed, for the director: the admissions and sightings that break someone (Nico's sighting to Lucia, Lucia's sighting to Enzo, and eight more) have no written lead at all. The entry itself is the only pointer. And each entry has two texts, a short one in the story file and a fuller one in the engine; they do not contradict each other, but only one should reach the screen.
+
+**The accusation.** The three-step screen is on the PC session's branch and has not run in Unreal, so this tests what it will call.
+
+- Who: only one of the three names is taken. The explanation: too short is refused and does not use the attempt. Notebook lines laid beside it: only real entries count, and attaching the whole notebook to "the notebook shows it all" is still Not enough.
+- Each ending plays its scene and then the dawn with the right block. A first Not enough plays the retry scene, the night goes on, and the screen's "This is the last time" flag is set. The second accusation is final whatever it is. A wrong name gets no second chance. A judge that cannot be reached uses no attempt.
+- One gap closed: the "Enough" epilogue has a card naming the missing pillar, but nothing told the story which one. `story.tokens_from_state` now says, and `story.after_accusation(state)` returns the scenes to play in order.
+

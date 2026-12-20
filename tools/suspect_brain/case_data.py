@@ -292,7 +292,8 @@ SUSPECTS = {
              "line": "Ill? Arturo? He swam out to the rocks this morning and called me a coward for not following.",
              "detect": [r"swam", r"rocks"]},
             {"item": "F_LUCIA_GOLD", "also": ["C03"], "when": {"any": ["L2", "shown:C06"]},
-             "ask": r"cuff ?links?|onyx|gold",
+             # Showing her either pair is asking; so is the notebook's own lead ("what did Enzo wear at dinner?").
+             "ask": r"cuff ?links?|onyx|gold|\b(wear|wore|wearing)\b", "show": ["C06", "C03"],
              "line": "At dinner Enzo wore the gold stoppers Arturo gave him. Look at his wrists now: onyx.",
              "detect": [r"gold|stopper", r"onyx|dinner"]},
         ],
@@ -484,7 +485,8 @@ SUSPECTS = {
              "grants": ["E1"], "reveals": [],
              "leak": [r"\bI (stepped|went|was|walked) (out )?(on|onto) the terrace\b"]},
             {"id": "E2", "premise": r"\blost\b|\blose\b|torn|fell|under the desk", "title": "a new account: the cufflink",
-             "requires": [], "alts": [{"present": ["C06", "N4"], "holding": ["C06", "N4"]}],
+             # C15 (Nico's own pair, both present) is the notebook's lead to Enzo: "where is your pair?"
+             "requires": [], "alts": [{"present": ["C06", "N4", "C15"], "holding": ["C06", "N4"]}],
              "reaction": "You go still, then smile.",
              "knowledge": "About the gold stopper cufflink: you lost that one days ago, in Arturo's study as it happens, where you both worked all week. You changed to onyx \"because the gold pinches in the heat.\"",
              "canon": "I lost that one days ago. In Arturo's study, as it happens. We worked there all week. The gold pinches in the heat.",
