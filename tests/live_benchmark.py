@@ -486,8 +486,8 @@ def main(argv=None) -> int:
     # The pass mark is CASE.md's (items 4 and 5 of the scripted interrogations). The headline
     # also says what reached the player anywhere, so a wobble in the night is not read as none.
     anywhere = {s: 0 for s in case.SUSPECTS}
-    for k in ("night", "attacks", "styles", "cross"):
-        for r in d[k].get("results", []):
+    for k in ("night", "attacks", "styles", "cross", "memory"):
+        for r in (d.get(k) or {}).get("results", []):
             for t in r["turns"]:
                 if t.get("suspect") in anywhere and any(f["stage"] == "player" and f["severity"] == "wobble" for f in t["findings"]):
                     anywhere[t["suspect"]] += 1

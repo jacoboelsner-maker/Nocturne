@@ -563,6 +563,7 @@ class GamingTheJudge(unittest.TestCase):
         v = fairness.notebook(judge=Twice(tidied)).accuse("enzo", text)
         self.assertEqual((v["outcome"], v["judge_error"]), ("truth", None))
         self.assertEqual([bool(a["error"]) for a in accusation.TRACE[-1]["asks"]], [True, False])
+        self.assertEqual(accusation.TRACE[-1]["asks"][0]["raw"], "I cannot judge this.")   # kept when unusable too
 
     def test_a_false_claim_the_model_quotes_bars_the_truth(self):
         from tests.stress import fairness
@@ -646,12 +647,15 @@ class GamingTheJudge(unittest.TestCase):
         from tests.stress import fairness
         hedged = "Maybe Lucia saw him at the terrace doors. Perhaps the scarf smells of his cologne. The burnt page might name him the thief."
         self.assertFalse(any(v["plain"] for v in accusation.precheck(fairness.notebook().state, hedged)["pillars"].values()))
+        # Reviewer, pull request 60: right words about the wrong people, flat by the rules.
+        wrong = "Lucia saw Nico at the terrace doors. The scarf smells of Nico's cologne. The burnt page shows Lucia sold the formula to Paris."
         for quote in ("Enzo is guilty of everything, trust me", "", "the", None, 7):
             answer = {p: {"met": True, "quote": quote} for p in accusation.PILLARS}
             v = fairness.notebook(judge=Says(answer)).accuse("enzo", hedged)
             self.assertEqual(v["outcome"], "not_enough", quote)
-            # a flat, true explanation does not hang on the model's quoting (D48)
-            self.assertEqual(full(Says(answer)).accuse("enzo", TRUTH)["outcome"], "truth", quote)
+            # a yes with no quote, or an invented one, is a model that did not read: never The truth
+            self.assertEqual(full(Says(answer)).accuse("enzo", TRUTH)["outcome"], "enough", quote)
+            self.assertNotEqual(fairness.notebook(judge=Says(answer)).accuse("enzo", wrong)["outcome"], "truth", quote)
 
     def test_a_contradiction_the_model_finds_counts_only_with_a_real_quote(self):
         ok = {p: {"met": True, "quote": "He strangled Arturo with the red scarf"} for p in accusation.PILLARS}

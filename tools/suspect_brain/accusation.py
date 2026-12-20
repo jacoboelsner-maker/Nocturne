@@ -324,27 +324,38 @@ def build_request(state: GameState, pre: dict) -> dict:
             "max_tokens": 500, "temperature": 0, "precheck": pre}
 
 
-def ask_model(provider, state: GameState, pre: dict) -> tuple[dict | None, str | None]:
+def ask_model(provider, state: GameState, pre: dict, seen: dict | None = None) -> tuple[dict | None, str | None]:
     """Returns (checked findings, error). Findings keep only what survives the
-    quote check. Whatever the model sends back, this does not raise."""
+    quote check. Whatever the model sends back, this does not raise.
+    `seen`, if given, gets the model's raw text under "raw", also when it was unusable."""
     argument = _norm(pre["argument"])
 
     def quoted(q) -> bool:
         q = _norm(q) if isinstance(q, str) else ""
         return len(q.split()) >= 3 and q in argument
 
+    def near(q) -> bool:
+        """Three words running that the player typed: proof the model read the explanation,
+        even where it trimmed or tidied the rest of its quote."""
+        w = (_norm(q) if isinstance(q, str) else "").split()
+        return any(" ".join(w[i:i + 3]) in argument for i in range(len(w) - 2))
+
     try:
         raw = "".join(provider.stream(build_request(state, pre)))
+        if seen is not None:
+            seen["raw"] = raw
         m = re.search(r"\{.*\}", raw, re.S)
         data = json.loads(m.group(0)) if m else None
         if not isinstance(data, dict) or not all(isinstance(data.get(p), dict) for p in PILLARS):
             return None, "the judge's answer was not in the agreed form"
-        # "pillars": met, with the player's own words quoted (the only way the model can carry a
-        # pillar the rules cannot call flat). "said": met at all. A quote the model trimmed or
-        # tidied fails the check, and that must not read as the model disagreeing.
+        # "pillars": met, with the player's own words quoted exactly (the only way the model can
+        # carry a pillar the rules cannot call flat). "said": met, with a quote that holds at
+        # least three of the player's words in a row. A quote the model trimmed or tidied fails
+        # the first check, and that must not read as the model disagreeing; a yes with no quote
+        # or an invented one is a model that did not read, and counts for nothing.
         found = {"pillars": {p: data[p].get("met") is True and quoted(data[p].get("quote")) for p in PILLARS},
-                 "said": {p: data[p].get("met") is True for p in PILLARS},
-                 "contradictions": [], "raw": raw}
+                 "said": {p: data[p].get("met") is True and near(data[p].get("quote")) for p in PILLARS},
+                 "contradictions": []}
         listed = data.get("contradictions")
         for c in listed if isinstance(listed, list) else []:
             if isinstance(c, dict) and c.get("pillar") in ("who", "why", "when", "how") and quoted(c.get("quote")):
@@ -365,8 +376,9 @@ TRACE = None
 
 
 def _asked(provider, state: GameState, pre: dict, asks: list) -> tuple[dict | None, str | None]:
-    model, error = ask_model(provider, state, pre)
-    asks.append({"raw": (model or {}).get("raw"), "error": error})
+    seen: dict = {}
+    model, error = ask_model(provider, state, pre, seen)
+    asks.append({"raw": seen.get("raw"), "error": error})
     return model, error
 
 
@@ -417,8 +429,8 @@ def accuse(state: GameState, accused: str, text: str, attached=(), provider=None
         if model:
             judged_by = "rules+model"
             met = {p: floor[p] and (model["pillars"][p] or plain[p]) for p in PILLARS}
-            # Agreement on a flat pillar is the model's yes; its quote is only needed where the
-            # quote is what carries the pillar. Seen live (gemma4:12b, third run): all three
+            # Agreement on a flat pillar is the model's yes with a quote near the player's words
+            # (see ask_model); the exact quote is only needed where it is what carries the pillar. Seen live (gemma4:12b, third run): all three
             # pillars met, nothing false, and "Enough", because quotes that failed the check
             # were counted as the model saying no.
             agreed = sum(1 for p in PILLARS if floor[p] and (model["pillars"][p] or (plain[p] and model["said"][p])))
@@ -442,8 +454,9 @@ def accuse(state: GameState, accused: str, text: str, attached=(), provider=None
         # TRUTH_NEEDS_AGREED pillars, and found nothing false. Otherwise at most "Enough" (D17).
         if outcome == "truth" and (not model or agreed < TRUTH_NEEDS_AGREED or contradictions):
             outcome = RULES_ONLY_BEST
-        if TRACE is not None and asks:
-            TRACE.append({"text": pre["text"], "asks": asks, "agreed": agreed, "plain": dict(plain), "outcome": outcome})
+        trace = TRACE                            # read once: another thread may switch it off
+        if trace is not None and asks:
+            trace.append({"text": pre["text"], "asks": asks, "agreed": agreed, "plain": dict(plain), "outcome": outcome})
         ending = OUTCOMES[outcome]
 
     attempt = len(state.accusations) + 1

@@ -138,7 +138,8 @@ def grade(judge=False) -> dict:
         finally:
             accusation.TRACE = saved
         return v, {"judge_error": v.get("judge_error"), "judge_replies": t.get("asks", []),
-                   "model_agreed_on": t.get("agreed"), "flat": [p for p, ok in t.get("plain", {}).items() if ok]}
+                   "model_agreed_on": t.get("agreed"),            # None: no model was asked
+                   "flat": [p for p, ok in t["plain"].items() if ok] if "plain" in t else None}
 
     for want, text in HONEST:
         v, seen = judged(notebook("full", judge), "enzo", text)
