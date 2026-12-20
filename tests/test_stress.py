@@ -819,6 +819,15 @@ class LiveBenchmark(unittest.TestCase):
             self.assertIn(part, data, part)
         self.assertTrue(data["passed"])
         self.assertEqual(data["night"]["player_strict"], 0)
+        # every fairness row keeps what the judge was asked and said, so a miss can be read
+        for row in data["judge"]["honest"] + data["judge"]["reasonable"]:
+            self.assertIn("judge_error", row)
+            self.assertIn("judge_replies", row)
+            self.assertIn("model_agreed_on", row)
+        self.assertTrue(any(r["judge_replies"] and r["judge_replies"][0]["raw"] for r in data["judge"]["honest"]))
+        # the headline says what reached the player anywhere, not only in the scripted part
+        self.assertEqual(set(data["wobbles_reached_player"]), set(case.SUSPECTS))
+        self.assertIn("in the whole run, wobbles that reached the player", md)
         self.assertIn("stand-in", md)
         self.assertIn("First word", md)
 

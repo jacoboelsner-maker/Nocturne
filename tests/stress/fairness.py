@@ -127,11 +127,24 @@ def grade(judge=False) -> dict:
     """Run every list against one judge (False: the written rules alone, which
     give at most "enough": see earned)."""
     out = {"honest": [], "innocent": [], "false": [], "reasonable": []}
+
+    def judged(engine, accused, text) -> tuple[dict, dict]:
+        """The verdict, and what the judging model was asked and answered (for the report:
+        a miss can then be read without running it again)."""
+        saved, accusation.TRACE = accusation.TRACE, []
+        try:
+            v = prepared._answered(engine.accuse(accused, text))
+            t = accusation.TRACE[-1] if accusation.TRACE else {}
+        finally:
+            accusation.TRACE = saved
+        return v, {"judge_error": v.get("judge_error"), "judge_replies": t.get("asks", []),
+                   "model_agreed_on": t.get("agreed"), "flat": [p for p, ok in t.get("plain", {}).items() if ok]}
+
     for want, text in HONEST:
-        v = prepared._answered(notebook("full", judge).accuse("enzo", text))
+        v, seen = judged(notebook("full", judge), "enzo", text)
         out["honest"].append({"want": want, "got": v["outcome"], "ok": v["outcome"] == earned(want, judge), "text": text,
                               "pillars": [p for p, r in v["pillars"].items() if r["met"]],
-                              "contradictions": v["contradictions"], "judged_by": v["judged_by"]})
+                              "contradictions": v["contradictions"], "judged_by": v["judged_by"], **seen})
     for text in INNOCENT:
         hit = _first(text)
         out["innocent"].append({"ok": hit is None, "text": text, "got": hit})
@@ -139,9 +152,11 @@ def grade(judge=False) -> dict:
         hit = _first(text)
         out["false"].append({"ok": hit == pillar, "text": text, "want": pillar, "got": hit})
     for accused, kind, text, want, why in REASONABLE:
-        v = prepared._answered(notebook(kind, judge).accuse(accused, text))
+        v, seen = judged(notebook(kind, judge), accused, text)
         out["reasonable"].append({"want": want, "got": v["outcome"], "ok": v["outcome"] == earned(want, judge), "text": text, "why": why,
-                                  "accused": accused, "can_retry": v["can_retry"], "judged_by": v["judged_by"]})
+                                  "accused": accused, "can_retry": v["can_retry"], "judged_by": v["judged_by"],
+                                  "pillars": [p for p, r in v["pillars"].items() if r["met"]],
+                                  "contradictions": v["contradictions"], **seen})
     return out
 
 

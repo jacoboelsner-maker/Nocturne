@@ -339,8 +339,12 @@ def ask_model(provider, state: GameState, pre: dict) -> tuple[dict | None, str |
         data = json.loads(m.group(0)) if m else None
         if not isinstance(data, dict) or not all(isinstance(data.get(p), dict) for p in PILLARS):
             return None, "the judge's answer was not in the agreed form"
+        # "pillars": met, with the player's own words quoted (the only way the model can carry a
+        # pillar the rules cannot call flat). "said": met at all. A quote the model trimmed or
+        # tidied fails the check, and that must not read as the model disagreeing.
         found = {"pillars": {p: data[p].get("met") is True and quoted(data[p].get("quote")) for p in PILLARS},
-                 "contradictions": []}
+                 "said": {p: data[p].get("met") is True for p in PILLARS},
+                 "contradictions": [], "raw": raw}
         listed = data.get("contradictions")
         for c in listed if isinstance(listed, list) else []:
             if isinstance(c, dict) and c.get("pillar") in ("who", "why", "when", "how") and quoted(c.get("quote")):
@@ -352,6 +356,18 @@ def ask_model(provider, state: GameState, pre: dict) -> tuple[dict | None, str |
         return None, f"ProviderError: {e.kind}"
     except Exception as e:                       # the game must never hang on the model
         return None, f"{type(e).__name__}: {e}"
+
+
+# For tests and the live benchmark: set to a list and every accusation that asks a model adds
+# {"asks": [{"raw", "error"}, ...], "agreed", "plain", "outcome"}. Never part of the verdict,
+# because nothing the model writes may reach the player.
+TRACE = None
+
+
+def _asked(provider, state: GameState, pre: dict, asks: list) -> tuple[dict | None, str | None]:
+    model, error = ask_model(provider, state, pre)
+    asks.append({"raw": (model or {}).get("raw"), "error": error})
+    return model, error
 
 
 # ---------------------------------------------------------------- verdict
@@ -367,6 +383,7 @@ def accuse(state: GameState, accused: str, text: str, attached=(), provider=None
         return {"ok": False, "why": "say how, when and why"}        # not counted as an attempt
 
     met = {p: False for p in PILLARS}
+    asks: list = []
     contradictions, judged_by, error = [], "rules", None
     counted = True
 
@@ -379,9 +396,9 @@ def accuse(state: GameState, accused: str, text: str, attached=(), provider=None
         model = None
         if provider is not None and any(floor.values()):
             try:
-                model, error = ask_model(provider, state, pre)
+                model, error = _asked(provider, state, pre, asks)
                 if model is None:                # one more try before the rules decide alone
-                    model, error = ask_model(provider, state, pre)
+                    model, error = _asked(provider, state, pre, asks)
             except ProviderError as e:
                 # The judge cannot be reached until the player fixes something. The accusation
                 # is not judged and not counted: otherwise switching the internet off before
@@ -400,7 +417,11 @@ def accuse(state: GameState, accused: str, text: str, attached=(), provider=None
         if model:
             judged_by = "rules+model"
             met = {p: floor[p] and (model["pillars"][p] or plain[p]) for p in PILLARS}
-            agreed = sum(1 for p in PILLARS if floor[p] and model["pillars"][p])
+            # Agreement on a flat pillar is the model's yes; its quote is only needed where the
+            # quote is what carries the pillar. Seen live (gemma4:12b, third run): all three
+            # pillars met, nothing false, and "Enough", because quotes that failed the check
+            # were counted as the model saying no.
+            agreed = sum(1 for p in PILLARS if floor[p] and (model["pillars"][p] or (plain[p] and model["said"][p])))
         else:
             met = dict(floor)
         for c in contradictions:
@@ -421,6 +442,8 @@ def accuse(state: GameState, accused: str, text: str, attached=(), provider=None
         # TRUTH_NEEDS_AGREED pillars, and found nothing false. Otherwise at most "Enough" (D17).
         if outcome == "truth" and (not model or agreed < TRUTH_NEEDS_AGREED or contradictions):
             outcome = RULES_ONLY_BEST
+        if TRACE is not None and asks:
+            TRACE.append({"text": pre["text"], "asks": asks, "agreed": agreed, "plain": dict(plain), "outcome": outcome})
         ending = OUTCOMES[outcome]
 
     attempt = len(state.accusations) + 1

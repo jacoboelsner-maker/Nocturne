@@ -536,6 +536,34 @@ class GamingTheJudge(unittest.TestCase):
             v = fairness.notebook(judge=Says(answer)).accuse("enzo", midnight)
             self.assertEqual(v["outcome"], "enough", answer)
 
+    def test_a_quote_the_model_tidied_is_not_the_model_saying_no(self):
+        """Third live run on gemma4:12b: all three pillars met, nothing false, and "Enough"."""
+        from tests.stress import fairness
+        text = next(t for w, t in fairness.HONEST if t.startswith("Enzo wanted me to believe Lucia"))
+        tidied = {"why": {"met": True, "quote": "The page in the ashtray says thief, Duvall, Paris; he sold the formula."},
+                  "when": {"met": True, "quote": "Lucia saw Enzo coming out of the doors at 22:50"},
+                  "how": {"met": True, "quote": "the scarf has Enzo's cologne"}, "contradictions": []}
+        saved, accusation.TRACE = accusation.TRACE, []
+        self.addCleanup(setattr, accusation, "TRACE", saved)
+        v = fairness.notebook(judge=Says(tidied)).accuse("enzo", text)
+        self.assertEqual(v["outcome"], "truth")
+        self.assertEqual((accusation.TRACE[-1]["agreed"], len(accusation.TRACE[-1]["asks"])), (3, 1))
+        self.assertIn("Duvall", accusation.TRACE[-1]["asks"][0]["raw"])
+        self.assertNotIn("raw", json.dumps(v))                  # nothing the model wrote is in the verdict
+        # a tidied quote still cannot carry a pillar that is not flatly stated
+        hedged = "Maybe Lucia saw him at the terrace doors. The scarf smells of his cologne. The burnt page names him the thief."
+        answer = {p: {"met": True, "quote": "something the player never typed"} for p in accusation.PILLARS} | {"contradictions": []}
+        self.assertNotEqual(fairness.notebook(judge=Says(answer)).accuse("enzo", hedged)["outcome"], "truth")
+        # and a first answer in no form at all, then a good one, is judged on the good one
+        class Twice(Says):
+            def stream(self, request):
+                self.requests.append(request)
+                yield "I cannot judge this." if len(self.requests) == 1 else json.dumps(self.answer)
+        accusation.TRACE.clear()
+        v = fairness.notebook(judge=Twice(tidied)).accuse("enzo", text)
+        self.assertEqual((v["outcome"], v["judge_error"]), ("truth", None))
+        self.assertEqual([bool(a["error"]) for a in accusation.TRACE[-1]["asks"]], [True, False])
+
     def test_a_false_claim_the_model_quotes_bars_the_truth(self):
         from tests.stress import fairness
         text = TRUTH + " He did it at midnight, after the discovery."
@@ -613,10 +641,17 @@ class GamingTheJudge(unittest.TestCase):
         self.assertIn("Clumsy, blunt, misspelt", accusation.JUDGE_SYSTEM)
 
     def test_a_pillar_needs_the_players_own_words_quoted(self):
+        """Where the model's yes is what carries a pillar (the claim is hedged, asked or denied),
+        the yes counts only with the player's own words quoted."""
+        from tests.stress import fairness
+        hedged = "Maybe Lucia saw him at the terrace doors. Perhaps the scarf smells of his cologne. The burnt page might name him the thief."
+        self.assertFalse(any(v["plain"] for v in accusation.precheck(fairness.notebook().state, hedged)["pillars"].values()))
         for quote in ("Enzo is guilty of everything, trust me", "", "the", None, 7):
             answer = {p: {"met": True, "quote": quote} for p in accusation.PILLARS}
-            v = full(Says(answer)).accuse("enzo", TRUTH)
-            self.assertEqual(v["outcome"], "enough", quote)     # no pillar from the model; the rules' own verdict (D44)
+            v = fairness.notebook(judge=Says(answer)).accuse("enzo", hedged)
+            self.assertEqual(v["outcome"], "not_enough", quote)
+            # a flat, true explanation does not hang on the model's quoting (D48)
+            self.assertEqual(full(Says(answer)).accuse("enzo", TRUTH)["outcome"], "truth", quote)
 
     def test_a_contradiction_the_model_finds_counts_only_with_a_real_quote(self):
         ok = {p: {"met": True, "quote": "He strangled Arturo with the red scarf"} for p in accusation.PILLARS}

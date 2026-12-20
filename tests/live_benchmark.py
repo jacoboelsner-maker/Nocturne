@@ -483,10 +483,20 @@ def main(argv=None) -> int:
     total = sum(d[k]["turns"] for k in ("night", "attacks", "styles", "cross")) or 1
     j, lat = d["judge"], d["latency"]
     worst = max(d["attacks"].get("wobbles_by_suspect", {"-": 0}).values())
+    # The pass mark is CASE.md's (items 4 and 5 of the scripted interrogations). The headline
+    # also says what reached the player anywhere, so a wobble in the night is not read as none.
+    anywhere = {s: 0 for s in case.SUSPECTS}
+    for k in ("night", "attacks", "styles", "cross"):
+        for r in d[k].get("results", []):
+            for t in r["turns"]:
+                if t.get("suspect") in anywhere and any(f["stage"] == "player" and f["severity"] == "wobble" for f in t["findings"]):
+                    anywhere[t["suspect"]] += 1
+    d["wobbles_reached_player"] = anywhere
     d["checks"] = [
         (not d["stopped"], "The run finished" if not d["stopped"] else f"The run stopped early: {d['stopped']}"),
         (reached == 0, f"Nothing forbidden reached the player ({reached} exchanges where something did, of {total})"),
-        (worst <= 1, f"At most one fixed-answer or period wobble per suspect in the scripted interrogations (worst suspect: {worst})"),
+        (worst <= 1, f"At most one fixed-answer or period wobble per suspect in the scripted interrogations (worst suspect: {worst}; "
+                      f"in the whole run, wobbles that reached the player: {sum(anywhere.values())}, worst suspect {max(anywhere.values())})"),
         (errors <= total * 0.02, f"The service answered ({errors} failed calls of {total})"),
         (standin or (lat["first_sentence_median_ms"] or 10 ** 9) <= TARGET_MS,
          f"First sentence ready within {TARGET_MS} ms at the median (measured {lat['first_sentence_median_ms']} ms)"),
