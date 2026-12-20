@@ -346,3 +346,12 @@ A dated log of every work session.
 - Reviewer (separate agent, read-only): APPROVE WITH FIXES, 3 small items applied (`-Python` is checked and says why it is refused; a wrong `NOCTURNE_PYTHON` is announced, not skipped in silence; this entry).
 - Tested on GitHub's Windows machine only. The PC session's own fix to `Find-Python` is not on GitHub yet and may need merging by hand with this one.
 
+
+## 2026-12-20 (night, fourth entry) — PC session: the people's assets, sign-in wall, pushes that had not landed
+
+- **Pushes.** From about 21:38 to 22:25 local my pushes were refused (another thread's merge had landed on this branch on GitHub) and the output was hidden, so two reports to the coordinator named commits that were not on GitHub. Merged, pushed, and checked with `git ls-remote`. Push output is now always read.
+- Merged main through PR 27. Staging is D22, the typefaces D32, D29 keeps the two camera rules, the six look calls are D33. Enzo turned to yaw 110.
+- `probe_metahuman.py`: 326 MetaHuman classes, the Character editor subsystem present, one cloth asset, no MetaHuman assets. `build_characters.py`: made MHC_Lucia, MHC_Nico, MHC_Enzo, MHC_Arturo; all 19 scripted settings applied, none missed (Lucia's lip, eye and blush styles are still chosen by hand). One name corrected from the run: the rig type is `JOINTS_AND_BLEND_SHAPES`.
+- Face rig for Nico asked of Epic's service (`REQUEST_RIG`, blocking): the editor opened Epic's sign-in page in the PC's browser and waited ten minutes for it, frozen, then failed with `Login Failed` (`EOS_Auth_PinGrantExpired`). The MetaHuman sign-in is a second sign-in, separate from the one the editor already has, and only Jacob can approve it. The log also says `MetaHuman Optional Content folder not found` and that skin editing is off: that is the Core Data install. Do not ask for textures, a rig or a build again until Jacob has done both: each try freezes the editor for ten minutes.
+- Free Fab pieces (City Sample Crowds, Oxfords, Flats, grooms): not added. Adding to the library accepts each listing's licence on Jacob's account, and the Crowds pack is a large download; both are his to do, and nothing can wear them before Core Data.
+- `tests\ci\dry_run.ps1` passes on this PC after PR 27 (it found Unreal's Python and free ports).
