@@ -296,7 +296,12 @@ class Listening(unittest.TestCase):
         self.assertEqual(self.events(), [])
         self.assertEqual(self.rec.calls, 0)
         self.ear.poll(0, speaking=False)
-        self.say(room(600) + sound(1200) + room(1000))
+        self.say(sound(200))                                                    # the room still rings: not yet
+        self.assertEqual(self.events(), [])
+        for pcm in (room(400), sound(1200), room(1000)):                        # the game goes on asking, ten times a second
+            for i in range(0, len(pcm), 3200):
+                self.ear.poll(0, speaking=False)
+                self.say(pcm[i:i + 3200])
         self.assertEqual([e["type"] for e in self.events()], ["hearing", "heard"])
         self.assertFalse(self.ear.take(self.events()[1]["id"])["interrupted"])
 
@@ -417,7 +422,7 @@ class Listening(unittest.TestCase):
     # ------------------------------------------------------------------ the lines the game reads
     def test_the_lines(self):
         self.assertEqual(door.door(self.ear, "/bp/listen", {}, "GET"),
-                         "ear<t>open<t>open<t>ready<t>Headset (USB)<t>0<t>headset<t>SpaceBar<t>")
+                         "ear<t>open<t>open<t>ready<t>Headset (USB)<t>0<t>headset<t>SpaceBar<t><t>1")
         self.assertTrue(door.door(self.ear, "/bp/listen/open", {}, "POST").startswith("ear<t>open"))
         self.assertEqual(door.door(self.ear, "/bp/listen/open", {}, "GET"), "use POST")
         self.rec.lines = ["Whose <t>lighter<br> is this?"]
@@ -429,9 +434,18 @@ class Listening(unittest.TestCase):
         self.assertEqual((kind, text), ("heard", "Whose lighter is this?"))    # no separators from inside the words
         self.assertEqual(suspect_ear.take(hid), None)                           # this ear is not the server's
         self.assertEqual(self.ear.take(hid)["tone"], how)
-        self.assertEqual(door.door(self.ear, "/bp/listen/poll", {"from": "2"}, "GET").split("<br>"), ["next<t>2<t>idle<t>0"])
+        self.assertEqual(door.door(self.ear, "/bp/listen/poll", {"from": "2"}, "GET").split("<br>"),
+                         ["next<t>2<t>idle<t>0<t>Listening. Speak when you are ready, or click the line above to type."])
         self.assertEqual(door.door(self.ear, "/bp/listen/close", {}, "POST"), "ok")
         self.assertEqual(door.door(self.ear, "/bp/listen/check", {}, "GET").split("<t>")[:2], ["check", "none"])
+        self.assertEqual(door.door(self.ear, "/bp/listen/setup", {"how": "speakers"}, "POST").split("<t>")[1:3], ["hold", "hold"])
+        self.assertEqual(self.settings.values["listening_on"], "speakers")
+        self.ear.open()
+        self.assertIn("Hold SpaceBar and speak", door.door(self.ear, "/bp/listen/poll", {}, "GET"))
+        self.assertEqual(door.door(self.ear, "/bp/listen/setup", {"how": "type"}, "POST").split("<t>")[1], "type")
+        self.assertEqual(door.door(self.ear, "/bp/listen/setup", {"how": "headset"}, "POST").split("<t>")[1], "open")
+        self.assertEqual(door.door(self.ear, "/bp/listen/setup", {"how": "shout"}, "POST"), "error<t>No such way of listening.")
+        self.assertEqual(door.door(self.ear, "/bp/listen/check", {}, "POST").split("<t>")[4], "Quiet for a moment. Listening to the room.")
 
 
 class Routes(unittest.TestCase):
@@ -474,7 +488,7 @@ class Routes(unittest.TestCase):
         for f in vad.frames(room(200) + sound(1500) + room(200)):
             ear.on_frame(f)
         self.assertEqual(call("/bp/listen/up", b"")[1], "ok")
-        rows = call("/bp/listen/poll?from=0&speaking=0")[1].split("<br>")
+        rows = call("/bp/listen/poll?from=0&speaking=false")[1].split("<br>")
         self.assertEqual(rows[-1].split("<t>")[2], "I think you are lying to me.")
         self.assertEqual(suspect_ear.take(rows[-1].split("<t>")[1])["source"], "voice")
         self.assertEqual(call("/bp/listen/poll?from=many")[0], 400)

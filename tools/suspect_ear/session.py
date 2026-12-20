@@ -49,6 +49,27 @@ VERDICTS = {
 }
 
 
+PHASES = {      # what the check screen says while it runs
+    "quiet": "Quiet for a moment. Listening to the room.",
+    "speak": "Now say it.",
+    "working": "…",
+}
+# The one line under the suspect's words that says what the microphone is doing.
+LINES = {
+    "off": "Type your question. Enter asks.",
+    "idle": "Listening. Speak when you are ready, or click the line above to type.",
+    "idle_hold": "Hold {key} and speak, or click the line above to type.",
+    "idle_deaf": "…",
+    "hearing": "Listening…",
+    "working": "…",
+}
+HOW = {         # the check screen's three answers to "How are you listening?"
+    "headset": {"listening_on": "headset", "talk_mode": "open"},
+    "speakers": {"listening_on": "speakers", "talk_mode": "hold"},     # the surest way with the game's sound in the room
+    "type": {"talk_mode": "type"},
+}
+
+
 def to_tone(cues: dict) -> str:
     """The five words the suspects' side reads."""
     if cues.get("loud") == "raised":
@@ -97,6 +118,7 @@ class Ear:
         self.baseline = tone.Baseline(settings.kept.get("voice_db"))
         self.early = None               # words being worked out during a pause: {"voiced", "done", "result"}
         self.speaking = (False, 0.0, None)      # the suspect is speaking, when we were told, characters voiced so far
+        self.stopped_at = -1e9          # when the suspect was last known to stop speaking
         self.spoke_since = False        # the suspect has answered since the player last spoke
         self.quiet_frames = 0
         self.down_at = None
@@ -158,7 +180,8 @@ class Ear:
             next((d["name"] for d in found if d.get("default")), found[0]["name"] if found else "")
         return {"way": way, "chosen": chosen, "engine": self.engine, "mic": name, "problem": why,
                 "checked": bool(self.settings.kept.get("mic_checked")), "listening_on": self.settings.values["listening_on"],
-                "key": self.settings.values["key_talk"], "open": self.is_open}
+                "key": self.settings.values["key_talk"], "open": self.is_open,
+                "show_heard": self.settings.values["show_heard"] == "on"}
 
     # ------------------------------------------------------------------ an interview
     def _open_mic(self) -> bool:
@@ -187,7 +210,7 @@ class Ear:
             self.mode = self.way()
             self.seg = vad.Segmenter(end_ms=_patience(self.settings), floor_db=self.settings.kept.get("floor_db"))
             self.early, self.quiet_frames, self.spoke_since, self.down_at = None, 0, False, None
-            self.speaking = (False, 0.0, None)
+            self.speaking, self.stopped_at = (False, 0.0, None), -1e9
             self.is_open = True
             if self.mode != "type" and not self._open_mic():
                 self.mode = "type"
@@ -239,7 +262,7 @@ class Ear:
                         utt.cut_in, finish = bool(self.down_at), (utt.trimmed(), None, True)
             else:
                 deaf = self.settings.values["listening_on"] == "speakers" and (
-                    speaking or self.clock() - self.speaking[1] < AFTER_SUSPECT_MS / 1000 and self.speaking[1] > 0 and not self.seg.hearing)
+                    speaking or self.clock() - self.stopped_at < AFTER_SUSPECT_MS / 1000)
                 if deaf:
                     self.seg.reset()
                     self._idle(frame, learn=False)
@@ -368,13 +391,27 @@ class Ear:
     # ------------------------------------------------------------------ what the game asks
     def poll(self, since: int = 0, speaking: bool = False, said: int | None = None) -> dict:
         with self.lock:
+            if self.speaking[0] and not speaking:
+                self.stopped_at = self.clock()
             self.speaking = (bool(speaking), self.clock(), said if speaking else self.speaking[2])
             if speaking:
                 self.spoke_since = True
             since = max(0, min(since, len(self.events)))
             state = ("off" if not self.is_open or self.mode == "type" else "working" if self.working
                      else "hearing" if self.seg.utt is not None else "idle")
-            return {"next": len(self.events), "state": state, "level": meter(self.seg.level), "events": self.events[since:]}
+            words = state
+            if state == "idle" and self.mode == "hold":
+                words = "idle_hold"
+            elif state == "idle" and speaking and self.settings.values["listening_on"] == "speakers":
+                words = "idle_deaf"
+            return {"next": len(self.events), "state": state, "level": meter(self.seg.level), "events": self.events[since:],
+                    "words": LINES[words].format(key=self.settings.values["key_talk"])}
+
+    def setup(self, how: str) -> dict:
+        """The check screen's first answer: a headset, speakers, or typing."""
+        for key, value in HOW.get(how, {}).items():
+            self.settings.choose(key, value)
+        return self.status()
 
     # ------------------------------------------------------------------ the microphone check
     def check_start(self) -> dict:
@@ -457,11 +494,12 @@ class Ear:
         with self.lock:
             c = self.check or getattr(self, "last_check", None)
             if c is None:
-                return {"phase": "none", "level": 0, "verdict": "", "message": "", "heard": ""}
+                return {"phase": "none", "level": 0, "verdict": "", "message": "", "heard": "", "usable": False}
             if c["phase"] == "quiet" and c["frames"] == 0 and self.clock() - c["since"] > 2.5:
                 return self._check_done("silent")           # the device opened and gives no sound at all
             return {"phase": c["phase"], "level": meter(self.seg.level), "verdict": c["verdict"],
-                    "message": VERDICTS.get(c["verdict"], ""), "heard": c["heard"]}
+                    "message": VERDICTS.get(c["verdict"]) or PHASES.get(c["phase"], ""), "heard": c["heard"],
+                    "usable": c["verdict"] in ("good", "noisy", "unclear")}
 
     def check_cancel(self) -> None:
         with self.lock:

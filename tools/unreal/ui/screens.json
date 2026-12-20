@@ -819,6 +819,11 @@
      "Button"
     ],
     [
+     "BtnTab_speaking",
+     "OnClicked",
+     "Button"
+    ],
+    [
      "BtnTab_text",
      "OnClicked",
      "Button"
@@ -955,6 +960,76 @@
     ],
     [
      "BtnReset_sound",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnLess_talk_mode",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnMore_talk_mode",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnLess_listening_on",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnMore_listening_on",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnLess_mic",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnMore_mic",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnLess_mic_patience",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnMore_mic_patience",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnLess_show_heard",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnMore_show_heard",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnLess_tone",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnMore_tone",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnMicCheck",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnReset_speaking",
      "OnClicked",
      "Button"
     ],
@@ -1224,6 +1299,29 @@
               "name": "BtnTab_soundLabel",
               "var": true,
               "text": "Sound",
+              "style": "btn_tab"
+             }
+            ]
+           },
+           {
+            "type": "Button",
+            "name": "BtnTab_speaking",
+            "var": true,
+            "slot": {
+             "pad": [
+              0,
+              0,
+              8,
+              0
+             ]
+            },
+            "btn": "tab",
+            "children": [
+             {
+              "type": "TextBlock",
+              "name": "BtnTab_speakingLabel",
+              "var": true,
+              "text": "Speaking",
               "style": "btn_tab"
              }
             ]
@@ -1899,7 +1997,7 @@
                 22
                ]
               },
-              "text": "What you type to a suspect is sent to the AI service you chose, to write their answers. Nocturne runs no server; your notebook and saved game stay on this PC. If you chose the AI on this PC, nothing you type leaves it.",
+              "text": "What you say or type to a suspect is sent, as words, to the AI service you chose, to write their answers. Nocturne runs no server; your notebook and saved game stay on this PC. If you chose the AI on this PC, nothing you type leaves it.",
               "style": "p_body",
               "wrap": true
              }
@@ -2341,6 +2439,568 @@
                {
                 "type": "TextBlock",
                 "name": "BtnReset_soundLabel",
+                "var": true,
+                "text": "Reset this tab",
+                "style": "p_small"
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "type": "Border",
+          "name": "Tab_speaking",
+          "var": true,
+          "color": "clear",
+          "hidden": true,
+          "children": [
+           {
+            "type": "VerticalBox",
+            "name": "TabBox_speaking",
+            "children": [
+             {
+              "type": "HorizontalBox",
+              "name": "Row_talk_mode",
+              "slot": {
+               "pad": [
+                0,
+                0,
+                0,
+                10
+               ]
+              },
+              "children": [
+               {
+                "type": "TextBlock",
+                "name": "Lbl_talk_mode",
+                "slot": {
+                 "v": "center",
+                 "fill": 1
+                },
+                "text": "Talking to suspects",
+                "style": "p_body"
+               },
+               {
+                "type": "Button",
+                "name": "BtnLess_talk_mode",
+                "var": true,
+                "slot": {
+                 "v": "center"
+                },
+                "btn": "paper",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnLess_talk_modeLabel",
+                  "var": true,
+                  "text": "‹",
+                  "style": "btn_dark"
+                 }
+                ]
+               },
+               {
+                "type": "Border",
+                "name": "ValBox_talk_mode",
+                "slot": {
+                 "v": "center"
+                },
+                "color": "clear",
+                "width": 330,
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "Val_talk_mode",
+                  "var": true,
+                  "text": "",
+                  "style": "p_name",
+                  "just": "center"
+                 }
+                ]
+               },
+               {
+                "type": "Button",
+                "name": "BtnMore_talk_mode",
+                "var": true,
+                "slot": {
+                 "v": "center"
+                },
+                "btn": "paper",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnMore_talk_modeLabel",
+                  "var": true,
+                  "text": "›",
+                  "style": "btn_dark"
+                 }
+                ]
+               }
+              ]
+             },
+             {
+              "type": "HorizontalBox",
+              "name": "Row_listening_on",
+              "slot": {
+               "pad": [
+                0,
+                0,
+                0,
+                10
+               ]
+              },
+              "children": [
+               {
+                "type": "TextBlock",
+                "name": "Lbl_listening_on",
+                "slot": {
+                 "v": "center",
+                 "fill": 1
+                },
+                "text": "You are listening on",
+                "style": "p_body"
+               },
+               {
+                "type": "Button",
+                "name": "BtnLess_listening_on",
+                "var": true,
+                "slot": {
+                 "v": "center"
+                },
+                "btn": "paper",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnLess_listening_onLabel",
+                  "var": true,
+                  "text": "‹",
+                  "style": "btn_dark"
+                 }
+                ]
+               },
+               {
+                "type": "Border",
+                "name": "ValBox_listening_on",
+                "slot": {
+                 "v": "center"
+                },
+                "color": "clear",
+                "width": 330,
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "Val_listening_on",
+                  "var": true,
+                  "text": "",
+                  "style": "p_name",
+                  "just": "center"
+                 }
+                ]
+               },
+               {
+                "type": "Button",
+                "name": "BtnMore_listening_on",
+                "var": true,
+                "slot": {
+                 "v": "center"
+                },
+                "btn": "paper",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnMore_listening_onLabel",
+                  "var": true,
+                  "text": "›",
+                  "style": "btn_dark"
+                 }
+                ]
+               }
+              ]
+             },
+             {
+              "type": "HorizontalBox",
+              "name": "Row_mic",
+              "slot": {
+               "pad": [
+                0,
+                0,
+                0,
+                10
+               ]
+              },
+              "children": [
+               {
+                "type": "TextBlock",
+                "name": "Lbl_mic",
+                "slot": {
+                 "v": "center",
+                 "fill": 1
+                },
+                "text": "Microphone",
+                "style": "p_body"
+               },
+               {
+                "type": "Button",
+                "name": "BtnLess_mic",
+                "var": true,
+                "slot": {
+                 "v": "center"
+                },
+                "btn": "paper",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnLess_micLabel",
+                  "var": true,
+                  "text": "‹",
+                  "style": "btn_dark"
+                 }
+                ]
+               },
+               {
+                "type": "Border",
+                "name": "ValBox_mic",
+                "slot": {
+                 "v": "center"
+                },
+                "color": "clear",
+                "width": 330,
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "Val_mic",
+                  "var": true,
+                  "text": "",
+                  "style": "p_name",
+                  "just": "center"
+                 }
+                ]
+               },
+               {
+                "type": "Button",
+                "name": "BtnMore_mic",
+                "var": true,
+                "slot": {
+                 "v": "center"
+                },
+                "btn": "paper",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnMore_micLabel",
+                  "var": true,
+                  "text": "›",
+                  "style": "btn_dark"
+                 }
+                ]
+               }
+              ]
+             },
+             {
+              "type": "HorizontalBox",
+              "name": "Row_mic_patience",
+              "slot": {
+               "pad": [
+                0,
+                0,
+                0,
+                10
+               ]
+              },
+              "children": [
+               {
+                "type": "TextBlock",
+                "name": "Lbl_mic_patience",
+                "slot": {
+                 "v": "center",
+                 "fill": 1
+                },
+                "text": "Wait before answering",
+                "style": "p_body"
+               },
+               {
+                "type": "Button",
+                "name": "BtnLess_mic_patience",
+                "var": true,
+                "slot": {
+                 "v": "center"
+                },
+                "btn": "paper",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnLess_mic_patienceLabel",
+                  "var": true,
+                  "text": "‹",
+                  "style": "btn_dark"
+                 }
+                ]
+               },
+               {
+                "type": "Border",
+                "name": "ValBox_mic_patience",
+                "slot": {
+                 "v": "center"
+                },
+                "color": "clear",
+                "width": 330,
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "Val_mic_patience",
+                  "var": true,
+                  "text": "",
+                  "style": "p_name",
+                  "just": "center"
+                 }
+                ]
+               },
+               {
+                "type": "Button",
+                "name": "BtnMore_mic_patience",
+                "var": true,
+                "slot": {
+                 "v": "center"
+                },
+                "btn": "paper",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnMore_mic_patienceLabel",
+                  "var": true,
+                  "text": "›",
+                  "style": "btn_dark"
+                 }
+                ]
+               }
+              ]
+             },
+             {
+              "type": "HorizontalBox",
+              "name": "Row_show_heard",
+              "slot": {
+               "pad": [
+                0,
+                0,
+                0,
+                10
+               ]
+              },
+              "children": [
+               {
+                "type": "TextBlock",
+                "name": "Lbl_show_heard",
+                "slot": {
+                 "v": "center",
+                 "fill": 1
+                },
+                "text": "Show what was heard",
+                "style": "p_body"
+               },
+               {
+                "type": "Button",
+                "name": "BtnLess_show_heard",
+                "var": true,
+                "slot": {
+                 "v": "center"
+                },
+                "btn": "paper",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnLess_show_heardLabel",
+                  "var": true,
+                  "text": "‹",
+                  "style": "btn_dark"
+                 }
+                ]
+               },
+               {
+                "type": "Border",
+                "name": "ValBox_show_heard",
+                "slot": {
+                 "v": "center"
+                },
+                "color": "clear",
+                "width": 330,
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "Val_show_heard",
+                  "var": true,
+                  "text": "",
+                  "style": "p_name",
+                  "just": "center"
+                 }
+                ]
+               },
+               {
+                "type": "Button",
+                "name": "BtnMore_show_heard",
+                "var": true,
+                "slot": {
+                 "v": "center"
+                },
+                "btn": "paper",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnMore_show_heardLabel",
+                  "var": true,
+                  "text": "›",
+                  "style": "btn_dark"
+                 }
+                ]
+               }
+              ]
+             },
+             {
+              "type": "HorizontalBox",
+              "name": "Row_tone",
+              "slot": {
+               "pad": [
+                0,
+                0,
+                0,
+                10
+               ]
+              },
+              "children": [
+               {
+                "type": "TextBlock",
+                "name": "Lbl_tone",
+                "slot": {
+                 "v": "center",
+                 "fill": 1
+                },
+                "text": "Suspects hear your tone",
+                "style": "p_body"
+               },
+               {
+                "type": "Button",
+                "name": "BtnLess_tone",
+                "var": true,
+                "slot": {
+                 "v": "center"
+                },
+                "btn": "paper",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnLess_toneLabel",
+                  "var": true,
+                  "text": "‹",
+                  "style": "btn_dark"
+                 }
+                ]
+               },
+               {
+                "type": "Border",
+                "name": "ValBox_tone",
+                "slot": {
+                 "v": "center"
+                },
+                "color": "clear",
+                "width": 330,
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "Val_tone",
+                  "var": true,
+                  "text": "",
+                  "style": "p_name",
+                  "just": "center"
+                 }
+                ]
+               },
+               {
+                "type": "Button",
+                "name": "BtnMore_tone",
+                "var": true,
+                "slot": {
+                 "v": "center"
+                },
+                "btn": "paper",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnMore_toneLabel",
+                  "var": true,
+                  "text": "›",
+                  "style": "btn_dark"
+                 }
+                ]
+               }
+              ]
+             },
+             {
+              "type": "TextBlock",
+              "name": "Note_speaking",
+              "var": true,
+              "slot": {
+               "pad": [
+                0,
+                10,
+                0,
+                12
+               ]
+              },
+              "text": "",
+              "style": "p_small",
+              "wrap": true
+             },
+             {
+              "type": "TextBlock",
+              "name": "VoiceWords",
+              "slot": {
+               "pad": [
+                0,
+                0,
+                0,
+                14
+               ]
+              },
+              "text": "Your voice is turned into words on this PC. It is not recorded and it never leaves this PC: only the words go on, as if you had typed them.",
+              "style": "p_small",
+              "wrap": true
+             },
+             {
+              "type": "Button",
+              "name": "BtnMicCheck",
+              "var": true,
+              "slot": {
+               "h": "left",
+               "pad": [
+                0,
+                0,
+                0,
+                8
+               ]
+              },
+              "btn": "paper",
+              "children": [
+               {
+                "type": "TextBlock",
+                "name": "BtnMicCheckLabel",
+                "var": true,
+                "text": "Check the microphone",
+                "style": "btn_dark"
+               }
+              ]
+             },
+             {
+              "type": "Button",
+              "name": "BtnReset_speaking",
+              "var": true,
+              "slot": {
+               "h": "left"
+              },
+              "btn": "paper_quiet",
+              "children": [
+               {
+                "type": "TextBlock",
+                "name": "BtnReset_speakingLabel",
                 "var": true,
                 "text": "Reset this tab",
                 "style": "p_small"
@@ -3360,6 +4020,45 @@
                  {
                   "type": "TextBlock",
                   "name": "Val_key_pause",
+                  "var": true,
+                  "text": "",
+                  "style": "type_big",
+                  "just": "center"
+                 }
+                ]
+               }
+              ]
+             },
+             {
+              "type": "HorizontalBox",
+              "name": "Row_key_talk",
+              "slot": {
+               "pad": [
+                0,
+                0,
+                0,
+                6
+               ]
+              },
+              "children": [
+               {
+                "type": "TextBlock",
+                "name": "Lbl_key_talk",
+                "slot": {
+                 "fill": 1
+                },
+                "text": "Hold to speak",
+                "style": "p_body"
+               },
+               {
+                "type": "Border",
+                "name": "ValBox_key_talk",
+                "color": "clear",
+                "width": 330,
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "Val_key_talk",
                   "var": true,
                   "text": "",
                   "style": "type_big",
@@ -4422,6 +5121,450 @@
     ]
    }
   },
+  "WBP_MicCheck": {
+   "path": "/Game/Nocturne/UI/WBP_MicCheck",
+   "zorder": 14,
+   "graph": "wbp_miccheck.dsl",
+   "variables": {
+    "Request": "object:Object",
+    "PollRequest": "object:Object",
+    "bChecking": "Boolean",
+    "bFromGame": "Boolean"
+   },
+   "events": [
+    [
+     "BtnHeadset",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnSpeakers",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnType",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnBegin",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnAgain",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnTypeInstead",
+     "OnClicked",
+     "Button"
+    ]
+   ],
+   "tree": {
+    "type": "CanvasPanel",
+    "name": "Root",
+    "children": [
+     {
+      "type": "BackgroundBlur",
+      "name": "Blur",
+      "slot": {
+       "anchor": [
+        0,
+        0,
+        1,
+        1
+       ],
+       "offsets": [
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "blur": 14
+     },
+     {
+      "type": "Border",
+      "name": "Shade",
+      "slot": {
+       "anchor": [
+        0,
+        0,
+        1,
+        1
+       ],
+       "offsets": [
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "color": "shade"
+     },
+     {
+      "type": "Border",
+      "name": "Panel",
+      "slot": {
+       "anchor": [
+        0.5,
+        0.5,
+        0.5,
+        0.5
+       ],
+       "align": [
+        0.5,
+        0.5
+       ],
+       "pos": [
+        0,
+        0
+       ],
+       "size": [
+        980,
+        660
+       ]
+      },
+      "color": "paper",
+      "pad": [
+       64,
+       50,
+       64,
+       40
+      ],
+      "children": [
+       {
+        "type": "VerticalBox",
+        "name": "Stack",
+        "children": [
+         {
+          "type": "TextBlock",
+          "name": "Over",
+          "text": "Before you question anyone",
+          "style": "p_caps"
+         },
+         {
+          "type": "TextBlock",
+          "name": "Head",
+          "slot": {
+           "pad": [
+            0,
+            10,
+            0,
+            10
+           ]
+          },
+          "text": "Put on a headset",
+          "style": "p_h"
+         },
+         {
+          "type": "TextBlock",
+          "name": "Body",
+          "slot": {
+           "pad": [
+            0,
+            0,
+            0,
+            26
+           ]
+          },
+          "text": "Tonight you question them aloud, in your own voice, and they answer in theirs. They hear how you say a thing as well as what you say.",
+          "style": "p_body",
+          "wrap": true
+         },
+         {
+          "type": "Border",
+          "name": "StepHow",
+          "var": true,
+          "color": "clear",
+          "children": [
+           {
+            "type": "VerticalBox",
+            "name": "StepHowBox",
+            "children": [
+             {
+              "type": "TextBlock",
+              "name": "HowOver",
+              "slot": {
+               "pad": [
+                0,
+                0,
+                0,
+                12
+               ]
+              },
+              "text": "How are you listening?",
+              "style": "p_caps"
+             },
+             {
+              "type": "HorizontalBox",
+              "name": "HowButtons",
+              "children": [
+               {
+                "type": "Button",
+                "name": "BtnHeadset",
+                "var": true,
+                "btn": "paper_primary",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnHeadsetLabel",
+                  "var": true,
+                  "text": "On a headset",
+                  "style": "btn_dark"
+                 }
+                ]
+               },
+               {
+                "type": "Button",
+                "name": "BtnSpeakers",
+                "var": true,
+                "slot": {
+                 "pad": [
+                  10,
+                  0,
+                  0,
+                  0
+                 ]
+                },
+                "btn": "paper",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnSpeakersLabel",
+                  "var": true,
+                  "text": "On speakers",
+                  "style": "btn_dark"
+                 }
+                ]
+               },
+               {
+                "type": "Button",
+                "name": "BtnType",
+                "var": true,
+                "slot": {
+                 "pad": [
+                  10,
+                  0,
+                  0,
+                  0
+                 ],
+                 "v": "center"
+                },
+                "btn": "paper_quiet",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnTypeLabel",
+                  "var": true,
+                  "text": "I would rather type",
+                  "style": "p_small"
+                 }
+                ]
+               }
+              ]
+             },
+             {
+              "type": "TextBlock",
+              "name": "HowNote",
+              "slot": {
+               "pad": [
+                0,
+                16,
+                0,
+                0
+               ]
+              },
+              "text": "On speakers you hold a key while you speak, so the microphone does not hear the game. You can change any of this in Settings.",
+              "style": "p_small",
+              "wrap": true
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "type": "Border",
+          "name": "StepSay",
+          "var": true,
+          "color": "clear",
+          "hidden": true,
+          "children": [
+           {
+            "type": "VerticalBox",
+            "name": "StepSayBox",
+            "children": [
+             {
+              "type": "TextBlock",
+              "name": "SayOver",
+              "text": "Say this aloud",
+              "style": "p_caps"
+             },
+             {
+              "type": "TextBlock",
+              "name": "SayLine",
+              "slot": {
+               "pad": [
+                0,
+                8,
+                0,
+                18
+               ]
+              },
+              "text": "“Good evening. I have a few questions.”",
+              "style": "p_accuse"
+             },
+             {
+              "type": "Border",
+              "name": "MeterBack",
+              "slot": {
+               "h": "left"
+              },
+              "color": "paper2",
+              "line": [
+               "inkrule",
+               1
+              ],
+              "width": 560,
+              "children": [
+               {
+                "type": "Border",
+                "name": "MeterFill",
+                "var": true,
+                "color": "green",
+                "height": 10
+               }
+              ]
+             },
+             {
+              "type": "TextBlock",
+              "name": "CheckLine",
+              "var": true,
+              "slot": {
+               "pad": [
+                0,
+                16,
+                0,
+                6
+               ]
+              },
+              "text": "",
+              "style": "p_body",
+              "wrap": true
+             },
+             {
+              "type": "TextBlock",
+              "name": "HeardLine",
+              "var": true,
+              "slot": {
+               "pad": [
+                0,
+                0,
+                0,
+                18
+               ]
+              },
+              "text": "",
+              "style": "type",
+              "wrap": true
+             },
+             {
+              "type": "HorizontalBox",
+              "name": "SayButtons",
+              "children": [
+               {
+                "type": "Button",
+                "name": "BtnBegin",
+                "var": true,
+                "btn": "paper_primary",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnBeginLabel",
+                  "var": true,
+                  "text": "Begin",
+                  "style": "btn_dark"
+                 }
+                ]
+               },
+               {
+                "type": "Button",
+                "name": "BtnAgain",
+                "var": true,
+                "slot": {
+                 "pad": [
+                  10,
+                  0,
+                  0,
+                  0
+                 ]
+                },
+                "btn": "paper",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnAgainLabel",
+                  "var": true,
+                  "text": "Try again",
+                  "style": "btn_dark"
+                 }
+                ]
+               },
+               {
+                "type": "Button",
+                "name": "BtnTypeInstead",
+                "var": true,
+                "slot": {
+                 "pad": [
+                  10,
+                  0,
+                  0,
+                  0
+                 ],
+                 "v": "center"
+                },
+                "btn": "paper_quiet",
+                "children": [
+                 {
+                  "type": "TextBlock",
+                  "name": "BtnTypeInsteadLabel",
+                  "var": true,
+                  "text": "Type instead",
+                  "style": "p_small"
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "type": "Spacer",
+          "name": "Gap",
+          "size": [
+           0,
+           22
+          ]
+         },
+         {
+          "type": "TextBlock",
+          "name": "VoiceWords",
+          "text": "Your voice is turned into words on this PC. It is not recorded and it never leaves this PC: only the words go on, as if you had typed them.",
+          "style": "p_small",
+          "wrap": true
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
   "WBP_Accusation": {
    "path": "/Game/Nocturne/UI/WBP_Accusation",
    "zorder": 20,
@@ -4996,13 +6139,28 @@
     "LastSetting": "String",
     "HintRequest": "object:Object",
     "SaveRequest": "object:Object",
-    "ContinueRequest": "object:Object"
+    "ContinueRequest": "object:Object",
+    "EarRequest": "object:Object"
    }
   },
   "/Game/Nocturne/Blueprints/BP_NocturneGameMode": {
    "graph": "bp_gamemode_save.dsl",
    "variables": {
     "NightMinutes": "Float"
+   }
+  },
+  "/Game/Nocturne/Blueprints/BP_Suspect": {
+   "graph": "bp_suspect_ear.dsl",
+   "variables": {
+    "EarRequest": "object:Object",
+    "EarPollRequest": "object:Object",
+    "EarKeyRequest": "object:Object",
+    "bEarOn": "Boolean",
+    "bEarPolling": "Boolean",
+    "EarFrom": "Integer",
+    "PendingQuestion": "String",
+    "PendingHeard": "String",
+    "bShowHeard": "Boolean"
    }
   }
  },

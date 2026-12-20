@@ -158,6 +158,16 @@ def copy_app(dest: Path) -> int:
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(f, target)
         n += 1
+    # The helper's routes for spoken questions (tools/suspect_ear; standard library only). Its two packages and the
+    # speech model are not in the bundle yet (TASKS EAR-6): without them it answers "type", with a line saying why.
+    ear = REPO / "tools" / "suspect_ear"
+    for f in sorted(ear.rglob("*.py")):
+        if "__pycache__" in f.parts:
+            continue
+        target = dest / "tools" / "suspect_ear" / f.relative_to(ear)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(f, target)
+        n += 1
     # The helper reads the written story (notebook lines, the three teaching lines): tools/story and its data.
     story = [REPO / "tools" / "story" / "__init__.py"] + sorted((REPO / "data" / "story").glob("*.json"))
     for f in story:
