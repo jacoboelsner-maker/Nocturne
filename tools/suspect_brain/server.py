@@ -18,6 +18,11 @@ The night is kept on disk as the player goes, and read back by "Continue the nig
     POST /bp/save?game=g1&x=&y=&z=&yaw=&clock=                where the player stands, what time it is
     POST /bp/continue?game=g1                                the saved night becomes this night
 
+The clock of the night is the helper's (clock.py). The game says where the player stands and is told the time,
+the room, and what the hour has brought:
+
+    POST /bp/clock?game=g1&x=&y=&walking=1                    every two seconds while walking
+
 With `--provider player` (the default) it also serves the first-launch key
 prompt and the Settings screen (docs/AI_KEY_SETUP.md):
 
@@ -26,9 +31,13 @@ prompt and the Settings screen (docs/AI_KEY_SETUP.md):
                      tries a typed key without saving it; with no "key", tries the saved one
     POST /ai/save    {"service": "grok", "key": "xai-...", "model": "best"}
     POST /ai/select  {"service": "grok", "model": "fast"}    ("local" = the free AI on this PC)
-    GET  /ai/local               the free AI on this PC (Ollama): {"using", "state", "model"}; state is
-                     ready, loading, asleep, no_model, off, too_small or busy. Also GET /bp/local
-                     as one line: "local <using 0|1> <state> <model>"
+    GET  /ai/local               the free AI on this PC (Ollama): {"using", "state", "model", "percent",
+                     "download_gb", "vram_gb", "download_page"}; state is ready, loading, asleep, pulling,
+                     no_model, off, not_installed, too_small or busy (player_ai.local_status).
+                     Also GET /bp/local as one line:
+                     "local <using 0|1> <state> <model> <percent> <download_gb> <download_page> <download stopped 0|1>"
+    POST /ai/local/setup         the "Set up the free AI" button: starts Ollama, or the model's download,
+                     or the load, whichever is next; answers like /ai/local. Also POST /bp/local/setup
     POST /ai/forget  {"service": "grok"}
 
 No reply ever contains a key, or words the guard stopped a suspect from saying:
@@ -48,7 +57,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from . import Engine, bridge, bridge_ui, case_data as case
+from . import Engine, bridge, bridge_ui, case_data as case, clock
 from .settings import Settings
 from .achievements import Achievements
 from .hints import Hints
@@ -185,6 +194,35 @@ def achievements() -> Achievements:
         return ACHIEVEMENTS
 
 
+def clock_door(q: dict) -> str:
+    """The clock's one route (clock.py says what the lines mean). Before anything has happened in a night
+    there is no night to count in: the answer is the opening reading, 23:10, with the room the player is
+    in, and walking about costs nothing yet. That keeps the rule that looking never makes a night."""
+    name = q.get("game", "default")
+    engine = game(name, make=False)
+    if name not in GAMES:
+        state = engine.state
+        clock.walk(state, q.get("x"), q.get("y"))
+        return bridge.line(*clock.reading(state))
+    # A suspect is answering: the time as it stands, and nothing is counted or handed over until they finish.
+    if not engine.busy.acquire(blocking=False):
+        return bridge.line(*clock.reading(engine.state))
+    try:
+        state = engine.state
+        before = (state.clock, state.heard, state.told, state.room)
+        clock.walk(state, q.get("x"), q.get("y"))
+        lines = [bridge.line(*row) for row in clock.due(state, walking=q.get("walking", "1") != "0")]
+        if (state.clock, state.heard, state.told, state.room) != before:
+            engine._changed()               # the night is kept with its new time (saves.py)
+        return bridge.ROW.join([bridge.line(*clock.reading(state))] + lines)
+    finally:
+        engine.busy.release()
+
+
+LAST_CALL = "lastcall"      # the answer to a question asked after 06:00: the game opens the accusation instead
+SIX = "It is six o'clock. There is only the accusation now."
+
+
 def settings_door(path: str, q: dict, text: str) -> str:
     """The Settings screen's routes (settings.py says what the lines mean)."""
     st = settings()
@@ -302,13 +340,19 @@ class Handler(BaseHTTPRequestHandler):
                 return self._text(settings_door(url.path, q, text))
             if url.path in ("/bp/save", "/bp/continue"):
                 return self._text(save_door(url.path, q, self.command))
+            if url.path == "/bp/clock":
+                return self._text(clock_door(q))
             if url.path == "/bp/ai":
                 if not isinstance(PROVIDER, PlayerAI):
                     return self._text(bridge.line("ready", 1, "fixed", "fixed"))
                 return self._text(bridge.ai_status(PROVIDER))
-            if url.path == "/bp/local":
-                o = local_status()
-                return self._text(bridge.line("local", 1 if o["using"] else 0, o["state"], o["model"]))
+            if url.path in ("/bp/local", "/bp/local/setup"):
+                if url.path == "/bp/local/setup" and self.command != "POST":
+                    return self._text("use POST", 405)
+                o = local_setup() if url.path == "/bp/local/setup" else local_status()
+                return self._text(bridge.line("local", 1 if o["using"] else 0, o["state"], o["model"], o.get("percent", 0),
+                                              o.get("download_gb", 0), o.get("download_page", ""),
+                                              1 if o.get("download_failed") else 0))
             if url.path == "/bp/key":
                 if not isinstance(PROVIDER, PlayerAI):
                     return self._text(bridge.line("error", "Not available", "This server was started with a fixed provider."))
@@ -340,11 +384,17 @@ class Handler(BaseHTTPRequestHandler):
                 if q.get("suspect") not in case.SUSPECTS:
                     return self._text("unknown suspect", 400)
                 present = [i for i in q.get("present", "").split(",") if i in case.ITEMS]
+                if clock.last_call(game(q.get("game", "default"), make=False).state):
+                    return self._text(LAST_CALL, 409)       # six o'clock: no more questions (clock.py)
                 turn_id = bridge.start_turn(game(q.get("game", "default")), q["suspect"], text, present)
                 return self._text(turn_id) if turn_id else self._text("a turn is still running", 409)
             if url.path in BP_CHANGES:
                 engine = game(q.get("game", "default"))
                 with engine.busy:
+                    # six o'clock: only the accusation is left (clock.py). A look or a connection would be free
+                    # and without end, since nothing can carry the clock further.
+                    if url.path in ("/bp/observe", "/bp/link") and clock.last_call(engine.state):
+                        return self._text("none" if url.path == "/bp/observe" else bridge.line("link", 0, SIX))
                     return self._text(self._bp_change(url, q, text, engine))
             return self._text("not found", 404)
         except (ValueError, KeyError, TypeError) as e:
@@ -387,6 +437,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(PROVIDER.save(body["service"], body.get("key", ""), body.get("model")))
             if path == "/ai/select":
                 return self._json(PROVIDER.select(body["service"], body.get("model")))
+            if path == "/ai/local/setup":
+                return self._json(PROVIDER.local_setup())
             if path == "/ai/forget":
                 return self._json(PROVIDER.forget(body["service"]))
         except (ValueError, KeyError) as e:
@@ -431,6 +483,8 @@ class Handler(BaseHTTPRequestHandler):
             if self.path.startswith("/ai/"):
                 return self._ai(self.path, body)
             engine = game(body.get("game", "default"))
+            if self.path in ("/observe", "/link") and clock.last_call(engine.state):
+                return self._json({"ok": False, "why": LAST_CALL})
             if self.path == "/observe":
                 with engine.busy:
                     return self._json(engine.observe(body["item"]))
@@ -455,6 +509,8 @@ class Handler(BaseHTTPRequestHandler):
             present = [i for i in (body.get("present") or []) if isinstance(i, str) and i in case.ITEMS]
         except (ValueError, KeyError, TypeError, AttributeError) as e:
             return self._json({"error": "bad request: " + fault_kind(f"{type(e).__name__}: {e}")}, 400)
+        if clock.last_call(engine.state):
+            return self._json({"error": LAST_CALL}, 409)    # six o'clock: no more questions (clock.py)
         self.send_response(200)
         self.send_header("Content-Type", "application/x-ndjson; charset=utf-8")
         self.end_headers()
@@ -475,6 +531,13 @@ def local_status() -> dict:
     if status:
         return {"using": True, **status()}
     return {"using": False, "state": "off", "model": ""}
+
+
+def local_setup() -> dict:
+    """The "Set up the free AI" button. Only the player's own settings can be set up."""
+    if isinstance(PROVIDER, PlayerAI):
+        return PROVIDER.local_setup()
+    return local_status()
 
 
 def warm_up() -> None:

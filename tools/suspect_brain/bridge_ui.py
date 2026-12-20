@@ -11,7 +11,8 @@ accusation counted (that would be a hint for the retry).
             tab    lucia | nico | enzo | villa | mine      (the index tab it files under)
             label  the small line under the title ("Seen in the study", "Lucia Vale, admitted")
             leads  "Nico: Have you seen this before? | Enzo: Is this yours?" (may be empty)
-            time   the in-game clock when the line was written; empty until the game has a clock
+            time   the time of night the line was written, "23:42" (clock.py); empty for a line from a
+                   night kept before there was a clock
     GET  /bp/shown?game=g1&suspect=lucia
          -> "shown <id> <id> ..."                 lines this suspect has already been shown
     GET  /bp/case?game=g1
@@ -27,6 +28,7 @@ accusation counted (that would be a hint for the retry).
 """
 from . import case_data as case
 from .bridge import ROW, line
+from .clock import hhmm
 from .leads import leads_for
 
 ROOMS = {"parlor": "Seen in the parlor", "study": "Seen in the study", "terrace": "Seen on the terrace"}
@@ -53,7 +55,8 @@ def entries(engine) -> str:
     rows = []
     for e in engine.state.notebook.values():
         tab, label = describe(e)
-        rows.append(line("entry", e.id, e.kind, tab, label, e.title, e.text, e.quote, "", _leads(e.id)))
+        rows.append(line("entry", e.id, e.kind, tab, label, e.title, e.text, e.quote,
+                         "" if e.at is None else hhmm(e.at), _leads(e.id)))
     return ROW.join([line("count", len(rows))] + rows)
 
 
