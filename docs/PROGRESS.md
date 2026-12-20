@@ -555,7 +555,7 @@ A dated log of every work session.
 - Not proven: on stand-ins only. "Game" is a common word, so a loose question such as "What do you make of Arturo's game?" counts; the director asked for that.
 - Reviewer (read-only): APPROVE WITH FIXES, applied. The story's own token for "Enzo shows his card" still used the old rule, so it now reads the same one; "role" and "games" count as naming it, since Enzo's own answers key on them; what was only named is kept apart from what was shown, so the notebook tray does not dim the role cards. The play-through bot now asks Enzo about his card even when the cards were seen on the table (one more step on some routes).
 
-## 2026-12-20 — Cloud thread: the suspects' bodies (M4-P16, D46)
+## 2026-12-20 — Cloud thread: the suspects' bodies (M4-P17, D46)
 
 - Free animation looked for first. Seated idles on Fab are paid; no pack has the written gestures. So the body is one free standing idle underneath and a track of curves on top, made in the helper like the face (`tools/suspect_voice/body.py`): the spine, shoulders and hips, a weight for each hand toward each place it can go, fingers, and the props (Enzo's lighter and cigarette, Nico's letter).
 - Every gesture in the voice bible has a body or is the face's alone. Lucia and Enzo sit, Nico stands and takes his half step. Listening leans in; left alone they sit back and fidget a little; speaking, the body marks the stressed words read off the lip sync, as much as each of them ever would (Nico's hand talks, Enzo's does not).
