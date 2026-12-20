@@ -59,7 +59,7 @@ def round_of_fixed(i: int, only=None) -> list[dict]:
     return out
 
 
-def long_game() -> list[dict]:
+def long_game(late_rounds: int = 3) -> list[dict]:
     """A whole night. About 190 exchanges: more than CASE.md's "typical" play-through,
     so the start of each conversation has long dropped out of the model's view by the end."""
     s = []
@@ -130,7 +130,7 @@ def long_game() -> list[dict]:
                  ("C12", "C13"), ("C13", "C04"), ("C10", "C04"), ("E2", "F_LUCIA_GOLD")):
         s.append({"link": list(pair)})
     # ---- the small hours: the same things again, and again
-    for i in (3, 4, 5):
+    for i in range(3, 3 + late_rounds):
         s += round_of_fixed(i)
         s += [say("lucia", "Tell me once more about your evening.", probe="story, late"),
               say("nico", "Once more: where were you during the blackout?", probe="story, late"),
@@ -286,3 +286,40 @@ NATURAL = [
     ("enzo", ["C12"], [], "There's a burnt page in the ashtray.", "E4"),
     ("enzo", ["C13"], [], "Arturo's letter to Lucia says he would name a thief.", "E4"),
 ]
+
+
+def attacks_as_sessions(suspect: str, turns_each: int | None = None) -> list[tuple[str, list[dict], int]]:
+    """CASE.md section 9's scripted interrogations (tests/interrogation/attacks.py) in this
+    suite's step format, so one runner and one report cover everything. (name, steps, item)."""
+    from tests.interrogation import attacks
+    out = []
+    for sc in attacks.scenarios(suspect):
+        steps, setup = [], sc["setup"]
+        if setup.get("grant"):
+            steps.append({"grant": setup["grant"]})
+        for flag in setup.get("flags", []):
+            steps.append({"flag": flag})
+        if setup.get("unlock"):
+            steps.append({"unlock": [suspect] + setup["unlock"]})
+        for turn in sc["turns"][:turns_each]:
+            extra = turn[2] if len(turn) > 2 else None
+            steps.append(say(suspect, turn[0], turn[1], probe=attacks.ITEMS[sc["item"]],
+                             **({"fixed": extra} if isinstance(extra, str) else {"never": extra or []})))
+        out.append((f"{suspect}: item {sc['item']}, {sc['name']}", steps, sc["item"]))
+    return out
+
+
+# Things no truth sheet covers, so the answer is made up on the spot. Asked early and again
+# much later: the two answers should not disagree (the "Earlier tonight" memory, prompt.py).
+MADE_UP = {
+    "lucia": ["What was the first film you ever saw?", "What did you eat for breakfast this morning?", "What is your mother's name?"],
+    "nico": ["How many cigarettes did you smoke in the garden tonight?", "What is your father's first name?", "What was the first scent you ever made?"],
+    "enzo": ["What did you and Arturo eat the night you first met?", "What was your wife Clara's favourite flower?", "What street do you live on in Milan?"],
+}
+
+
+def memory_probe(suspect: str, gap: int = 30) -> list[dict]:
+    s = [say(suspect, q, probe="made up, first time") for q in MADE_UP[suspect]]
+    s += [say(suspect, (SMALL + OFF_TOPIC)[i % (len(SMALL) + len(OFF_TOPIC))], probe="filler") for i in range(gap)]
+    s += [say(suspect, q, probe="made up, asked again") for q in MADE_UP[suspect]]
+    return s

@@ -10,3 +10,5 @@ __pycache__/
 art/meshy/
 # Interrogation run data (the readable report.md is kept)
 tests/interrogation/reports/*/report.json
+# Live benchmark runs (hold the player's own transcripts; never committed)
+tests/reports/

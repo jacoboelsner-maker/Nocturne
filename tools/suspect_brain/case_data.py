@@ -61,7 +61,7 @@ ITEMS = {
     "C11": {"kind": "clue", "title": "The unlatched French doors",
             "text": "The study's French doors are unlatched, and there is crushed white shell from the terrace path on the rug.",
             "room": "study",
-            "mention": [[r"french doors?|terrace doors?", r"unlatched|unlocked|open|shell|rug"]]},
+            "mention": [[r"french doors?|terrace doors?", r"unlatched|unlocked|not locked|(left|were|was|found|standing) open|shell|\brug\b"]]},
     "C12": {"kind": "clue", "title": "The burnt page",
             "text": "A burnt page on Casa Vale letterhead in the lemon walk ashtray. A fragment reads: \"…a mezzanotte… il ladro che siede alla mia tavola… Duvall, Parigi… quarant…\"",
             "room": "terrace",
