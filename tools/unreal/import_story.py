@@ -21,7 +21,9 @@
 # Watch on the first real run: whether get_data_table_column_as_string finds a Blueprint struct's field by
 # the name shown in the editor. If every table reports all fields missing, that is the cause.
 # Optional globals before running: REPO (path to this repository), INCLUDE_PROPOSED (default False).
+import csv as _csv
 import importlib
+import io as _io
 import json
 import os
 import sys
@@ -92,7 +94,6 @@ if not stale:
         csv_path = os.path.join(tmp, table + '.csv')
         with open(csv_path, 'w', encoding='utf8', newline='\n') as f:
             f.write(text)
-        import csv as _csv, io as _io
         rows = list(_csv.reader(_io.StringIO(text)))
         header, want = rows[0][1:], len(rows) - 1
         if header != [name for name, _ in fields]:

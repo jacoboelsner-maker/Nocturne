@@ -1,3 +1,4 @@
+import asyncio
 # M3 evidence test: in Play-in-Editor, the player walks up to the programme on the card table, looks
 # at it, presses Interact, the examine view opens, closing it works (the Back key itself is NOT
 # tested here, see below), and the player
@@ -21,6 +22,11 @@ for _ in range(600):
     if world and unreal.GameplayStatics.get_player_pawn(world, 0):
         break
 pawn = unreal.GameplayStatics.get_player_pawn(world, 0)
+for _n in range(15):                      # the title screen comes first: wait for the AI line, then press Begin
+    await asyncio.sleep(0.1)
+for _w in unreal.WidgetLibrary.get_all_widgets_of_class(world, unreal.load_asset('/Game/Nocturne/UI/WBP_Title').generated_class(), True):
+    _w.get_editor_property('BtnBegin').on_clicked.broadcast()
+await asyncio.sleep(0.3)
 pc = unreal.GameplayStatics.get_player_controller(world, 0)
 await asyncio.sleep(1.0)
 
@@ -38,7 +44,7 @@ try:
     comp = pawn.get_component_by_class(ccls)
     check('Detective has the examine component', comp is not None)
     dcls = unreal.load_asset('/Game/InspectionSystemPro/Blueprints/Core/BP_DocumentInspectionActor').generated_class()
-    docs = list(unreal.GameplayStatics.get_all_actors_of_class(world, dcls))
+    docs = [d for d in unreal.GameplayStatics.get_all_actors_of_class(world, dcls) if len(d.tags) and str(d.tags[0]) in ('C01', 'C02')]   # the study has its own (tests/m5_study.py)
     check('Two pieces of evidence are in the parlor', len(docs) == 2, len(docs))
     prog = [d for d in docs if 'C01' in str(d.get_editor_property('inspection_content').get_name())][0]
     ploc = prog.get_actor_location()

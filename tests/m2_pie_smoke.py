@@ -1,3 +1,4 @@
+import asyncio
 # M2 PIE smoke test: starts Play-in-Editor in Lvl_Parlor and checks, through real Enhanced Input
 # injection, that the player walks, that Interact on the placeholder suspect enters the interview
 # camera within 0.5 s with the interview UI up, that a typed question gets the canned reply, and
@@ -22,6 +23,11 @@ for _ in range(600):
     if world and unreal.GameplayStatics.get_player_pawn(world, 0):
         break
 pawn = unreal.GameplayStatics.get_player_pawn(world, 0)
+for _n in range(15):                      # the title screen comes first: wait for the AI line, then press Begin
+    await asyncio.sleep(0.1)
+for _w in unreal.WidgetLibrary.get_all_widgets_of_class(world, unreal.load_asset('/Game/Nocturne/UI/WBP_Title').generated_class(), True):
+    _w.get_editor_property('BtnBegin').on_clicked.broadcast()
+await asyncio.sleep(0.3)
 pc = unreal.GameplayStatics.get_player_controller(world, 0)
 check('PIE starts with the detective pawn', pawn and 'BP_Detective' in pawn.get_class().get_name(), pawn.get_class().get_name() if pawn else None)
 for _ in range(20):
@@ -60,7 +66,7 @@ check('Player walks forward (>200 cm in 1.5 s)', moved > 200, '%.0f cm' % moved)
 check('Walk speed is a stroll (top speed 250 to 330 cm/s)', 250 <= top_speed <= 330, '%.0f cm/s' % top_speed)
 
 # 2. Interaction: stand 150 cm in front of the suspect, facing it
-suspect = [a for a in unreal.GameplayStatics.get_all_actors_of_class(world, unreal.load_asset('/Game/Nocturne/Blueprints/BP_Suspect').generated_class())][0]
+suspect = [a for a in unreal.GameplayStatics.get_all_actors_of_class(world, unreal.load_asset('/Game/Nocturne/Blueprints/BP_Suspect').generated_class()) if str(a.get_editor_property('SuspectId')) == 'lucia'][0]
 sloc = suspect.get_actor_location()
 fwd = suspect.get_actor_forward_vector()
 stand = sloc + fwd * 150.0 + unreal.Vector(0, 0, 92)
@@ -93,19 +99,8 @@ await hold_move((0, 1), 0.6)
 check('Player cannot walk during the interview', (pawn.get_actor_location() - pq).length() < 5, '%.0f cm' % (pawn.get_actor_location() - pq).length())
 await shot('04-interview-view')
 
-# 3. Canned reply to a typed line: type into the box and commit as the Enter key does
+# 3. (M4) The typed line now goes to the live suspect; tests/m4_live_interview.py covers it.
 box = widget.get_editor_property('PlayerInput')
-line = widget.get_editor_property('SuspectLine')
-box.set_text(unreal.Text('Where were you at a quarter to eleven?'))
-reply = suspect.call_method('ReplyTo', (unreal.Text('Where were you at a quarter to eleven?'),))
-check('Typed line gets a canned reply', 'placeholder' in str(reply).lower(), str(reply)[:80])
-RESULT_REPLY = str(reply)
-# the same path the Enter key takes: the text box's commit event
-box.on_text_committed.broadcast(unreal.Text('Where were you at a quarter to eleven?'), unreal.TextCommit.ON_ENTER)
-await asyncio.sleep(0.1)
-check('Pressing Enter shows the reply on screen and clears the box', str(line.get_text()) == str(reply) and str(box.get_text()) == '', str(line.get_text())[:60])
-await asyncio.sleep(0.3)
-await shot('05-interview-reply')
 
 # 4. Leaving the interview returns control
 # the same path the Esc key takes
@@ -122,8 +117,11 @@ check('Leaving returns the camera to the player', back is not None, back)
 check('Interview UI is gone', not widget.is_in_viewport())
 check('Mouse cursor is hidden again', not pc.get_editor_property('show_mouse_cursor'))
 p2 = pawn.get_actor_location()
-await hold_move((0, -1), 0.6)
-check('Player can move again after the interview', (pawn.get_actor_location() - p2).length() > 50)
+for _dir in ((0, -1), (1, 0), (-1, 0), (0, 1)):      # furniture may stand behind the player at a suspect's place
+    await hold_move(_dir, 0.6)
+    if (pawn.get_actor_location() - p2).length() > 50:
+        break
+check('Player can move again after the interview', (pawn.get_actor_location() - p2).length() > 50, '%.0f cm' % (pawn.get_actor_location() - p2).length())
 
 les.editor_request_end_play()
 if OUT_FILE:

@@ -12,8 +12,8 @@ user can ask Windows for it, as with any saved password. The Settings screen
 says so in one line and suggests a key made just for the game, with a spending
 limit set on the service's site.
 
-NOT YET RUN ON WINDOWS: written and tested against a stand-in for the Windows
-calls. First check on a PC:   python -m tools.suspect_brain.keystore --selftest
+Run on Windows 11 on 2026-12-20: the self-test saved, read back and removed a test
+key. To repeat it:   python -m tools.suspect_brain.keystore --selftest
 
 Anywhere else (development on Mac or Linux) keys go in a file only the user
 can read, `~/.config/nocturne/keys.json`. The shipped game is Windows only.

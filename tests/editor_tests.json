@@ -23,6 +23,55 @@
       "known": ["Closing the examine view works"]
     },
     {
+      "id": "live-interview",
+      "name": "Lucia answers live, is confronted, and the notebook records it",
+      "file": "tests/m4_live_interview.py",
+      "shots": true,
+      "timeout_s": 500
+    },
+    {
+      "id": "notebook",
+      "name": "The notebook fills by itself and opens over the room and the interview",
+      "file": "tests/m4_notebook.py",
+      "shots": true,
+      "timeout_s": 500
+    },
+    {
+      "id": "connect",
+      "name": "Connect two lines, show a line to a suspect, a reveal opens the study",
+      "file": "tests/m5_connect.py",
+      "shots": true,
+      "timeout_s": 500
+    },
+    {
+      "id": "three-suspects",
+      "name": "All three suspects answer in their own voices",
+      "file": "tests/m5_three_suspects.py",
+      "shots": true,
+      "timeout_s": 500
+    },
+    {
+      "id": "study",
+      "name": "The study: every clue can be looked at, examined and is written down",
+      "file": "tests/m5_study.py",
+      "shots": true,
+      "timeout_s": 500
+    },
+    {
+      "id": "accuse",
+      "name": "The accusation in three steps and each ending card",
+      "file": "tests/m5_accuse.py",
+      "shots": true,
+      "timeout_s": 500
+    },
+    {
+      "id": "screens",
+      "name": "Every screen opens and is photographed",
+      "file": "tests/m5_screens.py",
+      "shots": true,
+      "timeout_s": 500
+    },
+    {
       "id": "flythrough",
       "name": "Frame rate over a scripted fly-through of the parlor and terrace",
       "file": "tests/perf_flythrough.py",

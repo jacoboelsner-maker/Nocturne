@@ -20,7 +20,7 @@ Everything is in the one level, `Lvl_Parlor`, so the player walks between rooms 
 | Space | Script | Size | Lights | Pieces (all from shapes) |
 |---|---|---|---|---|
 | Terrace, lemon walk, garden steps | `build_grounds.py` | walk 18.3 m x 2.7 m path; steps 1.6 m wide, 6 risers | 2 dinner candles, moon | 305 |
-| Service passage and fuse cupboard (door shut, not to be run: D18) | `build_service_passage.py` | 2.7 x 1.4 x 2.6 m | 1 bare bulb | 54 |
+| Service passage and fuse cupboard (door shut, not to be run: D30) | `build_service_passage.py` | 2.7 x 1.4 x 2.6 m | 1 bare bulb | 54 |
 | Sea, cliff, rock arm, fishing lamps (section 5) | `build_vista.py` | sea to 7 km, six boats | none | 48 |
 | The jetty and Capri (section 5; **not built**: the jetty is never shown; `BUILD_JETTY_SET` stays False) | `build_vista.py` | jetty 16 m long, about 165 m from the villa | 1 jetty lantern | 119 more |
 | Exposure and grade for the outdoor spaces (docs/LIGHTING.md) | `build_room_post.py` | 2 volumes (3 with the jetty set) | none | 0 |
@@ -91,7 +91,7 @@ between the path and the sea throw their shadows across the path, so the whole w
 dark, and from the path the lemons show as rim-lit shapes against the bright sea. That answers the
 M3 note that "the lemons barely read" without adding a light.
 
-**Reading by moonlight (D18).** CASE.md has Lucia read Arturo's letter by moonlight at the far end,
+**Reading by moonlight (D30).** CASE.md has Lucia read Arturo's letter by moonlight at the far end,
 so the bench stands where the moon reaches it: past the last tree and clear of the end wall's
 shadow (true of the dry-run geometry, where the trees are stand-in spheres; confirm by screenshot
 with the real trees). An earlier draft put the bench in shadow under a pergola; the pergola is gone.
@@ -169,7 +169,7 @@ single M3 terrace candle. The terrace stays darker than the parlor.
 parlor holds, and at 22:45 Enzo, as the Assassin, pulls the main fuse there. C01 and C02 point the
 player at that moment; this is the place it happened.
 
-**Decided (D18): the door stays shut and the passage is not entered.** The scope rule says "when in
+**Decided (D30): the door stays shut and the passage is not entered.** The scope rule says "when in
 doubt, cut it", and the case never needs the player inside. The parlor keeps its closed service
 door as it is, and this script is **not run**. It stays in the repo, door shut by default, in case
 a later batch gives the passage a reason to open.
@@ -181,7 +181,7 @@ the main fuse in its carrier, pushed home.
 
 **It is not a clue.** Every fuse is in place, because Enzo restored the lights at 22:50. Nothing in
 the passage can be examined and nothing enters the notebook. The reviewer flagged an enterable
-room with no clue as a scope question under D2, and the director cut it (D18).
+room with no clue as a scope question under D2, and the director cut it (D30).
 
 **Lighting.** One bare bulb on a flex (2700 K, 12 cd). Exposure locked to the parlor's value.
 
@@ -214,7 +214,7 @@ still builds it shut (`Door_StudyHall_Locked`); opening it for the opening is by
 | The desk lamp (2700 K, 14 cd) | East end of the desk | The body and the red scarf (C05), the calendar (C10), Lucia's glass (C07) |
 | The blackout candle on the credenza (off by default) | North wall | If lit: the open drawer and cheque book (C09), and a rim of light on the body |
 
-The candle is **out** (D18). CASE.md says Arturo "turns his back to blow out the candle" but
+The candle is **out** (D30). CASE.md says Arturo "turns his back to blow out the candle" but
 not that it was left burning, and a lit candle would hint at the time of death, which is no clue.
 The moon patch reaches the cufflink only once the door
 leaves have swung in at R1, which is the only time the player is in the room. The scarf is the
@@ -258,7 +258,7 @@ Everything here is seen from a distance. It adds no clue and no room.
 cliff, the rock arm and the fishing lamps (48 pieces). The jetty, Capri, the jetty's opening and
 dawn marks and `Post_Jetty` (119 more pieces) sit behind `BUILD_JETTY_SET` in `vista_values.py`,
 which stays False: the jetty is never shown (the director's staging decision of 2026-12-20 (DECISIONS.md),
-section 4, item 7), as D18 shut the service passage. The code is kept, unrun, in case the jetty
+section 4, item 7), as D30 shut the service passage. The code is kept, unrun, in case the jetty
 ever comes back as a camera shot, which would need Jacob's sign-off.
 
 **Geography, from CASE.md.** The island lies two kilometres off the *south* coast of Capri, and the
@@ -315,7 +315,7 @@ blocks pass at night from the jetty.
    page after L3, on `Mark_C12`. The fragment's text must also stay unreadable before L3.
 3. **Art owed:** the C12 paper prop with its readable fragment (text is in PROPS_TEXT.md).
 4. **Footsteps:** the walk is shell, the steps are stone.
-5. **Director's calls made (D18):** the service passage stays shut; the study's blackout candle is
+5. **Director's calls made (D30, confirmed with the jetty call in D24):** the service passage stays shut; the study's blackout candle is
    out; Lucia's bench is in moonlight.
 6. **Not built, on purpose:** the hall and the lower garden. The case never sends the
    player there. The perfume organ room and the boathouse stay M6 proposals (D2).

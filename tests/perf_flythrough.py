@@ -8,7 +8,7 @@
 # from each frame's own time. Half a frame per second of tolerance, for a display held at exactly 60.
 # Honest limit: this measures the editor's game view at whatever size it is on screen (recorded
 # in the result), not full screen at 1440p. tools\build\packaged_check.ps1 measures the packaged game.
-import json, time
+import json, time, traceback   # the editor's Python tool takes imports at the top level only
 
 try:
     TARGET_FPS
@@ -142,7 +142,6 @@ try:
         else:
             check('Frames were recorded', False, 'no frames')
 except Exception as e:
-    import traceback
     check('Test ran without errors', False, traceback.format_exc()[-400:])
 finally:
     if les.is_in_play_in_editor():

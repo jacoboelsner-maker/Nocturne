@@ -49,6 +49,10 @@ def request_for(suspect="lucia", text="What did you drink tonight?"):
     return build_request(suspect, e.state, text, e.resolve(suspect, text))
 
 
+# Windows takes about two seconds to refuse a closed local port; a shorter timeout would win the race
+# and the brain would rightly report "timeout" instead of "offline".
+REFUSED_TIMEOUT = 8 if os.name == "nt" else 2
+
 class FakeService(BaseHTTPRequestHandler):
     """Plays a script: each request takes the next step (the last one repeats).
     A step is ("ok", [pieces]) or (status, body_dict, headers_dict)."""
@@ -524,6 +528,7 @@ class KeyStorage(unittest.TestCase):
         store.delete("grok")                            # removing a missing key is not an error
         self.assertIsNone(store.get("grok"))
 
+    @unittest.skipIf(os.name == "nt", "Windows has no owner-only file mode; the game uses Credential Manager there")
     def test_development_file_is_owner_only(self):
         with tempfile.TemporaryDirectory() as d:
             path = Path(d) / "sub" / "keys.json"

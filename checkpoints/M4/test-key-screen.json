@@ -1,0 +1,35 @@
+{
+ "checks": [
+  {
+   "name": "With no key saved, the key screen opens when play starts",
+   "ok": true,
+   "detail": "1"
+  },
+  {
+   "name": "The key box hides what is typed",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "The mouse cursor is shown",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "An empty box is refused",
+   "ok": true,
+   "detail": "Paste your key into the box first."
+  },
+  {
+   "name": "A key for another service is caught and explained",
+   "ok": true,
+   "detail": "Wrong service for this key  This looks like a Grok key. Choose Grok above, or paste a Claude key."
+  },
+  {
+   "name": "Close removes the screen and hides the cursor",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "pass": true
+}

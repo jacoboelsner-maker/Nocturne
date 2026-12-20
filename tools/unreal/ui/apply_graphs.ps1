@@ -1,0 +1,29 @@
+# UI step 4: fixes the object-reference variables build_ui.py makes (UE 5.9's Python gives them the
+# wrong type), then writes the seven graphs in the order docs/UI_SPEC.md section 9 gives.
+# Run from the repo root with the Nocturne editor open:  .\tools\unreal\ui\apply_graphs.ps1
+# -GraphsOnly skips the variable fix (removing a variable that graphs already use breaks them).
+param([switch]$GraphsOnly, [string[]]$Only)
+$repo = Split-Path (Split-Path (Split-Path $PSScriptRoot))
+. (Join-Path $repo 'tools\mcp.ps1'); Connect-UnrealMcp | Out-Null
+function Tool($ts,$tool,$a){ for($i=0;$i -lt 20;$i++){ $r = try { Invoke-UnrealTool -Toolset $ts -Tool "$ts.$tool" -Arguments $a } catch { "$_" }; if("$r" -match 'slow task'){ Start-Sleep 8 } else { return "$r" } }; return "$r" }
+function Cut($s,$n){ if($s.Length -gt $n){ $s.Substring(0,$n) } else { $s } }
+$B = 'BlueprintToolsets.BlueprintToolset'
+# The HTTP request class is not a Blueprint type, so a plain object variable holds it.
+$vars = @(
+  @('/Game/Nocturne/UI/WBP_Title','Request','Object Object Reference'),
+  @('/Game/Nocturne/UI/WBP_Accusation','Request','Object Object Reference'),
+  @('/Game/Nocturne/Blueprints/BP_Detective','TitleScreen','UserWidget Object Reference'),
+  @('/Game/Nocturne/Blueprints/BP_Detective','PauseScreen','UserWidget Object Reference'))
+if(-not $GraphsOnly){
+  foreach($v in $vars){ $name = $v[0].Split('/')[-1]; $ref = @{ refPath = ($v[0] + '.' + $name) }
+    Tool $B 'RemoveVariable' @{ blueprint=$ref; variableName=$v[1] } | Out-Null
+    ($name + '.' + $v[1] + ': ' + (Tool $B 'AddVariable' @{ blueprint=$ref; variableName=$v[1]; typeName=$v[2] })) } }
+$G = Join-Path $PSScriptRoot 'graphs'
+$order = @(@('wbp_title','/Game/Nocturne/UI/WBP_Title'),@('bp_detective_ui','/Game/Nocturne/Blueprints/BP_Detective'),@('wbp_pause','/Game/Nocturne/UI/WBP_Pause'),@('wbp_keysetup_ui','/Game/Nocturne/UI/WBP_KeySetup'),@('wbp_ending','/Game/Nocturne/UI/WBP_Ending'),@('wbp_accusation','/Game/Nocturne/UI/WBP_Accusation'),@('wbp_notebook_ui','/Game/Nocturne/UI/WBP_Notebook'))
+foreach($o in $order){
+  if($Only -and ($Only -notcontains $o[0])){ continue }
+  $dsl = [IO.File]::ReadAllText((Join-Path $G ($o[0] + '.dsl'))) -replace "`r",""
+  $r = Tool 'BlueprintToolsets.BlueprintDslToolset' 'Write' @{ assetPath=$o[1]; scope=''; dsl=$dsl }
+  $c = Tool $B 'CompileBlueprint' @{ blueprint=@{ refPath = ($o[1] + '.' + $o[1].Split('/')[-1]) } }
+  $w = 'ok'; if($r -match 'TOOL ERROR'){ $w = Cut $r 1000 }
+  ('--- ' + $o[0] + ': write ' + $w + ' | compile ' + (Cut $c 400)) }

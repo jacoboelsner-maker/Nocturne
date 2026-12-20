@@ -36,6 +36,7 @@ from tools.suspect_brain import Engine, GameState, case_data as case, cost as co
 from tools.suspect_brain.guard import parse_tags
 from tools.suspect_brain.providers import catalog, make
 from tools.suspect_brain.providers.errors import ProviderError
+from tools.suspect_brain.providers.mock import MockProvider
 
 from tests import accusations as prepared
 from tests.stress import fairness, scripts, session
@@ -207,7 +208,9 @@ def part_judge(meter, quick: bool) -> dict:
         fairness.REASONABLE = cut(saved[3], 4)
         rows, gaming = prepared.grade(meter)
         fair = fairness.grade(meter)
-        rules = fairness.grade(False)
+        # The honest stand-in repeats what the written rules found. The rules with no judge
+        # stop at "enough" (D17 item 3), which would make every "truth" look like a difference.
+        rules = fairness.grade(MockProvider())
     finally:
         prepared.PREPARED, prepared.GAMING, fairness.HONEST, fairness.REASONABLE = saved
     slim = lambda r: {k: v for k, v in r.items() if k != "verdict"} | (

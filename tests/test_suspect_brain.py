@@ -433,6 +433,8 @@ class LocalRoute(unittest.TestCase):
 
     def test_game_server_streams_events(self):
         server.PROVIDER, server.GAMES = MockProvider(), {}
+        server.TEST_ROUTES = True              # /give is for tests only (--test)
+        self.addCleanup(setattr, server, "TEST_ROUTES", False)
         url = self.serve(server.Handler)
 
         def post(path, body):

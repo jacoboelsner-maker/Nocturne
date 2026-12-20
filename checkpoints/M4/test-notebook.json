@@ -1,0 +1,45 @@
+{
+ "checks": [
+  {
+   "name": "The notebook is on screen from the start",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Its panel starts closed",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Tab opens it, showing only what the game starts with",
+   "ok": true,
+   "detail": "NICO SAW LUCIA LEAVE THE STUDY: Nico says he saw the Signora"
+  },
+  {
+   "name": "Tab closes it again",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "The programme carries its clue id",
+   "ok": true,
+   "detail": "['C01', 'Evidence']"
+  },
+  {
+   "name": "Examining the programme is named by the notebook",
+   "ok": true,
+   "detail": "Notebook:  The printed programme"
+  },
+  {
+   "name": "The notebook now holds the programme",
+   "ok": true,
+   "detail": "ere you at 22:45?  \u00b7  Nico: where were you at 22:45?  \u00b7  Enzo: where were you at 22:45?  \u00b7  Enzo: who knew the schedule?"
+  },
+  {
+   "name": "The naming line clears after a few seconds",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "pass": true
+}

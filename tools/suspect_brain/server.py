@@ -33,12 +33,15 @@ import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from . import Engine, case_data as case
+from . import Engine, bridge, bridge_ui, case_data as case
 from .player_ai import PlayerAI
 from .providers import make
 
 GAMES: dict = {}
 PROVIDER = None
+PROVIDER_NAME = ""
+TEST_ROUTES = False                 # --test: /give is answered. For the automated tests; a released game never passes it.
+STUBS: list = []                    # M4 only: items every new game starts with (--stub). Must not ship.
 MAX_BODY = 64 * 1024
 ACCUSE_LOCK = threading.Lock()      # one accusation at a time: the retry limit must hold
 
@@ -46,6 +49,7 @@ ACCUSE_LOCK = threading.Lock()      # one accusation at a time: the retry limit 
 def game(name: str) -> Engine:
     if name not in GAMES:
         GAMES[name] = Engine(PROVIDER)
+        GAMES[name].grant(*[i for i in STUBS if i in case.ITEMS])
     return GAMES[name]
 
 
@@ -68,6 +72,69 @@ class Handler(BaseHTTPRequestHandler):
             return True
         self._json({"error": "refused"}, 403)
         return False
+
+    def _text(self, text: str, code=200):
+        data = text.encode()
+        self.send_response(code)
+        self.send_header("Content-Type", "text/plain; charset=utf-8")
+        self.end_headers()
+        self.wfile.write(data)
+
+    def _bp(self, url, body: bytes):
+        """The plain-text door for the Unreal game. See bridge.py."""
+        q = {k: v[0] for k, v in parse_qs(url.query).items()}
+        text = body.decode("utf-8", "replace")
+        try:
+            if url.path == "/bp/who":
+                return self._text(PROVIDER_NAME)
+            if url.path == "/bp/ai":
+                if not isinstance(PROVIDER, PlayerAI):
+                    return self._text(bridge.line("ready", 1, "fixed", "fixed"))
+                return self._text(bridge.ai_status(PROVIDER))
+            if url.path == "/bp/key":
+                if not isinstance(PROVIDER, PlayerAI):
+                    return self._text(bridge.line("error", "Not available", "This server was started with a fixed provider."))
+                return self._text(bridge.save_key(PROVIDER, q.get("service", ""), text.strip(), q.get("model")))
+            if url.path in ("/bp/services", "/bp/test", "/bp/select", "/bp/forget"):      # docs/UI_SPEC.md
+                if not isinstance(PROVIDER, PlayerAI):
+                    return self._text(bridge.line("ready", 1, "fixed", "fixed"))
+                if url.path == "/bp/services":
+                    return self._text(bridge_ui.services(PROVIDER))
+                if url.path == "/bp/test":
+                    return self._text(bridge_ui.test_key(PROVIDER, q.get("service", ""), text.strip(), q.get("model")))
+                if url.path == "/bp/select":
+                    return self._text(bridge_ui.select(PROVIDER, q.get("service", ""), q.get("model")))
+                return self._text(bridge_ui.forget(PROVIDER, q.get("service", "")))
+            if url.path == "/bp/poll":
+                return self._text(bridge.poll(q.get("turn", ""), int(q.get("from", 0))))
+            engine = game(q.get("game", "default"))
+            if url.path == "/bp/notebook":
+                return self._text(bridge.notebook_text(engine))
+            if url.path == "/bp/entries":
+                return self._text(bridge_ui.entries(engine))
+            if url.path == "/bp/shown":
+                return self._text(bridge_ui.shown(engine, q.get("suspect", "")))
+            if url.path == "/bp/case":
+                return self._text(bridge_ui.case_status(engine))
+            if url.path == "/bp/items":
+                return self._text(bridge.items(engine))
+            if url.path == "/bp/link":
+                return self._text(bridge.link(engine, q.get("a", ""), q.get("b", "")))
+            if url.path == "/bp/accuse":
+                if q.get("accused") not in case.SUSPECTS:
+                    return self._text(bridge.line("refused", "name one of the three"))
+                with ACCUSE_LOCK:
+                    return self._text(bridge.accuse(engine, q["accused"], text))
+            if url.path == "/bp/observe":
+                return self._text(bridge.observe(engine, q.get("item", "")))
+            if url.path == "/bp/turn":
+                if q.get("suspect") not in case.SUSPECTS:
+                    return self._text("unknown suspect", 400)
+                present = [i for i in q.get("present", "").split(",") if i in case.ITEMS]
+                return self._text(bridge.start_turn(engine, q["suspect"], text, present))
+        except (ValueError, KeyError, TypeError) as e:
+            return self._text("bad request: the question could not be read by the suspects' helper", 400)
+        return self._text("not found", 404)
 
     def _ai(self, path: str, body: dict):
         if not isinstance(PROVIDER, PlayerAI):
@@ -93,6 +160,10 @@ class Handler(BaseHTTPRequestHandler):
         if not self._trusted():
             return
         url = urlparse(self.path)
+        if url.path in ("/bp/poll", "/bp/notebook", "/bp/items", "/bp/entries", "/bp/shown", "/bp/case", "/bp/services", "/bp/ai", "/bp/who"):      # reads only; the rest need POST
+            return self._bp(url, b"")
+        if url.path.startswith("/bp/"):
+            return self._text("use POST", 405)
         if url.path == "/ai":
             return self._ai("/ai", {})
         if url.path != "/state":
@@ -106,6 +177,8 @@ class Handler(BaseHTTPRequestHandler):
             size = int(self.headers.get("Content-Length", 0))
             if size > MAX_BODY:
                 return self._json({"error": "too large"}, 413)
+            if self.path.startswith("/bp/"):
+                return self._bp(urlparse(self.path), self.rfile.read(size))
             body = json.loads(self.rfile.read(size) or b"{}")
             if self.path.startswith("/ai/"):
                 return self._ai(self.path, body)
@@ -118,7 +191,7 @@ class Handler(BaseHTTPRequestHandler):
                 with ACCUSE_LOCK:
                     return self._json(engine.accuse(body["accused"], str(body.get("text") or ""),
                                                     body.get("attached") or []))
-            if self.path == "/give":
+            if self.path == "/give" and TEST_ROUTES:
                 engine.grant(*[i for i in body["items"] if i in case.ITEMS])
                 return self._json({"ok": True})
             if self.path != "/turn":
@@ -140,12 +213,19 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main():
-    global PROVIDER
+    global PROVIDER, STUBS, PROVIDER_NAME, TEST_ROUTES
     ap = argparse.ArgumentParser(description="Nocturne suspect brain server (this PC only).")
     ap.add_argument("--provider", default="player",
                     help="player (the key from Settings, default), claude, openai, grok, local, online, mock")
     ap.add_argument("--port", type=int, default=8765)
+    ap.add_argument("--stub", default="", help="M4 only: comma-separated items each new game starts holding, e.g. T1,C07,C09")
+    ap.add_argument("--test", action="store_true", help="answer /give, which puts items straight into a notebook (tests only)")
     args = ap.parse_args()
+    TEST_ROUTES = args.test
+    STUBS = [i.strip() for i in args.stub.split(",") if i.strip()]
+    PROVIDER_NAME = args.provider
+    if STUBS:
+        print("*** STUB ITEMS ON (M4 only, must not ship): every game starts holding " + ", ".join(STUBS) + " ***", flush=True)
     PROVIDER = make(args.provider)
     print(f"Suspect brain on http://127.0.0.1:{args.port}")
     ThreadingHTTPServer(("127.0.0.1", args.port), Handler).serve_forever()

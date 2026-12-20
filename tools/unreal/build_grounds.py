@@ -111,7 +111,7 @@ def tree(label, x, y, z, height, k, folder, fruit=7):
         rad = height * 0.27
     for j in range(fruit):
         ang = random.uniform(0, 6.283)
-        r = rad * random.uniform(0.6, 0.98)
+        r = rad * random.uniform(0.25, 0.6)      # inside the leaves: at 0.6 to 0.98 the fruit hung in the air (first editor run)
         fx, fy, fz = x + r * math.cos(ang), y + r * math.sin(ang), z + height * random.uniform(0.45, 0.8)
         rot = unreal.Rotator(roll=random.uniform(0, 360), pitch=random.uniform(-30, 30), yaw=random.uniform(0, 360))
         if not place('%s_Fruit_%d' % (label, j), LEMON, fx, fy, fz, rot, 1.15, folder, shadow=False):
@@ -152,7 +152,7 @@ ivy_n = climber('WalkClimber', WX0 + 90, WX1 - 40, 431, 40, 230, W)
 # The lemon bed: a low limestone kerb, dark soil, six trees
 box('LemonBed_Kerb', 1470, BED_Y0, 0, WX1, BED_Y1, 55, LW, W, collide=True)      # too high to step onto
 box('LemonBed_Soil', 1476, BED_Y0 + 6, 55, WX1 - 6, BED_Y1 - 6, 56, 'MI_Soil_Dark', W, shadow=False)
-TREES_X = (1620, 1860, 2100, 2340, 2580, 2820)       # the last stands clear of the pergola
+TREES_X = (1740, 1920, 2120, 2340, 2580, 2820)       # first tree moved east: at 1620 its leaves hid the ashtray (first editor run)       # the last stands clear of the pergola
 for k, x in enumerate(TREES_X):
     tree('WalkLemon_%d' % k, x, (BED_Y0 + BED_Y1) / 2.0, 55, LEMON_TREE_H, k, W)
 # South: balustrade on the cliff edge, and the short return that closes the terrace's south-east corner
@@ -160,7 +160,7 @@ balustrade('Bal_Walk_S', WX0, 820, WX1, 850, W)
 balustrade('Bal_Walk_Return', WX0, 850, WX0 + 30, 930, W, pier_every=400)
 box('LemonBed_Strip_Blocker', 1470, BED_Y1, 0, WX1, 820, 300, LW, G + 'Blockers', collide=True, visible=False)   # nobody walks behind the trees
 # The far end: a stone bench standing free of the end wall, past the last tree, in open moonlight.
-# CASE.md: Lucia walks to the far end to read Arturo's letter by moonlight. (Director's call, D18.)
+# CASE.md: Lucia walks to the far end to read Arturo's letter by moonlight. (Director's call, D20.)
 BENCH_X, BENCH_Y0, BENCH_Y1 = 3120.0, 500.0, 650.0
 box('WalkBench_Seat', BENCH_X - 25, BENCH_Y0, 39, BENCH_X + 25, BENCH_Y1, 46, LW, W, collide=True)
 box('WalkBench_Leg_N', BENCH_X - 19, BENCH_Y0 + 10, 0, BENCH_X + 19, BENCH_Y0 + 26, 39, LW, W)

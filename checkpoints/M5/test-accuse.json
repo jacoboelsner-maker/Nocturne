@@ -1,0 +1,65 @@
+{
+ "checks": [
+  {
+   "name": "Accuse is offered in the notebook",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "The accusation opens on its first step: who",
+   "ok": true,
+   "detail": "1"
+  },
+  {
+   "name": "With no one named, it does not go on",
+   "ok": true,
+   "detail": "Name one of the three first."
+  },
+  {
+   "name": "Naming someone is shown",
+   "ok": true,
+   "detail": "You name Enzo Rinaldi."
+  },
+  {
+   "name": "Second step: why",
+   "ok": true,
+   "detail": "You name Enzo Rinaldi."
+  },
+  {
+   "name": "A name with no reasons does not go on",
+   "ok": true,
+   "detail": "Say how, when and why first."
+  },
+  {
+   "name": "Third step reads the case back before it is said",
+   "ok": true,
+   "detail": "Enzo strangled Arturo with the red scarf during the blackout"
+  },
+  {
+   "name": "A thin case against Enzo ends as Not enough",
+   "ok": true,
+   "detail": "Not enough"
+  },
+  {
+   "name": "One more try is offered",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Trying again goes back to the villa",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Accusing the wrong person gives their ending",
+   "ok": true,
+   "detail": "The wrong person / Lucia Vale leaves the island between two carabinieri. On the lemon walk, Enzo li"
+  },
+  {
+   "name": "The case is then closed: no second retry",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "pass": true
+}
