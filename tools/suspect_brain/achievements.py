@@ -1,6 +1,6 @@
 """Steam achievements: which ones a night has earned, and which of those the game has not been told yet.
 
-A proposal (docs/release/ACHIEVEMENTS.md): achievements are outside the core loop, so nothing in the game
+Decision D36 (docs/release/ACHIEVEMENTS.md): achievements are outside the core loop, so nothing in the game
 depends on this module, and the game plays the same without it. They only mark steps of the loop itself:
 talk, gather, connect, reveal, accuse.
 
@@ -9,9 +9,6 @@ Every rule reads the night's state and nothing else, so asking twice gives the s
 that is loaded again earns nothing twice. The list the player sees (names, descriptions, icons) is
 data/steam/achievements.json; a test keeps its `rule` names and the RULES below alike. That file does not
 ship with the helper and is not needed by it.
-
-This module is kept out of the helper that ships (it is not in tools/suspect_brain, so the bundle step does
-not copy it, and server.py has no route for it) until the proposal has Jacob's yes. Then:
 
 The game asks through the plain-text door after anything that can change the night (a turn's end, a look,
 a connection, an accusation), and once when it starts:
@@ -34,8 +31,8 @@ import json
 import threading
 from pathlib import Path
 
-from tools.suspect_brain import accusation, case_data as case, keystore
-from tools.suspect_brain.state import GameState
+from . import accusation, case_data as case, keystore
+from .state import GameState
 
 # Notebook lines that only stand in for another until the real one can be seen (case_data.OBSERVE).
 _STAND_INS = {rule["otherwise"] for rule in case.OBSERVE.values() if "otherwise" in rule}
@@ -114,7 +111,7 @@ class Achievements:
 
     def on(self, state: GameState | None) -> str:
         """Lines for what this night has earned and the game has not been given yet, or ""."""
-        from tools.suspect_brain.bridge import line
+        from .bridge import line
         if state is None:
             return ""
         with self.lock:
@@ -132,6 +129,6 @@ class Achievements:
 
     def all(self) -> str:
         """Every achievement ever handed over on this PC, for the game to give Steam again."""
-        from tools.suspect_brain.bridge import line
+        from .bridge import line
         with self.lock:
             return "\n".join(line("achievement", api) for api in ORDER if api in self.given)

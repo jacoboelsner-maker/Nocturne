@@ -1,5 +1,5 @@
 """Steam achievements (a proposal: docs/release/ACHIEVEMENTS.md). The list is data/steam/achievements.json,
-the rules are tools/release/achievement_rules.py, the upload files come from tools/release/steam_achievements.py.
+the rules are tools/suspect_brain/achievements.py, the upload files come from tools/release/steam_achievements.py.
 
     python -m unittest tests.test_achievements -v
 
@@ -15,7 +15,7 @@ from pathlib import Path
 from tests.playthrough import CLOSING
 from tools.release import steam_achievements as steam
 from tools.suspect_brain import Engine, accusation, graph, case_data as case
-from tools.release import achievement_rules as ach
+from tools.suspect_brain import achievements as ach
 from tools.suspect_brain.bridge import line
 from tools.suspect_brain.providers import make
 from tools.suspect_brain.state import GameState
@@ -187,6 +187,44 @@ class TheList(unittest.TestCase):
         self.assertIn("SteamDevAppId=\n", ini)                      # no app id exists; none may be invented
 
 
+class Door(unittest.TestCase):
+    def test_the_achievements_route(self):
+        import threading
+        import urllib.error
+        import urllib.request
+        from http.server import ThreadingHTTPServer
+        from tools.suspect_brain import server
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        server.ACHIEVEMENTS = ach.Achievements(Path(d.name) / "achievements_given.json")
+        self.addCleanup(setattr, server, "ACHIEVEMENTS", None)
+        self.addCleanup(server.GAMES.pop, "ach-test", None)
+        httpd = ThreadingHTTPServer(("127.0.0.1", 0), server.Handler)
+        threading.Thread(target=httpd.serve_forever, daemon=True).start()
+        self.addCleanup(httpd.server_close)
+        self.addCleanup(httpd.shutdown)
+
+        def call(path, body=None, headers=None):
+            req = urllib.request.Request(f"http://127.0.0.1:{httpd.server_port}{path}", data=body, headers=headers or {})
+            try:
+                with urllib.request.urlopen(req, timeout=5) as r:
+                    return r.status, r.read().decode()
+            except urllib.error.HTTPError as e:
+                return e.code, e.read().decode()
+
+        self.assertEqual(call("/bp/achievements?game=ach-test")[0], 405)             # it changes what is remembered: POST
+        self.assertEqual(call("/bp/achievements?game=ach-test", b"", {"Origin": "http://example.com"})[0], 403)
+        self.assertEqual(call("/bp/achievements?game=ach-test", b""), (200, ""))     # no such night: nothing, and none is made
+        self.assertNotIn("ach-test", server.GAMES)
+        self.assertEqual(call("/bp/achievements?all=1", b""), (200, ""))
+        server.GAMES["ach-test"] = night_played_out()
+        status, text = call("/bp/achievements?game=ach-test", b"")
+        names = [row.split("<t>")[1] for row in text.splitlines()]
+        self.assertEqual(status, 200)
+        self.assertTrue(names and set(names) <= {r["api"] for r in ROWS})
+        self.assertEqual(call("/bp/achievements?game=ach-test", b""), (200, ""))     # each is handed over once
+        self.assertEqual(call("/bp/achievements?all=1", b"")[1], text)               # and can be asked for again, for Steam
+
+
 if __name__ == "__main__":
     unittest.main()
-

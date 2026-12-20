@@ -153,13 +153,11 @@ class BundleTest(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertTrue(list((scratch / "desktop").glob("*.zip")), r.stdout)
 
-    def test_no_proposal_ships(self):
-        # Steam achievements are proposal P10: until Jacob says yes, nothing of them is in the folder a player gets.
+    def test_the_achievement_rules_ship_with_the_helper(self):
+        # Decision D36: the helper decides what a night has earned; the list of names and icons stays out (Steam holds it).
         self.build()
-        for f in (self.out / "Helper/app").rglob("*"):
-            self.assertNotIn("achievement", f.name.lower())
-            if f.is_file() and f.suffix == ".py":
-                self.assertNotIn("achievement", f.read_text(encoding="utf-8").lower(), f)
+        self.assertTrue((self.out / "Helper/app/tools/suspect_brain/achievements.py").is_file())
+        self.assertFalse(list((self.out / "Helper").rglob("achievements.json")))
 
     def test_released_start_never_switches_on_test_routes(self):
         # The helper's /give route (hands the player clues) is for tests. The launcher refuses it

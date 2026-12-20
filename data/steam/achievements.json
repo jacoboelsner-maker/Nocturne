@@ -1,5 +1,5 @@
 {
- "about": "Nocturne's Steam achievements. The one list: tools/release/steam_achievements.py checks it and writes the upload files and the table in docs/release/ACHIEVEMENTS.md; tools/release/achievement_rules.py holds the rule behind each `rule` name. No text here may name a guest or hint at the solution: the repository is public.",
+ "about": "Nocturne's Steam achievements. The one list: tools/release/steam_achievements.py checks it and writes the upload files and the table in docs/release/ACHIEVEMENTS.md; tools/suspect_brain/achievements.py holds the rule behind each `rule` name. No text here may name a guest or hint at the solution: the repository is public.",
  "achievements": [
   {
    "api": "ACH_FIRST_WORDS",

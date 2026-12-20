@@ -1,8 +1,8 @@
-# Steam achievements (proposal, not in the game)
+# Steam achievements
 
 No spoilers in this page. Fourteen achievements, each marking a step of the loop the game already has: talk, gather, connect, reveal, accuse. Nothing new is asked of the player and nothing is added to the screen; Steam shows its own small pop-up.
 
-**This is a proposal.** Achievements are outside the core loop, so under the scope rule they wait for Jacob's yes in `docs/DECISIONS.md`. What exists today is the list, the rules that decide when each is earned (tested), and the files to upload. The game does not call any of it yet, and plays the same without it. No store has been chosen (`docs/release/RELEASE_PREP.md`); this only matters if it is Steam.
+**Decided as D37** in `docs/DECISIONS.md` (it was proposal P10; Jacob lifted the approval gates). Achievements are outside the core loop, so nothing in the game depends on them and it plays the same without Steam. What exists today is the list, the rules in the conversation helper that decide when each is earned (tested), the helper's route, and the files to upload. The Unreal side does not call any of it yet. No store has been chosen (`docs/release/RELEASE_PREP.md`); this only matters if it is Steam.
 
 ## The list
 
@@ -38,7 +38,7 @@ Not included, because the night's record does not hold what they would need: "no
 
 ## How one is earned
 
-The rules are written as the settings and the teaching lines are, so they are tested without the editor, but they are kept out of the conversation helper for now: `tools/release/achievement_rules.py` is not copied into the game's `Helper` folder and the helper has no route for it. Nothing ships until Jacob says yes. Once he does, the game stays simple:
+The rules are in the conversation helper, `tools/suspect_brain/achievements.py`, beside the settings and the teaching lines, so they are tested without the editor, and the bundle step carries them into the game's `Helper` folder. The game stays simple:
 
 1. After anything that can change the night (an answer ends, a look, a connection, an accusation) the game asks the helper: `POST /bp/achievements?game=<id>`.
 2. The answer is nothing, or one line per newly earned achievement: `achievement` and the Steam name, with the helper's usual field separator between them.
@@ -47,7 +47,7 @@ The rules are written as the settings and the teaching lines are, so they are te
 
 What has been handed over is kept in `achievements_given.json` beside `settings.json`. Every rule is worked out from the night's record, so asking twice or loading a night again earns nothing twice.
 
-**Not wired, on purpose:** this is a proposal (P10), so the route above does not exist yet. After a yes, the work is small: move the module into `tools/suspect_brain/` (the bundle step then carries it by itself), add the route to `server.py` beside `/bp/hint` (POST only, reading the night through `read()`, never making one), and build the Blueprint side.
+**Wired in the helper, not in Unreal:** the route above exists and is tested (POST only, a read never makes a night, `all=1` gives everything earned on this PC again). The Blueprint side is unbuilt.
 
 ## The Unreal side (Blueprints only, D8)
 
@@ -71,11 +71,11 @@ Read on 2026-12-20 from Steam's own guide: <https://partner.steamgames.com/doc/f
 
 ## What only Jacob can do
 
-- **Say yes or no to the proposal.**
+- **Say no if he would rather not have them** (D37 says how they come out whole).
 - **A Steamworks account and an app id.** That is a sign-up and a fee to Valve per game, so the team may not do it. Until there is an app id, nothing above can be tried against Steam itself; Valve's public test app ("Spacewar", id 480) is the usual way to try the plugin and the nodes first, and needs only a Steam account signed in on the PC.
 
 ## Changing the list
 
-Edit `data/steam/achievements.json`, add or change the rule of the same name in `tools/release/achievement_rules.py`, then run `python -m tools.release.steam_achievements`. `tests/test_achievements.py` fails if the files were not written again, if a rule and the list disagree, if any rule cannot be reached by playing, or if any wording names a guest. Once the game is released, never rename or remove a Steam name: players' earned achievements hang on it.
+Edit `data/steam/achievements.json`, add or change the rule of the same name in `tools/suspect_brain/achievements.py`, then run `python -m tools.release.steam_achievements`. `tests/test_achievements.py` fails if the files were not written again, if a rule and the list disagree, if any rule cannot be reached by playing, or if any wording names a guest. Once the game is released, never rename or remove a Steam name: players' earned achievements hang on it.
 
 Sources: [Steamworks achievements guide](https://partner.steamgames.com/doc/features/achievements/ach_guide), [Epic: Online Subsystem achievements interface](https://dev.epicgames.com/documentation/unreal-engine/online-subsystem-achievements-interface-in-unreal-engine), [Epic forum: Steam achievements in UE5 with Blueprints](https://forums.unrealengine.com/t/full-tutorial-to-add-simple-and-progressive-steam-achievements-in-ue5-with-blueprints-without-any-paid-plugins/1191863).

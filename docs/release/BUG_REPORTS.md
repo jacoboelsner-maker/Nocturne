@@ -58,7 +58,7 @@ The tool never reads Windows Credential Manager, where the key lives, and shares
 
 **Honest limits.** A crash dump is a snapshot of the game's memory. If the player pasted a key in the game's key screen during that run, the key may be in the dump in a shape the tool recognises (then it is blanked) or split across memory in a way it does not (then it is not). The dump is the game's, not the helper's, and the key lives in the helper after it is saved, so the risk is small, and the store page already advises a key made just for the game with a spending limit. A user name of one or two letters is only removed from paths, since blanking "Al" everywhere would ruin the log; a longer name is removed as a whole word (in a dump, a name of six letters or more is removed wherever it stands). Links and junctions are never followed, and a crash folder gives at most 60 files. Unreal's own game log has not been read on the PC for what it holds of a typed question; the zip's README tells the player to look.
 
-## 4. Where reports go: Jacob's choice
+## 4. Where reports go (decided as D38: a pinned Steam discussion plus one mail address; the options as weighed)
 
 The tool makes a file. Somebody has to receive it. Four ways, cheapest first:
 
@@ -73,7 +73,7 @@ Free plans as listed on 2026-12-20 (they change; check before choosing): **BugSp
 
 **Recommended: A and C together, D not for release.** The store page and the pinned Steam thread say: "Run Report a problem.cmd and email the file to <address>." Steam is where people ask; the address is where files go; nothing is public that should not be. It costs nothing and needs only that Jacob makes one mail address. Not B while `docs/CASE.md` is public. D is worth a second look only if crashes turn out to be common after release, since it is the only way to hear from players who never write.
 
-Until Jacob chooses, the tool's last line says "send it the way the game's store page says", so no address is baked into a build.
+The mail address is a placeholder until Jacob makes one for the game. Until then the tool's last line says "send it the way the game's store page says", so no address is baked into a build.
 
 ## 5. A bug in what a suspect said
 
@@ -120,7 +120,7 @@ The zip itself stays out of the repository (it is a player's file, and the repos
 | Decide Include Crash Reporter (recommended off) and set it in the project | Unreal project, PC session | Jacob or director |
 | Message box after a crash | `tools/release/helper_launch.py` | not built; needs the game's result codes checked on the PC |
 | The last-20-turns file and its question | helper, proposal in section 5 | waits for a decision |
-| Where reports go; one mail address | Jacob | section 4 |
+| Make the one mail address and pin the Steam discussion (D38) | Jacob | section 4 |
 | Run the tool on Windows after a real crash and open the zip | PC session, with M8-P4 | not done |
 
 `Report a problem.cmd`, written with Windows line ends as `Play Nocturne.cmd` is. It uses `python.exe`, not `pythonw.exe`, because this one talks to the player in a window:

@@ -103,6 +103,7 @@ def start_helper(provider: str, port: int):
         from tools.suspect_brain.providers import make
         server.PROVIDER = make(provider)
         server.start_saving()                      # the night is kept as the player goes (tools/suspect_brain/saves.py)
+        server.warm_up()        # the free AI on this PC takes minutes to load the first time: start now
     except Exception as e:
         return None, f"the conversation logic did not load: {e!r}"
 
