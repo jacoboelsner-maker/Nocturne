@@ -235,7 +235,7 @@ def obj_mesh(name, V, UV, Fc, parts=None):
         for k, face in enumerate(Fc):
             for pn, f0, f1 in parts or ():
                 if k == f0:
-                    f.write('g %s\nusemtl %s\n' % (pn, pn))
+                    f.write('usemtl %s\n' % pn)     # no 'g' line: the 5.9 importer makes one mesh per group (found on the PC, 2026-12-20)
             f.write('f ' + ' '.join('%d/%d' % (i + 1, i + 1) for i in reversed(face)) + '\n')
     t = unreal.AssetImportTask()
     t.filename = p; t.destination_path = PROPS; t.destination_name = name

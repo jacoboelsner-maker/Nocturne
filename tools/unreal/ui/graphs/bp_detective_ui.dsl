@@ -62,14 +62,11 @@
   (`WidgetBlueprintLibrary.SetInputMode_UIOnlyEx` title_pc title_w "DoNotLock" false)
   (set `PlayerController.bShowMouseCursor` title_pc true))
 
+; The key screen never opens by itself (Jacob, 2026-12-20: "give me an ai key for this test" was the wrong first
+; thing to meet). With no key saved the helper uses the on-device AI; the screen is the title's "AI service" and F2.
 (event `OnAiStatus`
   (params (Response :type String) (bSuccessful :type Boolean) (OutHeader :type "HttpHeader Structure"))
-  (if (and bSuccessful (`KismetStringLibrary.StartsWith` Response "ready<t>0"))
-    (if (`KismetSystemLibrary.IsValid` (`self.TitleScreen`))
-      (if (not (`UserWidget.IsInViewport` (`self.TitleScreen`)))
-        (`self.OpenKeyScreen`))
-      (else
-        (`self.OpenKeyScreen`)))))
+  (set `self.LastSetting` Response))
 
 (event `OpenNotebook`
   (`/Game/Nocturne/UI/WBP_Notebook.Toggle` (`self.Notebook`))
