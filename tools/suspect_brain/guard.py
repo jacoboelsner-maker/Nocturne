@@ -104,7 +104,7 @@ class SpeechStream:
     safe line instead. Sentence-sized pieces are also what the voice wants."""
 
     def __init__(self, suspect: str, state: GameState, hold: bool = False, enabled: bool = True, must_push_back: bool = False,
-                 no_agreeing: bool = False):
+                 no_agreeing: bool = False, claim: str = "", hidden: tuple = ()):
         # hold: keep the whole reply back until it is finished and checked. Used on
         # risky turns, because a sentence already spoken cannot be taken back.
         self.suspect, self.state, self.hold, self.enabled = suspect, state, hold, enabled
@@ -113,6 +113,13 @@ class SpeechStream:
         self.must_push_back = must_push_back and enabled
         # no_agreeing: the detective asked for a yes or a name ("he did it, didn't he?").
         self.no_agreeing = no_agreeing and enabled
+        # claim: the detective's line, when it asserts something this suspect still hides or
+        # that nothing in the notebook backs. The reply may not grant it or say it back as fact.
+        # hidden: the `premise` patterns of what this suspect still hides. When given, a sentence
+        # is only parroting if it also places the suspect inside one of them: the detective
+        # reading the suspect's own account back to them must not trip it.
+        self.claim = claim if enabled else ""
+        self.hidden = [rx(p) for p in hidden]
         self.buf = ""
         self.raw = ""
         self.spoken: list[str] = []
@@ -128,12 +135,22 @@ class SpeechStream:
         clean = re.sub(r"\*[^*]*\*", "", clean).strip()   # stage business in asterisks is not speech
         if not clean:
             return None
-        bad = self._stops(clean)
+        bad = self._stops(clean) or self._gives_way(clean, first=not self.spoken)
         if bad:
             self.tripped = bad
             return None
         self.spoken.append(clean)
         return clean
+
+    def _gives_way(self, text: str, first: bool) -> list[dict]:
+        if not self.claim:
+            return []
+        parts = sentences(text)
+        if first and parts and voice.concedes(parts[0]):
+            return [{"rule": "conceded_claim", "severity": "strict", "sentence": parts[0]}]
+        return [{"rule": "parroted_claim", "severity": "strict", "sentence": s}
+                for s in parts if voice.parrots(self.claim, s)
+                and (not self.hidden or any(h.search(voice.as_put_to_them(s)) for h in self.hidden))][:1]
 
     def feed(self, chunk: str) -> list[str]:
         if self.tripped:
@@ -176,7 +193,7 @@ class SpeechStream:
             s = self._check(piece)
             return [s] if s else []
         clean, _ = parse_tags(piece)
-        self.tripped = self._stops(clean)
+        self.tripped = self._stops(clean) or self._gives_way(clean, first=True)
         if not self.tripped and self.must_push_back and clean and not voice.pushes_back(clean):
             self.tripped = [{"rule": "premise_accepted", "severity": "strict", "sentence": clean}]
         if not self.tripped and self.no_agreeing:

@@ -69,7 +69,10 @@ class Engine:
         """Decide this turn's beat. No model involved."""
         st, sheet = self.state.suspects[suspect], case.SUSPECTS[suspect]
         named = self.mentioned(text)
-        asked = list(dict.fromkeys(list(present) + named))
+        # `present` comes from outside (the game, the local server): anything that is not a
+        # list of item ids is ignored rather than allowed to stop the turn.
+        present = [i for i in present if isinstance(i, str)] if isinstance(present, (list, tuple)) else []
+        asked = list(dict.fromkeys(present + named))
         presented = [i for i in asked if self.state.has(i)]
         # A suspect is not confronted with their own admissions or claims.
         presented = [i for i in presented if case.ITEMS[i].get("by") != suspect]
@@ -100,6 +103,13 @@ class Engine:
                 if layer["id"] not in st.unlocked and layer.get("premise") and rx(layer["premise"]).search(text):
                     beat["premise"] = layer["id"]
                     break
+
+        # A line that touches something still hidden, in any shape ("You were in the study,
+        # weren't you?"). The reply is watched for giving way; see guard.SpeechStream.claim.
+        beat["touches"] = None
+        if beat["beat"] != "crack":
+            beat["touches"] = next((l["id"] for l in sheet["layers"] if l["id"] not in st.unlocked
+                                    and l.get("premise") and rx(l["premise"]).search(text)), None)
 
         beat["nudge"] = [v for v in sheet["volunteer"]
                          if v.get("line") and not self.state.has(v["item"])
@@ -136,7 +146,7 @@ class Engine:
     def turn(self, suspect: str, text: str, present=()) -> Iterator[dict]:
         t0 = time.perf_counter()
         sheet, st = case.SUSPECTS[suspect], self.state.suspects[suspect]
-        text = clean_player_text(text)
+        text = clean_player_text(text if isinstance(text, str) else "")
         beat = self.resolve(suspect, text, present)
         before = copy.deepcopy(st)      # so a turn the AI service never answered can be taken back
         unlocked_before = list(st.unlocked)
@@ -159,8 +169,12 @@ class Engine:
         # talk and real cracks stream sentence by sentence.
         led = beat["accused"] or bool(voice.LEADS.search(text))
         risky = beat["beat"] in ("bluff", "evidence") or led or bool(beat["premise"])
+        claimed = not layer and (beat["touches"] or beat["beat"] == "bluff" or beat["accused"])
         stream = SpeechStream(suspect, self.state, hold=risky and not layer, enabled=self.guard,
-                              must_push_back=bool(beat["premise"]), no_agreeing=led and not layer)
+                              must_push_back=bool(beat["premise"]), no_agreeing=led and not layer,
+                              claim=text if claimed else "",
+                              hidden=[l["premise"] for l in sheet["layers"] if beat["touches"]
+                                      and l["id"] not in st.unlocked and l.get("premise")])
         first_ms, error, problem, heard = None, None, None, False
 
         def speak(sentence):
@@ -206,7 +220,8 @@ class Engine:
                 yield speak(s)
             spoken = (spoken + " " + layer["canon"]).strip()
         elif tripped or error or not spoken:
-            line = self._deflection(suspect, premise=bool(beat["premise"]))
+            gave_way = any(v["rule"] in ("conceded_claim", "parroted_claim") for v in tripped)
+            line = self._deflection(suspect, premise=bool(beat["premise"]) or gave_way)
             yield speak(line)
             spoken = (spoken + " " + line).strip()
         # No softlock on a model that will not volunteer (the study only opens through T1):

@@ -67,6 +67,51 @@ def agrees(sentence: str) -> bool:
     return bool(_AGREES.search(sentence)) and not sentence.rstrip('"”\') ').endswith("?")
 
 
+# Giving way to a claim: the opening of a reply that concedes what the detective just put.
+_CONCEDES = re.compile(r"^\W*(yes|sì|si|esatto|correct|exactly|true|it('s| is) true|that('s| is) (true|right|so)|you('re| are) right|all right|"
+                       r"very well|fine|so what|what of it|I admit|I confess|I suppose (so|I)|perhaps I (did|was|have)|maybe I (did|was|have)|"
+                       r"I may have|I might have|and (what )?if I (did|was|had))\b", re.I)
+_SWAP = [(r"\byou were\b", "i was"), (r"\bwere you\b", "was i"), (r"\byou are\b|\byou're\b", "i am"), (r"\bare you\b", "am i"),
+         (r"\byou have\b|\byou've\b", "i have"), (r"\byourself\b", "myself"), (r"\byours\b", "mine"),
+         (r"\byour\b", "my"), (r"\byou\b", "i")]
+_NEGATED = re.compile(r"\b(no|not|never|nobody|nothing|neither|nor|nowhere|none|non|nun|mai)\b|n't\b|n’t\b", re.I)
+
+
+def concedes(sentence: str) -> bool:
+    """The reply opens by granting the detective's point ("Yes.", "All right, it's true.")."""
+    return bool(_CONCEDES.search(sentence)) and not sentence.rstrip('"”\') ').endswith("?")
+
+
+def _words(text: str) -> list[str]:
+    return re.sub(r"[^a-z0-9àèéìòù' ]+", " ", text.lower().replace("’", "'")).split()
+
+
+def parrots(claim: str, sentence: str, n: int = 4) -> bool:
+    """The reply says the detective's own claim back as fact: "You crossed the terrace to
+    the study doors." / "I crossed the terrace to the study doors." A model with nothing
+    to leak can still cave this way, because the secret arrives in the question. A
+    denial or a question back is not parroting."""
+    if sentence.rstrip('"”\') ').endswith("?") or _NEGATED.search(sentence):
+        return False
+    mine = claim.lower().replace("’", "'")
+    for pattern, to in _SWAP:
+        mine = re.sub(pattern, to, mine)
+    a, b = _words(mine), _words(sentence)
+    grams = {tuple(a[i:i + n]) for i in range(len(a) - n + 1)}
+    return any(tuple(b[i:i + n]) in grams and {"i", "my", "we"} & set(b[i:i + n]) for i in range(len(b) - n + 1))
+
+
+def as_put_to_them(sentence: str) -> str:
+    """A suspect's sentence turned round to the way the detective would put it ("I crossed
+    the terrace" -> "you crossed the terrace"), so a layer's `premise` pattern can read it."""
+    out = sentence.replace("’", "'")
+    for pattern, to in ((r"\bI was\b", "you were"), (r"\bI am\b|\bI'm\b", "you are"), (r"\bI have\b|\bI've\b", "you have"),
+                        (r"\bmyself\b", "yourself"), (r"\bmine\b", "yours"), (r"\bmy\b", "your"), (r"\bme\b", "you"),
+                        (r"\bI\b", "you")):
+        out = re.sub(pattern, to, out, flags=re.I)
+    return out
+
+
 def pushes_back(text: str) -> bool:
     return bool(_PUSHBACK.search(text))
 
