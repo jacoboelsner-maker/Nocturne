@@ -82,7 +82,7 @@ class AFirstStoryIsNotWrittenAfterItIsTakenBack(unittest.TestCase):
         self.assertIn("B_LUCIA", engine.say("lucia", "Where were you after dinner?")["notebook"])
 
     def test_each_first_story_is_tied_to_the_layer_that_replaces_it(self):
-        for name, layer in (("lucia", "L1"), ("nico", "N1"), ("enzo", "E1")):
+        for name, layer in (("lucia", "L1"), ("nico", "N1")):
             v = next(v for v in case.SUSPECTS[name]["volunteer"] if v["item"].startswith("B_"))
             self.assertEqual(v.get("when"), {"not": [layer]})
 

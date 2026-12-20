@@ -8,7 +8,7 @@ A draft for the director and Jacob. **Status, 2026-12-20:** a first Settings scr
 
 ## 1. Shape
 
-- **S-1** One Settings screen, reached from the main menu and the pause menu, with five tabs: **Picture**, **AI service**, **Sound**, **Subtitles and text**, **Controls**. No tab opens a further page (STYLE.md section 9: no menu deeper than one level).
+- **S-1** One Settings screen, reached from the main menu and the pause menu, with six tabs: **Picture**, **AI service**, **Sound**, **Speaking**, **Subtitles and text**, **Controls**. (Speaking was added on 2026-12-20 with spoken questions: `docs/SPEAKING.md` section 5.) No tab opens a further page (STYLE.md section 9: no menu deeper than one level).
 - **S-2** Opening Settings from the pause menu stops the game: no suspect speaks, and the dawn clock does not move.
 - **S-3** Every change shows at once where that is possible (volume, subtitles, text size, brightness). Changes to resolution or window mode ask "Keep this?" and go back by themselves after 15 seconds without an answer.
 - **S-4** Each tab has "Reset this tab". Nothing resets the AI key by accident: removing a key is its own button (AI_KEY_SETUP.md).

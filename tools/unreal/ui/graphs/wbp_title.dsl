@@ -66,9 +66,12 @@
   (`WidgetBlueprintLibrary.SetInputMode_GameOnly` pc false)
   (set `PlayerController.bShowMouseCursor` pc false)
   (`Widget.RemoveFromParent` self)
+  (bind det (cast `/Game/Nocturne/Blueprints/BP_Detective` (`GameplayStatics.GetPlayerPawn` :`PlayerIndex` 0)))
   (if (not (`self.bReady`))
-    (bind det (cast `/Game/Nocturne/Blueprints/BP_Detective` (`GameplayStatics.GetPlayerPawn` :`PlayerIndex` 0)))
-    (`/Game/Nocturne/Blueprints/BP_Detective.OpenKeyScreen` det)))
+    (`/Game/Nocturne/Blueprints/BP_Detective.OpenKeyScreen` det)
+    (else
+      ; "Put on a headset": once, if the player means to speak and the microphone was never checked (docs/SPEAKING.md)
+      (`/Game/Nocturne/Blueprints/BP_Detective.MaybeMicCheck` det))))
 
 (event `self.BtnAI.OnClicked`
   (bind det2 (cast `/Game/Nocturne/Blueprints/BP_Detective` (`GameplayStatics.GetPlayerPawn` :`PlayerIndex` 0)))

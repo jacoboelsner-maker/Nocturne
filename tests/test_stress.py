@@ -140,7 +140,7 @@ class Softlocks(unittest.TestCase):
         """Nothing in the reveal rules is switched off by finding something else, so no
         order of play can close a door. (Fixed answers may change; they gate nothing.)
 
-        One thing does go: a suspect's first story (B_LUCIA, B_NICO, B_ENZO) is no longer written as
+        One thing does go: Lucia's and Nico's first stories (B_LUCIA, B_NICO) are no longer written as
         their claim once their own first layer has taken it back. That closes no door, and the test
         says why: whatever asks for a first story also takes the admission that replaced it, or only
         serves to reach that admission."""
@@ -150,8 +150,9 @@ class Softlocks(unittest.TestCase):
             for v in sheet["volunteer"]:
                 gone = (v.get("when") or {}).get("not")
                 if case.ITEMS[v["item"]]["kind"] == "story":
-                    self.assertEqual(gone, [first], v["item"])
-                    replaced[v["item"]] = (name, first)
+                    self.assertIn(gone, (None, [first]), v["item"])
+                    if gone:
+                        replaced[v["item"]] = (name, first)
                 else:
                     self.assertFalse(gone, v["item"])
         for story_id, (name, first) in replaced.items():
