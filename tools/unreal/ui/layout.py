@@ -266,13 +266,13 @@ RESTYLE = {
     "WBP_Notebook": {       # an ivory page down the right side, so the suspect stays in view
         "Toast":      {"style": "note", "just": "right"},
         "Panel":      {"color": "paper", "pad": [48, 40, 40, 30], "line": ["leather", 10],
-                       "slot": {"anchor": [1, 0, 1, 1], "align": [1, 0], "offsets": [-48, 56, 640, 56]}},
+                       "slot": {"anchor": [1, 0, 1, 1], "align": [1, 0], "offsets": [-48, 56, 680, 56]}},
         "Title":      {"style": "p_h3", "text": "Notebook"},
         "Sub":        {"style": "p_caps", "text": "It writes itself. Pick two lines to connect them.", "slot": {"pad": [0, 4, 0, 18]}},
         "Body":       {"style": "type_dim", "wrap": True},
         "Result":     {"style": "type", "wrap": True, "slot": {"pad": [0, 14, 0, 10]}},
-        "BtnConnect": b("paper_primary", "BtnConnectLabel", text="Connect these two"),
-        "BtnShow":    b("paper", "BtnShowLabel", text="Show this to the suspect"),
+        "BtnConnect": b("paper_primary", "BtnConnectLabel", text="Connect"),
+        "BtnShow":    b("paper", "BtnShowLabel", text="Show to suspect"),
         "BtnAccuse":  b("paper_danger", "BtnAccuseLabel", text="Accuse"),
     },
     "WBP_NoteRow": {        # the row's own colour is set by the notebook's graph when it is picked: leave the button alone

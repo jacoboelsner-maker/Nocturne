@@ -231,7 +231,7 @@
     "offsets": [
      -48,
      56,
-     640,
+     680,
      56
     ]
    }
@@ -271,12 +271,12 @@
   "BtnConnect": {
    "btn": "paper_primary",
    "label": "BtnConnectLabel",
-   "text": "Connect these two"
+   "text": "Connect"
   },
   "BtnShow": {
    "btn": "paper",
    "label": "BtnShowLabel",
-   "text": "Show this to the suspect"
+   "text": "Show to suspect"
   },
   "BtnAccuse": {
    "btn": "paper_danger",
