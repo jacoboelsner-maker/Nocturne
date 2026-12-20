@@ -121,7 +121,7 @@ Assert ($a.code -eq 0) "exit code 0 (got $($a.code))"
 Assert ($a.report -match 'PASS, with problems already known') 'verdict names the known problem'
 Assert ($a.report -match '\| Python tests \| pass \|') 'Python tests ran and passed'
 Assert ($a.report -match 'Known failure in .*Closing the examine view works') 'the known evidence failure is listed, not hidden'
-Assert ($a.report -match 'average 118 fps') 'the fly-through numbers are in the report'
+Assert ($a.report -match 'fly-through\) \| pass \| average 118(\.0)? fps') 'the fly-through numbers are in the report'
 Assert ($a.report -match '\| Windows Shipping build \| pass \|') 'the Shipping build is reported'
 Assert ($a.report -match '\| Packaged game starts and stays up \| pass \|') 'the packaged game started and was closed'
 Assert ($a.report -match 'fps in the packaged game \| pass \| average 125 fps') 'the packaged frame rate leaves out start-up (125 fps)'
@@ -142,7 +142,7 @@ Assert ($b.code -eq 1) "exit code 1 (got $($b.code))"
 Assert ($b.report -match '\*\*FAIL: ') 'verdict is FAIL'
 Assert ($b.report -match 'Windows Shipping build \| \*\*FAIL\*\*') 'the failed build is reported'
 Assert ($b.report -match 'stand-in cook failure') "the build log's error line is quoted"
-Assert ($b.report -match 'fps in the editor \(fly-through\) \| \*\*FAIL\*\* \| average 41 fps') 'the slow fly-through fails'
+Assert ($b.report -match 'fps in the editor \(fly-through\) \| \*\*FAIL\*\* \| average 41(\.0)? fps') 'the slow fly-through fails'
 Assert ($b.report -match 'Packaged game starts and stays up \| \*\*not run\*\*') 'no Shipping build, so the start-up check says not run'
 Assert ($b.report -match '\| Python tests \| skipped \|') 'a switched-off part says skipped'
 
