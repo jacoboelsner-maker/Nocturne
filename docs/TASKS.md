@@ -57,6 +57,9 @@ Status: `todo` · `doing` · `review` · `done` · `blocked`. Each task gets a b
 
 | M5-P5 | Rooms beyond the parlor: design (`docs/ROOMS.md`) and editor build scripts for the lemon walk, garden steps and dinner table (D12), the service passage with the fuse cupboard, and a reference study | level-builder (cloud thread) | review | `tools/unreal/build_grounds.py`, `build_service_passage.py`, `build_study.py`, `villa_kit.py`; dry-run checks in `tests/rooms/` pass; reviewer (subagent, read-only): APPROVE WITH FIXES, fixes applied; **not yet run in Unreal**, so not done |
 
+| M5-P6 | Around the villa: the cliff, the cove and a jetty set (the alibi in the opening, the dawn launch), fishing lamps, Capri's lights (`docs/ROOMS.md` section 5); night lighting and grade per room (`docs/LIGHTING.md`) | level-builder (cloud thread) | review | `tools/unreal/build_vista.py`, `build_room_post.py`; dry-run checks pass; **not yet run in Unreal**, so not done |
+| M5-P7 | Close-up dressing pass: what the camera sees within one metre in interviews and at each piece of evidence, from free assets (`docs/CLOSEUPS.md`) | art-agent (cloud thread) | review | A list only; the three interview places in the parlor are a proposal; **nothing placed or seen in Unreal** |
+
 ## Across milestones
 | ID | Task | Owner | Status | Notes |
 |---|---|---|---|---|
@@ -100,6 +103,9 @@ Status: `todo` · `doing` · `review` · `done` · `blocked`. Each task gets a b
 | B-5 | First real nightly on the PC: `tools\nightly.cmd -Quick`, then the full run; fix what the real engine rejects | qa-agent (device thread) | todo | Needs the editor lock. Camera positions in `shots.json` are from the blockout's coordinates and want an eye |
 | M8-P1 | Release prep drafts: settings menu requirements, credits process with generated credits files, release gaps, private store-page draft | director (cloud thread) | review | `docs/release/`; the store draft is in the private project files, not this public repository |
 | B-6 | Scope and correctness review of B-1 to B-4 and M8-P1 | reviewer | done | APPROVE WITH FIXES, scope clean; all 13 must-fix items applied (see PROGRESS) |
+| B-7 | Performance budget and the profiling run: frame split, room limits, Lumen rules, presets; every room view under every preset in one table | qa-agent (cloud thread) | review | `docs/PERF_BUDGET.md`, `tools\perf.cmd`, `tests/perf_rooms.py`, `tools/build/perf_rooms.json`. Dry-run on GitHub against the stand-in editor; **not yet run in the real editor** |
+| B-9 | Scope and correctness review of B-7 | reviewer | done | APPROVE WITH FIXES, scope clean; all 9 must-fix items applied (see PROGRESS) |
+| B-8 | First real profile on the PC: `tools\perf.cmd`, then replace the *start* numbers in PERF_BUDGET.md with measured ones and write Jacob's graphics card and processor at its top | qa-agent (device thread) | todo | After B-5. View positions for the study and lemon walk come from `docs/ROOMS.md` and want an eye once those rooms are in the level |
 | M8-P2 | Decide how the conversation helper ships inside the packaged game | director | todo | `docs/release/RELEASE_PREP.md`, gap 1. Blocks "runs start to finish" |
 
 ## Whole-case stress test (cloud thread, outside the editor)
