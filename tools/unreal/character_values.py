@@ -231,7 +231,7 @@ FACE = {
 BODY = {
     'Lucia': {'height': 166, 'shape': {'bust': 0.5, 'waist': 0.2, 'hip': 0.32}},
     'Nico': {'height': 174, 'shape': {'chest': 0.3, 'waist': 0.28, 'shoulder': 0.35}},
-    'Enzo': {'height': 180, 'shape': {'chest': 0.4, 'waist': 0.38}},
+    'Enzo': {'height': 180, 'shape': {'chest': 0.15, 'waist': 0.3}},
     'Arturo': {'height': 176, 'shape': {'chest': 0.7, 'waist': 0.8, 'neck': 0.8}},
 }
 
