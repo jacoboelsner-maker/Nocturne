@@ -353,7 +353,7 @@ class Ambient(unittest.TestCase):
         self.assertEqual(len(ids), len(set(ids)))
         for l in AM["lines"]:
             self.assertIn(l["suspect"], story.SUSPECTS)
-            self.assertIn(l["moment"], ("approach", "pass", "silence", "leave"))
+            self.assertIn(l["moment"], ("approach", "pass", "silence", "leave", "wait"))
             self.assertIn(l["emotion"], voice.EMOTIONS, l["id"])
             self.assertIn(l["gesture"], voice.gestures(l["suspect"]), l["id"])
             self.assertLessEqual(len(l["text"].split()), 30, f"{l['id']}: ambient lines are short")

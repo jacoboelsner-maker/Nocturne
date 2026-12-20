@@ -5565,6 +5565,334 @@
     ]
    }
   },
+  "WBP_Walk": {
+   "path": "/Game/Nocturne/UI/WBP_Walk",
+   "zorder": 0,
+   "graph": "wbp_walk.dsl",
+   "variables": {
+    "CardLeft": "Float",
+    "SayLeft": "Float",
+    "bAway": "Boolean"
+   },
+   "events": [],
+   "tree": {
+    "type": "CanvasPanel",
+    "name": "Root",
+    "children": [
+     {
+      "type": "CanvasPanel",
+      "name": "All",
+      "var": true,
+      "slot": {
+       "anchor": [
+        0,
+        0,
+        1,
+        1
+       ],
+       "offsets": [
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "children": [
+       {
+        "type": "Border",
+        "name": "AimDot",
+        "slot": {
+         "anchor": [
+          0.5,
+          0.5,
+          0.5,
+          0.5
+         ],
+         "align": [
+          0.5,
+          0.5
+         ],
+         "pos": [
+          0,
+          0
+         ],
+         "size": [
+          6,
+          6
+         ]
+        },
+        "color": "dim"
+       },
+       {
+        "type": "Border",
+        "name": "PromptRow",
+        "var": true,
+        "slot": {
+         "anchor": [
+          0.5,
+          0.5,
+          0.5,
+          0.5
+         ],
+         "align": [
+          0.5,
+          0
+         ],
+         "pos": [
+          0,
+          150
+         ],
+         "auto": true
+        },
+        "color": "shade",
+        "pad": [
+         14,
+         8,
+         18,
+         8
+        ],
+        "hidden": true,
+        "children": [
+         {
+          "type": "HorizontalBox",
+          "name": "PromptBox",
+          "children": [
+           {
+            "type": "Border",
+            "name": "PromptKeyCap",
+            "var": true,
+            "slot": {
+             "v": "center"
+            },
+            "color": "clear",
+            "pad": [
+             12,
+             4,
+             12,
+             4
+            ],
+            "line": [
+             "ivory",
+             1
+            ],
+            "children": [
+             {
+              "type": "TextBlock",
+              "name": "PromptKey",
+              "var": true,
+              "text": "",
+              "style": "btn"
+             }
+            ]
+           },
+           {
+            "type": "TextBlock",
+            "name": "PromptWords",
+            "var": true,
+            "slot": {
+             "pad": [
+              14,
+              0,
+              0,
+              0
+             ],
+             "v": "center"
+            },
+            "text": "",
+            "style": "prompt"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "Border",
+        "name": "SayRow",
+        "var": true,
+        "slot": {
+         "anchor": [
+          0.5,
+          1,
+          0.5,
+          1
+         ],
+         "align": [
+          0.5,
+          1
+         ],
+         "pos": [
+          0,
+          -110
+         ],
+         "auto": true
+        },
+        "color": "shade",
+        "pad": [
+         28,
+         14,
+         28,
+         16
+        ],
+        "hidden": true,
+        "children": [
+         {
+          "type": "VerticalBox",
+          "name": "SayBox",
+          "width": 1200,
+          "children": [
+           {
+            "type": "TextBlock",
+            "name": "SayName",
+            "var": true,
+            "slot": {
+             "h": "center"
+            },
+            "text": "",
+            "style": "name",
+            "just": "center"
+           },
+           {
+            "type": "TextBlock",
+            "name": "SayWords",
+            "var": true,
+            "slot": {
+             "pad": [
+              0,
+              8,
+              0,
+              0
+             ],
+             "h": "center"
+            },
+            "text": "",
+            "style": "subtitle",
+            "wrap": true,
+            "just": "center"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "Border",
+        "name": "Card",
+        "var": true,
+        "slot": {
+         "anchor": [
+          0,
+          1,
+          0,
+          1
+         ],
+         "align": [
+          0,
+          1
+         ],
+         "pos": [
+          72,
+          -96
+         ],
+         "auto": true
+        },
+        "color": "paper",
+        "pad": [
+         26,
+         18,
+         26,
+         20
+        ],
+        "hidden": true,
+        "line": [
+         "inkrule",
+         1
+        ],
+        "children": [
+         {
+          "type": "VerticalBox",
+          "name": "CardBox",
+          "width": 470,
+          "children": [
+           {
+            "type": "TextBlock",
+            "name": "CardOver",
+            "text": "L'Ispettore",
+            "style": "p_caps"
+           },
+           {
+            "type": "Border",
+            "name": "CardRule",
+            "slot": {
+             "pad": [
+              0,
+              8,
+              0,
+              12
+             ]
+            },
+            "color": "inkrule",
+            "height": 1
+           },
+           {
+            "type": "HorizontalBox",
+            "name": "CardLine",
+            "children": [
+             {
+              "type": "Border",
+              "name": "CardKeyCap",
+              "var": true,
+              "slot": {
+               "v": "center"
+              },
+              "color": "clear",
+              "pad": [
+               12,
+               4,
+               12,
+               4
+              ],
+              "line": [
+               "ink",
+               1
+              ],
+              "children": [
+               {
+                "type": "TextBlock",
+                "name": "CardKey",
+                "var": true,
+                "text": "",
+                "style": "btn_dark"
+               }
+              ]
+             },
+             {
+              "type": "TextBlock",
+              "name": "CardWords",
+              "var": true,
+              "slot": {
+               "pad": [
+                14,
+                0,
+                0,
+                0
+               ],
+               "v": "center",
+               "fill": 1
+              },
+              "text": "",
+              "style": "p_body",
+              "wrap": true
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
   "WBP_Accusation": {
    "path": "/Game/Nocturne/UI/WBP_Accusation",
    "zorder": 20,

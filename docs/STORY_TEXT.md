@@ -443,7 +443,7 @@ Scripted, not improvised. The detective never speaks: their thoughts are noteboo
 - **Arturo**: My friends. For the eighth summer running, I regret to announce that one of you will murder me tonight.
 - Sound: [Laughter at the table]
 - **Arturo**: Do it beautifully. At midnight I shall sit up, take my bow, and tell you who it was.
-- **Arturo**: And you, Inspector. Before the lights go, walk down to the jetty and look at Capri. A detective should see the whole board before the game begins.
+- **Arturo**: And you, Inspector. Tonight you may ask anyone anything, and look wherever you please. They are allowed to lie to you. That is what guests are for. But first, before the lights go, walk down to the jetty and look at Capri. A detective should see the whole board before the game begins.
 - *Stage: Stay on black. The jetty is never shown: the time the detective spends there is told by the time card and the notebook captions alone. The sea is close now, and the dinner is gone.*
 - Card: 22:45
 - *Stage: Still black. The crickets and the sea, and nothing else: the villa's lights going out is told by the caption, not seen.*

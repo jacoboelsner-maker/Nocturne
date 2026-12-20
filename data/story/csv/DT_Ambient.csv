@@ -13,6 +13,7 @@ LUCIA_P01,lucia,pass,grieving,look_away,,,,,Seven summers. He always got up.
 LUCIA_P02,lucia,pass,calm,smooth_gown,,,,,"Madonna, this heat. Even the sea is holding its breath."
 LUCIA_P03,lucia,pass,grieving,still,,,,,"The widow. Arturo, caro, you might have asked me first."
 LUCIA_P04,lucia,pass,afraid,glance_door,lucia:L3,,,,"Do not be long, Detective. This room has got smaller."
+LUCIA_W01,lucia,wait,amused,tilt_head,,interview:lucia|interview:nico|interview:enzo,,,"Detective. You are allowed to speak to us, you know. We are not the furniture."
 LUCIA_S01,lucia,silence,amused,tilt_head,,,,,"You are staring, Detective. In my day one bought a ticket."
 LUCIA_S02,lucia,silence,calm,smooth_gown,,,,,Take your time. I have been lit worse and kept waiting longer.
 LUCIA_S03,lucia,silence,afraid,still,lucia:L3,,,,Say something. I do not like it quiet tonight.
@@ -33,6 +34,7 @@ NICO_P01,nico,pass,calm,sniff_air,,,,,"Candle wax, cold ash, whisky. This room i
 NICO_P02,nico,pass,bitter,bite_nail,,,,,Twelve years. Twelve years at his bench.
 NICO_P03,nico,pass,bitter,rub_fingertips,,,,,The heart of it is mine. Let them print that.
 NICO_P04,nico,pass,bitter,bite_nail,,,,,Mannaggia. Is there no water in this house without a lemon in it?
+NICO_W01,nico,wait,defensive,rub_fingertips,,interview:lucia|interview:nico|interview:enzo,,,Ask me something. Anything. I can't stand here being looked at.
 NICO_S01,nico,silence,defensive,step_forward,,,,,What? Say it. Don't stand there measuring me.
 NICO_S02,nico,silence,calm,sniff_air,,,,,You're thinking. I can almost smell it. Go on.
 NICO_S03,nico,silence,afraid,hands_still,nico:N2,,,,"Don't go quiet on me, Detective. Not tonight."
@@ -54,6 +56,7 @@ ENZO_A12,enzo,approach,calm,turn_lighter,,,05:00,,"It will be light within the h
 ENZO_P01,enzo,pass,grieving,still,,,,,Twenty-four years.
 ENZO_P02,enzo,pass,calm,turn_lighter,,,,,He would have had his ending ready by now. He always did.
 ENZO_P03,enzo,pass,calm,small_smile,,,,,One whisky. I am not young.
+ENZO_W01,enzo,wait,warm,open_hand,,interview:lucia|interview:nico|interview:enzo,,,"Whenever you are ready, my dear Detective. Arturo was always strict about who asks."
 ENZO_S01,enzo,silence,warm,small_smile,,,,,Take your time. Silence does not frighten a man who has kept books.
 ENZO_S02,enzo,silence,warm,open_hand,,,,,Is there something I can make clearer?
 ENZO_S03,enzo,silence,guarded,still,enzo:E4,,,,"It is late, Detective."

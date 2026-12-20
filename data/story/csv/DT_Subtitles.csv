@@ -4,9 +4,14 @@ running, I regret to announce"
 OPEN_030_S2,OPEN_030,2,,that one of you will murder me tonight.
 OPEN_050_S1,OPEN_050,1,ARTURO,"Do it beautifully. At midnight I shall sit
 up, take my bow, and tell you who it was."
-OPEN_060_S1,OPEN_060,1,ARTURO,"And you, Inspector. Before the lights go,
-walk down to the jetty and look at Capri."
-OPEN_060_S2,OPEN_060,2,,"A detective should see the whole
+OPEN_060_S1,OPEN_060,1,ARTURO,"And you, Inspector."
+OPEN_060_S2,OPEN_060,2,,"Tonight you may ask anyone anything,
+and look wherever you please."
+OPEN_060_S3,OPEN_060,3,,"They are allowed to lie to you.
+That is what guests are for."
+OPEN_060_S4,OPEN_060,4,,"But first, before the lights go, walk
+down to the jetty and look at Capri."
+OPEN_060_S5,OPEN_060,5,,"A detective should see the whole
 board before the game begins."
 OPEN_140_S1,OPEN_140,1,ENZO,"There you are. Then we are all
 here, and it is nearly eleven."
@@ -203,6 +208,8 @@ LUCIA_P03_S1,LUCIA_P03,1,LUCIA,"The widow. Arturo, caro, you
 might have asked me first."
 LUCIA_P04_S1,LUCIA_P04,1,LUCIA,"Do not be long, Detective.
 This room has got smaller."
+LUCIA_W01_S1,LUCIA_W01,1,LUCIA,"Detective. You are allowed to speak to
+us, you know. We are not the furniture."
 LUCIA_S01_S1,LUCIA_S01,1,LUCIA,"You are staring, Detective. In
 my day one bought a ticket."
 LUCIA_S02_S1,LUCIA_S02,1,LUCIA,"Take your time. I have been lit
@@ -243,6 +250,8 @@ NICO_P03_S1,NICO_P03,1,NICO,"The heart of it is mine.
 Let them print that."
 NICO_P04_S1,NICO_P04,1,NICO,"Mannaggia. Is there no water in
 this house without a lemon in it?"
+NICO_W01_S1,NICO_W01,1,NICO,"Ask me something. Anything. I
+can't stand here being looked at."
 NICO_S01_S1,NICO_S01,1,NICO,"What? Say it. Don't stand
 there measuring me."
 NICO_S02_S1,NICO_S02,1,NICO,"You're thinking. I can
@@ -286,6 +295,8 @@ ENZO_P01_S1,ENZO_P01,1,ENZO,Twenty-four years.
 ENZO_P02_S1,ENZO_P02,1,ENZO,"He would have had his ending
 ready by now. He always did."
 ENZO_P03_S1,ENZO_P03,1,ENZO,One whisky. I am not young.
+ENZO_W01_S1,ENZO_W01,1,ENZO,"Whenever you are ready, my dear Detective.
+Arturo was always strict about who asks."
 ENZO_S01_S1,ENZO_S01,1,ENZO,"Take your time. Silence does not
 frighten a man who has kept books."
 ENZO_S02_S1,ENZO_S02,1,ENZO,Is there something I can make clearer?

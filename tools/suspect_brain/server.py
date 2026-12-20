@@ -19,6 +19,12 @@ The night is kept on disk as the player goes, and read back by "Continue the nig
     POST /bp/save?game=g1&x=&y=&z=&yaw=&clock=                where the player stands, what time it is
     POST /bp/continue?game=g1                                the saved night becomes this night
 
+The first five minutes (first_night.py, docs/FIRST_NIGHT.md):
+
+    GET  /bp/prompts?pad=0|1                                 the labels under the aim dot, with the key or button
+    POST /bp/nudge?game=g1&x=&y=                             nobody questioned yet: one of the three may speak up
+    POST /bp/hint?game=g1&on=person|thing|entry&pad=0|1      a teaching line, the first time it is due (hints.py)
+
 The clock of the night is the helper's (clock.py). The game says where the player stands and is told the time,
 the room, and what the hour has brought:
 
@@ -69,6 +75,7 @@ from .frames import FrameLog
 from .settings import Settings
 from .achievements import Achievements
 from .hints import Hints
+from . import first_night
 from .saves import NOTHING as NOTHING_KEPT, Saves, place_from
 from .player_ai import PlayerAI
 from .providers import make
@@ -79,6 +86,7 @@ PROVIDER_NAME = ""
 TEST_ROUTES = False                 # --test: /give is answered. For the automated tests; a released game never passes it.
 STUBS: list = []                    # M4 only: items every new game starts with (--stub). Must not ship.
 ACHIEVEMENTS = None                 # which Steam achievements the game has been handed (achievements.py)
+NUDGES = first_night.Nudges()         # who has already invited the detective over (first_night.py)
 HINTS = None                        # which teaching lines this player has seen (hints.py); made on first use
 SETTINGS = None                     # the player's settings (settings.py); made on first use
 FRAMES = None                       # the frame record (frames.py); made on first use, off unless asked for
@@ -202,6 +210,16 @@ def hints() -> Hints:
         if HINTS is None:
             HINTS = Hints()
         return HINTS
+
+
+def speaks() -> bool:
+    """Does the player put questions aloud right now? Asked for a teaching line's wording when the game
+    does not say. Never raises: with no recogniser or no microphone the answer is no."""
+    try:
+        from tools import suspect_ear
+        return suspect_ear.ear(settings()).way() != "type"
+    except Exception:
+        return False
 
 
 def start_saving(path=None) -> Saves:
@@ -457,7 +475,22 @@ class Handler(BaseHTTPRequestHandler):
                 # only lines that can be joined or put to someone: two dressing notes teach nothing (D50)
                 usable = sum(1 for e in list(engine.state.notebook.values()) if e.kind != "note")
                 return self._text(hints().on(q.get("on", ""), usable, settings().values,
-                                             spoken=q.get("spoken") == "1"))
+                                             spoken=speaks() if "spoken" not in q else q["spoken"] == "1",
+                                             pad=q.get("pad") == "1"))
+            if url.path == "/bp/prompts":   # the labels under the aim dot (first_night.py): a read, turn or no turn
+                return self._text(bridge.ROW.join(bridge.line(*row) for row in first_night.prompts(
+                    settings().values, pad=q.get("pad") == "1")))
+            if url.path == "/bp/nudge":     # nobody questioned yet: one of the three may speak up (first_night.py)
+                if self.command != "POST":
+                    return self._text("use POST", 405)
+                name = q.get("game", "default")
+                engine = game(name, make=False)
+                try:
+                    room = clock.room_at(float(q["x"]), float(q["y"]))
+                except (KeyError, ValueError, OverflowError):
+                    room = first_night.NUDGE_ROOM       # the game did not say where: as before, the parlor
+                row = NUDGES.due(name, engine.state, clock.hhmm(engine.state.clock), room)
+                return self._text(bridge.line(*row) if row else "")
             if url.path == "/bp/achievements":  # reads the night as it stands and answers at once, like a hint
                 if q.get("all") == "1":
                     return self._text(achievements().all())
@@ -545,7 +578,7 @@ class Handler(BaseHTTPRequestHandler):
         if not self._trusted():
             return
         url = urlparse(self.path)
-        if url.path in BP_READS + ("/bp/poll", "/bp/services", "/bp/ai", "/bp/local", "/bp/who", "/bp/settings", "/bp/settings/apply", "/bp/save",
+        if url.path in BP_READS + ("/bp/poll", "/bp/prompts", "/bp/services", "/bp/ai", "/bp/local", "/bp/who", "/bp/settings", "/bp/settings/apply", "/bp/save",
                         "/bp/listen", "/bp/listen/poll", "/bp/listen/check"):      # reads only; the rest need POST
             return self._bp(url, b"")
         if url.path.startswith("/bp/"):
