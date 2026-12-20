@@ -1,0 +1,59 @@
+{
+  "about": "The interview camera's rules, written from tools/camera/director.py. Do not edit by hand: change that file and run `python -m tools.camera.director`. A test fails if the two differ.",
+  "registers": [
+    "calm",
+    "evasive",
+    "caught",
+    "cracking"
+  ],
+  "rules": {
+    "caught_push_s": 1.5,
+    "cracking_hold": true,
+    "creep_max": 0.6,
+    "creep_min_step": 0.08,
+    "creep_s": 4.0,
+    "cut_points": [
+      "start",
+      "beat",
+      "speech",
+      "done",
+      "leave"
+    ],
+    "establish": {
+      "blend_s": 1.2,
+      "hold_s": 2.5,
+      "shot": "Two",
+      "then": "OTS"
+    },
+    "evidence_min_hold_s": 0.8,
+    "evidence_rack_s": 0.6,
+    "evidence_shot": "OTS",
+    "insert_gap_turns": 4,
+    "insert_gestures": {
+      "light_cigarette": "optional",
+      "set_down_lighter": "always",
+      "stub_cigarette": "always"
+    },
+    "insert_layers": {
+      "L2": "always",
+      "N4": "always"
+    },
+    "insert_s": 2.0,
+    "leave": {
+      "blend_to_player_s": 0.6,
+      "hold_s": 0.6,
+      "shot": "Two"
+    },
+    "pressure_close_at": 30,
+    "pressure_full_at": 80,
+    "release_s": 3.0,
+    "tell_min_shot": "Close"
+  },
+  "shots": [
+    "Two",
+    "OTS",
+    "Close",
+    "Push",
+    "Hands"
+  ]
+}
