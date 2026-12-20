@@ -72,6 +72,13 @@
       "timeout_s": 500
     },
     {
+      "id": "settings",
+      "name": "Settings from the title and from the pause menu: every tab shows its own page, a row on each answers",
+      "file": "tests/m8_settings.py",
+      "shots": true,
+      "timeout_s": 500
+    },
+    {
       "id": "flythrough",
       "name": "Frame rate over a scripted fly-through of the parlor and terrace",
       "file": "tests/perf_flythrough.py",
