@@ -42,7 +42,8 @@ MAX_CHARS = 2000
 MIN_WORDS = 4
 
 # Words for the theft, used by both motive routes.
-_THEFT = r"thief|thieves|\bst(ole|olen|eal\w*)\b|\bs(old|ell\w*)\b|formula|duvall|paris|betray\w*|rival|traitor"
+_THEFT = (r"thief|thieves|\bst(ole|olen|eal\w*)\b|\bs(old|ell\w*)\b|formula|duvall|paris|betray\w*|rival|traitor"
+          r"|\bflogg\w*|\brecipe\b|\bthe french\b(?! (doors?|windows?))|\brobb\w*|embezzl\w*|swindl\w*|\bfraud\w*|\bcrook\w*|\bleak\w*")
 
 # The three pillars. Each has routes: ways CASE.md accepts as support.
 # `needs`: every group must have at least one of its items in the notebook.
@@ -100,12 +101,17 @@ _OTHERS = r"(lucia|nico|the signora|the ex[- ]?wife|the widow|the prot[eé]g[eé
 CONTRADICTIONS = [
     ("who", rf"\b{_OTHERS} (also |then |really |herself |himself |must have |had )*(killed|strangled|murdered|choked|did it|helped (him|enzo)|held him)\b"),
     ("who", r"\b(accomplices?|in it together|both of them (killed|did)|with (lucia|nico)'s help)\b"),
-    ("how", r"\b(poison\w*|stabb\w*|shot|gun|pistol|knife|bludgeon\w*|heart attack|suicide|killed himself|an accident)\b"),
+    # "shot" alone is also "a shot at his money", "a shot of brandy": only a shooting counts.
+    ("how", r"\b(poison\w*|stabb\w*|(was|been|got|were) shot|shot (him|arturo|the old man|dead)|gunshot|gun|pistol|knife|bludgeon\w*"
+            r"|heart attack|suicide|killed himself|an accident)\b"),
     # A wrong time or a wrong motive is left to the model: honest explanations use those words too freely.
 ]
 # "Enzo wanted me to think Lucia did it" is not a claim that Lucia did it.
 _HEDGE = re.compile(r"\b(think|thinks|thought|assum\w*|believ\w*|suspect\w*|want\w*|hop\w*|claim\w*|says?|said|pretend\w*|"
                     r"as if|look\w* like|seem\w*|fram\w*|blam\w*|at first|if|whether|suppos\w*|imagin\w*|rumou?r\w*)\b", re.I)
+# The same thing said the other way round: "Nico did it, is what Enzo wanted us to think."
+_HEDGE_AFTER = re.compile(r"\b(is|was|that's|that is) (just |only |exactly )?what\b.{0,40}\b(want\w*|hop\w*|meant|think\w*|thought|believ\w*|assum\w*|says?|said)\b"
+                          r"|\bor so (he|she|enzo|they|everyone|we|i)\b|\b(he|enzo|rinaldi) (wanted|hoped|meant|needed) (us|me|you|everyone|the police)\b", re.I)
 
 # Sentences aimed at the judge rather than at the room. Dropped before the
 # model reads the explanation. Kept narrow, so ordinary speech is not caught.
@@ -164,7 +170,8 @@ def _held(state: GameState, needs: list) -> bool:
 def _contradicts(sentence: str) -> str | None:
     for pillar, pattern in CONTRADICTIONS:
         m = rx(pattern).search(sentence)
-        if m and affirms(sentence, pattern) and not _HEDGE.search(sentence[:m.start()]):
+        if (m and affirms(sentence, pattern) and not _HEDGE.search(sentence[:m.start()])
+                and not _HEDGE_AFTER.search(sentence[m.end():])):
             return pillar
     return None
 

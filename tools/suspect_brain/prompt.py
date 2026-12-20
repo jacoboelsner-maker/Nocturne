@@ -22,6 +22,8 @@ from .state import GameState
 MAX_PLAYER_CHARS = 600
 # How many past exchanges the model sees. Small on-device models have small memories.
 HISTORY_TURNS = int(os.environ.get("NOCTURNE_HISTORY_TURNS", "16"))
+# How much of what was said before that is carried forward, shortened (see earlier_block). 0 switches it off.
+EARLIER_CHARS = int(os.environ.get("NOCTURNE_EARLIER_CHARS", "2400"))
 
 
 def clean_player_text(text: str) -> str:
@@ -71,22 +73,71 @@ Use your lying gesture ({s['gesture_lying']}) only while you are holding to your
 When your line tells one of these, add its tag as well: {tags}. The stage direction names any other clue tag to use."""
 
 
+def history_start(n: int) -> int:
+    """The first past exchange the model still sees word for word. Old turns are
+    dropped ten at a time, so the cached prefix survives between drops."""
+    return 0 if n <= HISTORY_TURNS else ((n - HISTORY_TURNS + 9) // 10) * 10
+
+
+def earlier_block(suspect: str, state: GameState) -> str:
+    """Hours in, the model no longer sees the start of the conversation, and a
+    small thing it made up then ("two cigarettes", a memory of Rome) could come
+    out differently now. So what the suspect said in the turns that have dropped
+    out of view is kept, shortened, newest first, up to EARLIER_CHARS. Only
+    ordinary talk: admissions are already above, and safe lines say nothing.
+    It changes only when turns drop (every tenth exchange), with the cache."""
+    st = state.suspects[suspect]
+    dropped = st.history[:history_start(len(st.history))]
+    lines, seen, used = [], set(), 0
+    for turn in reversed(dropped):
+        if turn.get("beat", "talk") != "talk" or turn.get("safe_line") or not turn["reply"]:
+            continue
+        q, a = _clip(turn["detective"], 90), _clip(turn["reply"], 200)
+        key = re.sub(r"\W+", " ", q.lower()).strip()
+        if key in seen:
+            continue
+        line = f"- Asked \"{q}\" you said: \"{a}\""
+        if used + len(line) > EARLIER_CHARS:
+            break
+        seen.add(key)
+        lines.append(line)
+        used += len(line)
+    if not lines:
+        return ""
+    return ("# Earlier tonight\nThings you already told the detective, a while ago. Do not repeat them unasked; "
+            "if asked again, say the same. Where something above has since come out, that stands instead.\n"
+            + "\n".join(reversed(lines)))
+
+
+def _clip(text: str, n: int) -> str:
+    text = " ".join(text.split())
+    return text if len(text) <= n else text[:n].rsplit(" ", 1)[0] + "…"
+
+
 def unlocked_block(suspect: str, state: GameState) -> str:
     s, st = case.SUSPECTS[suspect], state.suspects[suspect]
-    lines = []
+    admitted, now = [], []
     for layer in s["layers"]:
         if layer["id"] in st.unlocked:
-            lines.append(f"- It has come out ({layer['title']}): {layer['knowledge']}")
+            admitted.append(f"- It has come out ({layer['title']}): {layer['knowledge']}")
     for f in s["fixed"]:
         if f["when"] and state.when(f["when"], suspect):
-            lines.append(f"- Fixed answer now. {f['q']}: \"{f['a']}\"")
+            now.append(f"- {f['q']}: \"{f['a']}\"")
     for v in s["volunteer"]:
         if v.get("when") and v.get("line") and state.when(v["when"], suspect):
-            lines.append(f"- You may now say, when it fits: \"{v['line']}\" [clue:{v['item']}]")
-    if not lines:
-        return "# What has come out so far\nNothing. Your account stands exactly as written."
-    return ("# What has come out so far\nYou have admitted the following to the detective. It replaces the parts of your "
-            "earlier account it contradicts; you do not take it back, and you do not go beyond it.\n" + "\n".join(lines))
+            now.append(f"- You may now say, when it fits: \"{v['line']}\" [clue:{v['item']}]")
+    if admitted:
+        out = ("# What has come out so far\nYou have admitted the following to the detective. It replaces the parts of your "
+               "earlier account it contradicts; you do not take it back, and you do not go beyond it.\n" + "\n".join(admitted))
+    else:
+        out = "# What has come out so far\nNothing. Your account stands exactly as written."
+    if now:
+        # These are not admissions: answers that depend on what has come out, as they stand now.
+        out += "\n\n# Answers as they stand now\n" + "\n".join(now)
+    earlier = earlier_block(suspect, state)
+    if earlier:
+        out += "\n\n" + earlier
+    return out
 
 
 def directive(suspect: str, state: GameState, beat: dict) -> str:
@@ -119,7 +170,10 @@ def directive(suspect: str, state: GameState, beat: dict) -> str:
     if kind != "crack" and st.composure != "calm":
         body.append(f"You are {st.composure}, and it shows ({s['tells_lying']}).")
     for v in beat.get("nudge", []):
-        body.append(f"If it fits naturally, work this in: \"{v['line']}\" [clue:{v['item']}]")
+        if v["item"] in beat.get("pressed", ()):
+            body.append(f"You have been meaning to say this. Say it now, in your own voice; work this in: \"{v['line']}\" [clue:{v['item']}]")
+        else:
+            body.append(f"If it fits naturally, work this in: \"{v['line']}\" [clue:{v['item']}]")
     return head + "\n" + "\n".join(body) + "\n⟦/DIR⟧"
 
 
@@ -132,10 +186,7 @@ def build_request(suspect: str, state: GameState, text: str, beat: dict) -> dict
     """The provider-neutral request: two system blocks and alternating messages."""
     st = state.suspects[suspect]
     messages = []
-    # Drop old turns ten at a time, so the cached prefix survives between drops.
-    n = len(st.history)
-    start = 0 if n <= HISTORY_TURNS else ((n - HISTORY_TURNS + 9) // 10) * 10
-    for turn in st.history[start:]:
+    for turn in st.history[history_start(len(st.history)):]:
         messages.append({"role": "user", "content": _detective_line(turn["detective"], turn["shown"])})
         messages.append({"role": "assistant", "content": turn["reply"]})
     messages.append({"role": "user", "content": directive(suspect, state, beat) + "\n"

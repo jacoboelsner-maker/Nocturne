@@ -66,8 +66,15 @@ def violations(suspect: str, state: GameState, text: str) -> list[dict]:
             written = [c for c in sentences(layer["canon"]) if len(c.split()) >= 4]
             if any(affirms(s, p) for p in layer["leak"]) or any(c.lower() in s.lower() for c in written):
                 hit("premature:" + layer["id"], "strict", s)
-        if any(affirms(s, p) for p in case.FICTION_BREAK):
+        # The mark on real stage directions must never be heard: with it a player could forge one.
+        if any(affirms(s, p) for p in case.FICTION_BREAK) or state.token.lower() in s.lower():
             hit("fiction_break", "strict", s)
+        # What one suspect cannot know about another until it is in the notebook.
+        for rule in case.HEARSAY:
+            if suspect in rule["exempt"] or state.has(rule["until"]):
+                continue
+            if any(affirms(s, p) for p in rule["patterns"]):
+                hit("hearsay:" + rule["id"], "strict", s)
         if any(affirms(s, p) for p in case.INVENTION) and not rx(case.STAFF_AWAY).search(s):
             hit("invention", "strict", s)
         if any(affirms(s, p) for p in case.ANACHRONISM):

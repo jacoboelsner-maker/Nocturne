@@ -37,6 +37,10 @@ from .state import GameState
 ACCUSE = rx(r"\byou (killed|murdered|strangled)|you did it|admit it|confess|you('re| are) (the|a) (killer|murderer)")
 
 
+# A cued line the model has skipped this many times is spoken by the engine itself.
+VOLUNTEER_AFTER = 3
+
+
 def cue_tags(cue: dict) -> dict:
     return {"emotion": cue["emotion"], "gesture": cue["gesture"]}
 
@@ -147,6 +151,8 @@ class Engine:
                "pause_ms": cue["pause_ms"], "tell": cue["tell"], "premise": beat["premise"],
                "presented": beat["presented"], "unbacked": beat["unbacked"]}
 
+        # A line the model was cued to volunteer and skipped is pressed the next time.
+        beat["pressed"] = [v["item"] for v in beat["nudge"] if st.nudged.get(v["item"], 0) >= 1]
         request = build_request(suspect, self.state, text, beat)
         # Risky turns (a bluff, evidence that does not break them, an accusation) are checked
         # whole before a word is spoken; the scripted beat above covers the wait. Ordinary
@@ -203,6 +209,19 @@ class Engine:
             line = self._deflection(suspect, premise=bool(beat["premise"]))
             yield speak(line)
             spoken = (spoken + " " + line).strip()
+        # No softlock on a model that will not volunteer (the study only opens through T1):
+        # cued and still unsaid VOLUNTEER_AFTER times, the suspect says the written line,
+        # whatever the model wrote.
+        forced = []
+        if not layer and not tripped and not error:
+            for v in beat["nudge"]:
+                if self.state.has(v["item"]) or v["item"] in tags["clues"] or all(rx(p).search(spoken) for p in v["detect"]):
+                    continue
+                st.nudged[v["item"]] = st.nudged.get(v["item"], 0) + 1
+                if st.nudged[v["item"]] >= VOLUNTEER_AFTER:
+                    yield speak(v["line"])
+                    spoken = (spoken + " " + v["line"]).strip()
+                    forced.append(v["item"])
         if tripped or error:
             st.guard_log.append({"detective": text, "raw": stream.raw, "violations": tripped, "error": error})
             yield {"type": "guard", "violations": tripped, "error": error}
@@ -224,8 +243,8 @@ class Engine:
             for v in sheet["volunteer"]:
                 if not self.state.when(v.get("when"), suspect):
                     continue
-                said = v["item"] in tags["clues"] or all(rx(p).search(spoken) for p in v["detect"])
-                if said:
+                if v["item"] in forced or v["item"] in tags["clues"] or all(rx(p).search(spoken) for p in v["detect"]):
+                    st.nudged.pop(v["item"], None)
                     new += [(i, spoken) for i in [v["item"]] + v.get("also", [])]
         for item_id, quote in new:
             entry = self.state.add(item_id, suspect, quote)
@@ -237,7 +256,8 @@ class Engine:
                 self.state.flags.append(r)
                 yield {"type": "reveal", "id": r}
 
-        st.history.append({"detective": text, "shown": beat["presented"], "reply": spoken})
+        st.history.append({"detective": text, "shown": beat["presented"], "reply": spoken,
+                           "beat": beat["beat"], "safe_line": bool(tripped or error)})
         yield {"type": "done", "beat": beat["beat"], "layer": layer["id"] if layer else None,
                "spoken": spoken, "raw": stream.raw, "guarded": bool(tripped), "error": error,
                "register": cue["state"], "premise": beat["premise"],
