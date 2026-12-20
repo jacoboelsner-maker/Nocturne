@@ -118,3 +118,10 @@ A dated log of every work session.
 - Reviewer (separate agent, read-only): APPROVE WITH FIXES. Fixed: role card count against CASE.md, `dress_parlor.py` rerun safety and pre-checks, `place_audio.py` now saves, TASKS statuses, D10b renumbered D16, red wording in PROPS_TEXT, stale screenshots removed. Open: test clean-up on a failed game start; the bench ashtray moves to M5.
 - Director calls on connection and accusation rules recorded as D17.
 - Tests after the fixes: walk 5/5 at 118 fps, play 15/15, evidence 8/9. `checkpoints/M3.md` written; waiting for Jacob.
+
+## 2026-12-20 — Cloud thread: the rooms beyond the parlor (M5 groundwork)
+- `docs/ROOMS.md`: layout with true dimensions, evidence positions, night lighting and a free-asset dressing list for the lemon walk, the garden steps, the dinner table (the three fixes of D12), the service passage with the fuse cupboard, and the study.
+- Editor scripts, Blueprint-only (editor Python): `villa_kit.py` (shared helpers), `build_grounds.py`, `build_service_passage.py`, `build_study.py`, each with a values file. Every dressing piece uses a free Fab or Megascans mesh when installed and a version built from shapes when not (D15).
+- The study script is kept as reference only: the session on Jacob's PC is building the study in the editor.
+- Layout calls made for the story: lemon trees on the sea side so the moon throws their shadow across the path; Lucia's bench 16.4 m from the ashtray, shaded by the end wall; Nico's sightline from the steps to the study doors cleared (one M3 pot removed); the ashtray built from shapes so it can never hold a cigarette end (C16); every fuse in place (the cupboard is not a clue).
+- Tests: `tests/rooms/test_rooms.py`, 10 checks against a stand-in for the `unreal` module: scripts run with and without the free meshes, rerun cleanly, sightlines, moon shadow, walkability, no light east of the parlor. **Nothing was run in Unreal.** No screenshot yet, so by the team rule this is not done.
