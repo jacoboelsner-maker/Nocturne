@@ -90,7 +90,14 @@ import sys, unittest
 sys.path.append(sys.argv[1])
 import tools.suspect_brain as brain
 print("testing", brain.__file__)
-suite = unittest.defaultTestLoader.loadTestsFromNames(["tests.test_suspect_brain", "tests.test_case_loop", "tests.test_providers"])
+loaded = unittest.defaultTestLoader.loadTestsFromNames(["tests.test_suspect_brain", "tests.test_case_loop", "tests.test_providers"])
+# One test is left out: it compares docs/VOICES.md with the code, and the bundle has no docs folder.
+LEFT_OUT = "test_page_matches_the_data"
+def flat(s):
+    for t in s:
+        if isinstance(t, unittest.TestSuite): yield from flat(t)
+        else: yield t
+suite = unittest.TestSuite(t for t in flat(loaded) if t._testMethodName != LEFT_OUT)
 res = unittest.TextTestRunner(verbosity=1).run(suite)
 print("COUNT", res.testsRun, "skipped", len(res.skipped))
 # No test may be skipped: a skip here would mean the bundle lacks something (the SDK, say).
@@ -180,9 +187,12 @@ def main() -> int:
         check("It ignores the PC's Python settings", info["isolated"] == 1 and info["no_site"] == 1, info)
         check("It can check a secure connection (Windows certificates found)", info["certs"] > 0, info["certs"])
 
-    sig = subprocess.run(["powershell", "-NoProfile", "-Command",
-                          "$s = Get-AuthenticodeSignature '%s'; \"$($s.Status) / $($s.SignerCertificate.Subject)\""
-                          % (helper / "python" / "pythonw.exe")], capture_output=True, text=True, timeout=60)
+    sig = subprocess.run([os.path.join(env["SystemRoot"], "System32", "WindowsPowerShell", "v1.0", "powershell.exe"),
+                          "-NoProfile", "-Command",
+                          "$s = Get-AuthenticodeSignature -LiteralPath $env:CHECK_FILE; "
+                          "Write-Output ([string]$s.Status + ' / ' + [string]$s.SignerCertificate.Subject)"],
+                         env=dict(os.environ, CHECK_FILE=str(helper / "python" / "pythonw.exe")),
+                         capture_output=True, text=True, timeout=60)
     print("      pythonw.exe signature, for information: " + (sig.stdout.strip() or sig.stderr.strip()[:200]))
 
     # 3. The repository's own conversation tests, on the bundled copy.

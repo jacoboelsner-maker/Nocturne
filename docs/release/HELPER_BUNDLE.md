@@ -69,7 +69,7 @@ Proven on GitHub's Windows machines on every pull request (job "Helper bundle", 
 
 - The bundle builds from the pinned downloads and compiles ahead.
 - The bundled Python starts with a bare environment: no Python on the path, and the PC-wide Python settings pointed at nonsense. It loads code only from `Helper`, finds Windows' certificates for secure connections, and loads the SDK and the game's Claude route.
-- The repository's conversation, case and provider tests (144 today, none skipped) pass on the bundled copy of the code, run by the bundled Python 3.14.
+- The repository's conversation, case and provider tests (143 of today's 144, none skipped; the one left out compares a studio document that is not in the bundle) pass on the bundled copy of the code, run by the bundled Python 3.14.
 - `Play Nocturne.cmd` beside a stand-in game laid out as Unreal lays one out (a starter that hands over to the real program), in a folder whose name has spaces, brackets and an accent: the stand-in is handed the port, gets answers for as long as it runs, and the helper is gone once it has closed.
 - Every bundled library's licence text is in `Helper\licenses`.
 
