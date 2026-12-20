@@ -240,6 +240,8 @@ def settings_door(path: str, q: dict, text: str) -> str:
         if q.get("dir") not in ("-1", "1"):
             raise ValueError("dir must be -1 or 1")
         return st.step(q.get("key", ""), int(q["dir"]))
+    if path == "/bp/settings/set":
+        return st.choose(q.get("key", ""), q.get("value", ""))
     if path == "/bp/settings/keep":
         return st.keep(q.get("yes") == "1")
     if path == "/bp/settings/reset":
@@ -341,9 +343,13 @@ class Handler(BaseHTTPRequestHandler):
                 return self._text(PROVIDER_NAME)
             if url.path == "/bp/settings" or url.path.startswith("/bp/settings/"):
                 if url.path in ("/bp/settings/step", "/bp/settings/keep", "/bp/settings/reset", "/bp/settings/bind",
-                                "/bp/settings/screen", "/bp/settings/bench") and self.command != "POST":
+                                "/bp/settings/screen", "/bp/settings/bench", "/bp/settings/set") and self.command != "POST":
                     return self._text("use POST", 405)
                 return self._text(settings_door(url.path, q, text))
+            if url.path == "/bp/listen" or url.path.startswith("/bp/listen/"):      # the player's microphone (tools/suspect_ear)
+                from tools import suspect_ear
+                from tools.suspect_ear import door as ear_door
+                return self._text(ear_door.door(suspect_ear.ear(settings()), url.path, q, self.command))
             if url.path in ("/bp/save", "/bp/continue"):
                 return self._text(save_door(url.path, q, self.command))
             if url.path == "/bp/clock":
@@ -457,7 +463,8 @@ class Handler(BaseHTTPRequestHandler):
         if not self._trusted():
             return
         url = urlparse(self.path)
-        if url.path in BP_READS + ("/bp/poll", "/bp/services", "/bp/ai", "/bp/local", "/bp/who", "/bp/settings", "/bp/settings/apply", "/bp/save"):      # reads only; the rest need POST
+        if url.path in BP_READS + ("/bp/poll", "/bp/services", "/bp/ai", "/bp/local", "/bp/who", "/bp/settings", "/bp/settings/apply", "/bp/save",
+                        "/bp/listen", "/bp/listen/poll", "/bp/listen/check"):      # reads only; the rest need POST
             return self._bp(url, b"")
         if url.path.startswith("/bp/"):
             return self._text("use POST", 405)

@@ -49,6 +49,7 @@ LICENCES = {
     "PSF License": (False, False, "https://docs.python.org/3/license.html"),
     "MIT": (False, False, "https://opensource.org/license/mit"),
     "Apache-2.0": (False, False, "https://www.apache.org/licenses/LICENSE-2.0"),
+    "BSD-3-Clause": (False, False, "https://opensource.org/license/bsd-3-clause"),
     "MIT, BSD-3-Clause, Apache-2.0 or PSF-2.0 (each named in Helper/manifest.json)":
         (False, False, "full texts in the Helper/licenses folder beside the game"),
 }
