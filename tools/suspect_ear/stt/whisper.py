@@ -57,6 +57,16 @@ class WhisperRecogniser(Recogniser):
         return {"encoder": f / f"{self.model}-encoder.int8.onnx", "decoder": f / f"{self.model}-decoder.int8.onnx",
                 "tokens": f / f"{self.model}-tokens.txt"}
 
+    def present(self) -> bool:
+        import importlib.util
+        use_local_packages()
+        try:
+            if importlib.util.find_spec("sherpa_onnx") is None:
+                return False
+        except Exception:
+            return False
+        return all(p.is_file() for p in self.files().values())
+
     def warm(self) -> None:
         with self.lock:
             if self.rec is not None:

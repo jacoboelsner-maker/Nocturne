@@ -24,6 +24,10 @@ class Recogniser:
     def warm(self) -> None:
         """Load now, so the first question does not wait. Raises EarError if it cannot work."""
 
+    def present(self) -> bool:
+        """A quick look, with nothing loaded: is everything this recogniser needs on this PC?"""
+        return True
+
     def hear(self, pcm: bytes) -> Heard:
         """The words in 16 kHz, one-channel, 16-bit sound."""
         raise NotImplementedError

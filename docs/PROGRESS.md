@@ -621,6 +621,17 @@ A dated log of every work session.
 - PC queue: SPEAKING.md section 9 (EAR-3, EAR-4).
 - Reviewer pass (approve with fixes), applied: the microphone is never closed under the lock or from its own sound thread; a new interview starts with no old events, and words worked out after an interview ended are dropped; a check begun again cannot get the old check's verdict; the helper lets the microphone go if the game stops asking for six seconds; one early job at a time. Guide corrected where it promised more than the code does (other model sizes are by hand; packages pinned by version, task EAR-8). The decision is D47: D42 was taken on main.
 
+## 2026-12-20 — Cloud thread: bug hunt across the whole game, part 1 (the helper and the story data)
+
+- A whole-codebase read for correctness: the helper's routes, saving, the clock, settings, the case data, the graphs, the packaged helper. Saving, the clock, settings and the bundle came out clean. Six real bugs in the helper and the story, fixed here with tests (`tests/test_bug_hunt.py`):
+- Saying nothing at 06:00 earned the "name someone" achievement. It no longer does.
+- A first "Not enough" showed the final epilogue card ("By autumn he is running Casa Vale") while a second accusation was still allowed. It now shows the story's own line: "You may say it once more before dawn."
+- The game's door for the accusation (`/bp/accuse`) could not carry notebook lines laid beside the words; it takes `&attached=` now. The accusation screen does not send it yet (PC queue).
+- A suspect's first story could be written into the notebook after they had taken it back (Lucia, after admitting the study, could still add "She did not see Arturo after dinner"). Lucia's and Nico's first stories are now written only until their first layer breaks (Enzo's is left as the benchmark work set it: the guard stops his old story after E1, and its pattern does not match his new one). The softlock test says why this closes no door, and no achievement asks for those lines.
+- Nico said "the crickets have stopped" from 03:00 while they play until dawn. He says they have gone thin.
+- The two notebook lists gave different "Ask about" lines: `/bp/entries` showed them without the story's conditions (the lighter's line named "the flare you saw" before Lucia had spoken of it). Both lists now use one rule, and a contradiction shows whom to put it to in both.
+- **Not proven:** on stand-in models only, as before. Judgment calls left for the director are in the pull request.
+
 ## 2026-12-20 — Cloud thread: the grey before dawn lifts (M6-P2, D43, after the PC's first look)
 
 - The PC saw it: at clock 395 (05:45) the grey grade only took colour out, the sky stayed black and the terrace read darker than at 23:10. Cause: the moon is the sky atmosphere's only light and the data dimmed it from 1.0 to 0.5 lux over the last hour, and the grey grade had no lift.
@@ -643,3 +654,8 @@ A dated log of every work session.
 - **Not proven:** no frame time has been measured, so it is not known whether frames dip while a suspect answers. The screen-rate reading uses a Windows call that has not run on the PC. The game's 4 GB share and the two smaller models' memory are estimates; neither smaller model has been run. Nothing here ran in Unreal, on a graphics card or against a real model. Not built, because the measurements did not call for it: a shader cache built ahead, and changes to the quality presets. The helper's calls from the game were already not waited for.
 
 - The launcher turns the frame record on by default for now (`tools/release/helper_launch.py`, marked REMOVE BEFORE RELEASE), so Jacob's next play gives frames while a suspect answers. Frame counter proven in the Shipping game at the title: 164.1 frames per second over 56 seconds.
+## 2026-12-20 — Cloud thread: when speaking cannot work on a PC (after the PC's first run of EAR-3)
+- The PC found two things with the recogniser not installed: the interview's line showed the developer's sentence with the install command, and the headset card still opened.
+- Now the helper looks for the recogniser's files at the first status call and knows at once (`Recogniser.present`). The player is told "You can type your questions." and nothing more; the reason and the command go to the helper's console (`Ear.detail`). A microphone that will not open is told plainly too.
+- `MaybeMicCheck` opens the headset card on the way that will be used (field 1), not the way chosen (field 2), so no card when the recogniser is missing or no microphone is found. **The PC must apply `bp_detective_ui.dsl` again.**
+- Built on the PC's branch (interview lines ordered without `insert_child_at`). Three new tests; 46 in `tests/test_suspect_ear.py`.

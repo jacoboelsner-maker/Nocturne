@@ -38,6 +38,8 @@ CHECK_SPEAK_MS = 12000
 CHECK_LINE = "Good evening. I have a few questions."
 KEEP_HEARD = 16
 
+TYPED_LINE = "You can type your questions."     # all the player is told when speech is not set up on this PC
+
 VERDICTS = {
     "good": "Clear. They will hear you.",
     "unclear": "Heard, but not word for word. Try once more, a little closer to the microphone.",
@@ -45,6 +47,7 @@ VERDICTS = {
     "loud": "Too loud: the sound is breaking up. Move the microphone a little away from your mouth.",
     "noisy": "The room is noisy. Holding a key to speak will work better here.",
     "silent": "Nothing was heard. Check that this is the right microphone and that it is not muted.",
+    "shut": "The microphone could not be opened. You can type your questions instead.",
     "nomic": "No microphone was found on this PC. You can type your questions instead.",
     "noengine": "Speech is not set up on this PC yet. You can type your questions instead.",
 }
@@ -115,6 +118,7 @@ class Ear:
         self.events: list = []
         self.heard: OrderedDict = OrderedDict()
         self.problem = ""               # why speaking is not possible, in words for the player
+        self.detail = ""                # the same for a developer: console only, never on screen
         self.engine = "unknown"         # unknown, loading, ready, missing
         self.baseline = tone.Baseline(settings.kept.get("voice_db"))
         self.early = None               # words being worked out during a pause: {"voiced", "done", "result"}
@@ -149,19 +153,32 @@ class Ear:
             self.engine = "loading"
             if self.recogniser is None:
                 self.recogniser = stt.make()
+            try:
+                there = self.recogniser.present()       # a quick look, so the game knows at once and shows no headset card
+            except Exception:
+                there = True
+            if not there:
+                self._missing("the speech recogniser or its model is not in ear_models (run: python -m tools.suspect_ear.install)")
+                return
 
         def load():
             try:
                 self.recogniser.warm()
                 self.engine = "ready"
             except EarError as e:
-                self.engine, self.problem = "missing", str(e)
+                self._missing(str(e))
             except Exception as e:
-                self.engine, self.problem = "missing", f"The speech recogniser failed to start: {type(e).__name__}"
+                self._missing(f"The speech recogniser failed to start: {type(e).__name__}")
         if self.threaded:
             threading.Thread(target=load, daemon=True).start()
         else:
             load()
+
+    def _missing(self, detail: str) -> None:
+        """Speaking cannot work on this PC. The player is told plainly and types; the reason, with the
+        command that mends it, is for whoever reads the helper's console and never reaches the screen."""
+        self.engine, self.problem, self.detail = "missing", TYPED_LINE, detail
+        print(f"[ear] speaking is off: {detail}", flush=True)
 
     def way(self, found: list | None = None) -> str:
         """How questions can be put right now: the chosen way, or "type" when speaking cannot work."""
@@ -198,7 +215,8 @@ class Ear:
             self.mic = self._mic_class(self.on_frame, self._device_id(found))
             return True
         except EarError as e:
-            self.problem = str(e)
+            self.problem = VERDICTS["shut"]         # the reason is for the console, not the screen
+            print(f"[ear] {e}", flush=True)
             return False
 
     def _shut_mic(self) -> None:
@@ -368,7 +386,7 @@ class Ear:
                 event = self._heard(utt, got, partial)
             except EarError as e:
                 if e.setup:
-                    self.engine, self.problem = "missing", str(e)
+                    self._missing(str(e))
                 event = {"type": "problem", "title": "Your words could not be made out", "message": "Say it again, or type it."}
             except Exception as e:
                 print(f"[ear] failed: {type(e).__name__}", flush=True)      # the type only, never the words
