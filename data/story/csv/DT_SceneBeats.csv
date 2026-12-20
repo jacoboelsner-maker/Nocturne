@@ -34,7 +34,7 @@ OPEN_310,OPENING,31,card,,,,,,,,canon,23:10
 OPEN_320,OPENING,32,stage,,,,,,,,canon,The hall. Enzo turns the key in the study door and puts it in his pocket. Nobody says anything about any other way in.
 OPEN_330,OPENING,33,sound,,,,,,,,canon,[A key turns in a lock]
 OPEN_340,OPENING,34,line,enzo,calm,small_smile,,,,,canon,There. The police will want it as it was. The key stays with me until they ask for it.
-OPEN_350,OPENING,35,line,nico,defensive,half_rise,,,,,canon,What police? There is no telephone. The launch is in Capri with the staff.
+OPEN_350,OPENING,35,line,nico,defensive,step_forward,,,,,canon,What police? There is no telephone. The launch is in Capri with the staff.
 OPEN_360,OPENING,36,caption,,,,,,,,proposed,The radio-telephone in the boathouse raises Capri at the third attempt. The Carabinieri will put out at first light. Ten past six.
 OPEN_370,OPENING,37,line,lucia,guarded,glance_terrace,,,,,canon,"Madonna. Until dawn, then. I shall wait in the parlor, where there is light."
 OPEN_380,OPENING,38,line,enzo,warm,turn_lighter,,,,,canon,"My dear Detective. Arturo dealt you the Inspector tonight, and the poor man has died inside his own game. Play it properly until dawn. He'd have liked that."
@@ -56,7 +56,7 @@ LAST_030,DAWN_LAST_CALL,3,caption,,,,,,,,proposed,"Six o'clock. There is a launc
 LAST_040,DAWN_LAST_CALL,4,line,enzo,calm,turn_lighter,,,,,proposed,"The Carabinieri are on the water, my dear Detective. If you have something to say, say it properly. In front of everyone. That's how Arturo's game ends."
 GATH_010,ACCUSATION_GATHER,1,stage,,,,,,,,canon,"The parlor. Lucia on the sofa, Nico on the edge of a card chair, Enzo in the armchair by the lamp. A locked-off wide shot, then each face."
 GATH_020,ACCUSATION_GATHER,2,caption,,,,,,,,canon,You ask the three of them to sit.
-GATH_030,ACCUSATION_GATHER,3,line,lucia,guarded,turn_glass,,,,,canon,"All of us in one room, and nobody acting. Arturo would have hated it."
+GATH_030,ACCUSATION_GATHER,3,line,lucia,guarded,smooth_gown,,,,,canon,"All of us in one room, and nobody acting. Arturo would have hated it."
 GATH_040,ACCUSATION_GATHER,4,line,nico,defensive,rub_fingertips,,,,,canon,"Say it. Whatever it is, say it."
 GATH_050,ACCUSATION_GATHER,5,line,enzo,warm,open_hand,,,,,canon,"The floor is yours, my dear Detective. Name your Assassin, and tell us how, when and why. That is how he always ended it."
 TRUTH_010,ENDING_THE_TRUTH,1,stage,,,,,,,,canon,Enzo has heard it out without moving. The lighter has stopped turning in his hand. Three seconds of nothing. Slow push in.
@@ -86,7 +86,7 @@ NOTYET_010,ENDING_NOT_ENOUGH_RETRY,1,stage,,,,,,,,canon,Enzo waits until the det
 NOTYET_020,ENDING_NOT_ENOUGH_RETRY,2,line,enzo,warm,small_smile,,,,,canon,My dear Detective. I am the Assassin. Arturo dealt me the card himself. Of course his game points at me; it was built to.
 NOTYET_030,ENDING_NOT_ENOUGH_RETRY,3,line,enzo,calm,turn_lighter,,,,,canon,"You have given us a feeling, and I do not blame you for it. It has been a cruel night. But a feeling is not an account. It does not balance."
 NOTYET_040,ENDING_NOT_ENOUGH_RETRY,4,line,lucia,guarded,quick_smile,,,,,canon,"That was a first reading, Detective. Not a performance."
-NOTYET_050,ENDING_NOT_ENOUGH_RETRY,5,line,nico,defensive,half_rise,,,,,canon,You can't hang a man on that. You can't hang anybody on that.
+NOTYET_050,ENDING_NOT_ENOUGH_RETRY,5,line,nico,defensive,step_forward,,,,,canon,You can't hang a man on that. You can't hang anybody on that.
 NOTYET_060,ENDING_NOT_ENOUGH_RETRY,6,line,enzo,warm,open_hand,,,,,canon,"Pazienza. The night is not over. Bring me the how, the when and the why, and I shall listen as carefully as I did just now."
 NOTYET_070,ENDING_NOT_ENOUGH_RETRY,7,caption,,,,,,,,canon,Not enough. You may say it once more before dawn.
 NOT_010,ENDING_NOT_ENOUGH,1,stage,,,,,,,,canon,Enzo hears it out a second time with the same courtesy. Lucia looks at the terrace doors. Nico looks at the floor.
@@ -99,12 +99,12 @@ SILENT_020,ENDING_SILENCE,2,line,enzo,warm,small_smile,,,,,proposed,"No? Then we
 WL_010,ENDING_WRONG_LUCIA,1,stage,,,,,,,,canon,Lucia does not move. The smile goes. Her hand comes down from her earring to her lap.
 WL_020,ENDING_WRONG_LUCIA,2,line,lucia,cold,lower_hand,,,,,canon,"So. The widow did it. Arturo wrote me that part for a joke, Detective, and you are the first person to believe it."
 WL_030,ENDING_WRONG_LUCIA,3,line,lucia,cold,level_stare,,,,,canon,"I did not hurt him. I shall say so to you, to the Carabinieri, and to every photographer in Naples, and it will change nothing. Yours is the better story."
-WL_040,ENDING_WRONG_LUCIA,4,line,nico,angry,half_rise,,,,,canon,"Her? No. No, no. She smells of tuberose and debts. Not of this."
+WL_040,ENDING_WRONG_LUCIA,4,line,nico,angry,step_forward,,,,,canon,"Her? No. No, no. She smells of tuberose and debts. Not of this."
 WL_050,ENDING_WRONG_LUCIA,5,line,enzo,warm,open_hand,,,,,canon,"Lucia, my dear, say nothing more until you have an advocate. I shall find you one. She has had a hard year, Detective. I did try to help."
 WL_060,ENDING_WRONG_LUCIA,6,line,lucia,guarded,look_away,,lucia:L3,,,canon,"Thank you, Enzo. You have always been generous to me."
 WL_061,ENDING_WRONG_LUCIA,7,line,lucia,afraid,still,lucia:L3,,,,canon,"Yes, Enzo. You have always been very patient with me."
 WN_010,ENDING_WRONG_NICO,1,stage,,,,,,,,canon,Nico is on his feet before the detective has finished. Then the colour goes out of him and he sits.
-WN_020,ENDING_WRONG_NICO,2,line,nico,furious,half_rise,,,,,canon,"Me? Me? Maronna mia. Because I shouted? Because he took my name off my own work? I shout, Detective. All my life, that is all I have ever done."
+WN_020,ENDING_WRONG_NICO,2,line,nico,furious,step_forward,,,,,canon,"Me? Me? Maronna mia. Because I shouted? Because he took my name off my own work? I shout, Detective. All my life, that is all I have ever done."
 WN_030,ENDING_WRONG_NICO,3,line,nico,afraid,meet_eyes,,,,,canon,I did not touch him. Look at my hands. They smell of iris and cheap tobacco. That is all that is on them.
 WN_040,ENDING_WRONG_NICO,4,line,lucia,cold,level_stare,,,,,canon,"A sweet, angry boy with the best nose in Italy. You have cast the easy part, Detective."
 WN_050,ENDING_WRONG_NICO,5,line,enzo,warm,open_hand,,,,,canon,"He has a temper, and tonight Arturo gave him a reason. I am sorry to have been right. Nico, you shall have an advocate. I shall see to the account myself."

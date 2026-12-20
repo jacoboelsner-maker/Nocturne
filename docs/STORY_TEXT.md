@@ -472,7 +472,7 @@ Scripted, not improvised. The detective never speaks: their thoughts are noteboo
 - *Stage: The hall. Enzo turns the key in the study door and puts it in his pocket. Nobody says anything about any other way in.*
 - Sound: [A key turns in a lock]
 - **Enzo** [calm, small_smile]: There. The police will want it as it was. The key stays with me until they ask for it.
-- **Nico** [defensive, half_rise]: What police? There is no telephone. The launch is in Capri with the staff.
+- **Nico** [defensive, step_forward]: What police? There is no telephone. The launch is in Capri with the staff.
 - Caption: The radio-telephone in the boathouse raises Capri at the third attempt. The Carabinieri will put out at first light. Ten past six. *(PROPOSED)*
 - **Lucia** [guarded, glance_terrace]: Madonna. Until dawn, then. I shall wait in the parlor, where there is light.
 - **Enzo** [warm, turn_lighter]: My dear Detective. Arturo dealt you the Inspector tonight, and the poor man has died inside his own game. Play it properly until dawn. He'd have liked that.
@@ -514,7 +514,7 @@ Scripted, not improvised. The detective never speaks: their thoughts are noteboo
 
 - *Stage: The parlor. Lucia on the sofa, Nico on the edge of a card chair, Enzo in the armchair by the lamp. A locked-off wide shot, then each face.*
 - Caption: You ask the three of them to sit.
-- **Lucia** [guarded, turn_glass]: All of us in one room, and nobody acting. Arturo would have hated it.
+- **Lucia** [guarded, smooth_gown]: All of us in one room, and nobody acting. Arturo would have hated it.
 - **Nico** [defensive, rub_fingertips]: Say it. Whatever it is, say it.
 - **Enzo** [warm, open_hand]: The floor is yours, my dear Detective. Name your Assassin, and tell us how, when and why. That is how he always ended it.
 
@@ -559,7 +559,7 @@ Scripted, not improvised. The detective never speaks: their thoughts are noteboo
 - **Enzo** [warm, small_smile]: My dear Detective. I am the Assassin. Arturo dealt me the card himself. Of course his game points at me; it was built to.
 - **Enzo** [calm, turn_lighter]: You have given us a feeling, and I do not blame you for it. It has been a cruel night. But a feeling is not an account. It does not balance.
 - **Lucia** [guarded, quick_smile]: That was a first reading, Detective. Not a performance.
-- **Nico** [defensive, half_rise]: You can't hang a man on that. You can't hang anybody on that.
+- **Nico** [defensive, step_forward]: You can't hang a man on that. You can't hang anybody on that.
 - **Enzo** [warm, open_hand]: Pazienza. The night is not over. Bring me the how, the when and the why, and I shall listen as carefully as I did just now.
 - Caption: Not enough. You may say it once more before dawn.
 
@@ -587,7 +587,7 @@ Scripted, not improvised. The detective never speaks: their thoughts are noteboo
 - *Stage: Lucia does not move. The smile goes. Her hand comes down from her earring to her lap.*
 - **Lucia** [cold, lower_hand]: So. The widow did it. Arturo wrote me that part for a joke, Detective, and you are the first person to believe it.
 - **Lucia** [cold, level_stare]: I did not hurt him. I shall say so to you, to the Carabinieri, and to every photographer in Naples, and it will change nothing. Yours is the better story.
-- **Nico** [angry, half_rise]: Her? No. No, no. She smells of tuberose and debts. Not of this.
+- **Nico** [angry, step_forward]: Her? No. No, no. She smells of tuberose and debts. Not of this.
 - **Enzo** [warm, open_hand]: Lucia, my dear, say nothing more until you have an advocate. I shall find you one. She has had a hard year, Detective. I did try to help.
 - **Lucia** [guarded, look_away]: Thank you, Enzo. You have always been generous to me. *(not if lucia:L3)*
 - **Lucia** [afraid, still]: Yes, Enzo. You have always been very patient with me. *(only if lucia:L3)*
@@ -597,7 +597,7 @@ Scripted, not improvised. The detective never speaks: their thoughts are noteboo
 *Plays when:* Verdict: the player accused Nico.
 
 - *Stage: Nico is on his feet before the detective has finished. Then the colour goes out of him and he sits.*
-- **Nico** [furious, half_rise]: Me? Me? Maronna mia. Because I shouted? Because he took my name off my own work? I shout, Detective. All my life, that is all I have ever done.
+- **Nico** [furious, step_forward]: Me? Me? Maronna mia. Because I shouted? Because he took my name off my own work? I shout, Detective. All my life, that is all I have ever done.
 - **Nico** [afraid, meet_eyes]: I did not touch him. Look at my hands. They smell of iris and cheap tobacco. That is all that is on them.
 - **Lucia** [cold, level_stare]: A sweet, angry boy with the best nose in Italy. You have cast the easy part, Detective.
 - **Enzo** [warm, open_hand]: He has a temper, and tonight Arturo gave him a reason. I am sorry to have been right. Nico, you shall have an advocate. I shall see to the account myself.
@@ -649,7 +649,7 @@ Said outside an interview. Written, so they play with no wait. None carries a cl
 
 - `LUCIA_A01` [amused, half_smile] Detective. Come and sit. I promise to be only a little difficult.
 - `LUCIA_A02` [amused, tilt_head] You again. Good. I was beginning to hear the clock.
-- `LUCIA_A03` [amused, turn_glass] Ask, Detective. I have been questioned by worse men in better light.
+- `LUCIA_A03` [amused, smooth_gown] Ask, Detective. I have been questioned by worse men in better light.
 - `LUCIA_A04` [warm, half_smile] Sit where the lamp is kind to both of us.
 - `LUCIA_A05` [cold, level_stare] No more scenes, Detective. Ask me plainly and I shall answer plainly. *(only if lucia:L1; not if lucia:L3)*
 - `LUCIA_A06` [ashamed, look_away] You have my letter and you have my debts. What is left for you to ask, Detective? The costume? *(only if lucia:L2; not if lucia:L3)*
@@ -661,14 +661,14 @@ Said outside an interview. Written, so they play with no wait. None carries a cl
 **When the detective passes**
 
 - `LUCIA_P01` [grieving, look_away] Seven summers. He always got up.
-- `LUCIA_P02` [calm, turn_glass] Madonna, this heat. Even the sea is holding its breath.
+- `LUCIA_P02` [calm, smooth_gown] Madonna, this heat. Even the sea is holding its breath.
 - `LUCIA_P03` [grieving, still] The widow. Arturo, caro, you might have asked me first.
 - `LUCIA_P04` [afraid, glance_door] Do not be long, Detective. This room has got smaller. *(only if lucia:L3)*
 
 **When the detective says nothing**
 
 - `LUCIA_S01` [amused, tilt_head] You are staring, Detective. In my day one bought a ticket.
-- `LUCIA_S02` [calm, turn_glass] Take your time. I have been lit worse and kept waiting longer.
+- `LUCIA_S02` [calm, smooth_gown] Take your time. I have been lit worse and kept waiting longer.
 - `LUCIA_S03` [afraid, still] Say something. I do not like it quiet tonight. *(only if lucia:L3)*
 
 **When the detective leaves**
@@ -686,7 +686,7 @@ Said outside an interview. Written, so they play with no wait. None carries a cl
 - `NICO_A03` [bitter, bite_nail] Uè, Ispettore. I'm here. Where would I go? I can't swim to Naples. *(not if nico:N1)*
 - `NICO_A04` [calm, lean_in] Quick, then. I think better when I talk.
 - `NICO_A05` [defensive, rub_fingertips] You have the letter, Detective. You have read it. So don't look at me as if you were still guessing. *(only if nico:N1; not if nico:N2)*
-- `NICO_A06` [afraid, hands_on_knees] Detective. Sit. I keep hearing that chair. *(only if nico:N2)*
+- `NICO_A06` [afraid, hands_still] Detective. Sit. I keep hearing that chair. *(only if nico:N2)*
 - `NICO_A07` [shaken, meet_eyes] A gentleman. There must be a reason, Detective. There must be. *(only if nico:N3)*
 - `NICO_A08` [shaken, look_floor] Midnight. He should be up and bowing by now. Gesù. *(from 00:00 to 01:00)*
 - `NICO_A09` [calm, sniff_air] The crickets have stopped. You notice? The whole island smells of wet stone now. *(from 03:00)*
@@ -701,9 +701,9 @@ Said outside an interview. Written, so they play with no wait. None carries a cl
 
 **When the detective says nothing**
 
-- `NICO_S01` [defensive, half_rise] What? Say it. Don't stand there measuring me.
+- `NICO_S01` [defensive, step_forward] What? Say it. Don't stand there measuring me.
 - `NICO_S02` [calm, sniff_air] You're thinking. I can almost smell it. Go on.
-- `NICO_S03` [afraid, hands_on_knees] Don't go quiet on me, Detective. Not tonight. *(only if nico:N2)*
+- `NICO_S03` [afraid, hands_still] Don't go quiet on me, Detective. Not tonight. *(only if nico:N2)*
 
 **When the detective leaves**
 

@@ -52,7 +52,7 @@ for i, (x, y, top) in enumerate(ARM):
     prev = (x, y)
 
 # Held back: the jetty, Capri and their marks are built only when BUILD_JETTY_SET is True (vista_values.py).
-# Nobody has decided that the jetty is ever shown (ROOMS.md section 4, open call 7), and none of it is seen from the three rooms.
+# The jetty is not shown (director's staging decision, ROOMS.md section 4, item 7), and none of it is seen from the three rooms.
 if BUILD_JETTY_SET:
     # ---------- 4. the jetty: where the detective stood at 22:45, and where the police launch ties up at dawn ----------
     # Local +X runs out to sea (south). With yaw 90, local +Y is WEST and local -Y is EAST.
