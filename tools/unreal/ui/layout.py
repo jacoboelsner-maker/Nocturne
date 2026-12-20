@@ -146,7 +146,20 @@ def title():
             text("Over", "Capri  ·  18 August 1962", "caps"),
             text("Name", "NOCTURNE", "title", pad=[0, 14, 0, 0]),
             rule("Rule", size=[560, 1], pad=[0, 30, 0, 26], h="left"),
+            # Shown only when a night was left unfinished (tools/suspect_brain/saves.py). The line beside it is the helper's.
+            border("ContinueRow",
+                hbox("ContinueBox", button("BtnContinue", "Continue the night", "menu"),
+                     text("SaveLine", "", "small", var=True, v="center")),
+                var=True, hidden=True, h="left"),
             button("BtnBegin", "Begin the night", "menu", h="left"),
+            # Begin, with a night already kept: asked once, in place, before anything is written over.
+            border("NewNight",
+                vbox("NewNightBox",
+                    text("NewNightText", "Begin a new night? The night you left will be written over.", "body", wrap=True, pad=[0, 0, 0, 14]),
+                    hbox("NewNightButtons", button("BtnNewNight", "Begin a new night", "plain"),
+                         button("BtnKeepNight", "Keep the night I left", "quiet", pad=[10, 0, 0, 0], v="center")),
+                    width=640),
+                color="#0E1A3ACC", pad=[24, 18, 24, 18], line=["rule", 1], var=True, hidden=True, h="left"),
             hbox("AiRow", button("BtnAI", "AI service", "menu"),
                  text("AiLine", "", "small", var=True, v="center"), h="left"),
             button("BtnSettings", "Settings", "menu", h="left"),
@@ -164,6 +177,8 @@ def pause():
             button("BtnAI", "AI service", "menu", h="left"),
             button("BtnSettings", "Settings", "menu", h="left"),
             button("BtnTitle", "Return to the title", "menu", h="left"),
+            # "The night is kept as you go": set by BP_Detective.OnSaved once the helper has written it.
+            text("SaveLine", "", "small", var=True, pad=[0, 22, 0, 0]),
             anchor=[0, 0.5, 0, 0.5], align=[0, 0.5], pos=[150, 0], auto=True),
         shade="shade_light")
 
@@ -403,7 +418,8 @@ def credits_screen():
             color="paper", pad=[60, 44, 60, 36], anchor=[0.5, 0.5, 0.5, 0.5], align=[0.5, 0.5], pos=[0, 0], size=[1180, 900]))
 
 SCREENS = {
-    "WBP_Title": {"tree": title(), "zorder": 5, "graph": "wbp_title.dsl", "variables": {"Request": "object:Object", "bReady": "Boolean"}},
+    "WBP_Title": {"tree": title(), "zorder": 5, "graph": "wbp_title.dsl",
+                  "variables": {"Request": "object:Object", "bReady": "Boolean", "SaveRequest": "object:Object", "bHasSave": "Boolean"}},
     "WBP_Pause": {"tree": pause(), "zorder": 8, "graph": "wbp_pause.dsl", "variables": {}},
     "WBP_Ending": {"tree": ending(), "zorder": 30, "graph": "wbp_ending.dsl", "variables": {}},
     "WBP_Settings": {"tree": settings_screen(), "zorder": 12, "graph": "wbp_settings.dsl",
@@ -418,7 +434,11 @@ BLUEPRINTS = {       # graph files for Blueprints that are not widgets, and the 
     BP + "/BP_Detective": {"graph": "bp_detective_ui.dsl",
                            "variables": {"TitleScreen": "object:UserWidget", "PauseScreen": "object:UserWidget",
                                          "SettingsRequest": "object:Object", "LastSetting": "String",
-                                         "HintRequest": "object:Object"}},
+                                         "HintRequest": "object:Object",
+                                         "SaveRequest": "object:Object", "ContinueRequest": "object:Object"}},
+    # The saved night (docs/release/SAVE_GAME.md): the time of night lives here, so whatever moves the clock and
+    # whatever saves it agree on one number. Minutes since 23:10.
+    BP + "/BP_NocturneGameMode": {"graph": "bp_gamemode_save.dsl", "variables": {"NightMinutes": "Float"}},
 }
 
 # ----------------------------------------------------------------------------- existing screens (style_ui.py)

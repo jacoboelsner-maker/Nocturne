@@ -60,7 +60,7 @@ Shown over the live parlor when the game starts. "Capri · 18 August 1962", NOCT
 - **Begin the night:** the title goes away and the player is standing in the parlor. If no key is saved, the key screen opens first (AI_KEY_SETUP.md section 1). It can be closed without a key.
 - **AI service:** opens the key screen over the title. Closing it returns to the title.
 - **Leave:** quits.
-- There is no Continue. The game cannot save yet; see section 7.
+- **Continue the night:** shown above Begin only when a night was left unfinished, with one small line beside it ("Nine lines in the notebook. Left on Sunday 20 December."). It puts the player back where they stood. With a night kept, Begin asks once, in place: "Begin a new night? The night you left will be written over." (`docs/release/SAVE_GAME.md`; not yet run in the editor.)
 
 ### 4.2 AI key (frame 02) — exists, restyled
 An ivory card on the dimmed villa. Today's working screen has a drop-down for the service, one hidden key box, "Test and save" and "Close"; it tests a key before saving and shows the result on one status line.
@@ -142,7 +142,7 @@ Five cards: The truth, Enough, Not enough, and The wrong person twice. The words
 **The ending card (frames 15 and 16), scripted as a new screen, `WBP_Ending`.** Opened by `WBP_Accusation` when the verdict arrives. Full screen on near-black: the ending's title in end-title type, a rule, its text in italic, "Fine" (not shown while a retry is left), then "Make your case once more" (shown only when the brain says a retry is left, which is after a first Not enough) and "Return to the title" (reloads the level). The gathering scene behind the card is not built: the card is on a plain dark field.
 
 ### 4.8 Pause (frame 17) — new, `WBP_Pause`
-Esc or P while walking. The villa blurs and dims. Back to the villa, Notebook, AI service, Return to the title. "Return to the title" reloads the level, which starts a new game: there is no save to lose yet, and no confirmation.
+Esc or P while walking. The villa blurs and dims. Back to the villa, Notebook, AI service, Return to the title. "Return to the title" reloads the level. The night is written as the pause menu opens, and a small line under the menu says so once it is true ("The night is kept as you go. You can leave and come back to it."), so nothing is lost and no confirmation is needed; the title then offers Continue.
 
 ## 5. What the restyle changes, screen by screen
 
@@ -174,7 +174,7 @@ In `tools/suspect_brain/bridge_ui.py`, served by `server.py`. Same format as `br
 ## 7. Open points for the director and Jacob
 
 - The four font families (section 2) are decided: D32 in DECISIONS.md.
-- **P5, saving.** A few hours of play with no way to stop and come back. A save would add "Continue" to the title and nothing else. The state already serialises (`/state`). Not built; in DECISIONS.md as a proposal because it is outside the five steps.
+- **Saving** is decided (D35) and built on the helper's side: one night, kept by itself, "Continue the night" on the title. `docs/release/SAVE_GAME.md`; its section 6 is the PC's queue.
 - **Subtitle size.** One size is specified. A size setting would be the first setting that is not the AI service; not proposed until someone asks.
 - **Notebook wording.** EVIDENCE.md's table gives each clue a notebook sentence that differs from the one in `case_data.py`. The screens show what the brain sends. The story-audio-agent should pick one.
 - **Timestamps.** STYLE.md wants each line stamped with the time. The brain has no game clock, so `/bp/entries` sends an empty time for now.
@@ -221,6 +221,10 @@ Requirements and what is built: `docs/release/SETTINGS_MENU.md` section 10. Pict
 - Routes on the plain-text door: `GET /bp/settings` (everything to show), `GET /bp/settings/apply` (everything to do, asked at start), `POST /bp/settings/step?key=&dir=`, `/keep?yes=`, `/reset?tab=`, `/bind?action=` (body: the key's name), `/screen?w=&h=`, `/bench?score=`. Answers are `set`, `note`, `cmd`, `vol`, `opt` and `confirm` lines.
 - Least sure in the editor: finding a widget by a built name (`GetWidgetFromName`), the `Tick` event as the 15-second clock, the `Float` variable `KeepLeft`, and whether each console command takes hold in a packaged game.
 - Left for the PC session: fill `BP_Detective.ApplySetting` (volumes, subtitle and text options, speeds, keys), post the desktop size and the benchmark score at start, the press-a-key capture, a brightness test picture.
+
+## 9d. The saved night (M8-P8, not yet run in the editor)
+
+`docs/release/SAVE_GAME.md`: what is kept, the three routes, the files changed (section 5) and the PC's queue with what to check (section 6). Title and pause are rebuilt once more (`ONLY = ['WBP_Title', 'WBP_Pause']`, `REPLACE = True`); `apply_graphs.ps1` now writes `bp_gamemode_save.dsl` first. The editor's brain runs with `--test` and so keeps nothing: the existing in-game tests see the title exactly as before.
 
 ## 9c. Credits screen and the three teaching lines (M8-P6, M8-P7, not yet run in the editor)
 
