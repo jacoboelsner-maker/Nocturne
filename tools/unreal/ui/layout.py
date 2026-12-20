@@ -240,7 +240,7 @@ def b(kind, label_widget, **more):          # a button and its label
 RESTYLE = {
     "WBP_Interview": {      # no panel: the face fills the screen, the words sit on a low shade
         "Panel":       {"color": "#08060EC7", "pad": [340, 26, 340, 30],
-                        "slot": {"anchor": [0, 1, 1, 1], "align": [0, 0], "offsets": [0, -360, 0, 360]}},
+                        "slot": {"anchor": [0, 1, 1, 1], "align": [0, 1], "offsets": [0, 0, 0, 360], "auto": True}},   # grows upward with a long answer
         "Notes":       {"style": "note", "just": "center", "wrap": True, "slot": {"pad": [0, 0, 0, 14], "h": "center"}},
         "SuspectName": {"style": "name", "just": "center", "slot": {"pad": [0, 0, 0, 10], "h": "center"}},
         "SuspectLine": {"style": "subtitle", "just": "center", "wrap": True, "slot": {"pad": [0, 0, 0, 22]}},
