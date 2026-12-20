@@ -58,6 +58,7 @@ Status: `todo` · `doing` · `review` · `done` · `blocked`. Each task gets a b
 | M5-P5 | Rooms beyond the parlor: design (`docs/ROOMS.md`) and editor build scripts for the lemon walk, garden steps and dinner table (D12), the service passage with the fuse cupboard, and a reference study | level-builder (cloud thread) | review | `tools/unreal/build_grounds.py`, `build_service_passage.py`, `build_study.py`, `villa_kit.py`; dry-run checks in `tests/rooms/` pass; reviewer (subagent, read-only): APPROVE WITH FIXES, fixes applied; **not yet run in Unreal**, so not done |
 
 | M5-P6 | Around the villa: the cliff, the cove and a jetty set (the alibi in the opening, the dawn launch), fishing lamps, Capri's lights (`docs/ROOMS.md` section 5); night lighting and grade per room (`docs/LIGHTING.md`) | level-builder (cloud thread) | review | `tools/unreal/build_vista.py`, `build_room_post.py`; dry-run checks pass; **not yet run in Unreal**, so not done |
+| M5-P7 | Close-up dressing pass: what the camera sees within one metre in interviews and at each piece of evidence, from free assets (`docs/CLOSEUPS.md`) | art-agent (cloud thread) | review | A list only; the three interview places in the parlor are a proposal; **nothing placed or seen in Unreal** |
 
 ## Across milestones
 | ID | Task | Owner | Status | Notes |
