@@ -20,11 +20,8 @@ For the same reason, note for Jacob: **`docs/CASE.md` is public too, and it name
 
 In rough order of how much they block.
 
-1. **The packaged game has no suspects' minds.** The conversation logic runs in a Python helper (`tools/suspect_brain`, started with `python -m tools.suspect_brain.server`). As far as this repository shows, nothing yet starts it from the game or puts it in the packaged folder, and a player's PC has no Python. Options, cheapest first:
-   - Ship Python's small "embeddable" Windows package (about 12 MB, made for exactly this, no installer) in a folder beside the game with `tools/suspect_brain`, and have the game start it hidden on launch and stop it on exit. Blueprints have no dependable way to start another program, so this needs either a tiny launcher (`Nocturne.cmd` or a shortcut that starts both) or one small engine plugin.
-   - Rewrite the helper's logic in Blueprints. Large, and loses the 150 tests.
-   - A launcher is the choice that fits D8 (no C++). It is a director decision and belongs in DECISIONS.md before M5 ends.
-2. **The Claude route needs Anthropic's SDK** bundled with that helper (`docs/AI_KEY_SETUP.md` section 8), or choosing Claude fails.
+1. **The game's Blueprints do not call the conversation helper yet.** How the helper ships is decided and built (D20, `HELPER_BUNDLE.md`): the nightly puts a `Helper` folder with its own Python beside the Shipping game, and `Play Nocturne.cmd` starts both. That is proven with a stand-in game on GitHub's Windows machines. What is left is the Unreal side: read the port from the command line, call the helper, and say one plain sentence when it does not answer. The web-call plugin question from D16 is part of it.
+2. **The Claude route's SDK is bundled** (Anthropic's SDK and 15 libraries, pinned, about 35 MB, licences included). It loads inside the bundle; no real call has been made, for want of a key.
 3. **No save or continue.** PLAN.md M8 lists it. The notebook and every admission already live in one state object in the helper (`state.py`), so saving is writing that object to a file; the player's position is the only Unreal part.
 4. **Windows will warn about an unknown publisher** when a stranger runs an unsigned `Nocturne.exe` downloaded outside a store. A store's own launcher avoids this. Signing needs a certificate, which costs money and is Jacob's to buy or skip.
 5. **The engine's prerequisites installer** is included by the packaging script (`-prereqs`), so a clean PC gets the Visual C++ runtime it needs. It asks for administrator rights once. To verify on a clean Windows account.
@@ -36,7 +33,7 @@ In rough order of how much they block.
 To be run on a second Windows account on Jacob's PC, or any other PC, with the folder from `builds\Windows-Shipping\`:
 
 1. Copy the folder to the desktop. Nothing else is installed.
-2. Double-click `Nocturne.exe`. Note every Windows prompt that appears.
+2. Double-click `Play Nocturne.cmd` (not `Nocturne.exe`: that starts the game without its suspects, D20). Note every Windows prompt that appears.
 3. The title card appears within 10 seconds (PLAN.md M7 load time).
 4. The key panel appears. Press "Play without a key": the game starts anyway (D13).
 5. Paste a key, press Test connection, then Save and begin.
