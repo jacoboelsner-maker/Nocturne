@@ -119,12 +119,13 @@ class Data(unittest.TestCase):
                 if "color" in spec:
                     self.colour_ok(spec["color"])
 
-    def test_the_interview_panel_grows_upward_with_a_long_answer(self):
+    def test_the_interview_panel_is_bottom_pinned_and_sized_by_its_content(self):
         slot = layout.RESTYLE["WBP_Interview"]["Panel"]["slot"]
         self.assertTrue(slot["auto"])                       # sized by its content, not a fixed height
         self.assertEqual(slot["anchor"], [0, 1, 1, 1])      # pinned to the bottom edge, full width
         self.assertEqual(slot["align"][1], 1)               # its bottom edge is the fixed one
         self.assertEqual(slot["offsets"][1], 0)
+        self.assertEqual((slot["offsets"][0], slot["offsets"][2]), (0, 0))      # no side margins
         self.assertTrue(layout.RESTYLE["WBP_Interview"]["SuspectLine"]["wrap"])
 
     def test_restyle_never_restyles_the_picked_row_button(self):
