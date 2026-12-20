@@ -31,7 +31,7 @@ MADE_BY = {
 # Members my graphs use that the PC session's graphs or the engine define.
 KNOWN = {"bp_detective_ui.dsl": {"Notebook", "Request", "OpenKeyScreen", "GetController", "ReceiveBeginPlay", "WatchEvidence", "InspectionCharacter"},
          "wbp_keysetup_ui.dsl": {"BtnClose"}, "wbp_title.dsl": {"Construct"}, "wbp_pause.dsl": set(),
-         "wbp_ending.dsl": set(), "wbp_credits.dsl": set(), "wbp_accusation.dsl": set(), "wbp_settings.dsl": {"Construct", "Tick"}, "wbp_notebook_ui.dsl": {"BtnAccuse", "Toggle"}}
+         "wbp_ending.dsl": set(), "wbp_credits.dsl": set(), "wbp_accusation.dsl": set(), "wbp_settings.dsl": {"Construct", "Tick"}, "wbp_notebook_ui.dsl": {"BtnAccuse", "Toggle"}, "bp_gamemode_save.dsl": set()}
 
 
 # The notebook's first widgets were made by the M4 version of create_notebook_widget.py (commit 8986845);
@@ -244,6 +244,103 @@ class SettingsScreen(unittest.TestCase):
         # opening Settings from the pause menu must not resume the game (S-2)
         pause = (UI / "graphs" / "wbp_pause.dsl").read_text(encoding="utf-8")
         self.assertNotIn("Resume", pause.split("`self.BtnSettings.OnClicked`")[1])
+
+
+class SavedNight(unittest.TestCase):
+    """The game's side of the saved night (docs/release/SAVE_GAME.md): the screens and graphs ask the helper for what
+    tools/suspect_brain/saves.py really answers. Not run in Unreal; tests/test_saves.py proves the helper's side."""
+    def setUp(self):
+        self.g = lambda f: (UI / "graphs" / f).read_text(encoding="utf-8")
+        self.screens = layout.build()["screens"]
+        self.title = {n["name"]: n for n in walk(self.screens["WBP_Title"]["tree"])}
+
+    def test_continue_is_hidden_until_the_helper_says_there_is_a_night(self):
+        self.assertTrue(self.title["ContinueRow"]["hidden"] and self.title["ContinueRow"]["var"])
+        self.assertTrue(self.title["NewNight"]["hidden"] and self.title["NewNight"]["var"])
+        self.assertEqual(self.title["BtnContinueLabel"]["text"], "Continue the night")
+        block = [k["name"] for k in self.title["Block"]["children"]]
+        self.assertLess(block.index("ContinueRow"), block.index("BtnBegin"))          # the night that was left comes first
+        title = self.g("wbp_title.dsl")
+        shown = title.split("(event `OnSave`")[1].split("(event ")[0]
+        self.assertIn('"1"', shown)
+        self.assertIn('(`Widget.SetVisibility` (`self.ContinueRow`) "Visible")', shown)
+        self.assertEqual(title.count("`self.ContinueRow`"), 1)                        # nothing else ever shows it
+
+    def test_begin_asks_before_a_kept_night_is_written_over_and_only_then(self):
+        title = self.g("wbp_title.dsl")
+        begin = title.split("(event `self.BtnBegin.OnClicked`")[1].split("(event ")[0]
+        self.assertRegex(begin, r"\(if \(`self\.bHasSave`\)\s+\(`Widget\.SetVisibility` \(`self\.NewNight`\) \"Visible\"\)\s+\(else\s+\(`self\.Begin`\)")
+        self.assertIn("(event `self.BtnNewNight.OnClicked`\n  (`self.Begin`))", title)
+        self.assertIn('(event `self.BtnKeepNight.OnClicked`\n  (`Widget.SetVisibility` (`self.NewNight`) "Collapsed"))', title)
+        self.assertIn("written over", self.title["NewNightText"]["text"])
+        # no red: a new night is not an accusation (STYLE.md keeps red for danger)
+        self.assertEqual(self.title["BtnNewNight"]["btn"], "plain")
+
+    def test_continue_asks_the_helper_and_then_puts_the_title_away_like_begin(self):
+        go = self.g("wbp_title.dsl").split("(event `self.BtnContinue.OnClicked`")[1].split("(event ")[0]
+        self.assertLess(go.index("BP_Detective.ContinueNight"), go.index("`self.Begin`"))
+
+    def test_every_route_and_line_is_one_the_helper_has(self):
+        import inspect
+        import tempfile
+        from tools.suspect_brain import Engine, graph, saves, server
+        from tools.suspect_brain.providers import make
+        det = self.g("bp_detective_ui.dsl")
+        door = inspect.getsource(server.save_door) + inspect.getsource(server.Handler._bp)
+        for route in set(re.findall(r'"(/bp/(?:save|continue))', det + self.g("wbp_title.dsl"))):
+            self.assertIn('"%s"' % route, door)
+        # what SaveNow sends is what place_from reads
+        sent = set(re.findall(r'[?&](\w+)="', det.split("(event `SaveNow`")[1].split("(event ")[0]))
+        self.assertEqual(sent, {"game", "x", "y", "z", "yaw", "clock"})
+        self.assertEqual(set(saves.place_from({"x": "1", "y": "2", "z": "3", "yaw": "4", "clock": "5"})), {"x", "y", "z", "yaw", "clock"})
+        # every kind of line a continued night answers with is read by OnContinued, with enough fields
+        engine = Engine(make("mock"))
+        graph.play(engine)
+        with tempfile.TemporaryDirectory() as d:
+            s = saves.Saves(Path(d) / "save.json")
+            s.report("g", saves.place_from({"x": "1", "y": "2", "z": "3", "yaw": "4", "clock": "5"}))
+            s.keep("g", engine.state)
+            _, lines = s.resume("h")
+        read = det.split("(event `OnContinued`")[1]
+        kinds = {l.split("<t>")[0] for l in lines}
+        self.assertEqual(kinds, {"continue", "where", "clock", "reveal"})
+        for kind in kinds:
+            self.assertIn('"%s' % kind, read, kind)
+        where = next(l for l in lines if l.startswith("where")).split("<t>")
+        self.assertGreater(len(where), max(int(i) for i in re.findall(r"Array_Get` nf (\d)", read)))
+        self.assertIn("BP_NocturneGameMode.Restore`", read)
+        self.assertIn("(event `Restore`", self.g("bp_gamemode_save.dsl"))
+        self.assertNotIn("PlaySound", self.g("bp_gamemode_save.dsl"))                  # coming back is silent
+
+    def test_the_pause_menu_saves_and_says_so_only_when_it_is_true(self):
+        det = self.g("bp_detective_ui.dsl")
+        self.assertIn("(`self.SaveNow`)", det.split("(event `OpenPause`")[1].split("(event ")[0])
+        said = det.split("(event `OnSaved`")[1].split("(event ")[0]
+        self.assertIn('"saved<t>1"', said)
+        self.assertIn("WBP_Pause.SaveLine", said)
+        pause = {n["name"]: n for n in walk(self.screens["WBP_Pause"]["tree"])}
+        self.assertTrue(pause["SaveLine"]["var"])
+        self.assertEqual(pause["SaveLine"]["text"], "")
+        self.assertIn('"SaveNow" 60.0 true', det.split("(event `self.ReceiveBeginPlay`")[1].split("(event ")[0])
+
+    def test_the_pc_script_makes_the_variables_and_writes_the_game_mode_first(self):
+        ps = (UI / "apply_graphs.ps1").read_text(encoding="utf-8")
+        for owner, var in (("WBP_Title", "SaveRequest"), ("BP_Detective", "SaveRequest"), ("BP_Detective", "ContinueRequest")):
+            self.assertRegex(ps, r"%s','%s','Object Object Reference'" % (owner, var))
+        order = re.findall(r"@\('(\w+)','/Game", ps.split("$order")[1])
+        self.assertLess(order.index("bp_gamemode_save"), order.index("bp_detective_ui"))  # the detective's graph calls Restore
+        self.assertLess(order.index("bp_detective_ui"), order.index("wbp_title"))         # the title's graph calls ContinueNight
+        data = layout.build()
+        self.assertEqual(data["blueprints"]["/Game/Nocturne/Blueprints/BP_NocturneGameMode"]["variables"], {"NightMinutes": "Float"})
+        for bp in data["blueprints"].values():
+            self.assertIn(bp["graph"].split(".")[0], order)
+
+    def test_no_screen_shows_the_games_clock(self):
+        """UI_SPEC rule 3: the player is never shown a clock. The time of night is saved, not displayed."""
+        for name in ("WBP_Title", "WBP_Pause"):
+            words = " ".join(n.get("text", "") for n in walk(self.screens[name]["tree"]))
+            self.assertNotRegex(words, r"\d\d[:.]\d\d|o'clock")
+        self.assertNotIn("NightMinutes", self.g("wbp_title.dsl") + self.g("wbp_pause.dsl"))
 
 
 class Accusation(unittest.TestCase):

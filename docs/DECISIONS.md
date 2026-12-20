@@ -75,6 +75,8 @@ Three additions from Jacob later the same day, all part of D13:
 
 **D34 — 2026-12-20 — The written case follows the study as built.** Five places where the level and the words differed are settled in the level's favour; none changes what a clue means, who can find it or the killer. (1) The cufflink (C06) lies on the floor at the foot of the desk, on the terrace side, not under it; the loose phrase "under the desk" stays in conversation data and the notebook, where it is near enough. (2) The cheque book (C09) lies on the side table by the visitor's armchair, not in a desk drawer (the free desk has no drawer that opens). (3) The carbon copy (C08) is a loose sheet on the desk; there is no letter file. (4) The opening's lines describe a figure under the linen sheet (D23), never Arturo uncovered; Enzo draws the sheet over him at 22:49. (5) The captions of the study's four objects are read from `data/story/evidence.json` (`look`), not written in `build_study.py`. *By: director, relayed by the coordinator on 2026-12-20 to the rooms thread, which found the five while merging the study scripts (PR 29).*
 
+**D35 — 2026-12-20 — One save, kept by itself (was proposal P5).** Jacob lifted the approval gates on 2026-12-20 ("Forget what I said about my permission for phases. Just crank it out... End to end."), and PLAN.md already lists "save/continue" under M8, so P5 is built in its smallest form. One night is kept, with no slots and no Save button: the helper writes it after every question, look, connection and accusation, and the game adds where the player stands and the time of night when the pause menu opens and once a minute. The title gains "Continue the night", shown only when a night was left unfinished; "Begin the night" asks once before a new night writes over a kept one. A night that has ended is not kept. Nothing else is added: no save screen, no load screen, no manual saves, no cloud. The rules are in the helper (`tools/suspect_brain/saves.py`), as D8 and D18 put them there; the game's side is screen data and graph files, not yet run in Unreal. Guide and the PC's queue: `docs/release/SAVE_GAME.md`. *By: Jacob (the go-ahead for everything), built by a cloud thread at the coordinator's instruction.*
+
 ## Due before M4
 **Suspect-AI runtime options with costs:** done. Written as proposal P1 below, decided by Jacob as D16, then replaced by D13 (the player's own key).
 
@@ -92,7 +94,7 @@ Three additions from Jacob later the same day, all part of D13:
 
 ### P5 — 2026-12-20 — A save, so a player can stop and come back
 
-**Status: waiting for Jacob (on his morning list). Nothing is built for it, by the director's call.** The game is a few hours long and today has no way to stop and continue later. A save would add one line, "Continue", to the title screen and nothing else. The brain's state already writes out as text. It is outside the five steps of the loop, so it waits here. The UI thread recommends yes, as the smallest form: one save, written when the player leaves, no slots.
+**Decided and built: see D35.**
 
 **Note, not a proposal (P4, the typefaces, was decided as D-UI1 above):** `docs/AI_KEY_SETUP.md` shows the key screen's main button in red. STYLE.md keeps red for the accusation and for contradictions, so the UI scripts make that button amber. Details in `docs/UI_SPEC.md`.
 

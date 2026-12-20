@@ -290,6 +290,7 @@ class LauncherTest(unittest.TestCase):
         env = {k: v for k, v in os.environ.items() if not k.startswith("PYTHON")}
         env["NOCTURNE_NO_DIALOG"] = "1"
         env["APPDATA"] = env["LOCALAPPDATA"] = str(self.root / "appdata")      # never the real key store
+        env["HOME"] = env["USERPROFILE"] = str(self.root / "home")             # nor, off Windows, the real settings folder: the launcher keeps the night (saves.py)
         r = subprocess.run(cmd + list(args), cwd=str(self.root), env=env, capture_output=True, text=True, timeout=120)
         res = json.loads(out.read_text()) if out.exists() else None
         return r, res, (log.read_text(encoding="utf-8") if log.exists() else "")

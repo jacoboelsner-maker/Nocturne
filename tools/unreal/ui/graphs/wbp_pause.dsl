@@ -1,5 +1,7 @@
 ; WBP_Pause: the pause menu. Write onto /Game/Nocturne/UI/WBP_Pause after build_ui.py. No variables.
-; Opened by BP_Detective.OpenPause, which pauses the game first.
+; Opened by BP_Detective.OpenPause, which pauses the game first and then calls SaveNow: the night is written
+; before either "Return to the title" or closing the game can lose anything, and SaveLine says so
+; (set by BP_Detective.OnSaved; docs/release/SAVE_GAME.md).
 
 (event `Resume`
   (bind pc (`UserWidget.GetOwningPlayer` self))

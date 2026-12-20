@@ -71,6 +71,8 @@ KNOWN = {
     "contrast:WBP_Title/AiLine/bright": "Small amber capitals and dimmed ivory lines over the live parlor through a 70% veil: fail only with a lit wall behind the title block. F-5.",
     "contrast:WBP_Title/Foot/bright": "Small amber capitals and dimmed ivory lines over the live parlor through a 70% veil: fail only with a lit wall behind the title block. F-5.",
     "contrast:WBP_Title/Over/bright": "Small amber capitals and dimmed ivory lines over the live parlor through a 70% veil: fail only with a lit wall behind the title block. F-5.",
+    "contrast:WBP_Title/SaveLine/bright": "The save's one line (D35), dimmed ivory over the live parlor through the veil; came in with the save, same cure as the title's other lines. F-5.",
+    "contrast:WBP_Pause/SaveLine/bright": "The same line on the pause screen, over the room through a 50% shade. F-5.",
     "contrast:WBP_Pause/Over/bright": "'Paused' in small amber capitals over the room through a 50% shade. F-5.",
     "subtitle:pace:nico/evasive": "The voice bible asks Nico's evasive register for 190 words a minute; the limit is 180. F-7.",
     "subtitle:live_not_split": "Nothing in the helper splits a live answer into two-line cues; the rule exists only for written lines. F-8.",
