@@ -82,7 +82,7 @@ skytint  r  g  b                                        the sky light's colour
 dome     r  g  b                                        the sky itself, times its night brightness per channel
 sea      r  g  b
 bed      tag  level                                     a looping sound
-show     tag  0|1                                       the fishing lamps
+show     tag  0|1                                       the fishing lamps, the stars
 spot     tag  volume                                    a sound that happens now and then: play it once
 ```
 
@@ -120,7 +120,7 @@ Commit the Unreal project first. This goes with the clock's queue (`docs/CLOCK.m
 
 ## 7. Open, for whoever builds next
 
-- **Stars.** The level has no star field, so none fades before dawn. If one is added, give it a curve here and a `show` or a strength row.
+- **Stars.** The art-direction pass adds a star dome labelled `Stars` (`docs/BEAUTY.md`, D48). Curve `stars` and row `show NIGHT_SHOW_STARS` hide it at 05:20, between the second and third step of the dome's brightening; `place_night.py` tags it and only notes it when the pass has not run. A fade would be gentler than a cut: if the cut shows, give the star material's `Bright` a strength row instead.
 - **The lemon walk at dawn.** The sky light at three times its night strength on the widest exposure in the game (-1.5) may be too bright by six. LIGHTING.md's question 2 (a white jacket at the ashtray cannot be told apart) is about 22:49, before play, and is not touched.
 - **Capri's lights and the jetty lantern** are not built (D22) and have no hour.
 - **The house settling** has no sound yet: `SFX_House_Settle_01` to `05` are cut by hand from `SFX_Door_Creaks_RAW` (AUDIO_MAP.md). Until then the row is sent and nothing answers it.
