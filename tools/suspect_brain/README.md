@@ -133,6 +133,7 @@ For the game's screen: show the ending only. The verdict's `pillars`, `held`, `s
 | `notebook` | `id`, `title`, `text`, `kind`, `quote` | Add the entry. |
 | `reveal` | `id` (`STUDY_OPEN`, `ASHTRAY`) | Open the room, or make the ashtray worth a look. |
 | `problem` | `kind`, `title`, `message`, `action` (`settings` or `retry`) | The AI service failed: show the card. If `done.void` is true the turn was taken back: let the reaction from `beat` settle and keep the question in the box. |
+| `guard` | `violations` (each: `rule`, `severity`), `error` | The guard stopped a reply and a safe line was spoken in its place. Rule and severity only: the stopped words never leave the server (QA reads them in process). |
 | `done` | `first_speech_ms`, `total_ms`, `guarded`, `error`, `void` (the turn was taken back) | Logging. |
 
 ## Known limits

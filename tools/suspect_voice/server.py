@@ -60,15 +60,7 @@ def pipeline(name: str) -> VoicePipeline:
         return PIPELINES[name]
 
 
-def for_the_game(event: dict) -> dict:
-    """An event as the game may see it. Words the guard stopped never leave this
-    process: they stay in the engine's QA log (state.guard_log), which /state on this
-    server leaves out too."""
-    event = {k: v for k, v in event.items() if k != "raw"}
-    if event.get("type") == "guard":
-        event["violations"] = [{"rule": v.get("rule"), "severity": v.get("severity")}
-                               for v in event.get("violations") or []]
-    return event
+for_the_game = brain.for_the_game       # words the guard stopped never leave the process (one rule, kept in the brain's server)
 
 
 class Turn:
@@ -150,10 +142,7 @@ class Handler(brain.Handler):
         if url.path == "/state":
             if not self._trusted():
                 return
-            state = brain.game(q.get("game", "default")).state.to_dict()
-            for one in state.get("suspects", {}).values():
-                one.pop("guard_log", None)      # holds the model's stopped words: QA reads it in process
-            return self._json(state)
+            return self._json(brain.state_for_the_game(brain.game(q.get("game", "default"))))
         return super().do_GET()
 
     def do_POST(self):

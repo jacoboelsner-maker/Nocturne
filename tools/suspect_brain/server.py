@@ -21,7 +21,9 @@ prompt and the Settings screen (docs/AI_KEY_SETUP.md):
     POST /ai/select  {"service": "grok", "model": "fast"}    ("local" = the on-device fallback)
     POST /ai/forget  {"service": "grok"}
 
-No reply ever contains a key. Requests that come from a web page are refused,
+No reply ever contains a key, or words the guard stopped a suspect from saying:
+a `guard` event names the rule and its severity only, and /state leaves the QA
+log out. QA reads both in process (engine.state.suspects[...].guard_log). Requests that come from a web page are refused,
 so a site open in the player's browser cannot reach this server.
 
 How the shipped game hosts this (a bundled helper program, or the same logic
@@ -44,6 +46,25 @@ TEST_ROUTES = False                 # --test: /give is answered. For the automat
 STUBS: list = []                    # M4 only: items every new game starts with (--stub). Must not ship.
 MAX_BODY = 64 * 1024
 ACCUSE_LOCK = threading.Lock()      # one accusation at a time: the retry limit must hold
+
+
+def for_the_game(event: dict) -> dict:
+    """An event as the game may see it. Words the guard stopped never leave this
+    process: they stay in the engine's QA log (state.suspects[...].guard_log),
+    which /state leaves out too."""
+    event = {k: v for k, v in event.items() if k != "raw"}
+    if event.get("type") == "guard":
+        event["violations"] = [{"rule": v.get("rule"), "severity": v.get("severity")}
+                               for v in event.get("violations") or []]
+    return event
+
+
+def state_for_the_game(engine: Engine) -> dict:
+    """The save-game data, without the QA log of what the guard stopped."""
+    state = engine.state.to_dict()
+    for one in state.get("suspects", {}).values():
+        one.pop("guard_log", None)
+    return state
 
 
 def game(name: str) -> Engine:
@@ -168,7 +189,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._ai("/ai", {})
         if url.path != "/state":
             return self._json({"error": "not found"}, 404)
-        self._json(game(parse_qs(url.query).get("game", ["default"])[0]).state.to_dict())
+        self._json(state_for_the_game(game(parse_qs(url.query).get("game", ["default"])[0])))
 
     def do_POST(self):
         if not self._trusted():
@@ -204,8 +225,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "application/x-ndjson; charset=utf-8")
         self.end_headers()
         for event in engine.turn(body["suspect"], str(body.get("text", "")), body.get("present", [])):
-            event.pop("raw", None)
-            self.wfile.write((json.dumps(event, ensure_ascii=False) + "\n").encode())
+            self.wfile.write((json.dumps(for_the_game(event), ensure_ascii=False) + "\n").encode())
             self.wfile.flush()
 
     def log_message(self, *a):
