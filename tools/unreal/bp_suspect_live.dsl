@@ -7,6 +7,7 @@
     (set `self.PollFrom` 0)
     (set `self.PollFails` 0)
     (bind gm (cast `/Game/Nocturne/Blueprints/BP_NocturneGameMode` (`GameplayStatics.GetGameMode`)))
+    (set `self.BrainUrl` (`/Game/Nocturne/Blueprints/BP_NocturneGameMode.BrainUrl` gm))
     (`TextBlock.SetText` (`/Game/Nocturne/UI/WBP_Interview.SuspectLine` (`self.ActiveWidget`)) "...")
     (bind req (`HttpRequestProxyObject.CreateHttpRequestProxyObject`
       (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`self.BrainUrl`) "/bp/turn?game=") (`/Game/Nocturne/Blueprints/BP_NocturneGameMode.GameId` gm)) "&suspect=") (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`self.SuspectId`) "&present=") Present))

@@ -6,7 +6,7 @@
       (`TextBlock.SetText` (`self.Status`) "Testing the key. This takes a few seconds...")
       (bind req (`HttpRequestProxyObject.CreateHttpRequestProxyObject`
         (`KismetStringLibrary.Concat_StrStr`
-          (`KismetStringLibrary.Concat_StrStr` "http://127.0.0.1:8765/bp/key?service=" (`KismetStringLibrary.ToLower` (`ComboBoxString.GetSelectedOption` (`self.Service`))))
+          (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`/Game/Nocturne/Blueprints/BP_NocturneGameMode.BrainUrl` (cast `/Game/Nocturne/Blueprints/BP_NocturneGameMode` (`GameplayStatics.GetGameMode`))) "/bp/key?service=") (`KismetStringLibrary.ToLower` (`ComboBoxString.GetSelectedOption` (`self.Service`))))
           "&model=fast")
         "POST" (make `HttpHeader`) typed))
       (set `self.Request` req)

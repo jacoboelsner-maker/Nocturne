@@ -9,7 +9,7 @@
 (event `Refresh`
   (bind gm (cast `/Game/Nocturne/Blueprints/BP_NocturneGameMode` (`GameplayStatics.GetGameMode`)))
   (bind req (`HttpRequestProxyObject.CreateHttpRequestProxyObject`
-    (`KismetStringLibrary.Concat_StrStr` "http://127.0.0.1:8765/bp/items?game=" (`/Game/Nocturne/Blueprints/BP_NocturneGameMode.GameId` gm))
+    (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`/Game/Nocturne/Blueprints/BP_NocturneGameMode.BrainUrl` (cast `/Game/Nocturne/Blueprints/BP_NocturneGameMode` (`GameplayStatics.GetGameMode`))) "/bp/items?game=") (`/Game/Nocturne/Blueprints/BP_NocturneGameMode.GameId` gm))
     "GET" (make `HttpHeader`) ""))
   (set `self.Request` req)
   (add `HttpRequestProxyObject.OnRequestComplete` req (delegate `OnItems`)))
@@ -63,7 +63,7 @@
 (event `self.BtnConnect.OnClicked`
   (bind gm (cast `/Game/Nocturne/Blueprints/BP_NocturneGameMode` (`GameplayStatics.GetGameMode`)))
   (bind req (`HttpRequestProxyObject.CreateHttpRequestProxyObject`
-    (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` "http://127.0.0.1:8765/bp/link?game=" (`/Game/Nocturne/Blueprints/BP_NocturneGameMode.GameId` gm)) "&a=") (`self.SelA`)) "&b=") (`self.SelB`))
+    (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`/Game/Nocturne/Blueprints/BP_NocturneGameMode.BrainUrl` (cast `/Game/Nocturne/Blueprints/BP_NocturneGameMode` (`GameplayStatics.GetGameMode`))) "/bp/link?game=") (`/Game/Nocturne/Blueprints/BP_NocturneGameMode.GameId` gm)) "&a=") (`self.SelA`)) "&b=") (`self.SelB`))
     "POST" (make `HttpHeader`) ""))
   (set `self.Request` req)
   (add `HttpRequestProxyObject.OnRequestComplete` req (delegate `OnLinked`)))

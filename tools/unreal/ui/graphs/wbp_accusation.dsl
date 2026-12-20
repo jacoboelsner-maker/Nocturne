@@ -69,7 +69,7 @@
   (`TextBlock.SetText` (`self.SayNote`) "The room is very quiet.")
   (`GameplayStatics.PlaySound2D` :`Sound` "/Game/Nocturne/Audio/Stingers/ST_Accuse.ST_Accuse")
   (bind req (`HttpRequestProxyObject.CreateHttpRequestProxyObject`
-    (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` "http://127.0.0.1:8765/bp/accuse?game=" (`/Game/Nocturne/Blueprints/BP_NocturneGameMode.GameId` gm)) "&accused=") (`self.Accused`))
+    (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`/Game/Nocturne/Blueprints/BP_NocturneGameMode.BrainUrl` (cast `/Game/Nocturne/Blueprints/BP_NocturneGameMode` (`GameplayStatics.GetGameMode`))) "/bp/accuse?game=") (`/Game/Nocturne/Blueprints/BP_NocturneGameMode.GameId` gm)) "&accused=") (`self.Accused`))
     "POST" (make `HttpHeader`) (`KismetStringLibrary.TrimTrailing` (`KismetStringLibrary.Trim` (`KismetTextLibrary.Conv_TextToString` (`MultiLineEditableTextBox.GetText` (`self.Reason`)))))))
   (set `self.Request` req)
   (add `HttpRequestProxyObject.OnRequestComplete` req (delegate `OnVerdict`)))

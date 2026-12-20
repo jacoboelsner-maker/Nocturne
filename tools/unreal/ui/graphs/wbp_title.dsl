@@ -7,7 +7,7 @@
 
 ; Asked again by the key screen when it closes over the title, so a key saved there shows at once.
 (event `RefreshAi`
-  (bind req (`HttpRequestProxyObject.CreateHttpRequestProxyObject` "http://127.0.0.1:8765/bp/ai" "GET" (make `HttpHeader`) ""))
+  (bind req (`HttpRequestProxyObject.CreateHttpRequestProxyObject` (`KismetStringLibrary.Concat_StrStr` (`/Game/Nocturne/Blueprints/BP_NocturneGameMode.BrainUrl` (cast `/Game/Nocturne/Blueprints/BP_NocturneGameMode` (`GameplayStatics.GetGameMode`))) "/bp/ai") "GET" (make `HttpHeader`) ""))
   (set `self.Request` req)
   (add `HttpRequestProxyObject.OnRequestComplete` req (delegate `OnAi`)))
 
