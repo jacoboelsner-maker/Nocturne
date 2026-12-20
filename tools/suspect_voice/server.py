@@ -1,0 +1,210 @@
+"""The local server the game talks to: the suspect brain's server, plus voice and face.
+
+    python -m tools.suspect_voice.server                      the player's key, the on-device voice
+    python -m tools.suspect_voice.server --provider mock --voice mock     no model, no voice files
+
+It listens on this PC only and keeps every endpoint of tools/suspect_brain/server.py
+(/turn, /observe, /link, /accuse, /state, /ai...). It adds a way to hold an interview
+that a Blueprint can use: Blueprints cannot read a reply while it is still arriving,
+so the game starts a turn, then asks for what has happened since.
+
+    POST /talk        {"game": "g1", "suspect": "lucia", "text": "...", "present": ["C09"]}
+                      -> {"turn": "ab12cd34", "next": 1, "done": false, "events": [beat]}
+                      Answers as soon as the rules have chosen the reaction, before the model runs.
+    GET  /talk/poll?turn=ab12cd34&since=1&wait=300
+                      -> {"next": 3, "done": false, "events": [say, say]}
+                      Waits up to `wait` ms for something new. Ask again until done is true.
+    POST /talk/stream the same turn as one JSON event per line, for anything that can read a stream
+    GET  /audio/<id>.wav          a clip named by a `say` event
+    GET  /face?game=g1&suspect=lucia&ms=2000      the next stretch of idle face
+    POST /say         {"game": "g1", "suspect": "lucia", "text": "Good evening, Detective.", "register": "calm"}
+                      -> {"events": [say...]}   a written line, no model
+    GET  /voice       which voice is running, whether it is ready, and the curve names
+
+The events are those of tools/suspect_brain (README, "Events the game receives") with
+`say` in place of `speech`, and `face` added to `beat` and `tags`. docs/VOICE_PIPELINE.md
+has every field.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import secrets
+import threading
+import time
+from http.server import ThreadingHTTPServer
+from urllib.parse import parse_qs, urlparse
+
+from ..suspect_brain import case_data as case, server as brain
+from ..suspect_brain.providers import make as make_provider
+from . import tts, visemes
+from .pipeline import CHANNELS, VoicePipeline
+
+VOICE = None
+AUDIO_DIR = None
+PIPELINES: dict = {}
+TURNS: dict = {}                    # turn id -> Turn
+BUSY: dict = {}                     # game -> turn id still running
+LOCK = threading.Lock()
+KEEP_TURNS = 8
+
+
+def pipeline(name: str) -> VoicePipeline:
+    with LOCK:
+        if name not in PIPELINES:
+            PIPELINES[name] = VoicePipeline(brain.game(name), VOICE, seed=len(PIPELINES), audio_dir=AUDIO_DIR)
+        return PIPELINES[name]
+
+
+class Turn:
+    """A turn under way: its events so far, for the game to collect."""
+
+    def __init__(self, game: str, events):
+        self.game, self.events, self.done = game, [], False
+        self.changed = threading.Condition()
+        self.id = secrets.token_hex(4)      # replaced by the pipeline's own id when the beat arrives
+        threading.Thread(target=self._run, args=(events,), daemon=True).start()
+
+    def _run(self, events) -> None:
+        try:
+            for event in events:
+                event.pop("raw", None)          # the model's unchecked words stay in the QA log
+                with self.changed:
+                    if event["type"] == "beat":
+                        self.id = event["turn"]
+                    self.events.append(event)
+                    self.changed.notify_all()
+        finally:
+            with self.changed:
+                self.done = True
+                self.changed.notify_all()
+            with LOCK:
+                if BUSY.get(self.game) is self:
+                    del BUSY[self.game]
+
+    def since(self, n: int, wait_ms: float) -> dict:
+        deadline = time.monotonic() + max(0.0, min(wait_ms, 2000.0)) / 1000
+        with self.changed:
+            while len(self.events) <= n and not self.done:
+                left = deadline - time.monotonic()
+                if left <= 0:
+                    break
+                self.changed.wait(left)
+            events = self.events[n:]
+            return {"turn": self.id, "next": n + len(events), "events": events,
+                    "done": self.done and n + len(events) >= len(self.events)}
+
+
+class Handler(brain.Handler):
+    def _bytes(self, data: bytes, kind: str):
+        self.send_response(200)
+        self.send_header("Content-Type", kind)
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    def do_GET(self):
+        url = urlparse(self.path)
+        q = {k: v[0] for k, v in parse_qs(url.query).items()}
+        if url.path.startswith("/audio/") or url.path in ("/talk/poll", "/face", "/voice"):
+            if not self._trusted():
+                return
+            try:
+                if url.path.startswith("/audio/"):
+                    clip_id = os.path.basename(url.path)[:-4]
+                    for p in list(PIPELINES.values()):
+                        wav = p.audio.get(clip_id)
+                        if wav:
+                            return self._bytes(wav, "audio/wav")
+                    return self._json({"error": "not found"}, 404)
+                if url.path == "/talk/poll":
+                    turn = TURNS.get(q.get("turn", ""))
+                    if not turn:
+                        return self._json({"error": "unknown turn"}, 404)
+                    return self._json(turn.since(int(q.get("since", 0)), float(q.get("wait", 250))))
+                if url.path == "/face":
+                    if q.get("suspect") not in case.SUSPECTS:
+                        return self._json({"error": "unknown suspect"}, 400)
+                    seconds = max(0.2, min(10.0, float(q.get("ms", 2000)) / 1000))
+                    return self._json(pipeline(q.get("game", "default")).idle(q["suspect"], seconds))
+                return self._json(voice_status())
+            except (ValueError, TypeError) as e:
+                return self._json({"error": f"bad request: {e}"}, 400)
+        return super().do_GET()
+
+    def do_POST(self):
+        if self.path not in ("/talk", "/talk/stream", "/say"):
+            return super().do_POST()
+        if not self._trusted():
+            return
+        try:
+            size = int(self.headers.get("Content-Length", 0))
+            if size > brain.MAX_BODY:
+                return self._json({"error": "too large"}, 413)
+            body = json.loads(self.rfile.read(size) or b"{}")
+            name, suspect = str(body.get("game", "default")), body.get("suspect")
+            if suspect not in case.SUSPECTS:
+                return self._json({"error": "unknown suspect"}, 400)
+            text, present = str(body.get("text", "")), list(body.get("present") or [])
+        except (ValueError, KeyError, TypeError, AttributeError) as e:
+            return self._json({"error": f"bad request: {e}"}, 400)
+        p = pipeline(name)
+        if self.path == "/say":
+            register = body.get("register") if body.get("register") in ("calm", "evasive", "caught", "cracking") else "calm"
+            return self._json({"events": p.speak(suspect, text, register)})
+        with LOCK:                              # one turn at a time in a game: a second would race the notebook
+            if name in BUSY:
+                return self._json({"error": "a turn is still running", "turn": BUSY[name].id}, 409)
+            turn = BUSY[name] = Turn(name, p.turn(suspect, text, present))
+        first = turn.since(0, 2000)             # the beat: rules only, a few milliseconds
+        with LOCK:
+            TURNS[turn.id] = turn
+            for old in list(TURNS)[:-KEEP_TURNS]:
+                if TURNS[old].done:
+                    del TURNS[old]
+        if self.path == "/talk":
+            return self._json(first)
+        self.send_response(200)
+        self.send_header("Content-Type", "application/x-ndjson; charset=utf-8")
+        self.end_headers()
+        n = 0
+        while True:
+            got = turn.since(n, 2000)
+            for event in got["events"]:
+                self.wfile.write((json.dumps(event, ensure_ascii=False) + "\n").encode())
+                self.wfile.flush()
+            n = got["next"]
+            if got["done"]:
+                return
+
+
+def voice_status() -> dict:
+    out = {"voice": VOICE.name, "ready": True, "problem": None, "fps": visemes.FPS,
+           "letters": "A is 0.0, Y is 1.0; signed curves have M (0.5) as the middle",
+           "channels": CHANNELS, "audio_dir": AUDIO_DIR}
+    try:
+        VOICE.warm()
+    except tts.VoiceError as e:
+        out.update(ready=False, problem=str(e))
+    return out
+
+
+def main():
+    global VOICE, AUDIO_DIR
+    ap = argparse.ArgumentParser(description="Nocturne suspect brain, voice and face server (this PC only).")
+    ap.add_argument("--provider", default="player", help="as tools.suspect_brain.server: player (default), claude, openai, grok, gemini, local, online, mock")
+    ap.add_argument("--voice", default=None, help="kokoro (default, on this PC), gemini (the player's Google key), mock")
+    ap.add_argument("--audio-dir", default=None, help="also write each clip here as a .wav file, for Unreal's media player")
+    ap.add_argument("--port", type=int, default=8765)
+    args = ap.parse_args()
+    brain.PROVIDER = make_provider(args.provider)
+    VOICE, AUDIO_DIR = tts.make(args.voice), args.audio_dir
+    status = voice_status()                     # load the voice now, not on the first question
+    print(f"Suspects on http://127.0.0.1:{args.port}  voice: {status['voice']}"
+          + ("" if status["ready"] else f"  (NOT READY: {status['problem']}; lines will be shown without sound)"))
+    ThreadingHTTPServer(("127.0.0.1", args.port), Handler).serve_forever()
+
+
+if __name__ == "__main__":
+    main()

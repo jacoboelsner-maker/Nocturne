@@ -45,6 +45,11 @@ Not assets, but the released game must name them too. "Ships" says whether it is
 | MetaHuman | Epic Games | MetaHuman licence (Unreal Engine EULA) | Lucia, Nico and Enzo | not yet (M4) | Characters created with MetaHuman. |
 | Python 3 | Python Software Foundation | PSF License | the conversation helper | not yet (M8) | Python is copyright the Python Software Foundation. |
 | Anthropic Python SDK | Anthropic | MIT | the Claude route of the player's own key | not yet (M8) | Copyright Anthropic, PBC. MIT License. |
+| Kokoro-82M voice model | hexgrad | Apache 2.0 | the suspects' voices (D21) | not yet (M8) | Kokoro-82M, copyright hexgrad. Licensed under the Apache License, Version 2.0. https://huggingface.co/hexgrad/Kokoro-82M |
+| kokoro-onnx | thewh1teagle | MIT | runs the voice model | not yet (M8) | Copyright thewh1teagle. MIT License. |
+| ONNX Runtime | Microsoft | MIT | runs the voice model | not yet (M8) | Copyright Microsoft Corporation. MIT License. |
+
+Not in the table because it is not settled: the voice model's helper loads **espeak-ng** (GPL-3) to turn English words into speech sounds. Whether it ships, and how, is an open release question (`docs/VOICE_PIPELINE.md`, section 9). Licences of the three voice rows were read on 2026-12-20.
 
 
 ## Sound sourced, not in the game yet

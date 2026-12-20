@@ -47,12 +47,26 @@ Three additions from Jacob later the same day, all part of D13:
 
 **D19 — 2026-12-20 — The store-page draft stays out of the public repository.** PLAN.md M8 says store materials are "drafts in the repo". The GitHub repository is public, so the draft is kept in the project's private files (`release/STORE_PAGE_DRAFT.md`) instead, and `docs/release/RELEASE_PREP.md` only points to it. If Jacob makes the repository private, the draft moves into `docs/release/` as PLAN.md says. *By: the build and release cloud thread; for the director to confirm.*
 
+**D21 — 2026-12-20 — The suspects' voice and face: an on-device voice, lip sync from its own timings.** With ElevenLabs not connected and no budget, the suspects speak through Kokoro-82M, a free voice model that runs on the player's processor (weights Apache 2.0; no key, no internet, no cost per player). It keeps D16's "the voice is on the player's PC", which D13 left standing. The model reports how long each speech sound lasts, so the lip sync is drawn from the same numbers as the audio and sent to the game as ten mouth curves under ARKit names; blinks, eyes, brows, head movement and the flinch when a suspect is caught are generated beside it from the engine's register, emotion and gesture. All of it lives in the local helper (`tools/suspect_voice/`), so the Blueprint side only plays what it is sent, which fits D8 (no C++). Not chosen: Epic's own audio-driven MetaHuman animation (its live mode takes a microphone or a file, and Epic's staff say generated speech needs a custom C++ source; `tools/unreal/probe_voice_face.py` checks what 5.9 added, and it is the upgrade if a Blueprint route now exists); paid lip sync plugins on Fab (no buying); NVIDIA Audio2Face (plugin listed to 5.6, C++); OpenAI's speech service (its speech models shut down on 6 January 2027); Piper (GPL engine, voices under mixed licences). Measured in a cloud machine, not on Jacob's PC: the voice adds a median of about 0.56 s after the model's first sentence, so M4's 1.2 s target is met only with a fast model and then on about half the turns (`tests/voice/reports/kokoro/report.md`). Not proven: how the voices sound (nobody has listened; `python -m tools.suspect_voice.audition` renders them), how the face looks (nothing has run in Unreal), and the speed with the game running. One licence point to settle before release: the step that turns English words into sounds uses espeak-ng, which is GPL-3 (`docs/VOICE_PIPELINE.md`, section 9). *By: the voice thread, on Jacob's "if you can do it do it"; reviewed on the pull request; Jacob can reopen it after listening.*
+
 ## Due before M4
 **Suspect-AI runtime options with costs:** done. Written as proposal P1 below, decided by Jacob as D16, then replaced by D13 (the player's own key).
 
 **Default model per service, for M4 to confirm.** Each service offers two models, "Best acting" and "Faster and cheaper" (names and prices in `docs/AI_KEY_SETUP.md`, section 6). Jacob set the default to "Faster and cheaper" (D13). M4 must run the interrogation suite and first-word timings on real keys; if a cheap model cannot hold character, the director reports that at the M4 checkpoint with the cost of the alternative.
 
 ## Proposals (waiting for Jacob)
+
+### P6 — 2026-12-20 — An acted online voice on the player's own Google key
+
+**Status: waiting for Jacob. Built but switched off (`--voice gemini`); never run against the real service.**
+
+The on-device voice of D21 is clear but it does not act: it cannot whisper, laugh or sound afraid, only speak slower, quieter and with longer silences. Google's speech model takes a style sentence with every line ("near a whisper, afraid"), has a free allowance, and would use the same Google key a player may already have pasted for the suspects' words (P2). Offered as an optional "Acted voice (online)" switch in Settings, off by default.
+
+- **Gain:** the voices could carry the registers the voice bibles describe. Free for most play.
+- **Cost:** needs internet and a Google key; the free allowance is unpublished and Google may use free-tier text to improve its products (the same concerns as P2); paid prices double on 1 January 2027; the service does not report speech timings, so the lip sync is estimated from the text and will be less exact; one more thing to maintain.
+- **Not offered:** OpenAI's speech service (its speech models shut down on 6 January 2027) and xAI's ($15 per million characters, about 56 cents a play-through, no free allowance).
+
+**Question for Jacob:** after hearing the on-device auditions, do you want the online acted voice offered as an option?
 
 ### P4 — 2026-12-20 — Accessibility and performance options beyond the plan
 
@@ -63,7 +77,6 @@ From the settings-menu requirements (`docs/release/SETTINGS_MENU.md`, section 8)
 3. **Upscalers from the graphics-card makers** (DLSS, FSR, XeSS). More frame rate on weak cards, but one plugin per maker and their plugins have lagged behind new engine versions. *Recommended: no for release; the engine's own upscaler is used.*
 4. **A screen reader for menus and the notebook.** Valuable and not small. *Recommended: no for release; say so on the store page.*
 5. **Three options that depart from STYLE.md**, marked *(proposal)* in the settings draft: a Performance preset with Lumen off (against section 2), a field of view slider (section 5 fixes 80 degrees), a film grain switch (section 1 makes grain part of the look). *Recommended: yes to the field of view slider, for players who get motion-sick; no to the other two unless testing on a weak PC forces it.*
-
 ### P3 — 2026-12-20 — Small story details written into the game's text
 
 The story text (`data/story/`, readable in `docs/STORY_TEXT.md`) changes nothing in CASE.md. Writing it out needed a few details the case does not fix. Items 1, 2, 3 and 7, and the two-names card in 6, are marked PROPOSED in the data and are left out unless switched on; the game plays without them. Items 4, 5, 8 and the other cards in 6 are wording that is simply there; saying no to one means rewriting those lines. Recommended: accept all.

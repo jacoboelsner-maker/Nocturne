@@ -18,3 +18,6 @@ tools/build/build.config.json
 
 # Downloaded sound sources (fetched by tools/unreal/import_audio.py; licences in docs/CREDITS.md)
 audio_src/
+# The on-device voice's model files (337 MB; see tools/suspect_voice/tts/kokoro.py) and rendered clips
+voice_models/
+auditions/

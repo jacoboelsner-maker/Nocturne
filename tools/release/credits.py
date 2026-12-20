@@ -32,6 +32,7 @@ LICENCES = {
     "MetaHuman licence (Unreal Engine EULA)": (True, False, "https://www.unrealengine.com/eula"),
     "PSF License": (False, False, "https://docs.python.org/3/license.html"),
     "MIT": (False, False, "https://opensource.org/license/mit"),
+    "Apache 2.0": (False, False, "https://www.apache.org/licenses/LICENSE-2.0"),
 }
 UNPLACED = "Installed, not placed yet"
 SOURCED = "Sound sourced, not in the game yet"      # candidates the importer fetches; credited once placed
