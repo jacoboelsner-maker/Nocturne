@@ -16,8 +16,9 @@ FAB = '/Game/Fab/'
 I = '/Game/InspectionSystemPro/'
 E = '/Game/Nocturne/Data/Evidence/'
 PROPS = '/Game/Nocturne/Props/Study'
-OBJ_DIR = globals().get('OBJ_DIR', r'C:\Users\jacob\nocturne\art\meshes')
-TEX_SRC = globals().get('TEX_SRC', r'C:\Users\jacob\nocturne\art\textures')
+REPO = globals().get('REPO') or os.environ.get('NOCTURNE_REPO') or r'C:\Users\jacob\nocturne'
+OBJ_DIR = globals().get('OBJ_DIR') or os.path.join(REPO, 'art', 'meshes')
+TEX_SRC = globals().get('TEX_SRC') or os.path.join(REPO, 'art', 'textures')
 CUBE = unreal.load_asset('/Game/LevelPrototyping/Meshes/SM_Cube')
 CYL = unreal.load_asset('/Engine/BasicShapes/Cylinder')
 eal = unreal.EditorAssetLibrary
@@ -311,7 +312,8 @@ def scarf_pt(i, j):
 scarf = grid_mesh('SM_Study_Scarf', 7, 40, scarf_pt)
 # 4c. the brandy glass (a balloon on a short stem), the gold cufflink shaped like a perfume stopper, crushed shell
 glass = lathe_mesh('SM_Study_BrandyGlass', [(0.0, 0.0), (3.2, 0.0), (3.2, 0.25), (0.5, 0.6), (0.45, 3.4), (2.2, 4.4), (4.1, 6.4), (4.5, 8.4), (4.1, 10.6), (3.3, 12.4), (3.15, 12.4), (3.95, 10.6), (4.35, 8.4), (3.95, 6.5), (2.1, 4.7), (0.0, 4.4)])
-link = lathe_mesh('SM_Study_Cufflink', [(0.0, 0.0), (0.55, 0.0), (0.6, 0.12), (0.14, 0.2), (0.14, 0.9), (0.7, 1.0), (0.85, 1.25), (0.6, 1.5), (0.5, 1.9), (0.72, 2.3), (0.55, 2.75), (0.0, 2.9)], seg=20)
+# The same three shapes as STOPPER in character_values.py (base disc 1.5 cm, neck 0.6 cm, flattened ball 1.15 cm), so C06 and the pair on Nico (C15) read as one object (M5-P10).
+link = lathe_mesh('SM_Study_Cufflink', [(0.0, 0.0), (0.75, 0.0), (0.75, 0.25), (0.3, 0.25), (0.3, 0.566), (0.44, 0.661), (0.54, 0.796), (0.575, 0.95), (0.54, 1.104), (0.44, 1.239), (0.288, 1.34), (0.1, 1.393), (0.0, 1.4)], seg=24)
 rs2 = random.Random(11)
 bump = [[rs2.uniform(0.0, 1.0) for _ in range(19)] for _ in range(19)]
 def shell_pt(i, j):
@@ -449,7 +451,7 @@ item('C07', 'DA_C07_BrandyGlass', 'The brandy glass',
      glass, (DX + 64, DY - 20, DESK_H + 0.6))
 item('C06', 'DA_C06_Cufflink', 'A gold cufflink',
      "A gold cufflink, torn off, the post bent. It is shaped like a perfume stopper.",
-     link, (DX - 44, DY + 44, 0.6), (90, 0, 35))
+     link, (DX - 44, DY + 44, 0.8), (90, 0, 35))
 item('C11', 'DA_C11_Shell', 'Crushed shell on the rug',
      "Crushed white shell from the terrace path, trodden into the rug. The study's terrace doors are unlatched.",
      shell, (1012, 322, 1.2))

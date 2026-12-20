@@ -5,7 +5,7 @@
 import atexit, os, socket, subprocess, sys
 import unreal
 
-REPO = r'C:\Users\jacob\nocturne'
+REPO = globals().get('REPO') or os.environ.get('NOCTURNE_REPO') or r'C:\Users\jacob\nocturne'      # NOCTURNE_REPO in the environment on another PC
 PORT = 8765
 
 def _running():
