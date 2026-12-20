@@ -1,0 +1,179 @@
+# The four people of Nocturne as data: who they are to the eye, what they wear, what is pinned on them.
+# Read by build_characters.py and dress_characters.py, and by tests/characters. docs/CHARACTERS.md is the
+# readable copy and gives the reasons. Nothing here has been run in MetaHuman Creator: every number is a
+# starting point to be judged by eye under the interview light.
+#
+# Sources of a wardrobe piece:
+#   'builtin'      comes with MetaHuman Creator (the names are not known until probe_metahuman.py has run)
+#   'fab_free'     a free Fab listing, uid given (https://www.fab.com/listings/<uid>)
+#   'city_sample'  Epic's free City Sample Crowds pack (UE-only licence)
+#   'made'         a simple piece built from basic shapes by dress_characters.py
+
+CHAR_PATH = '/Game/Nocturne/Characters'
+
+# ---------- the colours that carry meaning ----------
+WHITE_JACKET = '#F1ECE0'    # one white for all three men: from a distance, in moonlight, they must look alike (CASE.md)
+SHIRT_WHITE = '#F7F5F0'
+BLACK_CLOTH = '#0C0C0E'
+MIDNIGHT_BLUE = '#16224F'   # Lucia's gown: darker and glossier than the ultramarine sofa she sits on
+ROSSO_CAPRI = '#B0182C'     # Lucia's lipstick. The print on the study glass (C07) must use this same value
+PEARL = '#EFE7DA'
+ONYX = '#0B0B0D'            # Enzo's cufflinks now (C03): black, no rim, no gold
+SCARF_RED = '#B3122B'       # build_study.py, MI_Silk_Red. Listed so the tests can keep every other cloth away from it
+
+LISTINGS = {
+    'city_sample_crowds': '903037e9-e1ac-4f41-96e8-1683c6fa7ad4',   # Epic: tops, bottoms, shoes fitted to six body types
+    'oxfords': '25b79aec-45c7-4f9a-88eb-5c3220d975bd',              # Epic, parametric, colour in the Details panel
+    'flats': '735c8256-e1b2-4157-b411-9e53ed6f34f2',                # Epic, parametric
+    'slim_jeans': 'c5ed3971-03fd-4cec-804c-646422881fb3',           # Epic, parametric: trousers of last resort, in black
+    'updo_messy_bun': '513ddbde-b618-42f5-bd8d-17e5073a637b',       # Epic groom
+    'slick_ponytail': '81e087c3-fffb-4cbb-9ed9-1052bcf3f758',       # Epic groom
+    'nomad_wave': '0d3d4066-49b8-4c7c-a416-a0b5c12ba7d0',           # Quang Phan groom, UE 5.7 or later
+    'male_11': 'eb7f2500-56d2-49ed-bbf4-ce48f639b373',              # Superior Content groom, free sample
+    'short_hair_02': '3909c0bc-b7de-447b-b25e-13d16260398e',        # CGModelsNet groom
+    'sleeveless_turtleneck': '5eb49a9d-3b0a-4dc2-962a-5a0203ce6dab',  # WhiteBoxx, parametric, fits every body
+    'clara_bodysuit': '8001aaeb-fb52-4cf0-bd3b-9f37100521f6',       # QuingKhaos, parametric, recolourable
+    'mini_dress_01': '8a2c223f-4fd2-4ca0-ba7a-e63bcda33531',        # Mukilartz, parametric: last resort
+    'bow_tie': 'afda29db-75d3-4bee-991e-9487ca66e6c5',              # ostrich3333, CC BY (credit), a plain mesh
+    'two_pearl_necklaces': '654d0f31-1e0c-4604-810e-f5e17c2b38a6',  # optional, unrated
+}
+
+MEN_WARDROBE = [
+    {'slot': 'top', 'piece': 'suit jacket over shirt', 'source': 'city_sample', 'uid': LISTINGS['city_sample_crowds'],
+     'color': WHITE_JACKET, 'rough': 0.62, 'shirt': SHIRT_WHITE},
+    {'slot': 'bottom', 'piece': 'suit trousers', 'source': 'city_sample', 'uid': LISTINGS['city_sample_crowds'],
+     'color': BLACK_CLOTH, 'rough': 0.7, 'fallback': LISTINGS['slim_jeans']},
+    {'slot': 'shoes', 'piece': 'MetaHuman Oxfords', 'source': 'fab_free', 'uid': LISTINGS['oxfords'], 'color': BLACK_CLOTH, 'rough': 0.25},
+]
+
+# ---------- the people ----------
+# `scripted` is what build_characters.py tries to write through MetaHuman Creator's Python properties. The
+# property names are guesses from Epic's page on scripting the Creator; the script reports every one it
+# could not find, with the names it did find, so the table can be corrected in one pass.
+CHARACTERS = {
+    'Lucia': {
+        'age': 47, 'from': 'Rome', 'height_cm': 166, 'legacy_body': 'f_med_nrw', 'posture': 'seated',
+        'quality': 'HIGH', 'rig': 'JOINTS_AND_BLENDSHAPES',
+        'look_for': 'an oval face with high cheekbones, a straight strong nose, a full mouth and dark almond eyes; a woman who was the most beautiful person in any room for ten years and knows the light',
+        'skin': {'tone': '#D8B08C', 'note': 'light olive, warm. Fine lines at the eyes and mouth, none smoothed away; powdered, not shiny'},
+        'eyes': {'iris': '#3A2618', 'note': 'dark brown, large iris, clear whites'},
+        'hair': {'color': '#1C140F', 'grey': 0.0, 'note': 'dyed near-black chestnut, glossy, set and lacquered: up, off the forehead, both ears bare',
+                 'grooms': ['a built-in chignon, bun or swept-back updo', LISTINGS['updo_messy_bun'], LISTINGS['slick_ponytail']]},
+        'brows': 'thin, arched high, pencilled dark',
+        'facial_hair': None,
+        'scripted': {
+            'makeup_settings': {
+                'foundation': {'apply_foundation': True, 'intensity': 0.55, 'roughness': 0.7, 'concealer': 0.5},
+                'eyes': {'primary_color': '#6B5A50', 'secondary_color': '#17110E', 'roughness': 0.6, 'opacity': 0.35, 'metalness': 0.35},
+                'blush': {'color': '#B07A68', 'intensity': 0.25, 'roughness': 0.7},
+                # Epic's page says of this Opacity that lower values give a more opaque lip, so 0.08 is meant as
+                # nearly solid colour. A guess to check: if her lips are pale, this is the number to turn round.
+                # No style is chosen here for lips, eyes or blush: pick each by hand, or the colours may not show.
+                'lips': {'color': ROSSO_CAPRI, 'roughness': 0.32, 'opacity': 0.08, 'metalness': 0.0},
+            },
+        },
+        'wardrobe': [
+            {'slot': 'dress', 'piece': 'plain sleeveless dress', 'source': 'city_sample', 'uid': LISTINGS['city_sample_crowds'],
+             'color': MIDNIGHT_BLUE, 'rough': 0.3},
+            {'slot': 'shoes', 'piece': 'MetaHuman Flats', 'source': 'fab_free', 'uid': LISTINGS['flats'], 'color': '#10173A', 'rough': 0.35},
+        ],
+        'wardrobe_fallbacks': [LISTINGS['sleeveless_turtleneck'], LISTINGS['clara_bodysuit'], LISTINGS['mini_dress_01']],
+    },
+    'Nico': {
+        'age': 31, 'from': 'Naples', 'height_cm': 174, 'legacy_body': 'm_med_unw', 'posture': 'standing',
+        'quality': 'HIGH', 'rig': 'JOINTS_AND_BLENDSHAPES',
+        'look_for': 'a lean, angular face with a long straight nose, quick dark eyes with shadows under them and heavy brows; clever, underfed, never at rest',
+        'skin': {'tone': '#C99A73', 'note': 'olive, tanned on the face and hands only. A dark shave shadow by this hour. Not powdered'},
+        'eyes': {'iris': '#2E1E14', 'note': 'very dark brown, a little bloodshot'},
+        'hair': {'color': '#0F0C0A', 'grey': 0.0, 'note': 'black, thick, wavy. Cut short at the back and sides, long on top, brilliantined at eight and falling loose by eleven',
+                 'grooms': ['a built-in short wavy cut with length on top', LISTINGS['nomad_wave'], LISTINGS['male_11'], LISTINGS['short_hair_02']]},
+        'brows': 'thick, dark, straight',
+        'facial_hair': None,
+        'scripted': {'makeup_settings': {'foundation': {'apply_foundation': False}}},
+        'wardrobe': [dict(MEN_WARDROBE[0], fit='one size up: the jacket fitted to m_med_nrw on his m_med_unw body, cuffs pushed back'),
+                     MEN_WARDROBE[1], MEN_WARDROBE[2]],
+        'neck': 'collar open, no tie',
+    },
+    'Enzo': {
+        'age': 64, 'from': 'Milan', 'height_cm': 180, 'legacy_body': 'm_med_nrw', 'posture': 'seated',
+        'quality': 'HIGH', 'rig': 'JOINTS_AND_BLENDSHAPES',
+        'look_for': 'a long oval face with a high forehead, an aquiline nose and a thin mouth that rests in a small smile; the kindest face at the table',
+        'skin': {'tone': '#D6B397', 'note': 'fair, with a light August tan. Deep fine lines, a few age spots at the temples. Close shaven'},
+        'eyes': {'iris': '#77868C', 'note': 'grey, pale, steady'},
+        'hair': {'color': '#C9CCCF', 'grey': 1.0, 'note': 'silver, still full, combed straight back from the forehead with a low side part; barbered that week',
+                 'grooms': ['a built-in short swept-back or side-parted cut', LISTINGS['male_11'], LISTINGS['short_hair_02']]},
+        'brows': 'grey, tidy',
+        'facial_hair': None,
+        'scripted': {'makeup_settings': {'foundation': {'apply_foundation': False}}},
+        'wardrobe': [dict(MEN_WARDROBE[0], fit='exact: the jacket fitted to his own body, buttoned'), MEN_WARDROBE[1], MEN_WARDROBE[2]],
+        'neck': 'black tie; a bow tie if the free mesh passes review',
+    },
+    'Arturo': {
+        'age': 61, 'from': 'Grasse', 'height_cm': 176, 'legacy_body': 'm_med_ovw', 'posture': 'slumped over the desk, face turned away',
+        'quality': 'MEDIUM', 'rig': 'JOINTS_ONLY',
+        'look_for': 'a broad, heavy head on a thick neck; a man who ate and drank well for thirty years',
+        'skin': {'tone': '#C6976F', 'note': 'deep tan. Only the back of the neck, one ear, the jaw line and the hands are ever seen'},
+        'eyes': {'iris': '#4A3423', 'note': 'never seen: the face is turned away'},
+        'hair': {'color': '#8C8E90', 'grey': 0.85, 'note': 'iron grey, thick, worn a little long over the collar, swept back',
+                 'grooms': ['a built-in medium swept-back cut', LISTINGS['male_11']]},
+        'brows': 'not seen',
+        'facial_hair': None,
+        'scripted': {'makeup_settings': {'foundation': {'apply_foundation': False}}},
+        'wardrobe': [dict(MEN_WARDROBE[0], fit='exact'), MEN_WARDROBE[1], MEN_WARDROBE[2]],
+        'neck': 'collar open under the scarf; the red scarf is the study set\'s own piece (C05)',
+    },
+}
+
+# ---------- what is pinned on them (dress_characters.py) ----------
+# Each piece is one basic shape: 'sphere' or 'disc' (a short cylinder), size in centimetres (width, width,
+# height), pinned to a bone of the Face or Body mesh with an offset in that bone's own axes. The offsets
+# are placeholders: the bones' axes differ from rig to rig, so each is nudged by hand once and written back.
+MATERIALS = {
+    'MI_Pearl': (PEARL, 0.22, 0.0),
+    'MI_Onyx': (ONYX, 0.12, 0.0),
+}
+EAR_BONES = {'l': ['FACIAL_L_Ear', 'head'], 'r': ['FACIAL_R_Ear', 'head']}
+# A cuff sits on the forearm, not the hand: pinned to the hand it would swing out of the sleeve whenever a
+# wrist bends, which is when the cufflinks are looked at. The hand is only the fallback.
+CUFF_BONES = {'l': ['lowerarm_twist_01_l', 'lowerarm_l', 'hand_l'], 'r': ['lowerarm_twist_01_r', 'lowerarm_r', 'hand_r']}
+
+# The stopper cufflink is three shapes: a disc for the base, a neck, and a flattened ball for the stopper.
+# The cufflink under the study desk (C06) must become this same recipe: today build_study.py still makes
+# it a plain brass ball (task M5-P10).
+STOPPER = [('disc', (1.5, 1.5, 0.25), 0.0), ('disc', (0.6, 0.6, 0.35), 0.3), ('sphere', (1.15, 1.15, 0.9), 0.95)]
+ONYX_LINK = [('disc', (1.5, 1.5, 0.3), 0.0)]
+PEARL_CLIP = [('sphere', (1.25, 1.25, 0.95), 0.0)]
+
+
+def _piece(person, name, mesh, recipe, material, bones, offset, rot=(0.0, 0.0, 0.0)):
+    # offset in cm and rot (roll, pitch, yaw) in degrees, both in the bone's own axes. Left and right have
+    # their own rows because right-side bones are usually mirrored: each side is corrected on its own.
+    return {'person': person, 'name': name, 'mesh': mesh, 'recipe': recipe, 'material': material,
+            'bones': bones, 'offset': offset, 'rot': rot}
+
+
+JEWELLERY = [
+    _piece('Lucia', 'Earring_L', 'Face', PEARL_CLIP, 'MI_Pearl', EAR_BONES['l'], (0.0, 0.0, -2.6)),
+    _piece('Lucia', 'Earring_R', 'Face', PEARL_CLIP, 'MI_Pearl', EAR_BONES['r'], (0.0, 0.0, -2.6)),
+    _piece('Nico', 'Cufflink_L', 'Body', STOPPER, 'MI_Brass', CUFF_BONES['l'], (4.0, 0.0, 2.8)),
+    _piece('Nico', 'Cufflink_R', 'Body', STOPPER, 'MI_Brass', CUFF_BONES['r'], (-4.0, 0.0, -2.8)),
+    _piece('Enzo', 'Cufflink_L', 'Body', ONYX_LINK, 'MI_Onyx', CUFF_BONES['l'], (4.0, 0.0, 2.8)),
+    _piece('Enzo', 'Cufflink_R', 'Body', ONYX_LINK, 'MI_Onyx', CUFF_BONES['r'], (-4.0, 0.0, -2.8)),
+]
+# Arturo has none on purpose: two-button cuffs, covered shirt front. No cufflink, stud or gold button
+# may be in frame except Nico's pair and the one under the desk (CLOSEUPS.md).
+
+# How dress_characters.py finds each person in the level: an actor that has a Face or Body skeletal mesh
+# and whose label is one of these or, failing that, that carries the person's name as a tag. (The interview
+# marks and cameras carry the same tags, which is why the mesh is asked for first.)
+ACTOR_LABELS = {n: ['BP_%s' % n, 'MH_%s' % n, n] for n in ('Lucia', 'Nico', 'Enzo')}
+
+# ---------- switches for build_characters.py ----------
+# The last three reach Epic's servers or take minutes each, and the first use opens Epic's sign-in. They
+# stay off until Jacob has signed the editor in to MetaHuman.
+SAVE = globals().get('SAVE', True)
+CREATE_ASSETS = globals().get('CREATE_ASSETS', True)
+REQUEST_TEXTURES = globals().get('REQUEST_TEXTURES', False)
+REQUEST_RIG = globals().get('REQUEST_RIG', False)
+BUILD = globals().get('BUILD', False)
+ONLY = globals().get('ONLY', None)          # a name, to work on one person
