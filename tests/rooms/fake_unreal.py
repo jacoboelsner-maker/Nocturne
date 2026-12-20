@@ -476,7 +476,8 @@ def run(world, files, extra=None):
     last = tree.body.pop() if isinstance(tree.body[-1], ast.Expr) else None
     # build_study.py writes the meshes it makes as OBJ files and looks for paper textures: both go to a scratch folder
     scratch = os.path.join(tempfile.gettempdir(), 'nocturne_dry_run')
-    g = {'unreal': make(world), '__name__': 'room_script', 'OBJ_DIR': os.path.join(scratch, 'meshes'), 'TEX_SRC': os.path.join(scratch, 'no_textures')}
+    g = {'unreal': make(world), '__name__': 'room_script', 'OBJ_DIR': os.path.join(scratch, 'meshes'), 'TEX_SRC': os.path.join(scratch, 'no_textures'),
+         'REPO': os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))}
     g.update(extra or {})
     exec(compile(tree, 'room_script', 'exec'), g)
     if last is not None:

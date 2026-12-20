@@ -240,25 +240,19 @@ cufflink: the desk stands north and west of the patch.
 |---|---|---|
 | Body | In the chair at (1010, 2), fallen forward across the desk | `Study_Sheet`, with a hidden blocker |
 | C05 scarf | (1030, 81, 79) | Out from under the sheet, over the desk's south edge. A ribbon mesh made by the script |
-| C06 cufflink | (966, 104, floor) | A gold stopper, lathed by the script. **13 cm south of the desk's footprint; the case says under the desk, against the leg** |
+| C06 cufflink | (966, 104, floor) | A gold stopper, lathed by the script. 13 cm south of the desk's footprint: "at the foot of the desk" (D34) |
 | C07 brandy glass | (1074, 40, desk) | East end of the desk. A lathed balloon glass |
 | C08 carbon copy | (1070, 66, desk) | A document; its paper texture is used when `art/textures/T_C08_CarbonLetter.png` exists |
-| C09 cheque book | (1118, 222, 56) | **On the side table by the armchair; the case says in the desk drawer** (the free desk has no drawer that opens) |
+| C09 cheque book | (1118, 222, 56) | On the side table by the armchair (D34; the free desk has no drawer that opens) |
 | C10 calendar | (950, 78, desk) | By the lamp |
 | C11 shell | (1012, 322, floor) | On the rug inside the French doors, in the moon patch |
 
-**Two places for the director.** C06 and C09 lie where the level has them, not where `docs/CASE.md` and
-`data/story/evidence.json` put them. Either the clue moves (one line in `STUDY_PLACES`; C09 would also
-need a drawer made and left open) or the written place is reworded ("at the foot of the desk", "on the
-side table"). Neither changes what the clue means. The dry-run tests describe the level as it is.
-
-**Three more for the director, found in review.** (1) The opening's text (`data/story/scenes.json`,
-OPEN_180 and OPEN_230 to 250) has the guests and the player see Arturo slumped across the desk with the
-scarf at his neck; the level holds a shape under a sheet (D23), and shot A7 now aims at it. Either the
-opening needs a state without the sheet or those lines need rewording. (2) The carbon copy (C08) is a
-loose sheet on the desk; the case calls it the top sheet in the letter file, and there is no letter file.
-(3) The captions of the four objects (C05, C06, C07, C11) are written in the script, not read from
-`data/story/evidence.json` as the three documents are, and they differ a little.
+**The written case follows this room (D34).** Five differences between the level and the words were found
+while merging the scripts and settled in the level's favour: C06 is "at the foot of the desk", C09 "on the
+side table by the visitor's armchair", C08 "a loose sheet on the desk" in `docs/CASE.md`, `docs/EVIDENCE.md`
+and `data/story/evidence.json`; the opening's lines describe the figure under its sheet; and the four
+objects' captions are read by the script from the story data (`look`), with the old lines kept only as a
+fallback. The looser phrase "under the desk" remains in conversation data and the notebook.
 
 **Not proven here.** The dry run checks positions, tags, the two lights and that the player can walk to
 the desk, behind it and to the side table, and that the opening's cameras and sight lines clear the desk's,

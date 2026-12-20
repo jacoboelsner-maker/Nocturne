@@ -12,9 +12,8 @@
 # open on a dark backing for the opening at 23:00 (D22), and the north skirting now stops either side of that
 # door (it ran across the doorway). Everything else is what the level holds.
 #
-# Two places differ from the written case, and wait for the director: the cheque book (C09) lies on the side
-# table by the armchair (the case: in the desk drawer; the free desk has no drawer that opens), and the
-# cufflink (C06) lies 13 cm south of the desk's footprint (the case: under the desk, against the leg).
+# The written case follows this room (D34): the cheque book (C09) on the side table, the cufflink (C06) at the
+# foot of the desk, the carbon copy (C08) loose on the desk.
 # The body is under a linen sheet (D23): free assets hold no convincing dead man, and a covered shape with
 # the red scarf trailing out reads better than a posed mannequin.
 import json, math, random, os
@@ -404,11 +403,24 @@ def document(cid, name, title, pages, loc, yaw, scale, tex=None):
     a.tags = [cid, 'Evidence']; reach(a, 13.0)
     out[cid] = 'doc' + ('' if pm or not tex else ' (plain paper: %s.png not made yet)' % tex)
 
+# The words for the four objects come from data/story/evidence.json (D34): the title, and `look`, what the
+# detective sees. The lines written at the calls below are only a fallback for when that file cannot be read.
+STORY = {}
+try:
+    with open(os.path.join(REPO, 'data', 'story', 'evidence.json'), encoding='utf-8') as f_:
+        STORY = {i_['id']: i_ for i_ in json.load(f_)['items']}
+except Exception as ex_:
+    out['warn'].append('data/story/evidence.json not read (%s): the objects keep the fallback captions' % ex_)
+out['captions'] = {}
+
 def item(cid, name, title, text, mesh, loc, rot=(0, 0, 0), zoom=None, turn=0.0, centre=(0.0, 0.0, 0.0)):
     # turn: the yaw the object starts at in the examine view. centre: the offset that centres it there, in the
     # mesh's scaled units; None leaves whatever the config asset holds (set by hand in the editor).
     if mesh is None:
         out['warn'].append('%s not placed: its mesh was not imported' % cid); return
+    told = STORY.get(cid, {})
+    title, text = told.get('title', title), told.get('look', text)
+    out['captions'][cid] = 'story' if told.get('look') else 'fallback'
     cpath = E + name + '_Config'
     if not eal.does_asset_exist(cpath):
         eal.duplicate_asset(cfg_src, cpath)
@@ -454,7 +466,6 @@ def reach(a, r):
 
 T = DESK_H + 0.9
 # Where each clue lies, as built: (x, y, z). One table, so the dry-run tests and the director can read it.
-# C09 and C06 are the two that differ from the written case (see the top of this file).
 PLACES = {
     'C05': (DX + 20, DY + 21, DESK_H + 1.2),      # the scarf, out from under the sheet, across the desk top and over its south edge
     'C06': (DX - 44, DY + 44, 0.8),               # the cufflink, on the floor just south of the desk
@@ -469,7 +480,7 @@ C08 = ("Isola di Vale, 18 August 1962\n\nSignor Nico Serra\n\nCaro Nico,\n\n"
        "Nocturne will be presented in October as the work of Arturo Vale. No other name will appear on it, in print or in conversation. That includes yours.\n\n"
        "Your contract with Casa Vale ends on 31 December 1962. It will not be renewed. You will be paid to the last day.\n\n"
        "You have a fine nose. Find a house that needs one.\n\nA. V.")
-C08_NOTE = "A carbon copy, typed today, the top sheet in the letter file. Carbons are not signed. The signed original is not in this room."
+C08_NOTE = "A carbon copy, typed today, loose on the desk. Carbons are not signed. The signed original is not in this room."
 C09 = "BANCO MERCANTILE TOSCANO \u00b7 FIRENZE\n\nData:  18/8\n\nA favore di:  L.\n\nLit.:  2.000.000"
 C09_NOTE = "The last stub in Arturo's cheque book, in his hand. 18 August. Payable to \"L.\" Two million lire. The cheque itself has been torn out."
 C10 = "AGOSTO 1962\n\n18\n\nSABATO\nS. Elena\n\n\nMezzanotte \u2014 la verit\u00e0."

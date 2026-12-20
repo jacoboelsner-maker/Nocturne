@@ -126,14 +126,17 @@ def test_study_evidence_sits_where_the_level_has_it():
     on_top = lambda a: d['x0'] <= a.loc.x <= d['x1'] and d['y0'] <= a.loc.y <= d['y1'] and 0 <= a.loc.z - d['top'] < 3
     for c in ('C05', 'C07', 'C08', 'C10'):
         assert on_top(ev[c]), c + ' should be on the desk'
-    # As built, two clues are not where docs/CASE.md puts them. These two checks describe the level; when the
-    # director settles it (move the clue or reword the case) they change with it.
+    # D34: the written case follows the level for these two.
     c6 = ev['C06']
-    assert c6.loc.z < 2 and d['x0'] < c6.loc.x < d['x1'] and 0 < c6.loc.y - d['y1'] < 20, 'C06 lies on the floor just south of the desk (the case: under it)'
+    assert c6.loc.z < 2 and d['x0'] < c6.loc.x < d['x1'] and 0 < c6.loc.y - d['y1'] < 20, 'C06 lies on the floor at the foot of the desk, on the terrace side'
     c9 = ev['C09']
     table = [a for a in w.actors if a.label == 'Study_SideTable_Top'][0]
-    assert math.dist((c9.loc.x, c9.loc.y), (table.loc.x, table.loc.y)) < 23 and 0 <= c9.loc.z - 55 < 2, 'C09 lies on the side table (the case: in the desk drawer)'
+    assert math.dist((c9.loc.x, c9.loc.y), (table.loc.x, table.loc.y)) < 23 and 0 <= c9.loc.z - 55 < 2, 'C09 lies on the side table by the armchair'
     assert ev['C11'].loc.z < 3
+    story = {i['id']: i for i in json.load(open(os.path.join(ROOT, 'data', 'story', 'evidence.json'), encoding='utf-8'))['items']}
+    assert 'foot of the desk' in story['C06']['place'] and 'side table' in story['C09']['place'] and 'loose sheet' in story['C08']['place']
+    # the four objects' captions are the story's own words (D34)
+    assert r['study']['captions'] == {c: 'story' for c in ('C05', 'C06', 'C07', 'C11')}
     # nothing lies under the sheet or inside the body's blocker: every clue can be reached
     body = [a for a in w.actors if a.label == 'Study_Body_Collider'][0]
     for c, a in ev.items():
