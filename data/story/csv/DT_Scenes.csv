@@ -1,0 +1,14 @@
+---,Title,Ending,Trigger,Letterbox,Status
+OPENING,The discovery,,New game.,true,canon
+NIGHT_HOURS,The hours of the night,,"The clock. Each beat is shown once, when the game clock first passes its time and the player is not in an interview.",false,canon
+STUDY_OPENS,Another way in,,Reveal R1: Lucia has admitted leaving the study by the French doors (L1).,false,canon
+DAWN_LAST_CALL,Six o'clock,,"06:00, if the case is still open. It leads straight into ACCUSATION_GATHER. If the player will not name anyone, the game plays ENDING_SILENCE.",true,proposed
+ACCUSATION_GATHER,In front of everyone,,"The player opens the accusation from the notebook, or DAWN_LAST_CALL has played.",true,canon
+ENDING_THE_TRUTH,The truth,THE_TRUTH,"Verdict: Enzo, with all three pillars.",true,canon
+ENDING_ENOUGH,Enough,ENOUGH,"Verdict: Enzo, with two pillars.",true,canon
+ENDING_NOT_ENOUGH_RETRY,Not enough,NOT_ENOUGH,"Verdict: Enzo, with one pillar or none, and one accusation still allowed.",true,canon
+ENDING_NOT_ENOUGH,Not enough,NOT_ENOUGH,"Verdict: Enzo, with one pillar or none, and no accusation left.",true,canon
+ENDING_SILENCE,Nothing to say,NOT_ENOUGH,"Dawn, and the player names no one.",true,proposed
+ENDING_WRONG_LUCIA,The widow,WRONG_LUCIA,Verdict: the player accused Lucia.,true,canon
+ENDING_WRONG_NICO,The witness,WRONG_NICO,Verdict: the player accused Nico.,true,canon
+DAWN_ARRIVAL,Ten past six,,After any final ending scene. The game clock jumps to 06:10 if the accusation came earlier. One block of beats is chosen by ending; the shared beats always play.,true,canon
