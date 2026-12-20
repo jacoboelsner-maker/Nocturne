@@ -17,9 +17,21 @@
 
 (event `OnTurnStarted`
   (params (Response :type String) (bSuccessful :type Boolean) (OutHeader :type "HttpHeader Structure"))
-  (if (and bSuccessful (< (`KismetStringLibrary.Len` Response) 40))
+  ; A turn's id is twelve letters and digits (bridge.start_turn). The helper's refusals are short too
+  ; ("lastcall", "a turn is still running", both sent with 409, and the request node may still call that
+  ; a success), so "short" alone must not make one of them an id to poll. None of them is twelve long (a test keeps it so).
+  (if (and bSuccessful (== (`KismetStringLibrary.Len` Response) 12))
     (set `self.TurnId` Response)
     (`self.Poll`)
+    (elif (and bSuccessful (`KismetStringLibrary.EqualEqual_StrStr` Response "lastcall"))
+      (set `self.bBusy` false)
+      (`TextBlock.SetText` (`/Game/Nocturne/UI/WBP_Interview.SuspectLine` (`self.ActiveWidget`)) "It is six o'clock. There is only the accusation now."))
+    (elif (and bSuccessful (`KismetStringLibrary.EqualEqual_StrStr` Response "a turn is still running"))
+      (set `self.bBusy` false)
+      (`TextBlock.SetText` (`/Game/Nocturne/UI/WBP_Interview.SuspectLine` (`self.ActiveWidget`)) "(One moment. The last answer is still coming.)"))
+    (elif bSuccessful
+      (set `self.bBusy` false)
+      (`TextBlock.SetText` (`/Game/Nocturne/UI/WBP_Interview.SuspectLine` (`self.ActiveWidget`)) "(That could not be asked. Try again.)"))
     (else
       (set `self.bBusy` false)
       (`TextBlock.SetText` (`/Game/Nocturne/UI/WBP_Interview.SuspectLine` (`self.ActiveWidget`)) "(No answer. The suspects' AI helper is not running on this PC.)"))))

@@ -37,7 +37,7 @@ else:
 
 # The two beds are 2D loops heard everywhere outside (AUDIO_MAP.md section 3). They stand over the terrace table.
 for label, name, volume, tag_name in (('Night_Crickets', 'AMB_Crickets_Bed', 1.0, 'NIGHT_CRICKETS'),
-                                      ('Night_Birds', 'AMB_Dawn_Birds', 0.0, 'NIGHT_BIRDS')):
+                                      ('Night_Birds', 'AMB_Dawn_Birds', None, 'NIGHT_BIRDS')):
     snd = unreal.load_asset(ROOT + '/Ambience/' + name)
     if not snd:
         out['problems'].append(name + ' is not imported yet (import_audio.py; AUDIO_MAP.md section 10 lists what is owed)')
@@ -45,7 +45,9 @@ for label, name, volume, tag_name in (('Night_Crickets', 'AMB_Crickets_Bed', 1.0
     a = eas.spawn_actor_from_class(unreal.AmbientSound, unreal.Vector(250, 670, 150))
     a.set_actor_label(label); a.set_folder_path('Audio/Night')
     c = a.audio_component
-    c.set_sound(snd); c.set_editor_property('volume_multiplier', max(volume, 0.001)); c.set_editor_property('auto_activate', True)
+    # None: silent until the graph fades it in (ApplyNight). At its own full volume and simply not playing: the
+    # graph's level may multiply the emitter's volume, and an emitter placed at next to nothing would stay there.
+    c.set_sound(snd); c.set_editor_property('volume_multiplier', volume or 1.0); c.set_editor_property('auto_activate', volume is not None)
     tag(a, tag_name)
     out['made'].append(label)
 

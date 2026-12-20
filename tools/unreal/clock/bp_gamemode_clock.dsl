@@ -7,14 +7,22 @@
 ;
 ; ApplyNight: what the hour does to the air. Crickets and Birds are volumes, 0 to 1; Sky is how many times its
 ; night value the sky light is (1 all night, rising from 05:15). Tags are set by tools/unreal/clock/place_clock.py.
-; Least sure in 5.9: `AmbientSound.AudioComponent` and `SkyLight.LightComponent` read as properties, AdjustVolume's
-; argument order (duration, level), and SkyLightComponent.SetIntensity on a movable sky light.
+; Least sure in 5.9: `AmbientSound.AudioComponent` and `SkyLight.LightComponent` read as properties, AudioComponent.FadeIn's
+; pin names, and SkyLightComponent.SetIntensity on a movable sky light. AdjustVolume's pins are given by name
+; (AdjustVolumeDuration, AdjustVolumeLevel): given by position they did not connect.
 (event `ApplyNight`
   (params (Crickets :type "Float (double-precision)") (Birds :type "Float (double-precision)") (Sky :type "Float (double-precision)"))
   (for ncr (`GameplayStatics.GetAllActorsWithTag` :`Tag` "NIGHT_CRICKETS")
-    (`AudioComponent.AdjustVolume` (`AmbientSound.AudioComponent` (cast `AmbientSound` ncr)) 4.0 (`KismetMathLibrary.FMax` Crickets 0.001)))
+    (`AudioComponent.AdjustVolume` (`AmbientSound.AudioComponent` (cast `AmbientSound` ncr)) :`AdjustVolumeDuration` 4.0 :`AdjustVolumeLevel` (`KismetMathLibrary.FMax` Crickets 0.001)))
   (for nbd (`GameplayStatics.GetAllActorsWithTag` :`Tag` "NIGHT_BIRDS")
-    (`AudioComponent.AdjustVolume` (`AmbientSound.AudioComponent` (cast `AmbientSound` nbd)) 4.0 (`KismetMathLibrary.FMax` Birds 0.001)))
+    ; The birds' emitter is placed at its full volume and not playing (place_clock.py): it is faded in the first
+    ; time there is anything to hear, and eased after that. Right whether AdjustVolume's level is the volume
+    ; itself or a multiple of the emitter's own (an emitter placed at 0.001 would stay silent if it multiplies).
+    (bind nbc (`AmbientSound.AudioComponent` (cast `AmbientSound` nbd)))
+    (if (> Birds 0.0)
+      (if (`AudioComponent.IsPlaying` nbc)
+        (`AudioComponent.AdjustVolume` nbc :`AdjustVolumeDuration` 4.0 :`AdjustVolumeLevel` (`KismetMathLibrary.FMax` Birds 0.001))
+        (else (`AudioComponent.FadeIn` nbc :`FadeInDuration` 4.0 :`FadeVolumeLevel` (`KismetMathLibrary.FMax` Birds 0.001))))))
   (for nsky (`GameplayStatics.GetAllActorsOfClass` :`ActorClass` "/Script/Engine.SkyLight")
     (bind nskyc (`SkyLight.LightComponent` (cast `SkyLight` nsky)))
     ; the night's own value is read once, the first time, and every later value is a multiple of it

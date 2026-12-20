@@ -599,6 +599,16 @@ A dated log of every work session.
 - The two notebook lists gave different "Ask about" lines: `/bp/entries` showed them without the story's conditions (the lighter's line named "the flare you saw" before Lucia had spoken of it). Both lists now use one rule, and a contradiction shows whom to put it to in both.
 - **Not proven:** on stand-in models only, as before. Judgment calls left for the director are in the pull request.
 
+## 2026-12-20 — Cloud thread: bug hunt across the whole game, part 2 (the graphs and editor scripts)
+
+- The graphs were read against the helper's routes and the graph language's own rules. All 16 routes the graphs call exist with the fields used. Five things fixed, each held by a text test in `tests/test_bug_hunt.py`:
+- Settings, "Keep this?": the panel was shown and hidden in the same branch (an `if` with no `else`), so it could never appear, and a change of resolution or window went back by itself at the next press. Fixed in `tools/unreal/ui/layout.py`; `wbp_settings.dsl` regenerated.
+- Interview: a refusal from the helper ("lastcall" at 06:00, "a turn is still running") is short, and was taken for a turn's id and polled, which ends in "Lost the thread". A turn's id is exactly twelve characters; the two refusals get their own line.
+- `AudioComponent.AdjustVolume` is called with named pins (`AdjustVolumeDuration`, `AdjustVolumeLevel`) in the clock's and the night's graphs.
+- The dawn birds were placed at a volume of 0.001 and then "adjusted" to their level, which leaves them silent if the level multiplies the emitter's own volume (the night's graph and data assume it does). They are now placed at full volume, not playing, and faded in the first time there is anything to hear. Right either way.
+- `capture_pie.py` (the nightly's room pictures) now presses Begin on the title screen, which has come first since the UI work.
+- **PC queue:** rerun `tools/unreal/ui/apply_graphs.ps1` (settings), write `bp_suspect_live.dsl` again, run `clock/place_clock.py` and `clock/apply_clock.ps1`, then the night's graph. Check in the editor: the three graphs compile (`AudioComponent.FadeIn` and `IsPlaying` are from memory of 5.9); "Keep this?" appears on a resolution change and counts down; a question at 06:00 shows the six o'clock line; the birds are heard from 05:40 and not before.
+
 ## 2026-12-20 — Cloud thread: the grey before dawn lifts (M6-P2, D43, after the PC's first look)
 
 - The PC saw it: at clock 395 (05:45) the grey grade only took colour out, the sky stayed black and the terrace read darker than at 23:10. Cause: the moon is the sky atmosphere's only light and the data dimmed it from 1.0 to 0.5 lux over the last hour, and the grey grade had no lift.
