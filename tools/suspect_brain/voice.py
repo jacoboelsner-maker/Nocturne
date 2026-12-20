@@ -335,6 +335,9 @@ VOICES = {
             "E2b": "A shrug. Concede dinner without a fight and move the loss to tonight. End on the dry line and let it stand.",
             "E3": "Almost amused. You are explaining Italians to a foreigner and perfume to a policeman. Send them to Nico as a courtesy.",
             "E4": "The one beat where the mask slips. Two or three seconds of nothing. Put the cigarette out. Then flat and tired, about a sick friend. No humour, and no detail of your own.",
+            "E1c": "Caught on the cigarette. Stillness, then the smile a moment late and smaller than usual. Give the weak answer plainly and be the first to call it thin: that is your dignity here.",
+            "E3c": "Caught on the scent. No joke and no sending them to Nico this time. Concede the nose its science, say you cannot explain it, and stop. The stopping is the beat.",
+            "E4c": "Caught on \"ill\". No smile at all. Quiet, almost gentle, a man correcting himself about a dead friend. One sentence of regret and nothing about thieves.",
         },
         "examples": [
             {"state": "calm", "q": "What was Arturo to you?",
@@ -371,7 +374,8 @@ VOICES = {
 }
 
 # Which register an admission is played in. Anything not listed is "cracking".
-LAYER_STATE = {"L1": "caught", "N1": "caught", "E1": "caught", "E2": "caught", "E2b": "caught", "E3": "caught"}
+LAYER_STATE = {"L1": "caught", "N1": "caught", "E1": "caught", "E2": "caught", "E2b": "caught", "E3": "caught",
+               "E1c": "caught", "E3c": "caught"}
 
 
 def gestures(suspect: str) -> list[str]:

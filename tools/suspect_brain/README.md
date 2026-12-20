@@ -110,6 +110,12 @@ Claims against the true story count against: another killer or an accomplice low
 
 Over HTTP, `POST /accuse` answers with the outcome only (`ok`, `outcome`, `ending`, `attached`, `rejected_attachments`, `attempt`, `final`, `can_retry`), and with `ok: false` and a "not heard, nothing counted" line when the judging model failed twice. For the game's screen: show the ending only. The verdict's `pillars`, `held`, `said`, `route` and `contradictions` fields are for QA logs; shown to a player after a first "not enough" they would be a hint for the retry. Explanations are cut at 2,000 characters, so the text box should stop there.
 
+**Six o'clock.** The game has the clock; the brain has the rule (CASE.md section 8, D40). When the clock reaches 06:00 with the case still open, the game plays `story.last_call(state, "06:00")` (Enzo's last call, then the gathering) and opens the accusation screen. If the player names no one, it calls `engine.silence()` (`POST /silence`, or `POST /bp/silence`; the brain has no clock, so it closes the night whenever it is called, and the game must call it only at 06:00): the night is closed as `silence`, which is the `NOT_ENOUGH` ending, and `story.after_accusation(state)` gives "Nothing to say" and the dawn. Nothing in the brain watches the time by itself.
+
+A first "not enough" at the last call: pass the clock, `story.after_accusation(state, clock="06:00")`, and it gives the gathering again instead of the scene that sends the player back into the night.
+
+**Support (D41).** A contradiction caught on Enzo (`X_CIGARETTE`, `X_SCENT`, `X_ILL`) and his answer to it (`E1c`, `E3c`, `E4c`) can be attached in place of naming the evidence they were caught on. They are in a route's `cite` lists and never in its `needs`. The opportunity route without Lucia's sighting also needs Enzo's own account (`B_ENZO` or `E1`) or his card once he has been spoken to (`asked:enzo:C02`).
+
 ## Speed
 
 - The reaction (`beat`) is sent before the model is called, so the face moves during the wait.

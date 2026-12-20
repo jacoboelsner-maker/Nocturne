@@ -5,7 +5,7 @@
     "pages": "For a readable object, pages are shown in order. An Italian page is followed by its English reading (reading: true), the same two-page convention the parlor already uses for C01 and C02.",
     "available": "start | flag:STUDY_OPEN | flag:ASHTRAY | lucia:L1 | lucia:L2 | nico:N1 | nico:N4 | enzo:asked_card | interview:enzo | interview:nico. Flags and layers are the ones in tools/suspect_brain.",
     "ask": "Each line names one person and a subject. It never names a conclusion. 'anyone' is used only where docs/EVIDENCE.md already does. An ask line with requires is shown under the entry only once those tokens hold (has:C06 = that entry is in the notebook), so the notebook never hands the player something a suspect has not yet said.",
-    "status": "canon = already in CASE.md and EVIDENCE.md. proposed = new dressing that adds no clue; it waits for sign-off (DECISIONS.md P3). tools.story.evidence() leaves it out unless asked; the CSVs carry every row with a Status column so the game can filter."
+    "status": "canon = a clue of CASE.md section 5, placed by EVIDENCE.md. dressing = something that can be read and is not a clue (CASE.md section 5, \"Readable dressing\"; DECISIONS.md D40): it has its own notebook line and one question for one person, and its clue is null. proposed = waiting for sign-off; tools.story.evidence() leaves it out unless asked. The CSVs carry every row with a Status column."
   },
   "items": [
     {
@@ -586,12 +586,12 @@
     {
       "id": "D01",
       "clue": null,
-      "status": "proposed",
+      "status": "dressing",
       "title": "The dinner menu",
       "kind": "document",
       "form": "printed",
       "room": "terrace",
-      "place": "On the dinner table on the terrace, propped against a glass. One line added by hand at the foot.",
+      "place": "On the dinner table on the terrace, lying between two of the places. One line added by hand at the foot.",
       "available": "start",
       "look": "A small cream card, the same stock as the programme. Printed, with one line in blue-black ink at the foot, in a fast upright hand.",
       "pages": [
@@ -621,17 +621,17 @@
         "biglietto",
         "note"
       ],
-      "why_proposed": "Says in the world what CASE.md section 1 says: five at table, nobody else on the island. Sends the player to Lucia about dinner, which is where she gives the note (C04). Adds the four dishes; the fruit is where CASE.md has the note pass."
+      "why": "Says in the world what CASE.md section 1 says: five at table, nobody else on the island. Sends the player to Lucia about dinner, which is where she gives the note (C04). Adds the four dishes; the fruit is where CASE.md has the note pass."
     },
     {
       "id": "D02",
       "clue": null,
-      "status": "proposed",
+      "status": "dressing",
       "title": "An old advertisement",
       "kind": "document",
       "form": "printed",
       "room": "parlor",
-      "place": "Framed on the parlor wall, by the radio.",
+      "place": "Framed in brass on the parlor wall, above the radio.",
       "available": "start",
       "look": "A page from an illustrated weekly, framed in brass, the colours gone soft. A woman's face in three-quarter profile above a black bottle with a gold stopper. Younger, but the same face that is sitting on the sofa.",
       "pages": [
@@ -659,17 +659,17 @@
         "Nocturne",
         "debt"
       ],
-      "why_proposed": "CASE.md section 2: Lucia was the face of Notturno (1949) in its first advertising. Gives the player a warm first question for her. The slogan is new."
+      "why": "CASE.md section 2: Lucia was the face of Notturno (1949) in its first advertising. Gives the player a warm first question for her. The slogan is new."
     },
     {
       "id": "D03",
       "clue": null,
-      "status": "proposed",
+      "status": "dressing",
       "title": "A printer's proof",
       "kind": "document",
       "form": "printed",
       "room": "parlor",
-      "place": "On the writing table in the parlor, under a paperweight.",
+      "place": "On the writing desk in the parlor, under a paperweight.",
       "available": "start",
       "look": "A printer's proof of an invitation card, crop marks at the corners. Across one corner, in blue-black ink, a fast upright hand has passed it for press.",
       "pages": [
@@ -698,7 +698,7 @@
         "thief",
         "Serra"
       ],
-      "why_proposed": "CASE.md section 2: Nocturne launches in Paris in October and Arturo has told the press it is his own. Nico says this openly from the start, so nothing hidden is given away. Paris appears here only as the city of the launch."
+      "why": "CASE.md section 2: Nocturne launches in Paris in October and Arturo has told the press it is his own. Nico says this openly from the start, so nothing hidden is given away. Paris appears here only as the city of the launch."
     }
   ],
   "not_props": [

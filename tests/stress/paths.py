@@ -88,7 +88,8 @@ def uses() -> dict:
             out[i].append(f"connects to {l['grants']}")
     for pid, pillar in accusation.PILLARS.items():
         for r in pillar["routes"]:
-            for i in {i for g in r["needs"] for i in g} | {i for _, ids in r["cite"] for i in ids}:
+            # "asked:enzo:C02" (the card, once Enzo has been spoken to) is a use of C02.
+            for i in {i.split(":")[-1] for g in r["needs"] for i in g} | {i for _, ids in r["cite"] for i in ids}:
                 out[i].append(f"pillar {pid}")
     for item, rule in case.OBSERVE.items():
         for n in rule.get("needs", []):
