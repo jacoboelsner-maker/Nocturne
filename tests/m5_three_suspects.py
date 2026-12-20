@@ -2,6 +2,11 @@ import asyncio
 # M5 three-suspects test. Needs the suspect brain running. Walks up to each of the three, starts
 # the interview with the Interact action, asks one question and checks the right person answers
 # and the notebook takes their account. Set SHOT_DIR and OUT_FILE (paths or None) before running.
+# Who answered is judged three ways, none of which reads the wording (a live model's words vary):
+#   - asking one suspect adds that suspect's account to the notebook and nobody else's;
+#   - nobody else is in an interview or speaking while the answer comes;
+#   - the same question gets three different answers (letter case and spacing aside).
+# It does not judge whether each one sounds like themselves; the interrogation suite does that.
 import json, time, base64, os
 
 res = {'checks': [], 'pass': True}
@@ -35,6 +40,15 @@ try:
     suspects = {str(a.get_editor_property('SuspectId')): a for a in unreal.GameplayStatics.get_all_actors_of_class(world, unreal.load_asset('/Game/Nocturne/Blueprints/BP_Suspect').generated_class())}
     check('Lucia, Nico and Enzo are all in the villa', sorted(suspects) == ['enzo', 'lucia', 'nico'], sorted(suspects))
     ia = unreal.load_asset('/Game/Nocturne/Input/IA_Interact')
+    ACCOUNTS = {'nico': "NICO'S ACCOUNT", 'enzo': "ENZO'S ACCOUNT", 'lucia': "LUCIA'S ACCOUNT"}
+    QUESTION = 'Good evening. Where were you when the lights went out?'
+    def squash(text):                         # the same words in another case or spacing are the same reply
+        return ' '.join(str(text).lower().split())
+    nb = pawn.get_editor_property('Notebook')
+    nb.call_method('Refresh')                 # what the notebook holds before anyone is asked
+    await asyncio.sleep(0.8)
+    held = [str(c.get_editor_property('RowTitle').get_text()) for c in nb.get_editor_property('List').get_all_children()]
+    answers = {}
     for sid, name, word in (('nico', 'Nico Serra', "Nico's account"), ('enzo', 'Enzo Rinaldi', "Enzo's account"), ('lucia', 'Lucia Vale', "Lucia's account")):
         s = suspects[sid]
         loc = s.get_actor_location()
@@ -51,18 +65,28 @@ try:
         check('Interact starts an interview with %s' % name, ok and str(w.get_editor_property('SuspectName').get_text()) == name, str(w.get_editor_property('SuspectName').get_text()) if w else 'no widget')
         if not ok:
             continue
-        w.get_editor_property('PlayerInput').on_text_committed.broadcast(unreal.Text('Good evening. Where were you when the lights went out?'), unreal.TextCommit.ON_ENTER)
+        shown = str(w.get_editor_property('SuspectLine').get_text())
+        w.get_editor_property('PlayerInput').on_text_committed.broadcast(unreal.Text(QUESTION), unreal.TextCommit.ON_ENTER)
         for _ in range(200):
             await asyncio.sleep(0.05)
             if not s.get_editor_property('bBusy') and len(str(w.get_editor_property('SuspectLine').get_text())) > 20:
                 break
         line = str(w.get_editor_property('SuspectLine').get_text()); note = str(w.get_editor_property('Notes').get_text())
+        others = sorted(o for o, a in suspects.items() if o != sid and (a.get_editor_property('bInInterview') or a.get_editor_property('bBusy')))
         await asyncio.sleep(0.3)
         nb = pawn.get_editor_property('Notebook')
         nb.call_method('Refresh')
         await asyncio.sleep(0.8)
         titles = [str(c.get_editor_property('RowTitle').get_text()) for c in nb.get_editor_property('List').get_all_children()]
         check('%s answers and the notebook takes it' % name, len(line) > 20 and note.startswith('Notebook') and word.upper() in titles, '%s / %s' % (line[:70], note))
+        # Who answered: the question must add this suspect's account and no one else's, with nobody else speaking.
+        gained = sorted(set(titles) - set(held))
+        wrong = sorted(t for o, t in ACCOUNTS.items() if o != sid and t in gained)
+        check('The answer to %s comes from %s and from nobody else' % (name, name),
+              len(line) > 20 and squash(line) != squash(shown) and ACCOUNTS[sid] in gained and not wrong and not others,
+              'new in the notebook: %s / also in an interview or speaking: %s / on screen before the question: %s' % (gained, others, shown[:40]))
+        held = titles
+        answers[sid] = line
         res[sid] = line
         if SHOT_DIR and sid != 'lucia':
             os.makedirs(SHOT_DIR, exist_ok=True)
@@ -72,6 +96,10 @@ try:
         w.get_editor_property('BtnLeave').on_clicked.broadcast()
         await asyncio.sleep(1.0)
         check('Leaving %s gives the player back control' % name, not s.get_editor_property('bInInterview'))
+    # The same question to all three: the same reply from two of them is one voice, not three.
+    same = sorted('%s and %s' % (a, b) for a in answers for b in answers if a < b and squash(answers[a]) == squash(answers[b]))
+    check('No two suspects give the same answer to the same question', sorted(answers) == ['enzo', 'lucia', 'nico'] and not same,
+          'the same reply from %s' % ', '.join(same) if same else 'answered: %s' % sorted(answers))
 except Exception as e:                 # a crash is a failed run, and the result file must say so
     res['pass'] = False
     res['error'] = repr(e)

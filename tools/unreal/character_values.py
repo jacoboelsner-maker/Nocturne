@@ -139,9 +139,8 @@ EAR_BONES = {'l': ['FACIAL_L_Ear', 'head'], 'r': ['FACIAL_R_Ear', 'head']}
 CUFF_BONES = {'l': ['lowerarm_twist_01_l', 'lowerarm_l', 'hand_l'], 'r': ['lowerarm_twist_01_r', 'lowerarm_r', 'hand_r']}
 
 # The stopper cufflink is three shapes: a disc for the base, a neck, and a flattened ball for the stopper.
-# The cufflink by the study desk (C06) is the same thing in the same gold: build_study.py lathes it as one
-# mesh, SM_Study_Cufflink (base, neck, faceted stopper). Pinning that very mesh on Nico's cuffs in place of
-# these three shapes is task M5-P10.
+# The cufflink by the study desk (C06) is the same thing in the same gold: build_study.py lathes one mesh,
+# SM_Study_Cufflink, to these three shapes and sizes (task M5-P10). Change one, change the other.
 STOPPER = [('disc', (1.5, 1.5, 0.25), 0.0), ('disc', (0.6, 0.6, 0.35), 0.3), ('sphere', (1.15, 1.15, 0.9), 0.95)]
 ONYX_LINK = [('disc', (1.5, 1.5, 0.3), 0.0)]
 PEARL_CLIP = [('sphere', (1.25, 1.25, 0.95), 0.0)]

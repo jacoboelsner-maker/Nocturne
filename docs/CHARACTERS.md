@@ -215,10 +215,9 @@ the Details panel, and write them back into `JEWELLERY`. The pieces cast no shad
 people who are placed in the level as actors with a `Face` or `Body` mesh; if the game spawns them at run
 time, the same pieces belong inside their Blueprint.
 
-**The cufflink by the desk (C06)** is, in the study as built, one lathed mesh (`SM_Study_Cufflink`: base,
-neck, faceted stopper) in `MI_Gold`. Nico's pair now uses the same gold but is still made of three plain
-shapes, so the two match in colour and outline, not exactly. Pinning the study's own mesh on his cuffs
-would make them identical, which reveal R5 deserves: task M5-P10.
+**The cufflink by the desk (C06)** is, in the study as built, one mesh (`SM_Study_Cufflink`) lathed to
+these same three shapes, in `MI_Gold` (task M5-P10, done by the PC session). Nico's pair uses the same gold
+and the same sizes, so the lost one and the pair read as one object, as reveal R5 needs.
 
 Two more small things, owed and not scripted (task M4-P13):
 

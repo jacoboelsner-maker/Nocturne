@@ -357,6 +357,19 @@ A dated log of every work session.
 - Free Fab pieces (City Sample Crowds, Oxfords, Flats, grooms): not added. Adding to the library accepts each listing's licence on Jacob's account, and the Crowds pack is a large download; both are his to do, and nothing can wear them before Core Data.
 - `tests\ci\dry_run.ps1` passes on this PC after PR 27 (it found Unreal's Python and free ports).
 
+## 2026-12-20 (night, fifth entry) — PC session: cufflink, examine views, reviewer leftovers
+
+- M5-P10: the cufflink under the study desk (C06) is rebuilt to the STOPPER recipe (disc, neck, flattened ball; 1.5 cm) in `build_study_built.py` and in the level.
+- Examine views: the system's camera follows the clue actor's own rotation, so a clue laid on its side by rolling the actor was examined sideways, half behind the desk. New `tools/unreal/place_examine_stages.py` keeps each in-level mesh where it is, stands the actor upright and turns it so camera and sight line are clear. C06 and C07 now read clearly by screenshot; study test 17 of 17.
+- Still wrong in the examine view, not fixed: a long caption runs off both sides of the screen (seen on the scarf, C05); the scarf is seen edge-on; the cufflink sits a little high (its pivot is its base).
+- QA agent, reviewer findings 10 and 11: the fixed user-folder path in nine editor scripts can now be overridden (`REPO` global or `NOCTURNE_REPO`); `m5_three_suspects.py` has four stricter checks (14 in all), **not yet run in the editor**. Python suite passed (486 tests), dry run passed. The project's copy of `init_unreal.py` (Content/Python) still needs the new text copied across.
+
+## 2026-12-20 (early morning) — PC session: the examine view reads properly
+
+- Caption: Inspection System Pro's own caption did not wrap. `tools/unreal/fix_examine_caption.py` turns wrapping on, centred, 20 pt, with side padding, in WBP_ItemInspectionMenu and WBP_SceneInspectionMenu (a change to a Fab asset in the project).
+- Scarf (C05): its examine turn is yaw 90 so the cloth faces the camera, centred by a mesh offset; MI_Silk_Red is two-sided. Cufflink (C06): centred (offset z -9; the offset is in scaled units). These three settings were made in the editor on the config assets and are not yet in `build_study_built.py`.
+- `m5_three_suspects.py` with the stricter checks: 14 of 14 in the editor. The project's `Content/Python/init_unreal.py` now matches the repo's.
+- Study test 17 of 17 after each change; screenshots of C05, C06 and C07 checked by eye.
 
 ## 2026-12-20 — Cloud thread: one study script (M5-P15)
 
@@ -367,5 +380,6 @@ A dated log of every work session.
 - Not carried in, on purpose (the level does not have them): wall panelling, the credenza with the blackout candle, the perfume cabinet, the 1949 poster, the reading corner, `Mark_` points for the clues.
 - Opening shots A7 and B1 to B3 restaged in `sequence_values.py` to the built room (hall door at x 700 to 820, desk at 1010, 60). Before this they pointed at a door and a desk that are not there. `build_sequences.py` must be run again on the PC.
 - Found while merging: in the room as built the cufflink (C06) is outside the moon patch, so only the lamp and the fill light it; C06 lies just south of the desk where the case says under it; C09 lies on the side table where the case says in the desk drawer. The last two are written up for the director in ROOMS.md section 3. The tests describe the level as it is.
-- Nico's cufflinks now use `MI_Gold`, the study's gold, in place of brass (task M5-P10 reworded: the remaining step is pinning the study's own mesh).
+- Nico's cufflinks now use `MI_Gold`, the study's gold, in place of brass, to go with the PC session's rebuilt C06 (M5-P10).
+- Merged the PC branch again at dd6cfc6 and carried its study changes into the one script: the stopper cufflink, the repo path override, and the examine settings made in the editor (scarf starts at yaw 90, cufflink centred with offset z -9, red silk two-sided as it already was). The scarf's own centre offset was set by eye in the editor and its number is not in the repo, so the script leaves that one value alone.
 - Tests: the dry-run stand-in learned asset import, duplication, Blueprint classes and tags. Room checks 14, camera 18, characters 15, all pass. **Nothing here was run in Unreal.**

@@ -4,8 +4,8 @@
 # and only looks different. The look is data: tools/unreal/ui/restyle.json and theme.json
 # (edit tools/unreal/ui/layout.py and run it to change them). Safe to run again.
 # ONLY = ['WBP_Notebook'] restyles one screen. Commit the project before running (large editor change).
-import json, sys
-REPO = r'C:\Users\jacob\nocturne'
+import json, os, sys
+REPO = globals().get('REPO') or os.environ.get('NOCTURNE_REPO') or r'C:\Users\jacob\nocturne'      # set REPO, or NOCTURNE_REPO in the environment, on another PC
 ONLY = None
 sys.path.insert(0, REPO + r'\tools\unreal\ui')
 import importlib, umg

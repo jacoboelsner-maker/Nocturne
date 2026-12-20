@@ -20,7 +20,8 @@
 # NOT RUN IN THE EDITOR YET. Dry-run only, outside Unreal, against a stand-in (tests/test_story_import.py).
 # Watch on the first real run: whether get_data_table_column_as_string finds a Blueprint struct's field by
 # the name shown in the editor. If every table reports all fields missing, that is the cause.
-# Optional globals before running: REPO (path to this repository), INCLUDE_PROPOSED (default False).
+# Optional globals before running: REPO (path to this repository; else NOCTURNE_REPO in the environment),
+# INCLUDE_PROPOSED (default False).
 import csv as _csv
 import importlib
 import io as _io
@@ -29,7 +30,7 @@ import os
 import sys
 import tempfile
 
-REPO = globals().get('REPO', r'C:\Users\jacob\nocturne')
+REPO = globals().get('REPO') or os.environ.get('NOCTURNE_REPO') or r'C:\Users\jacob\nocturne'
 INCLUDE_PROPOSED = globals().get('INCLUDE_PROPOSED', False)
 if REPO not in sys.path:
     sys.path.insert(0, REPO)

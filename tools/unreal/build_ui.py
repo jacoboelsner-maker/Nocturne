@@ -3,8 +3,8 @@
 # compiles. A screen that already exists is left alone unless REPLACE is True. After it runs,
 # write each screen's graph from tools/unreal/ui/graphs/ (the result lists them), then
 # bp_detective_ui.dsl onto BP_Detective. docs/UI_SPEC.md section 9 has the order.
-import json, sys
-REPO = r'C:\Users\jacob\nocturne'
+import json, os, sys
+REPO = globals().get('REPO') or os.environ.get('NOCTURNE_REPO') or r'C:\Users\jacob\nocturne'      # set REPO, or NOCTURNE_REPO in the environment, on another PC
 ONLY = None
 REPLACE = False
 sys.path.insert(0, REPO + r'\tools\unreal\ui')

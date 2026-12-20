@@ -1,7 +1,7 @@
 # M3-12: examinable evidence in the parlor (docs/EVIDENCE.md). Texts from docs/PROPS_TEXT.md.
 # Creates the inspection content assets under /Game/Nocturne/Data/Evidence and places the actors
 # in the level folder Evidence/. Idempotent. Run after setup_inspection.py.
-import json
+import json, os
 
 I = '/Game/InspectionSystemPro/'
 E = '/Game/Nocturne/Data/Evidence/'
@@ -38,7 +38,8 @@ for a in eas.get_all_level_actors():
     if str(a.get_folder_path()).startswith('Evidence'):
         eas.destroy_actor(a)
 
-TEX_SRC = globals().get('TEX_SRC', r'C:\Users\jacob\nocturne\art\textures')
+REPO = globals().get('REPO') or os.environ.get('NOCTURNE_REPO') or r'C:\Users\jacob\nocturne'
+TEX_SRC = globals().get('TEX_SRC') or os.path.join(REPO, 'art', 'textures')
 PROPS = '/Game/Nocturne/Props/Paper'
 mel = unreal.MaterialEditingLibrary
 at = unreal.AssetToolsHelpers.get_asset_tools()

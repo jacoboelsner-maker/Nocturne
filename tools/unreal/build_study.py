@@ -23,8 +23,9 @@ FAB = '/Game/Fab/'
 I = '/Game/InspectionSystemPro/'
 E = '/Game/Nocturne/Data/Evidence/'
 PROPS = '/Game/Nocturne/Props/Study'
-OBJ_DIR = globals().get('OBJ_DIR', r'C:\Users\jacob\nocturne\art\meshes')
-TEX_SRC = globals().get('TEX_SRC', r'C:\Users\jacob\nocturne\art\textures')
+REPO = globals().get('REPO') or os.environ.get('NOCTURNE_REPO') or r'C:\Users\jacob\nocturne'
+OBJ_DIR = globals().get('OBJ_DIR') or os.path.join(REPO, 'art', 'meshes')
+TEX_SRC = globals().get('TEX_SRC') or os.path.join(REPO, 'art', 'textures')
 CUBE = unreal.load_asset('/Game/LevelPrototyping/Meshes/SM_Cube')
 CYL = unreal.load_asset('/Engine/BasicShapes/Cylinder')
 eal = unreal.EditorAssetLibrary
@@ -326,7 +327,8 @@ def scarf_pt(i, j):
 scarf = grid_mesh('SM_Study_Scarf', 7, 40, scarf_pt)
 # 4c. the brandy glass (a balloon on a short stem), the gold cufflink shaped like a perfume stopper, crushed shell
 glass = lathe_mesh('SM_Study_BrandyGlass', [(0.0, 0.0), (3.2, 0.0), (3.2, 0.25), (0.5, 0.6), (0.45, 3.4), (2.2, 4.4), (4.1, 6.4), (4.5, 8.4), (4.1, 10.6), (3.3, 12.4), (3.15, 12.4), (3.95, 10.6), (4.35, 8.4), (3.95, 6.5), (2.1, 4.7), (0.0, 4.4)])
-link = lathe_mesh('SM_Study_Cufflink', [(0.0, 0.0), (0.55, 0.0), (0.6, 0.12), (0.14, 0.2), (0.14, 0.9), (0.7, 1.0), (0.85, 1.25), (0.6, 1.5), (0.5, 1.9), (0.72, 2.3), (0.55, 2.75), (0.0, 2.9)], seg=20)
+# The same three shapes as STOPPER in character_values.py (base disc 1.5 cm, neck 0.6 cm, flattened ball 1.15 cm), so C06 and the pair on Nico (C15) read as one object (M5-P10).
+link = lathe_mesh('SM_Study_Cufflink', [(0.0, 0.0), (0.75, 0.0), (0.75, 0.25), (0.3, 0.25), (0.3, 0.566), (0.44, 0.661), (0.54, 0.796), (0.575, 0.95), (0.54, 1.104), (0.44, 1.239), (0.288, 1.34), (0.1, 1.393), (0.0, 1.4)], seg=24)
 rs2 = random.Random(11)
 bump = [[rs2.uniform(0.0, 1.0) for _ in range(19)] for _ in range(19)]
 def shell_pt(i, j):
@@ -401,7 +403,9 @@ def document(cid, name, title, pages, loc, yaw, scale, tex=None):
     a.tags = [cid, 'Evidence']; reach(a, 13.0)
     out[cid] = 'doc' + ('' if pm or not tex else ' (plain paper: %s.png not made yet)' % tex)
 
-def item(cid, name, title, text, mesh, loc, rot=(0, 0, 0), zoom=None):
+def item(cid, name, title, text, mesh, loc, rot=(0, 0, 0), zoom=None, turn=0.0, centre=(0.0, 0.0, 0.0)):
+    # turn: the yaw the object starts at in the examine view. centre: the offset that centres it there, in the
+    # mesh's scaled units; None leaves whatever the config asset holds (set by hand in the editor).
     if mesh is None:
         out['warn'].append('%s not placed: its mesh was not imported' % cid); return
     cpath = E + name + '_Config'
@@ -410,10 +414,11 @@ def item(cid, name, title, text, mesh, loc, rot=(0, 0, 0), zoom=None):
     cfg = unreal.load_asset(cpath)
     setany(cfg, ['ItemStaticMesh', 'item_static_mesh'], mesh)
     setany(cfg, ['bDestroyActorOnInspectionEnd', 'destroy_actor_on_inspection_end', 'b_destroy_actor_on_inspection_end'], False)
-    setany(cfg, ['ItemInitialRotation', 'item_initial_rotation'], unreal.Rotator(roll=0, pitch=0, yaw=0))
+    setany(cfg, ['ItemInitialRotation', 'item_initial_rotation'], unreal.Rotator(roll=0, pitch=0, yaw=turn))
     setany(cfg, ['IntroRotationDegrees', 'intro_rotation_degrees'], 0.0)
     setany(cfg, ['ItemSkeletalMesh'], None)                       # the example key must not show
-    setany(cfg, ['ItemMeshCenterPointOffset'], unreal.Vector(0, 0, 0))
+    if centre is not None:
+        setany(cfg, ['ItemMeshCenterPointOffset'], unreal.Vector(*centre))
     eal.save_asset(cpath)
     path = E + name
     if not eal.does_asset_exist(path):
@@ -451,7 +456,7 @@ T = DESK_H + 0.9
 # C09 and C06 are the two that differ from the written case (see the top of this file).
 PLACES = {
     'C05': (DX + 20, DY + 21, DESK_H + 1.2),      # the scarf, out from under the sheet, across the desk top and over its south edge
-    'C06': (DX - 44, DY + 44, 0.6),               # the cufflink, on the floor just south of the desk
+    'C06': (DX - 44, DY + 44, 0.8),               # the cufflink, on the floor just south of the desk
     'C07': (DX + 64, DY - 20, DESK_H + 0.6),      # Lucia's brandy glass, east end of the desk
     'C08': (DX + 60, DY + 6, T),                  # the carbon copy
     'C09': (1118, 222, 55.6),                     # the cheque book, on the side table by the visitor's armchair
@@ -473,16 +478,20 @@ document('C10', 'DA_C10_Calendar', 'The desk calendar', [C10, C10_NOTE], PLACES[
 document('C09', 'DA_C09_ChequeStub', 'The cheque book', [C09, C09_NOTE], PLACES['C09'], 150.0, (0.5, 0.3), 'T_C09_ChequeStub')
 item('C05', 'DA_C05_Scarf', 'The red silk scarf',
      "The scarf from the game. It was really used: the silk is twisted and marked. It smells of leather, smoke and bergamot. A man's cologne.",
-     scarf, PLACES['C05'], (0, 0, 6))
+     scarf, PLACES['C05'], (0, 0, 6), turn=90.0, centre=None)   # faces the camera; its centre offset was set by eye in the editor and is kept
 item('C07', 'DA_C07_BrandyGlass', 'The brandy glass',
      "A brandy glass with red lipstick on the rim, Rosso Capri. Someone wearing tuberose sat here.",
      glass, PLACES['C07'])
 item('C06', 'DA_C06_Cufflink', 'A gold cufflink',
      "A gold cufflink, torn off, the post bent. It is shaped like a perfume stopper.",
-     link, PLACES['C06'], (90, 0, 35))
+     link, PLACES['C06'], (90, 0, 35), centre=(0.0, 0.0, -9.0))   # its pivot is its base: lowered to the middle of the view
 item('C11', 'DA_C11_Shell', 'Crushed shell on the rug',
      "Crushed white shell from the terrace path, trodden into the rug. The study's terrace doors are unlatched.",
      shell, PLACES['C11'])
+# A clue's examine camera follows its actor's own rotation, so a clue laid on its side by rolling the actor (C06
+# above) is examined sideways. Run tools/unreal/place_examine_stages.py after this script: it stands each actor
+# upright, keeps the mesh where it lies and picks a clear direction.
+out['then_run'] = 'place_examine_stages.py'
 if globals().get('SAVE', True):
     les.save_current_level()
 mine = [a for a in eas.get_all_level_actors() if str(a.get_folder_path()).split('/')[0] in ('Study', 'StudyEvidence')]

@@ -280,13 +280,13 @@ class Editor:
 
     def run(self, script, **replace):
         code = (ROOT / "tools" / "unreal" / script).read_text(encoding="utf-8")
-        code = code.replace(r"REPO + r'\tools\unreal\ui'", repr(str(UI))).replace(r"REPO = r'C:\Users\jacob\nocturne'", f"REPO = {str(ROOT)!r}")
+        code = code.replace(r"REPO + r'\tools\unreal\ui'", repr(str(UI)))
         for old, new in replace.items():
             code = code.replace(old.replace("_EQ_", " = "), new)
         body = ast.parse(code)
         body.body[-1] = ast.Assign(targets=[ast.Name("RESULT", ast.Store())], value=body.body[-1].value)
         ast.fix_missing_locations(body)
-        env = {"unreal": self.unreal, "call_tool": self.call_tool, "asyncio": asyncio}
+        env = {"unreal": self.unreal, "call_tool": self.call_tool, "asyncio": asyncio, "REPO": str(ROOT)}
         co = compile(body, script, "exec", flags=ast.PyCF_ALLOW_TOP_LEVEL_AWAIT)
         result = eval(co, env)
         if asyncio.iscoroutine(result):
