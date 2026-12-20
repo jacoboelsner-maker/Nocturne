@@ -122,7 +122,7 @@ the jaw line, the neck, the jacket's back and collar, the hands.
 
 ## 4. Wardrobe from free pieces
 
-**The finding.** On 2026-12-20, some forty searches of Fab's free listings by title found no dinner
+**The finding.** On 2026-12-20, about fifty searches of Fab's free listings by title found no dinner
 jacket, suit jacket, collared dress shirt, long dress or heeled shoe in MetaHuman form. A listing under
 an unexpected name could have been missed. Epic's own free MetaHuman garments are casual (T-shirts, hoodie,
 sweater, jeans, shorts, boots, Oxfords, loafers, flats). So the design below leans on one pack and says
