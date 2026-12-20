@@ -150,6 +150,7 @@ def title():
             hbox("AiRow", button("BtnAI", "AI service", "menu"),
                  text("AiLine", "", "small", var=True, v="center"), h="left"),
             button("BtnSettings", "Settings", "menu", h="left"),
+            button("BtnCredits", "Credits", "menu", h="left"),
             button("BtnQuit", "Leave", "menu", h="left"),
             anchor=[0, 0, 0, 0], pos=[150, 290], auto=True),
         text("Foot", "A murder mystery for one detective", "small", anchor=[1, 1, 1, 1], align=[1, 1], pos=[-150, -64], auto=True))
@@ -374,12 +375,40 @@ EXTRA_GRAPHS = {     # one-entry changes to graphs the PC session wrote; write t
     UI + "/WBP_KeySetup": "wbp_keysetup_ui.dsl",
     UI + "/WBP_Notebook": "wbp_notebook_ui.dsl",      # Accuse opens the three-step screen
 }
+CREDITS_TEXT = Path(__file__).resolve().parents[3] / "docs" / "release" / "credits_screen.txt"
+
+def credits_screen():
+    """The credits, word for word from docs/release/credits_screen.txt (made by tools/release/credits.py from the
+    licence lists; docs/release/CREDITS_PROCESS.md). One line of the file is one line of text here, so nothing an
+    author is owed can be dropped or reworded on the way to the screen. Reached from the title."""
+    kids = []
+    for i, line in enumerate(CREDITS_TEXT.read_text(encoding="utf-8").splitlines()):
+        words = line.strip()
+        if not words:
+            kids.append(spacer("Gap%03d" % i, h=14))
+        elif line.startswith("    "):
+            kids.append(text("Line%03d" % i, words, "p_small", wrap=True, pad=[28, 0, 0, 4]))
+        elif i == 0:
+            kids.append(text("Line%03d" % i, words, "p_h"))
+        elif words.upper() == words and len(words) < 40:
+            kids.append(text("Line%03d" % i, words, "p_caps", pad=[0, 8, 0, 0]))
+        else:
+            kids.append(text("Line%03d" % i, words, "p_body", wrap=True))
+    return modal(
+        border("Panel",
+            vbox("Stack",
+                scroll("Lines", *kids, var=False, fill=1),
+                spacer("Gap", h=18),
+                button("BtnBack", "Back", "paper_primary", h="left")),
+            color="paper", pad=[60, 44, 60, 36], anchor=[0.5, 0.5, 0.5, 0.5], align=[0.5, 0.5], pos=[0, 0], size=[1180, 900]))
+
 SCREENS = {
     "WBP_Title": {"tree": title(), "zorder": 5, "graph": "wbp_title.dsl", "variables": {"Request": "object:Object", "bReady": "Boolean"}},
     "WBP_Pause": {"tree": pause(), "zorder": 8, "graph": "wbp_pause.dsl", "variables": {}},
     "WBP_Ending": {"tree": ending(), "zorder": 30, "graph": "wbp_ending.dsl", "variables": {}},
     "WBP_Settings": {"tree": settings_screen(), "zorder": 12, "graph": "wbp_settings.dsl",
                      "variables": {"Request": "object:Object", "KeepLeft": "Float"}},
+    "WBP_Credits": {"tree": credits_screen(), "zorder": 12, "graph": "wbp_credits.dsl", "variables": {}},
     "WBP_Accusation": {"tree": accusation(), "zorder": 20, "graph": "wbp_accusation.dsl",
                        "variables": {"Accused": "String", "AccusedName": "String", "Request": "object:Object"}},
 }
@@ -388,7 +417,8 @@ SCREENS = {
 BLUEPRINTS = {       # graph files for Blueprints that are not widgets, and the variables they need first
     BP + "/BP_Detective": {"graph": "bp_detective_ui.dsl",
                            "variables": {"TitleScreen": "object:UserWidget", "PauseScreen": "object:UserWidget",
-                                         "SettingsRequest": "object:Object", "LastSetting": "String"}},
+                                         "SettingsRequest": "object:Object", "LastSetting": "String",
+                                         "HintRequest": "object:Object"}},
 }
 
 # ----------------------------------------------------------------------------- existing screens (style_ui.py)

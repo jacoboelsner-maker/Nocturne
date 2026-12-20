@@ -16,7 +16,7 @@ CC BY) and music the studio renders itself from public-domain samples. The table
   and the recordings wait for originals from a free Freesound account. MP3 loops also click at the seam, so the looped
   beds (tick, crickets, room tone, hum) want the originals anyway.
 - **Proven here:** the manifest is consistent, every Freesound source is CC0 or CC BY, every author is named in
-  `docs/CREDITS.md`, and the downloader and level maths work (`tests/test_audio_manifest.py`, 9 tests). The 21 studio-made
+  the generated credits (`docs/release/`), and the downloader and level maths work (`tests/test_audio_manifest.py`, 9 tests). The 21 studio-made
   files render and are peak-normalised to -6 dBFS (-8 for the accusation bed). Pitches were spot-checked by hand once,
   not by a test. The Fab packs are under the Fab Standard licence, as in D15.
 - **Format:** AUDIO_M3 asked for 24-bit WAV at set loudness. Delivered are 16-bit FLAC and Ogg (Epic's page advises

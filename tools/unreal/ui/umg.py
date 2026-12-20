@@ -252,6 +252,8 @@ class Ui:
             slot_spec = None
         w, slot = await self.add(wbp, spec['type'], spec['name'], holder)
         self.slot(slot, slot_spec)
+        if spec['type'] == 'Spacer' and 'size' in spec:
+            self.safe('spacer', lambda: w.set_size(unreal.Vector2D(float(spec['size'][0]), float(spec['size'][1]))))
         if spec['type'] == 'Button':
             self.button(w, spec['btn'])
         else:

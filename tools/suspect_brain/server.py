@@ -39,6 +39,7 @@ from urllib.parse import parse_qs, urlparse
 
 from . import Engine, bridge, bridge_ui, case_data as case
 from .settings import Settings
+from .hints import Hints
 from .player_ai import PlayerAI
 from .providers import make
 
@@ -47,6 +48,7 @@ PROVIDER = None
 PROVIDER_NAME = ""
 TEST_ROUTES = False                 # --test: /give is answered. For the automated tests; a released game never passes it.
 STUBS: list = []                    # M4 only: items every new game starts with (--stub). Must not ship.
+HINTS = None                        # which teaching lines this player has seen (hints.py); made on first use
 SETTINGS = None                     # the player's settings (settings.py); made on first use
 MAX_BODY = 64 * 1024
 ACCUSE_LOCK = threading.Lock()      # one accusation at a time: the retry limit must hold
@@ -97,11 +99,23 @@ def state_for_the_game(engine: Engine) -> dict:
     return state
 
 
+_MAKE = threading.Lock()
+
+
 def settings() -> Settings:
     global SETTINGS
-    if SETTINGS is None:
-        SETTINGS = Settings()
-    return SETTINGS
+    with _MAKE:
+        if SETTINGS is None:
+            SETTINGS = Settings()
+        return SETTINGS
+
+
+def hints() -> Hints:
+    global HINTS
+    with _MAKE:
+        if HINTS is None:
+            HINTS = Hints()
+        return HINTS
 
 
 def settings_door(path: str, q: dict, text: str) -> str:
@@ -212,6 +226,8 @@ class Handler(BaseHTTPRequestHandler):
                     return self._text(bridge.line("refused", "name one of the three"))
                 with ACCUSE_LOCK:
                     return self._text(bridge.accuse(engine, q["accused"], text))
+            if url.path == "/bp/hint":
+                return self._text(hints().on(q.get("on", ""), len(engine.state.notebook), settings().values))
             if url.path == "/bp/observe":
                 return self._text(bridge.observe(engine, q.get("item", "")))
             if url.path == "/bp/turn":
