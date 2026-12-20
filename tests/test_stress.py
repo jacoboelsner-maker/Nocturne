@@ -138,10 +138,33 @@ class Softlocks(unittest.TestCase):
 
     def test_the_rules_only_ever_add(self):
         """Nothing in the reveal rules is switched off by finding something else, so no
-        order of play can close a door. (Fixed answers may change; they gate nothing.)"""
-        for sheet in case.SUSPECTS.values():
+        order of play can close a door. (Fixed answers may change; they gate nothing.)
+
+        One thing does go: a suspect's first story (B_LUCIA, B_NICO, B_ENZO) is no longer written as
+        their claim once their own first layer has taken it back. That closes no door, and the test
+        says why: whatever asks for a first story also takes the admission that replaced it, or only
+        serves to reach that admission."""
+        replaced = {}
+        for name, sheet in case.SUSPECTS.items():
+            first = sheet["layers"][0]["id"]
             for v in sheet["volunteer"]:
-                self.assertFalse((v.get("when") or {}).get("not"), v["item"])
+                gone = (v.get("when") or {}).get("not")
+                if case.ITEMS[v["item"]]["kind"] == "story":
+                    self.assertEqual(gone, [first], v["item"])
+                    replaced[v["item"]] = (name, first)
+                else:
+                    self.assertFalse(gone, v["item"])
+        for story_id, (name, first) in replaced.items():
+            for link in case.LINKS:
+                if story_id in link["pair"]:        # what it joins to only ever breaks the layer that replaces it
+                    users = [l["id"] for s in case.SUSPECTS.values() for l in s["layers"]
+                             for alt in l["alts"] if link["grants"] in alt["present"] + alt.get("holding", [])]
+                    self.assertEqual(users, [first], link["grants"])
+            for pillar in accusation.PILLARS.values():
+                for route in pillar["routes"]:
+                    for group in route["needs"]:        # the judge takes the admission in its place
+                        if story_id in group:
+                            self.assertIn(first, group, route["id"])
         for rule in case.OBSERVE.values():
             for need in rule.get("needs", []):
                 self.assertRegex(need, r"^(flag|has):")
