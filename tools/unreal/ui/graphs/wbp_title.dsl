@@ -1,6 +1,6 @@
 ; WBP_Title: the title screen. Write onto /Game/Nocturne/UI/WBP_Title after build_ui.py.
 ; Variables (added by build_ui.py): Request, SaveRequest (HttpRequestProxyObject), bReady, bHasSave (Boolean).
-; Begin puts the title away; with no AI key saved it then opens the key screen (docs/AI_KEY_SETUP.md section 1).
+; Begin puts the title away and never opens the key screen: that is the "AI service" button and F2 only.
 ; The saved night (docs/release/SAVE_GAME.md): "Continue the night" shows only when the helper says a night was
 ; left unfinished, and Begin then asks once before a new night writes over it. NOT yet run in the editor.
 
@@ -35,8 +35,18 @@
     (bind first (`KismetArrayLibrary.Array_Get` (`KismetStringLibrary.ParseIntoArray` Response "<br>" true) 0))
     (bind f (`KismetStringLibrary.ParseIntoArray` first "<t>" false))
     (set `self.bReady` (`KismetStringLibrary.EqualEqual_StrStr` (`KismetArrayLibrary.Array_Get` f 1) "1"))
+    ; the fifth field is the free AI's state on this PC: ready, loading, asleep, or empty when a key is used
+    (bind st (select `bool` (> (`KismetArrayLibrary.Array_Length` f) 4) :`false` "" :`true` (`KismetArrayLibrary.Array_Get` f 4)))
     (if (`self.bReady`)
-      (`TextBlock.SetText` (`self.AiLine`) (`KismetTextLibrary.Conv_StringToText` (`KismetArrayLibrary.Array_Get` f 3)))
+      (if (or (`KismetStringLibrary.EqualEqual_StrStr` st "loading") (`KismetStringLibrary.EqualEqual_StrStr` st "asleep"))
+        (`TextBlock.SetText` (`self.AiLine`) "the AI on this PC is getting ready")
+        (`KismetSystemLibrary.Delay` 2.0)
+        (`self.RefreshAi`)        ; asked again until it is ready
+        (else
+          (if (`KismetStringLibrary.EqualEqual_StrStr` st "ready")
+            (`TextBlock.SetText` (`self.AiLine`) "the AI on this PC")
+            (else
+              (`TextBlock.SetText` (`self.AiLine`) (`KismetTextLibrary.Conv_StringToText` (`KismetArrayLibrary.Array_Get` f 3)))))))
       (else
         (`TextBlock.SetText` (`self.AiLine`) "no key yet")))
     (else
@@ -66,12 +76,9 @@
   (`WidgetBlueprintLibrary.SetInputMode_GameOnly` pc false)
   (set `PlayerController.bShowMouseCursor` pc false)
   (`Widget.RemoveFromParent` self)
-  (bind det (cast `/Game/Nocturne/Blueprints/BP_Detective` (`GameplayStatics.GetPlayerPawn` :`PlayerIndex` 0)))
-  (if (not (`self.bReady`))
-    (`/Game/Nocturne/Blueprints/BP_Detective.OpenKeyScreen` det)
-    (else
-      ; "Put on a headset": once, if the player means to speak and the microphone was never checked (docs/SPEAKING.md)
-      (`/Game/Nocturne/Blueprints/BP_Detective.MaybeMicCheck` det))))
+  ; the key screen never opens by itself: the AI on this PC answers with no key
+  ; "Put on a headset": once, if the player means to speak and the microphone was never checked (docs/SPEAKING.md)
+  (`/Game/Nocturne/Blueprints/BP_Detective.MaybeMicCheck` (cast `/Game/Nocturne/Blueprints/BP_Detective` (`GameplayStatics.GetPlayerPawn` :`PlayerIndex` 0))))
 
 (event `self.BtnAI.OnClicked`
   (bind det2 (cast `/Game/Nocturne/Blueprints/BP_Detective` (`GameplayStatics.GetPlayerPawn` :`PlayerIndex` 0)))

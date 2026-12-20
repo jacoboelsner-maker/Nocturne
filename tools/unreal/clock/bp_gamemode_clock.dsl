@@ -12,9 +12,11 @@
 (event `ApplyNight`
   (params (Crickets :type "Float (double-precision)") (Birds :type "Float (double-precision)") (Sky :type "Float (double-precision)"))
   (for ncr (`GameplayStatics.GetAllActorsWithTag` :`Tag` "NIGHT_CRICKETS")
-    (`AudioComponent.AdjustVolume` (`AmbientSound.AudioComponent` (cast `AmbientSound` ncr)) 4.0 (`KismetMathLibrary.FMax` Crickets 0.001)))
+    (bind ncrc (`AmbientSound.AudioComponent` (cast `AmbientSound` ncr)))   ; the component named first, or 5.9 takes it for the duration
+    (`AudioComponent.AdjustVolume` :`self` ncrc :`AdjustVolumeDuration` 4.0 :`AdjustVolumeLevel` (`KismetMathLibrary.FMax` Crickets 0.001)))
   (for nbd (`GameplayStatics.GetAllActorsWithTag` :`Tag` "NIGHT_BIRDS")
-    (`AudioComponent.AdjustVolume` (`AmbientSound.AudioComponent` (cast `AmbientSound` nbd)) 4.0 (`KismetMathLibrary.FMax` Birds 0.001)))
+    (bind nbdc (`AmbientSound.AudioComponent` (cast `AmbientSound` nbd)))
+    (`AudioComponent.AdjustVolume` :`self` nbdc :`AdjustVolumeDuration` 4.0 :`AdjustVolumeLevel` (`KismetMathLibrary.FMax` Birds 0.001)))
   (for nsky (`GameplayStatics.GetAllActorsOfClass` :`ActorClass` "/Script/Engine.SkyLight")
     (bind nskyc (`SkyLight.LightComponent` (cast `SkyLight` nsky)))
     ; the night's own value is read once, the first time, and every later value is a multiple of it

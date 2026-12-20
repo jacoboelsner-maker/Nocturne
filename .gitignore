@@ -23,5 +23,8 @@ voice_models/
 auditions/
 # Live benchmark runs (hold the player's own transcripts; never committed)
 tests/reports/
+
+# This PC's private Python for the voice (made from Unreal's Python)
+.venv/
 # The speech recogniser and its model (python -m tools.suspect_ear.install; 160 MB)
 ear_models/
