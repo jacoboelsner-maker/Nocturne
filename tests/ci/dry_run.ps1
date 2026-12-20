@@ -143,9 +143,10 @@ function Wait-Port([int]$Port, [int]$Seconds = 20) {
     return $false
 }
 
-function Start-FakeEditor([int]$Port, [string]$FailTest) {
+function Start-FakeEditor([int]$Port, [string]$FailTest, [switch]$NoOutFile) {
     $a = @('"' + (Join-Path $repo 'tests\ci\fake_unreal_mcp.py') + '"', '--port', $Port)
     if ($FailTest) { $a += @('--fail-test', $FailTest) }
+    if ($NoOutFile) { $a += '--no-out-file' }
     $p = Start-Process -FilePath $python -ArgumentList $a -PassThru -WindowStyle Hidden
     if (-not (Wait-Port $Port)) { Write-Host "  FAIL  the stand-in editor did not start on port $Port"; $script:failures++ }
     return $p
@@ -234,6 +235,35 @@ $env:NOCTURNE_MCP_URL = "http://127.0.0.1:$port/mcp"
 try { $d = Run-Nightly 'wrong-project' @('-NoLaunchEditor', '-Force', '-Quick', '-SkipPython') } finally { Stop-Process -Id $editor.Id -Force -ErrorAction SilentlyContinue }
 Assert ($d.code -eq 2) "exit code 2 (got $($d.code))"
 Assert ($d.report -match "serving project 'SomethingElse', not Nocturne") 'an editor with another project open is refused'
+
+# ---- the in-editor tests when no result file is left: the result is only in what the editor's tool returns
+# (on the PC every test said "No result came back" although each had returned its checks in returnValue)
+function Run-EditorTests([string]$Name, [string]$FailTest) {
+    $port = Get-FreePort
+    $editor = Start-FakeEditor $port $FailTest -NoOutFile
+    $env:NOCTURNE_MCP_URL = "http://127.0.0.1:$port/mcp"
+    $dir = Join-Path $root "reports-$Name"
+    Write-Host ''; Write-Host "Scenario: $Name"
+    try { & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $repo 'tools\build\editor_tests.ps1') -Force -NoShots -OutDir $dir | ForEach-Object { Write-Host "    $_" }; $code = $LASTEXITCODE }
+    finally { Stop-Process -Id $editor.Id -Force -ErrorAction SilentlyContinue }
+    $res = $null; $file = Join-Path $dir 'editor-results.json'
+    if (Test-Path $file) { $res = [System.IO.File]::ReadAllText($file) | ConvertFrom-Json }
+    return @{ code = $code; res = $res; dir = $dir }
+}
+$g = Run-EditorTests 'returned-only' ''
+Assert ($g.code -eq 0) "exit code 0 when the results come back only as the tool's answer (got $($g.code))"
+Assert ($g.res -and @($g.res.tests).Count -gt 3) 'every listed test was run'
+Assert ($g.res -and @($g.res.tests | Where-Object { $_.status -eq 'error' -or $_.error }).Count -eq 0) 'no test says "No result came back"'
+Assert ($g.res -and @($g.res.tests | Where-Object { $_.total -lt 1 }).Count -eq 0) 'every test has its checks counted'
+Assert ($g.res -and @($g.res.tests | Where-Object { $_.id -eq 'evidence' -and $_.status -eq 'known' }).Count -eq 1) 'a known failure is still told apart'
+Assert ($g.res -and @($g.res.tests | Where-Object { $_.id -eq 'flythrough' -and $_.fps.average -gt 100 }).Count -eq 1) 'the frame rate is read from the returned result'
+Assert (Test-Path (Join-Path $g.dir 'test-play.json')) 'the returned result is kept as the test file the reports read'
+$h = Run-EditorTests 'returned-only-fail' 'play'
+Assert ($h.code -eq 1) "exit code 1 when a returned result holds a failed check (got $($h.code))"
+Assert ($h.res -and @($h.res.tests | Where-Object { $_.status -eq 'fail' -and @($_.new_failures).Count -eq 1 }).Count -ge 1) 'the failed check is named, not lost'
+$i = Run-EditorTests 'returned-nothing' 'hang-play'
+Assert ($i.code -eq 1) "exit code 1 when a test returns nothing (got $($i.code))"
+Assert ($i.res -and @($i.res.tests | Where-Object { $_.error -match 'No result came back' }).Count -ge 1) 'a test that really returned nothing still says so'
 
 # ---- the profiling run: every room view under every preset
 function Run-Perf([string]$Name, [int]$Port, [string]$FailTest) {
