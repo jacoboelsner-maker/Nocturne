@@ -2,7 +2,9 @@
 
     python -m unittest tests.test_bug_hunt
 """
+import re
 import unittest
+from pathlib import Path
 
 from tools import story
 from tools.suspect_brain import Engine, achievements, bridge, bridge_ui, case_data as case, clock
@@ -121,6 +123,55 @@ class TheCricketsAtThree(unittest.TestCase):
         for row in story.load("ambient")["lines"]:
             if "crickets have stopped" in row["text"].lower():
                 self.assertEqual(clock.air(clock.minutes_at(row.get("after", "23:10")))[0], 0.0, row["id"])
+
+
+UNREAL = Path(__file__).resolve().parents[1] / "tools" / "unreal"
+
+
+def graph(name):
+    return (UNREAL / name).read_text(encoding="utf-8")
+
+
+class Graphs(unittest.TestCase):
+    """What can be held without the editor: the text of the graphs and editor scripts."""
+
+    def test_keep_this_is_shown_or_hidden_never_both(self):
+        g = graph("ui/graphs/wbp_settings.dsl")
+        at = g.index('(if (> (`self.KeepLeft`) 0.0)')
+        branch = g[at:g.index("(if (and (or", at)]
+        self.assertRegex(branch, r'"Visible"\)\s*\(else \(`Widget.SetVisibility` \(`self.KeepPanel`\) "Collapsed"\)\)')
+
+    def test_a_refusal_is_never_polled_as_a_turn(self):
+        g = graph("bp_suspect_live.dsl")
+        self.assertIn("(== (`KismetStringLibrary.Len` Response) 12)", g)
+        self.assertIn("uuid.uuid4().hex[:12]", (UNREAL.parent / "suspect_brain" / "bridge.py").read_text(encoding="utf-8"))
+        server = (UNREAL.parent / "suspect_brain" / "server.py").read_text(encoding="utf-8")
+        refusals = re.findall(r'self\._text\("([^"]+)", 4\d\d\)', server) + ["lastcall"]
+        self.assertIn("a turn is still running", refusals)
+        for words in refusals:
+            self.assertNotEqual(len(words), 12, words)
+        for words in ("lastcall", "a turn is still running"):
+            self.assertIn(f'Response "{words}"', g)
+
+    def test_adjust_volume_names_its_pins(self):
+        for name in ("clock/bp_gamemode_clock.dsl", "night/bp_gamemode_night.dsl"):
+            calls = re.findall(r"\(`AudioComponent\.AdjustVolume` .*", graph(name))
+            self.assertTrue(calls, name)
+            for call in calls:
+                self.assertIn(":`AdjustVolumeDuration` 4.0 :`AdjustVolumeLevel` ", call, name)
+                self.assertIn("(`AudioComponent.AdjustVolume` :`self` ", call, name)   # found on the PC: the component by name too
+
+    def test_the_dawn_birds_are_placed_at_full_volume_and_faded_in(self):
+        place, g = graph("clock/place_clock.py"), graph("clock/bp_gamemode_clock.dsl")
+        self.assertIn("('Night_Birds', 'AMB_Dawn_Birds', None, 'NIGHT_BIRDS')", place)
+        self.assertIn("'volume_multiplier', volume or 1.0", place)
+        self.assertIn("'auto_activate', volume is not None", place)
+        self.assertNotIn("0.001", place)
+        self.assertIn("(`AudioComponent.FadeIn` :`self` nbdc :`FadeInDuration` 4.0 :`FadeVolumeLevel` ", g)
+
+    def test_room_pictures_are_taken_past_the_title_screen(self):
+        shots = graph("capture_pie.py")
+        self.assertLess(shots.index("'BtnBegin').on_clicked.broadcast()"), shots.index("for s in SHOTS:"))
 
 
 if __name__ == "__main__":

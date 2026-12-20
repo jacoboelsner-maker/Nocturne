@@ -33,7 +33,7 @@
         (set `self.KeepLeft` (`KismetStringLibrary.Conv_StringToDouble` (`KismetArrayLibrary.Array_Get` f 1)))
         (if (> (`self.KeepLeft`) 0.0)
           (`Widget.SetVisibility` (`self.KeepPanel`) "Visible")
-          (`Widget.SetVisibility` (`self.KeepPanel`) "Collapsed")))
+          (else (`Widget.SetVisibility` (`self.KeepPanel`) "Collapsed"))))
       (if (and (or (`KismetStringLibrary.EqualEqual_StrStr` (`KismetArrayLibrary.Array_Get` f 0) "vol") (`KismetStringLibrary.EqualEqual_StrStr` (`KismetArrayLibrary.Array_Get` f 0) "opt")) (> (`KismetArrayLibrary.Array_Length` f) 2))
         (bind det (cast `/Game/Nocturne/Blueprints/BP_Detective` (`GameplayStatics.GetPlayerPawn` :`PlayerIndex` 0)))
         (`/Game/Nocturne/Blueprints/BP_Detective.ApplySetting` det (`KismetArrayLibrary.Array_Get` f 0) (`KismetArrayLibrary.Array_Get` f 1) (`KismetArrayLibrary.Array_Get` f 2))))))

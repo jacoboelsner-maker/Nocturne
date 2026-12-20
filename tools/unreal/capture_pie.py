@@ -20,8 +20,13 @@ pawn.get_movement_component().set_movement_mode(unreal.MovementMode.MOVE_FLYING)
 await asyncio.sleep(1.5)
 os.makedirs(OUT_DIR, exist_ok=True)
 out = []
-# put the first-run key screen away so it is not in the pictures
+# the title screen comes first now: press Begin, then put the first-run key screen away, so neither is in the pictures
 await asyncio.sleep(1.5)
+_tc = unreal.load_asset('/Game/Nocturne/UI/WBP_Title')
+if _tc:
+    for _w in unreal.WidgetLibrary.get_all_widgets_of_class(world, _tc.generated_class(), True):
+        _w.get_editor_property('BtnBegin').on_clicked.broadcast()
+    await asyncio.sleep(0.3)
 _kc = unreal.load_asset('/Game/Nocturne/UI/WBP_KeySetup')
 if _kc:
     for _w in unreal.WidgetLibrary.get_all_widgets_of_class(world, _kc.generated_class(), True):
