@@ -1,9 +1,10 @@
 # Ambient sound beds for the terrace (free Fab MetaSounds by Timofei Shukshin): procedural sea and wind.
-# Idempotent: rebuilds the Audio/ outliner folder. Levels are a first guess; nobody has listened yet.
+# Idempotent: rebuilds its own two emitters only (import_audio.py keeps its emitters in Audio/Sourced).
+# Levels are a first guess; nobody has listened yet.
 import json
 eas = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 for a in eas.get_all_level_actors():
-    if str(a.get_folder_path()).startswith('Audio'):
+    if str(a.get_folder_path()) == 'Audio' and a.get_actor_label() in ('Amb_Sea', 'Amb_Wind'):
         eas.destroy_actor(a)
 out = []
 for label, path, loc, vol in (('Amb_Sea', '/Game/Procedural_Sea_Waves/Metasounds/MS_Seaside', (0, 1100, -300), 0.35),

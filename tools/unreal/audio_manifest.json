@@ -1,0 +1,1053 @@
+{
+ "about": "Every sound slot for Nocturne. Read by tools/unreal/import_audio.py and rendered for people in docs/AUDIO_MAP.md. level_db is the plan level from docs/AUDIO_M3.md relative to dialogue; the importer adds level_offset_db.",
+ "content_root": "/Game/Nocturne/Audio",
+ "level_offset_db": 12,
+ "allowed_licences": [
+  "CC0 1.0",
+  "CC BY 4.0",
+  "CC BY 3.0",
+  "CC BY (page read as 4.0 once and 3.0 once)"
+ ],
+ "classes": [
+  {
+   "name": "SC_Master",
+   "parent": null,
+   "volume": 1.0
+  },
+  {
+   "name": "SC_Voice",
+   "parent": "SC_Master",
+   "volume": 1.0
+  },
+  {
+   "name": "SC_Music",
+   "parent": "SC_Master",
+   "volume": 1.0
+  },
+  {
+   "name": "SC_Music_Score",
+   "parent": "SC_Music",
+   "volume": 1.0
+  },
+  {
+   "name": "SC_Music_Source",
+   "parent": "SC_Music",
+   "volume": 1.0
+  },
+  {
+   "name": "SC_Music_Stinger",
+   "parent": "SC_Music",
+   "volume": 1.0
+  },
+  {
+   "name": "SC_Ambience",
+   "parent": "SC_Master",
+   "volume": 1.0
+  },
+  {
+   "name": "SC_SFX",
+   "parent": "SC_Master",
+   "volume": 1.0
+  },
+  {
+   "name": "SC_SFX_Spot",
+   "parent": "SC_SFX",
+   "volume": 1.0
+  },
+  {
+   "name": "SC_SFX_Footsteps",
+   "parent": "SC_SFX",
+   "volume": 1.0
+  },
+  {
+   "name": "SC_SFX_Foley",
+   "parent": "SC_SFX",
+   "volume": 1.0
+  }
+ ],
+ "mixes": [
+  {
+   "name": "Mix_Interview",
+   "passive_on": "SC_Voice",
+   "fade_in": 0.25,
+   "fade_out": 1.2,
+   "why": "Dialogue always wins (STYLE.md 7): while any voice plays, music drops 8 dB and the room 4 dB.",
+   "adjust": [
+    {
+     "class": "SC_Music_Score",
+     "db": -8
+    },
+    {
+     "class": "SC_Music_Source",
+     "db": -8
+    },
+    {
+     "class": "SC_Ambience",
+     "db": -4
+    },
+    {
+     "class": "SC_SFX_Spot",
+     "db": -4
+    }
+   ]
+  },
+  {
+   "name": "Mix_Stinger",
+   "passive_on": "SC_Music_Stinger",
+   "fade_in": 0.1,
+   "fade_out": 1.5,
+   "why": "A stinger clears a little room for itself in the score.",
+   "adjust": [
+    {
+     "class": "SC_Music_Score",
+     "db": -6
+    }
+   ]
+  },
+  {
+   "name": "Mix_Examine",
+   "passive_on": null,
+   "fade_in": 0.4,
+   "fade_out": 0.6,
+   "why": "Pushed by the examine view: the room steps back while the player reads.",
+   "adjust": [
+    {
+     "class": "SC_Ambience",
+     "db": -3
+    },
+    {
+     "class": "SC_Music",
+     "db": -3
+    }
+   ]
+  }
+ ],
+ "attenuations": [
+  {
+   "name": "Att_Tiny",
+   "inner_cm": 20,
+   "falloff_cm": 200
+  },
+  {
+   "name": "Att_Spot_Small",
+   "inner_cm": 50,
+   "falloff_cm": 400
+  },
+  {
+   "name": "Att_Spot_Room",
+   "inner_cm": 100,
+   "falloff_cm": 800
+  },
+  {
+   "name": "Att_Clock",
+   "inner_cm": 100,
+   "falloff_cm": 800
+  },
+  {
+   "name": "Att_Chime",
+   "inner_cm": 200,
+   "falloff_cm": 2000
+  },
+  {
+   "name": "Att_Planting",
+   "inner_cm": 100,
+   "falloff_cm": 1200
+  },
+  {
+   "name": "Att_Trees",
+   "inner_cm": 200,
+   "falloff_cm": 1200
+  },
+  {
+   "name": "Att_Sea",
+   "inner_cm": 1500,
+   "falloff_cm": 6000
+  }
+ ],
+ "sounds": [
+  {
+   "name": "AMB_Sea_Rocks",
+   "folder": "Ambience",
+   "class": "SC_Ambience",
+   "plan": "A1",
+   "level_db": -22,
+   "loop": true,
+   "attenuation": "Att_Sea",
+   "use": "Sea below the cliff; layer under the procedural sea already on the terrace",
+   "sources": [
+    {
+     "site": "Freesound",
+     "title": "Sea medium - a few waves on rocks",
+     "author": "lazymonk",
+     "licence": "CC0 1.0",
+     "page": "https://freesound.org/people/lazymonk/sounds/214317/",
+     "download": "https://cdn.freesound.org/previews/214/214317_1175748-lq.mp3",
+     "note": "Mediterranean, southern France. 11 min; wind noise near the end. Livelier than calm: low-pass and keep it low."
+    },
+    {
+     "site": "Freesound",
+     "title": "120803_Brela_AT_Wharf_1_F_4824.wav",
+     "author": "blaukreuz",
+     "licence": "CC0 1.0",
+     "page": "https://freesound.org/people/blaukreuz/sounds/162696/",
+     "download": "https://cdn.freesound.org/previews/162/162696_623488-lq.mp3",
+     "note": "Adriatic, surf lapping on rocks, 53 s, close."
+    }
+   ]
+  },
+  {
+   "name": "AMB_Crickets_Bed",
+   "folder": "Ambience",
+   "class": "SC_Ambience",
+   "plan": "A3",
+   "level_db": -26,
+   "loop": true,
+   "attenuation": null,
+   "use": "Night crickets, 2D bed inside the terrace volume",
+   "sources": [
+    {
+     "site": "Freesound",
+     "title": "Crickets At Night - Clean sound",
+     "author": "Defelozedd94",
+     "licence": "CC0 1.0",
+     "page": "https://freesound.org/people/Defelozedd94/sounds/522298/",
+     "download": "https://cdn.freesound.org/previews/522/522298_9084007-lq.mp3",
+     "note": "Summer garden, noise-reduced: listen for artefacts."
+    },
+    {
+     "site": "Freesound",
+     "title": "Crickets",
+     "author": "nsmusic",
+     "licence": "CC BY 4.0",
+     "page": "https://freesound.org/people/nsmusic/sounds/397363/",
+     "download": "https://cdn.freesound.org/previews/397/397363_252156-lq.mp3",
+     "note": "Dune at night, Olhao, Portugal. 60 s."
+    },
+    {
+     "site": "Freesound",
+     "title": "AMBIENCE NIGHT FIELD CRICKET 01.wav",
+     "author": "sengjinn",
+     "licence": "CC0 1.0",
+     "page": "https://freesound.org/people/sengjinn/sounds/175020/",
+     "download": "https://cdn.freesound.org/previews/175/175020_2979997-lq.mp3",
+     "note": "May sound tropical."
+    }
+   ]
+  },
+  {
+   "name": "AMB_Cricket_Solo",
+   "folder": "Ambience",
+   "class": "SC_Ambience",
+   "plan": "A3",
+   "level_db": -30,
+   "loop": true,
+   "attenuation": "Att_Planting",
+   "use": "One near cricket in the terrace planting, two emitters",
+   "sources": [
+    {
+     "site": "Freesound",
+     "title": "Cricket sound",
+     "author": "bolkmar",
+     "licence": "CC0 1.0",
+     "page": "https://freesound.org/people/bolkmar/sounds/401952/",
+     "download": "https://cdn.freesound.org/previews/401/401952_2927958-lq.mp3",
+     "note": "A single cricket at night, 91 s."
+    }
+   ],
+   "place": [
+    "pot",
+    "planter"
+   ]
+  },
+  {
+   "name": "AMB_Cicada_Lamp",
+   "folder": "Ambience",
+   "class": "SC_Ambience",
+   "plan": "A3 (the one late cicada)",
+   "level_db": -28,
+   "loop": false,
+   "attenuation": "Att_Spot_Small",
+   "use": "One rasp now and then near the terrace lamp, random every 3 to 8 minutes",
+   "sources": [
+    {
+     "site": "Freesound",
+     "title": "cicades_134_BPM.wav",
+     "author": "jult",
+     "licence": "CC BY 4.0",
+     "page": "https://freesound.org/people/jult/sounds/39841/",
+     "download": "https://cdn.freesound.org/previews/39/39841_410168-lq.mp3",
+     "note": "Gard, southern France, July 1990. A 4 s loop: use single rasps."
+    },
+    {
+     "site": "Freesound",
+     "title": "Cicada_2",
+     "author": "Adrian_Gomar",
+     "licence": "CC BY 3.0",
+     "page": "https://freesound.org/people/Adrian_Gomar/sounds/197291/",
+     "download": "https://cdn.freesound.org/previews/197/197291_970024-lq.mp3",
+     "note": "Isolated, but a Japanese species."
+    }
+   ]
+  },
+  {
+   "name": "AMB_Leaves_Breeze",
+   "folder": "Ambience",
+   "class": "SC_Ambience",
+   "plan": "A2",
+   "level_db": -28,
+   "loop": true,
+   "attenuation": "Att_Trees",
+   "use": "Optional layer under the procedural wind already in the lemon trees",
+   "sources": [
+    {
+     "site": "Freesound",
+     "title": "Wind Rustling Trees.mp3",
+     "author": "FunWithSound",
+     "licence": "CC BY 4.0",
+     "page": "https://freesound.org/people/FunWithSound/sounds/381381/",
+     "download": "https://cdn.freesound.org/previews/381/381381_6456158-lq.mp3",
+     "note": "Pines, medium breeze, some mic blowing. Weak fit: use only if the procedural wind is not enough."
+    }
+   ]
+  },
+  {
+   "name": "AMB_Parlor_RoomTone",
+   "folder": "Ambience",
+   "class": "SC_Ambience",
+   "plan": "A4",
+   "level_db": -44,
+   "loop": true,
+   "attenuation": null,
+   "use": "Parlor room tone, 2D inside the parlor volume; also under voices",
+   "sources": [
+    {
+     "site": "Freesound",
+     "title": "room-tone empty church in village Bokhoven 357 PM 241220_0967",
+     "author": "klankbeeld",
+     "licence": "CC BY 4.0",
+     "page": "https://freesound.org/people/klankbeeld/sounds/788451/",
+     "download": "https://cdn.freesound.org/previews/788/788451_1648170-lq.mp3",
+     "note": "Very calm large room; tagged hum: check."
+    }
+   ]
+  },
+  {
+   "name": "AMB_Dawn_Birds",
+   "folder": "Ambience",
+   "class": "SC_Ambience",
+   "plan": "ending",
+   "level_db": -24,
+   "loop": true,
+   "attenuation": null,
+   "use": "First birds at dawn, fades in with the last half hour of the game clock",
+   "sources": [
+    {
+     "site": "Freesound",
+     "title": "Morning chirping of birds.wav",
+     "author": "dibko",
+     "licence": "CC BY 4.0",
+     "page": "https://freesound.org/people/dibko/sounds/624126/",
+     "download": "https://cdn.freesound.org/previews/624/624126_10152894-lq.mp3",
+     "note": "Slovenia, birds only."
+    },
+    {
+     "site": "Freesound",
+     "title": "blackbirds at dawn.wav",
+     "author": "squashy555",
+     "licence": "CC0 1.0",
+     "page": "https://freesound.org/people/squashy555/sounds/341675/",
+     "download": "https://cdn.freesound.org/previews/341/341675_1149179-lq.mp3",
+     "note": "UK blackbirds: wrong species for Capri, but CC0."
+    }
+   ]
+  },
+  {
+   "name": "SFX_Launch_Arriving",
+   "folder": "Ambience",
+   "class": "SC_SFX_Spot",
+   "plan": "ending",
+   "level_db": -20,
+   "loop": false,
+   "attenuation": "Att_Sea",
+   "use": "The police launch at dawn. Never before dawn: a boat earlier would mislead the player",
+   "sources": [
+    {
+     "site": "Freesound",
+     "title": "D107 Small Boat Arriving.wav",
+     "author": "billcutbill",
+     "licence": "CC BY 4.0",
+     "page": "https://freesound.org/people/billcutbill/sounds/669353/",
+     "download": "https://cdn.freesound.org/previews/669/669353_53551-lq.mp3",
+     "note": "Small river boat arriving at a dock, 20 s."
+    }
+   ]
+  },
+  {
+   "name": "SFX_Lamp_Moths",
+   "folder": "Spot",
+   "class": "SC_SFX_Spot",
+   "plan": "S10",
+   "level_db": -36,
+   "loop": true,
+   "attenuation": "Att_Tiny",
+   "use": "Moths at the terrace wall lamp",
+   "sources": [
+    {
+     "site": "Freesound",
+     "title": "Wing Flap Flutter",
+     "author": "clgood",
+     "licence": "CC0 1.0",
+     "page": "https://freesound.org/people/clgood/sounds/498180/",
+     "download": "https://cdn.freesound.org/previews/498/498180_4632327-lq.mp3",
+     "note": "Foley flutter, no taps on glass. Pitch up a little."
+    }
+   ],
+   "place": [
+    "lamp_terrace",
+    "walllamp",
+    "lantern"
+   ]
+  },
+  {
+   "name": "SFX_Clock_Tick",
+   "folder": "Spot",
+   "class": "SC_SFX_Spot",
+   "plan": "S1",
+   "level_db": -30,
+   "loop": true,
+   "attenuation": "Att_Clock",
+   "use": "Longcase clock tick",
+   "sources": [
+    {
+     "site": "Freesound",
+     "title": "Antique Clock Ticking then Strikes Once",
+     "author": "iainmccurdy",
+     "licence": "CC BY 4.0",
+     "page": "https://freesound.org/people/iainmccurdy/sounds/646411/",
+     "download": "https://cdn.freesound.org/previews/646/646411_3655844-lq.mp3",
+     "note": "Antique pendulum wall clock. About 17 s of ticking, then one strike."
+    }
+   ],
+   "cut": "Keep only the ticking before the strike (about 0 to 16 s), cut on a tick so it loops.",
+   "place": [
+    "clock"
+   ]
+  },
+  {
+   "name": "SFX_Clock_Chime_Quarter",
+   "folder": "Spot",
+   "class": "SC_SFX_Spot",
+   "plan": "S2",
+   "level_db": -14,
+   "loop": false,
+   "attenuation": "Att_Chime",
+   "use": "Quarter-hour chime, the player's timekeeper",
+   "sources": [
+    {
+     "site": "Freesound",
+     "title": "Grandfather Clock Chime.wav",
+     "author": "lonemonk",
+     "licence": "CC BY (page read as 4.0 once and 3.0 once)",
+     "page": "https://freesound.org/people/lonemonk/sounds/62579/",
+     "download": "https://cdn.freesound.org/previews/62/62579_230160-lq.mp3",
+     "note": "Real grandfather clock, full Westminster chime at five o'clock, 58 s."
+    }
+   ],
+   "cut": "Cut the first four-note phrase as the quarter chime. Code plays it 1 to 4 times."
+  },
+  {
+   "name": "SFX_Clock_Strike",
+   "folder": "Spot",
+   "class": "SC_SFX_Spot",
+   "plan": "S3",
+   "level_db": -12,
+   "loop": false,
+   "attenuation": "Att_Chime",
+   "use": "One hour stroke; code repeats it for the hour, 1.6 s apart",
+   "sources": [
+    {
+     "site": "Freesound",
+     "title": "Old clock - 4 o'clock",
+     "author": "Snowback",
+     "licence": "CC0 1.0",
+     "page": "https://freesound.org/people/Snowback/sounds/718923/",
+     "download": "https://cdn.freesound.org/previews/718/718923_14615612-lq.mp3",
+     "note": "Old pendulum wall clock, four strikes."
+    },
+    {
+     "site": "Freesound",
+     "title": "Antique Clock Ticking then Strikes Once",
+     "author": "iainmccurdy",
+     "licence": "CC BY 4.0",
+     "page": "https://freesound.org/people/iainmccurdy/sounds/646411/",
+     "download": "https://cdn.freesound.org/previews/646/646411_3655844-lq.mp3",
+     "note": "The single strike after 17 s, with full decay."
+    }
+   ],
+   "cut": "Cut one strike with its full ring."
+  },
+  {
+   "name": "SFX_Radio_Hum",
+   "folder": "Spot",
+   "class": "SC_SFX_Spot",
+   "plan": "S4",
+   "level_db": -38,
+   "loop": true,
+   "attenuation": "Att_Spot_Small",
+   "use": "Valve radio left switched on",
+   "sources": [
+    {
+     "site": "Freesound",
+     "title": "old-radio-noise-defective-medium-wave-2.wav",
+     "author": "DrNI",
+     "licence": "CC0 1.0",
+     "page": "https://freesound.org/people/DrNI/sounds/27510/",
+     "download": "https://cdn.freesound.org/previews/27/27510_154509-lq.mp3",
+     "note": "A 1958 Siemens valve radio: 50 Hz hum with clicks and crackles. Low-pass to tame the crackle."
+    }
+   ],
+   "place": [
+    "radio"
+   ]
+  },
+  {
+   "name": "SFX_Record_Runout",
+   "folder": "Spot",
+   "class": "SC_SFX_Spot",
+   "plan": "S4b",
+   "level_db": -32,
+   "loop": true,
+   "attenuation": "Att_Spot_Small",
+   "use": "Record turning in its run-out groove. Only if a turntable is in the room (D15 made the radiogram a radio)",
+   "sources": [
+    {
+     "site": "Freesound",
+     "title": "COMPhono_Vinyl record.Dead Wax 3_EM",
+     "author": "newlocknew",
+     "licence": "CC BY 4.0",
+     "page": "https://freesound.org/people/newlocknew/sounds/800345/",
+     "download": "https://cdn.freesound.org/previews/800/800345_5828667-lq.mp3",
+     "note": "Dead wax on an old mono turntable, 40 s."
+    }
+   ]
+  },
+  {
+   "name": "SFX_Vinyl_Static",
+   "folder": "Spot",
+   "class": "SC_Music_Source",
+   "plan": "gramophone layer",
+   "level_db": -30,
+   "loop": true,
+   "attenuation": "Att_Spot_Room",
+   "use": "Surface noise to lay over any source music so it reads as a record",
+   "sources": [
+    {
+     "site": "Freesound",
+     "title": "vinyl_record_needle_static_01.wav",
+     "author": "joedeshon",
+     "licence": "CC BY 4.0",
+     "page": "https://freesound.org/people/joedeshon/sounds/140295/",
+     "download": "https://cdn.freesound.org/previews/140/140295_1218676-lq.mp3",
+     "note": "Needle static loop with the needle-drop pop."
+    }
+   ]
+  },
+  {
+   "name": "SFX_Ice_Settle",
+   "folder": "Spot",
+   "class": "SC_SFX_Spot",
+   "plan": "S6",
+   "level_db": -24,
+   "loop": false,
+   "attenuation": "Att_Spot_Room",
+   "use": "Ice shifting on the drinks trolley, random every 40 to 110 s",
+   "sources": [
+    {
+     "site": "Freesound",
+     "title": "IceJangle44.wav",
+     "author": "ahill86",
+     "licence": "CC0 1.0",
+     "page": "https://freesound.org/people/ahill86/sounds/206161/",
+     "download": "https://cdn.freesound.org/previews/206/206161_2568776-lq.mp3",
+     "note": "Ice jangling in a glass, 5.7 s. A hand is moving it: cut the smallest clinks."
+    }
+   ],
+   "cut": "Cut two or three single clinks.",
+   "place": [
+    "trolley",
+    "cart"
+   ]
+  },
+  {
+   "name": "SFX_GlassDoor_Creak",
+   "folder": "Spot",
+   "class": "SC_SFX_Spot",
+   "plan": "S7",
+   "level_db": -22,
+   "loop": false,
+   "attenuation": "Att_Spot_Room",
+   "use": "Glass door moving in the breeze, random every 60 to 150 s",
+   "sources": [
+    {
+     "site": "Freesound",
+     "title": "Door Squeak, Normal, A.wav",
+     "author": "InspectorJ",
+     "licence": "CC BY 4.0",
+     "page": "https://freesound.org/people/InspectorJ/sounds/342241/",
+     "download": "https://cdn.freesound.org/previews/342/342241_5121236-lq.mp3",
+     "note": "Wooden door squeak, 1.8 s. Credit required by the author."
+    }
+   ],
+   "place": [
+    "glassdoor",
+    "terracedoor",
+    "french"
+   ]
+  },
+  {
+   "name": "SFX_Door_Creaks_RAW",
+   "folder": "Spot",
+   "class": "SC_SFX_Spot",
+   "plan": "S7, S9",
+   "level_db": -26,
+   "loop": false,
+   "attenuation": "Att_Spot_Room",
+   "use": "Source for single creaks: the house settling, and a second door voice",
+   "sources": [
+    {
+     "site": "Freesound",
+     "title": "R29-47-Giant Door Creaks and Rattles.wav",
+     "author": "craigsmith",
+     "licence": "CC0 1.0",
+     "page": "https://freesound.org/people/craigsmith/sounds/483357/",
+     "download": "https://cdn.freesound.org/previews/483/483357_2524442-lq.mp3",
+     "note": "Old film effects reel, 80 s of creaks and rattles."
+    }
+   ],
+   "cut": "Cut four or five short single creaks as SFX_House_Settle_01..05."
+  },
+  {
+   "name": "SFX_Door_Bolt_RAW",
+   "folder": "Spot",
+   "class": "SC_SFX_Spot",
+   "plan": "reveal: a room opens",
+   "level_db": -18,
+   "loop": false,
+   "attenuation": "Att_Spot_Room",
+   "use": "Old wooden door opening and closing, and a bolt lock, for a newly opened room",
+   "sources": [
+    {
+     "site": "Freesound",
+     "title": "door_open_close_bolt_lock.wav",
+     "author": "Mystikuum",
+     "licence": "CC0 1.0",
+     "page": "https://freesound.org/people/Mystikuum/sounds/376461/",
+     "download": "https://cdn.freesound.org/previews/376/376461_1643758-lq.mp3",
+     "note": "Old wooden door and bolt locks, 46 s."
+    }
+   ],
+   "cut": "Cut SFX_Door_Open, SFX_Door_Close and SFX_Door_Unlock."
+  },
+  {
+   "name": "SFX_Door_Shut_Heavy",
+   "folder": "Spot",
+   "class": "SC_SFX_Spot",
+   "plan": "doors",
+   "level_db": -18,
+   "loop": false,
+   "attenuation": "Att_Spot_Room",
+   "use": "A heavy wooden door closing",
+   "sources": [
+    {
+     "site": "Freesound",
+     "title": "massive wooden door shut.aif",
+     "author": "Tomlija",
+     "licence": "CC BY 3.0",
+     "page": "https://freesound.org/people/Tomlija/sounds/110104/",
+     "download": "https://cdn.freesound.org/previews/110/110104_1163166-lq.mp3",
+     "note": "The author asks to be told where it is used."
+    }
+   ]
+  },
+  {
+   "name": "FOL_Pages_RAW",
+   "folder": "Foley",
+   "class": "SC_SFX_Foley",
+   "plan": "I1, I2, examine",
+   "level_db": -18,
+   "loop": false,
+   "attenuation": null,
+   "use": "Notebook pages and papers picked up",
+   "sources": [
+    {
+     "site": "Freesound",
+     "title": "Pages- Turning and Riffling.flac",
+     "author": "Hephaestus",
+     "licence": "CC0 1.0",
+     "page": "https://freesound.org/people/Hephaestus/sounds/232167/",
+     "download": "https://cdn.freesound.org/previews/232/232167_3258707-lq.mp3",
+     "note": "Close pages turned and riffled, 80 s."
+    }
+   ],
+   "cut": "Cut FOL_Notebook_Open, FOL_Notebook_Close, FOL_Page_Turn_01..03, FOL_Paper_Pick_01..02."
+  },
+  {
+   "name": "FOL_Glass_Down",
+   "folder": "Foley",
+   "class": "SC_SFX_Foley",
+   "plan": "examine",
+   "level_db": -20,
+   "loop": false,
+   "attenuation": null,
+   "use": "A glass set down",
+   "sources": [
+    {
+     "site": "Freesound",
+     "title": "glass being put down.wav",
+     "author": "ToddBradley",
+     "licence": "CC0 1.0",
+     "page": "https://freesound.org/people/ToddBradley/sounds/32912/",
+     "download": null,
+     "note": "Thick glass on a hard counter. The page copy read had no preview link: download by hand."
+    }
+   ]
+  },
+  {
+   "name": "FS_Tile_RAW",
+   "folder": "Footsteps",
+   "class": "SC_SFX_Footsteps",
+   "plan": "F1",
+   "level_db": -20,
+   "loop": false,
+   "attenuation": null,
+   "use": "Leather shoes on tile, to slice into single steps",
+   "sources": [
+    {
+     "site": "Freesound",
+     "title": "R10-22-Shoes on Tile Floor.wav",
+     "author": "craigsmith",
+     "licence": "CC0 1.0",
+     "page": "https://freesound.org/people/craigsmith/sounds/480606/",
+     "download": "https://cdn.freesound.org/previews/480/480606_2524442-lq.mp3",
+     "note": "Slow steady steps, leather creak. 1930s film stock: hiss, narrow band. It suits 1962."
+    },
+    {
+     "site": "Freesound",
+     "title": "Shoes 02 | rubber sole.wav",
+     "author": "Aerny",
+     "licence": "CC0 1.0",
+     "page": "https://freesound.org/people/Aerny/sounds/578706/",
+     "download": "https://cdn.freesound.org/previews/578/578706_1071564-lq.mp3",
+     "note": "Clean, but a rubber sole."
+    }
+   ],
+   "cut": "Slice eight single steps."
+  },
+  {
+   "name": "FS_Rug_RAW",
+   "folder": "Footsteps",
+   "class": "SC_SFX_Footsteps",
+   "plan": "F2",
+   "level_db": -28,
+   "loop": false,
+   "attenuation": null,
+   "use": "Steps on carpet",
+   "sources": [
+    {
+     "site": "Freesound",
+     "title": "FOLEY_Footsteps_Carpet_001.wav",
+     "author": "conleec",
+     "licence": "CC0 1.0",
+     "page": "https://freesound.org/people/conleec/sounds/148466/",
+     "download": "https://cdn.freesound.org/previews/148/148466_221578-lq.mp3",
+     "note": "Office carpet; floor squeaks and some traffic. Pick clean steps."
+    }
+   ],
+   "cut": "Slice eight single steps."
+  },
+  {
+   "name": "FS_Stone_RAW",
+   "folder": "Footsteps",
+   "class": "SC_SFX_Footsteps",
+   "plan": "F3",
+   "level_db": -21,
+   "loop": false,
+   "attenuation": null,
+   "use": "Steps on gritty stone",
+   "sources": [
+    {
+     "site": "Freesound",
+     "title": "CrunchyFootsteps3.aif",
+     "author": "Halleck",
+     "licence": "CC BY 4.0",
+     "page": "https://freesound.org/people/Halleck/sounds/44714/",
+     "download": "https://cdn.freesound.org/previews/44/44714_6281-lq.mp3",
+     "note": "Foley stage: gritty tile first, then clean tile."
+    }
+   ],
+   "cut": "Slice eight gritty steps."
+  },
+  {
+   "name": "FS_Shell_RAW",
+   "folder": "Footsteps",
+   "class": "SC_SFX_Footsteps",
+   "plan": "F4",
+   "level_db": -19,
+   "loop": false,
+   "attenuation": null,
+   "use": "Steps on the crushed-shell path (matters for clue C11)",
+   "sources": [
+    {
+     "site": "Freesound",
+     "title": "FOLEY_Gravel Pebble Beach Walk Run Sit_fthrll.wav",
+     "author": "fthrll",
+     "licence": "CC0 1.0",
+     "page": "https://freesound.org/people/fthrll/sounds/583318/",
+     "download": "https://cdn.freesound.org/previews/583/583318_3717585-lq.mp3",
+     "note": "Gravel and small pebbles: the closest to shell."
+    },
+    {
+     "site": "Freesound",
+     "title": "Footsteps Dirt Gravel",
+     "author": "PotatokingXII",
+     "licence": "CC0 1.0",
+     "page": "https://freesound.org/people/PotatokingXII/sounds/352870/",
+     "download": "https://cdn.freesound.org/previews/352/352870_4187409-lq.mp3",
+     "note": "Duller dirt and gravel."
+    }
+   ],
+   "cut": "Slice eight walking steps; pitch up 5% for a brighter, more brittle crunch."
+  },
+  {
+   "name": "MU_Salone_2310",
+   "folder": "Music",
+   "class": "SC_Music_Score",
+   "plan": "M1",
+   "level_db": -30,
+   "loop": false,
+   "attenuation": null,
+   "use": "Parlor score bed. Replay after 20 to 40 s of silence. No music on the terrace.",
+   "local": "art/audio/original/MU_Salone_2310.ogg"
+  },
+  {
+   "name": "MU_Accusation_Bed",
+   "folder": "Music",
+   "class": "SC_Music_Score",
+   "plan": "accuse",
+   "level_db": -26,
+   "loop": true,
+   "attenuation": null,
+   "use": "Under the accusation while the player explains.",
+   "local": "art/audio/original/MU_Accusation_Bed.ogg"
+  },
+  {
+   "name": "MU_Dawn",
+   "folder": "Music",
+   "class": "SC_Music_Score",
+   "plan": "ending",
+   "level_db": -22,
+   "loop": false,
+   "attenuation": null,
+   "use": "Dawn, after the verdict.",
+   "local": "art/audio/original/MU_Dawn.ogg"
+  },
+  {
+   "name": "ST_Reveal_Admission",
+   "folder": "Stingers",
+   "class": "SC_Music_Stinger",
+   "plan": "loop moment",
+   "level_db": -18,
+   "loop": false,
+   "attenuation": null,
+   "use": "Reveal: a suspect makes a new admission",
+   "local": "art/audio/original/ST_Reveal_Admission.flac"
+  },
+  {
+   "name": "ST_Reveal_Room",
+   "folder": "Stingers",
+   "class": "SC_Music_Stinger",
+   "plan": "loop moment",
+   "level_db": -18,
+   "loop": false,
+   "attenuation": null,
+   "use": "Reveal: a room opens",
+   "local": "art/audio/original/ST_Reveal_Room.flac"
+  },
+  {
+   "name": "ST_Lie_A",
+   "folder": "Stingers",
+   "class": "SC_Music_Stinger",
+   "plan": "loop moment",
+   "level_db": -16,
+   "loop": false,
+   "attenuation": null,
+   "use": "Caught in a lie (alternate with B)",
+   "local": "art/audio/original/ST_Lie_A.flac"
+  },
+  {
+   "name": "ST_Lie_B",
+   "folder": "Stingers",
+   "class": "SC_Music_Stinger",
+   "plan": "loop moment",
+   "level_db": -16,
+   "loop": false,
+   "attenuation": null,
+   "use": "Caught in a lie",
+   "local": "art/audio/original/ST_Lie_B.flac"
+  },
+  {
+   "name": "ST_Connect_Good",
+   "folder": "Stingers",
+   "class": "SC_Music_Stinger",
+   "plan": "loop moment",
+   "level_db": -20,
+   "loop": false,
+   "attenuation": null,
+   "use": "Connect: two clues link",
+   "local": "art/audio/original/ST_Connect_Good.flac"
+  },
+  {
+   "name": "ST_Connect_None",
+   "folder": "Stingers",
+   "class": "SC_Music_Stinger",
+   "plan": "loop moment",
+   "level_db": -24,
+   "loop": false,
+   "attenuation": null,
+   "use": "Connect: no link",
+   "local": "art/audio/original/ST_Connect_None.flac"
+  },
+  {
+   "name": "ST_Note_01",
+   "folder": "Stingers",
+   "class": "SC_Music_Stinger",
+   "plan": "loop moment",
+   "level_db": -28,
+   "loop": false,
+   "attenuation": null,
+   "use": "Gather: new notebook entry (rotate 01 to 03)",
+   "local": "art/audio/original/ST_Note_01.flac"
+  },
+  {
+   "name": "ST_Note_02",
+   "folder": "Stingers",
+   "class": "SC_Music_Stinger",
+   "plan": "loop moment",
+   "level_db": -28,
+   "loop": false,
+   "attenuation": null,
+   "use": "Gather: new notebook entry",
+   "local": "art/audio/original/ST_Note_02.flac"
+  },
+  {
+   "name": "ST_Note_03",
+   "folder": "Stingers",
+   "class": "SC_Music_Stinger",
+   "plan": "loop moment",
+   "level_db": -28,
+   "loop": false,
+   "attenuation": null,
+   "use": "Gather: new notebook entry",
+   "local": "art/audio/original/ST_Note_03.flac"
+  },
+  {
+   "name": "ST_Accuse",
+   "folder": "Stingers",
+   "class": "SC_Music_Stinger",
+   "plan": "loop moment",
+   "level_db": -16,
+   "loop": false,
+   "attenuation": null,
+   "use": "Accuse: the player names the killer",
+   "local": "art/audio/original/ST_Accuse.flac"
+  },
+  {
+   "name": "ST_Verdict_Right",
+   "folder": "Stingers",
+   "class": "SC_Music_Stinger",
+   "plan": "loop moment",
+   "level_db": -16,
+   "loop": false,
+   "attenuation": null,
+   "use": "Verdict: the reasoning holds",
+   "local": "art/audio/original/ST_Verdict_Right.flac"
+  },
+  {
+   "name": "ST_Verdict_Wrong",
+   "folder": "Stingers",
+   "class": "SC_Music_Stinger",
+   "plan": "loop moment",
+   "level_db": -16,
+   "loop": false,
+   "attenuation": null,
+   "use": "Verdict: it does not",
+   "local": "art/audio/original/ST_Verdict_Wrong.flac"
+  }
+ ],
+ "existing_assets": [
+  {
+   "path": "/Game/Procedural_Sea_Waves/Metasounds/MS_Seaside",
+   "class": "SC_Ambience"
+  },
+  {
+   "path": "/Game/Procedurally_Generated_Wind/MS_Procedurally_Generated_Wind",
+   "class": "SC_Ambience"
+  }
+ ],
+ "packs": [
+  {
+   "name": "Essential Footsteps SFX (Sound Kajiya)",
+   "page": "https://www.fab.com/listings/d8833d76-3270-41d5-8fd0-efeae4057750",
+   "licence": "Fab Standard (free)",
+   "match": "(?i)^/Game/(?!Nocturne/).*footstep",
+   "class": "SC_SFX_Footsteps",
+   "use": "First choice for F1 to F4: single steps per surface, ready to use"
+  },
+  {
+   "name": "Essential Ambience SFX (Sound Kajiya)",
+   "page": "https://www.fab.com/listings/c4e9f60e-f1c1-433c-8b1b-fb5867da0d64",
+   "licence": "Fab Standard (free)",
+   "match": "(?i)^/Game/(?!Nocturne/).*ambien",
+   "class": "SC_Ambience",
+   "use": "Beach and night beds to compare with A1 and A3"
+  },
+  {
+   "name": "Small Sound Kit (Sound Works 12)",
+   "page": "https://www.fab.com/listings/7191b22b-b183-4d21-8beb-cb29f641f333",
+   "licence": "Fab Standard (free)",
+   "match": "(?i)^/Game/(?!Nocturne/).*small.?sound",
+   "class": "SC_SFX_Foley",
+   "use": "Household sounds: glass, paper, small objects"
+  },
+  {
+   "name": "SFX Essentials sample (InspectorJ)",
+   "page": "https://www.fab.com/listings/c1913024-9011-41c6-95e9-3273724c3bd0",
+   "licence": "Fab Standard (free)",
+   "match": "(?i)^/Game/(?!Nocturne/).*(sfx.?essentials|inspectorj)",
+   "class": "SC_SFX_Foley",
+   "use": "Doors, paper, small household sounds"
+  }
+ ],
+ "gaps": [
+  {
+   "need": "S5 candle flame",
+   "status": "Nothing free and clean found. It is nearly inaudible at -40 dB: leave silent."
+  },
+  {
+   "need": "S8 shutter knocking",
+   "status": "Nothing usable found (a windstorm and a 330 MB barn recording were rejected). Cut a wooden knock from SFX_Door_Bolt_RAW, or leave out."
+  },
+  {
+   "need": "G4 sitting down in an armchair, D2 metal on wood, D3 lighter",
+   "status": "Not searched to the end. Try the free Fab kits above and the CC0 pack https://opengameart.org/content/100-cc0-sfx first."
+  },
+  {
+   "need": "Source music for a radio or gramophone",
+   "status": "No track verified to file level. Leads in docs/AUDIO_MAP.md section 6. AUDIO_M3 keeps the radio silent tonight, so nothing in the parlor waits on this."
+  },
+  {
+   "need": "Public-domain period recordings",
+   "status": "Leads only (pre-1926 Victor sides of Torna a Surriento). Not verified."
+  }
+ ]
+}

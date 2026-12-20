@@ -118,3 +118,12 @@ A dated log of every work session.
 - Reviewer (separate agent, read-only): APPROVE WITH FIXES. Fixed: role card count against CASE.md, `dress_parlor.py` rerun safety and pre-checks, `place_audio.py` now saves, TASKS statuses, D10b renumbered D16, red wording in PROPS_TEXT, stale screenshots removed. Open: test clean-up on a failed game start; the bench ashtray moves to M5.
 - Director calls on connection and accusation rules recorded as D17.
 - Tests after the fixes: walk 5/5 at 118 fps, play 15/15, evidence 8/9. `checkpoints/M3.md` written; waiting for Jacob.
+
+## 2026-12-20 - Free sound and music (cloud thread, M3-09)
+- ElevenLabs and Suno are not connected and there is no budget, so AUDIO_M3's plan was filled from free sources: 26 slots from Freesound recordings (CC0 or CC BY, each page opened and its licence read), listed with links, licences, levels and cut notes in `tools/unreal/audio_manifest.json` and, for people, `docs/AUDIO_MAP.md`. Credits are in `docs/CREDITS.md`.
+- Music: no free period track could be verified to the file, so the studio wrote its own. `tools/audio/render_music.py` plays three cues ("Salone, 23:10", an accusation bed, a dawn cue) and twelve stingers (reveal, lie, connection, notebook, accusation, verdict) on a CC0 orchestral sample library (VSCO 2 CE). Files are in `art/audio/original/` (5.8 MB).
+- `tools/unreal/import_audio.py` downloads the free previews, imports everything, and builds the sound classes, three mixes (interview ducking rides on the voice class) and falloff presets. `place_audio.py` now rebuilds only its own two emitters.
+- Tests: `python -m unittest tests.test_audio_manifest`, 8 of 8 pass (manifest consistency, licences, credits, every loop moment covered, downloader, levels).
+- **Not done:** nobody has heard any of it (the cloud thread cannot play audio or reach Freesound's files), and the import script has never run inside Unreal. Files marked "cut needed" still need trimming by ear. Gaps: candle, shutter, armchair sit, lighter, source music for a gramophone (leads only).
+- Limits hit: web lookups from the cloud were capped at 100 an hour, and the browser on Jacob's PC was not available to this thread, so some needs have a single candidate.
+- Process note: the branch name was set by the thread, not `task/<id>`.

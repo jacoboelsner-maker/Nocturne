@@ -10,3 +10,5 @@ __pycache__/
 art/meshy/
 # Interrogation run data (the readable report.md is kept)
 tests/interrogation/reports/*/report.json
+# Downloaded sound sources (fetched by tools/unreal/import_audio.py; licences in docs/CREDITS.md)
+audio_src/
