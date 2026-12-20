@@ -1,0 +1,71 @@
+Nocturne: third-party notices
+=============================
+
+This file is generated from docs/CREDITS.md by tools/release/credits.py. Do not edit it by hand.
+
+Unreal Engine 5.9 (Epic Games)
+    Licence: Unreal Engine EULA, https://www.unrealengine.com/eula
+    Nocturne uses Unreal Engine. Unreal is a trademark or registered trademark of Epic Games, Inc. in the United States of America and elsewhere. Unreal Engine, Copyright 1998-2026, Epic Games, Inc. All rights reserved.
+
+Assets
+------
+
+Bovenkamp vintage chair 1950s
+    By Ulucuvute. Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+    Source: https://www.fab.com/listings/2d83359d-6c7e-44b7-9e1b-7f2caa181a30.
+
+Candle VFX
+    By Vefects. Licence: Fab Standard (free), https://www.fab.com/eula
+    Source: https://www.fab.com/listings/98e82577-7a94-4a30-b5b4-b5a2d6073061.
+
+Candlestick / Chandelier / Candle Holder
+    By ArchViz69270. Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+    Source: https://www.fab.com/listings/d619404f-c068-45bc-9550-91d894d588ed.
+
+Faceted Glass Decanter with Stopper
+    By CG Art Studio. Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+    Source: https://www.fab.com/listings/0f6d287b-eb0a-4d32-9680-5b69c2ffa966.
+
+Free Shrubs Pack
+    By Greenleaf Vision. Licence: Fab Standard (free), https://www.fab.com/eula
+    Source: https://www.fab.com/listings/7ca465ab-fb9c-4d6b-bddb-82c20f604657.
+
+Historic Mansion clock, Wooden Chair, Ceramic Flower Pot
+    By Quixel Megascans. Licence: Fab Standard (free), https://www.fab.com/eula
+    Source: fab.com.
+
+Inspection System Pro
+    By Moonville. Licence: Fab Standard (free), https://www.fab.com/eula
+    Source: fab.com.
+
+Mediterranean Vegetation: Plant Pack II
+    By Project Nature. Licence: Fab Standard (free), https://www.fab.com/eula
+    Source: https://www.fab.com/listings/757b4a6b-a933-4da4-b712-6870b72badd6.
+
+Megascans surfaces, Lemon, English Ivy
+    By Quixel Megascans. Licence: Fab Standard (free), https://www.fab.com/eula
+    Source: fab.com.
+
+Mid-Century Modern Armchair
+    By Haytham918. Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+    Source: https://www.fab.com/listings/692d9c83-27c6-4d20-8294-b871abe6d72c.
+
+Modern Serving Cart
+    By dimension Dazzle. Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+    Source: https://www.fab.com/listings/1c7db9f6-e7ff-4aff-b6d3-62155797a43c. Modified for Nocturne.
+
+Procedural Sea Waves, Procedural Wind
+    By Timofei Shukshin. Licence: Fab Standard (free), https://www.fab.com/eula
+    Source: https://www.fab.com/listings/2b11f781-970a-4c37-9ab2-90d16137555f.
+
+Vintage desk lamp
+    By dusan.lamos. Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+    Source: https://www.fab.com/listings/382415ac-049e-463a-8ce6-1798d62b955c.
+
+Vintage Mid Century Wooden Radio
+    By 4MWORKS. Licence: Fab Standard (free), https://www.fab.com/eula
+    Source: https://www.fab.com/listings/65fb2a75-f2f6-4cff-b791-4d35c876a20b.
+
+Vintage Retro Sofa
+    By Farkas Interactive. Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+    Source: https://www.fab.com/listings/7eba276b-4db7-4483-8b6b-7d67df87a966. Modified for Nocturne.

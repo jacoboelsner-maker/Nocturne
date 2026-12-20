@@ -93,6 +93,21 @@ def detail(step_id: str, text: str) -> str:
     return ""
 
 
+def failure_text(text: str, limit: int = 120) -> str:
+    """The part of a failed step's output worth reading: each failing unit test's block, else the last lines."""
+    lines = text.strip().splitlines()
+    blocks, keep = [], False
+    for line in lines:
+        if re.match(r"(FAIL|ERROR): ", line):
+            keep = True
+        elif keep and line.startswith(("Ran ", "======")) and blocks and not blocks[-1].startswith("==="):
+            keep = line.startswith("======")
+        if keep:
+            blocks.append(line)
+    chosen = blocks if blocks else lines[-25:]
+    return "\n".join(chosen[:limit])
+
+
 def run_step(step: dict, out: Path, timeout: int) -> dict:
     env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONDONTWRITEBYTECODE="1")
     started = time.time()
@@ -110,7 +125,7 @@ def run_step(step: dict, out: Path, timeout: int) -> dict:
     ok = (code != 0 and code != -1) if expect_fail else code == 0
     return {"id": step["id"], "name": step["name"], "ok": ok, "exit_code": code, "expected_to_fail": expect_fail,
             "seconds": seconds, "detail": detail(step["id"], text), "log": log.name,
-            "tail": "" if ok else "\n".join(text.strip().splitlines()[-25:])}
+            "tail": "" if ok else failure_text(text)}
 
 
 def summary_md(results: list[dict], seconds: float) -> str:
@@ -148,6 +163,8 @@ def main(argv=None) -> int:
         print("... %s" % s["name"], flush=True)
         r = run_step(s, out, args.timeout)
         print("    %s  %s  (%.0f s)" % ("ok  " if r["ok"] else "FAIL", r["detail"], r["seconds"]), flush=True)
+        if not r["ok"]:
+            print("\n".join("      | " + line for line in r["tail"].splitlines()), flush=True)
         results.append(r)
     seconds = time.time() - started
     passed = all(r["ok"] for r in results)
