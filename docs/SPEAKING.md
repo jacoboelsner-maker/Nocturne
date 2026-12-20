@@ -1,6 +1,6 @@
 # Speaking to the suspects
 
-How the detective's own voice reaches a suspect: the microphone, speech to words, tone, the screens, and what is and is not proven. Decision D45. Code: `tools/suspect_ear/`. Written 2026-12-20 by a cloud thread.
+How the detective's own voice reaches a suspect: the microphone, speech to words, tone, the screens, and what is and is not proven. Decision D47. Code: `tools/suspect_ear/`. Written 2026-12-20 by a cloud thread.
 
 **Status in one paragraph.** The helper's side is built and tested: 40 tests on made-up sound with a stand-in recogniser, and the real speech model timed in a cloud machine on 24 machine-spoken questions. **No real microphone and no human voice has been through it. Nothing here has run in Unreal:** the screens and graphs are scripts for the PC session (section 9). The suspects' side of tone (what a raised voice does to Lucia) belongs to another thread, "Rewrite suspects' lines for spoken play", which reads the record in section 4.
 

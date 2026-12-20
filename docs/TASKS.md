@@ -191,7 +191,7 @@ All M4 tasks share the branch `task/M4-01-lucia-live` (one commit per task): the
 | S-9 | In the editor: import story again, place D01 to D03, wire 06:00 and the toast clips | director (PC) | todo | Queue in PROGRESS.md, 2026-12-20 entry for D40 and D41 |
 | S-4 | Run the live benchmark on the PC with Jacob's key | director | todo | Needs a saved key; `python -m tests.live_benchmark` |
 
-## Spoken questions (cloud thread, then the PC; D45, docs/SPEAKING.md)
+## Spoken questions (cloud thread, then the PC; D47, docs/SPEAKING.md)
 
 | Id | Task | Owner | Status | Notes |
 |---|---|---|---|---|
