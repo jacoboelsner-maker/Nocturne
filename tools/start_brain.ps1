@@ -1,5 +1,6 @@
 # Starts the suspect brain (tools/suspect_brain) on this PC with the Python that ships inside Unreal Engine.
-# Nothing is installed. -Provider player (default) uses the key the player saved; mock needs no key.
+# Nothing is installed. -Provider player (default) uses the key the player saved, or with none the free AI on
+# this PC (Ollama must be running with gemma4:12b pulled; the model starts loading at once). mock needs neither.
 # -Stub: M4 only, off by default. Items every new game starts holding until the study and Nico exist
 # (PLAN.md M4), e.g. -Stub 'T1,C07,C09'. Must not ship.
 param([string]$Provider = 'player', [int]$Port = 8765, [string]$Stub = '', [switch]$Test)
