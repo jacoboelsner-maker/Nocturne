@@ -712,3 +712,11 @@ Jacob's first hand test: the game should default to a headset and speech. The sp
 - Now the helper looks for the recogniser's files at the first status call and knows at once (`Recogniser.present`). The player is told "You can type your questions." and nothing more; the reason and the command go to the helper's console (`Ear.detail`). A microphone that will not open is told plainly too.
 - `MaybeMicCheck` opens the headset card on the way that will be used (field 1), not the way chosen (field 2), so no card when the recogniser is missing or no microphone is found. **The PC must apply `bp_detective_ui.dsl` again.**
 - Built on the PC's branch (interview lines ordered without `insert_child_at`). Three new tests; 46 in `tests/test_suspect_ear.py`.
+
+## 2026-12-20 — Cloud thread: the lamps that burned out the walls (M6-P4, D52)
+- Jacob's play test of the desktop build: the room around the lamp looked very overexposed.
+- Found by arithmetic from the build scripts: every lamp was a bare point light in a shade that casts no shadow, 12 to 45 cm from white plaster. At the parlor's locked exposure the wall beside `Lamp_NE` came to 7 times a full white, behind the sconce 32 times, behind the desk lamp 5 times, with a face on the sofa at 0.06. The M3 screenshots show the same white patches. Exposure itself was locked correctly in every room (manual, no camera body), so nothing was drifting.
+- Each shaded parlor lamp is now a key (a wide spot into the room, under the lamp's old name, with its shadows) and a small glow by the shade. The desk lamp is a spot shining down. Bloom 0.6 to 0.45. Terrace lantern lights 32 cm off the wall. Brightest plaster now 1.3 (above the mantel candles); faces the same or a little brighter.
+- The night's data lists the three new glow lights; no curve changed. `tests/rooms/test_exposure.py` (in the unit run) holds the walls, the faces and their ratio, and fails on the old lamps.
+- **Not proven:** nothing has been seen in Unreal. Lumen's bounce, the spots' edges, and whether the corners now read too dark are for the PC's screenshots (`docs/LIGHTING.md`, "The shaded lamps", with what to turn for each).
+
