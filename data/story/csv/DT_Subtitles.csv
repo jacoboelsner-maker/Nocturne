@@ -13,7 +13,9 @@ here, and it is nearly eleven."
 OPEN_140_S2,OPEN_140,2,,Arturo does hate to be discovered late.
 OPEN_150_S1,OPEN_150,1,LUCIA,"Then let us go and weep over him. I am the
 widow tonight. I have been practising."
-OPEN_160_S1,OPEN_160,1,NICO,Let's have it over with.
+OPEN_160_S1,OPEN_160,1,NICO,"Let's go, let's go. Every year the
+same: he dies, we clap, he bows."
+OPEN_160_S2,OPEN_160,2,,Let's have it over with.
 OPEN_200_S1,OPEN_200,1,LUCIA,"Arturo! Who has done this to poor
 Arturo? There. Was that too much?"
 OPEN_200_S2,OPEN_200,2,,He likes it too much.
@@ -23,8 +25,8 @@ OPEN_210_S2,OPEN_210,2,,You have until midnight.
 OPEN_280_S1,OPEN_280,1,LUCIA,"Why do you look at us like
 that? Arturo. Arturo, basta."
 OPEN_290_S1,OPEN_290,1,NICO,"No. No, no. Nun è possibile."
-OPEN_300_S1,OPEN_300,1,ENZO,"Nobody touches him. Nobody touches
-anything. Come away, all of you."
+OPEN_300_S1,OPEN_300,1,ENZO,"Please. Nobody touches him, and nobody
+touches anything. Come away, all of you."
 OPEN_340_S1,OPEN_340,1,ENZO,There. The police will want it as it was.
 OPEN_340_S2,OPEN_340,2,,"The key stays with me
 until they ask for it."
@@ -182,9 +184,9 @@ by worse men in better light."
 LUCIA_A04_S1,LUCIA_A04,1,LUCIA,Sit where the lamp is kind to both of us.
 LUCIA_A05_S1,LUCIA_A05,1,LUCIA,"No more scenes, Detective. Ask me
 plainly and I shall answer plainly."
-LUCIA_A06_S1,LUCIA_A06,1,LUCIA,"You have my letter and
-you have my accounts."
-LUCIA_A06_S2,LUCIA_A06,2,,There is not much of me left to question.
+LUCIA_A06_S1,LUCIA_A06,1,LUCIA,"You have my letter and you have my debts.
+What is left for you to ask, Detective?"
+LUCIA_A06_S2,LUCIA_A06,2,,The costume?
 LUCIA_A07_S1,LUCIA_A07,1,LUCIA,"Close the door behind
 you. Sit here. Nearer."
 LUCIA_A08_S1,LUCIA_A08,1,LUCIA,"Midnight. This is when he sits up and
@@ -269,7 +271,7 @@ gave him a reason, I'm afraid."
 ENZO_A07_S1,ENZO_A07,1,ENZO,"Ah. The man with something to
 hide. Sit, my dear Detective."
 ENZO_A07_S2,ENZO_A07,2,,I shall try to deserve the reputation.
-ENZO_A08_S1,ENZO_A08,1,ENZO,Detective. Ask your question.
+ENZO_A08_S1,ENZO_A08,1,ENZO,"Forgive me, Detective. Ask your question."
 ENZO_A09_S1,ENZO_A09,1,ENZO,"No hard feelings, my dear Detective.
 You said it in front of everyone."
 ENZO_A09_S2,ENZO_A09,2,,That took some courage.

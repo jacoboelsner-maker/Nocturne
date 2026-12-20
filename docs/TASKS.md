@@ -55,11 +55,14 @@ Status: `todo` · `doing` · `review` · `done` · `blocked`. Each task gets a b
 | M5-P4 | Scope and correctness review of M5-P1 to P3 | reviewer | done | APPROVE WITH FIXES, scope clean; the eight must-fix items applied (see PROGRESS) |
 | M5-P3 | Tests: reveal-graph and random-play checks, the play-through bot from opening to accusation, 20 prepared accusations, 12 attempts to game the judge | qa-agent (cloud thread) | review | `tests/test_case_loop.py` (45 tests), `tests/playthrough.py`, `tests/accusations.py` |
 
+| M5-P5 | Rooms beyond the parlor: design (`docs/ROOMS.md`) and editor build scripts for the lemon walk, garden steps and dinner table (D12), the service passage with the fuse cupboard, and a reference study | level-builder (cloud thread) | review | `tools/unreal/build_grounds.py`, `build_service_passage.py`, `build_study.py`, `villa_kit.py`; dry-run checks in `tests/rooms/` pass; reviewer (subagent, read-only): APPROVE WITH FIXES, fixes applied; **not yet run in Unreal**, so not done |
+
 ## Across milestones
 | ID | Task | Owner | Status | Notes |
 |---|---|---|---|---|
 | X-1 | Sweep Fab for free assets and systems; ranked shortlist, flagged list, swaps where a need changes to fit a free asset (D15) | art-agent (cloud thread) | review | `docs/FAB_SHORTLIST.md`; reviewer: APPROVE WITH FIXES, fixes applied; nothing opened in Unreal yet |
-| X-2 | All story text as data: every examinable document, the opening, the night's captions, the accusation and five endings, the dawn, ambient lines, interface words, subtitles and sound captions; engine tables and checks against CASE.md | story-audio-agent (cloud thread) | review | `data/story/`, `tools/story/`, `tests/test_story_text.py` (35 tests), `docs/STORY_TEXT.md`; reviewer APPROVE WITH FIXES, the six must-fix items applied; proposal P3 waits for Jacob |
+| X-2 | All story text as data: every examinable document, the opening, the night's captions, the accusation and five endings, the dawn, ambient lines, interface words, subtitles and sound captions; engine tables and checks against CASE.md | story-audio-agent (cloud thread) | done | `data/story/`, `tools/story/`, `tests/test_story_text.py` (40 tests), `docs/STORY_TEXT.md`; reviewer APPROVE WITH FIXES, the six must-fix items applied; proposal P3 waits for Jacob |
+| X-3 | Unreal import script for the story text (evidence documents, nine DataTables) and a read of every line against the voice bibles | story-audio-agent (cloud thread) | awaiting editor run | Reviewer APPROVE WITH FIXES, fixes applied. Done means: run in the editor with `ok: true`, and a screenshot of one new document and one table. `tools/unreal/import_story.py`, not yet run in the editor; needs eight row structs made first (`SCHEMA` in `tools/story/build.py`); `tests/test_story_import.py` |
 
 ## M3 — The parlor at final quality
 

@@ -370,6 +370,74 @@ class Ambient(unittest.TestCase):
         self.assertEqual(story.night_minutes("23:10") < story.night_minutes("00:30") < story.night_minutes("06:10"), True)
 
 
+class Voices(unittest.TestCase):
+    """Rules read off docs/VOICES.md that a written line can be held to."""
+
+    LUCIA_IT = r"\b(caro|cara|madonna|figurati|tesoro|per carità|pazienza|allora|ecco|basta)\b"
+    NICO_NAP = r"(?i)\b(maronna|nun è|gesù|mannaggia|uè|overo|basta)\b"
+
+    def lines(self):
+        for s in SC["scenes"]:
+            for b in s["beats"]:
+                if b["type"] == "line" and b["speaker"] != "arturo":
+                    quoting = b.get("quotes") == "arturo"
+                    yield b["id"], b["speaker"], b["emotion"], b["text"], quoting
+        for l in AM["lines"]:
+            yield l["id"], l["suspect"], l["emotion"], l["text"], False
+
+    def test_enzo_never_raises_his_voice_or_swears(self):
+        for lid, who, emo, text, quoting in self.lines():
+            if who != "enzo" or quoting:
+                continue
+            self.assertNotIn("!", text, lid)
+            self.assertNotRegex(text, self.NICO_NAP.replace("|basta", "") + r"|(?i:\bmadonna\b|damn|\bhell\b|for God)", lid)
+            self.assertNotRegex(text, r"(?i)\bplease believe|\bI beg\b|\bI swear\b", f"{lid}: he never pleads")
+            self.assertNotRegex(text, r"\bIspettore\b", lid)
+            if emo == "cracked":
+                self.assertLessEqual(len(guard.sentences(text)), 2, f"{lid}: he cracks for one beat only")
+
+    def test_lucia_goes_plain_when_cold(self):
+        for lid, who, emo, text, _ in self.lines():
+            if who != "lucia":
+                continue
+            if emo == "cold":
+                self.assertNotRegex(text, "(?i)" + self.LUCIA_IT, f"{lid}: caught is cold, short, no Italian")
+            self.assertNotRegex(text, r"\bIspettore\b|my dear Detective", lid)
+            self.assertNotRegex(text, r"(?i)poor me|nobody cares|I am so tired|I have nothing left", f"{lid}: never sorry for herself out loud")
+
+    def test_nico_slows_down_when_he_tells_the_truth(self):
+        for lid, who, emo, text, _ in self.lines():
+            if who != "nico":
+                continue
+            self.assertNotRegex(text, r"my dear|\bcaro\b", lid)
+            if emo == "afraid":
+                self.assertNotRegex(text, self.NICO_NAP, f"{lid}: no Neapolitan once the truth is coming out")
+        # Hiding something, he is never brief: his first line of the night has to run on.
+        first = next(t for lid, who, _, t, _ in self.lines() if lid == "OPEN_160")
+        self.assertGreaterEqual(len(first.split()), 12)
+
+    def test_each_calls_the_detective_by_their_own_word(self):
+        for lid, who, emo, text, _ in self.lines():
+            if "my dear Detective" in text:
+                self.assertEqual(who, "enzo", lid)
+            if "Ispettore" in text:
+                self.assertEqual(who, "nico", lid)
+
+    def test_emotion_and_gesture_belong_together(self):
+        # A cracking or caught gesture is not played on a calm line, and the reverse.
+        for who in story.SUSPECTS:
+            states = voice.VOICES[who]["states"]
+            calm = set(states["calm"]["gestures"])
+            hard = set(states["caught"]["gestures"]) | set(states["cracking"]["gestures"])
+            for lid, w, emo, text, _ in self.lines():
+                if w != who:
+                    continue
+                g = next((b.get("gesture") for s in SC["scenes"] for b in s["beats"] if b["id"] == lid), None) or \
+                    next(l["gesture"] for l in AM["lines"] if l["id"] == lid)
+                if emo in ("amused", "warm") and g in hard - calm - {"still", "open_hand", "shrug", "meet_eyes"}:
+                    self.fail(f"{lid}: {emo} with {g}")
+
+
 class Period(unittest.TestCase):
     def all_story_text(self):
         for i in EV["items"]:
@@ -447,6 +515,10 @@ class Interface(unittest.TestCase):
         self.assertNotIn("OPEN_030", opening)
         self.assertEqual(opening[:2], ["OPEN_010", "OPEN_020"])
         self.assertEqual(len([b for b in story.scene("DAWN_ARRIVAL", ending="ENOUGH") if "trial will be hard" in b["text"]]), 1)
+        lean = "".join(build.tables(include_proposed=False).values())
+        for gone in ("D01", "D02", "D03", "OPEN_030", "OPEN_360", "LAST_040", "SILENT_020", "DAWN_T30", "proposed"):
+            self.assertNotIn(gone, lean)
+        self.assertIn("OPEN_140_S1", lean)
         kept = [b["id"] for b in story.scene("DAWN_ARRIVAL", ending="THE_TRUTH", include_proposed=False)]
         self.assertNotIn("DAWN_T30", kept)
         self.assertIn("DAWN_T40", kept)
