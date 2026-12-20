@@ -125,3 +125,31 @@ The rules live in the helper, where they can be tested without the editor: `tool
 | C-1, C-4 rebinding | The helper stores keys and refuses a shared or reserved key (tested). The screen shows the keys; **queued for the PC:** the press-a-key capture and applying the keys to the input mapping |
 | C-2 speeds and invert | Saved and sent as `opt` lines; **queued for the PC** to apply |
 | T-6, T-7, C-3, C-5 | Not touched by this work |
+
+## 11. The tabs that would not change (found in Jacob's play test, 2026-12-20; task M8-P11)
+
+**What he saw.** Settings opened from the title and from the pause menu and the Picture rows worked, but pressing Controls or Sound (title) or AI service (in the game) left the Picture page showing.
+
+**Why.** In the graph language, `(if c a b)` runs `a` and then `b` when `c` holds; the other branch has to be written `(else b)`. `ShowTab` was generated without the `else`, so each tab made its own page visible and collapsed it in the same breath, and never touched any other page. Picture, visible from the start, stayed up. (Pressing Picture itself would have emptied the card.) Nothing else was wrong: the buttons were wired and the presses arrived.
+
+**The fix** is one line in `tools/unreal/ui/layout.py` (`settings_graph`), and `graphs/wbp_settings.dsl` written again from it. The screen's widgets do not change, so nothing is rebuilt.
+
+**Tests.** `tests/test_ui_data.py` now runs the graph's own `ShowTab` for every tab from every page and requires that page and only that page; it also reads every graph in `tools/unreal/ui/graphs/` and `tools/unreal/` and refuses an `if` that sets the same thing twice in one branch. Both fail on the old graph. `tests/m8_settings.py` is the same walk in the real screen, for the PC.
+
+### For the PC session: apply and verify
+
+1. Fetch `main` (or merge it into the PC branch). Close nothing; the Nocturne editor is open and not in Play.
+2. Write the one graph and compile: `.\tools\unreal\ui\apply_graphs.ps1 -GraphsOnly -Only wbp_settings`. Expect `--- wbp_settings: write ok | compile` with no error. Do **not** run it without `-GraphsOnly` (removing variables that graphs use breaks them), and do not rebuild `WBP_Settings` with `build_ui.py`: the widgets are right as they are.
+3. Save `WBP_Settings` (Save All).
+4. Run the in-editor test with the helper running as for the other tests: `.\tools\build\editor_tests.ps1 -Only settings`. It opens Settings from the title, then begins the night and opens it from the pause menu. In each place it presses all six tabs along the row and back and checks that exactly that tab's page shows; on Picture, Sound, Speaking, Subtitles and text, and Controls it steps one row (motion blur, music, show what was heard, subtitle size, mouse speed) one way and back and checks the value on the screen followed; then Done. It leaves every value as it found it. Twelve pictures: `settings-title-<tab>.png` and `settings-pause-<tab>.png`.
+5. Look at the twelve pictures: each shows its own page, the row of tabs is whole, nothing spills off the card (Controls is the longest page).
+6. By hand, once in each place (title, then pause with P in the editor or Escape in the packaged game), with the mouse, because the test presses buttons without a pointer:
+   - click each of Picture, AI service, Sound, Speaking, Subtitles and text, Controls: the page changes each time;
+   - on every page with rows press the left and right arrow of every row: the value changes, and the arrow at an end of its range greys out;
+   - Resolution or Window raises "Keep this?": try "Keep it" once and "Go back" once, and once let it run out (15 seconds) and see it go back;
+   - "Reset this tab" on each page that has it puts that page's values back and leaves the other pages alone;
+   - Speaking: "Check the microphone" opens the headset card over Settings and comes back to it;
+   - Done closes Settings; the title (or the pause menu) underneath takes clicks again; from pause, Resume gives walking back with no pointer left on the screen.
+7. Package only when the coordinator's packaging rule allows it (the level must show the player first), then repeat step 6 in the desktop game, since that is what Jacob plays.
+
+**Not proven:** nothing here has been run in Unreal. The cause is read from the graph language's own use elsewhere in this repo (every other two-way `if` uses `(else ...)`), and the old file reproduces exactly what Jacob saw when its `ShowTab` is run by the test. `tests/m8_settings.py` has never run: the least sure parts are `is_visible()` and `get_is_enabled()` on the widgets from editor Python, and whether the helper's answers arrive while the game is paused inside the test (they do in play, since the Picture rows worked for Jacob). What a row *does* to the game beyond its value on the screen (volumes, subtitles, speeds, keys) is still the queue in section 10.

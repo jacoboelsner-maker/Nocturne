@@ -79,7 +79,7 @@
   }
  },
  "steady": {
-  "about": "Lights the hour does not touch, listed so the budget can be counted per room at any hour. Electric lamps do not tire; they only look it as the candles go and the sky pales. The passage bulb is listed for the count only: the passage is shut and its script not run (D30).",
+  "about": "Lights the hour does not touch, listed so the budget can be counted per room at any hour. Electric lamps do not tire; they only look it as the candles go and the sky pales. A shaded lamp is two lights (D52): the key, a spot under the lamp's own name, and a small glow beside the shade. The passage bulb is listed for the count only: the passage is shut and its script not run (D30).",
   "Lamp_NE": {
    "shadows": true,
    "room": "parlor"
@@ -88,11 +88,23 @@
    "shadows": true,
    "room": "parlor"
   },
+  "Lamp_NE_Glow": {
+   "shadows": false,
+   "room": "parlor"
+  },
+  "Lamp_SW_Glow": {
+   "shadows": false,
+   "room": "parlor"
+  },
   "Lamp_Desk": {
    "shadows": false,
    "room": "parlor"
   },
   "Sconce_Trolley": {
+   "shadows": false,
+   "room": "parlor"
+  },
+  "Sconce_Trolley_Glow": {
    "shadows": false,
    "room": "parlor"
   },

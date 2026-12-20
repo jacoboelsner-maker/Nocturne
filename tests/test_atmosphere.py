@@ -124,7 +124,7 @@ class TheData(unittest.TestCase):
         self.assertEqual((moon.rot.pitch, moon.rot.yaw, moon.light_component.intensity), (b["moon"]["pitch"], b["moon"]["yaw"], b["moon"]["lux"]))
         self.assertEqual(by["HeightFog"].component.props["fog_density"], b["fog_density"])
         listed = {**air._named(data()["steady"]), **air._named(data()["candles"]["lights"])}
-        in_level = {a.label: a for a in w.actors if a.kind == "PointLight"}
+        in_level = {a.label: a for a in w.actors if a.kind in ("PointLight", "SpotLight")}     # a shaded lamp's key is a spot (D52)
         self.assertEqual(set(in_level), set(listed), "a light was added or removed: list it in data/night/atmosphere.json")
         for label, light in listed.items():
             self.assertEqual(bool(in_level[label].point_light_component.props.get("cast_shadows")), light["shadows"], label)

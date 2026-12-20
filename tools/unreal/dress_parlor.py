@@ -521,28 +521,47 @@ fog = eas.spawn_actor_from_class(unreal.ExponentialHeightFog, unreal.Vector(0, 0
 fog.set_actor_label('HeightFog'); fog.set_folder_path(L)
 setp(fog.component, fog_density=0.008, fog_height_falloff=0.2, volumetric_fog=True, volumetric_fog_scattering_distribution=0.3)
 
-def lamp(label, x, y, z, cd, radius, kelvin, src, shadows):
-    l = eas.spawn_actor_from_class(unreal.PointLight, unreal.Vector(x, y, z))
+def lamp(label, x, y, z, cd, radius, kelvin, src, shadows, aim=None, cone=None):
+    # aim (pitch, yaw) makes it a spot light: the light a shade lets out one way. cone is (inner, outer) half angles.
+    if aim:
+        l = eas.spawn_actor_from_class(unreal.SpotLight, unreal.Vector(x, y, z), unreal.Rotator(roll=0, pitch=aim[0], yaw=aim[1]))
+        c = l.light_component
+    else:
+        l = eas.spawn_actor_from_class(unreal.PointLight, unreal.Vector(x, y, z))
+        c = l.point_light_component
     l.set_actor_label(label); l.set_folder_path(L)
-    c = l.point_light_component
     setp(c, intensity_units=unreal.LightUnits.CANDELAS)
     c.set_intensity(cd * LAMP_SCALE); c.set_attenuation_radius(radius)
     setp(c, use_temperature=True, temperature=kelvin, source_radius=src, cast_shadows=shadows)
+    if aim:
+        setp(c, inner_cone_angle=cone[0], outer_cone_angle=cone[1])
     return l
-lamp('Lamp_NE', 555, -345, 140, 23, 900, 2700, 14, True)
-lamp('Lamp_SW', -545, 345, 140, 23, 900, 2700, 14, True)
+# A bare point light inside a shade is not a shaded lamp: at 45 cm it put 200 lux on the corner's plaster, thirty
+# times what reaches a face on the sofa, and the wall burned out at the room's locked exposure (Jacob's play test,
+# D52). So each shaded lamp is two lights. The KEY keeps the lamp's old name and its shadows: a wide spot that
+# throws the lamp's light into the room, where the faces are, and none on the wall behind it. The GLOW is a small
+# shadowless point that warms the wall beside the shade and stays under the burn-out line. Numbers: values file.
+# tests/rooms/test_exposure.py works out the brightest plaster and the three faces from what is placed here.
+for _name, _x, _y, _z, _radius, _src in (('Lamp_NE', 555, -345, 140, 900, 8), ('Lamp_SW', -545, 345, 140, 900, 8)):
+    _cd, _pitch, _yaw = LAMP_KEYS[_name]
+    lamp(_name, _x, _y, _z, _cd, _radius, 2700, _src, True, aim=(_pitch, _yaw), cone=LAMP_KEY_CONE)
+    lamp(_name + '_Glow', _x, _y, _z, LAMP_GLOW_CD, 300, 2700, _src, False)
 lamp('Candle_CardTable', -280, -80, 97, 8, 350, 1900, 1, True)
-lamp('Lamp_Desk', 170, -370, 108, 7, 450, 2700, 5, False)
-lamp('Sconce_Trolley', -80, -388, 180, 6.5, 500, 2700, 5, False)
-lamp('Candles_Mantel_N', 566, -90, 197, 3.1, 300, 1900, 2, False)
-lamp('Candles_Mantel_S', 566, 90, 197, 3.1, 300, 1900, 2, False)
+# the banker's lamp has a metal shade: its light goes down onto the desk and leans away from the wall 30 cm behind it
+lamp('Lamp_Desk', 170, -370, 104, DESK_LAMP_CD, 450, 2700, 3, False, aim=DESK_LAMP_AIM, cone=DESK_LAMP_CONE)
+# the sconce: its key leaves the wall for the drinks trolley and Enzo's shoulder; its glow sits just in front of the shade
+lamp('Sconce_Trolley', -80, -388, 180, SCONCE_KEY_CD, 500, 2700, 5, False, aim=SCONCE_AIM, cone=SCONCE_CONE)
+lamp('Sconce_Trolley_Glow', -80, -378, 180, SCONCE_GLOW_CD, 200, 2700, 3, False)
+lamp('Candles_Mantel_N', 566, -90, 197, 6, 300, 1900, 2, False)
+lamp('Candles_Mantel_S', 566, 90, 197, 6, 300, 1900, 2, False)
 # the radio is on: a small glow at its dial, in front of the set wherever it stands
 if RADIO_ON_CABINET:
     lamp('Radiogram_Dial_Light', -560, 84, 104, 1.5, 150, 2200, 2, False)
 else:
     lamp('Radiogram_Dial_Light', -548, 60, 70, 1.5, 150, 2200, 2, False)
-lamp('Lantern_W_Light', -200, 455, 232, 5, 600, 2700, 5, False)
-lamp('Lantern_E_Light', 200, 455, 232, 5, 600, 2700, 5, False)
+# the lantern lights stand 32 cm off the terrace wall (they were 25 cm off it, and the plaster behind them burned)
+lamp('Lantern_W_Light', -200, LANTERN_LIGHT_Y, 232, 5, 600, 2700, 5, False)
+lamp('Lantern_E_Light', 200, LANTERN_LIGHT_Y, 232, 5, 600, 2700, 5, False)
 lamp('Candle_Terrace', 250, 670, 92, 6, 400, 1900, 1, True)
 # No light east of x = 630: the lemon walk and study doors are moonlit only (the story needs it).
 
@@ -557,7 +576,7 @@ def ppv(label, loc, scale, unbound, bias, priority):
          override_auto_exposure_apply_physical_camera_exposure=True, auto_exposure_apply_physical_camera_exposure=False)
     return v, s
 g, s = ppv('PPV_Global', (0, 0, 0), (1, 1, 1), True, EXPOSURE_TERRACE, 0.0)
-setp(s, override_bloom_intensity=True, bloom_intensity=0.6, override_bloom_threshold=True, bloom_threshold=-1.0,
+setp(s, override_bloom_intensity=True, bloom_intensity=BLOOM, override_bloom_threshold=True, bloom_threshold=-1.0,
      override_film_slope=True, film_slope=0.85, override_film_toe=True, film_toe=0.5, override_film_shoulder=True, film_shoulder=0.35,
      override_color_saturation=True, color_saturation=unreal.Vector4(1.10, 1.10, 1.10, 1.0),
      override_color_gain_shadows=True, color_gain_shadows=unreal.Vector4(0.94, 0.96, 1.08, 1.0),

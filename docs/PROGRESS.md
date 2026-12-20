@@ -735,3 +735,17 @@ Jacob's first hand test: the game should default to a headset and speech. The sp
 - 25 new tests (`tests/test_first_night.py`); they also hold the graphs to the helper's routes and fields, and the two copied look entries to their originals.
 - **Not proven:** nothing was run in Unreal. No voice or body for the line across the room. Menus by gamepad are untried. The opening is still not played in the game, so the toast is not heard yet.
 - **PC queue:** `docs/FIRST_NIGHT.md` section 7 (task M8-P10). Render `arturo-OPEN_060.wav` again (`python -m tools.suspect_voice.audition --toast`).
+## 2026-12-20 — Cloud thread: the Settings tabs change page (M8-P11, from Jacob's play test of the desktop game)
+- Jacob: Settings opened from the title and the pause menu and Picture's rows worked, but Controls, Sound and AI service left Picture showing.
+- Cause: the generated `ShowTab` wrote its two branches as `(if c show hide)`, which in the graph language shows and then hides; the other branch needs `(else ...)`. Each tab showed and hid its own page and touched no other. One line in `tools/unreal/ui/layout.py`; `graphs/wbp_settings.dsl` written again. No widget changes.
+- Tests: `tests/test_ui_data.py` runs `ShowTab` as written for every tab from every page, and reads all 25 graph files for an `if` that sets one thing twice in a branch (none other found). Both fail on the old graph. New in-editor test `tests/m8_settings.py` (id `settings`): both places, every tab, one row per tab stepped and put back, twelve pictures.
+- **The PC must:** `apply_graphs.ps1 -GraphsOnly -Only wbp_settings`, save, `editor_tests.ps1 -Only settings`, then the hand check and a new package (SETTINGS_MENU.md section 11).
+- **Not proven:** nothing run in Unreal; the in-editor test has never run.
+
+## 2026-12-20 — Cloud thread: the lamps that burned out the walls (M6-P4, D52)
+- Jacob's play test of the desktop build: the room around the lamp looked very overexposed.
+- Found by arithmetic from the build scripts: every lamp was a bare point light in a shade that casts no shadow, 12 to 45 cm from white plaster. At the parlor's locked exposure the wall beside `Lamp_NE` came to 7 times a full white, behind the sconce 32 times, behind the desk lamp 5 times, with a face on the sofa at 0.06. The M3 screenshots show the same white patches. Exposure itself was locked correctly in every room (manual, no camera body), so nothing was drifting.
+- Each shaded parlor lamp is now a key (a wide spot into the room, under the lamp's old name, with its shadows) and a small glow by the shade. The desk lamp is a spot shining down. Bloom 0.6 to 0.45. Terrace lantern lights 32 cm off the wall. Brightest plaster now 1.3 (above the mantel candles); faces the same or a little brighter.
+- The night's data lists the three new glow lights; no curve changed. `tests/rooms/test_exposure.py` (in the unit run) holds the walls, the faces and their ratio, and fails on the old lamps.
+- **Not proven:** nothing has been seen in Unreal. Lumen's bounce, the spots' edges, and whether the corners now read too dark are for the PC's screenshots (`docs/LIGHTING.md`, "The shaded lamps", with what to turn for each).
+
