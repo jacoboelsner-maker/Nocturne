@@ -247,7 +247,7 @@ class Scenes(unittest.TestCase):
         self.assertTrue(any("Play it properly" in t and "He'd have liked that" in t for t in enzo))
 
     def test_staging_follows_the_camera_plan(self):
-        # Director's staging, DECISIONS.md D21 (relayed by the coordinator on 2026-12-20 from the camera work, PR 20): the jetty is never shown, people leave by the garden
+        # Director's staging, DECISIONS.md D22 (relayed by the coordinator on 2026-12-20 from the camera work, PR 20): the jetty is never shown, people leave by the garden
         # steps, the truth's dawn is the card table alone, the study's hall door stands open at 23:00.
         stage = {b["id"]: b["text"] for s in SC["scenes"] for b in s["beats"] if b["type"] == "stage"}
         for bid, text in stage.items():
