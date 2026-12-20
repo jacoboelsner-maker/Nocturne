@@ -172,6 +172,9 @@ def link(engine, a: str, b: str) -> str:
     return line("link", 1, r["added"], r["title"], r["text"], 1 if r.get("new") else 0)
 
 
+NOT_HEARD = "The room is silent. The accusation could not be heard just now, and nothing was counted. Say it again in a moment."
+
+
 def accuse(engine, accused: str, text: str) -> str:
     """Name the killer and say why: verdict<t>outcome<t>ending title<t>ending text<t>can_retry,
     or refused<t>why (not counted as an attempt)."""
@@ -181,7 +184,7 @@ def accuse(engine, accused: str, text: str) -> str:
     if r.get("judge_error") and r.get("judged_by") == "rules":
         # The judging model failed twice, so the attempt was not counted. Showing the rules' own card
         # here would be a free reading of how many pillars landed, as often as the player liked.
-        return line("refused", "The room is silent. The accusation could not be heard just now, and nothing was counted. Say it again in a moment.")
+        return line("refused", NOT_HEARD)
     title, text = ENDINGS.get(r.get("ending") or "", ("", ""))
     return line("verdict", r.get("outcome"), title, text, 1 if r.get("can_retry") else 0)
 
