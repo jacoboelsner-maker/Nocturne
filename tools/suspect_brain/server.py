@@ -64,7 +64,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from . import Engine, atmosphere, bridge, bridge_ui, case_data as case, clock, vram
+from . import Engine, atmosphere, bridge, bridge_ui, case_data as case, clock, spoken, vram
 from .frames import FrameLog
 from .settings import Settings
 from .achievements import Achievements
@@ -86,7 +86,7 @@ SAVES = None                        # the saved night (saves.py). None: nothing 
 MAX_BODY = 64 * 1024
 MAX_GAMES = 8                       # the game plays one night at a time; past this the one used longest ago is dropped
 BP_READS = ("/bp/notebook", "/bp/items", "/bp/entries", "/bp/shown", "/bp/case")       # they show a night, and change nothing
-BP_CHANGES = ("/bp/link", "/bp/accuse", "/bp/observe", "/bp/silence")                                 # they wait for the night's lock
+BP_CHANGES = ("/bp/link", "/bp/accuse", "/bp/accuse/say", "/bp/observe", "/bp/silence")                                 # they wait for the night's lock
 
 
 def fault_kind(text: str) -> str:
@@ -455,7 +455,8 @@ class Handler(BaseHTTPRequestHandler):
                 engine = game(q.get("game", "default"), make=False)
                 # only lines that can be joined or put to someone: two dressing notes teach nothing (D50)
                 usable = sum(1 for e in list(engine.state.notebook.values()) if e.kind != "note")
-                return self._text(hints().on(q.get("on", ""), usable, settings().values))
+                return self._text(hints().on(q.get("on", ""), usable, settings().values,
+                                             spoken=q.get("spoken") == "1"))
             if url.path == "/bp/achievements":  # reads the night as it stands and answers at once, like a hint
                 if q.get("all") == "1":
                     return self._text(achievements().all())
@@ -467,10 +468,13 @@ class Handler(BaseHTTPRequestHandler):
                 present = [i for i in q.get("present", "").split(",") if i in case.ITEMS]
                 if clock.last_call(game(q.get("game", "default"), make=False).state):
                     return self._text(LAST_CALL, 409)       # six o'clock: no more questions (clock.py)
-                turn_id = bridge.start_turn(game(q.get("game", "default")), q["suspect"], text, present)
+                turn_id = bridge.start_turn(game(q.get("game", "default")), q["suspect"], text, present,
+                                            heard=spoken.take(q.get("heard")))
                 return self._text(turn_id) if turn_id else self._text("a turn is still running", 409)
             if url.path in BP_CHANGES:
                 engine = game(q.get("game", "default"))
+                if "heard" in q:                    # before the night's lock: the recogniser has its own
+                    q["heard"] = spoken.take(q["heard"])
                 with engine.busy:
                     # six o'clock: only the accusation is left (clock.py). A look or a connection would be free
                     # and without end, since nothing can carry the clock further.
@@ -500,6 +504,8 @@ class Handler(BaseHTTPRequestHandler):
         """The caller holds the night's lock."""
         if url.path == "/bp/link":
             return bridge.link(engine, q.get("a", ""), q.get("b", ""))
+        if url.path == "/bp/accuse/say":
+            return bridge.hear_accusation(engine, text, q.get("heard"), begin=q.get("open") == "1")
         if url.path == "/bp/accuse":
             if q.get("accused") not in case.SUSPECTS:
                 return bridge.line("refused", "name one of the three")
@@ -581,6 +587,15 @@ class Handler(BaseHTTPRequestHandler):
                 with engine.busy:
                     return self._json(verdict_for_the_game(engine.accuse(body["accused"], str(body.get("text") or ""),
                                                                          body.get("attached") or [])))
+            if self.path == "/accuse/say":
+                body["heard"] = spoken.take(body.get("heard"))
+                with engine.busy:
+                    r = engine.hear_accusation(str(body.get("text") or ""), body.get("heard"), body.get("attached") or [],
+                                               begin=body.get("open") is True)
+                    if r["step"] == "verdict":
+                        seen = verdict_for_the_game(r)
+                        return self._json({"step": "verdict" if seen.get("ok") else "refused", "say": "", **seen})
+                    return self._json({k: r.get(k) for k in ("step", "say", "accused", "text", "why") if k in r})
             if self.path == "/silence":
                 with engine.busy:
                     if too_early_for_silence(engine):
@@ -599,11 +614,12 @@ class Handler(BaseHTTPRequestHandler):
             return self._json({"error": "bad request: " + fault_kind(f"{type(e).__name__}: {e}")}, 400)
         if clock.last_call(engine.state):
             return self._json({"error": LAST_CALL}, 409)    # six o'clock: no more questions (clock.py)
+        heard = spoken.take(body.get("heard"))      # before the night's lock: the recogniser has its own
         self.send_response(200)
         self.send_header("Content-Type", "application/x-ndjson; charset=utf-8")
         self.end_headers()
         with engine.busy:                   # one turn at a time in a night
-            for event in engine.turn(body["suspect"], str(body.get("text", "")), present):
+            for event in engine.turn(body["suspect"], str(body.get("text", "")), present, heard=heard):
                 self.wfile.write((json.dumps(for_the_game(event), ensure_ascii=False) + "\n").encode())
                 self.wfile.flush()
 
