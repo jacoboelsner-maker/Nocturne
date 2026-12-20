@@ -6,7 +6,8 @@
 ;   ReceiveBeginPlay  the same, plus the title screen at the end
 ;   OnAiStatus        no longer opens the key screen while the title is up; the title's Begin does that
 ;   Key|Tab           now calls OpenNotebook, so the pause menu can open the notebook the same way
-; New: ShowTitle, OpenNotebook, OpenPause, Key|P, Key|Escape.
+; New: ShowTitle, OpenNotebook, OpenPause, Key|P, Key|Escape, ApplySavedSettings, OnSavedSettings, ApplySetting.
+; Variables for those (added by build_ui.py): SettingsRequest (HttpRequestProxyObject), LastSetting (String).
 ; In the editor's Play mode Escape also stops play, so P is the key to test with.
 
 (event `self.ReceiveBeginPlay`
@@ -18,7 +19,34 @@
   (add `HttpRequestProxyObject.OnRequestComplete` ai_req (delegate `OnAiStatus`))
   (`GameplayStatics.PlaySound2D` :`Sound` "/Game/Nocturne/Audio/Music/MU_Salone_2310.MU_Salone_2310")   ; the salon's music, looping (AUDIO_MAP section 3)
   (`self.WatchEvidence`)   ; from bp_detective.dsl: notes a clue when its examine view opens
+  (`self.ApplySavedSettings`)
   (`self.ShowTitle`))
+
+; The player's saved settings take hold when the game starts (tools/suspect_brain/settings.py):
+; picture settings come back as console commands, the rest as vol and opt lines for ApplySetting.
+(event `ApplySavedSettings`
+  (bind set_req (`HttpRequestProxyObject.CreateHttpRequestProxyObject` (`KismetStringLibrary.Concat_StrStr` (`/Game/Nocturne/Blueprints/BP_NocturneGameMode.BrainUrl` (cast `/Game/Nocturne/Blueprints/BP_NocturneGameMode` (`GameplayStatics.GetGameMode`))) "/bp/settings/apply") "GET" (make `HttpHeader`) ""))
+  (set `self.SettingsRequest` set_req)
+  (add `HttpRequestProxyObject.OnRequestComplete` set_req (delegate `OnSavedSettings`)))
+
+(event `OnSavedSettings`
+  (params (Response :type String) (bSuccessful :type Boolean) (OutHeader :type "HttpHeader Structure"))
+  (if bSuccessful
+    (for srow (`KismetStringLibrary.ParseIntoArray` Response "<br>" true)
+      (bind sf (`KismetStringLibrary.ParseIntoArray` srow "<t>" false))
+      (if (and (`KismetStringLibrary.EqualEqual_StrStr` (`KismetArrayLibrary.Array_Get` sf 0) "cmd") (> (`KismetArrayLibrary.Array_Length` sf) 1))
+        (`KismetSystemLibrary.ExecuteConsoleCommand` (`KismetArrayLibrary.Array_Get` sf 1)))
+      (if (and (or (`KismetStringLibrary.EqualEqual_StrStr` (`KismetArrayLibrary.Array_Get` sf 0) "vol") (`KismetStringLibrary.EqualEqual_StrStr` (`KismetArrayLibrary.Array_Get` sf 0) "opt")) (> (`KismetArrayLibrary.Array_Length` sf) 2))
+        (`self.ApplySetting` (`KismetArrayLibrary.Array_Get` sf 0) (`KismetArrayLibrary.Array_Get` sf 1) (`KismetArrayLibrary.Array_Get` sf 2))))))
+
+; Where the game acts on a setting that is not a console command. Kind is "vol" (Key: everything, voices, music,
+; room; Value: 0..1) or "opt" (Key: subtitles, subtitle_size, subtitle_back, text_size, plain_notebook, mono,
+; mouse_speed, stick_speed, invert_look, key_<action>; Value as in settings.py).
+; TO BE FILLED IN THE EDITOR (queued for the PC session, docs/UI_SPEC.md section 10): it remembers the last
+; setting and does nothing else yet, so the Settings screen works and saves while these have no effect.
+(event `ApplySetting`
+  (params (Kind :type String) (Key :type String) (Value :type String))
+  (set `self.LastSetting` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` Key "=") Value)))
 
 (event `ShowTitle`
   (bind title_pc (`GameplayStatics.GetPlayerController` :`PlayerIndex` 0))

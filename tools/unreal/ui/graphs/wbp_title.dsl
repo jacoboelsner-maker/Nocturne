@@ -39,3 +39,10 @@
 
 (event `self.BtnQuit.OnClicked`
   (`KismetSystemLibrary.QuitGame` (`UserWidget.GetOwningPlayer` self) "Quit" false))
+
+; Settings opens over this screen and is removed by its own Done; this screen stays as it is underneath.
+(event `self.BtnSettings.OnClicked`
+  (bind spc (`UserWidget.GetOwningPlayer` self))
+  (bind sw (`|CreateWidget` :`Class` "/Game/Nocturne/UI/WBP_Settings.WBP_Settings_C" :`OwningPlayer` spc))
+  (`UserWidget.AddToViewport` sw 12)
+  (`WidgetBlueprintLibrary.SetInputMode_UIOnlyEx` spc sw "DoNotLock" false))
