@@ -34,9 +34,9 @@ The game works with nothing typed in. If no key is saved, whether the player pre
 What that needs, and who does what (D36):
 
 - **Ollama**, a free program that runs AI models on a PC. **The game never installs it.** If it is missing, the panel below sends the player to Ollama's own download page. If it is installed and not running, the game's helper starts it.
-- **The suspects' model, downloaded once through Ollama, when the player presses the button.** The game picks it by the PC's graphics memory: `gemma4:12b` (8 GB to download) for cards of 12 GB and up, `gemma4:e2b` (4.6 GB) for 8 GB cards. A model the player already has is used whatever the card. Below 8 GB the panel says plainly that this PC cannot run it and points to a key (Gemini's is free). The memory figures are working guesses until measured.
+- **The suspects' model, downloaded once through Ollama, when the player presses the button.** The game picks it by the PC's graphics memory: `gemma4:12b` (8 GB to download) for cards of 12 GB and up, `gemma4:e2b` (4.6 GB) for 8 GB cards; the small one has not been run yet and must pass the interrogation suite before release. If a small card cannot hold a big model that is already on disk, the game moves down to the small one. The model in use is never changed in the middle of a night. A model the player already has is used whatever the card. Below 8 GB the panel says plainly that this PC cannot run it and points to a key (Gemini's is free). The memory figures are working guesses until measured.
 - **A minute or two the first time.** The model loads when the game's helper starts, not at the first question, and stays loaded for 30 minutes after each answer. A question asked before it is ready is handed back with "The suspects are getting ready" and can be asked again.
-- **When a key is chosen, the model is let go at once**, so its graphics memory goes back to the game.
+- **When a key is chosen, the model is let go**, so its graphics memory goes back to the game. A load or a download still running is allowed to finish and is then let go as well. With a key in use the panel's button still starts Ollama or the download, but loads nothing.
 
 ### The "free AI on this PC" panel
 
@@ -46,7 +46,7 @@ The fifth choice in Settings ("Use the AI on this PC") and what "Play without a 
 |---|---|---|
 | `not_installed` | "The free AI needs a free program called Ollama. Install it, then come back here." | "Get Ollama" opens `download_page` in the browser |
 | `off` | "Ollama is installed but not running." | "Set up the free AI" (starts it) |
-| `no_model` | "One download and the suspects can speak: about [download_gb] GB, once." If `download_failed` is present: "The download stopped. Press again and it carries on from where it was." | "Set up the free AI" (starts the download) |
+| `no_model` | "One download and the suspects can speak: about [download_gb] GB, once." If `download_failed` is present (the last field of the `/bp/local` line is 1): "The download stopped. Press again and it carries on from where it was." | "Set up the free AI" (starts the download) |
 | `pulling` | "Downloading the suspects' voices: [percent] %" with a bar | none |
 | `asleep`, `loading` | "Getting ready. This takes a minute or two." | none (`asleep`: "Set up the free AI" loads it now) |
 | `ready` | A tick and "Ready. The suspects answer on this PC, free." | none |
@@ -194,7 +194,7 @@ The Unreal screens call the local helper (`python -m tools.suspect_brain.server`
 | `POST /ai/test` `{service, key, model}` | Try a typed key without saving. Without `key`, tries the saved one. |
 | `POST /ai/save` `{service, key, model}` | Save the key and make the service active. |
 | `POST /ai/select` `{service, model}` | Change service or model. `"local"` is the free AI on this PC. |
-| `GET /ai/local` | The free AI on this PC: `{using, state, model, percent, download_gb, vram_gb, download_page}`. `using` is true when it is what will answer. The states are in section 2, "The free AI on this PC panel". For Blueprints, `GET /bp/local` gives one line: `local<t>using<t>state<t>model<t>percent<t>download_gb<t>download_page`. |
+| `GET /ai/local` | The free AI on this PC: `{using, state, model, percent, download_gb, vram_gb, download_page}`. `using` is true when it is what will answer. The states are in section 2, "The free AI on this PC panel". For Blueprints, `GET /bp/local` gives one line: `local<t>using<t>state<t>model<t>percent<t>download_gb<t>download_page<t>download stopped 0 or 1`. |
 | `POST /ai/local/setup` | The panel's button: starts an installed Ollama, or the model's download, or the load, whichever is next, and answers like `GET /ai/local`. Safe to press again. `POST /bp/local/setup` for Blueprints. |
 | `POST /ai/forget` `{service}` | Remove a saved key. |
 | `POST /turn` | Unchanged. A failure arrives as a `problem` event: `{kind, title, message, action}`. |

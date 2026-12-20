@@ -16,7 +16,6 @@ except by `start_ollama`.
 from __future__ import annotations
 
 import os
-import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -26,37 +25,57 @@ DOWNLOAD_PAGE = "https://ollama.com/download"       # Ollama's own page; the pla
 _vram: list = []        # looked up once: [gigabytes or None]
 
 
+def _on_path(names, env=os.environ) -> str | None:
+    """A program by name from the folders in PATH, and only from there. Unlike `shutil.which`
+    this never looks in the current folder and skips any PATH entry that is not a full path:
+    a file planted beside the game must never be the one that gets started."""
+    here = os.path.normcase(os.path.abspath(os.getcwd()))
+    for folder in env.get("PATH", "").split(os.pathsep):
+        folder = folder.strip().strip('"')
+        if not folder or not os.path.isabs(folder) or os.path.normcase(os.path.abspath(folder)) == here:
+            continue
+        for name in names:
+            p = Path(folder) / name
+            if p.is_file():
+                return str(p)
+    return None
+
+
 def find_ollama(env=os.environ) -> str | None:
-    """Where Ollama is installed on this PC, or None."""
-    found = shutil.which("ollama")
-    if found:
-        return found
+    """Where Ollama is installed on this PC, or None. Its own install folders first."""
     for base, rest in ((env.get("LOCALAPPDATA"), ("Programs", "Ollama", "ollama.exe")),
                        (env.get("ProgramFiles"), ("Ollama", "ollama.exe"))):
         if base:
             p = Path(base).joinpath(*rest)
             if p.is_file():
                 return str(p)
-    return None
+    return _on_path(("ollama.exe",) if sys.platform == "win32" else ("ollama",), env)
 
 
 def start_ollama(exe: str | None = None, popen=subprocess.Popen) -> bool:
     """Start the installed Ollama in the background, with no window. True if it was started.
-    It listens on this PC only, which is Ollama's own default."""
+    It listens on this PC only, which is Ollama's own default, and is given none of the
+    game's own settings or keys. It is not stopped when the game closes: other programs on
+    the PC may be using it by then."""
     exe = exe or find_ollama()
-    if not exe:
+    if not exe or not os.path.isabs(exe):
         return False
     flags = getattr(subprocess, "CREATE_NO_WINDOW", 0) | getattr(subprocess, "DETACHED_PROCESS", 0)
+    env = {k: v for k, v in os.environ.items() if not (k.upper().startswith("NOCTURNE_") or k.upper().endswith("_API_KEY"))}
     try:
         popen([exe, "serve"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-              creationflags=flags, close_fds=True)
+              creationflags=flags, close_fds=True, env=env, cwd=os.path.dirname(exe))
         return True
     except (OSError, ValueError):
         return False
 
 
-def _nvidia(run=subprocess.run) -> float | None:
-    exe = shutil.which("nvidia-smi")
+def _nvidia(run=subprocess.run, env=os.environ) -> float | None:
+    if sys.platform == "win32":                     # the driver puts it in System32; nowhere else is trusted
+        exe = os.path.join(env.get("SystemRoot", r"C:\Windows"), "System32", "nvidia-smi.exe")
+        exe = exe if os.path.isfile(exe) else None
+    else:
+        exe = _on_path(("nvidia-smi",), env)
     if not exe:
         return None
     try:

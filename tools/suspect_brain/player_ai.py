@@ -60,6 +60,10 @@ class PlayerAI:
         self.factory = factory
         self._lock = threading.Lock()
         self._provider = None
+        # The AI on this PC is one object for the whole session, whatever is selected: it holds
+        # the download's progress and what is loaded, and those must not be lost or doubled.
+        self._local_provider = None
+        self._local_lock = threading.Lock()
         try:
             saved = json.loads(self.path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
@@ -119,11 +123,9 @@ class PlayerAI:
         with self._lock:
             if model and service != LOCAL:
                 self.models[service] = model
-            was_local, old = self.using == LOCAL, self._provider
             self.service, self._provider = service, None
             self._write()
-        if was_local and self.using != LOCAL and hasattr(old, "unload"):
-            old.unload()            # a key takes over: give the model's graphics memory back to the game
+        self._release_local()
         self.warm()
         return self.options()
 
@@ -194,24 +196,26 @@ class PlayerAI:
             raise ProviderError("bad_request", detail=f"{type(e).__name__}: {e}") from e
 
     def provider(self):
+        if self.using == LOCAL:
+            return self._local()
         with self._lock:
             if self._provider is None:
-                if self.using == LOCAL:
-                    self._provider = self._build_local()
-                else:
-                    self._provider = self._build(self.service, api_key=self.store.get(self.service),
-                                                  model=self.model_choice(self.service))
+                self._provider = self._build(self.service, api_key=self.store.get(self.service),
+                                              model=self.model_choice(self.service))
             return self._provider
 
     def _local(self):
-        """The AI on this PC: the one the game is using if it is, so a test or a look does not
-        start a second load beside it."""
-        return self.provider() if self.using == LOCAL else self._build_local()
-
-    def _build_local(self):
-        # wait=False: in the game a question never hangs on a model that is still loading.
-        # The game's helper may start an installed Ollama, and picks the model by this PC's graphics memory.
-        return self._build(LOCAL, wait=False, vram_gb=local_setup.video_memory_gb, starter=local_setup.start_ollama)
+        """The AI on this PC. One for the whole session, so a test or a look from Settings never
+        starts a second load or a second download beside the game's own."""
+        with self._local_lock:
+            if self._local_provider is None:
+                # wait=False: in the game a question never hangs on a model that is still loading.
+                # The helper may start an installed Ollama, and picks the model by this PC's graphics memory.
+                self._local_provider = self._build(LOCAL, wait=False, vram_gb=local_setup.video_memory_gb,
+                                                   starter=local_setup.start_ollama)
+                if self.using != LOCAL and hasattr(self._local_provider, "_released"):
+                    self._local_provider._released = True       # a key answers: nothing of ours is to be loaded
+            return self._local_provider
 
     def warm(self) -> None:
         """Start loading the AI on this PC now, if that is what will answer, so the first
@@ -251,6 +255,13 @@ class PlayerAI:
             out["state"] = "not_installed"
         return out
 
+    def _release_local(self) -> None:
+        """A key is what answers: give the model's graphics memory back to the game, and keep it
+        back even if a load or a download of ours is still running."""
+        p = self._local_provider
+        if self.using != LOCAL and p is not None and hasattr(p, "unload") and not getattr(p, "_released", False):
+            p.unload()
+
     def _installed(self) -> bool:
         return bool(local_setup.find_ollama())
 
@@ -262,9 +273,17 @@ class PlayerAI:
         status = self.local_status()
         try:
             p = self._local()
-            if status["state"] == "off":
+            if self.using != LOCAL:
+                # A key is what answers. Get the free AI in place for later (start Ollama, download
+                # the model) but load nothing: the graphics memory is the game's.
+                if status["state"] == "off" and getattr(p, "starter", None):
+                    p.starter()
+                elif status["state"] == "no_model":
+                    p.pull()
+                    status.update(state="pulling", percent=0)
+            elif status["state"] == "off":
                 p.warm()                    # the load starts Ollama first, then loads if the model is there
-                status["state"] = "starting"
+                status["state"] = "loading"
             elif status["state"] == "no_model":
                 p.pull()
                 status.update(state="pulling", percent=0)

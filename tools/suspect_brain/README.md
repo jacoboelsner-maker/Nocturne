@@ -45,7 +45,7 @@ The guard, the notebook and the crack rules sit outside the model, so they behav
 
 ## The free AI on this PC
 
-`providers/ollama.py`. Needs Ollama running and the model pulled once (`ollama pull gemma4:12b`, about 8 GB). What the first run on the PC showed, and what the route does about it:
+`providers/ollama.py`. Needs Ollama and a model: the Settings button gets both in place (below), or by hand `ollama pull gemma4:12b` (about 8 GB). What the first run on the PC showed, and what the route does about it:
 
 - **gemma4 thinks before it answers**, and on Ollama's OpenAI-style address the thinking came back and the answer was empty. The route uses Ollama's own `/api/chat` with thinking switched off, and never speaks thinking if any arrives.
 - **Ollama gives a model 4,096 tokens of memory** and silently cuts what does not fit; a suspect's prompt is about 3,000 before anyone speaks. The route asks for 8,192 and, on a very long night, drops the oldest exchanges itself (whole question-and-answer pairs, never the prompt or the current question) so Ollama never has to cut.
@@ -53,7 +53,7 @@ The guard, the notebook and the crack rules sit outside the model, so they behav
 - **Small models wander.** The last thing the model reads each turn is a two-line reminder carrying the game's own mark (answer as the suspect, one to three sentences, hold your account, then the tags). A name label in front, a reply wrapped in quotation marks and an opening stage direction in brackets are removed before the guard sees the line. The accusation judge is asked for JSON through Ollama's own switch.
 - **The guard does not change.** Every sentence is checked before it is spoken and a locked secret is not in the prompt, exactly as on the other routes. `tests/test_ollama.py` sends confessions and fiction-breaks through this route and checks they are stopped.
 
-- **Getting it onto a player's PC** (`local_setup.py`, `PlayerAI.local_status` and `local_setup`, `GET /ai/local`, `POST /ai/local/setup`). The game installs nothing: a PC without Ollama is sent to Ollama's download page. The helper starts an installed Ollama that is not running. The model is chosen by graphics memory (`MODELS` in `ollama.py`: gemma4:12b from 12 GB, gemma4:e2b from 8 GB, below that "use a key"), and downloaded through Ollama only when the player presses the button, with a percentage. Choosing a key unloads the model so the game gets the memory back.
+- **Getting it onto a player's PC** (`local_setup.py`, `PlayerAI.local_status` and `local_setup`, `GET /ai/local`, `POST /ai/local/setup`). The game installs nothing: a PC without Ollama is sent to Ollama's download page. The helper starts an installed Ollama that is not running. The model is chosen by graphics memory (`MODELS` in `ollama.py`: gemma4:12b from 12 GB, gemma4:e2b from 8 GB, below that "use a key"), and downloaded through Ollama only when the player presses the button, with a percentage. Choosing a key unloads the model so the game gets the memory back, also when a load or download was still running. The model in use is never changed mid-night. `gemma4:e2b` is unproven: it has not been run.
 
 Not measured: how gemma4:12b acts, lies and holds up under the interrogation suite; the wait before the first word; whether the game holds 60 fps with the model loaded. Those need the PC.
 

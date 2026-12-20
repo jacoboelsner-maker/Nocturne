@@ -29,7 +29,7 @@ prompt and the Settings screen (docs/AI_KEY_SETUP.md):
                      "download_gb", "vram_gb", "download_page"}; state is ready, loading, asleep, pulling,
                      no_model, off, not_installed, too_small or busy (player_ai.local_status).
                      Also GET /bp/local as one line:
-                     "local <using 0|1> <state> <model> <percent> <download_gb> <download_page>"
+                     "local <using 0|1> <state> <model> <percent> <download_gb> <download_page> <download stopped 0|1>"
     POST /ai/local/setup         the "Set up the free AI" button: starts Ollama, or the model's download,
                      or the load, whichever is next; answers like /ai/local. Also POST /bp/local/setup
     POST /ai/forget  {"service": "grok"}
@@ -304,7 +304,8 @@ class Handler(BaseHTTPRequestHandler):
                     return self._text("use POST", 405)
                 o = local_setup() if url.path == "/bp/local/setup" else local_status()
                 return self._text(bridge.line("local", 1 if o["using"] else 0, o["state"], o["model"], o.get("percent", 0),
-                                              o.get("download_gb", 0), o.get("download_page", "")))
+                                              o.get("download_gb", 0), o.get("download_page", ""),
+                                              1 if o.get("download_failed") else 0))
             if url.path == "/bp/key":
                 if not isinstance(PROVIDER, PlayerAI):
                     return self._text(bridge.line("error", "Not available", "This server was started with a fixed provider."))
