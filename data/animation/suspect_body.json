@@ -479,6 +479,14 @@
       "ashtray"
      ]
     },
+    "still": {
+     "body": true,
+     "face": true,
+     "tell": false,
+     "seconds": 2.2,
+     "hands": [],
+     "places": []
+    },
     "turn_lighter": {
      "body": true,
      "face": false,
@@ -552,14 +560,6 @@
      "places": [
       "set"
      ]
-    },
-    "still": {
-     "body": true,
-     "face": true,
-     "tell": false,
-     "seconds": 2.2,
-     "hands": [],
-     "places": []
     }
    },
    "fidgets": [
