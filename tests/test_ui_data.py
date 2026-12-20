@@ -22,7 +22,7 @@ import layout  # noqa: E402
 
 # Which of the PC session's scripts made each existing screen.
 MADE_BY = {
-    "WBP_Interview": ["create_interview_widget.py", "add_interview_buttons.py", "add_interview_notes.py"],
+    "WBP_Interview": ["create_interview_widget.py", "add_interview_buttons.py", "add_interview_notes.py", "add_interview_ear.py"],
     "WBP_KeySetup": ["create_key_widget.py"],
     "WBP_Notebook": ["create_notebook_widget.py"],
     "WBP_NoteRow": ["create_notebook_widget.py"],
@@ -31,7 +31,9 @@ MADE_BY = {
 # Members my graphs use that the PC session's graphs or the engine define.
 KNOWN = {"bp_detective_ui.dsl": {"Notebook", "Request", "OpenKeyScreen", "GetController", "ReceiveBeginPlay", "WatchEvidence", "InspectionCharacter"},
          "wbp_keysetup_ui.dsl": {"BtnClose"}, "wbp_title.dsl": {"Construct"}, "wbp_pause.dsl": set(),
-         "wbp_ending.dsl": set(), "wbp_credits.dsl": set(), "wbp_accusation.dsl": set(), "wbp_settings.dsl": {"Construct", "Tick"}, "wbp_notebook_ui.dsl": {"BtnAccuse", "Toggle"}, "bp_gamemode_save.dsl": set()}
+         "wbp_ending.dsl": set(), "wbp_credits.dsl": set(), "wbp_accusation.dsl": set(), "wbp_settings.dsl": {"Construct", "Tick"}, "wbp_notebook_ui.dsl": {"BtnAccuse", "Toggle"}, "bp_gamemode_save.dsl": set(),
+         # the detective's own voice: BP_Suspect's own members are the PC session's (bp_suspect.dsl, bp_suspect_live.dsl)
+         "wbp_miccheck.dsl": set(), "bp_suspect_ear.dsl": {"bInInterview", "ActiveWidget", "InterviewPC", "bBusy", "Ask", "EndInterview"}}
 
 
 # The notebook's first widgets were made by the M4 version of create_notebook_widget.py (commit 8986845);
@@ -213,7 +215,7 @@ class SettingsScreen(unittest.TestCase):
         for tab, _title in layout.SETTINGS_TABS:
             self.assertTrue(self.names["Tab_" + tab].get("var"))
             self.assertIn("`self.BtnTab_%s.OnClicked`" % tab, self.graph)
-        self.assertEqual(len(layout.SETTINGS_TABS), 5)                             # S-1
+        self.assertEqual(len(layout.SETTINGS_TABS), 6)                             # S-1, and Speaking (docs/SPEAKING.md)
         self.assertEqual([t for t, _ in layout.SETTINGS_TABS if not self.names["Tab_" + t].get("hidden")], ["picture"])
 
     def test_every_row_has_less_and_more_and_each_press_goes_to_the_helper(self):
@@ -480,7 +482,7 @@ class DryRun(unittest.TestCase):
     def test_build_ui_builds_the_title_and_pause_screens(self):
         ed = Editor(existing={"/Game/Nocturne/UI/Fonts/" + f for f in layout.THEME["fonts"]})
         out = ed.run("build_ui.py")
-        self.assertEqual([s["asset"] for s in out["screens"]], ["WBP_Title", "WBP_Pause", "WBP_Ending", "WBP_Settings", "WBP_Credits", "WBP_Accusation"])
+        self.assertEqual([s["asset"] for s in out["screens"]], ["WBP_Title", "WBP_Pause", "WBP_Ending", "WBP_Settings", "WBP_Credits", "WBP_MicCheck", "WBP_Accusation"])
         made = [w.name for kids in ed.tree.values() for w in kids]
         for name, s in layout.build()["screens"].items():
             for node in walk(s["tree"]):

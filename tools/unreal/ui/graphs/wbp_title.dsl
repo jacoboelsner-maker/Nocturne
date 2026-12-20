@@ -75,7 +75,10 @@
   (bind pc (`UserWidget.GetOwningPlayer` self))
   (`WidgetBlueprintLibrary.SetInputMode_GameOnly` pc false)
   (set `PlayerController.bShowMouseCursor` pc false)
-  (`Widget.RemoveFromParent` self))   ; the key screen never opens by itself: the AI on this PC answers with no key
+  (`Widget.RemoveFromParent` self)
+  ; the key screen never opens by itself: the AI on this PC answers with no key
+  ; "Put on a headset": once, if the player means to speak and the microphone was never checked (docs/SPEAKING.md)
+  (`/Game/Nocturne/Blueprints/BP_Detective.MaybeMicCheck` (cast `/Game/Nocturne/Blueprints/BP_Detective` (`GameplayStatics.GetPlayerPawn` :`PlayerIndex` 0))))
 
 (event `self.BtnAI.OnClicked`
   (bind det2 (cast `/Game/Nocturne/Blueprints/BP_Detective` (`GameplayStatics.GetPlayerPawn` :`PlayerIndex` 0)))

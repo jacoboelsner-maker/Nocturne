@@ -195,3 +195,27 @@
     (else
       ; the night could not be read after all, or the helper did not answer: the player is in a new night, and is told so in the one line the walking view has
       (`/Game/Nocturne/UI/WBP_Notebook.ShowToast` (`self.Notebook`) "The night you left could not be opened. This is a new one."))))
+
+; The detective's own voice (docs/SPEAKING.md). When the night begins the title calls MaybeMicCheck: if the player
+; means to speak and the microphone has never been checked on this PC, "Put on a headset" opens once. Settings
+; opens the same screen from its Speaking tab. Variable: EarRequest (HttpRequestProxyObject). NOT yet run in the editor.
+;   ear<t>way<t>chosen<t>engine<t>mic<t>checked<t>headset|speakers<t>talk key<t>problem<t>show what was heard
+(event `MaybeMicCheck`
+  (bind ear_req (`HttpRequestProxyObject.CreateHttpRequestProxyObject` (`KismetStringLibrary.Concat_StrStr` (`/Game/Nocturne/Blueprints/BP_NocturneGameMode.BrainUrl` (cast `/Game/Nocturne/Blueprints/BP_NocturneGameMode` (`GameplayStatics.GetGameMode`))) "/bp/listen") "GET" (make `HttpHeader`) ""))
+  (set `self.EarRequest` ear_req)
+  (add `HttpRequestProxyObject.OnRequestComplete` ear_req (delegate `OnEarStatus`)))
+
+(event `OnEarStatus`
+  (params (Response :type String) (bSuccessful :type Boolean) (OutHeader :type "HttpHeader Structure"))
+  (bind ef (`KismetStringLibrary.ParseIntoArray` Response "<t>" false))
+  (if (and bSuccessful (> (`KismetArrayLibrary.Array_Length` ef) 5))
+    (if (and (`KismetStringLibrary.EqualEqual_StrStr` (`KismetArrayLibrary.Array_Get` ef 5) "0") (not (`KismetStringLibrary.EqualEqual_StrStr` (`KismetArrayLibrary.Array_Get` ef 2) "type")))
+      (`self.OpenMicCheck`))))
+
+(event `OpenMicCheck`
+  (bind mic_pc (`GameplayStatics.GetPlayerController` :`PlayerIndex` 0))
+  (bind mic_w (`|CreateWidget` :`Class` "/Game/Nocturne/UI/WBP_MicCheck.WBP_MicCheck_C" :`OwningPlayer` mic_pc))
+  (set `/Game/Nocturne/UI/WBP_MicCheck.bFromGame` mic_w true)
+  (`UserWidget.AddToViewport` mic_w 14)
+  (`WidgetBlueprintLibrary.SetInputMode_UIOnlyEx` mic_pc mic_w "DoNotLock" false)
+  (set `PlayerController.bShowMouseCursor` mic_pc true))

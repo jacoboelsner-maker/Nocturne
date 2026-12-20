@@ -38,6 +38,16 @@ def _steps(lo: int, hi: int, step: int, unit: str = "") -> list:
     return [(str(v), f"{v}{unit}") for v in range(lo, hi + 1, step)]
 
 
+MAX_MICS = 8                            # how many microphones the Speaking tab can step through, after Windows' own choice
+# How long a silence ends a spoken question, in ms ("Wait before answering"). Long is for anyone who pauses mid-thought.
+PATIENCE_MS = {"quick": 500, "normal": 700, "patient": 1200}
+SPEAKING_LINES = {
+    ("open", "headset"): "Speak when you are ready. You can cut in while a suspect is talking.",
+    ("open", "speakers"): "On speakers the microphone waits until the suspect has finished, so it does not hear the game.",
+    "hold": "Hold {key} and speak. Let go when you have finished.",
+    "type": "Click the line under the suspect's words and type. Enter asks.",
+}
+
 RESOLUTIONS = ["1280x720", "1600x900", "1920x1080", "2560x1440", "3440x1440", "3840x2160"]
 
 # P-3: what each picture preset sets: the same levels tools\\perf.cmd measures (tools/build/perf_rooms.json,
@@ -78,6 +88,15 @@ TABS = [
         ("vol_room", "Room and sea", _steps(0, 100, 10, "%"), "80"),
         ("mono", "Mono", ON_OFF, "off"),
     ]),
+    # How the detective puts questions (docs/SPEAKING.md). Speaking is what the game is made for; typing always works.
+    ("speaking", "Speaking", [
+        ("talk_mode", "Talking to suspects", [("open", "Speak freely"), ("hold", "Hold a key to speak"), ("type", "Type")], "open"),
+        ("listening_on", "You are listening on", [("headset", "A headset"), ("speakers", "Speakers")], "headset"),
+        ("mic", "Microphone", [("default", "Windows default")] + [(str(i), f"Microphone {i}") for i in range(1, MAX_MICS + 1)], "default"),
+        ("mic_patience", "Wait before answering", [("quick", "Short"), ("normal", "Normal"), ("patient", "Long")], "normal"),
+        ("show_heard", "Show what was heard", ON_OFF, "on"),
+        ("tone", "Suspects hear your tone", ON_OFF, "on"),
+    ]),
     ("text", "Subtitles and text", [
         ("subtitles", "Subtitles", ON_OFF, "on"),
         ("subtitle_size", "Subtitle size", [("small", "Small"), ("medium", "Medium"), ("large", "Large")], "medium"),
@@ -93,14 +112,19 @@ TABS = [
 ]
 # C-1: every action can be given another key. D9's few actions and the keys the game ships with.
 ACTIONS = [("forward", "Walk forward", "W"), ("back", "Walk back", "S"), ("left", "Walk left", "A"), ("right", "Walk right", "D"),
-           ("interact", "Look closer, talk", "E"), ("notebook", "Notebook", "Tab"), ("leave", "Leave", "Escape"), ("pause", "Pause", "P")]
+           ("interact", "Look closer, talk", "E"), ("notebook", "Notebook", "Tab"), ("leave", "Leave", "Escape"), ("pause", "Pause", "P"),
+           ("talk", "Hold to speak", "SpaceBar")]
 # Keys the typed-question box and the menus need for themselves.
 RESERVED = {"Enter", "LeftMouseButton", "RightMouseButton", "BackSpace"}
 
 ROWS = {key: (tab, label, choices, default) for tab, _, rows in TABS for key, label, choices, default in rows}
 NEEDS_KEEPING = ("resolution", "window")
 CUSTOM_MAKERS = ("resolution", "window", "fps_limit", "vsync", "brightness")     # P-5: touching one makes the preset "Custom"
-OPTS = ("subtitles", "subtitle_size", "subtitle_back", "text_size", "plain_notebook", "mono", "mouse_speed", "stick_speed", "invert_look")
+OPTS = ("subtitles", "subtitle_size", "subtitle_back", "text_size", "plain_notebook", "mono", "mouse_speed", "stick_speed", "invert_look",
+        "talk_mode", "listening_on", "show_heard")
+
+
+KEPT = {"mic_checked": bool, "mic_name": str, "voice_db": float, "floor_db": float}
 
 
 def _well_formed(name) -> bool:
@@ -130,6 +154,10 @@ class Settings:
         self.base = "balanced"              # the preset "Custom" was made from: its quality levels still hold
         self.desktop = None                 # (w, h) once the game has told us
         self.pending = None                 # {"key", "back", "until"} while "Keep this?" is up
+        self.mics = []                      # names of the microphones after Windows' own, told by the ear (tools/suspect_ear)
+        # Small facts kept with the settings that are not rows of the screen: whether the microphone check
+        # was done, the chosen microphone's name, the player's usual voice level (for tone, never the sound).
+        self.kept = {}
         self._load()
 
     # ------------------------------------------------------------------ the file
@@ -148,6 +176,10 @@ class Settings:
         for name in ("auto_preset", "base"):
             if isinstance(saved.get(name), str) and saved[name] in PRESETS:
                 setattr(self, name, saved[name])
+        if isinstance(saved.get("kept"), dict):
+            self.kept = {k: v for k, v in saved["kept"].items()
+                         if k in KEPT and isinstance(v, KEPT[k]) and not (isinstance(v, str) and len(v) > 80)
+                         and not (isinstance(v, float) and not math.isfinite(v))}
         if self._clash():                   # a hand-edited file must not leave two actions on one key
             for a, _, k in ACTIONS:
                 self.values["key_" + a] = k
@@ -159,13 +191,16 @@ class Settings:
             values, base = dict(self.values), self.base
             if self.pending:                # not kept yet: a crash during "Keep this?" must come back to the old picture
                 values[self.pending["key"]], values["preset"], base = self.pending["back"], self.pending["preset"], self.pending["base"]
-            tmp.write_text(json.dumps({"values": values, "auto_preset": self.auto_preset, "base": base}, indent=1), encoding="utf-8")
+            tmp.write_text(json.dumps({"values": values, "auto_preset": self.auto_preset, "base": base, "kept": self.kept}, indent=1), encoding="utf-8")
             tmp.replace(self.path)
         except OSError:
             pass                            # a folder that cannot be written: the change still holds until the game closes
 
     # ------------------------------------------------------------------ what to show
     def _words(self, key: str) -> str:
+        if key == "mic" and self.values[key] != "default":
+            at = int(self.values[key]) - 1
+            return self.mics[at] if at < len(self.mics) else "Windows default"
         return dict(ROWS[key][2])[self.values[key]]
 
     def _choices(self, key: str) -> list:
@@ -175,6 +210,10 @@ class Settings:
             values.remove("custom")         # Custom is where you land by touching a control, never a choice
         if key == "resolution" and self.desktop:
             values = [v for v in values if v == "desktop" or self._fits(v)]
+        if key == "mic":                    # only the microphones this PC has
+            values = values[:1 + len(self.mics)]
+            if self.values[key] not in values:
+                self.values[key] = "default"
         return values
 
     def _fits(self, res: str) -> bool:
@@ -201,6 +240,10 @@ class Settings:
         if tab == "controls":
             clash = self._clash()
             return [line("note", "controls", clash or "Every action has its own key.")]
+        if tab == "speaking":
+            mode = self.values["talk_mode"]
+            words = SPEAKING_LINES.get(mode) or SPEAKING_LINES[(mode, self.values["listening_on"])]
+            return [line("note", "speaking", words.format(key=self.values["key_talk"]))]
         return [line("note", tab, "")]
 
     def show(self) -> str:
@@ -310,6 +353,8 @@ class Settings:
             elif key in NEEDS_KEEPING:
                 self.pending["until"] = self.clock() + KEEP_SECONDS
             self.values[key] = choices[to]
+            if key == "mic":
+                self.kept["mic_name"] = "" if choices[to] == "default" else self.mics[int(choices[to]) - 1]
             changed.append(key)
             if key in CUSTOM_MAKERS and self.values["preset"] != "custom":
                 self.base = {"auto": self.auto_preset}.get(self.values["preset"], self.values["preset"])
@@ -322,6 +367,37 @@ class Settings:
             elif was_asking:
                 out = self._closed(out)
             return out
+
+    def choose(self, key: str, value: str) -> str:
+        """Set a row straight to one of its choices (the microphone check's three buttons). Not for the rows
+        that ask "Keep this?": those are only ever stepped."""
+        from .bridge import line
+        with self.lock:
+            if key not in ROWS or key in NEEDS_KEEPING or key in CUSTOM_MAKERS or key == "preset":
+                return line("error", "No such setting.")
+            if value not in self._choices(key):
+                return line("error", "No such choice.")
+            self.values[key] = value
+            if key == "mic":
+                self.kept["mic_name"] = "" if value == "default" else self.mics[int(value) - 1]
+            self._save()
+            return self._answer([key])
+
+    def set_mics(self, names: list) -> None:
+        """The ear tells which microphones this PC has (Windows' own choice is not in the list). The chosen
+        one is followed by name, so plugging something in does not quietly move the choice to another device."""
+        with self.lock:
+            self.mics = [str(n)[:60] for n in names][:MAX_MICS]
+            name = self.kept.get("mic_name") or ""
+            want = str(self.mics.index(name) + 1) if name in self.mics else "default"
+            if self.values["mic"] != want:
+                self.values["mic"] = want
+                self._save()
+
+    def keep_fact(self, **facts) -> None:
+        with self.lock:
+            self.kept.update({k: v for k, v in facts.items() if k in KEPT and isinstance(v, KEPT[k])})
+            self._save()
 
     def _settle(self, keep: bool) -> list:
         p, self.pending = self.pending, None
@@ -352,6 +428,8 @@ class Settings:
             changed = back + [k for k in keys if self.values[k] != fresh[k] and k not in back]
             for k in keys:
                 self.values[k] = fresh[k]
+            if tab == "speaking":
+                self.kept["mic_name"] = ""
             self._save()
             out = self._answer(changed, tabs=[tab])
             return self._closed(out) if was_asking else out

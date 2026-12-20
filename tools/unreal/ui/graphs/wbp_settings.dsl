@@ -68,6 +68,9 @@
   (if (`KismetStringLibrary.EqualEqual_StrStr` Name "sound")
     (`Widget.SetVisibility` (`self.Tab_sound`) "Visible")
     (`Widget.SetVisibility` (`self.Tab_sound`) "Collapsed"))
+  (if (`KismetStringLibrary.EqualEqual_StrStr` Name "speaking")
+    (`Widget.SetVisibility` (`self.Tab_speaking`) "Visible")
+    (`Widget.SetVisibility` (`self.Tab_speaking`) "Collapsed"))
   (if (`KismetStringLibrary.EqualEqual_StrStr` Name "text")
     (`Widget.SetVisibility` (`self.Tab_text`) "Visible")
     (`Widget.SetVisibility` (`self.Tab_text`) "Collapsed"))
@@ -125,6 +128,30 @@
     (`TextBlock.SetText` (`self.Val_mono`) (`KismetTextLibrary.Conv_StringToText` Words))
     (`Widget.SetIsEnabled` (`self.BtnLess_mono`) CanLess)
     (`Widget.SetIsEnabled` (`self.BtnMore_mono`) CanMore))
+  (if (`KismetStringLibrary.EqualEqual_StrStr` Key "talk_mode")
+    (`TextBlock.SetText` (`self.Val_talk_mode`) (`KismetTextLibrary.Conv_StringToText` Words))
+    (`Widget.SetIsEnabled` (`self.BtnLess_talk_mode`) CanLess)
+    (`Widget.SetIsEnabled` (`self.BtnMore_talk_mode`) CanMore))
+  (if (`KismetStringLibrary.EqualEqual_StrStr` Key "listening_on")
+    (`TextBlock.SetText` (`self.Val_listening_on`) (`KismetTextLibrary.Conv_StringToText` Words))
+    (`Widget.SetIsEnabled` (`self.BtnLess_listening_on`) CanLess)
+    (`Widget.SetIsEnabled` (`self.BtnMore_listening_on`) CanMore))
+  (if (`KismetStringLibrary.EqualEqual_StrStr` Key "mic")
+    (`TextBlock.SetText` (`self.Val_mic`) (`KismetTextLibrary.Conv_StringToText` Words))
+    (`Widget.SetIsEnabled` (`self.BtnLess_mic`) CanLess)
+    (`Widget.SetIsEnabled` (`self.BtnMore_mic`) CanMore))
+  (if (`KismetStringLibrary.EqualEqual_StrStr` Key "mic_patience")
+    (`TextBlock.SetText` (`self.Val_mic_patience`) (`KismetTextLibrary.Conv_StringToText` Words))
+    (`Widget.SetIsEnabled` (`self.BtnLess_mic_patience`) CanLess)
+    (`Widget.SetIsEnabled` (`self.BtnMore_mic_patience`) CanMore))
+  (if (`KismetStringLibrary.EqualEqual_StrStr` Key "show_heard")
+    (`TextBlock.SetText` (`self.Val_show_heard`) (`KismetTextLibrary.Conv_StringToText` Words))
+    (`Widget.SetIsEnabled` (`self.BtnLess_show_heard`) CanLess)
+    (`Widget.SetIsEnabled` (`self.BtnMore_show_heard`) CanMore))
+  (if (`KismetStringLibrary.EqualEqual_StrStr` Key "tone")
+    (`TextBlock.SetText` (`self.Val_tone`) (`KismetTextLibrary.Conv_StringToText` Words))
+    (`Widget.SetIsEnabled` (`self.BtnLess_tone`) CanLess)
+    (`Widget.SetIsEnabled` (`self.BtnMore_tone`) CanMore))
   (if (`KismetStringLibrary.EqualEqual_StrStr` Key "subtitles")
     (`TextBlock.SetText` (`self.Val_subtitles`) (`KismetTextLibrary.Conv_StringToText` Words))
     (`Widget.SetIsEnabled` (`self.BtnLess_subtitles`) CanLess)
@@ -172,7 +199,9 @@
   (if (`KismetStringLibrary.EqualEqual_StrStr` Key "key_leave")
     (`TextBlock.SetText` (`self.Val_key_leave`) (`KismetTextLibrary.Conv_StringToText` Words)))
   (if (`KismetStringLibrary.EqualEqual_StrStr` Key "key_pause")
-    (`TextBlock.SetText` (`self.Val_key_pause`) (`KismetTextLibrary.Conv_StringToText` Words))))
+    (`TextBlock.SetText` (`self.Val_key_pause`) (`KismetTextLibrary.Conv_StringToText` Words)))
+  (if (`KismetStringLibrary.EqualEqual_StrStr` Key "key_talk")
+    (`TextBlock.SetText` (`self.Val_key_talk`) (`KismetTextLibrary.Conv_StringToText` Words))))
 
 (event `ShowNote`
   (params (Key :type String) (Words :type String))
@@ -180,6 +209,8 @@
     (`TextBlock.SetText` (`self.Note_picture`) (`KismetTextLibrary.Conv_StringToText` Words)))
   (if (`KismetStringLibrary.EqualEqual_StrStr` Key "sound")
     (`TextBlock.SetText` (`self.Note_sound`) (`KismetTextLibrary.Conv_StringToText` Words)))
+  (if (`KismetStringLibrary.EqualEqual_StrStr` Key "speaking")
+    (`TextBlock.SetText` (`self.Note_speaking`) (`KismetTextLibrary.Conv_StringToText` Words)))
   (if (`KismetStringLibrary.EqualEqual_StrStr` Key "text")
     (`TextBlock.SetText` (`self.Note_text`) (`KismetTextLibrary.Conv_StringToText` Words)))
   (if (`KismetStringLibrary.EqualEqual_StrStr` Key "controls")
@@ -200,11 +231,21 @@
 (event `self.BtnTab_sound.OnClicked`
   (`self.ShowTab` "sound"))
 
+(event `self.BtnTab_speaking.OnClicked`
+  (`self.ShowTab` "speaking"))
+
 (event `self.BtnTab_text.OnClicked`
   (`self.ShowTab` "text"))
 
 (event `self.BtnTab_controls.OnClicked`
   (`self.ShowTab` "controls"))
+
+; The Speaking tab's way back to the microphone check. It opens over this screen and is removed by its own buttons.
+(event `self.BtnMicCheck.OnClicked`
+  (bind mpc (`UserWidget.GetOwningPlayer` self))
+  (bind mw (`|CreateWidget` :`Class` "/Game/Nocturne/UI/WBP_MicCheck.WBP_MicCheck_C" :`OwningPlayer` mpc))
+  (`UserWidget.AddToViewport` mw 14)
+  (`WidgetBlueprintLibrary.SetInputMode_UIOnlyEx` mpc mw "DoNotLock" false))
 
 (event `self.BtnReset_picture.OnClicked`
   (`self.Ask` "/bp/settings/reset?tab=picture" "POST"))
@@ -283,6 +324,45 @@
 
 (event `self.BtnMore_mono.OnClicked`
   (`self.Ask` "/bp/settings/step?key=mono&dir=1" "POST"))
+
+(event `self.BtnReset_speaking.OnClicked`
+  (`self.Ask` "/bp/settings/reset?tab=speaking" "POST"))
+
+(event `self.BtnLess_talk_mode.OnClicked`
+  (`self.Ask` "/bp/settings/step?key=talk_mode&dir=-1" "POST"))
+
+(event `self.BtnMore_talk_mode.OnClicked`
+  (`self.Ask` "/bp/settings/step?key=talk_mode&dir=1" "POST"))
+
+(event `self.BtnLess_listening_on.OnClicked`
+  (`self.Ask` "/bp/settings/step?key=listening_on&dir=-1" "POST"))
+
+(event `self.BtnMore_listening_on.OnClicked`
+  (`self.Ask` "/bp/settings/step?key=listening_on&dir=1" "POST"))
+
+(event `self.BtnLess_mic.OnClicked`
+  (`self.Ask` "/bp/settings/step?key=mic&dir=-1" "POST"))
+
+(event `self.BtnMore_mic.OnClicked`
+  (`self.Ask` "/bp/settings/step?key=mic&dir=1" "POST"))
+
+(event `self.BtnLess_mic_patience.OnClicked`
+  (`self.Ask` "/bp/settings/step?key=mic_patience&dir=-1" "POST"))
+
+(event `self.BtnMore_mic_patience.OnClicked`
+  (`self.Ask` "/bp/settings/step?key=mic_patience&dir=1" "POST"))
+
+(event `self.BtnLess_show_heard.OnClicked`
+  (`self.Ask` "/bp/settings/step?key=show_heard&dir=-1" "POST"))
+
+(event `self.BtnMore_show_heard.OnClicked`
+  (`self.Ask` "/bp/settings/step?key=show_heard&dir=1" "POST"))
+
+(event `self.BtnLess_tone.OnClicked`
+  (`self.Ask` "/bp/settings/step?key=tone&dir=-1" "POST"))
+
+(event `self.BtnMore_tone.OnClicked`
+  (`self.Ask` "/bp/settings/step?key=tone&dir=1" "POST"))
 
 (event `self.BtnReset_text.OnClicked`
   (`self.Ask` "/bp/settings/reset?tab=text" "POST"))
