@@ -146,11 +146,10 @@
 ;                  Before anything has happened in a night the helper answers saved<t>0 and keeps nothing,
 ;                  so the timer running under the title screen is harmless.
 ;   ContinueNight  called by the title's "Continue the night". The helper makes the saved night this game's night
-;                  and answers with lines:  continue<t>1   where<t>x<t>y<t>z<t>yaw<t>room   clock<t>minutes
+;                  and answers with lines:  continue<t>1   where<t>x<t>y<t>z<t>yaw   clock<t>minutes
 ;                  reveal<t>id (one per thing that has opened)   or   continue<t>0<t>why
 ; Least sure in the editor: K2_SetTimer by function name on a custom event, BreakVector/BreakRotator outputs by
 ; position, Conv_DoubleToString, and K2_TeleportTo (the pawn must end up standing, not falling: z is the pawn's own).
-; The room is not sent: nothing in the level says which room the player is in. The place alone restores it.
 (event `SaveNow`
   (bind vgm (cast `/Game/Nocturne/Blueprints/BP_NocturneGameMode` (`GameplayStatics.GetGameMode`)))
   (bind (vx vy vz) (`KismetMathLibrary.BreakVector` (`Actor.K2_GetActorLocation` self)))
@@ -193,5 +192,5 @@
       (if (and (`KismetStringLibrary.EqualEqual_StrStr` (`KismetArrayLibrary.Array_Get` nf 0) "reveal") (> (`KismetArrayLibrary.Array_Length` nf) 1))
         (`/Game/Nocturne/Blueprints/BP_NocturneGameMode.Restore` ngm (`KismetArrayLibrary.Array_Get` nf 1))))
     (else
-      ; the night could not be read after all: the player is in a new night, and is told so in the one line the walking view has
-      (`/Game/Nocturne/UI/WBP_Notebook.ShowToast` (`self.Notebook`) "The night you left could not be read. This is a new one."))))
+      ; the night could not be read after all, or the helper did not answer: the player is in a new night, and is told so in the one line the walking view has
+      (`/Game/Nocturne/UI/WBP_Notebook.ShowToast` (`self.Notebook`) "The night you left could not be opened. This is a new one."))))

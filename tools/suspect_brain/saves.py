@@ -12,13 +12,17 @@ What is kept:
                            and every question and answer so far
     what has opened        the study's terrace doors, the ashtray
     accusations made       so the one retry is not handed out twice
-    where the player is    position, facing and room, as the game last reported them
+    where the player is    position and facing, as the game last reported them
     the time of night      minutes since 23:10, as the game last reported them
 
-What is not kept: the QA log of what the guard stopped (it holds raw model text), and the wording of
-notebook lines. Only a line's id, source and quote are written; title and text come from the case data
-when the night is read back, so a corrected wording reaches a night saved before it, and nothing typed
-into the file by hand can reach a suspect's prompt as if it were a clue.
+What is not kept: the QA log of what the guard stopped (it holds raw model text), the mark that tells
+real stage directions from typed ones (a new one is made each time a night is read back), and the
+wording of notebook lines. Only a line's id, source and quote are written; title and text come from
+the case data when the night is read back, so a corrected wording reaches a night saved before it, and
+nothing typed into the file by hand can reach a suspect's prompt as if it were a clue. The questions
+and answers themselves are read back as they were written, cleaned of control characters and of the
+brackets stage directions use: a file edited by hand can change what a suspect is reminded they said,
+as it can change anything else about that player's own night, but it cannot pose as the game.
 
 A night that has ended (the case is closed) is not kept: its save is taken away, and the title offers
 only a new night.
@@ -32,17 +36,16 @@ Through the plain-text door (bridge.py):
 
     GET  /bp/save
          -> "save <0|1> <one line for the title screen>"
-    POST /bp/save?game=<id>&x=&y=&z=&yaw=&room=&clock=
+    POST /bp/save?game=<id>&x=&y=&z=&yaw=&clock=
          the game says where the player stands and what time it is (on the pause menu, every minute
          while walking, on leaving an interview). Only a night in which something has happened is kept.
          -> "saved <0|1>"
     POST /bp/continue?game=<id>
          the saved night becomes the night with this id
          -> "continue 1", then
-            where  <x> <y> <z> <yaw> <room>      only if the game ever reported it
+            where  <x> <y> <z> <yaw>             only if the game ever reported it
             clock  <minutes since 23:10>
             reveal <id>                          one line for each thing that has opened
-            closed <0|1>
          or "continue 0 <why, for the title screen>"
 """
 from __future__ import annotations
@@ -61,7 +64,6 @@ from .state import Entry, GameState, SuspectState
 
 VERSION = 1
 NIGHT_MINUTES = 420                     # 23:10 to the launch at 06:10 (CASE.md section 1)
-ROOMS = ("parlor", "terrace", "lemon_walk", "garden_steps", "study")
 SOURCES = set(case.SUSPECTS) | {"look", "link", "given"}
 FLAGS = {r for s in case.SUSPECTS.values() for layer in s["layers"] for r in layer["reveals"]}
 MAX_HISTORY = 400                       # turns kept for one suspect; far more than a night holds
@@ -78,7 +80,7 @@ MONTHS = ("January", "February", "March", "April", "May", "June", "July", "Augus
 def _number(value, lo: float, hi: float):
     try:
         v = float(value)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):      # a number too long to be one is not one
         return None
     return v if math.isfinite(v) and lo <= v <= hi else None
 
@@ -92,8 +94,6 @@ def place_from(q: dict) -> dict:
         out["x"], out["y"], out["z"] = xyz
         yaw = _number(q.get("yaw"), -720, 720)
         out["yaw"] = yaw if yaw is not None else 0.0
-    if q.get("room") in ROOMS:
-        out["room"] = q["room"]
     clock = _number(q.get("clock"), 0, 100000)
     if clock is not None:
         out["clock"] = min(clock, float(NIGHT_MINUTES))
@@ -109,7 +109,7 @@ def pack(state: GameState) -> dict:
                           "history": [dict(h) for h in st.history], "deflect_i": st.deflect_i,
                           "nudged": dict(st.nudged)}
     return {"notebook": [{"id": e.id, "source": e.source, "quote": e.quote} for e in state.notebook.values()],
-            "flags": list(state.flags), "suspects": suspects, "token": state.token,
+            "flags": list(state.flags), "suspects": suspects,
             "accusations": [dict(a) for a in state.accusations]}
 
 
@@ -121,7 +121,11 @@ def _strings(value, allowed, limit=200) -> list:
 
 
 def _text(value, limit=MAX_TEXT) -> str:
-    return value[:limit] if isinstance(value, str) else ""
+    """Words read back from the file: no control characters, and none of the brackets that mark a stage
+    direction (prompt.clean_player_text does the same to what the player types)."""
+    if not isinstance(value, str):
+        return ""
+    return re.sub(r"[\x00-\x1f\x7f]+", " ", value[:limit]).replace("\u27e6", "(").replace("\u27e7", ")").strip()
 
 
 def unpack(d) -> GameState:
@@ -130,9 +134,7 @@ def unpack(d) -> GameState:
     was edited by hand, gives a playable night or none at all."""
     if not isinstance(d, dict) or not isinstance(d.get("suspects"), dict) or not isinstance(d.get("notebook"), list):
         raise ValueError("not a saved night")
-    state = GameState()
-    if isinstance(d.get("token"), str) and re.fullmatch(r"[0-9a-f]{8}", d["token"]):
-        state.token = d["token"]
+    state = GameState()                     # with a new mark for stage directions: the old one is never written
     for row in d["notebook"][:len(case.ITEMS)]:
         if isinstance(row, dict) and row.get("id") in case.ITEMS and row["id"] not in state.notebook:
             item = case.ITEMS[row["id"]]
@@ -221,7 +223,7 @@ class Saves:
             return None, None
         try:
             return unpack(d.get("state")), d
-        except (ValueError, TypeError, KeyError, AttributeError):
+        except Exception:                   # whatever is wrong with the file, it is "no night", not a crash
             return None, None
 
     def status(self) -> str:
@@ -265,10 +267,10 @@ class Saves:
                         "place": place, "clock": clock, "state": pack(state)}
                 text = json.dumps(data, ensure_ascii=False)
                 self.path.parent.mkdir(parents=True, exist_ok=True)
+                tmp = self.path.with_suffix(".tmp")
+                tmp.write_text(text, encoding="utf-8")      # first: if this fails, what is on disk stays as it was
                 if self.path.exists() and (on_disk is None or on_disk.get("night") != night):
                     self.path.replace(self.previous)        # another night, or a file we cannot read: set aside, not lost
-                tmp = self.path.with_suffix(".tmp")
-                tmp.write_text(text, encoding="utf-8")
                 tmp.replace(self.path)
                 self.failed = ""
                 return True
@@ -292,8 +294,7 @@ class Saves:
             self._trim()
         out = [line("continue", 1)]
         if "x" in place:
-            out.append(line("where", *(f"{place[k]:.1f}" for k in ("x", "y", "z", "yaw")), place.get("room", "")))
+            out.append(line("where", *(f"{place[k]:.1f}" for k in ("x", "y", "z", "yaw"))))
         out.append(line("clock", f"{place.get('clock', 0.0):.2f}"))
         out += [line("reveal", flag) for flag in state.flags]
-        out.append(line("closed", 0))
         return state, out

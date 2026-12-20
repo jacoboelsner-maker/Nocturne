@@ -2,7 +2,7 @@
 
 A night of Nocturne takes a few hours. A player can now leave and come back to it. Decision: `docs/DECISIONS.md`, D35. Task: M8-P8.
 
-**State on 2026-12-20:** the helper's side is built and tested in the cloud (22 tests in `tests/test_saves.py`, 7 in `tests/test_ui_data.py`). The game's side is written as screen data and graph files and has **not been run in Unreal**. Section 6 is the queue for the PC.
+**State on 2026-12-20:** the helper's side is built and tested in the cloud (23 tests in `tests/test_saves.py`, 7 in `tests/test_ui_data.py`). The game's side is written as screen data and graph files and has **not been run in Unreal**. Section 6 is the queue for the PC.
 
 ## 1. What the player sees
 
@@ -25,7 +25,7 @@ A night of Nocturne takes a few hours. A player can now leave and come back to i
 | Where the player stands and which way they face | The game reports it: when the pause menu opens, and every minute |
 | The time of night | The game reports `BP_NocturneGameMode.NightMinutes`, minutes since 23:10 |
 
-Not kept: the QA log of what the guard stopped, and the wording of notebook lines. Only a line's id, source and quote are written; the title and text come from the case data when the night is read back. So a corrected wording reaches an old save, and nothing typed into the file by hand can reach a suspect's prompt as if it were a clue.
+Not kept: the QA log of what the guard stopped, the mark that tells the game's own stage directions from typed ones (a new one is made each time a night is read back), and the wording of notebook lines. Only a line's id, source and quote are written; the title and text come from the case data when the night is read back. So a corrected wording reaches an old save, and nothing typed into the file by hand can reach a suspect's prompt as if it were a clue. The questions and answers are read back as written, cleaned of control characters and of the brackets stage directions use. A player who edits their own file can change what a suspect is reminded they said; the rules for what a suspect may admit, and the guard on every new answer, do not read the file and still hold.
 
 No key is in the file. What the player typed to the suspects is, because it is part of the night; it stays on the PC, as SETTINGS_MENU.md A-1 already promises ("your notebook and saved game stay on this PC").
 
@@ -45,15 +45,15 @@ The game is Blueprints only (D8), so the rules are in the helper, where they are
 - `Engine.on_change` is called after anything that changes a night. The server points it at the save. One hook covers the plain-text door, the JSON routes and the voice server's spoken route.
 - Only a night in which something has happened is kept. Walking about a new night writes nothing, so pressing Begin by mistake and quitting loses nothing.
 - A place reported while a suspect is answering is remembered and written with that turn's own save. Half a turn is never written.
-- Saving is switched on by each program that serves a real game (`server.start_saving()`): the brain's `main`, the voice server's `main`, and the released game's launcher. **A brain started with `--test` keeps nothing** unless it is also given `--save <file>`. The editor's own brain runs with `--test` (`tools/unreal/init_unreal.py`), so the scripted play-throughs always find a title with no night to continue, and Jacob's own save is never touched by a test.
+- Saving is switched on by each program that serves a real game (`server.start_saving()`): the brain's `main`, the voice server's `main`, and the released game's launcher. Both servers take `--save <file>` and `--no-save`; **a scripted run of the voice server must pass `--no-save`** (or `--save` with a scratch file), or it writes over the night of whoever plays on that PC. **A brain started with `--test` keeps nothing** unless it is also given `--save <file>`. The editor's own brain runs with `--test` (`tools/unreal/init_unreal.py`), so the scripted play-throughs always find a title with no night to continue, and Jacob's own save is never touched by a test.
 
 Routes on the plain-text door:
 
 | Route | Answer |
 |---|---|
 | `GET /bp/save` | `save<t>0|1<t>one line for the title` |
-| `POST /bp/save?game=&x=&y=&z=&yaw=&room=&clock=` | `saved<t>0|1`. `room` is optional (parlor, terrace, lemon_walk, garden_steps, study) |
-| `POST /bp/continue?game=` | `continue<t>1`, then `where<t>x<t>y<t>z<t>yaw<t>room` (if a place was ever reported), `clock<t>minutes`, one `reveal<t>id` for each thing that has opened, `closed<t>0`. Or `continue<t>0<t>why` |
+| `POST /bp/save?game=&x=&y=&z=&yaw=&clock=` | `saved<t>0|1` |
+| `POST /bp/continue?game=` | `continue<t>1`, then `where<t>x<t>y<t>z<t>yaw` (if a place was ever reported), `clock<t>minutes`, one `reveal<t>id` for each thing that has opened. Or `continue<t>0<t>why` |
 
 ## 5. The game's side (written, not run)
 
@@ -79,7 +79,8 @@ Commit the Unreal project first.
 ## 7. Open, for whoever builds next
 
 - **Nothing moves the clock yet.** No clock exists in the game today. `NightMinutes` is where it must count; once it does, the time of night is saved and restored with no further work, and the hour captions (scenes.json, NIGHT_HOURS) whose time is already past on Continue should be treated as shown.
-- **The room is not sent.** Nothing in the level says which room the player is in. The position alone restores the place; `room` is accepted by the helper for the day a room is known.
+- **No room name is kept.** Nothing in the level says which room the player is in, and the position alone restores the place.
 - **The opening.** Continue never plays the opening scene. When the opening is wired to Begin, it must hang on the `Begin` event's new-night path only (the title's `BtnContinue` calls `ContinueNight` first).
 - **A night left in the middle of an interview** comes back with the player standing where they last were reported, not in the interview. The conversation itself is kept up to the last finished answer.
+- **Return to the title while a suspect is still answering, then Continue at once:** the old answer can finish a moment later and be written, and the continued night does not hold it until its own next change writes again. One answer can be lost that way; nothing is corrupted.
 - **Leaving by Alt+F4 or a crash** loses at most the last minute of walking. Nothing said or found is lost: those are written as they happen.

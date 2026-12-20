@@ -14,7 +14,7 @@ brain without knowing Python. It listens on this PC only.
 The night is kept on disk as the player goes, and read back by "Continue the night" (saves.py):
 
     GET  /bp/save                                            is there a night to go back to
-    POST /bp/save?game=g1&x=&y=&z=&yaw=&room=&clock=          where the player stands, what time it is
+    POST /bp/save?game=g1&x=&y=&z=&yaw=&clock=                where the player stands, what time it is
     POST /bp/continue?game=g1                                the saved night becomes this night
 
 With `--provider player` (the default) it also serves the first-launch key
@@ -198,7 +198,8 @@ def settings_door(path: str, q: dict, text: str) -> str:
 def game(name, make: bool = True) -> Engine:
     """The night with this name. The handler holds `engine.busy` around a turn, a link, a look and an
     accusation: each changes the same notebook, so they take turns (one lock a night, and no other lock
-    is ever held with it, so there is no order to get wrong).
+    that can wait is ever held with it, so there is no order to get wrong; the save's own short lock is
+    only ever taken after it, saves.py).
 
     Only a change makes a night (`make`): a read of a night that does not exist is shown an empty one that
     is not kept, so nothing that merely looks can push a night out. When there are too many, the night

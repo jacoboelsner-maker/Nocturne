@@ -298,13 +298,13 @@ class SavedNight(unittest.TestCase):
         graph.play(engine)
         with tempfile.TemporaryDirectory() as d:
             s = saves.Saves(Path(d) / "save.json")
-            s.report("g", saves.place_from({"x": "1", "y": "2", "z": "3", "yaw": "4", "room": "study", "clock": "5"}))
+            s.report("g", saves.place_from({"x": "1", "y": "2", "z": "3", "yaw": "4", "clock": "5"}))
             s.keep("g", engine.state)
             _, lines = s.resume("h")
         read = det.split("(event `OnContinued`")[1]
         kinds = {l.split("<t>")[0] for l in lines}
-        self.assertEqual(kinds, {"continue", "where", "clock", "reveal", "closed"})
-        for kind in kinds - {"closed"}:                                                # a closed night is never offered
+        self.assertEqual(kinds, {"continue", "where", "clock", "reveal"})
+        for kind in kinds:
             self.assertIn('"%s' % kind, read, kind)
         where = next(l for l in lines if l.startswith("where")).split("<t>")
         self.assertGreater(len(where), max(int(i) for i in re.findall(r"Array_Get` nf (\d)", read)))
@@ -329,6 +329,7 @@ class SavedNight(unittest.TestCase):
             self.assertRegex(ps, r"%s','%s','Object Object Reference'" % (owner, var))
         order = re.findall(r"@\('(\w+)','/Game", ps.split("$order")[1])
         self.assertLess(order.index("bp_gamemode_save"), order.index("bp_detective_ui"))  # the detective's graph calls Restore
+        self.assertLess(order.index("bp_detective_ui"), order.index("wbp_title"))         # the title's graph calls ContinueNight
         data = layout.build()
         self.assertEqual(data["blueprints"]["/Game/Nocturne/Blueprints/BP_NocturneGameMode"]["variables"], {"NightMinutes": "Float"})
         for bp in data["blueprints"].values():
