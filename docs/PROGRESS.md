@@ -409,3 +409,10 @@ A dated log of every work session.
 - Reviewer (separate agent, read-only, ran nothing): APPROVE WITH FIXES. Applied: the first version tried the Fab marble coffee table first, which CREDITS.md already rules out as too ornate and heavy (cut); it also built a full radiogram console with its own dial and knobs, a second radio set against D15 (now the cabinet); the greybox is shown again on a run without the meshes.
 - **Not proven:** nothing was run in Unreal. Least sure: the flat extrude for the table top and cabinet is a new use of the extrude call (switch `SLAB_REVERSE` if a top is inside out); the door pulls are laid on their side with a pitch of -90 and must be seen to face the room; the Fab candelabra on the cabinet keeps its earlier tuned height. Shapes were checked in a software render (project files, `rooms/parlor_*_preview.png`).
 - Dry run: new check `test_the_parlor_props_are_modelled_and_fall_back_to_boxes`; the stand-in world now knows these meshes' real sizes.
+
+## 2026-12-20 — Cloud thread: the suspect server keeps stopped words to itself (M4-P11)
+
+- Carried from the voice review: `tools/suspect_brain/server.py` still sent the words its guard had stopped, in `guard` events from `/turn` (each violation's `sentence`) and in `/state` (`guard_log`, with the model's raw reply). The voice server already hid both.
+- The hiding rule now lives in one place, the suspect server (`for_the_game`, `state_for_the_game`), and the voice server uses the same two functions. A `guard` event tells the game the rule and its severity only. The Blueprint bridge (`/bp/*`) never carried these words.
+- QA is unchanged: the interrogation harness reads `guard_log` in process. Save-game data from `/state` still loads (the log defaults to empty).
+- New test `test_game_server_never_returns_words_the_guard_stopped` with the stand-in model that blurts secrets.

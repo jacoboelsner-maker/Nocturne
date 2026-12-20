@@ -448,6 +448,30 @@ class LocalRoute(unittest.TestCase):
         self.assertIn("reveal", [ev["type"] for ev in events])
         self.assertTrue(post("/observe", {"game": "g", "item": "C05"})[0]["ok"])
 
+    def test_game_server_never_returns_words_the_guard_stopped(self):
+        from tools.suspect_brain.providers import make
+        server.PROVIDER, server.GAMES = MockProvider(), {"leak": Engine(make("leaky"))}
+        url = self.serve(server.Handler)
+        req = urllib.request.Request(url + "/turn", data=json.dumps({"game": "leak", "suspect": "enzo", "text": "You killed him. Admit it."}).encode())
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            events = [json.loads(line) for line in resp.read().decode().splitlines() if line]
+        guard = [e for e in events if e["type"] == "guard"]
+        self.assertTrue(guard and guard[0]["violations"])                # the game still learns that the guard stepped in, and why
+        self.assertTrue(all(set(v) == {"rule", "severity"} for e in guard for v in e["violations"]))
+        log = server.GAMES["leak"].state.suspects["enzo"].guard_log
+        self.assertTrue(log and log[0]["raw"])                           # QA still has the words, in process
+        stopped = [v["sentence"] for entry in log for v in entry["violations"]] + [entry["raw"] for entry in log]
+        sent = json.dumps(events)
+        self.assertTrue(stopped and not any(s in sent for s in stopped))
+        with urllib.request.urlopen(url + "/state?game=leak", timeout=5) as resp:
+            state = resp.read().decode()
+        self.assertIn("enzo", state)
+        self.assertNotIn("guard_log", state)
+        self.assertFalse(any(s in state for s in stopped))
+        # the save-game data still loads without the log
+        from tools.suspect_brain.state import GameState
+        self.assertEqual(GameState.from_dict(json.loads(state)).suspects["enzo"].guard_log, [])
+
 
 if __name__ == "__main__":
     unittest.main()
