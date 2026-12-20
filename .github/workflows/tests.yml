@@ -1,0 +1,80 @@
+# Runs on every pull request and on every push to main. Nothing here needs Unreal Engine or an AI key.
+#
+#   python-tests    every Python test, the scripted interrogations, the play-through bot and the
+#                   prepared accusations (tools/ci/run_python_tests.py), on Linux and on Windows
+#   windows-scripts the Windows build scripts: checked for errors under the PowerShell that ships
+#                   with Windows, then a dry run of the whole nightly script against a stand-in
+#                   engine, editor and game (tests/ci/dry_run.ps1)
+#
+# The real packaging, in-editor tests and 60 fps check need the PC: run tools\nightly.cmd there.
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python-tests:
+    name: Python tests (${{ matrix.os }}, Python ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, python: "3.13" }
+          - { os: windows-latest, python: "3.13" }
+          # Unreal Engine ships Python 3.11, and the nightly script falls back to it on the PC.
+          - { os: windows-latest, python: "3.11" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Run every Python test
+        run: python -m tools.ci.run_python_tests --out reports/python
+      - name: Keep the reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: python-reports-${{ matrix.os }}-${{ matrix.python }}
+          path: reports/python
+          retention-days: 14
+
+  windows-scripts:
+    name: Windows build scripts (dry run)
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Check every PowerShell script for errors (Windows PowerShell 5.1)
+        shell: powershell
+        run: |
+          $bad = 0
+          Get-ChildItem -Recurse -Filter *.ps1 | ForEach-Object {
+            $errors = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$null, [ref]$errors)
+            # PowerShell 5.1 misreads non-ASCII characters in a file with no byte-order mark.
+            $bytes = [System.IO.File]::ReadAllBytes($_.FullName)
+            $hasBom = ($bytes.Length -ge 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF)
+            $nonAscii = @($bytes | Where-Object { $_ -gt 127 }).Count
+            if ($errors.Count -gt 0) { $bad++; Write-Host "FAIL $($_.FullName)"; $errors | ForEach-Object { Write-Host "   $_" } }
+            elseif ($nonAscii -gt 0 -and -not $hasBom) { $bad++; Write-Host "FAIL $($_.FullName): $nonAscii non-ASCII bytes and no byte-order mark" }
+            else { Write-Host "ok   $($_.FullName)" }
+          }
+          if ($bad -gt 0) { exit 1 }
+      - name: Dry run of the nightly script against a stand-in engine, editor and game
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File tests\ci\dry_run.ps1
