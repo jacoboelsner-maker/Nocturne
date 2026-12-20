@@ -20,3 +20,23 @@
   (`/Game/InspectionSystemPro/Blueprints/Player/BP_InspectionCharacterComponent.SetupPlayerControllerReference` (`self.InspectionCharacter`) NewController)
   (`/Game/InspectionSystemPro/Blueprints/Player/BP_InspectionCharacterComponent.OnPossessed_Server` (`self.InspectionCharacter`) NewController))
 
+(event `self.ReceiveBeginPlay`
+  (bind ai_req (`HttpRequestProxyObject.CreateHttpRequestProxyObject` "http://127.0.0.1:8765/bp/ai" "GET" (make `HttpHeader`) ""))
+  (set `self.Request` ai_req)
+  (add `HttpRequestProxyObject.OnRequestComplete` ai_req (delegate `OnAiStatus`)))
+
+(event `OnAiStatus`
+  (params (Response :type String) (bSuccessful :type Boolean) (OutHeader :type "HttpHeader Structure"))
+  (if (and bSuccessful (`KismetStringLibrary.StartsWith` Response "ready<t>0"))
+    (`self.OpenKeyScreen`)))
+
+(event `OpenKeyScreen`
+  (bind (kpc _kok) (cast `PlayerController` (`self.GetController`) :!pure true))
+  (bind kw (`|CreateWidget` :`Class` "/Game/Nocturne/UI/WBP_KeySetup.WBP_KeySetup_C" :`OwningPlayer` kpc))
+  (`UserWidget.AddToViewport` kw 10)
+  (`WidgetBlueprintLibrary.SetInputMode_UIOnlyEx` kpc (`/Game/Nocturne/UI/WBP_KeySetup.KeyBox` kw) "DoNotLock" false)
+  (set `PlayerController.bShowMouseCursor` kpc true))
+
+(event `Key|F2`
+  (params (Key))
+  (:`Pressed` (`self.OpenKeyScreen`)))
