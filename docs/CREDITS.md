@@ -42,6 +42,10 @@ licence again before release (M8).
 Not installed: Mid Century Atomic Age 1960s Vintage Bookshelf (Skald) ships as a .rar the editor cannot unpack.
 
 Added 2026-12-19 (free, standard Fab licence): Wooden Table, Quixel Megascans (the round card table), https://www.fab.com/listings/4e9a2f2a-9f47-485a-bd60-05e951c4a12c
+## Made by the studio (nothing to credit)
+
+The pictures of the art-direction pass (`art/textures/T_Beauty_*.png`: the parlor rug, the majolica tile, two wall plates, two botanical prints, the painting of the sea stacks, the stars, the damp mark) are drawn from nothing by `tools/art/make_beauty_textures.py`, and its shapes come from `tools/unreal/beauty_shapes.py`. No photograph, scan or other person's picture is in them. The prints' lettering is Bodoni Moda (see Typefaces).
+
 ## Engine, software and services
 
 Not assets, but the released game must name them too. "Ships" says whether it is inside the build today.

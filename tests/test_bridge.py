@@ -104,7 +104,16 @@ class ServerHardening(unittest.TestCase):
 
     def test_silence_at_six_through_both_doors(self):
         """D40: the game's plain-text door wants POST; the answer carries no pillar."""
+        from tools.suspect_brain import clock
         self.assertEqual(self.call("/bp/silence?game=s1")[0], 405)
+        # D50: before six it ends nothing, through either door
+        early = self.call("/bp/silence?game=s1", body=b"")[1].split(bridge.FIELD)
+        self.assertEqual(early, ["refused", self.server.NOT_SIX])
+        early = json.loads(self.call("/silence", body=json.dumps({"game": "s2"}).encode(), headers={"Content-Type": "application/json"})[1])
+        self.assertEqual(early, {"ok": False, "why": self.server.NOT_SIX})
+        for name in ("s1", "s2"):
+            self.assertFalse(self.server.GAMES[name].state.case_closed)
+            self.server.GAMES[name].state.clock = float(clock.LAST_CALL)
         status, text = self.call("/bp/silence?game=s1", body=b"")
         self.assertEqual((status, text.split(bridge.FIELD)[:2]), (200, ["verdict", "silence"]))
         self.assertEqual(self.call("/bp/silence?game=s1", body=b"")[1].split(bridge.FIELD)[0], "refused")
