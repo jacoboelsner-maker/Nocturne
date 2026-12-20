@@ -275,3 +275,8 @@ A dated log of every work session.
 - Main was briefly red while this branch waited (the camera work renamed three body gestures and the voice-and-face work landed without them). This branch carried a fix for a while; main then fixed it its own way and that version is the one kept.
 - One check added so the staging cannot drift back. Tests: story text 41 of 41, import dry run 10 of 10.
 
+## 2026-12-20 — Cloud thread: the dry run passes on a working PC too
+- `tests\ci\dry_run.ps1` failed 16 checks on Jacob's PC for two reasons of the machine: no `python` on the PATH, and its fixed ports (8765 is the real conversation helper's, which answered 404). It now finds a Python the way the scripts do (PATH, the py launcher, the real engine's own) or takes `-Python`, hands the same one to the scripts under test through `NOCTURNE_PYTHON` (new, read first by `Find-Python`), and every stand-in listens on a port that is free at that moment and is waited for.
+- **Not proven:** GitHub's machine has `python` on its PATH, so the branches this was written for (no Python on the PATH, the py launcher, the engine's own Python, the real helper holding 8765) have run nowhere. The PC session's next run of the dry run is the test.
+- Reviewer (separate agent, read-only): APPROVE WITH FIXES, 3 small items applied (`-Python` is checked and says why it is refused; a wrong `NOCTURNE_PYTHON` is announced, not skipped in silence; this entry).
+- Tested on GitHub's Windows machine only. The PC session's own fix to `Find-Python` is not on GitHub yet and may need merging by hand with this one.

@@ -80,9 +80,16 @@ function Find-NocturneProject($Config) {
 }
 
 function Find-Python($EngineRoot) {
-    # A Python 3.10+ to run the engine-free tests. Prefers one on the PATH, then the launcher,
-    # then the Python that ships inside Unreal Engine, so nothing has to be installed.
+    # A Python 3.10+ to run the engine-free tests. Takes the one NOCTURNE_PYTHON names, else one
+    # on the PATH, then the launcher, then the Python that ships inside Unreal Engine, so nothing
+    # has to be installed.
     $found = @()
+    # NOCTURNE_PYTHON names one outright (build.config.json has no entry for it; it is for a
+    # PC whose Python is in an unusual place, and for the dry run).
+    if ($env:NOCTURNE_PYTHON) {
+        if (Test-Path $env:NOCTURNE_PYTHON) { $found += ,@($env:NOCTURNE_PYTHON) }
+        else { Write-Host "Note: NOCTURNE_PYTHON names '$($env:NOCTURNE_PYTHON)', which does not exist; looking for another Python." }
+    }
     $cmd = Get-Command python -ErrorAction SilentlyContinue
     if ($cmd -and $cmd.Source -notmatch 'WindowsApps') { $found += ,@($cmd.Source) }
     $py = Get-Command py -ErrorAction SilentlyContinue
@@ -98,6 +105,7 @@ function Find-Python($EngineRoot) {
             if ($LASTEXITCODE -eq 0 -and $v) {
                 $parts = "$v".Trim().Split('.')
                 if ([int]$parts[0] -eq 3 -and [int]$parts[1] -ge 10) { return ,$f }
+                if ($f[0] -eq $env:NOCTURNE_PYTHON) { Write-Host "Note: NOCTURNE_PYTHON is Python $v, older than 3.10; looking for another Python." }
             }
         } catch { }
     }
