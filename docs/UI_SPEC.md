@@ -11,7 +11,7 @@ What the player sees and presses at each step of Talk, Gather, Connect, Reveal a
 ## 1. Rules for every screen
 
 1. One level deep. No screen opens a second menu on top of itself, except the AI service card when the service fails.
-2. The suspect's face is never covered while they speak. Interview text sits on the lowest third.
+2. The suspect's face is never covered while they speak. Interview text sits along the bottom edge, normally within the lowest third; a long answer may rise above it (4.4).
 3. The player never types a note and is never shown an objective, a marker, a score or a clock. Time is the parlor clock's chime (STYLE.md section 7).
 4. A wrong guess costs nothing and explains nothing: a pair that does not connect, or a note that does not break a story, gets one plain line.
 5. Nothing on screen says which clue matters. "Ask about" lines name a person and a subject, never a conclusion (EVIDENCE.md rule 2).
@@ -79,7 +79,7 @@ An ivory card on the dimmed villa. Today's working screen has a drop-down for th
 A 6-pixel dot for aim. One line near the bottom when something within reach can be spoken to or examined ("E  Speak to Enzo Rinaldi"). Three teaching lines, each shown once: "E  Speak or examine", "Tab  Notebook", and in the first interview "Enter to ask. Esc to leave." (that last one is the interview's hint line and exists today). A new notebook line is named at the top right for six seconds; that exists today.
 
 ### 4.4 Interview (frames 03 to 08) — exists, restyled
-After the restyle: no box. A low shade across the bottom third; the suspect's name in spaced amber capitals; their words as a centred subtitle; under it one line to type on; a hint; Notebook and Leave.
+After the restyle: no box. A low shade along the bottom edge, as tall as its words: a short answer leaves a shallow shade and a long one pushes it upward, so nothing runs off the screen (a first run on the PC showed seven-line answers cut off by a fixed height). An answer of about twelve lines would reach the face; none that long has been seen, and the cure then is shorter answers, not a smaller face. Inside the shade: the suspect's name in spaced amber capitals; their words as a centred subtitle; under it one line to type on; a hint; Notebook and Leave.
 
 | State | What the player sees | In the game after the scripts |
 |---|---|---|
@@ -150,7 +150,7 @@ All of it is in `restyle.json`, keyed by the widget names the PC session's scrip
 
 | Screen | Change |
 |---|---|
-| `WBP_Interview` | The box becomes a full-width low shade. Name, subtitle and hint centred. Question line with no box. Buttons become quiet text |
+| `WBP_Interview` | The box becomes a full-width low shade, pinned to the bottom and sized by its content. Name, subtitle and hint centred. Question line with no box. Buttons become quiet text |
 | `WBP_KeySetup` | Dark panel becomes an ivory card, 980 by 640. Bodoni heading, ink text, amber "Test and save" |
 | `WBP_Notebook` | Ivory page with a leather edge, 640 wide, down the right side. Typewriter rows. Result line in typewriter ink (the graph writes every outcome to that one line, so it cannot be red until the graph can tell a contradiction apart). Amber "Connect these two", red "Accuse" |
 | `WBP_NoteRow` | Label in small capitals, text in typewriter. The row button itself is left alone, because the notebook's graph colours a picked row through it |
@@ -199,7 +199,11 @@ Commit the Unreal project first. Run each script through unreal-mcp's `execute_p
 1. `tools/unreal/import_ui_fonts.py`. If a font reports FAILED, its line says how to import that one by hand. Without fonts the next steps still work, in the default font.
 2. `tools/unreal/style_ui.py`. Check each screen reports `compiled: true` and an empty `missing` list. The script calls a compile failed if the tool's reply contains the word "error" and then does not save; if a good compile is reported as failed for that reason, read the `compile` text and adjust the check in `umg.py`. Take screenshots of the five screens and compare with frames 03, 02, 09, 12.
 3. `tools/unreal/build_ui.py`. Builds `WBP_Title`, `WBP_Pause`, `WBP_Ending` and `WBP_Accusation` and adds the variables. Screens that exist already are left alone, so it is safe to run again after the first two were built. Any it could not add are listed under `variables_to_add_by_hand`.
-4. Write the graphs with the Blueprint graph tool, in this order, because each uses members the one before adds: `graphs/wbp_title.dsl` onto `WBP_Title`; `graphs/bp_detective_ui.dsl` onto `BP_Detective`; `graphs/wbp_pause.dsl` onto `WBP_Pause`; `graphs/wbp_keysetup_ui.dsl` onto `WBP_KeySetup`. Then the accusation, which can be done on its own later: `graphs/wbp_ending.dsl` onto `WBP_Ending`; `graphs/wbp_accusation.dsl` onto `WBP_Accusation`; `graphs/wbp_notebook_ui.dsl` onto `WBP_Notebook`. Not used in the PC session's graphs before: `KismetStringLibrary.Trim`, `KismetStringLibrary.TrimTrailing`, events with an Integer parameter. Node names follow the ones already used in `tools/unreal/*.dsl`. The ones not used there before, to check with FindNodeReferences if a write is refused: `self.Construct`, `UserWidget.IsInViewport`, `KismetSystemLibrary.QuitGame`, `GameplayStatics.SetGamePaused`, `GameplayStatics.OpenLevel`, `GameplayStatics.GetCurrentLevelName`, `Key|P`, `Key|Escape`.
+4. Run `tools\unreal\ui\apply_graphs.ps1` (written by the PC session on the first run). It remakes the object variables with the right type and writes the seven graphs in order; `-GraphsOnly` skips the variables once graphs use them. By hand, the order is the same: write the graphs with the Blueprint graph tool, in this order, because each uses members the one before adds: `graphs/wbp_title.dsl` onto `WBP_Title`; `graphs/bp_detective_ui.dsl` onto `BP_Detective`; `graphs/wbp_pause.dsl` onto `WBP_Pause`; `graphs/wbp_keysetup_ui.dsl` onto `WBP_KeySetup`. Then the accusation, which can be done on its own later: `graphs/wbp_ending.dsl` onto `WBP_Ending`; `graphs/wbp_accusation.dsl` onto `WBP_Accusation`; `graphs/wbp_notebook_ui.dsl` onto `WBP_Notebook`. Not used in the PC session's graphs before: `KismetStringLibrary.Trim`, `KismetStringLibrary.TrimTrailing`, events with an Integer parameter. Node names follow the ones already used in `tools/unreal/*.dsl`. The ones not used there before, to check with FindNodeReferences if a write is refused: `self.Construct`, `UserWidget.IsInViewport`, `KismetSystemLibrary.QuitGame`, `GameplayStatics.SetGamePaused`, `GameplayStatics.OpenLevel`, `GameplayStatics.GetCurrentLevelName`, `Key|P`, `Key|Escape`.
+What the first run on 5.9 changed, now in the files: engine calls take no world-context `self` argument; the HTTP request is held in a plain Object variable; BeginPlay keeps `self.WatchEvidence`; leaving the accusation and the ending card's retry set game-only input and hide the cursor, because the notebook is put away when the accusation opens.
+
+Order matters with the older scripts: `add_interview_notes.py` and `add_interview_buttons.py` set the interview panel to a fixed 1100 wide. If either is run again after the restyle, run `style_ui.py` again afterwards, or the panel narrows.
+
 Known small gap: if Begin is pressed before the brain has answered whether a key is saved, the key screen opens even though one is.
 
 5. `tests/m5_*` accusation test: it drives `WBP_Accuse` (BtnEnzo, Reason, BtnSubmit, VerdictTitle). After the notebook entry is replaced it must drive `WBP_Accusation` instead: a name button, BtnNext, Reason, BtnRead, BtnSay, then read EndTitle and EndText on `WBP_Ending`.
@@ -210,6 +214,6 @@ To change the look later: edit `tools/unreal/ui/layout.py`, run it, run `style_u
 
 ## 10. Tests
 
-- `python -m unittest tests.test_ui_data` (21): the JSON files match `layout.py`; every colour, font, text style and button kind referred to exists; red is used only for the accusation and contradictions; every widget the restyle names is one the PC session's scripts really made; every member the new graphs use exists; and the three editor scripts run end to end against a stand-in editor, creating the right widgets and deleting nothing.
+- `python -m unittest tests.test_ui_data` (22): the JSON files match `layout.py`; every colour, font, text style and button kind referred to exists; red is used only for the accusation and contradictions; every widget the restyle names is one the PC session's scripts really made; every member the new graphs use exists; and the three editor scripts run end to end against a stand-in editor, creating the right widgets and deleting nothing.
 - `python -m unittest tests.test_bridge_ui` (11): the new routes, over HTTP, with a stand-in model and an in-memory key store.
 - Not tested: anything in Unreal.

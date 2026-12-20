@@ -323,3 +323,9 @@ A dated log of every work session.
 - Main was briefly red while this branch waited (the camera work renamed three body gestures and the voice-and-face work landed without them). This branch carried a fix for a while; main then fixed it its own way and that version is the one kept.
 - One check added so the staging cannot drift back. Tests: story text 41 of 41, import dry run 10 of 10.
 
+## 2026-12-20 — Cloud thread: UI after the first run on the PC (UI-07)
+- The PC session ran the UI scripts and fixed them for 5.9 in place (no world-context `self` arguments, the HTTP request in a plain Object variable, BeginPlay keeps `self.WatchEvidence`, game-only input after the accusation and the ending's retry, `apply_graphs.ps1`). `layout.py` and UI_SPEC.md section 9 now say the same, so a rerun matches the editor.
+- Its finding: answers of seven lines ran off the bottom of the interview panel. Cause: the restyle gave the panel a fixed height of 360. Now the panel is pinned to the bottom edge and sized by its content, so it grows upward. Changed in `layout.py` and `restyle.json` only; **not run in Unreal**, so it needs `style_ui.py` again and a screenshot of a long answer.
+- A test of mine was already failing on the branch after the helper-port change (it looked for the old fixed address); corrected. `tests.test_ui_data` 22 of 22, `tests.test_bridge_ui` 11 of 11.
+- Reviewer on UI-07: APPROVE WITH FIXES; the layout reasoning holds. Added: rerun `style_ui.py` after the older interview scripts, the run must report nothing skipped, a stricter test. A one-frame height change when an answer changes is possible and unproven.
+

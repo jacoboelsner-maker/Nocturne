@@ -131,8 +131,10 @@ All M4 tasks share the branch `task/M4-01-lucia-live` (one commit per task): the
 | UI-02 | Import the four fonts and restyle the five existing screens in place | gameplay-engineer (PC session) | done | tools/unreal/import_ui_fonts.py, then style_ui.py. Never run in Unreal Done on the PC 2026-12-20. |
 | UI-03 | Build the title and pause screens and wire them to BP_Detective | gameplay-engineer (PC session) | done | tools/unreal/build_ui.py. Graph files never compiled. Includes updating the in-game tests to click Begin on the title first (UI_SPEC.md 9.5); not done until qa-agent is green Done on the PC 2026-12-20. |
 | UI-06 | Build the three-step accusation and the ending card, point the notebook's Accuse at them, update the accusation test | gameplay-engineer (PC session) | done | build_ui.py, then wbp_ending.dsl, wbp_accusation.dsl, wbp_notebook_ui.dsl (UI_SPEC.md 4.6, 4.7, 9). Never run in Unreal. The old WBP_Accuse stays as the way back Done on the PC 2026-12-20; tests/m5_accuse.py 12 of 12. |
+| UI-07 | Interview panel grows upward with a long answer instead of cutting it off | director (cloud), then PC session | done | In layout.py and restyle.json; needs `style_ui.py` rerun with ONLY = ['WBP_Interview'] and a screenshot of a seven-line answer; the run must report `skipped: []` (a refused auto-size would leave the panel 360 high without saying so). Not run in Unreal Done on the PC 2026-12-20: restyled and photographed with a long answer. |
 | UI-04 | Notebook rows show their "ask about" leads from /bp/entries | gameplay-engineer (PC session) | done | Route exists and is tested; the widget does not call it yet Done 2026-12-20 through /bp/items (short line and leads, D27). |
 | UI-05 | Screenshots of the restyled screens against frames 02, 03, 09, 12 | qa-agent | done | After UI-02 tests/m5_screens.py photographs every screen; nobody has compared them with the frames by eye. |
+
 ## Build, test and release automation (cloud thread, outside the editor)
 
 | Id | Task | Owner | Status | Notes |
