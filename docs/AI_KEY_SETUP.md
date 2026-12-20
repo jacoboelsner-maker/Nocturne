@@ -190,7 +190,7 @@ The Unreal screens call the local helper (`python -m tools.suspect_brain.server`
 
 | Call | Use |
 |---|---|
-| `GET /ai` | Everything the panel shows: services, models, costs, free allowances, which has a key (last four characters only), `ready` and `using`. `ready: false` means show the first-launch panel once. `using` is what will answer right now: a service, or `local` when there is no key. |
+| `GET /ai` | Everything the panel shows: services, models, costs, free allowances, which has a key (last four characters only), `ready` and `using`. The Blueprint form (`GET /bp/ai`, first row of `GET /bp/services`) is `ready<t>1 or 0<t>service<t>using<t>local state`: with no key it reads 1 when the free AI on this PC is loaded and ready, and the fifth field gives its state (`ready`, `loading`, `asleep`, `no_model`, `off`, `not_installed`, `too_small`) so the title can say "getting ready" instead of "no key". `ready: false` means show the first-launch panel once. `using` is what will answer right now: a service, or `local` when there is no key. |
 | `POST /ai/test` `{service, key, model}` | Try a typed key without saving. Without `key`, tries the saved one. |
 | `POST /ai/save` `{service, key, model}` | Save the key and make the service active. |
 | `POST /ai/select` `{service, model}` | Change service or model. `"local"` is the free AI on this PC. |

@@ -27,7 +27,7 @@ accusation counted (that would be a hint for the retry).
          -> the same reply as /bp/services
 """
 from . import case_data as case
-from .bridge import ROW, line
+from .bridge import ROW, line, ready_line
 from .clock import hhmm
 from .leads import leads_for
 
@@ -85,7 +85,7 @@ def _money(usd) -> str:
 
 def services(player_ai) -> str:
     o = player_ai.options()
-    out = [line("ready", 1 if o["ready"] else 0, o["service"] or "", o["using"] or "")]
+    out = [ready_line(player_ai, o)]
     for s in o["services"]:
         m = {x["choice"]: x for x in s["models"]}
         free = any(x.get("free_daily") for x in s["models"])

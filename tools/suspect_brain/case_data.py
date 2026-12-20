@@ -494,7 +494,11 @@ SUSPECTS = {
         ],
         "volunteer": [
             {"item": "B_ENZO", "ask": r"where were you|what did you do|after dinner|your evening|your movements|tell me about tonight|blackout|lights|fuse",
-             "detect": [r"fuse|lights", r"sat|waited|dark|ten to"]},
+             # A small model on the PC said "I was right here in the parlor" and never named the
+             # fuse (live run, 2026-12-20): saying where he was is the account, however it is put.
+             "detect": [r"fuse|lights|parlou?r|\bhere\b|this room",
+                        r"\bI (sat|stayed|waited|remained)\b|\bI was (right |sitting |just |sat )*(here|there|in the parlou?r|in this room)\b"
+                        r"|\bI never left\b|\bI did(n't| not|n’t) (leave|move)\b|ten to|in the dark"]},
             {"item": "C02", "ask": r"card|role|assassin|where were you|blackout|lights|fuse",
              "line": "I'm the Assassin, Detective. Arturo's joke. Here is my card.",
              "detect": [r"assassin"]},
@@ -616,6 +620,32 @@ ANACHRONISM = [r"mobile phone|cell ?phone|smartphone|iphone", r"\binternet\b|\be
 INVENTION = [r"\b(butler|gardener|maid|cook|chauffeur|servant|housekeeper|footman)\b[^.?!]*\b(saw|said|told|was|heard|is|did|found|knows?|came|went|brought)\b",
              r"\b(gun|pistol|knife|poison|gunshot)\b"]
 STAFF_AWAY = r"capri|sent (them|the staff)|no (butler|gardener|maid|cook|staff|servants?)|staff"
+
+# Going back on what has come out. Each suspect's account of the night stays in their prompt
+# for the whole game, so after an admission the old line is still there to be said again
+# ("I didn't see him after dinner", after admitting to the study). Per admission: the old
+# story stated as fact (`patterns`; the guard stops it once the layer is out), and what the
+# suspect is told is no longer theirs to say (`gone`, added to the prompt when it comes out).
+# Seen live on gemma4:12b, 2026-12-20: Nico, after N1, in the whole-night run.
+TAKES_BACK = {
+    "L1": {"patterns": [r"\bI did(n't| not|n’t) see (arturo|him) (again )?after dinner\b", r"\bI (was )?never (in|near) (the|his) study\b",
+                        r"\bI (never|did(n't| not|n’t)) (went|go|set foot|step(ped)?) (in|into|near) (the|his) study\b"],
+           "gone": "that you did not see Arturo after dinner, or were never in his study"},
+    "N1": {"patterns": [r"\bI did(n't| not|n’t) see (arturo|him) (again )?after dinner\b", r"\bI (was )?never (in|near) (the|his) study\b",
+                        r"\bI (never|did(n't| not|n’t)) (went|go|set foot|step(ped)?) (in|into|near) (the|his) study\b"],
+           "gone": "that you did not see Arturo after dinner, or were never in his study"},
+    "N2": {"patterns": [r"\bI (stayed|was) in the garden (through|during|all|the whole)\b", r"\bI did(n't| not|n’t) move\b"],
+           "gone": "that you stayed in the garden through the blackout and did not move"},
+    "E1": {"patterns": [r"\bI sat (right )?(here|in the parlor|in this room)\b",
+                        r"\bI (never|did not|didn't|didn’t) (leave|left) (the|this) (parlor|room)\b"],
+           "gone": "that you sat in the parlor through the dark and never left the room"},
+    "E2b": {"patterns": [r"\bdays ago\b"], "gone": "that the cufflink was lost days ago"},
+    "E3c": {"patterns": [r"\b(lasts?|it is|it's|it’s) days\b", r"\bI embraced him\b"],
+            "gone": "that the scent lasts for days, or came from embracing him"},
+    "E4c": {"patterns": [r"\bhe was ill\b"], "gone": "that Arturo was ill"},
+}
+# "I told you I didn't see him after dinner. That was a lie." is owning up, not going back.
+OWNING_UP = r"\b(I (said|told you|claimed|swore|lied)|that was (a|my) lie|I lied|was(n't| not|n’t) true|not the truth)\b"
 
 # Cross-suspect consistency. Each suspect's prompt holds only their own night, so a line
 # that places another guest somewhere, or gives them an alibi, is either invented or the

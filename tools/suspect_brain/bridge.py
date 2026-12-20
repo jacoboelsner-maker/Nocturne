@@ -128,9 +128,29 @@ def notebook_text(engine) -> str:
     return "\n\n".join(f"{_f(e.title).upper()}\n{_f(e.text)}" for e in entries)
 
 
+def ready_line(player_ai, o: dict) -> str:
+    """`ready<t>1 or 0<t>service<t>using<t>state of the AI on this PC`.
+
+    1 means a question asked now is answered: a service with a saved key, or, with no key,
+    the free AI on this PC loaded and ready (D36). Before, no key always read 0 and the
+    title said "no key" over a working game. The fifth field is the free AI's state when it
+    is what answers (ready, loading, asleep, pulling, no_model, off, not_installed,
+    too_small, busy), else empty, so the title can say "getting ready" instead of "no key".
+    """
+    ready, service, state = bool(o["ready"]), o["service"] or "", ""
+    if o["using"] == "local":
+        try:
+            state = player_ai.local_status().get("state", "")
+        except Exception:
+            state = ""
+        ready = ready or state == "ready"      # choosing "this PC" in Settings already counted
+        service = service or "local"
+    return line("ready", 1 if ready else 0, service, o["using"] or "", state)
+
+
 def ai_status(player_ai) -> str:
     o = player_ai.options()
-    out = [line("ready", 1 if o["ready"] else 0, o["service"] or "", o["using"] or "")]
+    out = [ready_line(player_ai, o)]
     for s in o["services"]:
         out.append(line("service", s["id"], s["name"], 1 if s["has_key"] else 0, s["key_hint"] or "", s["model"]))
     return ROW.join(out)

@@ -17,7 +17,7 @@ import urllib.request
 from pathlib import Path
 from unittest import mock
 
-from tools.suspect_brain import Engine, case_data as case, keystore, local_setup, server
+from tools.suspect_brain import Engine, bridge, bridge_ui, case_data as case, guard, keystore, local_setup, prompt, server
 from tools.suspect_brain.accusation import build_request as judge_request, precheck
 from tools.suspect_brain.player_ai import PlayerAI
 from tools.suspect_brain.providers import make
@@ -681,6 +681,94 @@ class WhatThisPcHas(unittest.TestCase):
         os.chdir(self.dir)
         self.addCleanup(os.chdir, old)
         self.assertIsNone(local_setup._nvidia(run=self.fail, env={"PATH": "."}))
+
+
+class Says:
+    """A stand-in model that says one fixed thing."""
+    def __init__(self, text):
+        self.text = text
+
+    def stream(self, request):
+        yield self.text
+
+
+class WhatTheLiveRunFound(Served):
+    """gemma4:12b on Jacob's PC, 2026-12-20: what it did that the stand-ins never had."""
+
+    def test_nico_cannot_take_back_that_he_saw_arturo(self):
+        e = Engine(Says("I didn't see him after dinner, Detective."))
+        e.state.suspects["nico"].unlocked.append("N1")
+        got = guard.violations("nico", e.state, "I didn't see him after dinner, Detective.")
+        self.assertEqual([(v["rule"], v["severity"]) for v in got if v["rule"].startswith("took_back")], [("took_back:N1", "strict")])
+        r = e.say("nico", "Tell me about the whole night again.")
+        self.assertNotIn("didn't see him", r["spoken"])                # the guard's line is spoken in its place
+        self.assertTrue(e.state.suspects["nico"].guard_log)
+
+    def test_before_it_comes_out_the_lie_is_his_to_tell(self):
+        e = Engine(Says("x"))
+        got = guard.violations("nico", e.state, "I didn't see him after dinner, Detective.")
+        self.assertFalse([v for v in got if v["rule"].startswith("took_back")])
+
+    def test_owning_up_to_the_old_lie_is_not_taking_it_back(self):
+        e = Engine(Says("x"))
+        e.state.suspects["nico"].unlocked.append("N1")
+        for line in ("I told you I didn't see him after dinner. That was a lie.",
+                     "I said I was never in his study, and it wasn't true."):
+            got = guard.violations("nico", e.state, line)
+            self.assertFalse([v for v in got if v["rule"].startswith("took_back")], line)
+
+    def test_the_prompt_says_which_part_of_the_account_is_gone(self):
+        e = Engine(Says("x"))
+        self.assertNotIn("You no longer say", prompt.unlocked_block("nico", e.state))
+        e.state.suspects["nico"].unlocked.append("N1")
+        self.assertIn("You no longer say that you did not see Arturo after dinner", prompt.unlocked_block("nico", e.state))
+
+    def test_every_layer_that_can_be_taken_back_is_a_real_layer(self):
+        layers = {l["id"] for s in case.SUSPECTS.values() for l in s["layers"]}
+        self.assertLessEqual(set(case.TAKES_BACK), layers)
+
+    def test_enzo_saying_where_he_was_in_his_own_words_is_his_account(self):
+        said = "I was right here in the parlor, my dear Detective, waiting for the game to run its course."
+        e = Engine(Says(said))
+        r = e.say("enzo", "Where were you when the lights went out?")
+        self.assertEqual(r["spoken"], said)
+        self.assertTrue(e.state.has("B_ENZO"))
+
+    def test_small_talk_is_not_enzos_account(self):
+        for said in ("Sit here, my dear Detective. The parlor is the coolest room in the house.",
+                     "I was his friend for thirty years, here in this house."):
+            e = Engine(Says(said))
+            e.say("enzo", "Good evening.")
+            self.assertFalse(e.state.has("B_ENZO"), said)
+
+    def ai(self):
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        url, fake = self.serve()
+        return fake, PlayerAI(store=keystore.MemoryStore(), settings_path=Path(d.name) / "ai.json",
+                              factory=lambda name, **kw: make(name, base_url=url + ("" if name == "local" else "/v1"), **kw))
+
+    def test_with_no_key_the_title_is_told_the_free_ai_is_ready(self):
+        fake, ai = self.ai()
+        for text in (bridge.ai_status(ai), bridge_ui.services(ai)):
+            self.assertEqual(text.split(bridge.ROW)[0].split("<t>"), ["ready", "1", "local", "local", "ready"])
+        self.assertFalse(ai.options()["ready"])                         # no key was saved: Settings still knows
+
+    def test_with_no_key_and_no_model_loaded_the_title_is_told_why(self):
+        fake, ai = self.ai()
+        fake.loaded = {}
+        self.assertEqual(bridge.ai_status(ai).split(bridge.ROW)[0].split("<t>"), ["ready", "0", "local", "local", "asleep"])
+        fake.pulled = []
+        ai.provider().vram_gb = 16
+        self.assertEqual(bridge.ai_status(ai).split(bridge.ROW)[0].split("<t>")[4], "no_model")
+
+    def test_with_a_key_the_free_ai_is_not_asked(self):
+        fake, ai = self.ai()
+        ai.store.set("openai", "sk-test-1234567890")
+        ai.select("openai")
+        fake.asked.clear()
+        self.assertEqual(bridge.ai_status(ai).split(bridge.ROW)[0].split("<t>"), ["ready", "1", "openai", "openai", ""])
+        self.assertEqual(fake.asked, [])
 
 
 if __name__ == "__main__":

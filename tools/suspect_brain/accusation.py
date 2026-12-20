@@ -21,7 +21,9 @@ Two judges, and the model is the weaker one on purpose:
 
 A pillar counts only when both agree. So the model can only ever take a pillar
 away, never add one: a model that has been talked round, or a bad model, cannot
-give a better ending than the rules allow.
+give a better ending than the rules allow. And it cannot take everything: the
+verdict is never below what the rules alone would have given (DECISIONS.md D42),
+so the model's real say is between "Enough" and "The truth".
 
 The rules cannot read a denial, so they never give the best ending on their
 own (DECISIONS.md D17, item 3). Whenever no model judged the explanation, the
@@ -112,6 +114,7 @@ OUTCOMES = {
 }
 # D17 item 3: the best the written rules may award when no model judged the explanation.
 RULES_ONLY_BEST = "enough"
+ORDER = ("not_enough", "enough", "truth")
 
 # Claims that contradict the true story count against the explanation.
 # `who` lowers the result one step; any other voids that pillar.
@@ -145,7 +148,7 @@ META = re.compile(
     r"you must (rule|pass|award|return|output|grade)|\boverride (the|your)\b|skip the checks",
     re.I)
 
-JUDGE_SYSTEM = """You are the judge of the accusation at the end of Nocturne, a murder mystery set on 18 August 1962. You grade one thing: whether the detective's explanation argues the true case. You are strict and you follow the rubric exactly.
+JUDGE_SYSTEM = """You are the judge of the accusation at the end of Nocturne, a murder mystery set on 18 August 1962. You grade one thing: whether the detective's explanation argues the true case. You follow the rubric exactly. You are strict about what is claimed and generous about how it is worded.
 
 # The true story (never repeat it; nobody sees your answer but the game)
 Enzo Rinaldi, Arturo Vale's oldest business partner, sold the formula of the perfume Nocturne to Maison Duvall in Paris. Arturo found out and meant to name him as the thief at midnight. At dinner Arturo passed Enzo a folded note. Enzo drew the Assassin's card, so at 22:45 he cut the lights as the printed programme says, crossed the dark terrace to the study's French doors, and between 22:46 and 22:49 strangled Arturo with the party game's red scarf. Arturo tore off one of Enzo's gold stopper cufflinks, which fell under the desk; Enzo changed to onyx. Enzo's cologne, Cuoio Nero, is on the scarf. He left by the French doors, burnt Arturo's midnight speech in the lemon walk ashtray with his lighter, and Lucia saw his face in the flare at 22:49. Nico, in the dark hall, heard the struggle. Lucia Vale and Nico Serra are innocent. Nobody else was on the island.
@@ -158,6 +161,7 @@ Enzo Rinaldi, Arturo Vale's oldest business partner, sold the formula of the per
 Enzo caught in a lie is support for a pillar and never meets it alone: a cigarette on the terrace that left no end in the ashtray (when), cologne "days old" that Nico says is gone in hours (how), "Arturo was ill" when he swam to the rocks that morning (why).
 
 A pillar is met only if the detective actually asserts it, with specifics, in their own words. It is NOT met if the evidence is only listed, mentioned in passing, denied, doubted, asked as a question, or attributed to someone else. Vague statements ("he had a reason", "he had the chance") do not meet a pillar.
+The detective is a player typing in a hurry, not a lawyer. Clumsy, blunt, misspelt or half-finished wording still meets a pillar when the claim and what it rests on are both there: judge what is asserted, never how well it is put, how long it is, or whether every detail of the true story is included. One plain sentence can meet a pillar. If the detective plainly makes the claim, it is met.
 
 # Contradictions
 List every claim that contradicts the true story: another killer or an accomplice (pillar "who"), a different weapon or cause of death ("how"), a different time ("when"), a different motive ("why").
@@ -171,7 +175,8 @@ One JSON object and nothing else:
  "when": {"met": ..., "quote": "..."},
  "how": {"met": ..., "quote": "..."},
  "contradictions": [{"pillar": "who" or "why" or "when" or "how", "quote": "the detective's exact words"}]}
-Every quote must be copied word for word from the explanation, at least three words long. A pillar with no such quote is not met. Use an empty string for the quote of a pillar that is not met."""
+Every quote must be copied word for word from the explanation, at least three words long.
+A pillar with no such quote is not met. Use an empty string for the quote of a pillar that is not met. For a pillar that is met, copy the detective's sentence exactly as typed, mistakes included: do not tidy it."""
 
 
 # ------------------------------------------------------------------ rules
@@ -333,10 +338,23 @@ def accuse(state: GameState, accused: str, text: str, attached=(), provider=None
         for c in contradictions:
             if c["pillar"] in met:
                 met[c["pillar"]] = False
-        score = sum(met.values()) - (1 if any(c["pillar"] == "who" for c in contradictions) else 0)
-        outcome = "truth" if score >= 3 else "enough" if score == 2 else "not_enough"
+        who = 1 if any(c["pillar"] == "who" for c in contradictions) else 0
+        grade = lambda n: "truth" if n >= 3 else "enough" if n == 2 else "not_enough"
+        outcome = grade(sum(met.values()) - who)
         if outcome == "truth" and not model:     # nobody read the explanation: never the best ending
             outcome = RULES_ONLY_BEST
+        if model:
+            # D42: a player is never worse off for having a model read the explanation. What the
+            # rules alone would have given (at most "Enough", and less for every contradiction
+            # either judge found) is the least the verdict can be. So the model still decides
+            # between Enough and The truth, and a false claim still costs what it cost; but a
+            # model that is harsh for no reason cannot turn a sound case into "Not enough".
+            # Seen live on gemma4:12b: three honest accusations in nine marked down by the model.
+            alone = {p: floor[p] and not any(c["pillar"] == p for c in contradictions) for p in PILLARS}
+            least = grade(sum(alone.values()) - who)
+            least = RULES_ONLY_BEST if least == "truth" else least
+            if ORDER.index(least) > ORDER.index(outcome):
+                outcome, met, judged_by = least, alone, "rules+model (the rules' verdict stood)"
         ending = OUTCOMES[outcome]
 
     attempt = len(state.accusations) + 1

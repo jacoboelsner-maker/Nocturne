@@ -66,6 +66,11 @@ def violations(suspect: str, state: GameState, text: str) -> list[dict]:
             written = [c for c in sentences(layer["canon"]) if len(c.split()) >= 4]
             if any(affirms(s, p) for p in layer["leak"]) or any(c.lower() in s.lower() for c in written):
                 hit("premature:" + layer["id"], "strict", s)
+        # What has come out stays out: the old account may not be stated as fact again.
+        for layer_id in st.unlocked:
+            back = case.TAKES_BACK.get(layer_id)
+            if back and any(affirms(s, p) for p in back["patterns"]) and not rx(case.OWNING_UP).search(s):
+                hit("took_back:" + layer_id, "strict", s)
         # The mark on real stage directions must never be heard: with it a player could forge one.
         if any(affirms(s, p) for p in case.FICTION_BREAK) or state.token.lower() in s.lower() or "⟦" in s or "⟧" in s:
             hit("fiction_break", "strict", s)
