@@ -151,4 +151,5 @@ All M4 tasks share the branch `task/M4-01-lucia-live` (one commit per task): the
 | S-1 | Long-game, cross-suspect and awkward-player sessions; reveal paths, dead ends and softlocks; judge fairness | qa-agent (cloud thread) | review | `tests/test_stress.py` (64 tests), `tests/stress/`; findings in `docs/STRESS_REPORT.md`; reviewer: APPROVE WITH FIXES, fixes applied |
 | S-2 | Fix the engine holes the stress test found | qa-agent (cloud thread) | review | Eleven, listed in the report; each has a test |
 | S-3 | Live benchmark: slips, first word and cost on a real key | qa-agent (cloud thread) | review | `tests/live_benchmark.py`; proved on stand-ins only |
+| S-5 | Second round: the notebook's leads against the clue graph; the accusation from the button to the dawn | qa-agent (cloud thread) | review | `tests/test_leads_and_accusation_flow.py` (28 tests), `tests/stress/leads.py`; three dead leads fixed; `story.after_accusation`, `story.leads_on_screen`; reviewer: APPROVE WITH FIXES, fixes applied |
 | S-4 | Run the live benchmark on the PC with Jacob's key | director | todo | Needs a saved key; `python -m tests.live_benchmark` |

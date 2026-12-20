@@ -145,7 +145,8 @@
           "to": "lucia",
           "about": "what did Enzo wear at dinner?",
           "requires": [
-            "has:C06"
+            "has:C06",
+            "lucia:L2"
           ]
         }
       ],

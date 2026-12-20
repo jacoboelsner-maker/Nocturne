@@ -70,12 +70,59 @@ def night_minutes(hhmm: str) -> int:
 
 def tokens_from_state(state) -> set[str]:
     """Tokens from a tools.suspect_brain GameState."""
-    out = {f"flag:{f}" for f in state.flags}
+    out = {"start"} | {f"flag:{f}" for f in state.flags}
+    out |= {f"has:{i}" for i in state.notebook}
+    # interview:<name> = the detective has spoken to them. enzo:asked_card = Enzo has shown his card.
+    out |= {f"interview:{name}" for name, s in state.suspects.items() if s.history}
+    if state.has("C02") and state.suspects["enzo"].history:
+        out.add("enzo:asked_card")
     for name, s in state.suspects.items():
         out |= {f"{name}:{layer}" for layer in s.unlocked}
     if state.accusations and not state.case_closed:
         out.add("flag:ACCUSED_ONCE")
+    # The pillar the last accusation lacked: the "Enough" epilogue names it (DAWN_E30 to E32).
+    if state.accusations and state.accusations[-1]["outcome"] == "enough":
+        out |= {f"missing:{p}" for p, met in state.accusations[-1].get("pillars", {}).items() if not met}
     return out
+
+
+def leads_on_screen(state, include_proposed: bool = False) -> list[dict]:
+    """The "Ask about" lines the notebook shows now: [{entry, clue, to, about}]. An entry's
+    lines show once its clue is in the notebook, the thing can be examined (`available`)
+    and the line's own conditions hold. `to` is one name; "anyone" becomes three rows."""
+    tokens, out = tokens_from_state(state), []
+    for item in evidence(include_proposed):
+        held = state.has(item["clue"]) if item.get("clue") else True
+        if item["id"] == "C12_ASH":                        # the ash, until the page is found in it
+            held = state.has("C12_ASH") and not state.has("C12")
+        if not held or item["available"] not in tokens:
+            continue
+        for a in ask_lines(item, tokens):
+            for to in (SUSPECTS if a["to"] == "anyone" else (a["to"],)):
+                out.append({"entry": item["id"], "clue": item.get("clue"), "to": to, "about": a["about"]})
+    return out
+
+
+# -- after the accusation ----------------------------------------------------
+_ENDING = {"truth": ("ENDING_THE_TRUTH", "THE_TRUTH"), "enough": ("ENDING_ENOUGH", "ENOUGH"),
+           "not_enough": ("ENDING_NOT_ENOUGH", "NOT_ENOUGH")}
+
+
+def after_accusation(state, include_proposed: bool = False) -> list[tuple[str, list[dict]]]:
+    """What plays after the last accusation, in order: [(scene id, beats)].
+    A first "not enough" plays its own scene and the night goes on; anything final
+    plays its ending and then the dawn, with the block for that ending."""
+    if not state.accusations:
+        return []
+    last, tokens = state.accusations[-1], tokens_from_state(state)
+    if last["outcome"] == "not_enough" and not state.case_closed:
+        return [("ENDING_NOT_ENOUGH_RETRY", scene("ENDING_NOT_ENOUGH_RETRY", tokens, None, include_proposed))]
+    if last["outcome"] == "wrong_person":
+        sid, ending = f"ENDING_WRONG_{last['accused'].upper()}", f"WRONG_{last['accused'].upper()}"
+    else:
+        sid, ending = _ENDING[last["outcome"]]
+    return [(sid, scene(sid, tokens, None, include_proposed)),
+            ("DAWN_ARRIVAL", scene("DAWN_ARRIVAL", tokens, ending, include_proposed))]
 
 
 # -- ambient ---------------------------------------------------------------

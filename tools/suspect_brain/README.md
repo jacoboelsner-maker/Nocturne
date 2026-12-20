@@ -19,6 +19,7 @@ python -m tests.playthrough                                  a bot plays from th
 python -m tests.accusations --provider mock                  20 prepared accusations and 12 attempts to game the judge
 python -m tools.suspect_brain.server                         local web server for the game (uses the saved key)
 python -m unittest tests.test_stress                         the whole case under stress (docs/STRESS_REPORT.md)
+python -m tests.stress.leads                                 the notebook's leads followed against the clue graph
 python -m tests.live_benchmark                               slips, first word and cost on the saved key (real money, capped at 2 dollars)
 ```
 
