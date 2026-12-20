@@ -49,8 +49,8 @@ def tables() -> dict[str, str]:
          for i in ev["items"] for n, p in enumerate(i.get("pages", []), 1)])
 
     out["DT_AskAbout.csv"] = _csv(
-        ["Evidence", "Order", "Suspect", "Subject"],
-        [[f"{i['id']}_A{n}", i["id"], n, a["to"], a["about"]]
+        ["Evidence", "Order", "Suspect", "Subject", "Requires"],
+        [[f"{i['id']}_A{n}", i["id"], n, a["to"], a["about"], _join(a.get("requires"))]
          for i in ev["items"] for n, a in enumerate(i["ask"], 1)])
 
     out["DT_SceneBeats.csv"] = _csv(
@@ -133,7 +133,7 @@ def story_doc() -> str:
             o += ["", f"**{label}:**", "", _quote(p["text"])]
         o += ["", f"- **Notebook:** \"{i['notebook']}\""]
         if i["ask"]:
-            o.append("- **Ask about:** " + " · ".join(f"{a['to'].capitalize()}: {a['about']}" for a in i["ask"]))
+            o.append("- **Ask about:** " + " · ".join(f"{a['to'].capitalize()}: {a['about']}{_cond(a)}" for a in i["ask"]))
         if i.get("why_proposed"):
             o.append(f"- **Why proposed:** {i['why_proposed']}")
         o.append("")

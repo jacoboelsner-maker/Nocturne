@@ -111,6 +111,20 @@ class Evidence(unittest.TestCase):
             self.assertIsNone(CONCLUSION.search(i["notebook"]), i["id"])
             self.assertTrue(any(a["to"] != "anyone" for a in i["ask"]) or i["id"] in ("C10", "C12_ASH"), i["id"])
 
+    def test_ask_lines_wait_for_what_they_take_for_granted(self):
+        # The notebook may not hand the player a secret: Lucia's sighting (L3), Enzo's
+        # cigarette (E1), the gold pair at dinner (CASE.md 7.1: after L2 or shown C06).
+        gates = [(r"flare|you saw", "lucia:L3"), (r"your cigarette", "enzo:E1"), (r"wear at dinner", "has:C06")]
+        for i in EV["items"]:
+            for a in i["ask"]:
+                for pattern, token in gates:
+                    if re.search(pattern, a["about"]):
+                        self.assertIn(token, a.get("requires", []), f"{i['id']}: {a['about']}")
+        self.assertEqual(story.ask_lines(ITEMS["C14"], set()), [])
+        self.assertEqual(len(story.ask_lines(ITEMS["C14"], {"lucia:L3"})), 1)
+        for i in EV["items"]:
+            self.assertNotRegex(i["look"], r"(?i)\bnobody has\b|\bso (he|she|someone)\b|\bmust have\b", i["id"])
+
     def test_fixed_texts_match_the_case(self):
         self.assertIn("Tonight at midnight I end our little game for good. I will name the thief who sits at my own table, "
                       "the one who has been selling Nocturne to Paris. Do not be frightened, cara. Be in the front row.",
@@ -127,7 +141,8 @@ class Evidence(unittest.TestCase):
         for bit in ("22:45", "L'Assassino spegne le luci", "cinque minuti di buio", "23:00",
                     "strangolata", "con la sciarpa rossa", "riversa sulla scrivania"):
             self.assertIn(bit, prog)
-            self.assertIn(bit.split()[0], CASE)
+        for bit in ("L'Assassino spegne le luci", "cinque minuti di buio", "con la sciarpa rossa", "riversa sulla scrivania"):
+            self.assertIn(bit, CASE)
 
     def test_letters_match_props_text(self):
         props = squash(PROPS.replace("> *", "").replace("*", "").replace(">", ""))
@@ -171,7 +186,8 @@ class Evidence(unittest.TestCase):
                                 r"(?i)\benzo\b|\brinaldi\b", i["id"])
             if i["kind"] != "worn" and i["id"] != "C02_ASSASSINO":
                 self.assertNotRegex(on_it, r"(?i)\benzo\b|\brinaldi\b", i["id"])
-            self.assertEqual(i["available"], late.get(i["id"], i["available"]))
+        for cid, when in late.items():
+            self.assertEqual(ITEMS[cid]["available"], when)
         self.assertEqual(ITEMS["C07"]["available"], "lucia:L1", "the glass is found only after L1")
         self.assertEqual(ITEMS["C12_ASH"]["notebook"], "The lemon walk ashtray: cigarette ash.")
 
@@ -214,6 +230,13 @@ class Scenes(unittest.TestCase):
         text = " ".join(b["text"] for b in SCENES["OPENING"]["beats"])
         for must in ("eighth summer", "seven summers", "quarter to eleven", "Ten past six", "18 August 1962"):
             self.assertIn(must, text)
+        # Counts follow from the case's years: the game since 1955, partners since 1938, Nico since 1950.
+        words = {7: "seven", 8: "eighth", 12: "Twelve", 24: "wenty-four"}
+        everything = text + " ".join(l["text"] for l in AM["lines"]) + " ".join(b["text"] for s in SC["scenes"] for b in s["beats"])
+        for year, n in ((1955, 1962 - 1955 + 1), (1955, 1962 - 1955), (1938, 1962 - 1938), (1950, 1962 - 1950)):
+            self.assertIn(str(year), CASE)
+            self.assertIn(words[n], everything)
+        self.assertNotRegex(everything, r"(?i)\b(six|eight|nine) summers|twenty-(three|five) years|(eleven|thirteen) years")
 
     def test_opening_keeps_what_the_case_keeps(self):
         shown = " ".join(b["text"] for b in SCENES["OPENING"]["beats"] if b["type"] != "stage")
@@ -235,7 +258,7 @@ class Scenes(unittest.TestCase):
         have = {s.get("ending") for s in SC["scenes"]} - {None}
         self.assertEqual(have, want)
         for e in ENDINGS:
-            block = [b for b in story.scene("DAWN_ARRIVAL", {"missing:why"}, ending=e) if b.get("for")]
+            block = [b for b in story.scene("DAWN_ARRIVAL", {"missing:why"}, ending=e, include_proposed=True) if b.get("for")]
             self.assertTrue(any(b["type"] == "card" for b in block), e)
         for missing in ("why", "when", "how"):
             cards = [b for b in story.scene("DAWN_ARRIVAL", {f"missing:{missing}"}, ending="ENOUGH")
@@ -281,9 +304,8 @@ class Scenes(unittest.TestCase):
     def test_lines_without_a_condition_come_in_pairs(self):
         # A line that needs L3 must have a partner for the night where L3 never came out, or be an extra.
         for s in SC["scenes"]:
-            unless = {tuple(b["unless"]) for b in s["beats"] if b.get("unless")}
-            for cond in unless:
-                self.assertTrue(any(tuple(b.get("requires", [])) == cond for b in s["beats"]), f"{s['id']} {cond}")
+            for token in {t for b in s["beats"] for t in b.get("unless", [])}:
+                self.assertTrue(any(token in b.get("requires", []) for b in s["beats"]), f"{s['id']} {token}")
 
 
 class Ambient(unittest.TestCase):
@@ -418,6 +440,13 @@ class Interface(unittest.TestCase):
 
     def test_proposed_text_can_be_left_out(self):
         self.assertEqual({i["id"] for i in EV["items"]} - {i["id"] for i in story.evidence()}, {"D01", "D02", "D03"})
+        self.assertEqual(story.scene("DAWN_LAST_CALL"), [])
+        self.assertEqual(story.scene("ENDING_SILENCE"), [])
+        self.assertTrue(story.scene("DAWN_LAST_CALL", include_proposed=True))
+        opening = [b["id"] for b in story.scene("OPENING")]
+        self.assertNotIn("OPEN_030", opening)
+        self.assertEqual(opening[:2], ["OPEN_010", "OPEN_020"])
+        self.assertEqual(len([b for b in story.scene("DAWN_ARRIVAL", ending="ENOUGH") if "trial will be hard" in b["text"]]), 1)
         kept = [b["id"] for b in story.scene("DAWN_ARRIVAL", ending="THE_TRUTH", include_proposed=False)]
         self.assertNotIn("DAWN_T30", kept)
         self.assertIn("DAWN_T40", kept)

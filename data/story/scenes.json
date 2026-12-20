@@ -17,10 +17,10 @@
       "beats": [
         {"id": "OPEN_010", "type": "stage", "text": "Black. The sea below a cliff, crickets, cutlery, a glass touched with a knife. The dinner is heard and never seen."},
         {"id": "OPEN_020", "type": "card", "text": "Isola di Vale, off Capri\nSaturday, 18 August 1962"},
-        {"id": "OPEN_030", "type": "line", "speaker": "arturo", "text": "My friends. For the eighth summer running, I regret to announce that one of you will murder me tonight."},
-        {"id": "OPEN_040", "type": "sound", "text": "[Laughter at the table]"},
-        {"id": "OPEN_050", "type": "line", "speaker": "arturo", "text": "Do it beautifully. At midnight I shall sit up, take my bow, and tell you who it was."},
-        {"id": "OPEN_060", "type": "line", "speaker": "arturo", "text": "And you, Inspector. Before the lights go, walk down to the jetty and look at Capri. A detective should see the whole board before the game begins."},
+        {"id": "OPEN_030", "status": "proposed", "type": "line", "speaker": "arturo", "text": "My friends. For the eighth summer running, I regret to announce that one of you will murder me tonight."},
+        {"id": "OPEN_040", "status": "proposed", "type": "sound", "text": "[Laughter at the table]"},
+        {"id": "OPEN_050", "status": "proposed", "type": "line", "speaker": "arturo", "text": "Do it beautifully. At midnight I shall sit up, take my bow, and tell you who it was."},
+        {"id": "OPEN_060", "status": "proposed", "type": "line", "speaker": "arturo", "text": "And you, Inspector. Before the lights go, walk down to the jetty and look at Capri. A detective should see the whole board before the game begins."},
         {"id": "OPEN_070", "type": "stage", "text": "Cut to the stone jetty, night. First person. Across the water the lights of Capri. Behind and above, the villa glowing amber on the cliff."},
         {"id": "OPEN_080", "type": "card", "text": "22:45"},
         {"id": "OPEN_090", "type": "stage", "text": "The villa goes dark, all at once. Moonlight only."},
@@ -34,7 +34,7 @@
         {"id": "OPEN_170", "type": "card", "text": "23:00"},
         {"id": "OPEN_180", "type": "stage", "text": "The study, by the hall door. The tableau exactly as printed: Arturo Vale slumped across his desk, the red silk scarf at his neck. Slow dolly in. The three guests stop on the threshold as an audience does."},
         {"id": "OPEN_190", "type": "sound", "text": "[Applause]"},
-        {"id": "OPEN_200", "type": "line", "speaker": "lucia", "emotion": "amused", "gesture": "tilt_head", "text": "Arturo! Who has done this to my husband? There. Was that too much? He likes it too much."},
+        {"id": "OPEN_200", "type": "line", "speaker": "lucia", "emotion": "amused", "gesture": "tilt_head", "text": "Arturo! Who has done this to poor Arturo? There. Was that too much? He likes it too much."},
         {"id": "OPEN_210", "type": "line", "speaker": "enzo", "emotion": "warm", "gesture": "open_hand", "text": "Beautifully staged, as ever. Inspector, the body is yours. You have until midnight."},
         {"id": "OPEN_220", "type": "stage", "text": "First person again. The player walks to the desk. The applause thins out behind them."},
         {"id": "OPEN_230", "type": "caption", "text": "He holds a pose well. He has had seven summers of practice."},
@@ -50,7 +50,7 @@
         {"id": "OPEN_330", "type": "sound", "text": "[A key turns in a lock]"},
         {"id": "OPEN_340", "type": "line", "speaker": "enzo", "emotion": "calm", "gesture": "small_smile", "text": "There. The police will want it as it was. The key stays with me until they ask for it."},
         {"id": "OPEN_350", "type": "line", "speaker": "nico", "emotion": "defensive", "gesture": "half_rise", "text": "What police? There is no telephone. The launch is in Capri with the staff."},
-        {"id": "OPEN_360", "type": "caption", "text": "The radio-telephone in the boathouse raises Capri at the third attempt. The Carabinieri will put out at first light. Ten past six."},
+        {"id": "OPEN_360", "status": "proposed", "type": "caption", "text": "The radio-telephone in the boathouse raises Capri at the third attempt. The Carabinieri will put out at first light. Ten past six."},
         {"id": "OPEN_370", "type": "line", "speaker": "lucia", "emotion": "guarded", "gesture": "glance_terrace", "text": "Madonna. Until dawn, then. I shall wait in the parlor, where there is light."},
         {"id": "OPEN_380", "type": "line", "speaker": "enzo", "emotion": "warm", "gesture": "turn_lighter", "text": "My dear Detective. Arturo dealt you the Inspector tonight, and the poor man has died inside his own game. Play it properly until dawn. He'd have liked that."},
         {"id": "OPEN_390", "type": "caption", "text": "Four guests and a dead host. The staff in Capri. Nobody else on the island."},
@@ -93,7 +93,7 @@
         {"id": "LAST_010", "type": "sound", "text": "[The parlor clock strikes six]"},
         {"id": "LAST_020", "type": "stage", "text": "The parlor in grey light, the lamps still on and no longer needed. Through the terrace doors, far out, a launch."},
         {"id": "LAST_030", "type": "caption", "text": "Six o'clock. There is a launch on the water, and ten minutes of the night left."},
-        {"id": "LAST_040", "type": "line", "speaker": "enzo", "emotion": "calm", "gesture": "turn_lighter", "text": "The Carabinieri are rounding the point, my dear Detective. If you have something to say, say it properly. In front of everyone. That's how Arturo's game ends."}
+        {"id": "LAST_040", "type": "line", "speaker": "enzo", "emotion": "calm", "gesture": "turn_lighter", "text": "The Carabinieri are on the water, my dear Detective. If you have something to say, say it properly. In front of everyone. That's how Arturo's game ends."}
       ]
     },
     {
@@ -241,11 +241,12 @@
         {"id": "DAWN_T30", "type": "card", "for": "THE_TRUTH", "status": "proposed", "text": "Nocturne was presented in Paris in October. Two names appeared on it."},
         {"id": "DAWN_T40", "type": "card", "for": "THE_TRUTH", "text": "Arturo Vale was murdered at his own party eight times. Once, it was solved."},
 
-        {"id": "DAWN_E10", "type": "stage", "for": "ENOUGH", "text": "Enzo walks down the jetty steps between two uniforms, unhurried, as if seeing guests to their boat. He does not look back at the villa."},
+        {"id": "DAWN_E10", "type": "stage", "for": "ENOUGH", "text": "Enzo walks down the jetty steps alone to the waiting launch, unhurried, as if seeing guests to their boat. He does not look back at the villa."},
         {"id": "DAWN_E20", "type": "card", "for": "ENOUGH", "text": "Enzo Rinaldi left the island at ten past six, under arrest, with perfect manners."},
         {"id": "DAWN_E30", "type": "card", "for": "ENOUGH", "requires": ["missing:why"], "text": "The trial will be hard. Nobody has yet told the court why he should have wanted his oldest friend dead."},
         {"id": "DAWN_E31", "type": "card", "for": "ENOUGH", "requires": ["missing:when"], "text": "The trial will be hard. Nobody has yet put him in that room in the dark."},
         {"id": "DAWN_E32", "type": "card", "for": "ENOUGH", "requires": ["missing:how"], "text": "The trial will be hard. Nobody has yet put the scarf in his hands."},
+        {"id": "DAWN_E33", "type": "card", "for": "ENOUGH", "unless": ["missing:why", "missing:when", "missing:how"], "text": "The trial will be hard."},
         {"id": "DAWN_E40", "type": "card", "for": "ENOUGH", "text": "He has engaged the best advocate in Milan."},
 
         {"id": "DAWN_N10", "type": "stage", "for": "NOT_ENOUGH", "text": "The launch leaves again with its statements. Enzo stands at the head of the jetty steps and watches it go, then turns back to the house as its host."},

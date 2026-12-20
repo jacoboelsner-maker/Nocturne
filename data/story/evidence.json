@@ -4,8 +4,8 @@
   "rules": {
     "pages": "For a readable object, pages are shown in order. An Italian page is followed by its English reading (reading: true), the same two-page convention the parlor already uses for C01 and C02.",
     "available": "start | flag:STUDY_OPEN | flag:ASHTRAY | lucia:L1 | lucia:L2 | nico:N1 | nico:N4 | enzo:asked_card | interview:enzo | interview:nico. Flags and layers are the ones in tools/suspect_brain.",
-    "ask": "Each line names one person and a subject. It never names a conclusion. 'anyone' is used only where docs/EVIDENCE.md already does.",
-    "status": "canon = already in CASE.md and EVIDENCE.md. proposed = new dressing that adds no clue; it waits for sign-off (DECISIONS.md P3) and is not loaded unless the build is told to."
+    "ask": "Each line names one person and a subject. It never names a conclusion. 'anyone' is used only where docs/EVIDENCE.md already does. An ask line with requires is shown under the entry only once those tokens hold (has:C06 = that entry is in the notebook), so the notebook never hands the player something a suspect has not yet said.",
+    "status": "canon = already in CASE.md and EVIDENCE.md. proposed = new dressing that adds no clue; it waits for sign-off (DECISIONS.md P3). tools.story.evidence() leaves it out unless asked; the CSVs carry every row with a Status column so the game can filter."
   },
   "items": [
     {
@@ -143,7 +143,10 @@
       "ask": [
         {
           "to": "lucia",
-          "about": "what did Enzo wear at dinner?"
+          "about": "what did Enzo wear at dinner?",
+          "requires": [
+            "has:C06"
+          ]
         }
       ],
       "must_not_say": [
@@ -360,7 +363,7 @@
         {
           "lang": "en",
           "reading": true,
-          "text": "Saturday 18 August.\n\nIn his hand: \"Midnight. The truth.\"\n\nThe programme calls midnight the solution. He wrote a different word."
+          "text": "Saturday 18 August.\n\nIn his hand: \"Midnight. The truth.\""
         }
       ],
       "notebook": "Arturo's calendar for tonight: 'Midnight: the truth.'",
@@ -479,12 +482,15 @@
       "room": "terrace",
       "place": "The same ashtray. Noted when the burnt page is found.",
       "available": "flag:ASHTRAY",
-      "look": "Under the page, paper ash and nothing else. No cigarette end, no match, no tobacco. Nobody has smoked here tonight.",
+      "look": "Under the page, paper ash and nothing else. No cigarette end, no match, no tobacco.",
       "notebook": "No cigarette end in the ashtray.",
       "ask": [
         {
           "to": "enzo",
-          "about": "your cigarette on the terrace"
+          "about": "your cigarette on the terrace",
+          "requires": [
+            "enzo:E1"
+          ]
         }
       ],
       "must_not_say": [
@@ -542,7 +548,10 @@
       "ask": [
         {
           "to": "lucia",
-          "about": "the lighter flare you saw"
+          "about": "the lighter flare you saw",
+          "requires": [
+            "lucia:L3"
+          ]
         }
       ],
       "must_not_say": [

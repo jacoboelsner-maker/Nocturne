@@ -106,7 +106,7 @@ What the player sees when they lift or look at each thing, what the notebook wri
 - **Up close:** Plain black onyx in a thin silver rim. Sober for a white dinner jacket, and very clean.
 
 - **Notebook:** "Enzo wears plain onyx cufflinks."
-- **Ask about:** Lucia: what did Enzo wear at dinner?
+- **Ask about:** Lucia: what did Enzo wear at dinner? *(only if has:C06)*
 
 ### C05 — The red silk scarf
 
@@ -235,8 +235,6 @@ What the player sees when they lift or look at each thing, what the notebook wri
 > Saturday 18 August.
 >
 > In his hand: "Midnight. The truth."
->
-> The programme calls midnight the solution. He wrote a different word.
 
 - **Notebook:** "Arturo's calendar for tonight: 'Midnight: the truth.'"
 - **Ask about:** Anyone: what was Arturo going to say at midnight?
@@ -286,10 +284,10 @@ What the player sees when they lift or look at each thing, what the notebook wri
 
 - **Where:** terrace. The same ashtray. Noted when the burnt page is found.
 - **Available:** flag:ASHTRAY
-- **Up close:** Under the page, paper ash and nothing else. No cigarette end, no match, no tobacco. Nobody has smoked here tonight.
+- **Up close:** Under the page, paper ash and nothing else. No cigarette end, no match, no tobacco.
 
 - **Notebook:** "No cigarette end in the ashtray."
-- **Ask about:** Enzo: your cigarette on the terrace
+- **Ask about:** Enzo: your cigarette on the terrace *(only if enzo:E1)*
 
 ### C13 — Arturo's letter to Lucia
 
@@ -318,7 +316,7 @@ What the player sees when they lift or look at each thing, what the notebook wri
 - **Up close:** A gold Dunhill, engraved, worn bright at the corners from years in one hand. It throws a tall, clean flame. For a moment it lights the whole of his face.
 
 - **Notebook:** "Enzo lights his cigarettes with a gold lighter."
-- **Ask about:** Lucia: the lighter flare you saw
+- **Ask about:** Lucia: the lighter flare you saw *(only if lucia:L3)*
 
 ### C15 — Nico's cufflinks
 
@@ -442,10 +440,10 @@ Scripted, not improvised. The detective never speaks: their thoughts are noteboo
 
 - *Stage: Black. The sea below a cliff, crickets, cutlery, a glass touched with a knife. The dinner is heard and never seen.*
 - Card: Isola di Vale, off Capri / Saturday, 18 August 1962
-- **Arturo**: My friends. For the eighth summer running, I regret to announce that one of you will murder me tonight.
-- Sound: [Laughter at the table]
-- **Arturo**: Do it beautifully. At midnight I shall sit up, take my bow, and tell you who it was.
-- **Arturo**: And you, Inspector. Before the lights go, walk down to the jetty and look at Capri. A detective should see the whole board before the game begins.
+- **Arturo**: My friends. For the eighth summer running, I regret to announce that one of you will murder me tonight. *(PROPOSED)*
+- Sound: [Laughter at the table] *(PROPOSED)*
+- **Arturo**: Do it beautifully. At midnight I shall sit up, take my bow, and tell you who it was. *(PROPOSED)*
+- **Arturo**: And you, Inspector. Before the lights go, walk down to the jetty and look at Capri. A detective should see the whole board before the game begins. *(PROPOSED)*
 - *Stage: Cut to the stone jetty, night. First person. Across the water the lights of Capri. Behind and above, the villa glowing amber on the cliff.*
 - Card: 22:45
 - *Stage: The villa goes dark, all at once. Moonlight only.*
@@ -459,7 +457,7 @@ Scripted, not improvised. The detective never speaks: their thoughts are noteboo
 - Card: 23:00
 - *Stage: The study, by the hall door. The tableau exactly as printed: Arturo Vale slumped across his desk, the red silk scarf at his neck. Slow dolly in. The three guests stop on the threshold as an audience does.*
 - Sound: [Applause]
-- **Lucia** [amused, tilt_head]: Arturo! Who has done this to my husband? There. Was that too much? He likes it too much.
+- **Lucia** [amused, tilt_head]: Arturo! Who has done this to poor Arturo? There. Was that too much? He likes it too much.
 - **Enzo** [warm, open_hand]: Beautifully staged, as ever. Inspector, the body is yours. You have until midnight.
 - *Stage: First person again. The player walks to the desk. The applause thins out behind them.*
 - Caption: He holds a pose well. He has had seven summers of practice.
@@ -475,7 +473,7 @@ Scripted, not improvised. The detective never speaks: their thoughts are noteboo
 - Sound: [A key turns in a lock]
 - **Enzo** [calm, small_smile]: There. The police will want it as it was. The key stays with me until they ask for it.
 - **Nico** [defensive, half_rise]: What police? There is no telephone. The launch is in Capri with the staff.
-- Caption: The radio-telephone in the boathouse raises Capri at the third attempt. The Carabinieri will put out at first light. Ten past six.
+- Caption: The radio-telephone in the boathouse raises Capri at the third attempt. The Carabinieri will put out at first light. Ten past six. *(PROPOSED)*
 - **Lucia** [guarded, glance_terrace]: Madonna. Until dawn, then. I shall wait in the parlor, where there is light.
 - **Enzo** [warm, turn_lighter]: My dear Detective. Arturo dealt you the Inspector tonight, and the poor man has died inside his own game. Play it properly until dawn. He'd have liked that.
 - Caption: Four guests and a dead host. The staff in Capri. Nobody else on the island.
@@ -508,7 +506,7 @@ Scripted, not improvised. The detective never speaks: their thoughts are noteboo
 - Sound: [The parlor clock strikes six]
 - *Stage: The parlor in grey light, the lamps still on and no longer needed. Through the terrace doors, far out, a launch.*
 - Caption: Six o'clock. There is a launch on the water, and ten minutes of the night left.
-- **Enzo** [calm, turn_lighter]: The Carabinieri are rounding the point, my dear Detective. If you have something to say, say it properly. In front of everyone. That's how Arturo's game ends.
+- **Enzo** [calm, turn_lighter]: The Carabinieri are on the water, my dear Detective. If you have something to say, say it properly. In front of everyone. That's how Arturo's game ends.
 
 ### ACCUSATION_GATHER — In front of everyone
 
@@ -619,11 +617,12 @@ Scripted, not improvised. The detective never speaks: their thoughts are noteboo
 - Card: Enzo Rinaldi gave his statement on the jetty, in full, and asked only that the figures be typed correctly. *(ending THE_TRUTH)*
 - Card: Nocturne was presented in Paris in October. Two names appeared on it. *(ending THE_TRUTH; PROPOSED)*
 - Card: Arturo Vale was murdered at his own party eight times. Once, it was solved. *(ending THE_TRUTH)*
-- *Stage: Enzo walks down the jetty steps between two uniforms, unhurried, as if seeing guests to their boat. He does not look back at the villa.* *(ending ENOUGH)*
+- *Stage: Enzo walks down the jetty steps alone to the waiting launch, unhurried, as if seeing guests to their boat. He does not look back at the villa.* *(ending ENOUGH)*
 - Card: Enzo Rinaldi left the island at ten past six, under arrest, with perfect manners. *(ending ENOUGH)*
 - Card: The trial will be hard. Nobody has yet told the court why he should have wanted his oldest friend dead. *(only if missing:why; ending ENOUGH)*
 - Card: The trial will be hard. Nobody has yet put him in that room in the dark. *(only if missing:when; ending ENOUGH)*
 - Card: The trial will be hard. Nobody has yet put the scarf in his hands. *(only if missing:how; ending ENOUGH)*
+- Card: The trial will be hard. *(not if missing:why, missing:when, missing:how; ending ENOUGH)*
 - Card: He has engaged the best advocate in Milan. *(ending ENOUGH)*
 - *Stage: The launch leaves again with its statements. Enzo stands at the head of the jetty steps and watches it go, then turns back to the house as its host.* *(ending NOT_ENOUGH)*
 - Card: The Carabinieri took four statements and nobody else. *(ending NOT_ENOUGH)*

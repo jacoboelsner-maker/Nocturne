@@ -31,6 +31,11 @@ def evidence(include_proposed: bool = False) -> list[dict]:
     return [i for i in load("evidence")["items"] if include_proposed or i["status"] == "canon"]
 
 
+def ask_lines(item: dict, tokens: set[str]) -> list[dict]:
+    """The "Ask about" lines to show under this entry now."""
+    return [a for a in item["ask"] if allowed(a, tokens)]
+
+
 def pages(item: dict) -> list[str]:
     """Page texts in reading order, the list the examine view takes."""
     return [p["text"] for p in item.get("pages", [])]
@@ -89,7 +94,7 @@ def ambient(suspect: str, moment: str, tokens: set[str], clock: str, used: set[s
 
 # -- scenes ----------------------------------------------------------------
 def scene(scene_id: str, tokens: set[str] = frozenset(), ending: str | None = None,
-          include_proposed: bool = True) -> list[dict]:
+          include_proposed: bool = False) -> list[dict]:
     """The beats of one scene that play in this state. `ending` picks the
     block in DAWN_ARRIVAL."""
     sc = next(s for s in load("scenes")["scenes"] if s["id"] == scene_id)
@@ -97,7 +102,7 @@ def scene(scene_id: str, tokens: set[str] = frozenset(), ending: str | None = No
     for b in sc["beats"]:
         if b.get("for") and (ending is None or ending not in b["for"].split(",")):
             continue
-        if b.get("status") == "proposed" and not include_proposed:
+        if b.get("status", sc.get("status")) == "proposed" and not include_proposed:
             continue
         if allowed(b, set(tokens)):
             out.append(b)
@@ -105,7 +110,7 @@ def scene(scene_id: str, tokens: set[str] = frozenset(), ending: str | None = No
 
 
 # -- subtitles -------------------------------------------------------------
-_SENT = re.compile(r'(?<=[.!?…])["”]?\s+')
+_SENT = re.compile(r'(?<=[.!?…])\s+|(?<=[.!?…]["”])\s+')
 
 
 def _wrap(text: str, width: int) -> list[str]:
