@@ -76,7 +76,7 @@ TABS = [
                                ("quality", "Quality"), ("cinematic", "Cinematic"), ("custom", "Custom")], "auto"),
         ("resolution", "Resolution", [("desktop", "Same as the desktop")] + [(r, r.replace("x", " x ")) for r in RESOLUTIONS], "desktop"),
         ("window", "Window", [("fullscreen", "Full screen"), ("borderless", "Borderless"), ("windowed", "Windowed")], "borderless"),
-        ("fps_limit", "Frame rate limit", [("30", "30"), ("60", "60"), ("120", "120"), ("0", "No limit")], "60"),
+        ("fps_limit", "Frame rate limit", [("30", "30"), ("60", "60"), ("120", "120"), ("0", "No limit")], "0"),   # no limit with V-Sync on: frames follow the screen. A 60 limit on a 164 Hz screen judders (Jacob's first hand test)
         ("vsync", "V-Sync", ON_OFF, "on"),
         ("brightness", "Brightness", [(f"{v / 10:.1f}", str(i + 1)) for i, v in enumerate(range(16, 29))], "2.2"),
         ("motion_blur", "Motion blur", ON_OFF, "off"),
@@ -154,6 +154,15 @@ class Settings:
         self.base = "balanced"              # the preset "Custom" was made from: its quality levels still hold
         self.desktop = None                 # (w, h) once the game has told us
         self.pending = None                 # {"key", "back", "until"} while "Keep this?" is up
+        # A function giving more console commands to follow the picture's own: the helper sets it, to keep
+        # the game's textures inside its share of the graphics card while an AI model is loaded beside it (vram.py).
+        self.beside = None
+        # A function giving the primary screen's refresh rate (60, 144, 164...) or None: the helper sets it.
+        # With V-Sync on, "No limit" is sent as no limit: frames already follow the screen they are shown on,
+        # and a limit a shade off that screen's true rate would judder (60 on a 164 Hz screen did, in the
+        # first hand test). With V-Sync off, "No limit" becomes that rate: frames the screen cannot show
+        # only take the graphics card from the suspects' model.
+        self.screen_hz = None
         self.mics = []                      # names of the microphones after Windows' own, told by the ear (tools/suspect_ear)
         # Small facts kept with the settings that are not rows of the screen: whether the microphone check
         # was done, the chosen microphone's name, the player's usual voice level (for tone, never the sound).
@@ -266,11 +275,30 @@ class Settings:
                 out.append(f"sg.{group}Quality {overall}")
             out += [f"sg.GlobalIlluminationQuality {bounce}", f"sg.ReflectionQuality {reflect}",
                     f"sg.TextureQuality {tex}", f"sg.ShadowQuality {shadow}", f"sg.ResolutionQuality {pct}"]
-        out.append(f"t.MaxFPS {v['fps_limit']}")
+        out.append(f"t.MaxFPS {self._fps_cap()}")
         out.append(f"r.VSync {1 if v['vsync'] == 'on' else 0}")
         out.append(f"gamma {v['brightness']}")
         out.append(f"r.MotionBlurQuality {4 if v['motion_blur'] == 'on' else 0}")
+        try:
+            out += [c for c in (self.beside() if self.beside else []) if isinstance(c, str) and "\n" not in c]
+        except Exception:
+            pass                            # a look at the PC that failed must not cost the player their settings
         return out + [c for c in [self._res_cmd()] if c]
+
+    def _fps_cap(self) -> int:
+        """The limit sent to the engine. The player's own choice as it stands. "No limit" with V-Sync
+        on is no limit (the screen sets the pace); with V-Sync off it is the screen's refresh rate
+        when that is known, and 0 (none) when it is not."""
+        limit = int(self.values["fps_limit"])
+        if limit:
+            return limit
+        if self.values["vsync"] == "on":
+            return 0
+        try:
+            hz = self.screen_hz() if self.screen_hz else None
+        except Exception:
+            hz = None
+        return int(hz) if isinstance(hz, (int, float)) and 24 <= hz <= 1000 else 0
 
     def _res_cmd(self) -> str:
         """P-8: never a size the screen cannot show; a saved size that no longer fits starts windowed."""
