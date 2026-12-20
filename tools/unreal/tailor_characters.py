@@ -73,13 +73,21 @@ def flat(v):
     return [v[0] / d, v[1] / d, 0.0] if d > 1e-9 else [0.0, 0.0, 0.0]
 
 
+def level_of(n):
+    # The level part of a direction out of the skin. Where the skin faces nearly straight up or down (the
+    # fork of the legs, under a fold) there is hardly a level part, and the cloth is hardly pushed.
+    d = math.hypot(n[0], n[1])
+    w = min(1.0, d / 0.3)
+    return [n[0] / d * w, n[1] / d * w, 0.0] if d > 1e-9 else [0.0, 0.0, 0.0]
+
+
 def measure(pos, part):
     # The landmarks every outline is drawn from, taken from where the parts of the body are. Heights in cm.
     def of(name, side=None):
         return [pos[i] for i in range(len(pos)) if part[i][0] == name and (side is None or part[i][1] == side)]
     m, missing = {}, [n for n in ('thigh', 'shin', 'foot', 'upperarm', 'forearm', 'torso') if not of(n)]
     if missing:
-        return None, 'no point of the body belongs to %s: the bones are not named as expected (see body.bones)' % ', '.join(missing)
+        return None, 'no point of the body belongs to %s: the bones are not named as expected (their names are under body.<Name>.bones_seen; put a word of the right ones in PARTS)' % ', '.join(missing)
     z = lambda pts: [p[2] for p in pts]
     m['floor'] = min(z(pos))
     m['ankle'] = pct(z(of('foot') + of('toe')), 0.85)
@@ -126,10 +134,12 @@ def cut(piece, pos, nrm, part, m):
     for i, p in enumerate(pos):
         name, side = part[i]
         z, n = p[2], nrm[i]
-        level = flat(n)
+        level = level_of(n)
         lat = sum((p[k] - m['mid'][k]) * m['left'][k] for k in range(3))
         front = sum((p[k] - m['mid'][k]) * m['fwd'][k] for k in range(3))
         push, extra = list(n), [0.0, 0.0, 0.0]
+        # facing the other leg: true on the inside of a thigh or a shin
+        inward = sum(level[k] * m['left'][k] for k in range(3)) * (1.0 if lat >= 0 else -1.0) < 0
         if kind == 'top':
             hem = m['hip'] + piece['hem']
             if name in ('torso', 'pelvis', 'thigh'):
@@ -147,6 +157,10 @@ def cut(piece, pos, nrm, part, m):
                 # a skirted hem stands away from the hip
                 f = piece['flare'] * ramp((m['waist'] - z) / ((m['waist'] - hem) or 1.0))
                 extra = [level[k] * f for k in range(3)]
+            if keep[i] and name == 'thigh' and inward:
+                # A skirt of a jacket hangs between the legs as one cloth: the inside of each thigh is barely
+                # pushed, or the two sides would pass through each other.
+                push, extra = [c * 0.3 for c in n], [0.0, 0.0, 0.0]
         elif kind == 'legs':
             if name in ('thigh', 'shin'):
                 keep[i] = z >= m['ankle'] + piece['ankle']
@@ -157,7 +171,6 @@ def cut(piece, pos, nrm, part, m):
                 # The inside of the leg widens least, or the two legs would run into each other.
                 push = level
                 f = piece.get('flare', 0.0) * ramp((m['knee'] - z) / ((m['knee'] - m['ankle']) or 1.0))
-                inward = sum(level[k] * m['left'][k] for k in range(3)) * (1.0 if lat >= 0 else -1.0) < 0
                 extra = [level[k] * f * (0.25 if inward else 1.0) for k in range(3)]
         elif kind == 'feet':
             if name in ('foot', 'toe'):
@@ -274,9 +287,9 @@ def read_body(name, mesh):
             part.append(('torso', ''))
             unknown += 1
     rep['body'][name] = {'points': len(pos), 'triangles': len(tris), 'bones': len(names), 'points_without_a_bone': unknown,
+                         'bones_seen': sorted(names.values())[:400],
                          'parts': {p: sum(1 for x in part if x[0] == p) for p in sorted(set(x[0] for x in part))}}
     if not names or unknown > len(pos) // 2:
-        rep['body'][name]['bones_seen'] = sorted(names.values())[:60]
         rep['warnings'].append('%s: the body mesh came without usable skin weights (%d bones, %d of %d points without one). No clothes were made'
                                % (name, len(names), unknown, len(pos)))
         return None
@@ -359,7 +372,8 @@ def creators_garment(name, fig, show):
         done.append(n)
     rep['components'][name] = seen
     if show:
-        rep['undone'].append('%s: shown again %s' % (name, done))
+        if UNDO:
+            rep['undone'].append('%s: shown again %s' % (name, done))
     else:
         rep['hidden'][name] = done
     if not show and not done:
@@ -379,12 +393,23 @@ def wear(name, fig, body, piece, path):
     a.attach_to_component(body, unreal.Name(''), snap, snap, keep, False)
     a.set_actor_enable_collision(False)
     mat = cloth(piece['cloth'])
-    for i in range(8):
-        try:
-            comp.set_material(i, mat)
-        except Exception:
-            break
-    how = []
+    try:
+        slots = max(1, int(comp.get_num_materials()))
+    except Exception:
+        slots = 1
+    for i in range(slots):
+        comp.set_material(i, mat)
+    how = ['%d material slot%s' % (slots, '' if slots == 1 else 's')]
+    # The body's helper bones (twists, correctives) are moved by a post-process animation on its mesh: a
+    # piece that plays the idle by itself needs the same, or it would not turn with the forearm.
+    try:
+        post = body.get_editor_property('skeletal_mesh_asset').get_editor_property('post_process_anim_blueprint')
+        if post is not None:
+            mesh.set_editor_property('post_process_anim_blueprint', post)
+            eal.save_asset(path, False)
+            how.append('has the Body\'s post-process animation')
+    except Exception:
+        pass
     # Two ways to move with the body, both asked for: following the Body's pose outright, and playing the
     # Body's own idle from the same moment. If the first does not outlive a saved level the second still holds.
     if call('%s %s follow the body' % (name, piece['name']), lambda: comp.set_leader_pose_component(body))[0]:
@@ -407,28 +432,38 @@ def dress(name):
     if fig is None:
         rep['warnings'].append('%s: no figure MH_%s in the level. Run place_characters.py first' % (name, name))
         return
+    if not dress_figure(name, fig) and not UNDO:
+        # Never half dressed: the pieces of an earlier run are gone, so the Creator's garment shows again.
+        for a in pieces_in_level(name):
+            eas.destroy_actor(a)
+        creators_garment(name, fig, True)
+        rep['warnings'].append('%s: left in the Creator\'s own garment' % name)
+
+
+def dress_figure(name, fig):
+    # True when the person stands fully dressed (or, with UNDO, undressed as asked).
     for a in pieces_in_level(name):
         eas.destroy_actor(a)
     if UNDO:
         creators_garment(name, fig, True)
-        return
+        return True
     body = body_of(fig)
     mesh = body.get_editor_property('skeletal_mesh_asset') if body is not None else None
     if mesh is None:
         rep['warnings'].append('%s: the figure has no Body mesh; nothing was made' % name)
-        return
+        return False
     paths = {p['name']: '%s/%s/SKM_%s_%s' % (CLOTHES_PATH, name, name, p['name']) for p in OUTFIT[name]}
     todo = [p for p in OUTFIT[name] if REMAKE or not eal.does_asset_exist(paths[p['name']])]
     made = rep['made'].setdefault(name, {})
     if todo:
         got = read_body(name, mesh)
         if got is None:
-            return
+            return False
         pos, tris, part = got
         m, why = measure(pos, part)
         if m is None:
             rep['warnings'].append('%s: %s. No clothes were made' % (name, why))
-            return
+            return False
         nrm, how = normals(pos, tris, part)
         nrm = facing_out(pos, nrm, part)
         rep['body'][name].update({'directions': how, 'cm': {k: round(m[k] - m['floor'], 1) for k in ('ankle', 'knee', 'hip', 'waist', 'shoulder', 'neck')}})
@@ -447,11 +482,11 @@ def dress(name):
         ok, how = call('%s wear %s' % (name, piece['name']), lambda: wear(name, fig, body, piece, paths[piece['name']]))
         if ok:
             worn[piece['name']] = how
-    if len(worn) == len(OUTFIT[name]):
-        creators_garment(name, fig, False)
-    else:
-        rep['warnings'].append('%s: not every piece could be worn (%s of %d), so the Creator\'s own garment was left showing'
-                               % (name, sorted(worn), len(OUTFIT[name])))
+    if len(worn) != len(OUTFIT[name]):
+        rep['warnings'].append('%s: not every piece could be made and worn (%s of %d)' % (name, sorted(worn), len(OUTFIT[name])))
+        return False
+    creators_garment(name, fig, False)
+    return True
 
 
 try:

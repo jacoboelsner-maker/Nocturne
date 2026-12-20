@@ -68,7 +68,7 @@ try:
         for a in instances('%s/%s/Clothing' % (BUILT_PATH, who)):
             name = str(a.get_name())
             for part, col in BUILT_CLOTH[who].items():
-                if name.endswith(part):
+                if name.split('_')[-1].lower().startswith(part.lower()):          # ..._Shirt, ..._Short or ..._Shorts
                     for n in BUILT_CLOTH_PARAMS:
                         mel.set_material_instance_vector_parameter_value(a, n, lin(col))
                     mel.update_material_instance(a)

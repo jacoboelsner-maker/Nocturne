@@ -1055,7 +1055,7 @@ def toy_body():
     Returns (positions, bone index of each point, bone names). Z is up, +Y is the front, +X is the left."""
     import math
     pos, bone, names = [], [], ['root', 'pelvis', 'spine_03', 'neck_01', 'head', 'thigh_l', 'calf_l', 'foot_l', 'ball_l',
-                                'thigh_r', 'calf_r', 'foot_r', 'ball_r', 'upperarm_l', 'lowerarm_twist_01_l', 'hand_l',
+                                'thigh_r', 'calf_r', 'foot_r', 'indextoe_01_r', 'upperarm_l', 'lowerarm_twist_01_l', 'hand_l',
                                 'upperarm_r', 'lowerarm_twist_01_r', 'hand_r']
     b = names.index
 
@@ -1067,7 +1067,7 @@ def toy_body():
     for side, sx in (('l', 9.0), ('r', -9.0)):
         for z in range(0, 9, 2):
             ring(sx, 4.0, z, 4.5, 'foot_' + side)
-            ring(sx, 13.0, min(z, 4), 3.5, 'ball_' + side)
+            ring(sx, 13.0, min(z, 4), 3.5, 'ball_l' if side == 'l' else 'indextoe_01_r')     # a toe bone with a finger's word in it
         for z in range(10, 48, 3):
             ring(sx, 0.0, z, 5.0, 'calf_' + side)
         for z in range(48, 90, 3):
@@ -1197,9 +1197,10 @@ def tailor(world, u, hair_on_figure=True):
         def set_editor_property(self, k, v):
             self.props[k] = v
 
+        def get_num_materials(self):
+            return 1
+
         def set_material(self, i, m):
-            if i > 0:
-                raise Exception('one slot')
             self.mats[i] = m
 
         def set_leader_pose_component(self, c):
@@ -1253,7 +1254,10 @@ def test_the_men_get_a_shirt_trousers_an_open_jacket_and_shoes_cut_from_their_ow
     for dm in (jacket, shirt, trousers, shoes):
         assert not kept(dm, toy, 'hand') and not kept(dm, toy, 'head')
     assert not kept(trousers, toy, 'foot') and not kept(trousers, toy, 'spine') and kept(trousers, toy, 'calf') and kept(trousers, toy, 'pelvis')
-    assert kept(shoes, toy, 'ball') and not kept(shoes, toy, 'thigh')
+    assert kept(shoes, toy, 'ball') and kept(shoes, toy, 'indextoe') and not kept(shoes, toy, 'thigh'), 'no bare toe: indextoe is a toe, not a finger'
+    # the skirt of the jacket does not pass through itself between the legs
+    inner = [p for p in kept(jacket, toy, 'thigh_l') if p[0] < 3.0]
+    assert inner and min(p[0] for p in inner) > 0.5
     # the shirt cuff shows below the jacket sleeve, and the shirt has a collar where the jacket has none
     low = lambda dm: min(p[2] for p in kept(dm, toy, 'lowerarm'))
     assert low(shirt) < low(jacket)
@@ -1298,7 +1302,7 @@ def test_made_clothes_hang_on_the_figure_follow_the_body_and_can_be_taken_off():
         c = a.skeletal_mesh_component
         assert a.parent is fig.components[0] and c.leader is fig.components[0] and c.props['animation_data'] == 'the idle'
         assert a.props['collision'] is False and c.mats, 'no cloth stops the detective\'s aim, and every piece has its cloth'
-    assert r['worn']['Nico']['Jacket'] == ['follows the Body', 'plays the Body\'s idle']
+    assert r['worn']['Nico']['Jacket'][-2:] == ['follows the Body', 'plays the Body\'s idle']
     # the Creator's T-shirt is hidden, the hair is not
     parts = {c.n: c.visible for c in fig.components}
     assert parts == {'Body': True, 'Face': True, 'Outfits_DefaultGarment': False, 'Hair': True} and r['hidden']['Nico'] == ['Outfits_DefaultGarment']
@@ -1332,6 +1336,16 @@ def test_the_tailor_says_what_is_missing_and_makes_nothing_by_halves():
     toy3[2][:] = ['b%d' % i for i in range(len(toy3[2]))]
     r = run_tailor(w3, u3)
     assert not written3 and any('bones are not named as expected' in x for x in r['warnings'])
+    assert r['body']['Enzo']['bones_seen'][:2] == ['b0', 'b1'], 'the names are in the report, to mend PARTS from'
+    # a run that fails after a good one does not leave the person in nothing: the old pieces go, the T-shirt returns
+    w4, u4, written4, toy4 = dressed()
+    run_tailor(w4, u4, ONLY='Enzo')
+    enzo = next(a for a in w4.actors if a.label == 'MH_Enzo')
+    assert enzo.components[2].visible is False
+    toy4[2][:] = ['b%d' % i for i in range(len(toy4[2]))]
+    r = run_tailor(w4, u4, ONLY='Enzo')
+    assert enzo.components[2].visible is True and not [a for a in w4.actors if a.label.startswith('Enzo_Clothes_')]
+    assert any('left in the Creator' in x for x in r['warnings'])
     assert next(a for a in w3.actors if a.label == 'MH_Enzo').components[2].visible is True
 
 
@@ -1378,6 +1392,27 @@ def test_a_built_person_who_lost_the_note_is_kept_not_copied_afresh():
     r = run_build(w, u)
     assert mhc(made, 'Nico') is nico and '/Game/Nocturne/Characters/Nico/MHC_Nico_Blank' not in made
     assert r['based']['Nico'] == 'Lorenzo' and any('lost its note' in x for x in r['warnings'])
+
+
+def test_directions_out_of_the_skin_come_from_the_triangles_whichever_way_they_are_wound():
+    from unittest.mock import MagicMock
+    g = dict(V, unreal=MagicMock())
+    exec(compile(read('tools', 'unreal', 'tailor_characters.py').split('# ---------- the engine ----------')[0], 'tailor', 'exec'), g)
+    # a square tube round the Z axis, two triangles a side
+    ring = [(5.0, 5.0), (-5.0, 5.0), (-5.0, -5.0), (5.0, -5.0)]
+    pos = [[x, y, z] for z in (0.0, 10.0) for x, y in ring]
+    part = [('shin', 'l')] * len(pos)
+    tris = []
+    for k in range(4):
+        a, b = k, (k + 1) % 4
+        tris += [(a, b, a + 4), (b, b + 4, a + 4)]
+    for winding in (tris, [(c, b, a) for a, b, c in tris]):
+        nrm, how = g['normals'](pos, winding, part)
+        nrm = g['facing_out'](pos, nrm, part)
+        assert how == 'from the triangles'
+        assert all(n[0] * p[0] + n[1] * p[1] > 0 for n, p in zip(nrm, pos)), 'out of the tube, not into it'
+    # skin that faces straight up is hardly pushed sideways
+    assert g['level_of']([0.0, 0.03, 1.0])[1] < 0.2 and abs(g['level_of']([0.0, 1.0, 0.0])[1] - 1.0) < 1e-9
 
 if __name__ == '__main__':
     fails = 0

@@ -302,7 +302,7 @@ BUILT_PATH = CHAR_PATH + '/Built'
 # ---------- colours on the built figures (recolour_built.py) ----------
 # The Creator offered no colour parameters on this PC, before or after a build (2026-12-20), so the colours
 # are set on the material instances the build writes, and again after every build. A hair number is found
-# by how its name ENDS or BEGINS, never by a word inside it: "MelaninVariation" and "WhiteMelinin" are other
+# by how its name ends, or by its whole name, never by a word inside it: "MelaninVariation" and "WhiteMelinin" are other
 # things and are left alone. Values are (melanin, redness, white).
 BUILT_HAIR = {'Lucia': (0.88, 0.22, 0.0), 'Nico': (0.98, 0.08, 0.0), 'Enzo': (0.12, 0.0, 1.0)}
 BUILT_HAIR_ENDS = {'melanin': 0, 'redness': 1}                 # the name ends with the word
@@ -345,11 +345,11 @@ OUTFIT = {
 # cloth: (colour, roughness). Red is on Lucia's lips and nowhere else.
 CLOTHS = {'ShirtWhite': ('#F4F1EA', 0.7), 'JacketWhite': ('#F1ECE0', 0.82), 'Black': ('#0C0C0E', 0.75), 'ShoeBlack': ('#08080A', 0.2),
           'Midnight': (MIDNIGHT_BLUE, 0.45), 'MidnightSatin': (MIDNIGHT_BLUE, 0.25)}
-# Which part of the body a bone belongs to, by words in its name, first match wins (fingers before hands,
-# toes before feet). A bone that fits nothing is torso.
+# Which part of the body a bone belongs to, by words in its name, first match wins (toes before fingers,
+# fingers before hands, toes before feet). A bone that fits nothing is torso.
 PARTS = [
+    ('toe', ('ball', 'toe')),                 # before hand: a MetaHuman foot has bones named indextoe, ringtoe
     ('hand', ('hand', 'thumb', 'index', 'middle', 'ring', 'pinky', 'metacarpal', 'wrist')),
-    ('toe', ('ball', 'toe')),
     ('foot', ('foot', 'ankle')),
     ('shin', ('calf', 'knee', 'shin')),
     ('thigh', ('thigh',)),

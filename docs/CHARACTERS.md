@@ -12,7 +12,7 @@ textures, use Download Texture Sources" (`has_high_resolution_textures` is false
 note that textures had come back was wrong). That download from Epic waits on Jacob's yes. Nobody is built
 or placed, so the game still shows mannequins. From the cloud: the scripts follow Epic's Python reference
 for 5.9 and the 19 example scripts Epic ships with the engine (read from the PC's copy; section 7), and are
-proven only by a dry run against a stand-in shaped like them (`tests/characters/test_characters.py`, 39
+proven only by a dry run against a stand-in shaped like them (`tests/characters/test_characters.py`, 40
 checks). No face, groom or garment has been seen from here.
 
 **First PC run of these scripts (2026-12-20, 22:50 UTC).** Bases Vivian, Lorenzo and Walter were copied;
@@ -550,7 +550,10 @@ proven on a toy body in the tests only.
 2. Read the report. `body.Nico.parts` must show points in every part (thigh, shin, foot, upperarm,
    forearm, torso, pelvis, neck); `body.Nico.cm` are the heights it measured (ankle near 8, knee near
    48, hip near 90, shoulder near 140 for a man of 174 cm): if they are far off, the bones were not
-   told apart and `PARTS` needs a word from `body.bones_seen`. `made` lists a mesh per piece, `worn` says
+   told apart and `PARTS` needs a word from `body.Nico.bones_seen`. Torso and pelvis should hold
+   thousands of points: a few hundred means the build removed the skin under the T-shirt, and the shirt
+   and trousers will have holes (say so; the clothes must then be cut from the Creator's exported body,
+   `Characters/Trial/Geometry`). `made` lists a mesh per piece, `worn` says
    how each follows the body, `hidden` names the Creator's garment parts it hid, `components` lists every
    part of the figure (put a word of the T-shirt's part in `GARMENT_WORDS` if it was not hidden).
 3. Look at him from the front, the side and behind, and in his interview. Likely corrections, all in
@@ -564,7 +567,9 @@ proven on a toy body in the tests only.
    they stand still or drift after the restart, report that; the fix is one node in the figure's
    Blueprint and is not written yet.
 5. `ONLY='Enzo'`, then `ONLY='Lucia'`. For Lucia check that the trouser legs do not run into each other
-   at the hem (`flare`), and that the tunic clears the hip.
+   at the hem (`flare`), and that the tunic clears the hip. For all three look between the legs from the
+   front: the skirt of a jacket or tunic must not pass through itself there.
+   A run that cannot finish a person takes their made pieces off and shows the Creator's garment again.
 6. Then jewellery (step 9): the cufflinks now have a cuff to sit on.
 
 `UNDO=True` takes the made clothes off and shows the Creator's garment again. `REMAKE=False` dresses the
