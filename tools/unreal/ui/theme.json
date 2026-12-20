@@ -1,0 +1,416 @@
+{
+ "canvas": [
+  1920,
+  1080
+ ],
+ "colors": {
+  "night": "#0E1A3A",
+  "sea": "#14325C",
+  "amber": "#F2A33A",
+  "candle": "#FFC872",
+  "lemon": "#E8C547",
+  "red": "#C2375B",
+  "stone": "#E9DCC3",
+  "shadow": "#1A1420",
+  "ink": "#141A33",
+  "paper": "#F1E7D2",
+  "paper2": "#E6D9BE",
+  "paperlit": "#FFF8E6",
+  "leather": "#3A2417",
+  "ivory": "#F6F0E4",
+  "dim": "#F6F0E49E",
+  "faint": "#F6F0E466",
+  "rule": "#F2A33A8C",
+  "inkdim": "#5B607A",
+  "inkrule": "#141A3359",
+  "green": "#2D5A3A",
+  "shade": "#0A0A16B8",
+  "shade_light": "#0A0A1680",
+  "floor": "#0A0A16F5",
+  "clear": "#00000000",
+  "photo_lucia": "#3A2530",
+  "photo_nico": "#2C2A3A",
+  "photo_enzo": "#3A2A22"
+ },
+ "fonts": {
+  "Jost": "Jost-Regular.ttf",
+  "JostMedium": "Jost-Medium.ttf",
+  "JostLight": "Jost-Light.ttf",
+  "Bodoni": "BodoniModa-Medium.ttf",
+  "BodoniItalic": "BodoniModa-Italic.ttf",
+  "Elite": "SpecialElite-Regular.ttf",
+  "Hand": "HomemadeApple-Regular.ttf"
+ },
+ "font_dir": "/Game/Nocturne/UI/Fonts",
+ "px_to_size": 0.75,
+ "text": {
+  "title": {
+   "font": "Bodoni",
+   "px": 168,
+   "color": "ivory",
+   "spacing": 200
+  },
+  "h1": {
+   "font": "Bodoni",
+   "px": 64,
+   "color": "ivory"
+  },
+  "h2": {
+   "font": "Bodoni",
+   "px": 48,
+   "color": "ivory"
+  },
+  "end": {
+   "font": "Bodoni",
+   "px": 112,
+   "color": "ivory",
+   "spacing": 60
+  },
+  "italic": {
+   "font": "BodoniItalic",
+   "px": 29,
+   "color": "ivory"
+  },
+  "reveal": {
+   "font": "BodoniItalic",
+   "px": 30,
+   "color": "candle"
+  },
+  "caps": {
+   "font": "JostMedium",
+   "px": 16,
+   "color": "amber",
+   "spacing": 280,
+   "upper": true
+  },
+  "capsdim": {
+   "font": "JostMedium",
+   "px": 15,
+   "color": "dim",
+   "spacing": 200,
+   "upper": true
+  },
+  "menu": {
+   "font": "Jost",
+   "px": 27,
+   "color": "ivory",
+   "spacing": 160,
+   "upper": true
+  },
+  "body": {
+   "font": "Jost",
+   "px": 21,
+   "color": "dim"
+  },
+  "small": {
+   "font": "Jost",
+   "px": 16,
+   "color": "dim"
+  },
+  "subtitle": {
+   "font": "JostMedium",
+   "px": 36,
+   "color": "ivory",
+   "shadow": true
+  },
+  "name": {
+   "font": "JostMedium",
+   "px": 18,
+   "color": "amber",
+   "spacing": 280,
+   "upper": true
+  },
+  "input": {
+   "font": "Jost",
+   "px": 26,
+   "color": "ivory"
+  },
+  "you": {
+   "font": "Jost",
+   "px": 22,
+   "color": "dim"
+  },
+  "prompt": {
+   "font": "Jost",
+   "px": 21,
+   "color": "ivory",
+   "spacing": 100,
+   "shadow": true
+  },
+  "btn": {
+   "font": "JostMedium",
+   "px": 17,
+   "color": "ivory",
+   "spacing": 200,
+   "upper": true
+  },
+  "btn_dark": {
+   "font": "JostMedium",
+   "px": 17,
+   "color": "ink",
+   "spacing": 200,
+   "upper": true
+  },
+  "btn_quiet": {
+   "font": "JostMedium",
+   "px": 15,
+   "color": "dim",
+   "spacing": 200,
+   "upper": true
+  },
+  "btn_tab": {
+   "font": "JostMedium",
+   "px": 13,
+   "color": "ink",
+   "spacing": 180,
+   "upper": true
+  },
+  "btn_tabred": {
+   "font": "JostMedium",
+   "px": 13,
+   "color": "red",
+   "spacing": 180,
+   "upper": true
+  },
+  "p_h": {
+   "font": "Bodoni",
+   "px": 46,
+   "color": "ink"
+  },
+  "p_h3": {
+   "font": "Bodoni",
+   "px": 34,
+   "color": "ink"
+  },
+  "p_body": {
+   "font": "Jost",
+   "px": 21,
+   "color": "ink"
+  },
+  "p_small": {
+   "font": "Jost",
+   "px": 15,
+   "color": "inkdim"
+  },
+  "p_caps": {
+   "font": "JostMedium",
+   "px": 13,
+   "color": "inkdim",
+   "spacing": 220,
+   "upper": true
+  },
+  "p_capsred": {
+   "font": "JostMedium",
+   "px": 12,
+   "color": "red",
+   "spacing": 220,
+   "upper": true
+  },
+  "p_name": {
+   "font": "JostMedium",
+   "px": 26,
+   "color": "ink"
+  },
+  "p_status": {
+   "font": "Elite",
+   "px": 18,
+   "color": "green"
+  },
+  "type": {
+   "font": "Elite",
+   "px": 19,
+   "color": "ink"
+  },
+  "type_big": {
+   "font": "Elite",
+   "px": 23,
+   "color": "ink"
+  },
+  "type_dim": {
+   "font": "Elite",
+   "px": 19,
+   "color": "inkdim"
+  },
+  "hand": {
+   "font": "Hand",
+   "px": 25,
+   "color": "red"
+  },
+  "p_accuse": {
+   "font": "Bodoni",
+   "px": 38,
+   "color": "ink"
+  }
+ },
+ "buttons": {
+  "plain": {
+   "fill": "#0E1A3A8C",
+   "hover": "#14325CCC",
+   "line": "rule",
+   "w": 1,
+   "text": "btn",
+   "pad": [
+    30,
+    16,
+    30,
+    16
+   ]
+  },
+  "primary": {
+   "fill": "amber",
+   "hover": "candle",
+   "line": "amber",
+   "w": 1,
+   "text": "btn_dark",
+   "pad": [
+    30,
+    16,
+    30,
+    16
+   ]
+  },
+  "danger": {
+   "fill": "red",
+   "hover": "#D64A6E",
+   "line": "red",
+   "w": 1,
+   "text": "btn",
+   "pad": [
+    30,
+    16,
+    30,
+    16
+   ]
+  },
+  "quiet": {
+   "fill": "clear",
+   "hover": "#F6F0E41A",
+   "line": "clear",
+   "w": 0,
+   "text": "btn_quiet",
+   "pad": [
+    12,
+    10,
+    12,
+    10
+   ]
+  },
+  "menu": {
+   "fill": "clear",
+   "hover": "#F2A33A26",
+   "line": "clear",
+   "w": 0,
+   "text": "menu",
+   "pad": [
+    0,
+    12,
+    40,
+    12
+   ]
+  },
+  "paper": {
+   "fill": "paper",
+   "hover": "paperlit",
+   "line": "ink",
+   "w": 1,
+   "text": "btn_dark",
+   "pad": [
+    22,
+    12,
+    22,
+    12
+   ]
+  },
+  "paper_primary": {
+   "fill": "amber",
+   "hover": "candle",
+   "line": "ink",
+   "w": 1,
+   "text": "btn_dark",
+   "pad": [
+    22,
+    12,
+    22,
+    12
+   ]
+  },
+  "paper_quiet": {
+   "fill": "clear",
+   "hover": "#141A331A",
+   "line": "clear",
+   "w": 0,
+   "text": "p_small",
+   "pad": [
+    10,
+    8,
+    10,
+    8
+   ]
+  },
+  "tab": {
+   "fill": "paper2",
+   "hover": "paper",
+   "line": "clear",
+   "w": 0,
+   "text": "btn_tab",
+   "pad": [
+    16,
+    9,
+    16,
+    9
+   ]
+  },
+  "tabred": {
+   "fill": "paper2",
+   "hover": "paper",
+   "line": "clear",
+   "w": 0,
+   "text": "btn_tabred",
+   "pad": [
+    16,
+    9,
+    16,
+    9
+   ]
+  },
+  "service": {
+   "fill": "clear",
+   "hover": "paperlit",
+   "line": "inkrule",
+   "w": 1,
+   "text": "p_name",
+   "pad": [
+    20,
+    18,
+    20,
+    16
+   ]
+  },
+  "row": {
+   "fill": "clear",
+   "hover": "#F2A33A38",
+   "line": "clear",
+   "w": 0,
+   "text": "type",
+   "pad": [
+    10,
+    8,
+    10,
+    6
+   ]
+  },
+  "photo": {
+   "fill": "paper",
+   "hover": "paperlit",
+   "line": "clear",
+   "w": 0,
+   "text": "p_h3",
+   "pad": [
+    16,
+    16,
+    16,
+    22
+   ]
+  }
+ }
+}
