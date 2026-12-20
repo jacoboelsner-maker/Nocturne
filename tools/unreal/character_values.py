@@ -225,7 +225,7 @@ FACE = {
 # measurement's own least (0.0) and most (1.0), so no unit has to be known. The script's own body is
 # checked against the person's height in the table above by the tests.
 BODY = {
-    'Lucia': {'height': 166, 'shape': {'bust': 0.62, 'waist': 0.32, 'hip': 0.6}},
+    'Lucia': {'height': 166, 'shape': {'bust': 0.5, 'waist': 0.2, 'hip': 0.32}},
     'Nico': {'height': 174, 'shape': {'chest': 0.3, 'waist': 0.28, 'shoulder': 0.35}},
     'Enzo': {'height': 180, 'shape': {'chest': 0.4, 'waist': 0.38}},
     'Arturo': {'height': 176, 'shape': {'chest': 0.7, 'waist': 0.8, 'neck': 0.8}},
