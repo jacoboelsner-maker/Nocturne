@@ -45,6 +45,7 @@ Status: `todo` · `doing` · `review` · `done` · `blocked`. Each task gets a b
 | M4-P5 | Player's own AI key (D13): Claude, OpenAI, Grok and Gemini providers (cheap model by default, on-device fallback when no key) with streaming, plain-language errors, Windows key storage, Settings endpoints, cost estimate; spec for the first-launch prompt and Settings screen | gameplay-engineer (cloud thread) | review | `tools/suspect_brain/providers/`, `player_ai.py`, `keystore.py`, `docs/AI_KEY_SETUP.md`; 57 tests against stand-in services pass; reviewer: approve with fixes, applied; no real key used yet, so not done until M4-P6 |
 | M4-P6 | First live run on a real key: the checks in `docs/AI_KEY_SETUP.md` section 8, then the interrogation suite on both models of each service | qa-agent | todo | Needs a key from Jacob for at least one service; a free Gemini key would do for a first run |
 | M4-P7 | Build the first-launch key prompt and the Settings panel in Unreal to the spec | gameplay-engineer | todo | After M4-P6 |
+| M4-P9 | The people's look: MetaHuman spec for Lucia, Nico, Enzo and Arturo's body, wardrobe from free pieces, pearl earrings and cufflinks as made pieces (`docs/CHARACTERS.md`) | art-agent (cloud thread) | review | `tools/unreal/character_values.py`, `probe_metahuman.py`, `build_characters.py`, `dress_characters.py`; 13 dry-run checks pass; **nothing made in MetaHuman Creator yet**, so not done. Needs Core Data and the editor signed in to MetaHuman (Jacob) |
 
 ## M5 groundwork (outside the editor, done in parallel with M3)
 
