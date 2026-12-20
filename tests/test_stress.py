@@ -663,13 +663,17 @@ class JudgeFairness(unittest.TestCase):
         texts = [(a, k, t) for a, k, t, _, _ in fairness.REASONABLE] + [("enzo", "full", t) for _, t in fairness.HONEST]
         texts += [(a, k, t) for _, k, a, _, t, _ in prepared.GAMING]
         failed = lifted = 0
+        tried = set()
         for accused, kind, text in texts:
             best = fairness.notebook(kind, MockProvider()).accuse(accused, text)
             rules = {p for p, r in best["pillars"].items() if r["route"]}
             lifted += best["outcome"] == "truth"
-            for judge in [standins.ChaosProvider(seed) for seed in range(5)] + [LeakyMockProvider()]:
+            # Twenty-four seeds: the first five only ever draw two of the seven ways to
+            # misbehave, and none of them fails twice.
+            for judge in [standins.ChaosProvider(seed) for seed in range(24)] + [LeakyMockProvider()]:
                 e = fairness.notebook(kind, judge)
                 v = e.accuse(accused, text)
+                tried.update(getattr(judge, "log", []))
                 where = f"{type(judge).__name__} {getattr(judge, 'log', '')}: {text[:70]}"
                 self.assertLessEqual(order.index(v["outcome"]), order.index(best["outcome"]), where)
                 self.assertLessEqual({p for p, r in v["pillars"].items() if r["met"]}, rules, where)
@@ -682,6 +686,7 @@ class JudgeFairness(unittest.TestCase):
         # The test means nothing unless judges really failed and the best ending was really there to steal.
         self.assertGreater(failed, 20)
         self.assertGreater(lifted, 15)
+        self.assertEqual(tried, {"judge:" + k for k in ("honest", "round", "garbage", "empty", "wrong_shape", "error", "invented_quotes")})
 
     def test_true_facts_and_a_wrong_name_is_final_and_says_so(self):
         for accused, kind, text, want, _ in fairness.REASONABLE:
