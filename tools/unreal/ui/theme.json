@@ -233,8 +233,37 @@
   },
   "hand": {
    "font": "Hand",
-   "px": 25,
+   "px": 21,
    "color": "red"
+  },
+  "note": {
+   "font": "Elite",
+   "px": 20,
+   "color": "candle",
+   "shadow": true
+  },
+  "hint": {
+   "font": "Jost",
+   "px": 15,
+   "color": "faint",
+   "spacing": 60
+  },
+  "p_italic": {
+   "font": "BodoniItalic",
+   "px": 26,
+   "color": "ink"
+  },
+  "p_chosen": {
+   "font": "Bodoni",
+   "px": 34,
+   "color": "red"
+  },
+  "btn_light": {
+   "font": "JostMedium",
+   "px": 17,
+   "color": "ivory",
+   "spacing": 200,
+   "upper": true
   },
   "p_accuse": {
    "font": "Bodoni",
@@ -345,6 +374,19 @@
     8,
     10,
     8
+   ]
+  },
+  "paper_danger": {
+   "fill": "red",
+   "hover": "#D64A6E",
+   "line": "red",
+   "w": 1,
+   "text": "btn_light",
+   "pad": [
+    22,
+    12,
+    22,
+    12
    ]
   },
   "tab": {

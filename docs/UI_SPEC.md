@@ -1,0 +1,201 @@
+# UI_SPEC.md: the screens of the core loop
+
+What the player sees and presses at each step of Talk, Gather, Connect, Reveal and Accuse, plus the title, pause and AI key screens. Nothing here adds a feature: every screen is one step of the loop or a door to it.
+
+- **Pictures:** `docs/ui/mockups.html` (open it in a browser) and the same 18 frames as images in `docs/ui/shots/`. Backgrounds and faces in them are drawn stand-ins.
+- **The look as data:** `tools/unreal/ui/layout.py` writes `theme.json` (colours, fonts, type sizes, button kinds), `restyle.json` (how each existing screen changes) and `screens.json` (the new title and pause screens).
+- **Spoilers:** the notebook, connection and ending sections quote the case.
+
+**Status, plainly.** The session on Jacob's PC has built working interview, key, notebook (with connect and show-to-suspect) and accusation screens, in plain placeholder styling. This work restyles those screens in place and adds a title and a pause menu. The scripts have been run only against a stand-in editor in tests. **Nothing here has been run in Unreal yet**, and the graphs for the two new screens have not been compiled. Section 8 says what is in the game after the scripts run and what is still only a design.
+
+## 1. Rules for every screen
+
+1. One level deep. No screen opens a second menu on top of itself, except the AI service card when the service fails.
+2. The suspect's face is never covered while they speak. Interview text sits on the lowest third.
+3. The player never types a note and is never shown an objective, a marker, a score or a clock. Time is the parlor clock's chime (STYLE.md section 7).
+4. A wrong guess costs nothing and explains nothing: a pair that does not connect, or a note that does not break a story, gets one plain line.
+5. Nothing on screen says which clue matters. "Ask about" lines name a person and a subject, never a conclusion (EVIDENCE.md rule 2).
+6. Red (`#C2375B`) appears in the UI only for the accusation and for a contradiction the player has found. STYLE.md keeps red for danger and desire. Buttons that confirm ordinary things are lamp amber. This differs from AI_KEY_SETUP.md, which asked for a red primary button and red error text on the key screen: the key screen's button is amber and its errors are ink on ivory with the title in bold.
+7. Every word a player reads is in `layout.py` or comes from the suspect brain, so it can be proofread in two places.
+
+## 2. Type and colour
+
+| Use | Font | Notes |
+|---|---|---|
+| Titles, ending cards, headings on paper | Bodoni Moda Medium | An Italian didone, as on a 1962 film's titles |
+| Reveal line, ending text | Bodoni Moda Italic | |
+| Everything else in the UI, subtitles | Jost (Light, Regular, Medium) | The 1960s grotesque STYLE.md asks for. Labels are small capitals, widely spaced |
+| Notebook lines, slips, typed boxes | Special Elite | A worn typewriter face |
+| The detective's own conclusions | Homemade Apple | Handwriting: only for lines made by connecting two others |
+
+All four are free to ship in a game: Jost and Bodoni Moda under the SIL Open Font License, Special Elite and Homemade Apple under Apache 2.0. The font files and their licence texts are in `art/fonts/`. Jost and Bodoni Moda were cut to fixed weights from their variable files, because Unreal does not pick weights from a variable font. This settles the "license to be confirmed" note in STYLE.md section 9; the choice of faces is proposal P4.
+
+Colours are STYLE.md's Look A palette, with three paper tones (`#F1E7D2`, `#E6D9BE`, `#FFF8E6`), ink (`#141A33`) and ivory text (`#F6F0E4`). Sizes are set for 1920 by 1080 and scale with the window.
+
+## 3. Keys
+
+| Where | Key | Does |
+|---|---|---|
+| Walking | E | Speak to a suspect, or examine an object (the game's Interact action) |
+| Walking | Tab | Open or close the notebook |
+| Walking | Esc, or P | Pause. In the editor's Play mode Esc also stops play, so P is the one to test with |
+| Walking | F2 | The AI key screen (kept from M4; the title and pause menus also open it) |
+| Interview | Enter | Ask what is typed |
+| Interview | Esc | Leave the conversation |
+| Any menu | Mouse, or Tab and Enter | Choose |
+
+In an interview the keyboard belongs to the question line, so Notebook and Leave are also buttons.
+
+## 4. The screens and their states
+
+### 4.1 Title (frame 01) — new, `WBP_Title`
+Shown over the live parlor when the game starts. "Capri · 18 August 1962", NOCTURNE, three choices.
+
+| State | What shows |
+|---|---|
+| Key saved | "AI service" is followed by the service in use |
+| No key | "AI service  no key yet". Begin still works |
+| The AI helper is not running | "AI service  the AI helper is not running" |
+
+- **Begin the night:** the title goes away and the player is standing in the parlor. If no key is saved, the key screen opens first (AI_KEY_SETUP.md section 1). It can be closed without a key.
+- **AI service:** opens the key screen over the title. Closing it returns to the title.
+- **Leave:** quits.
+- There is no Continue. The game cannot save yet; see section 7.
+
+### 4.2 AI key (frame 02) — exists, restyled
+An ivory card on the dimmed villa. Today's working screen has a drop-down for the service, one hidden key box, "Test and save" and "Close"; it tests a key before saving and shows the result on one status line.
+
+| State | Status line |
+|---|---|
+| Empty box, Save pressed | "Paste your key into the box first." |
+| Testing | "Testing the key. This takes a few seconds..." |
+| Works | "The key works. Saved. First word in N ms." and the box clears |
+| Refused | The title and sentence from AI_KEY_SETUP.md section 4, for example "Wrong service for this key" |
+| Helper not running | "The suspects' AI helper is not running on this PC, so the key could not be tested." |
+
+**Target (frame 02), not built:** four service cards with maker, cost per play-through and a "Free" tag on Gemini; the two-model choice; a separate "Test connection"; "Remove this key"; "Where do I get a key?". The data for all of it is served by the new routes in section 6, so the PC session only has to lay the widgets out.
+
+### 4.3 Walking (frame 18) — target, not built
+A 6-pixel dot for aim. One line near the bottom when something within reach can be spoken to or examined ("E  Speak to Enzo Rinaldi"). Three teaching lines, each shown once: "E  Speak or examine", "Tab  Notebook", and in the first interview "Enter to ask. Esc to leave." (that last one is the interview's hint line and exists today). A new notebook line is named at the top right for six seconds; that exists today.
+
+### 4.4 Interview (frames 03 to 08) — exists, restyled
+After the restyle: no box. A low shade across the bottom third; the suspect's name in spaced amber capitals; their words as a centred subtitle; under it one line to type on; a hint; Notebook and Leave.
+
+| State | What the player sees | In the game after the scripts |
+|---|---|---|
+| Your turn | The last answer stays up. The cursor is on the question line | Yes |
+| Sent, before the first word | The face reacts at once. The subtitle shows "..." | Yes |
+| Answer arriving | Sentences are added as they are checked and spoken | Yes |
+| Something worth keeping | "Notebook: <title>" above the name, in typewriter face | Yes |
+| A question typed while they speak | It is kept on the line and nothing is sent until they finish | Yes (M4) |
+| Showing a note | Notebook, pick one line, "Show this to the suspect". The notebook closes and the suspect answers "What do you say to this?" with that line in front of them | Yes (M5-05) |
+| The service fails | The title and sentence replace the subtitle | Yes, as plain text |
+| Leave | Esc or the Leave button. The camera returns to the player | Yes |
+
+**Target, not built:** the newest sentence in candle colour for a moment and at most three lines on screen (frame 05); the player's own sent line greyed on the left while they wait (frame 04); a tray that lays the notebook lines along the bottom so the face stays in view while choosing, with lines already shown to this suspect dimmed, and the chosen line clipped beside the question line so the player can say their own words with it (frames 06 and 07; `/bp/shown` serves the dimming); a one-line italic reveal at the top when a room opens (frame 07); the failure as a small ivory card with "Try again" and "AI service" buttons (frame 08).
+
+### 4.5 Notebook (frames 09 to 11) — exists, restyled
+After the restyle: an ivory page with a leather edge down the right side of the screen, so the room or the suspect stays in view. Title, one instruction line, the lines as typewritten rows, a result line in handwriting, and three buttons.
+
+| State | What the player sees |
+|---|---|
+| Empty | "Nothing yet. What the suspects tell you, and what you examine, is written here." |
+| One line picked | The row is amber. "Show this to the suspect" lights up during an interview |
+| Two lines picked | Both amber. "Connect these two" lights up |
+| A third pick | Replaces nothing: picking a picked row lets it go |
+| Connected | In red handwriting: "New in the notebook: <title>". Both picks clear and the new line appears in the list |
+| Not connected | "Those two lines do not connect." Nothing else |
+| Accuse | Lit only outside an interview. Opens the accusation |
+
+**Target (frames 09 to 11), not built:** an open two-page book. Index tabs file the lines under Everything, Lucia, Nico, Enzo, The villa and My reasoning. The left page lists title and source; the right page shows the chosen line in full, the suspect's own words, and "Ask about" lines. Lifting a line and dropping it on another (or Enter on each) tries the pair; a contradiction is written in red handwriting and a deduction in blue ink. `/bp/entries` serves the tab, the source line, the quote and the "Ask about" lines for every row.
+
+### 4.6 Accusation (frames 12 to 14) — exists, restyled
+After the restyle: one ivory page on a nearly black screen. "Who killed Arturo Vale?", three name buttons, "You name Enzo Rinaldi." in red, a typewriter box for how, when and why, a red "Say it in front of everyone" and a quiet "Not yet".
+
+| State | What the player sees |
+|---|---|
+| No one named, Submit pressed | "Name one of the three first." |
+| Too little said | "Not yet: say how, when and why". Not counted as an attempt |
+| Judging | "..." |
+| Verdict | The ending's title and text on the same page (4.7) |
+| Not enough, first time | "You may make your case once more before dawn." The page stays usable |
+| Any other verdict | "The case is closed." The names and the submit button go dead |
+| The judge cannot be reached | "Not yet: <the service's sentence>". Not counted as an attempt |
+
+The page never shows which parts of the reasoning counted.
+
+**Target (frames 12 to 14), not built:** three steps on three screens. Who, as three photographs on the table; why, as a page with a 2,000-character count and notebook lines that can be clipped to it (the brain already accepts attached lines; the game does not send them yet); and one confirmation, "Say it in front of everyone. Once said, it cannot be unsaid.", then "The room is very quiet." while the judgment is made.
+
+### 4.7 Endings (frames 15 and 16) — exist as text on the accusation page
+Five cards: The truth, Enough, Not enough, and The wrong person twice. The words come from the brain (`bridge.ENDINGS`, first wording by the director). The restyle sets the title in Bodoni and the text in Bodoni Italic.
+
+**Target, not built:** each ending as its own full-screen card over the gathering scene, with "Fine" beneath, "Try once more" only after a first Not enough, and "Return to the title".
+
+### 4.8 Pause (frame 17) — new, `WBP_Pause`
+Esc or P while walking. The villa blurs and dims. Back to the villa, Notebook, AI service, Return to the title. "Return to the title" reloads the level, which starts a new game: there is no save to lose yet, and no confirmation.
+
+## 5. What the restyle changes, screen by screen
+
+All of it is in `restyle.json`, keyed by the widget names the PC session's scripts gave. Nothing is created or deleted.
+
+| Screen | Change |
+|---|---|
+| `WBP_Interview` | The box becomes a full-width low shade. Name, subtitle and hint centred. Question line with no box. Buttons become quiet text |
+| `WBP_KeySetup` | Dark panel becomes an ivory card, 980 by 640. Bodoni heading, ink text, amber "Test and save" |
+| `WBP_Notebook` | Ivory page with a leather edge, 640 wide, down the right side. Typewriter rows. Result line in red handwriting. Amber "Connect these two", red "Accuse" |
+| `WBP_NoteRow` | Label in small capitals, text in typewriter. The row button itself is left alone, because the notebook's graph colours a picked row through it |
+| `WBP_Accuse` | Ivory page, 1040 by 800. Typewriter reason box, 250 high. Red "Say it in front of everyone". Verdict in end-title type |
+
+## 6. Routes added to the suspect brain's plain-text door
+
+In `tools/suspect_brain/bridge_ui.py`, served by `server.py`. Same format as `bridge.py`. They add to the PC session's routes and replace none.
+
+| Route | Answers |
+|---|---|
+| `GET /bp/entries?game=` | Every notebook line with its index tab, source line, the suspect's words and "Ask about" lines |
+| `GET /bp/shown?game=&suspect=` | The lines this suspect has already been shown |
+| `GET /bp/case?game=` | Attempts made, whether the case is closed, the last ending |
+| `GET /bp/services` | Each service with maker, saved-key hint, chosen model, both models' names and cost per play-through, and whether it has a free allowance |
+| `POST /bp/test?service=&model=` | Tests a typed key, or the saved one, without saving |
+| `POST /bp/select?service=&model=`, `POST /bp/forget?service=` | Change service or model; remove a key |
+
+"Ask about" lines live in `tools/suspect_brain/leads.py`: the fifteen from EVIDENCE.md's table, word for word, and one for each contradiction that points at the person contradicted. A test fails if a line contains a conclusion word.
+
+## 7. Open points for the director and Jacob
+
+- **P4, the four font families** (section 2). In DECISIONS.md as a proposal.
+- **P5, saving.** A few hours of play with no way to stop and come back. A save would add "Continue" to the title and nothing else. The state already serialises (`/state`). Not built; in DECISIONS.md as a proposal because it is outside the five steps.
+- **Subtitle size.** One size is specified. A size setting would be the first setting that is not the AI service; not proposed until someone asks.
+- **Notebook wording.** EVIDENCE.md's table gives each clue a notebook sentence that differs from the one in `case_data.py`. The screens show what the brain sends. The story-audio-agent should pick one.
+- **Timestamps.** STYLE.md wants each line stamped with the time. The brain has no game clock, so `/bp/entries` sends an empty time for now.
+- **Portraits** for the accusation's photographs need a captured still of each MetaHuman.
+
+## 8. What is in the game after the scripts run
+
+| | After the scripts | Still a design |
+|---|---|---|
+| Look A type, colour and paper on all five existing screens | Yes | |
+| Title screen and pause menu | Yes, once their graphs compile | |
+| Four-card key screen with costs | | Yes |
+| Walking prompt and aim dot | | Yes |
+| Interview tray, clipped note, reveal line, failure card | | Yes |
+| Two-page notebook with tabs and "Ask about" | | Yes (data is served) |
+| Three-step accusation and full-screen ending cards | | Yes |
+
+## 9. How to apply it (for the session on the PC)
+
+Commit the Unreal project first. Run each script through unreal-mcp's `execute_python`, as the other `tools/unreal/*.py` scripts are run. Each returns a JSON result; `skipped` lists any cosmetic property this engine version refused, and nothing else stops for it.
+
+1. `tools/unreal/import_ui_fonts.py`. If a font reports FAILED, its line says how to import that one by hand. Without fonts the next steps still work, in the default font.
+2. `tools/unreal/style_ui.py`. Check each screen reports `compiled: true` and an empty `missing` list. Take screenshots of the five screens and compare with frames 03, 02, 09, 12.
+3. `tools/unreal/build_ui.py`. Builds `WBP_Title` and `WBP_Pause` and adds the variables. Any it could not add are listed under `variables_to_add_by_hand`.
+4. Write the graphs with the Blueprint graph tool, in this order: `graphs/wbp_title.dsl` onto `WBP_Title`; `graphs/wbp_pause.dsl` onto `WBP_Pause`; `graphs/bp_detective_ui.dsl` onto `BP_Detective`; `graphs/wbp_keysetup_ui.dsl` onto `WBP_KeySetup`. Node names follow the ones already used in `tools/unreal/*.dsl`. The ones not used there before, to check with FindNodeReferences if a write is refused: `self.Construct`, `UserWidget.IsInViewport`, `KismetSystemLibrary.QuitGame`, `GameplayStatics.SetGamePaused`, `GameplayStatics.OpenLevel`, `GameplayStatics.GetCurrentLevelName`, `Key|P`, `Key|Escape`.
+5. Tests that will need a line changed, because the title now comes first: `tests/m4_key_screen.py` expects the key screen at the moment play starts (it now opens when Begin is pressed with no key), and every in-game test should click `BtnBegin` on `WBP_Title` after play starts, the way they close the key screen today.
+
+To change the look later: edit `tools/unreal/ui/layout.py`, run it, run `style_ui.py` again.
+
+## 10. Tests
+
+- `python -m unittest tests.test_ui_data` (15): the JSON files match `layout.py`; every colour, font, text style and button kind referred to exists; red is used only for the accusation and contradictions; every widget the restyle names is one the PC session's scripts really made; every member the new graphs use exists; and the three editor scripts run end to end against a stand-in editor, creating the right widgets and deleting nothing.
+- `python -m unittest tests.test_bridge_ui` (11): the new routes, over HTTP, with a stand-in model and an in-memory key store.
+- Not tested: anything in Unreal.

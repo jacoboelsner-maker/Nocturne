@@ -109,3 +109,13 @@ All M4 tasks share the branch `task/M4-01-lucia-live` (one commit per task): the
 | M4-01 | Key-entry screen: the player pastes their own Claude, GPT or Grok key; stored on their PC only | gameplay-engineer | todo | D13 |
 | M4-02 | Conversation engine: add Anthropic's API beside the OpenAI-format route; on-device stays as fallback | conversation-engineer | todo | Pull the engine from main first |
 | M4-03 | Notebook: examined evidence becomes entries with Ask-about lines; entries can be presented to Lucia | gameplay-engineer | todo | docs/EVIDENCE.md |
+
+## UI, across M4 and M5 (cloud thread)
+
+| Id | Task | Owner | Status | Notes |
+|---|---|---|---|---|
+| UI-01 | Mockups and spec of the loop's screens in Look A | director (cloud) | review | docs/ui/mockups.html, docs/UI_SPEC.md |
+| UI-02 | Import the four fonts and restyle the five existing screens in place | gameplay-engineer (PC session) | todo | tools/unreal/import_ui_fonts.py, then style_ui.py. Never run in Unreal |
+| UI-03 | Build the title and pause screens and wire them to BP_Detective | gameplay-engineer (PC session) | todo | tools/unreal/build_ui.py. Graph files never compiled |
+| UI-04 | Notebook rows show their "ask about" leads from /bp/entries | gameplay-engineer (PC session) | todo | Route exists and is tested; the widget does not call it yet |
+| UI-05 | Screenshots of the restyled screens against frames 02, 03, 09, 12 | qa-agent | todo | After UI-02 |

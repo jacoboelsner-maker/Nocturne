@@ -54,6 +54,16 @@ Three additions from Jacob later the same day, all part of D13:
 
 ## Proposals (waiting for Jacob)
 
+### P5 — 2026-12-20 — A save, so a player can stop and come back
+
+**Status: waiting for Jacob. Nothing is built for it.** The game is a few hours long and today has no way to stop and continue later. A save would add one line, "Continue", to the title screen and nothing else. The brain's state already writes out as text. It is outside the five steps of the loop, so it waits here. The UI thread recommends yes, as the smallest form: one save, written when the player leaves, no slots.
+
+### P4 — 2026-12-20 — The four typefaces
+
+**Status: in use in the mockups and the UI scripts; waiting for Jacob's eye.** STYLE.md section 9 left the fonts "license to be confirmed". Chosen: Jost (labels and buttons), Bodoni Moda (titles and suspects' names), Special Elite (typed notebook and documents), Homemade Apple (the detective's hand). All four are free to ship: the first two under the SIL Open Font License, the last two under Apache 2.0. Files and licence texts are in `art/fonts/`. Swapping a face later is one line in `tools/unreal/ui/layout.py` and a rerun of `style_ui.py`.
+
+**Note, not a proposal:** `docs/AI_KEY_SETUP.md` shows the key screen's main button in red. STYLE.md keeps red for the accusation and for contradictions, so the UI scripts make that button amber. Details in `docs/UI_SPEC.md`.
+
 ### P3 — 2026-12-19 — How the released game carries the suspect brain
 
 **Status: waiting for Jacob, at the M4 checkpoint. Nothing is built for it.** In development the brain is a Python program started by the editor. A player has no Unreal editor and no Python. Options: (A) ship a small helper program next to the game, started and stopped by the game (needs a packaging tool or Python's official embeddable files added to the build: a download Jacob would approve); (B) rewrite the rules inside the game in C++ (needs C++ build tools on this PC, which D8 rules out today); (C) rewrite them in Blueprints (weeks of work, hard to test, and the 241-turn interrogation suite would no longer test what ships). The director recommends A: the tested code is the shipped code. To decide before M8, sooner if a packaged test build is wanted.

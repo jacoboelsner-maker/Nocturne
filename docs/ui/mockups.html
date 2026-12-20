@@ -247,7 +247,7 @@ footer{max-width:1180px;margin:0 auto;padding:40px 28px 80px;color:var(--dim);fo
 <header class="doc">
   <h1>Nocturne</h1>
   <p>The player-facing screens of the core loop, in Look A (Riviera Technicolor). Each frame is a 1920 by 1080 mockup. Backgrounds and figures are drawn stand-ins for the villa and the MetaHumans; the type, colour, layout and words are the design.</p>
-  <p>Every state of every screen is written out in <code>docs/UI_SPEC.md</code>. Spoilers: the notebook, linking and ending frames quote the case.</p>
+  <p>Every state of every screen is written out in <code>docs/UI_SPEC.md</code>, which also says which parts are in the game today and which are the target. Spoilers: the notebook, linking and ending frames quote the case.</p>
 </header>
 <nav class="toc" id="toc"></nav>
 <main id="main"></main>
@@ -328,9 +328,9 @@ function interview(who, name, o) {
     ${o.toast || ''}${o.reveal ? `<div class="reveal">${o.reveal}</div>` : ''}
     <div class="plate"><span class="who caps">${name}</span></div>
     <div class="sub"><div>${o.sub}</div></div>
-    ${o.tray || `<div class="confront ${o.chip ? 'chipped' : ''}">${o.chip || `<span class="tbtn on">${K('Tab')}Confront with a note</span>`}</div>
+    ${o.tray || `<div class="confront ${o.chip ? 'chipped' : ''}">${o.chip || `<span class="tbtn on">Confront with a note</span>`}</div>
     <div class="ask"><div class="line ${o.sent ? 'sent' : ''}">${o.line}</div></div>
-    <div class="ibtns"><span class="tbtn">${K('N')}Notebook</span><span class="tbtn">${K('Esc')}Leave</span></div>`}
+    <div class="ibtns"><span class="tbtn">Notebook</span><span class="tbtn">${K('Esc')}Leave</span></div>`}
     ${o.over || ''}`;
 }
 const ph = `<span class="ph">Ask in your own words…</span>`;
@@ -386,7 +386,7 @@ const FRAMES = [
  interview('lucia','Lucia Vale',{sub:`After dinner I went to my room, then I took the air on the terrace. <span class="new">I didn't see Arturo after dinner.</span>`, line:ph,
    toast:`<div class="toast"><div class="slip"><small>Written in the notebook</small>Lucia's account</div></div>`})],
 
-['interview-confront','Interview: confront with a note','Tab lays the notebook lines on the table. Pick one and it is clipped beside the question line; the next thing the player says is said with that line in front of the suspect. Lines this suspect has already been shown are dimmed, not hidden.',
+['interview-confront','Interview: confront with a note','"Confront with a note" lays the notebook lines on the table. Pick one and it is clipped beside the question line; the next thing the player says is said with that line in front of the suspect. Lines this suspect has already been shown are dimmed, not hidden.',
  interview('lucia','Lucia Vale',{sub:"An old friend. He's been generous to me.",
    tray:`<div class="tray"><h4 class="caps">Put a note in front of her</h4><span class="hint">${K('←')}${K('→')}choose &nbsp; ${K('Enter')}show it &nbsp; ${K('Esc')}never mind</span>
     <div class="cards">
@@ -491,8 +491,8 @@ const FRAMES = [
   <div class="foot"><span>${K('↑')}${K('↓')}choose &nbsp; ${K('Enter')}select &nbsp; ${K('Esc')}back</span><span></span></div>`],
 
 ['prompts','Walking: the only on-screen text','No markers, no objectives, no clock. A small dot for aim, and a one-line prompt only when something within reach can be spoken to or examined. The three one-line teaching prompts (listed top left here) each show once.',
- `${bg('parlor','enzo')}<div class="dot"></div><div class="prompt">${K('E')}Speak to Enzo Rinaldi</div>
-  <div class="three"><b>The three prompts, each shown once</b><span>${K('E')}Speak or examine</span><span>${K('N')}Notebook</span><span>${K('Tab')}In a conversation: confront with a note</span></div>
+ `${bg('parlor','enzo')}<div class="lowgrad"></div><div class="dot"></div><div class="prompt">${K('E')}Speak to Enzo Rinaldi</div>
+  <div class="three"><b>The three prompts, each shown once</b><span>${K('E')}Speak or examine</span><span>${K('Tab')}Notebook</span><span>Type your question. ${K('Enter')}ask &nbsp;${K('Esc')}leave</span></div>
   <div class="toast"><div class="slip"><small>Written in the notebook</small>Enzo's gold Dunhill lighter</div></div>`],
 ];
 
