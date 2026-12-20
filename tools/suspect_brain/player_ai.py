@@ -66,9 +66,11 @@ class PlayerAI:
             saved = {}
         if not isinstance(saved, dict):
             saved = {}
-        self.service = saved.get("service") if saved.get("service") in (*catalog.SERVICES, LOCAL) else None
-        self.models = {s: m for s, m in (saved.get("models") or {}).items()
-                       if s in catalog.SERVICES and m in catalog.SERVICES[s]["models"]}
+        # A hand-edited or damaged file must never stop the game from starting: keep only what is well formed.
+        service, models = saved.get("service"), saved.get("models")
+        self.service = service if isinstance(service, str) and service in (*catalog.SERVICES, LOCAL) else None
+        self.models = {s: m for s, m in (models.items() if isinstance(models, dict) else ())
+                       if isinstance(m, str) and s in catalog.SERVICES and m in catalog.SERVICES[s]["models"]}
 
     # ------------------------------------------------------------ settings
     def _write(self) -> None:
@@ -123,7 +125,8 @@ class PlayerAI:
 
     def save(self, service: str, key: str, model: str | None = None) -> dict:
         service = catalog.ALIASES.get(service, service)
-        if model and model not in catalog.service(service)["models"]:
+        known = catalog.service(service)["models"]      # raises for a service that is not one of ours, before anything is stored
+        if model and model not in known:
             raise ValueError("model must be 'best' or 'fast'")
         self.store.set(service, keystore.clean_key(key))
         return self.select(service, model)
