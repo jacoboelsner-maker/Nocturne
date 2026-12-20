@@ -183,6 +183,24 @@ class Graphs(unittest.TestCase):
                         self.assertNotIn(what, seen, "%s: %s twice in one branch: is an (else ...) missing?" % (f.name, what))
                         seen.add(what)
 
+    def test_an_else_or_elif_is_the_last_thing_in_its_branch(self):
+        # The graph language has no flat chain: (if a .. (elif b ..) (elif c ..) (else ..)) is refused in the editor
+        # ([else-not-last], found by the PC on the accusation's "Lay it down"). Each else or elif closes its own branch,
+        # so the next one goes inside it.
+        files = list((UI / "graphs").glob("*.dsl")) + list((ROOT / "tools/unreal").rglob("*.dsl"))
+        def branches(node):
+            if isinstance(node, list):
+                if node and node[0] in ("if", "elif"):
+                    yield node
+                for kid in node:
+                    yield from branches(kid)
+        for f in files:
+            for form in branches(sexprs(f.read_text(encoding="utf-8"))):
+                turns = [i for i, step in enumerate(form) if isinstance(step, list) and step and step[0] in ("else", "elif")]
+                self.assertLessEqual(len(turns), 1, "%s: a flat chain of else/elif under %s" % (f.name, json.dumps(form[1])[:120]))
+                if turns:
+                    self.assertEqual(turns[0], len(form) - 1, "%s: an else/elif that is not last under %s" % (f.name, json.dumps(form[1])[:120]))
+
     def test_every_member_a_graph_uses_exists(self):
         data = layout.build()
         owners = {s["graph"]: (s, {n["name"] for n in walk(s["tree"]) if n.get("var")}) for s in data["screens"].values()}
