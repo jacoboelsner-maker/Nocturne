@@ -2,7 +2,7 @@
 ; Write onto /Game/Nocturne/Blueprints/BP_Detective AFTER ui/graphs/bp_detective_ui.dsl, whose ReceiveBeginPlay
 ; starts the two-second timer on AskClock (tools/unreal/clock/apply_clock.ps1 does it). NOT yet run in the editor.
 ; Variables (apply_clock.ps1 adds them): ClockRequest (HttpRequestProxyObject, held as Object), bLastCall, bNightSeen (Boolean).
-; fresh is 1 until the first answer after the level loads: the helper then sends the hour's light and air whole
+; fresh is 1 until an answer has carried the hour's light: on such an asking the helper sends it whole
 ; (tools/suspect_brain/atmosphere.py), and BP_NocturneGameMode.NightRow sets it (tools/unreal/night/).
 ;
 ; AskClock tells the helper where the player stands and is told the time. The helper works out the room, counts a
@@ -30,8 +30,9 @@
     (bind ogm (cast `/Game/Nocturne/Blueprints/BP_NocturneGameMode` (`GameplayStatics.GetGameMode`)))
     ; the same test AskClock sends as walking: the last call never opens over an interview, a clue held up or the notebook
     (bind obusy (or (or (`Actor.bHidden` self) (`/Game/InspectionSystemPro/Blueprints/Player/BP_InspectionCharacterComponent.bInspectionMenuOpen` (`self.InspectionCharacter`))) (`Widget.IsVisible` (`/Game/Nocturne/UI/WBP_Notebook.Panel` (`self.Notebook`)))))
-    ; the level has now been told the hour once: from here the helper sends only what changes (AskClock, fresh)
-    (set `self.bNightSeen` true)
+    ; once an answer has carried the hour (a moon row), the level has been told it: fresh goes to 0 (AskClock)
+    (if (`KismetStringLibrary.Contains` Response "<br>moon<t>" false false)
+      (set `self.bNightSeen` true))
     (for orow (`KismetStringLibrary.ParseIntoArray` Response "<br>" true)
       (bind of (`KismetStringLibrary.ParseIntoArray` orow "<t>" false))
       ; the hour's light and air: every row goes to the game mode, which sets what it knows (bp_gamemode_night.dsl)

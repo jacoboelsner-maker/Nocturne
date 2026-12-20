@@ -52,19 +52,15 @@ def movable(component, what):
         out['problems'].append('%s could not be made movable, so the hour cannot move it: %s' % (what, str(e)[:80]))
 
 
-def lin(h):
-    def f(c):
-        c = c / 255.0
-        return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
-    h = h.lstrip('#')
-    return (f(int(h[0:2], 16)), f(int(h[2:4], 16)), f(int(h[4:6], 16)))
-
-
-for a in list(eas.get_all_level_actors()):
+# Not the villa (another map is open, or the level is not dressed yet): make nothing and save nothing.
+RIGHT_LEVEL = any(a.get_actor_label() == 'Moon' for a in eas.get_all_level_actors())
+if not RIGHT_LEVEL:
+    out['problems'].append('Moon not found: this is not the dressed villa (open Lvl_Parlor, run dress_parlor.py first). Nothing was made, tagged or saved')
+for a in list(eas.get_all_level_actors()) if RIGHT_LEVEL else []:
     if str(a.get_folder_path()) in OWN:
         eas.destroy_actor(a)
 by = {}
-for a in eas.get_all_level_actors():
+for a in eas.get_all_level_actors() if RIGHT_LEVEL else []:
     by.setdefault(a.get_actor_label(), []).append(a)
     stale = [t for t in a.tags if str(t).startswith('NIGHT_') and not str(t).startswith(('NIGHT_CRICKETS', 'NIGHT_BIRDS'))]
     if stale:           # tags from an earlier run of this script; the clock's two are place_clock.py's
@@ -73,7 +69,7 @@ for a in eas.get_all_level_actors():
 
 def one(label, why):
     found = by.get(label, [])
-    if not found:
+    if not found and RIGHT_LEVEL:
         out['problems'].append('%s not found: %s' % (label, why))
     return found[0] if found else None
 
@@ -88,21 +84,9 @@ if moon is not None:
     if abs(r.pitch - built['moon']['pitch']) > 0.5 or abs(r.yaw - built['moon']['yaw']) > 0.5:
         out['problems'].append('Moon stands at pitch %.1f yaw %.1f, the data opens the night at %s / %s: the first row will swing it. Change "built" and the first points of moon_pitch and moon_yaw in data/night/atmosphere.json'
                                % (r.pitch, r.yaw, built['moon']['pitch'], built['moon']['yaw']))
-fog = one('HeightFog', 'dress_parlor.py makes it; the air will not thicken before dawn')
-if fog is not None:
-    # the level never set the fog's colour, so it had the engine's; the night's first value is written in, so that
-    # the first row the game is sent changes nothing
-    c0 = lin(NIGHT['curves']['fog_colour'][0][1])
-    done = False
-    for prop in ('fog_inscattering_luminance', 'fog_inscattering_color'):
-        try:
-            fog.component.set_editor_property(prop, unreal.LinearColor(c0[0], c0[1], c0[2], 1.0)); done = True
-            break
-        except Exception:
-            pass
-    if not done:
-        out['problems'].append('HeightFog: neither fog_inscattering_luminance nor fog_inscattering_color could be set')
-if not by.get('SkyLight'):
+if RIGHT_LEVEL and not by.get('HeightFog'):
+    out['problems'].append('HeightFog not found (dress_parlor.py makes it): the air will not thicken before dawn')
+if RIGHT_LEVEL and not by.get('SkyLight'):
     out['problems'].append('SkyLight not found (dress_parlor.py makes it): the sky will keep its night colour')
 
 # ---------- the candles ----------
@@ -115,16 +99,18 @@ for label, light in named(NIGHT['candles']['lights']).items():
     if isinstance(have, (int, float)) and abs(have - light['cd']) > 0.05:
         out['problems'].append('%s is %.2f cd in the level, the data says %.2f: the first row will reset it. Change its "cd" in data/night/atmosphere.json'
                                % (label, have, light['cd']))
-for i, c in enumerate(NIGHT['candles']['list']):
-    if c['wax']:
-        wax = one(c['wax'], 'the candle %s will not get shorter' % c['id'])
-        if wax is not None:
-            movable(wax.static_mesh_component, c['wax'])
-            setp(wax.static_mesh_component, c['wax'], affect_distance_field_lighting=False)    # a thing that moves stays out of Lumen's scene (PERF_BUDGET.md section 2)
-            tag(wax, 'NIGHT_WAX_%d' % i)
-            if abs(wax.get_actor_scale3d().z - c['scale_z']) > 0.01:
-                out['problems'].append('%s has height scale %.3f, the data expects %.3f (a modelled taper from create_prop_meshes.py, or the card table candle): it will be shortened wrongly. Build the prop meshes and rerun dress_parlor.py, or change "scale_z" in data/night/atmosphere.json'
-                                       % (c['wax'], wax.get_actor_scale3d().z, c['scale_z']))
+for i, c in enumerate(NIGHT['candles']['list'] if RIGHT_LEVEL else []):
+    wax = one(c['wax'], 'the candle %s will not get shorter' % c['id']) if c['wax'] else None
+    if wax is not None and abs(wax.get_actor_scale3d().z - c['scale_z']) > 0.01:
+        # not the mesh the data was written for (the modelled tapers are missing and boxes stand in): left alone,
+        # wax and flame both, because the first row would set a wrong height on it
+        out['problems'].append('%s has height scale %.3f, the data expects %.3f: this candle is left as it is and will not burn down. Build the prop meshes (create_prop_meshes.py) and rerun dress_parlor.py, or change "scale_z" in data/night/atmosphere.json'
+                               % (c['wax'], wax.get_actor_scale3d().z, c['scale_z']))
+        continue
+    if wax is not None:
+        movable(wax.static_mesh_component, c['wax'])
+        setp(wax.static_mesh_component, c['wax'], affect_distance_field_lighting=False)    # a thing that moves stays out of Lumen's scene (PERF_BUDGET.md section 2)
+        tag(wax, 'NIGHT_WAX_%d' % i)
     for f in c['flames']:
         flames = by.get(f, []) + by.get(f + '_VFX', [])
         if not flames:
@@ -136,7 +122,7 @@ for i, c in enumerate(NIGHT['candles']['list']):
             tag(fl, 'NIGHT_FLAME_%d' % i)
 
 # ---------- the two grades ----------
-for tag_name, g in named(NIGHT['grades']).items():
+for tag_name, g in named(NIGHT['grades']).items() if RIGHT_LEVEL else []:
     v = eas.spawn_actor_from_class(unreal.PostProcessVolume, unreal.Vector(0, 0, 0))
     v.set_actor_label(g['label']); v.set_folder_path('Lighting/Night')
     setp(v, g['label'], unbound=True, priority=g['priority'], blend_weight=0.0)
@@ -153,9 +139,9 @@ for tag_name, g in named(NIGHT['grades']).items():
 for label in NIGHT['sea_labels']:
     for a in by.get(label, []):
         tag(a, 'NIGHT_SEA')
-if not any(by.get(l) for l in NIGHT['sea_labels']):
+if RIGHT_LEVEL and not any(by.get(l) for l in NIGHT['sea_labels']):
     out['problems'].append('no sea found (%s): its colour will not change' % ', '.join(NIGHT['sea_labels']))
-for tag_name, thing in named(NIGHT['shown']).items():
+for tag_name, thing in named(NIGHT['shown']).items() if RIGHT_LEVEL else []:
     n = 0
     for label, actors in by.items():
         if label.startswith(thing['label_prefix']):
@@ -165,13 +151,13 @@ for tag_name, thing in named(NIGHT['shown']).items():
         out['problems'].append('nothing labelled %s* (build_vista.py makes them): %s has nothing to hide' % (thing['label_prefix'], tag_name))
 
 # ---------- sound: the beds that are there, and an emitter for each now-and-then sound ----------
-for tag_name, bed in named(NIGHT['beds']).items():
+for tag_name, bed in named(NIGHT['beds']).items() if RIGHT_LEVEL else []:
     found = [a for label in bed['labels'] for a in by.get(label, []) if str(a.get_folder_path()).startswith('Audio')]
     for a in found:
         tag(a, tag_name)
     if not found:
         out['problems'].append('%s: none of %s is in the level yet (place_audio.py, import_audio.py with NOCTURNE_AUDIO_PLACE)' % (tag_name, ', '.join(bed['labels'])))
-for name, s in named(NIGHT['spots']).items():
+for name, s in named(NIGHT['spots']).items() if RIGHT_LEVEL else []:
     for k, sound in enumerate(s['sounds']):
         snd = unreal.load_asset(AUDIO + s['folder'] + '/' + sound)
         if not snd:
@@ -185,6 +171,6 @@ for name, s in named(NIGHT['spots']).items():
         tag(a, 'NIGHT_SPOT_%s_%d' % (name.upper(), k + 1))
         out['made'].append(a.get_actor_label())
 
-if SAVE:
+if SAVE and RIGHT_LEVEL:
     unreal.get_editor_subsystem(unreal.LevelEditorSubsystem).save_current_level()
 json.dumps(out, indent=1)

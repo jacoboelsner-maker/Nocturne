@@ -10,7 +10,7 @@ sets them, and decides nothing.
     glow     <tag> <candelas>                                   a candle light
     candle   <index> <wax scale z> <wax further down cm> <flame further down cm> <lit 0|1>
     grade    <tag> <weight 0..1>                                the small-hours grade and the grey before dawn
-    fog      <density> <r> <g> <b>
+    fog      <density>                                          its colour is left to the sky
     skytint  <r> <g> <b>
     sea      <r> <g> <b>                                        the sea's own colour
     bed      <tag> <level>                                      a looping sound, as a multiple of its own volume
@@ -19,13 +19,16 @@ sets them, and decides nothing.
 
 Colours are linear, 0 to 1. A row is sent when its values differ from the last ones sent to that game,
 so most answers carry none: the clock moves a minute or three at a time and the light with it. The game
-says `fresh=1` on its first asking after the level loads, and is then sent everything once. A candle's
-two distances are how much further down to move it than the last row said (from where the level put
-it, after `fresh=1`): the game keeps no record of where a candle began.
+says `fresh=1` until an answer has carried the hour to it, and is sent everything on such an asking (a
+belt beside the braces: a new level has a new game id, and so a new memory here, and a continued night
+is forgotten on purpose). A candle's two distances are how much further down to move it than the last
+row said, from where the level put it: the game keeps no record of where a candle began.
 
 What is not here: the crickets, the dawn birds and the sky light's strength are the clock's
-(clock.air); the dawn itself (the sun, the launch) is the dawn sequences' (tools/unreal/build_sequences.py).
-Once the case is closed nothing more is sent, so the two never pull at the same light.
+(clock.air); the dawn itself (the sun, the moon keyed out, the sky light, the launch) is the dawn
+sequences' (tools/unreal/build_sequences.py), which touch no grade, fog or sea. So when the case is
+closed the helper sends one last set (closing): both grades off, and the fog, sea and sounds as at
+06:10, whatever the hour of the verdict. Then nothing more, so the two never pull at the same light.
 """
 from __future__ import annotations
 
@@ -189,7 +192,7 @@ def rows(minutes) -> list[tuple]:
     m = slow
     out.append(("grade", "NIGHT_GRADE_DEEP", _n(at("grade_deep", m), 2)))
     out.append(("grade", "NIGHT_GRADE_GREY", _n(at("grade_grey", m), 2)))
-    out.append(("fog", _n(at("fog_density", m), 4), *_rgb(at("fog_colour", m))))
+    out.append(("fog", _n(at("fog_density", m), 4)))
     out.append(("skytint", *_rgb(at("sky_tint", m))))
     out.append(("sea", *_rgb(at("sea_tint", m))))
     for tag, bed in _named(d["beds"]).items():
@@ -197,6 +200,23 @@ def rows(minutes) -> list[tuple]:
     for tag, thing in _named(d["shown"]).items():
         out.append(("show", tag, int(at(thing["curve"], m) >= 0.5)))
     return out
+
+
+def closing() -> list[tuple]:
+    """The one last set, sent when the case is closed (data: "dawn"): both grades off so the endings play
+    in colour, and the air as it is at the launch. No moon, candle or candle light: the dawn sequences
+    key the moon out themselves, and a candle is where the night left it."""
+    m = clock.minutes_at(load()["dawn"]["time"])
+    out = []
+    for row in rows(m):
+        if row[0] == "grade":
+            out.append((row[0], row[1], "0"))
+        elif row[0] in ("fog", "skytint", "sea", "bed", "show"):
+            out.append(row)
+    return out
+
+
+PAUSE = 4.0     # the game asks every two seconds while walking: a longer gap was a screen, a talk or a pause
 
 
 def _key(row: tuple) -> tuple:
@@ -235,24 +255,45 @@ class Memory:
         self.next: dict[str, float] = {}
         self.rng = random.Random(seed)
         self.now = now
+        self.walked: float | None = None                # when the player was last known to be walking
+        self.closed = False                             # the closing set has gone
 
     def due(self, state, walking: bool = True, fresh: bool = False) -> list[tuple]:
-        """The rows the game should apply now. Nothing once the case is closed: the dawn has the light.
-        If the data file is missing or damaged there is nothing to send and the night goes on as built:
-        the clock's own answer must never fail for want of a colour."""
+        """The rows the game should apply now. Once the case is closed, the closing set once and then
+        nothing: the dawn has the light. If the data file is missing or damaged, in any way at all, there
+        is nothing to send and the night goes on as built: the clock's own answer must never fail for
+        want of a colour. Nothing is marked as sent unless the whole answer was made."""
+        keep = (dict(self.sent), dict(self.down), dict(self.next), self.walked, self.closed)
         try:
             return self._due(state, walking, fresh)
-        except (OSError, ValueError, KeyError, TypeError, IndexError, ZeroDivisionError):
+        except Exception:
+            self.sent, self.down, self.next, self.walked, self.closed = keep
             return []
 
     def _due(self, state, walking: bool, fresh: bool) -> list[tuple]:
-        if state.case_closed:
-            return []
         if fresh:
             self.sent.clear()
             self.down.clear()
+            self.closed = False
+        if state.case_closed:
+            if self.closed:
+                return []
+            self.closed = True
+            return self._changed(closing())
+        out = self._changed(rows(state.clock))
+        t = self.now()
+        if walking:
+            # Time spent in an interview, the notebook or a pause is not time on the terrace: every wait is
+            # put off by it, or each long talk would end with the shutter, the door and the ice all at once.
+            if self.walked is not None and t - self.walked > PAUSE:
+                self.next = {k: v + (t - self.walked) for k, v in self.next.items()}
+            self.walked = t
+            out += self._spots(state.clock, t)
+        return out
+
+    def _changed(self, wanted: list[tuple]) -> list[tuple]:
         out = []
-        for row in rows(state.clock):
+        for row in wanted:
             if self.sent.get(_key(row)) != row:
                 self.sent[_key(row)] = row
                 if row[0] == "candle":
@@ -264,12 +305,10 @@ class Memory:
                     self.down[i] = now
                     row = (kind, i, scale, _n((now[0] - was[0]) / 10, 1), _n((now[1] - was[1]) / 10, 1), lit)
                 out.append(row)
-        if walking:
-            out += self._spots(state.clock)
         return out
 
-    def _spots(self, minutes) -> list[tuple]:
-        t, out = self.now(), []
+    def _spots(self, minutes, t: float) -> list[tuple]:
+        out = []
         for name, s in _named(load()["spots"]).items():
             wait = spot_wait(name, minutes)
             if wait is None:

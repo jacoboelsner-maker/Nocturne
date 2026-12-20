@@ -8,7 +8,7 @@
 ; tools/unreal/night/place_night.py. Colours arrive linear. The fields of each row are listed in atmosphere.py.
 ; Least sure in 5.9: an array of strings as an event's parameter; `Light.LightComponent` and
 ; `ExponentialHeightFog.Component` read as properties; `PostProcessVolume.BlendWeight` set on a placed volume;
-; MeshComponent.SetVectorParameterValueOnMaterials taking the colour as a vector; SetFogInscatteringColor's name;
+; MeshComponent.SetVectorParameterValueOnMaterials taking the colour as a vector; a cast used inline as a value;
 ; and AdjustVolume's level being a multiple of the emitter's own volume (if the sea jumps loud at the first row,
 ; it is not: see docs/NIGHT_LIGHT.md section 7).
 (event `NightRow`
@@ -47,12 +47,10 @@
     (for ngrade (`GameplayStatics.GetAllActorsWithTag` (`KismetStringLibrary.Conv_StringToName` (`KismetArrayLibrary.Array_Get` Fields 1)))
       (set `PostProcessVolume.BlendWeight` (cast `PostProcessVolume` ngrade) (`KismetStringLibrary.Conv_StringToDouble` (`KismetArrayLibrary.Array_Get` Fields 2)))))
 
-  ; fog <density> <r> <g> <b>
-  (if (and (`KismetStringLibrary.EqualEqual_StrStr` nk "fog") (> nn 4))
+  ; fog <density>: its colour is the sky's own doing and is not touched
+  (if (and (`KismetStringLibrary.EqualEqual_StrStr` nk "fog") (> nn 1))
     (for nfog (`GameplayStatics.GetAllActorsOfClass` :`ActorClass` "/Script/Engine.ExponentialHeightFog")
-      (bind nfogc (`ExponentialHeightFog.Component` (cast `ExponentialHeightFog` nfog)))
-      (`ExponentialHeightFogComponent.SetFogDensity` nfogc (`KismetStringLibrary.Conv_StringToDouble` (`KismetArrayLibrary.Array_Get` Fields 1)))
-      (`ExponentialHeightFogComponent.SetFogInscatteringColor` nfogc (`KismetMathLibrary.MakeColor` (`KismetStringLibrary.Conv_StringToDouble` (`KismetArrayLibrary.Array_Get` Fields 2)) (`KismetStringLibrary.Conv_StringToDouble` (`KismetArrayLibrary.Array_Get` Fields 3)) (`KismetStringLibrary.Conv_StringToDouble` (`KismetArrayLibrary.Array_Get` Fields 4)) 1.0))))
+      (`ExponentialHeightFogComponent.SetFogDensity` (`ExponentialHeightFog.Component` (cast `ExponentialHeightFog` nfog)) (`KismetStringLibrary.Conv_StringToDouble` (`KismetArrayLibrary.Array_Get` Fields 1)))))
 
   ; skytint <r> <g> <b>: the sky light's colour. Its strength is the clock's (ApplyNight)
   (if (and (`KismetStringLibrary.EqualEqual_StrStr` nk "skytint") (> nn 3))

@@ -272,7 +272,10 @@ class TheBudget(unittest.TestCase):
     def test_the_editor_script_adds_no_light_and_moves_nothing(self):
         w = level()
         before = {id(a): (a.kind, a.loc.x, a.loc.y, a.loc.z, a.scale.z, a.hidden, a.static_mesh_component.intensity) for a in w.actors}
+        fog = next(a for a in w.actors if a.label == "HeightFog")
+        fog_before = dict(fog.component.props)
         place(w)
+        self.assertEqual(fog.component.props, fog_before)          # the fog's colour is never written
         new = [a for a in w.actors if id(a) not in before]
         self.assertEqual({a.kind for a in new}, {"PostProcessVolume", "AmbientSound"})
         for a in w.actors:
@@ -332,7 +335,7 @@ class TheHours(unittest.TestCase):
     def test_no_light_is_ever_red(self):
         # STYLE.md: red is the scarf, the lipstick and the bougainvillea. LIGHTING.md: no red light, ever.
         for m in EVERY_FIVE:
-            for name in ("moon_colour", "sky_tint", "fog_colour", "sea_tint"):
+            for name in ("moon_colour", "sky_tint", "sea_tint"):
                 r, g, b = air.at(name, m)
                 self.assertLessEqual(r, 1.12 * max(g, b), "%s at %s" % (name, clock.hhmm(m)))
 
@@ -347,7 +350,32 @@ class TheHours(unittest.TestCase):
         s.clock = 400.0
         s.accusations.append({"outcome": "truth"})
         self.assertTrue(s.case_closed)
-        self.assertEqual(air.Memory(seed=1).due(s), [])                 # after the verdict the dawn has the light
+        self.assertNotIn("fog_colour", data()["curves"])                # the fog's colour is the sky's own doing
+
+    def test_the_endings_do_not_play_under_the_nights_grade(self):
+        # the dawn sequences key the sun, the moon and the sky light and nothing else (build_sequences.py)
+        seq = (ROOT / "tools" / "unreal" / "build_sequences.py").read_text(encoding="utf-8")
+        self.assertNotIn("blend_weight", seq.lower())
+        for verdict_at in ("04:00", "06:00"):
+            s, mem = GameState(), air.Memory(seed=1, now=lambda: 0.0)
+            s.clock = float(T(verdict_at))
+            before = {air._key(r): r for r in mem.due(s)}
+            self.assertGreater(float(before[("grade", "NIGHT_GRADE_DEEP" if verdict_at == "04:00" else "NIGHT_GRADE_GREY")][2]), 0.9)
+            s.accusations.append({"outcome": "truth"})
+            last = mem.due(s)
+            got = {air._key(r): r for r in last}
+            for grade in ("NIGHT_GRADE_DEEP", "NIGHT_GRADE_GREY"):      # as the game now stands (a grade already off is not sent again)
+                self.assertEqual(mem.sent[("grade", grade)][2], "0")
+            self.assertIn("grade", {r[0] for r in last})
+            self.assertLessEqual({r[0] for r in last}, {"grade", "fog", "skytint", "sea", "bed", "show"})   # no moon, no candle
+            launch = {air._key(r): r for r in air.rows(clock.NIGHT)}
+            for key, row in got.items():
+                if key[0] != "grade":
+                    self.assertEqual(row, launch[key])
+            if verdict_at == "04:00":
+                self.assertEqual(got[("show", "NIGHT_SHOW_LAMPARE")][2], 0)     # no fishing lamps in the dawn shots
+            self.assertEqual(mem.due(s), [])                            # once, then the dawn has the light
+            self.assertEqual(mem.due(s, walking=True), [])
 
     def test_the_sounds_follow_the_story(self):
         self.assertGreater(air.at("sea_sound", T("03:00")), air.at("sea_sound", T("01:00")))   # "The sea is louder for it."
@@ -477,6 +505,38 @@ class WhatIsSent(unittest.TestCase):
             air._DATA, air.DATA = keep_data, keep_path
         self.assertTrue(air.Memory(seed=1).due(GameState()))
 
+    def test_a_long_talk_does_not_end_with_every_sound_at_once(self):
+        self.mem.due(self.s)
+        for second in range(2, 20, 2):
+            self.t = float(second)
+            self.mem.due(self.s)
+        owed = dict(self.mem.next)
+        for second in range(20, 1200, 2):                     # twenty minutes in an interview
+            self.t = float(second)
+            self.assertEqual([r for r in self.mem.due(self.s, walking=False) if r[0] == "spot"], [])
+        self.t = 1200.0
+        self.assertEqual([r for r in self.mem.due(self.s) if r[0] == "spot"], [])
+        for name, when in owed.items():
+            self.assertAlmostEqual(self.mem.next[name], when + 1200.0 - 18.0)
+
+    def test_a_data_file_tuned_wrong_by_hand_never_stops_the_clock_or_loses_a_row(self):
+        import copy
+        good = air.load()
+        try:
+            for breakage in (lambda d: d.__setitem__("spots", []), lambda d: d.__setitem__("beds", [1]),
+                             lambda d: d["spots"]["ice"].__setitem__("sounds", []), lambda d: d["curves"].pop("wind")):
+                bad = copy.deepcopy(good)
+                breakage(bad)
+                mem = air.Memory(seed=1, now=lambda: 1e6)
+                mem.next = {"ice": 0.0, "shutter": 0.0}
+                air._DATA = bad
+                self.assertEqual(mem.due(GameState()), [])
+                self.assertEqual((mem.sent, mem.down), ({}, {}))      # nothing was marked as sent
+                air._DATA = good
+                self.assertEqual([r for r in mem.due(GameState()) if r[0] != "spot"], air.rows(0))
+        finally:
+            air._DATA = good
+
     def test_no_field_can_break_the_line(self):
         for m in (0, 133, 300, 420):
             for row in air.rows(m):
@@ -603,10 +663,26 @@ class TheEditorScript(unittest.TestCase):
         text = " ".join(report["problems"])
         for missing in ("NIGHT_BED_SEA", "SFX_Ice_Settle", "SFX_House_Settle_01"):
             self.assertIn(missing, text)
+
+    def test_in_the_wrong_level_it_makes_and_saves_nothing(self):
         w = fu.World("none")
+        report = json.loads(fu.run(w, [NIGHT_SCRIPT], {"SAVE": True, "REPO": str(ROOT)}))
+        self.assertEqual(len(report["problems"]), 1)
+        self.assertIn("Moon not found", report["problems"][0])
+        self.assertEqual((report["made"], report["tagged"], w.actors, w.saved), ([], [], [], 0))
+
+    def test_candles_that_are_not_the_modelled_ones_are_left_alone(self):
+        w, _ = rooms.build("all", {"NO_PROP_MESHES": True})       # the mantel tapers are plain cylinders
+        w = _copy(w)
         report = place(w)
-        self.assertIn("Moon not found", " ".join(report["problems"]))
-        self.assertEqual(report["made"], ["PPV_Night_Deep", "PPV_Night_Grey"])
+        have = tags(w)
+        for i, c in enumerate(data()["candles"]["list"]):
+            if c["id"].startswith("mantel"):
+                self.assertNotIn("NIGHT_WAX_%d" % i, have)
+                self.assertNotIn("NIGHT_FLAME_%d" % i, have)
+                self.assertIn(c["wax"] + " has height scale", " ".join(report["problems"]))
+            else:
+                self.assertIn("NIGHT_WAX_%d" % i, have)
 
     def test_a_level_tuned_by_hand_is_noticed(self):
         w = level()
@@ -617,6 +693,7 @@ class TheEditorScript(unittest.TestCase):
         text = " ".join(place(w)["problems"])
         for word in ("Moon stands at", "Candle_CardTable is 9.00 cd", "Mantel_Candle_N_0 has height scale"):
             self.assertIn(word, text)
+        self.assertEqual(by["Mantel_Candle_N_0"].tags, [])
 
 
 class TheGraph(unittest.TestCase):
@@ -662,7 +739,7 @@ class TheGraph(unittest.TestCase):
         self.assertIn('"&fresh=") (`KismetMathLibrary.SelectString` "0" "1" (`self.bNightSeen`))', ask)
         self.assertEqual(ask.count("(") + 1, ask.count(")"))       # the event's own bracket is before the split
         self.assertEqual(ask.count("Concat_StrStr"), 10)
-        self.assertIn("(set `self.bNightSeen` true)", on)
+        self.assertIn('(if (`KismetStringLibrary.Contains` Response "<br>moon<t>" false false)\n      (set `self.bNightSeen` true))', on)
         self.assertIn("BP_NocturneGameMode.NightRow` ogm of)", on)
         self.assertEqual(on.count("(") + 1, on.count(")"))
         apply = self.code("clock", "apply_clock.ps1")
@@ -671,6 +748,9 @@ class TheGraph(unittest.TestCase):
         self.assertLess(order.index("bp_gamemode_clock"), order.index("bp_gamemode_night"))
         self.assertLess(order.index("bp_gamemode_night"), order.index("bp_detective_clock"))
         self.assertTrue((ROOT / "tools" / "unreal" / "night" / "bp_gamemode_night.dsl").exists())
+        # a game mode graph that was refused stops the detective's graph being written over a working clock
+        self.assertIn("$failed = $true", apply)
+        self.assertIn("if($failed -and $o[1] -eq $DET)", apply)
 
 
 if __name__ == "__main__":

@@ -32,8 +32,8 @@ def font(size):
 
 
 def draw(path):
-    rows = [("moon in the sky", 96), ("moon colour", 26), ("fog / horizon", 26), ("sea", 26), ("sky light tint", 26),
-            ("small-hours grade", 22), ("grey grade", 22), ("candles", 96), ("candle light", 40), ("wind", 22), ("sea sound", 22),
+    rows = [("moon in the sky", 96), ("moon colour", 26), ("sea", 26), ("sky light tint", 26),
+            ("small-hours grade", 22), ("grey grade", 22), ("fog density x100", 22), ("candles", 96), ("candle light", 40), ("wind", 22), ("sea sound", 22),
             ("crickets", 22), ("birds", 22), ("moths", 22), ("fishing lamps", 22)]
     W, H = LEFT + CW * len(TIMES) + 20, TOP + sum(h + 8 for _, h in rows) + 34
     im = Image.new("RGB", (W, H), PAPER)
@@ -70,8 +70,8 @@ def draw(path):
                 d.ellipse([px - 7, py - 7, px + 7, py + 7], fill=col)
                 d.text((x0 + 3, y + 2), "%d° up" % round(height), fill=DIM, font=small)
                 d.text((x0 + 3, y + h - 15), "SE" if bearing < 170 else "S" if bearing < 190 else "SW", fill=DIM, font=small)
-            elif name in ("moon colour", "fog / horizon", "sea", "sky light tint"):
-                curve = {"moon colour": "moon_colour", "fog / horizon": "fog_colour", "sea": "sea_tint", "sky light tint": "sky_tint"}[name]
+            elif name in ("moon colour", "sea", "sky light tint"):
+                curve = {"moon colour": "moon_colour", "sea": "sea_tint", "sky light tint": "sky_tint"}[name]
                 d.rectangle([x0, y, x1, y + h], fill=srgb(air.at(curve, m)), outline=DIM)
             elif name == "candles":
                 d.rectangle([x0, y, x1, y + h], fill=(26, 20, 32))
@@ -93,9 +93,9 @@ def draw(path):
             else:
                 crickets, birds, _ = clock.air(m)
                 v = {"small-hours grade": lambda: air.at("grade_deep", m), "grey grade": lambda: air.at("grade_grey", m),
-                     "wind": lambda: air.at("wind", m), "sea sound": lambda: air.at("sea_sound", m), "crickets": lambda: crickets,
+                     "fog density x100": lambda: air.at("fog_density", m) * 100, "wind": lambda: air.at("wind", m), "sea sound": lambda: air.at("sea_sound", m), "crickets": lambda: crickets,
                      "birds": lambda: birds, "moths": lambda: air.at("moths", m)}[name]()
-                bar(v, top=1.2 if name == "sea sound" else 1.0)
+                bar(v, top=1.2 if name == "sea sound" else 1.5 if name == "fog density x100" else 1.0)
         y += h + 8
     d.text((16, y + 4), "Candles, left to right: card table, mantel north (3), mantel south (3), dinner table (2). Sky light strength, crickets and birds are the clock's (docs/CLOCK.md).",
            fill=DIM, font=small)
