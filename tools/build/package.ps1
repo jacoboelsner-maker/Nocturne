@@ -4,8 +4,10 @@
 #   powershell -ExecutionPolicy Bypass -File tools\build\package.ps1 -Configuration Development
 #   powershell -ExecutionPolicy Bypass -File tools\build\package.ps1 -DryRun            print the command only
 #
-# The project is Blueprints only (decision D8), so nothing is compiled: the engine's ready-made
-# game program is used and only the content is cooked. No Visual Studio is needed.
+# The game is written in Blueprints only (decision D8). Even so, Unreal compiles the game
+# program itself when the project switches on plugins the engine's ready-made program lacks
+# (GeometryScripting, HttpBlueprint). That needs Visual Studio Build Tools and a Windows SDK
+# on this PC. This script installs nothing: if they are missing it says so in plain words.
 # The build lands in builds\Windows-<Configuration>\ (not in Git). Nothing is uploaded or published.
 # Writes package-result.json next to the log. Exit code 0 only if the build finished and the game program exists.
 param(
@@ -37,6 +39,10 @@ try {
     $pluginSource = @(Get-ChildItem -Path (Join-Path $projectDir 'Plugins') -Directory -Recurse -Filter 'Source' -ErrorAction SilentlyContinue)
     if ($pluginSource.Count -gt 0) {
         $result.warnings += ("Project plugins with source code: " + (($pluginSource | ForEach-Object { Split-Path (Split-Path $_.FullName -Parent) -Leaf }) -join ', ') + '. They package only if they come with ready-built binaries.')
+    }
+    $tools = Get-BuildToolsState
+    if (-not $tools.ok) {
+        $result.warnings += ("If Unreal has to compile the game program, this will fail: " + $tools.missing + '.')
     }
     $drive = (Get-Item $ArchiveDir).PSDrive
     if ($drive -and $drive.Free -lt 30GB) {
@@ -71,6 +77,12 @@ try {
         # and only if it is a packaged Nocturne.
         $previous = Join-Path $ArchiveDir 'Windows'
         if (Test-Path (Join-Path $previous 'Nocturne.exe')) { Remove-Item -Path $previous -Recurse -Force }
+        # A failed run leaves the target files Unreal generated behind, and the next run then
+        # fails on them with another message that hides the real reason. Only these files, and
+        # only in the project's own Intermediate\Source folder.
+        $stale = @(Get-ChildItem -Path (Join-Path $projectDir 'Intermediate\Source') -Filter '*.Target.cs' -File -ErrorAction SilentlyContinue)
+        foreach ($s in $stale) { Remove-Item -LiteralPath $s.FullName -Force }
+        if ($stale.Count -gt 0) { $result.warnings += ("Removed {0} generated target file(s) left by an earlier run: {1}." -f $stale.Count, (($stale | ForEach-Object { $_.Name }) -join ', ')) }
         $started = Get-Date
         $code = Invoke-Logged -Exe $uat -ArgumentLine $line -LogFile $log -TimeoutMinutes $TimeoutMinutes -WorkDir $projectDir
         $result.minutes = [math]::Round(((Get-Date) - $started).TotalMinutes, 1)
@@ -80,7 +92,15 @@ try {
         if (Test-Path $log) {
             $errs = @(Select-String -Path $log -Pattern '(^|\s)(ERROR|Error):|LogCook: Error|AutomationTool exiting with ExitCode=[1-9]|TIMED OUT' -ErrorAction SilentlyContinue |
                       Select-Object -First 15 | ForEach-Object { $_.Line.Trim() })
-            if ($code -ne 0) { $result.errors += $errs }
+            if ($code -ne 0) {
+                # The compiler or the Windows SDK is missing: say what to install, first, in plain words.
+                $toolLine = Select-String -Path $log -Pattern $script:BuildToolsPattern -ErrorAction SilentlyContinue | Select-Object -First 1
+                if ($toolLine) {
+                    $have = 'Found on this PC: ' + $tools.found + '.'
+                    $result.errors += ("Unreal had to compile the game program and this PC cannot: install Visual Studio Build Tools 2022 (workload 'Desktop development with C++') and Windows SDK $($script:WantedWindowsSdk). The studio does not install software; this is for Jacob. $have Log line: " + $toolLine.Line.Trim())
+                }
+                $result.errors += $errs
+            }
         }
         if ($code -eq -1) { $result.errors += "Stopped after $TimeoutMinutes minutes." }
         elseif ($code -ne 0) { $result.errors += "RunUAT ended with exit code $code." }

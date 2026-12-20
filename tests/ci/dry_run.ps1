@@ -83,6 +83,7 @@ foreach ($a in $args) { if ("$a" -match '^-archivedirectory=(.+)$') { $dir = $Ma
 foreach ($need in @('BuildCookRun', '-platform=Win64', '-cook', '-stage', '-pak', '-archive', '-nocompileeditor', '-installed')) {
     if ($line -notmatch [regex]::Escape($need)) { Write-Host "ERROR: missing switch $need"; exit 5 }
 }
+if ($env:FAKE_UAT_SDK -eq '1') { Write-Host 'ERROR: Windows SDK must be installed in order to build this target.'; Write-Host 'AutomationTool exiting with ExitCode=6 (Error_UnknownBuildFailure)'; exit 6 }
 if ($env:FAKE_UAT_FAIL -eq $conf) { Write-Host 'LogCook: Error: stand-in cook failure'; Write-Host 'AutomationTool exiting with ExitCode=25 (Error_UnknownCookFailure)'; exit 25 }
 if (-not $dir) { Write-Host 'ERROR: no archive directory'; exit 5 }
 New-Item -ItemType Directory -Force -Path (Join-Path $dir 'Windows') | Out-Null
@@ -154,6 +155,25 @@ Assert ($b.report -match 'fps in the editor \(fly-through\) \| \*\*FAIL\*\* \| a
 Assert ($b.report -match 'Packaged game starts and stays up \| \*\*not run\*\*') 'the Shipping build failed, so the start-up check says not run'
 Assert (-not (Test-Path (Join-Path $env:NOCTURNE_ARCHIVE_DIR 'Windows-Shipping\Windows\Nocturne.exe'))) "the first scenario's Shipping build was not left behind to be tested as tonight's"
 Assert ($b.report -match '\| Python tests \| skipped \|') 'a switched-off part says skipped'
+
+# ---- the packaging script alone: Unreal wants to compile and the PC cannot; an earlier run left files behind
+$intSrc = Join-Path $projectDir 'Intermediate\Source'
+New-Item -ItemType Directory -Force -Path $intSrc | Out-Null
+Set-Content -Path (Join-Path $intSrc 'Nocturne.Target.cs') -Value '// left by a failed run' -Encoding ASCII
+Set-Content -Path (Join-Path $intSrc 'NocturneEditor.Target.cs') -Value '// left by a failed run' -Encoding ASCII
+Set-Content -Path (Join-Path $intSrc 'keep.txt') -Value 'not ours to delete' -Encoding ASCII
+$env:FAKE_UAT_SDK = '1'
+$sdkOut = Join-Path $root 'sdk-missing'
+& powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $repo 'tools\build\package.ps1') -Configuration Development -OutDir $sdkOut | ForEach-Object { Write-Host "    $_" }
+$sdkCode = $LASTEXITCODE
+$env:FAKE_UAT_SDK = ''
+$sdkRes = Get-Content (Join-Path $sdkOut 'package-result-Development.json') -Raw | ConvertFrom-Json
+Assert ($sdkCode -eq 1) "packaging without build tools ends with exit code 1 (got $sdkCode)"
+Assert (@($sdkRes.errors)[0] -match 'install Visual Studio Build Tools 2022 .* and Windows SDK 10\.0\.22621\.0') 'the first error says in plain words what to install'
+Assert (@($sdkRes.errors)[0] -match 'Windows SDK must be installed') "it quotes Unreal's own line"
+Assert (@(Get-ChildItem -Path $intSrc -Filter '*.Target.cs').Count -eq 0) 'target files left by an earlier run were removed first'
+Assert (Test-Path (Join-Path $intSrc 'keep.txt')) 'nothing else in that folder was touched'
+Assert ((@($sdkRes.warnings) -join ' ') -match 'Removed 2 generated target file') 'the report says they were removed'
 
 # ---- scenario 3: no editor answering, quick run
 $env:NOCTURNE_MCP_URL = 'http://127.0.0.1:8799/mcp'

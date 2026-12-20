@@ -91,6 +91,16 @@ class BundleTest(unittest.TestCase):
         self.assertEqual(cmd.count(b"\r\n"), cmd.count(b"\n"))
         self.assertTrue(all(b < 128 for b in cmd))
 
+    def test_released_start_never_switches_on_test_routes(self):
+        # The helper's /give route (hands the player clues) is for tests and needs --test.
+        # Neither the start file nor the launcher may pass it, and the launcher hands unknown
+        # switches to the game, never to the helper.
+        self.build()
+        self.assertNotIn(b"--test", (self.out / "Play Nocturne.cmd").read_bytes())
+        launch = (self.out / "Helper/app/launch.py").read_text(encoding="utf-8")
+        self.assertNotIn("--test", launch)
+        self.assertNotIn("server.main", launch)         # main() is where the helper reads its own switches
+
     def test_the_launcher_copy_is_the_tested_one(self):
         self.build()
         self.assertEqual((self.out / "Helper/app/launch.py").read_bytes(),
