@@ -130,6 +130,22 @@ class FakeActor(object):
     def attach_to_actor(self, parent, socket, a, b, c, weld):
         self.parent = parent
 
+    def attach_to_component(self, comp, socket, a, b, c, weld):
+        self.parent, self.socket = comp, str(socket)
+
+    def set_actor_relative_location(self, v, sweep, teleport):
+        self.rel = Vector(v.x, v.y, v.z)
+
+    def set_actor_relative_rotation(self, r, sweep, teleport):
+        self.rel_rot = r
+
+    def get_components_by_class(self, cls):
+        return list(getattr(self, 'components', []))
+
+    @property
+    def tags(self):
+        return self.props.get('tags', [])
+
     def get_actor_location(self):
         return Vector(self.loc.x, self.loc.y, self.loc.z)
 
