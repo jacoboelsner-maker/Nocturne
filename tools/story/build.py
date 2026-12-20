@@ -58,8 +58,15 @@ def _join(xs) -> str:
     return "|".join(xs or [])
 
 
-def tables() -> dict[str, str]:
+def tables(include_proposed: bool = True) -> dict[str, str]:
+    """The CSVs. With include_proposed False, everything still waiting for
+    sign-off (DECISIONS.md P3) is left out: its evidence, pages, ask lines,
+    scenes, beats and subtitle cues. The committed files hold everything."""
     ev, sc, am, ui = load("evidence"), load("scenes"), load("ambient"), load("ui_text")
+    if not include_proposed:
+        ev = dict(ev, items=[i for i in ev["items"] if i["status"] != "proposed"])
+        sc = dict(sc, scenes=[dict(s, beats=[b for b in s["beats"] if b.get("status") != "proposed"])
+                              for s in sc["scenes"] if s.get("status") != "proposed"])
     sub = ui["subtitles"]
     out = {}
 

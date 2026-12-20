@@ -374,7 +374,7 @@ class Voices(unittest.TestCase):
     """Rules read off docs/VOICES.md that a written line can be held to."""
 
     LUCIA_IT = r"\b(caro|cara|madonna|figurati|tesoro|per carità|pazienza|allora|ecco|basta)\b"
-    NICO_NAP = r"(?i)maronna|nun è|gesù|mannaggia|\buè\b|overo|basta"
+    NICO_NAP = r"(?i)\b(maronna|nun è|gesù|mannaggia|uè|overo|basta)\b"
 
     def lines(self):
         for s in SC["scenes"]:
@@ -390,7 +390,7 @@ class Voices(unittest.TestCase):
             if who != "enzo" or quoting:
                 continue
             self.assertNotIn("!", text, lid)
-            self.assertNotRegex(text, self.NICO_NAP.replace("|basta", "") + r"|\bmadonna\b|damn|\bhell\b|for God", lid)
+            self.assertNotRegex(text, self.NICO_NAP.replace("|basta", "") + r"|(?i:\bmadonna\b|damn|\bhell\b|for God)", lid)
             self.assertNotRegex(text, r"(?i)\bplease believe|\bI beg\b|\bI swear\b", f"{lid}: he never pleads")
             self.assertNotRegex(text, r"\bIspettore\b", lid)
             if emo == "cracked":
@@ -515,6 +515,10 @@ class Interface(unittest.TestCase):
         self.assertNotIn("OPEN_030", opening)
         self.assertEqual(opening[:2], ["OPEN_010", "OPEN_020"])
         self.assertEqual(len([b for b in story.scene("DAWN_ARRIVAL", ending="ENOUGH") if "trial will be hard" in b["text"]]), 1)
+        lean = "".join(build.tables(include_proposed=False).values())
+        for gone in ("D01", "D02", "D03", "OPEN_030", "OPEN_360", "LAST_040", "SILENT_020", "DAWN_T30", "proposed"):
+            self.assertNotIn(gone, lean)
+        self.assertIn("OPEN_140_S1", lean)
         kept = [b["id"] for b in story.scene("DAWN_ARRIVAL", ending="THE_TRUTH", include_proposed=False)]
         self.assertNotIn("DAWN_T30", kept)
         self.assertIn("DAWN_T40", kept)

@@ -184,10 +184,9 @@ by worse men in better light."
 LUCIA_A04_S1,LUCIA_A04,1,LUCIA,Sit where the lamp is kind to both of us.
 LUCIA_A05_S1,LUCIA_A05,1,LUCIA,"No more scenes, Detective. Ask me
 plainly and I shall answer plainly."
-LUCIA_A06_S1,LUCIA_A06,1,LUCIA,"You have my letter and
-you have my accounts."
-LUCIA_A06_S2,LUCIA_A06,2,,"What is left for you to ask,
-Detective? The costume?"
+LUCIA_A06_S1,LUCIA_A06,1,LUCIA,"You have my letter and you have my debts.
+What is left for you to ask, Detective?"
+LUCIA_A06_S2,LUCIA_A06,2,,The costume?
 LUCIA_A07_S1,LUCIA_A07,1,LUCIA,"Close the door behind
 you. Sit here. Nearer."
 LUCIA_A08_S1,LUCIA_A08,1,LUCIA,"Midnight. This is when he sits up and
@@ -272,7 +271,7 @@ gave him a reason, I'm afraid."
 ENZO_A07_S1,ENZO_A07,1,ENZO,"Ah. The man with something to
 hide. Sit, my dear Detective."
 ENZO_A07_S2,ENZO_A07,2,,I shall try to deserve the reputation.
-ENZO_A08_S1,ENZO_A08,1,ENZO,Detective. Please. Ask your question.
+ENZO_A08_S1,ENZO_A08,1,ENZO,"Forgive me, Detective. Ask your question."
 ENZO_A09_S1,ENZO_A09,1,ENZO,"No hard feelings, my dear Detective.
 You said it in front of everyone."
 ENZO_A09_S2,ENZO_A09,2,,That took some courage.
