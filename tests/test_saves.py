@@ -217,6 +217,18 @@ class TheFile(Temp):
         self.saves.keep("g", engine.state)
         self.assertTrue(self.path.exists())
 
+    def test_a_night_that_ends_in_silence_is_not_kept(self):
+        """D36: at 06:00 the player names no one. The night is over, so its save goes, by the
+        engine's own call and not only when the game next asks."""
+        engine = self.night(7)
+        engine.on_change = lambda: self.saves.keep("g", engine.state)
+        self.saves.keep("g", engine.state)
+        self.assertTrue(self.path.exists())
+        self.assertEqual(engine.silence()["outcome"], "silence")
+        self.assertTrue(engine.state.case_closed)
+        self.assertFalse(self.path.exists())
+        self.assertFalse(engine.silence()["ok"])
+
     def test_the_one_retry_is_not_handed_out_twice(self):
         engine = self.night(3)
         first = engine.accuse("enzo", "Enzo did it. I cannot say how.", attached=[])

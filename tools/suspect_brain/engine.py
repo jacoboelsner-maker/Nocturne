@@ -385,7 +385,11 @@ class Engine:
 
     def silence(self) -> dict:
         """Dawn, and the player will not name anyone: the night ends as "Not enough"."""
-        return accusation.silence(self.state)
+        before = len(self.state.accusations)
+        verdict = accusation.silence(self.state)
+        if len(self.state.accusations) != before:       # the night is over: its save goes (saves.py)
+            self._changed()
+        return verdict
 
     def grant(self, *item_ids: str) -> None:
         """Put items straight into the notebook (stubs for M4, test setup)."""
