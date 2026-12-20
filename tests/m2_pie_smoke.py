@@ -60,7 +60,7 @@ check('Player walks forward (>200 cm in 1.5 s)', moved > 200, '%.0f cm' % moved)
 check('Walk speed is a stroll (top speed 250 to 330 cm/s)', 250 <= top_speed <= 330, '%.0f cm/s' % top_speed)
 
 # 2. Interaction: stand 150 cm in front of the suspect, facing it
-suspect = [a for a in unreal.GameplayStatics.get_all_actors_of_class(world, unreal.load_asset('/Game/Nocturne/Blueprints/BP_Suspect').generated_class())][0]
+suspect = [a for a in unreal.GameplayStatics.get_all_actors_of_class(world, unreal.load_asset('/Game/Nocturne/Blueprints/BP_Suspect').generated_class()) if str(a.get_editor_property('SuspectId')) == 'lucia'][0]
 sloc = suspect.get_actor_location()
 fwd = suspect.get_actor_forward_vector()
 stand = sloc + fwd * 150.0 + unreal.Vector(0, 0, 92)

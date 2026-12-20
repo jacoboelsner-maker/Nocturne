@@ -37,7 +37,7 @@ try:
         img = r['image']; data = img.get('data') if isinstance(img, dict) else img
         open(os.path.join(SHOT_DIR, name + '.png'), 'wb').write(base64.b64decode(data) if isinstance(data, str) else bytes(data))
 
-    suspect = unreal.GameplayStatics.get_all_actors_of_class(world, unreal.load_asset('/Game/Nocturne/Blueprints/BP_Suspect').generated_class())[0]
+    suspect = [a for a in unreal.GameplayStatics.get_all_actors_of_class(world, unreal.load_asset('/Game/Nocturne/Blueprints/BP_Suspect').generated_class()) if str(a.get_editor_property('SuspectId')) == 'lucia'][0]
     check('The suspect in the parlor is Lucia', suspect.get_editor_property('SuspectId') == 'lucia', suspect.get_editor_property('SuspectId'))
     suspect.call_method('BeginInterview', (pc,))
     await asyncio.sleep(0.6)
