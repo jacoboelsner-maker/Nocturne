@@ -248,6 +248,7 @@ def main():
     brain.PROVIDER = make_provider(args.provider)
     if not args.no_save:                        # the night is kept as the player goes (tools/suspect_brain/saves.py)
         brain.start_saving(args.save or None)
+    brain.warm_up()                             # the free AI on this PC, if it is what will answer
     VOICE, AUDIO_DIR = tts.make(args.voice), args.audio_dir
     status = voice_status()                     # load the voice now, not on the first question
     print(f"Suspects on http://127.0.0.1:{args.port}  voice: {status['voice']}"
