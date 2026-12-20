@@ -46,6 +46,10 @@ def request_for(suspect="lucia", text="What did you drink tonight?"):
     return build_request(suspect, e.state, text, e.resolve(suspect, text))
 
 
+# Windows takes about two seconds to refuse a closed local port; a shorter timeout would win the race
+# and the brain would rightly report "timeout" instead of "offline".
+REFUSED_TIMEOUT = 8 if os.name == "nt" else 2
+
 class FakeService(BaseHTTPRequestHandler):
     """Plays a script: each request takes the next step (the last one repeats).
     A step is ("ok", [pieces]) or (status, body_dict, headers_dict)."""
@@ -285,7 +289,7 @@ class OpenAIAndGrok(Served):
         self.assertEqual(self.kind(p), "declined")
 
     def test_no_connection(self):
-        p = HostedChatProvider("grok", api_key=KEY, base_url="http://127.0.0.1:9/v1", timeout=2)
+        p = HostedChatProvider("grok", api_key=KEY, base_url="http://127.0.0.1:9/v1", timeout=REFUSED_TIMEOUT)
         self.assertEqual(self.kind(p), "offline")
 
     def test_no_key_never_calls_the_service(self):
@@ -295,7 +299,7 @@ class OpenAIAndGrok(Served):
         self.assertEqual(fake.seen, [])
 
     def test_the_local_route_reports_the_same_kinds(self):
-        self.assertEqual(self.kind(make("local", base_url="http://127.0.0.1:9/v1", timeout=2)), "offline")
+        self.assertEqual(self.kind(make("local", base_url="http://127.0.0.1:9/v1", timeout=REFUSED_TIMEOUT)), "offline")
 
 
 def claude_error(type_, message="no", details=None):
@@ -521,6 +525,7 @@ class KeyStorage(unittest.TestCase):
         store.delete("grok")                            # removing a missing key is not an error
         self.assertIsNone(store.get("grok"))
 
+    @unittest.skipIf(os.name == "nt", "Windows has no owner-only file mode; the game uses Credential Manager there")
     def test_development_file_is_owner_only(self):
         with tempfile.TemporaryDirectory() as d:
             path = Path(d) / "sub" / "keys.json"
@@ -556,7 +561,7 @@ class Settings(Served):
         return factory
 
     def test_first_launch_with_nothing_set_up(self):
-        ai = self.ai(lambda name, **kw: make(name, base_url="http://127.0.0.1:9/v1", timeout=2, **kw))
+        ai = self.ai(lambda name, **kw: make(name, base_url="http://127.0.0.1:9/v1", timeout=REFUSED_TIMEOUT, **kw))
         self.assertFalse(ai.ready)                              # so the key prompt is shown
         self.assertEqual((ai.options()["service"], ai.options()["using"]), (None, "local"))
         r = Engine(ai).say("lucia", "Good evening.")            # no key and no AI on this PC
