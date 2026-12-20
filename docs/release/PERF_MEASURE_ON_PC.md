@@ -163,7 +163,7 @@ python -m tools.suspect_brain.frames
 
 It prints frames per second, the longest frame and the count of frames over 33 ms, separately for the seconds when a suspect was answering and the rest, and says STEADY or NOT STEADY. The record is `%APPDATA%\Nocturne\frames.csv`; send it back with the printed table. Without `NOCTURNE_FRAME_LOG` nothing is written and the game stops sending after the first second.
 
-Check first that the frame limit took hold: the game starts at 60 frames per second with V-Sync on (Settings, Picture). If the table shows about 164 frames per second, the saved settings are not reaching the game (`ApplySetting` in the editor queue), and the card is drawing nearly three times the frames it needs to, which leaves less for the model. On a 164 Hz screen without G-Sync, 60 can look uneven; if it does, say so, and try the 120 limit.
+Check first what the game is drawing at. The default is "No limit" with V-Sync on, which the helper sends as a limit at the screen's own rate (164 on Jacob's screen), so the table should show about 164 frames per second away from an answer. Much more than that means the saved settings are not reaching the game (`ApplySetting` in the editor queue).
 
 ### 5.3 If it is NOT STEADY, try these in order
 
@@ -171,6 +171,7 @@ Each is one more run of 5.2 with a different label. Change one thing at a time.
 
 | Try | How | What it does |
 |---|---|---|
+| A 60 limit, if the screen has G-Sync or FreeSync on | Settings, Picture, Frame rate limit: 60 | The game asks for well under half the frames, which leaves the card to the model. Without G-Sync or FreeSync this judders on a 164 Hz screen: skip it |
 | The prompt read in smaller pieces | `set NOCTURNE_OLLAMA_BATCH=128` | The model hands the card back to the game more often while it reads a long prompt. Answers start a little later |
 | The middle model | `ollama pull gemma4:e4b`, then `set NOCTURNE_OLLAMA_MODEL=gemma4:e4b` | Less work on the card per answer. Whether it plays a suspect well is what 5.4 measures |
 | The small model | `ollama pull gemma4:e2b`, then `set NOCTURNE_OLLAMA_MODEL=gemma4:e2b` | Least work per answer |

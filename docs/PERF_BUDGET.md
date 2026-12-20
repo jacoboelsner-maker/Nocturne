@@ -145,11 +145,11 @@ What is left decides the model (`choose` in `tools/suspect_brain/providers/ollam
 
 **While a suspect answers** the model takes the card to 89 to 94 percent for those seconds. What holds frame time steady, in the order of what it costs:
 
-1. **The frame limit.** The game's default is 60 frames per second with V-Sync on (`tools/suspect_brain/settings.py`). In the first hand test the saved settings were not yet reaching the game, so it drew for a 164 Hz screen. At 60 the game needs well under half of what it took then, which is the room the model uses.
+1. **No frames the screen cannot show.** The game's default is "No limit" with V-Sync on, and the helper turns "No limit" into a limit at the screen's own refresh rate, which it asks of Windows (`Settings._fps_cap`, `local_setup.screen_hz`). So the card is never spent on frames nobody sees, V-Sync on or off. The limit is never set below the screen's rate for the player: the first default, 60, juddered on the 164 Hz screen of the first hand test and was a second cause of the stutter (found and changed on the PC). A player may still choose 30, 60 or 120.
 2. **The prompt read in smaller pieces** (`NOCTURNE_OLLAMA_BATCH`), so the card comes back to the game more often during an answer.
 3. **A smaller model**, if it passes the interrogations (`python -m tests.model_ladder`).
 4. **Part of the model on the processor** (`NOCTURNE_OLLAMA_GPU_LAYERS`), at the price of slower answers.
 
-Only the first is on by default. The others are switches until the frame record says which is needed: `docs/release/PERF_MEASURE_ON_PC.md` section 5. **Not measured: any frame time.** Whether there is a dip at all at 60 frames per second is not known yet.
+Only the first is on by default. The others are switches until the frame record says which is needed: `docs/release/PERF_MEASURE_ON_PC.md` section 5. **Not measured: any frame time.** At 164 frames per second the game asks more of the card than it would at 60, so a dip while a suspect answers is likelier on a fast screen; how large it is, is not known yet. If it shows, a 60 limit during interviews only is worth trying on a screen with G-Sync or FreeSync, where it does not judder.
 
 Source for the Lumen facts: Epic's [Lumen Performance Guide](https://dev.epicgames.com/documentation/en-us/unreal-engine/lumen-performance-guide-for-unreal-engine), read 2026-12-20.

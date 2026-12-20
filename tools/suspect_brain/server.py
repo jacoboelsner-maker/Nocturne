@@ -140,7 +140,19 @@ def settings() -> Settings:
         if SETTINGS is None:
             SETTINGS = Settings()
             SETTINGS.beside = beside_cmds
+            SETTINGS.screen_hz = screen_hz
         return SETTINGS
+
+
+_HZ: list = []
+
+
+def screen_hz():
+    """The main screen's refresh rate, asked of Windows once."""
+    if not _HZ:
+        from . import local_setup
+        _HZ.append(local_setup.screen_hz())
+    return _HZ[0]
 
 
 def local_model():

@@ -125,3 +125,44 @@ def video_memory_used_gb() -> float | None:
     """Gigabytes of that card in use right now, by every program, or None if it cannot be told
     (today only NVIDIA cards say). Looked up afresh each time: it is asked a few times a night."""
     return _nvidia(field="memory.used")
+
+
+def screen_hz() -> int | None:
+    """How many times a second this PC's main screen is redrawn (60, 144, 164...), or None if
+    Windows will not say. Asked of Windows itself, so the game needs no graph for it."""
+    if sys.platform != "win32":
+        return None
+    try:
+        import ctypes
+        from ctypes import wintypes
+
+        class DEVMODE(ctypes.Structure):            # the display half of Windows' DEVMODEW
+            _fields_ = [("dmDeviceName", wintypes.WCHAR * 32), ("dmSpecVersion", wintypes.WORD),
+                        ("dmDriverVersion", wintypes.WORD), ("dmSize", wintypes.WORD), ("dmDriverExtra", wintypes.WORD),
+                        ("dmFields", wintypes.DWORD), ("dmPositionX", wintypes.LONG), ("dmPositionY", wintypes.LONG),
+                        ("dmDisplayOrientation", wintypes.DWORD), ("dmDisplayFixedOutput", wintypes.DWORD),
+                        ("dmColor", ctypes.c_short), ("dmDuplex", ctypes.c_short), ("dmYResolution", ctypes.c_short),
+                        ("dmTTOption", ctypes.c_short), ("dmCollate", ctypes.c_short), ("dmFormName", wintypes.WCHAR * 32),
+                        ("dmLogPixels", wintypes.WORD), ("dmBitsPerPel", wintypes.DWORD), ("dmPelsWidth", wintypes.DWORD),
+                        ("dmPelsHeight", wintypes.DWORD), ("dmDisplayFlags", wintypes.DWORD),
+                        ("dmDisplayFrequency", wintypes.DWORD), ("dmICMMethod", wintypes.DWORD),
+                        ("dmICMIntent", wintypes.DWORD), ("dmMediaType", wintypes.DWORD), ("dmDitherType", wintypes.DWORD),
+                        ("dmReserved1", wintypes.DWORD), ("dmReserved2", wintypes.DWORD),
+                        ("dmPanningWidth", wintypes.DWORD), ("dmPanningHeight", wintypes.DWORD)]
+
+        mode = DEVMODE()
+        mode.dmSize = ctypes.sizeof(DEVMODE)
+        if not ctypes.windll.user32.EnumDisplaySettingsW(None, -1, ctypes.byref(mode)):      # -1: the mode in use now
+            return None
+        return usable_hz(mode.dmDisplayFrequency)
+    except Exception:
+        return None
+
+
+def usable_hz(hz) -> int | None:
+    """Windows answers 0 or 1 for "the screen's own default": that is not a rate."""
+    try:
+        hz = int(hz)
+    except (TypeError, ValueError):
+        return None
+    return hz if 24 <= hz <= 1000 else None

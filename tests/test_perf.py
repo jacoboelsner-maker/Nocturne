@@ -82,10 +82,27 @@ class WhatTheGameIsTold(unittest.TestCase):
         st.beside = None
         self.assertNotIn("PoolSize", st.apply_all())
 
-    def test_the_frame_limit_the_game_starts_with_is_sixty(self):
-        cmds = Settings(self.dir / "settings.json").apply_all()
-        self.assertIn("cmd<t>t.MaxFPS 60", cmds)                    # steadiness first: the card keeps room for the model
-        self.assertIn("cmd<t>r.VSync 1", cmds)
+    def test_no_limit_means_the_screens_own_rate_and_never_a_rate_below_it(self):
+        cmds = lambda st: [l.split("<t>")[1] for l in st.apply_all().split("<br>") if l.startswith("cmd<t>")]
+        st = Settings(self.dir / "settings.json")
+        self.assertEqual((st.values["fps_limit"], st.values["vsync"]), ("0", "on"))
+        self.assertIn("t.MaxFPS 0", cmds(st))                       # the screen's rate is not known: no limit
+        st.screen_hz = lambda: 164
+        self.assertIn("t.MaxFPS 164", cmds(st))                     # the PC of the first hand test: never 60 on 164 Hz
+        self.assertIn("r.VSync 1", cmds(st))
+        for odd in (None, 0, 1, 5000, "fast"):
+            st.screen_hz = lambda odd=odd: odd
+            self.assertIn("t.MaxFPS 0", cmds(st))
+        st.screen_hz = lambda: 1 / 0
+        self.assertIn("t.MaxFPS 0", cmds(st))
+        st.screen_hz = lambda: 164
+        st.step("fps_limit", -1)                                    # the player's own choice is left as chosen
+        self.assertIn("t.MaxFPS 120", cmds(st))
+
+    def test_windows_answer_for_the_screens_rate_is_checked(self):
+        self.assertEqual([local_setup.usable_hz(x) for x in (164, 60, 0, 1, None, "x", 5000)], [164, 60, None, None, None, None, None])
+        if os.name != "nt":
+            self.assertIsNone(local_setup.screen_hz())
 
     def test_the_helper_only_limits_textures_when_the_model_on_this_pc_answers(self):
         class Local:
