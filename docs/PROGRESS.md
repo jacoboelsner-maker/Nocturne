@@ -713,3 +713,14 @@ Jacob's first hand test: the game should default to a headset and speech. The sp
 - Now the helper looks for the recogniser's files at the first status call and knows at once (`Recogniser.present`). The player is told "You can type your questions." and nothing more; the reason and the command go to the helper's console (`Ear.detail`). A microphone that will not open is told plainly too.
 - `MaybeMicCheck` opens the headset card on the way that will be used (field 1), not the way chosen (field 2), so no card when the recogniser is missing or no microphone is found. **The PC must apply `bp_detective_ui.dsl` again.**
 - Built on the PC's branch (interview lines ordered without `insert_child_at`). Three new tests; 46 in `tests/test_suspect_ear.py`.
+
+## 2026-12-20 — Cloud thread: the last fairness miss on the free AI (D48 amended)
+
+- Third PC run on gemma4:12b: honest accusations 8 of 9. The miss had all three pillars met, no contradictions, judged by rules and model, and still "enough". Three reruns of the same accusation gave "the truth".
+- Cause, as far as the code shows: "the truth" asked the model to agree on two pillars, and a yes whose quote failed the exact-words check was counted as a no. The pillars stood because they were flat, so the row read "all met". The model's reply in the failing run was not kept, so this is the reading that fits, not a replay.
+- `accusation.py`: on a flat pillar the model's yes is agreement whatever its quote. `accusation.TRACE` (off unless a test sets it) keeps each ask's raw reply and error; never part of the verdict.
+- `tests/stress/fairness.py`: every honest and reasonable row in `report.json` now carries `judge_error`, `judge_replies` (raw), `model_agreed_on` and the flat pillars.
+- `tests/live_benchmark.py`: the wobble headline also counts wobbles that reached the player anywhere in the run, per suspect (`wobbles_reached_player`). The pass mark is still CASE.md's, on the scripted interrogations.
+- Reviewer on pull request 60 (read-only, tests not run): APPROVE WITH FIXES. Applied with tests: a yes with an empty or invented quote no longer counts as agreement (three of the player's words in a row are needed); the raw reply is kept when it was unusable too; the trace is read once; `flat` is null when no model was asked; the wobble count includes the memory probe.
+- Left for the director (reviewer's aside, not from this change): the rules call "Lucia saw Nico at the terrace doors. The scarf smells of Nico's cologne." two flat pillars against Enzo, so it reads "enough" even if the model refuses both. The routes do not check who the sentence is about.
+- Note for the director: `docs/DECISIONS.md` on main has two entries numbered D48.
