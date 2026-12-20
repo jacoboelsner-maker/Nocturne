@@ -1,0 +1,26 @@
+; WBP_Pause: the pause menu. Write onto /Game/Nocturne/UI/WBP_Pause after build_ui.py. No variables.
+; Opened by BP_Detective.OpenPause, which pauses the game first.
+
+(event `Resume`
+  (bind pc (`UserWidget.GetOwningPlayer` self))
+  (`GameplayStatics.SetGamePaused` self false)
+  (`WidgetBlueprintLibrary.SetInputMode_GameOnly` pc false)
+  (set `PlayerController.bShowMouseCursor` pc false)
+  (`Widget.RemoveFromParent` self))
+
+(event `self.BtnResume.OnClicked`
+  (`self.Resume`))
+
+(event `self.BtnNotebook.OnClicked`
+  (bind det (cast `/Game/Nocturne/Blueprints/BP_Detective` (`GameplayStatics.GetPlayerPawn` :`PlayerIndex` 0)))
+  (`self.Resume`)
+  (`/Game/Nocturne/Blueprints/BP_Detective.OpenNotebook` det))
+
+(event `self.BtnAI.OnClicked`
+  (bind det2 (cast `/Game/Nocturne/Blueprints/BP_Detective` (`GameplayStatics.GetPlayerPawn` :`PlayerIndex` 0)))
+  (`self.Resume`)
+  (`/Game/Nocturne/Blueprints/BP_Detective.OpenKeyScreen` det2))
+
+(event `self.BtnTitle.OnClicked`
+  (`GameplayStatics.SetGamePaused` self false)
+  (`GameplayStatics.OpenLevel` self (`KismetStringLibrary.Conv_StringToName` (`GameplayStatics.GetCurrentLevelName` self true)) true ""))

@@ -47,12 +47,20 @@ Three additions from Jacob later the same day, all part of D13:
 
 **D19 — 2026-12-19 — Work straight through; checkpoints are reports, not stops.** Jacob, late on 2026-12-19: "This is an entire video game. String out a bunch of agents plug away at this whole beast. [...] Keep working. Non stop." From now on milestones overlap: M5 work starts while M4 waits on his two steps (MetaHuman core data, his AI key). A `checkpoints/M<n>.md` is still written as each milestone completes, with its question, but work does not wait for the answer. Everything else in the team rules stands: the scope rule, review before merge, tests and a screenshot before "done", one agent in the editor at a time, nothing bought or signed up for. This changes the "wait for my go-ahead" rule only, at Jacob's instruction. *By: Jacob.*
 
+**D-UI1 — 2026-12-20 — The four typefaces.** Jost (labels and buttons), Bodoni Moda (titles and suspects' names), Special Elite (typed notebook and documents), Homemade Apple (the detective's hand). All four are free for commercial use: the first two under the SIL Open Font License, the last two under Apache 2.0; files and licence texts are in `art/fonts/`. This settles the "license to be confirmed" note in STYLE.md section 9. Raised as proposal P4 by the UI thread; the director's rule was to use the recommended faces provided they are free for commercial use. Swapping one later is one line in `tools/unreal/ui/layout.py` and a rerun of `style_ui.py`. It takes a plain D number when the branches meet. *By: director.*
+
 ## Due before M4
 **Suspect-AI runtime options with costs:** done. Written as proposal P1 below, decided by Jacob as D16, then replaced by D13 (the player's own key).
 
 **Default model per service, for M4 to confirm.** Each service offers two models, "Best acting" and "Faster and cheaper" (names and prices in `docs/AI_KEY_SETUP.md`, section 6). Jacob set the default to "Faster and cheaper" (D13). M4 must run the interrogation suite and first-word timings on real keys; if a cheap model cannot hold character, the director reports that at the M4 checkpoint with the cost of the alternative.
 
 ## Proposals (waiting for Jacob)
+
+### P5 — 2026-12-20 — A save, so a player can stop and come back
+
+**Status: waiting for Jacob (on his morning list). Nothing is built for it, by the director's call.** The game is a few hours long and today has no way to stop and continue later. A save would add one line, "Continue", to the title screen and nothing else. The brain's state already writes out as text. It is outside the five steps of the loop, so it waits here. The UI thread recommends yes, as the smallest form: one save, written when the player leaves, no slots.
+
+**Note, not a proposal (P4, the typefaces, was decided as D-UI1 above):** `docs/AI_KEY_SETUP.md` shows the key screen's main button in red. STYLE.md keeps red for the accusation and for contradictions, so the UI scripts make that button amber. Details in `docs/UI_SPEC.md`.
 
 ### P3 — 2026-12-19 — How the released game carries the suspect brain
 

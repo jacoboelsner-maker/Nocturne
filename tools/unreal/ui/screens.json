@@ -1,0 +1,397 @@
+{
+ "brain": "http://127.0.0.1:8765",
+ "screens": {
+  "WBP_Title": {
+   "path": "/Game/Nocturne/UI/WBP_Title",
+   "zorder": 5,
+   "graph": "wbp_title.dsl",
+   "variables": {
+    "Request": "object:HttpRequestProxyObject",
+    "bReady": "Boolean"
+   },
+   "events": [
+    [
+     "BtnBegin",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnAI",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnQuit",
+     "OnClicked",
+     "Button"
+    ]
+   ],
+   "tree": {
+    "type": "CanvasPanel",
+    "name": "Root",
+    "children": [
+     {
+      "type": "Border",
+      "name": "Veil",
+      "slot": {
+       "anchor": [
+        0,
+        0,
+        1,
+        1
+       ],
+       "offsets": [
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "color": "#0E1A3AB3"
+     },
+     {
+      "type": "VerticalBox",
+      "name": "Block",
+      "slot": {
+       "anchor": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "pos": [
+        150,
+        290
+       ],
+       "auto": true
+      },
+      "children": [
+       {
+        "type": "TextBlock",
+        "name": "Over",
+        "text": "Capri  ·  18 August 1962",
+        "style": "caps"
+       },
+       {
+        "type": "TextBlock",
+        "name": "Name",
+        "slot": {
+         "pad": [
+          0,
+          14,
+          0,
+          0
+         ]
+        },
+        "text": "NOCTURNE",
+        "style": "title"
+       },
+       {
+        "type": "Border",
+        "name": "Rule",
+        "slot": {
+         "pad": [
+          0,
+          30,
+          0,
+          26
+         ],
+         "h": "left"
+        },
+        "color": "rule",
+        "height": 1,
+        "width": 560
+       },
+       {
+        "type": "Button",
+        "name": "BtnBegin",
+        "var": true,
+        "slot": {
+         "h": "left"
+        },
+        "btn": "menu",
+        "children": [
+         {
+          "type": "TextBlock",
+          "name": "BtnBeginLabel",
+          "var": true,
+          "text": "Begin the night",
+          "style": "menu"
+         }
+        ]
+       },
+       {
+        "type": "HorizontalBox",
+        "name": "AiRow",
+        "slot": {
+         "h": "left"
+        },
+        "children": [
+         {
+          "type": "Button",
+          "name": "BtnAI",
+          "var": true,
+          "btn": "menu",
+          "children": [
+           {
+            "type": "TextBlock",
+            "name": "BtnAILabel",
+            "var": true,
+            "text": "AI service",
+            "style": "menu"
+           }
+          ]
+         },
+         {
+          "type": "TextBlock",
+          "name": "AiLine",
+          "var": true,
+          "slot": {
+           "v": "center"
+          },
+          "text": "",
+          "style": "small"
+         }
+        ]
+       },
+       {
+        "type": "Button",
+        "name": "BtnQuit",
+        "var": true,
+        "slot": {
+         "h": "left"
+        },
+        "btn": "menu",
+        "children": [
+         {
+          "type": "TextBlock",
+          "name": "BtnQuitLabel",
+          "var": true,
+          "text": "Leave",
+          "style": "menu"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "TextBlock",
+      "name": "Foot",
+      "slot": {
+       "anchor": [
+        1,
+        1,
+        1,
+        1
+       ],
+       "align": [
+        1,
+        1
+       ],
+       "pos": [
+        -150,
+        -64
+       ],
+       "auto": true
+      },
+      "text": "A murder mystery for one detective",
+      "style": "small"
+     }
+    ]
+   }
+  },
+  "WBP_Pause": {
+   "path": "/Game/Nocturne/UI/WBP_Pause",
+   "zorder": 8,
+   "graph": "wbp_pause.dsl",
+   "variables": {},
+   "events": [
+    [
+     "BtnResume",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnNotebook",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnAI",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnTitle",
+     "OnClicked",
+     "Button"
+    ]
+   ],
+   "tree": {
+    "type": "CanvasPanel",
+    "name": "Root",
+    "children": [
+     {
+      "type": "BackgroundBlur",
+      "name": "Blur",
+      "slot": {
+       "anchor": [
+        0,
+        0,
+        1,
+        1
+       ],
+       "offsets": [
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "blur": 14
+     },
+     {
+      "type": "Border",
+      "name": "Shade",
+      "slot": {
+       "anchor": [
+        0,
+        0,
+        1,
+        1
+       ],
+       "offsets": [
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "color": "shade_light"
+     },
+     {
+      "type": "VerticalBox",
+      "name": "Block",
+      "slot": {
+       "anchor": [
+        0,
+        0.5,
+        0,
+        0.5
+       ],
+       "align": [
+        0,
+        0.5
+       ],
+       "pos": [
+        150,
+        0
+       ],
+       "auto": true
+      },
+      "children": [
+       {
+        "type": "TextBlock",
+        "name": "Over",
+        "slot": {
+         "pad": [
+          0,
+          0,
+          0,
+          26
+         ]
+        },
+        "text": "Paused",
+        "style": "caps"
+       },
+       {
+        "type": "Button",
+        "name": "BtnResume",
+        "var": true,
+        "slot": {
+         "h": "left"
+        },
+        "btn": "menu",
+        "children": [
+         {
+          "type": "TextBlock",
+          "name": "BtnResumeLabel",
+          "var": true,
+          "text": "Back to the villa",
+          "style": "menu"
+         }
+        ]
+       },
+       {
+        "type": "Button",
+        "name": "BtnNotebook",
+        "var": true,
+        "slot": {
+         "h": "left"
+        },
+        "btn": "menu",
+        "children": [
+         {
+          "type": "TextBlock",
+          "name": "BtnNotebookLabel",
+          "var": true,
+          "text": "Notebook",
+          "style": "menu"
+         }
+        ]
+       },
+       {
+        "type": "Button",
+        "name": "BtnAI",
+        "var": true,
+        "slot": {
+         "h": "left"
+        },
+        "btn": "menu",
+        "children": [
+         {
+          "type": "TextBlock",
+          "name": "BtnAILabel",
+          "var": true,
+          "text": "AI service",
+          "style": "menu"
+         }
+        ]
+       },
+       {
+        "type": "Button",
+        "name": "BtnTitle",
+        "var": true,
+        "slot": {
+         "h": "left"
+        },
+        "btn": "menu",
+        "children": [
+         {
+          "type": "TextBlock",
+          "name": "BtnTitleLabel",
+          "var": true,
+          "text": "Return to the title",
+          "style": "menu"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "blueprints": {
+  "/Game/Nocturne/Blueprints/BP_Detective": {
+   "graph": "bp_detective_ui.dsl",
+   "variables": {
+    "TitleScreen": "object:UserWidget",
+    "PauseScreen": "object:UserWidget"
+   }
+  }
+ },
+ "extra_graphs": {
+  "/Game/Nocturne/UI/WBP_KeySetup": "wbp_keysetup_ui.dsl"
+ }
+}
