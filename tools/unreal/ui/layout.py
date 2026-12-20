@@ -217,12 +217,14 @@ EXTRA_GRAPHS = {     # one-entry changes to graphs the PC session wrote; write t
     UI + "/WBP_Notebook": "wbp_notebook_ui.dsl",      # Accuse opens the three-step screen
 }
 SCREENS = {
-    "WBP_Title": {"tree": title(), "zorder": 5, "graph": "wbp_title.dsl", "variables": {"Request": "object:HttpRequestProxyObject", "bReady": "Boolean"}},
+    "WBP_Title": {"tree": title(), "zorder": 5, "graph": "wbp_title.dsl", "variables": {"Request": "object:Object", "bReady": "Boolean"}},
     "WBP_Pause": {"tree": pause(), "zorder": 8, "graph": "wbp_pause.dsl", "variables": {}},
     "WBP_Ending": {"tree": ending(), "zorder": 30, "graph": "wbp_ending.dsl", "variables": {}},
     "WBP_Accusation": {"tree": accusation(), "zorder": 20, "graph": "wbp_accusation.dsl",
-                       "variables": {"Accused": "String", "AccusedName": "String", "Request": "object:HttpRequestProxyObject"}},
+                       "variables": {"Accused": "String", "AccusedName": "String", "Request": "object:Object"}},
 }
+# "Request" holds an HttpRequestProxyObject, which is not a Blueprint type in 5.9: a plain Object variable holds it.
+# 5.9's Python still gives object variables the wrong type, so tools/unreal/ui/apply_graphs.ps1 remakes them.
 BLUEPRINTS = {       # graph files for Blueprints that are not widgets, and the variables they need first
     BP + "/BP_Detective": {"graph": "bp_detective_ui.dsl",
                            "variables": {"TitleScreen": "object:UserWidget", "PauseScreen": "object:UserWidget"}},
@@ -239,8 +241,10 @@ def b(kind, label_widget, **more):          # a button and its label
 
 RESTYLE = {
     "WBP_Interview": {      # no panel: the face fills the screen, the words sit on a low shade
+        # Pinned to the bottom edge and sized by what is in it, so a long answer pushes the shade
+        # upward instead of running off the screen. (A fixed 360 high cut answers of seven lines.)
         "Panel":       {"color": "#08060EC7", "pad": [340, 26, 340, 30],
-                        "slot": {"anchor": [0, 1, 1, 1], "align": [0, 0], "offsets": [0, -360, 0, 360]}},
+                        "slot": {"anchor": [0, 1, 1, 1], "align": [0, 1], "offsets": [0, 0, 0, 360], "auto": True}},
         "Notes":       {"style": "note", "just": "center", "wrap": True, "slot": {"pad": [0, 0, 0, 14], "h": "center"}},
         "SuspectName": {"style": "name", "just": "center", "slot": {"pad": [0, 0, 0, 10], "h": "center"}},
         "SuspectLine": {"style": "subtitle", "just": "center", "wrap": True, "slot": {"pad": [0, 0, 0, 22]}},
