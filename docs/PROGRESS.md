@@ -136,3 +136,12 @@ A dated log of every work session.
 - Reviewer (separate agent, read-only, ran no tests): APPROVE WITH FIXES, no leak, scope clean. Fixed: a stale build now stops the import; saves and loads are checked and read back; a failed table import is reported as unsaved; proposed text is filtered out of the tables too; the dry run now covers failure, stale files and assets that already exist.
 - Tests: story text 40 of 40, import dry run 10 of 10.
 
+
+## 2026-12-20 — Cloud thread: the rooms beyond the parlor (M5 groundwork)
+- `docs/ROOMS.md`: layout with true dimensions, evidence positions, night lighting and a free-asset dressing list for the lemon walk, the garden steps, the dinner table (the three fixes of D12), the service passage with the fuse cupboard, and the study.
+- Editor scripts, Blueprint-only (editor Python): `villa_kit.py` (shared helpers), `build_grounds.py`, `build_service_passage.py`, `build_study.py`, each with a values file. Every dressing piece uses a free Fab or Megascans mesh when installed and a version built from shapes when not (D15).
+- The study script is kept as reference only: the session on Jacob's PC is building the study in the editor.
+- Layout calls made for the story: lemon trees on the sea side so the moon throws their shadow across the path; Lucia's bench 16.4 m from the ashtray, shaded by the end wall; Nico's sightline from the steps to the study doors cleared (one M3 pot removed); the ashtray built from shapes so it can never hold a cigarette end (C16); every fuse in place (the cupboard is not a clue).
+- Tests: `tests/rooms/test_rooms.py`, 10 checks against a stand-in for the `unreal` module: scripts run with and without the free meshes, rerun cleanly, sightlines, moon shadow, walkability, no light east of the parlor. **Nothing was run in Unreal.** No screenshot yet, so by the team rule this is not done.
+- Reviewer (a separate agent, read-only, no shell): APPROVE WITH FIXES. Applied: no invented facts (where Nico smoked, a still-burning candle), study doors look shut before R1, honest wording on what the dry run shows, kerb too high to step onto, a retaining wall under the west terrace, a main fuse carrier in place of a switch, corrected numbers.
+- Director's calls recorded as D18: the service passage stays shut and its script is not run; the study candle is out; Lucia's bench moved into moonlight (the pergola is gone).

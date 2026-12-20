@@ -1,0 +1,357 @@
+"""Dry-run checks for the room build scripts (tools/unreal/build_study.py, build_grounds.py, build_service_passage.py).
+
+Runs outside Unreal against tests/rooms/fake_unreal.py. What it proves and what it does not is written at
+the top of that file. Run:  python3 tests/rooms/test_rooms.py   (or pytest tests/rooms)
+Also writes the floor plans to docs/rooms/*.svg when run as a script.
+"""
+import json, math, os, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, HERE)
+import fake_unreal as fu  # noqa: E402
+
+T = os.path.join(ROOT, 'tools', 'unreal') + os.sep
+KIT = T + 'villa_kit.py'
+ROOMS = {
+    'study': [KIT, T + 'study_values.py', T + 'build_study.py'],
+    'grounds': [KIT, T + 'grounds_values.py', T + 'build_grounds.py'],
+    'passage': [KIT, T + 'passage_values.py', T + 'build_service_passage.py'],
+    'vista': [KIT, T + 'vista_values.py', T + 'build_vista.py'],
+    'post': [KIT, T + 'build_room_post.py'],
+}
+ROOMS = {k: v for k, v in ROOMS.items() if os.path.exists(v[-1])}
+# the moon in dress_parlor.py: Rotator(pitch=-28, yaw=-115). Unit vector from the ground toward the moon:
+_p, _y = math.radians(28.0), math.radians(-115.0)
+TO_MOON = (-math.cos(_p) * math.cos(_y), -math.cos(_p) * math.sin(_y), math.sin(_p))
+_cache = {}
+
+
+def build(installed, extra=None):
+    key = (installed, json.dumps(extra or {}, sort_keys=True))
+    if key not in _cache:
+        w = fu.World(installed)
+        fu.run(w, [T + 'build_parlor_blockout.py'])
+        fu.run(w, [T + 'dress_parlor_values.py', T + 'dress_parlor.py'])
+        reports = {}
+        for room, files in ROOMS.items():
+            reports[room] = json.loads(fu.run(w, files, extra))
+        _cache[key] = (w, reports)
+    return _cache[key]
+
+
+def visible(a):
+    return a.kind == 'mesh' and not a.hidden and a.static_mesh_component.props.get('visible') is not False
+
+
+def inside(a, x, y, z):
+    pts, z0, z1 = a.footprint()
+    if not (z0 <= z <= z1):
+        return False
+    n, c = len(pts), False
+    for i in range(n):
+        (x0, y0), (x1, y1) = pts[i], pts[(i + 1) % n]
+        if (y0 > y) != (y1 > y) and x < (x1 - x0) * (y - y0) / (y1 - y0) + x0:
+            c = not c
+    return c
+
+
+def first_hit(w, p, q, skip=lambda a: False, step=3.0):
+    """First visible actor a straight line from p to q passes through, or None."""
+    occ = [a for a in w.actors if visible(a) and not skip(a)]
+    d = math.dist(p, q)
+    n = max(1, int(d / step))
+    for i in range(1, n):
+        t = i / float(n)
+        x, y, z = (p[k] + (q[k] - p[k]) * t for k in range(3))
+        for a in occ:
+            if inside(a, x, y, z):
+                return a.label
+    return None
+
+
+def marks(w):
+    return {a.label: a for a in w.actors if a.kind == 'TargetPoint'}
+
+
+NEW_ROOTS = ('Study', 'Grounds', 'Passage', 'Vista', 'Post')
+SOFT = ('Climber', 'Fruit', 'Lemon_', 'Shrub')          # leaves and fruit do not block a view
+
+
+def soft(a):
+    return any(s in a.label for s in SOFT)
+
+
+# ---------------------------------------------------------------------------------------------------
+def test_scripts_run_with_and_without_the_free_meshes_and_rerun_cleanly():
+    for installed in ('none', 'all'):
+        w, reports = build(installed)
+        before = len(w.actors)
+        for room, files in ROOMS.items():
+            fu.run(w, files)
+        assert len(w.actors) == before, 'a rerun changed the actor count (%s)' % installed
+        for room, r in reports.items():
+            assert r['pieces'] > 20, room
+            if installed == 'none':
+                assert not r['fab_used'], room
+        _cache.clear()
+
+
+def test_labels_are_unique_inside_each_room():
+    for installed in ('none', 'all'):
+        w, _ = build(installed)
+        seen = {}
+        for a in w.actors:
+            root = a.folder.split('/')[0]
+            assert not (a.label in seen and root in NEW_ROOTS), 'duplicate label %s' % a.label
+            assert not (a.label in seen and seen[a.label] in NEW_ROOTS), 'duplicate label %s' % a.label
+            if a.label:
+                seen[a.label] = root
+
+
+def test_study_evidence_sits_where_the_case_says():
+    w, r = build('none')
+    m = marks(w)
+    d = r['study']['desk']
+    for c in ('C05', 'C06', 'C07', 'C08', 'C09', 'C10', 'C11'):
+        assert 'Mark_' + c in m, c
+        a = m['Mark_' + c]
+        assert 630 < a.loc.x < 1400 and -150 < a.loc.y <= 400, c
+    on_top = lambda a: d['x0'] <= a.loc.x <= d['x1'] and d['y0'] <= a.loc.y <= d['y1'] and abs(a.loc.z - d['top']) < 15
+    for c in ('C05', 'C07', 'C08', 'C10'):
+        assert on_top(m['Mark_' + c]), c + ' should be on the desk'
+    c6 = m['Mark_C06']
+    assert c6.loc.z < 2 and d['x0'] < c6.loc.x < d['x1'] and d['y0'] < c6.loc.y < d['y1'], 'C06 lies on the floor under the desk'
+    c9 = m['Mark_C09']
+    assert c9.loc.y < d['y0'] and c9.loc.z < d['top'], 'C09 is in the open drawer on the sitter side'
+    assert m['Mark_C11_Shell'].loc.z < 3
+    # the game opens the study at R1 through these two
+    assert any(a.label == 'Gate_Study_R1' and a.props.get('tags') for a in w.actors)
+    assert sum(1 for a in w.actors if 'StudyDoor' in [str(t) for t in a.props.get('tags', [])]) == 2
+
+
+def _moonlit_in_study(w, x, y, z):
+    # Holds once the leaves have swung in at R1, which is the only time the player is in the room.
+    # With the leaves shut, the meeting stiles shade a strip down the middle of the patch.
+    # the ray toward the moon must leave through the French doors (x 932..1088, below the transom at 176)
+    t = (400.0 - y) / TO_MOON[1]
+    hx, hz = x + TO_MOON[0] * t, z + TO_MOON[2] * t
+    if not (934 < hx < 1086 and hz < 174):
+        return False
+    furniture = lambda a: not a.folder.startswith(('Study/Furniture', 'Study/Props'))
+    return first_hit(w, (x, y, z), (hx, 400.0, hz), skip=furniture) is None
+
+
+def test_moonlight_through_the_doors_finds_the_cufflink_and_the_shell():
+    w, _ = build('none')
+    m = marks(w)
+    for c in ('Mark_C06', 'Mark_C11_Shell'):
+        a = m[c]
+        assert _moonlit_in_study(w, a.loc.x, a.loc.y, a.loc.z + 1.0), c + ' is not in the moon patch'
+
+
+def test_study_has_one_lamp_and_the_scarf_is_the_only_red():
+    w, _ = build('none')
+    lights = [a for a in w.actors if a.kind == 'PointLight' and a.folder.startswith('Study')]
+    assert sorted(a.label for a in lights) == ['Lamp_Study_Desk'], 'the candle is out unless the director lights it'
+    red = [a.label for a in w.actors if a.kind == 'mesh' and any('Silk_Red' in getattr(mm, 'path', '') for mm in a.static_mesh_component.materials.values())]
+    assert red and all(l.startswith('SI_C05') for l in red), red
+
+
+def test_nico_can_see_the_study_doors_from_the_garden_steps():
+    for installed in ('none', 'all'):
+        w, _ = build(installed)
+        n = marks(w)['Mark_Nico_T1']
+        eye = (n.loc.x, n.loc.y, n.loc.z + 160.0)
+        for target in ((1010.0, 470.0, 150.0), (1010.0, 470.0, 60.0)):     # a person's head and knees, one step out of the doors
+            hit = first_hit(w, eye, target, skip=soft)
+            assert hit is None, 'Nico cannot see the study doors: %s is in the way (%s)' % (hit, installed)
+
+
+def test_lucia_sees_the_doors_and_the_ashtray_from_the_bench_and_reads_by_moonlight():
+    for installed in ('none', 'all'):
+        w, _ = build(installed)
+        m = marks(w)
+        l, e = m['Mark_Lucia_2249'], m['Mark_Enzo_2249']
+        eye = (l.loc.x, l.loc.y, 112.0)                                     # seated
+        assert math.dist((l.loc.x, l.loc.y), (e.loc.x, e.loc.y)) > 1500, 'the walk is too short for her to sit unseen'
+        for name, target in (('Enzo at the ashtray', (e.loc.x, e.loc.y, 165.0)), ('the study doors', (1010.0, 475.0, 150.0))):
+            hit = first_hit(w, eye, target, skip=soft)
+            assert hit is None, 'Lucia cannot see %s: %s (%s)' % (name, hit, installed)
+        far = tuple(eye[k] + TO_MOON[k] * 2500.0 for k in range(3))
+        hit = first_hit(w, eye, far, skip=lambda a: soft(a) and 'Crown' not in a.label)
+        assert hit is None, 'the bench is not in moonlight (CASE.md: she reads by moonlight): ' + str(hit)
+
+
+def test_the_lemon_walk_stays_dark_and_the_ashtray_holds_no_cigarette_end():
+    w, _ = build('all')
+    for a in w.actors:
+        if a.kind == 'PointLight' and a.folder.startswith('Grounds'):
+            assert a.loc.x < 630, 'no light east of the parlor: ' + a.label
+        if a.folder.startswith('Grounds'):
+            assert 'cigar' not in a.label.lower() and 'butt' not in a.label.lower()
+            assert 'Ashtray' not in getattr(a.obj, 'path', '') or a.label.startswith('Ashtray_'), 'no ashtray mesh from a pack (C16)'
+    assert 'Mark_C12' in marks(w)
+
+
+def test_the_player_can_walk_from_the_parlor_to_every_new_place():
+    # flood fill on a 10 cm grid at knee height through everything solid, including unseen blockers
+    w, _ = build('none')
+    solid = [a for a in w.actors if a.kind == 'mesh' and a.static_mesh_component.collision and not a.folder.startswith('Study/Doors')
+             and a.label not in ('Gate_Study_R1', 'Door_Study_French_Closed')]
+    boxes = []
+    for a in solid:
+        pts, z0, z1 = a.footprint()
+        if z0 < 60 and z1 > 25:                                     # in the way of a walker's legs or body
+            xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+            boxes.append((min(xs) - 17, min(ys) - 17, max(xs) + 17, max(ys) + 17))   # grown by a slim capsule radius
+    cell = 10.0
+    blocked = lambda x, y: any(b[0] <= x <= b[2] and b[1] <= y <= b[3] for b in boxes)
+    start = (0, 0)
+    goals = {'study desk': (1010, 250), 'study drawer side': (960, -40), 'ashtray': (1560, 610), 'bench': (3170, 575), 'top of the steps': (-600, 680), 'dinner table': (150, 620)}
+    seen, todo = {start}, [start]
+    while todo:
+        cx, cy = todo.pop()
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            n = (cx + dx, cy + dy)
+            x, y = n[0] * cell, n[1] * cell
+            if n in seen or not (-950 < x < 3300 and -450 < y < 960) or blocked(x, y):
+                continue
+            seen.add(n)
+            todo.append(n)
+    for name, (x, y) in goals.items():
+        assert (round(x / cell), round(y / cell)) in seen, 'cannot walk to the ' + name
+
+
+# ---------------------------------------------------------------------------------------------------
+COL = {'Walnut': '#5a3d2a', 'Plaster': '#e6dfcf', 'Stucco': '#ddd5c2', 'Terracotta': '#a8694d', 'Limestone': '#d2c5a8', 'Marble': '#ece3d2',
+       'Brass': '#c79a45', 'Linen': '#e3d8bf', 'Plum': '#5a2a49', 'Velvet': '#33407d', 'Shutter': '#6f8f86', 'Iron_Black': '#222', 'Iron_White': '#e4e0d6',
+       'Soot': '#1a1616', 'Sea': '#1f4372', 'Lampshade': '#f2c877', 'Baize': '#2c5d46', 'Mirror': '#6d6257', 'Shell': '#f4f0e6', 'Rug': '#27356a',
+       'Paving': '#c9bda6', 'Leather': '#4a2f1e', 'Silk_Red': '#b3122b', 'Perfume': '#c98a35', 'Book_Green': '#2c4a3a', 'Book_Navy': '#27335c',
+       'Book_Tan': '#8a6a45', 'Paper_Ivory': '#efe7d2', 'Paper_Burnt': '#221b17', 'Leaf': '#27452f', 'Soil': '#3a2c22', 'Bottle': '#1c3a28',
+       'Majolica_Blue': '#2a5ca0', 'Majolica_Yellow': '#e8c547', 'Candle_Flame': '#ffc872', 'Rug_Plum': '#4a2040'}
+
+
+def colour(a):
+    for mm in a.static_mesh_component.materials.values():
+        name = getattr(mm, 'path', '').split('/')[-1]
+        for k in sorted(COL, key=len, reverse=True):
+            if k in name:
+                return COL[k]
+    return '#8d8a80' if a.obj.path.startswith('/Game/Fab') or '/GV_' in a.obj.path else '#b9b4a8'
+
+
+def plan(w, region, title, out, scale=1.0, notes=(), moon=False, label_marks=True, zmax=330.0):
+    x0, y0, x1, y1 = region
+    W, H = (x1 - x0) * scale, (y1 - y0) * scale
+    px = lambda x, y: ((x - x0) * scale, (y - y0) * scale + 46)
+    s = ['<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d" font-family="Helvetica, Arial, sans-serif">' % (W, H + 76, W, H + 76),
+         '<rect width="100%" height="100%" fill="#0e1a3a"/>', '<text x="14" y="30" fill="#f2e9d0" font-size="20" font-weight="bold">%s</text>' % title]
+    acts = [a for a in w.actors if visible(a) and not any(k in a.label for k in ('Ceiling', 'Beam', 'Rafter', '_Cap', 'Sea', 'Fruit', 'Capri', 'Lampara', 'OverDoor', 'CurtainRod', 'Transom', 'Fanlight', 'Arch_'))]
+    drawn = []
+    for a in acts:
+        pts, z0, z1 = a.footprint()
+        if z0 > zmax or max(p[0] for p in pts) < x0 or min(p[0] for p in pts) > x1 or max(p[1] for p in pts) < y0 or min(p[1] for p in pts) > y1:
+            continue
+        drawn.append((z1, a, pts))
+    for z1, a, pts in sorted(drawn, key=lambda t: t[0]):
+        round_ = not a.obj.path.endswith('SM_Cube')
+        if 'Baluster' in a.label:
+            cx, cy = px(a.loc.x, a.loc.y)
+            s.append('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="#d2c5a8"/>' % (cx, cy, 5 * scale))
+        elif round_ and abs(a.scale.x - a.scale.y) < 1e-6:
+            cx, cy = px(a.loc.x, a.loc.y)
+            s.append('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="%s" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>' % (cx, cy, a.scale.x * 50 * scale, colour(a)))
+        else:
+            s.append('<polygon points="%s" fill="%s" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>' % (' '.join('%.1f,%.1f' % px(*p) for p in pts), colour(a)))
+    if moon:        # where moonlight through the French doors lands on the floor
+        k = 1.0 / math.tan(math.radians(28.0))
+        dx, dy = -TO_MOON[0] / math.hypot(TO_MOON[0], TO_MOON[1]), -TO_MOON[1] / math.hypot(TO_MOON[0], TO_MOON[1])
+        far = 176 * k
+        quad = [(932, 400), (1088, 400), (1088 + dx * far, 400 + dy * far), (932 + dx * far, 400 + dy * far)]
+        s.append('<polygon points="%s" fill="#b9d2ff" fill-opacity=".28" stroke="#b9d2ff" stroke-dasharray="4 3"/>' % ' '.join('%.1f,%.1f' % px(*p) for p in quad))
+    for a in w.actors:
+        if not (x0 <= a.loc.x <= x1 and y0 <= a.loc.y <= y1):
+            continue
+        cx, cy = px(a.loc.x, a.loc.y)
+        if a.kind == 'PointLight':
+            r = (a.static_mesh_component.radius or 300) * scale * 0.45
+            warm = '#ffb347' if (a.static_mesh_component.props.get('temperature') or 2700) < 2300 else '#ffd88a'
+            s.append('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="%s" fill-opacity=".16"/><circle cx="%.1f" cy="%.1f" r="4" fill="%s"/>' % (cx, cy, r, warm, cx, cy, warm))
+        elif a.kind == 'TargetPoint' and label_marks and 'RoomTone' not in a.label:
+            s.append('<path d="M%.1f %.1f h10 m-5 -5 v10" stroke="#fff" stroke-width="1.6"/>' % (cx - 5, cy))
+            s.append('<text x="%.1f" y="%.1f" fill="#fff" font-size="11" stroke="#0e1a3a" stroke-width="2.5" paint-order="stroke">%s</text>' % (cx + 7, cy - 5, a.label.replace('Mark_', '')))
+    bx, by = 16, H + 46 + 18
+    s.append('<path d="M%d %d h%.1f" stroke="#f2e9d0" stroke-width="3"/><text x="%.1f" y="%d" fill="#f2e9d0" font-size="12">1 m</text>' % (bx, by, 100 * scale, bx + 100 * scale + 8, by + 4))
+    s.append('<text x="%.1f" y="%d" fill="#f2e9d0" font-size="12">North is up. The sea is south.</text>' % (bx + 100 * scale + 50, by + 4))
+    for i, t in enumerate(notes):
+        s.append('<text x="%.1f" y="%d" fill="#f2e9d0" font-size="12" text-anchor="end">%s</text>' % (W - 14, 22 + i * 15, t))
+    s.append('</svg>')
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    with open(out, 'w') as f:
+        f.write('\n'.join(s))
+
+
+def test_the_passage_is_shut_and_has_every_fuse():
+    w, _ = build('none')
+    caps = [a for a in w.actors if a.label.startswith('Fuse_') and a.label.endswith('_Cap')]
+    assert len(caps) == 6, 'all six fuses are in place: the cupboard is not a clue'
+    assert [a.label for a in w.actors if a.kind == 'PointLight' and a.folder.startswith('Passage')] == ['Bulb_Passage']
+    assert not any(a.label in ('Door_Service_Closed', 'ServiceDoor_Knob') for a in w.actors)
+    leaf = [a for a in w.actors if a.label == 'ServiceDoor_Leaf'][0]
+    assert abs(leaf.rot.yaw - 90.0) < 0.01 and leaf.static_mesh_component.collision, 'the service door is shut and solid'
+
+
+def test_the_villa_can_be_seen_from_the_jetty_and_the_jetty_is_the_only_new_light():
+    if 'vista' not in ROOMS:
+        return
+    w, r = build('none')
+    m = marks(w)
+    j = m['Mark_Opening_Jetty']
+    eye = (j.loc.x, j.loc.y, j.loc.z + 165.0)
+    for name, target in (('the terrace lanterns', (200.0, 450.0, 236.0)), ('the fanlight of the middle arch', (0.0, 428.0, 250.0))):
+        hit = first_hit(w, eye, target, skip=soft, step=6.0)
+        assert hit is None, 'from the jetty, %s is hidden by %s' % (name, hit)
+    assert [a.label for a in w.actors if a.kind == 'PointLight' and a.folder.startswith('Vista')] == ['Lamp_Jetty']
+    assert r['vista']['capri_lights'] >= 40
+    # nothing of the vista rises into the places the player walks
+    for a in w.actors:
+        if a.folder.startswith('Vista/Cliff'):
+            pts, z0, z1 = a.footprint()
+            xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+            if max(xs) > -630 and min(xs) < 3290 and max(ys) > -430 and min(ys) < 930:
+                assert z1 <= -20, a.label + ' pokes through a floor'
+            if max(xs) > -1072 and min(xs) < -630 and max(ys) > 270 and min(ys) < 830:
+                assert z1 <= -180, a.label + ' pokes through the garden steps'
+
+
+def draw_plans():
+    w, r = build('none')
+    out = os.path.join(ROOT, 'docs', 'rooms') + os.sep
+    plan(w, (590, -190, 1440, 470), 'The study: 7.7 m x 5.5 m, ceiling 4.0 m', out + 'study_plan.svg', 1.5,
+         ('Crosses are evidence marks. Pale blue: moonlight through the doors.', 'Warm discs: the desk lamp and the candle. No other light.'), moon=True)
+    plan(w, (1200, 380, 3320, 960), 'The lemon walk: 18.3 m of shell path, moonlit only', out + 'lemon_walk_plan.svg', 0.62,
+         ('Ashtray at the head; Lucia on the bench 15.6 m away, in moonlight past the last tree.',))
+    plan(w, (-1130, 250, 700, 960), 'West terrace: the garden steps and the dinner table', out + 'terrace_west_plan.svg', 0.7,
+         ('Nico stood on the steps; the study doors are 18 m east along the terrace.',))
+    if 'vista' in ROOMS:
+        plan(w, (-9000, -3200, 5200, 15400), 'The island, the cove and the jetty (136 m south of the villa)', out + 'vista_plan.svg', 0.06,
+             ('The opening: the detective stands at the jetty end and sees the villa go dark across the cove.',), label_marks=True, zmax=1e9)
+    if 'passage' in ROOMS:
+        plan(w, (-960, -440, -560, -150), 'The service passage and the fuse cupboard', out + 'passage_plan.svg', 2.2)
+    return r
+
+
+if __name__ == '__main__':
+    fails = 0
+    for name, fn in sorted(globals().items()):
+        if name.startswith('test_') and callable(fn):
+            try:
+                fn()
+                print('PASS', name)
+            except AssertionError as e:
+                fails += 1
+                print('FAIL', name, '-', e)
+    rep = draw_plans()
+    print(json.dumps({k: {'pieces': v['pieces'], 'from_shapes': len(v['built_from_shapes'])} for k, v in rep.items()}))
+    sys.exit(1 if fails else 0)
