@@ -1,6 +1,11 @@
 # Dry run of the Windows build scripts without Unreal Engine, for GitHub Actions (and any Windows PC).
 #
-#   powershell -ExecutionPolicy Bypass -File tests\ci\dry_run.ps1
+#   powershell -ExecutionPolicy Bypass -File tests\ci\dry_run.ps1 [-Python C:\path\python.exe]
+#
+# It needs a Python 3.10 or newer to play the editor. It looks on the PATH, then for the py
+# launcher, then inside the real Unreal Engine on this PC; -Python names one outright.
+# Every stand-in listens on a port that is free at that moment, so the real editor (8000) and
+# the real conversation helper (8765) can stay open.
 #
 # It builds three stand-ins in a temporary folder: an "engine" whose RunUAT.bat copies a tiny
 # window program to where the packaged game would go, that tiny "game" (it opens a window and
@@ -10,6 +15,7 @@
 # against a PC that cannot compile. It checks the exit codes and the reports.
 # This proves the scripts' plumbing, error handling and report. It proves nothing about the real
 # engine: the real RunUAT switches and the real editor are only tested on the PC.
+param([string]$Python = '')
 $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 . (Join-Path $repo 'tools\build\common.ps1')
@@ -97,19 +103,51 @@ $projectDir = Join-Path $root 'Unreal Projects\Nocturne'
 New-Item -ItemType Directory -Force -Path $projectDir | Out-Null
 Set-Content -Path (Join-Path $projectDir 'Nocturne.uproject') -Value '{"FileVersion": 3, "EngineAssociation": "5.9"}' -Encoding ASCII
 
+$realEngine = ''; try { $realEngine = Find-UnrealEngine (Get-NocturneConfig) } catch { }
 $env:FAKE_GAME_EXE = $game
 $env:NOCTURNE_ENGINE = $engine
 $env:NOCTURNE_UPROJECT = Join-Path $projectDir 'Nocturne.uproject'
 $env:NOCTURNE_ARCHIVE_DIR = Join-Path $root 'builds'
 $env:NOCTURNE_SMOKE_SECONDS = '8'
 $nightly = Join-Path $repo 'tools\nightly.ps1'
-$python = (Get-Command python).Source
+# The Python to use, found before the stand-in engine replaces the real one in the settings.
+if (-not $Python) {
+    $found = Find-Python $realEngine
+    if ($found) { if ($found.Count -gt 1) { $Python = (& $found[0] $found[1] -c "import sys; print(sys.executable)") } else { $Python = $found[0] } }
+}
+else {
+    # -Python may be a path or a command name; it must exist and be 3.10 or newer.
+    $given = $Python
+    $cmd = Get-Command $given -ErrorAction SilentlyContinue
+    if (-not $cmd) { Write-Host "FAIL  -Python '$given' is not a program this PC can find."; exit 1 }
+    $Python = $cmd.Source
+    $v = ''; try { $v = "$(& $Python -c "import sys; print('%d.%d' % sys.version_info[:2])" 2>$null)".Trim() } catch { }
+    $ok = $false; if ($v -match '^3\.(\d+)$') { $ok = ([int]$Matches[1] -ge 10) }
+    if (-not $ok) { Write-Host "FAIL  -Python '$Python' is Python '$v'; the dry run needs 3.10 or newer."; exit 1 }
+}
+if (-not $Python -or -not (Test-Path $Python)) { Write-Host 'FAIL  No Python 3.10 or newer was found for the dry run (PATH, the py launcher, Unreal Engine). Pass one with -Python C:\path\python.exe'; exit 1 }
+$env:NOCTURNE_PYTHON = $python        # the scripts under test use the same one (see Find-Python)
+Write-Host "Python for the dry run: $python"
+
+function Get-FreePort {
+    $l = New-Object System.Net.Sockets.TcpListener([System.Net.IPAddress]::Loopback, 0)
+    $l.Start(); $p = $l.LocalEndpoint.Port; $l.Stop()
+    return $p
+}
+function Wait-Port([int]$Port, [int]$Seconds = 20) {
+    $until = (Get-Date).AddSeconds($Seconds)
+    while ((Get-Date) -lt $until) {
+        $c = New-Object System.Net.Sockets.TcpClient
+        try { $c.Connect('127.0.0.1', $Port); $c.Close(); return $true } catch { Start-Sleep -Milliseconds 300 } finally { $c.Close() }
+    }
+    return $false
+}
 
 function Start-FakeEditor([int]$Port, [string]$FailTest) {
     $a = @('"' + (Join-Path $repo 'tests\ci\fake_unreal_mcp.py') + '"', '--port', $Port)
     if ($FailTest) { $a += @('--fail-test', $FailTest) }
     $p = Start-Process -FilePath $python -ArgumentList $a -PassThru -WindowStyle Hidden
-    Start-Sleep -Seconds 3
+    if (-not (Wait-Port $Port)) { Write-Host "  FAIL  the stand-in editor did not start on port $Port"; $script:failures++ }
     return $p
 }
 function Run-Nightly([string]$Name, [string[]]$Switches) {
@@ -124,8 +162,9 @@ function Run-Nightly([string]$Name, [string[]]$Switches) {
 }
 
 # ---- scenario 1: everything works
-$editor = Start-FakeEditor 8765 ''
-$env:NOCTURNE_MCP_URL = 'http://127.0.0.1:8765/mcp'
+$port = Get-FreePort
+$editor = Start-FakeEditor $port ''
+$env:NOCTURNE_MCP_URL = "http://127.0.0.1:$port/mcp"
 $env:FAKE_UAT_FAIL = ''
 try { $a = Run-Nightly 'all-good' @('-NoLaunchEditor', '-Force') } finally { Stop-Process -Id $editor.Id -Force -ErrorAction SilentlyContinue }
 Assert ($a.code -eq 0) "exit code 0 (got $($a.code))"
@@ -145,8 +184,9 @@ Write-Host ''; Write-Host '----- report of scenario 1 -----'; Write-Host $a.repo
 if ($env:GITHUB_STEP_SUMMARY) { Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value "## Dry run of the nightly script (stand-in engine)`n`n$($a.report)" }
 
 # ---- scenario 2: the Shipping build fails and the fly-through is slow
-$editor = Start-FakeEditor 8766 'flythrough'
-$env:NOCTURNE_MCP_URL = 'http://127.0.0.1:8766/mcp'
+$port = Get-FreePort
+$editor = Start-FakeEditor $port 'flythrough'
+$env:NOCTURNE_MCP_URL = "http://127.0.0.1:$port/mcp"
 $env:FAKE_UAT_FAIL = 'Shipping'
 try { $b = Run-Nightly 'build-fails' @('-NoLaunchEditor', '-Force', '-SkipPython') } finally { Stop-Process -Id $editor.Id -Force -ErrorAction SilentlyContinue }
 Assert ($b.code -eq 1) "exit code 1 (got $($b.code))"
@@ -179,7 +219,7 @@ Assert (Test-Path (Join-Path $intSrc 'keep.txt')) 'nothing else in that folder w
 Assert ((@($sdkRes.warnings) -join ' ') -match 'Removed 2 generated target file') 'the report says they were removed'
 
 # ---- scenario 3: no editor answering, quick run
-$env:NOCTURNE_MCP_URL = 'http://127.0.0.1:8799/mcp'
+$env:NOCTURNE_MCP_URL = "http://127.0.0.1:$(Get-FreePort)/mcp"        # free, and nobody listening
 $env:FAKE_UAT_FAIL = ''
 $c = Run-Nightly 'no-editor' @('-NoLaunchEditor', '-Force', '-Quick', '-SkipPython')
 Assert ($c.code -eq 2) "exit code 2 (got $($c.code))"
@@ -187,9 +227,10 @@ Assert ($c.report -match 'INCOMPLETE') 'verdict is INCOMPLETE'
 Assert ($c.report -match 'The Nocturne editor is not answering') 'the report says the editor was not answering'
 
 # ---- scenario 4: another project's editor is on the port
-$editor = Start-Process -FilePath $python -ArgumentList @('"' + (Join-Path $repo 'tests\ci\fake_unreal_mcp.py') + '"', '--port', 8768, '--project', 'SomethingElse') -PassThru -WindowStyle Hidden
-Start-Sleep -Seconds 3
-$env:NOCTURNE_MCP_URL = 'http://127.0.0.1:8768/mcp'
+$port = Get-FreePort
+$editor = Start-Process -FilePath $python -ArgumentList @('"' + (Join-Path $repo 'tests\ci\fake_unreal_mcp.py') + '"', '--port', $port, '--project', 'SomethingElse') -PassThru -WindowStyle Hidden
+[void](Wait-Port $port)
+$env:NOCTURNE_MCP_URL = "http://127.0.0.1:$port/mcp"
 try { $d = Run-Nightly 'wrong-project' @('-NoLaunchEditor', '-Force', '-Quick', '-SkipPython') } finally { Stop-Process -Id $editor.Id -Force -ErrorAction SilentlyContinue }
 Assert ($d.code -eq 2) "exit code 2 (got $($d.code))"
 Assert ($d.report -match "serving project 'SomethingElse', not Nocturne") 'an editor with another project open is refused'
@@ -206,17 +247,17 @@ function Run-Perf([string]$Name, [int]$Port, [string]$FailTest) {
     $text = ''; if (Test-Path $latest) { $text = [System.IO.File]::ReadAllText($latest) }
     return @{ code = $code; report = $text }
 }
-$e = Run-Perf 'perf-good' 8770 ''
+$e = Run-Perf 'perf-good' (Get-FreePort) ''
 Assert ($e.code -eq 0) "exit code 0 (got $($e.code))"
 Assert ($e.report -match '\*\*PASS\.\*\* The Quality preset holds an average of 60 fps in 7 of 8 views; 1 not built') 'the required preset passes, and the room that is not built is counted out, not counted as a pass'
 Assert ($e.report -match 'Not built in this level, so not measured: study') 'the unbuilt room is named'
 Assert ($e.report -match '\| lemon walk \| down the walk from its head \| 135(\.0)? \| 115(\.0)? \| 85(\.0)? \| \*\*47(\.0)?\*\* \|') 'one row per view, one column per preset, slow cells in bold'
 Assert ($e.report -match '\| Cinematic \| 49[.,]0 \|') 'the cost of each preset is averaged over the views'
 Write-Host ''; Write-Host '----- profile report -----'; Write-Host $e.report; Write-Host '----- end -----'
-$f = Run-Perf 'perf-slow' 8771 'perf-rooms'
+$f = Run-Perf 'perf-slow' (Get-FreePort) 'perf-rooms'
 Assert ($f.code -eq 1) "exit code 1 when the required preset is slow somewhere (got $($f.code))"
 Assert ($f.report -match '\*\*FAIL\.\*\* The Quality preset is under 60 fps in 2 of 7 views') 'the report counts the slow views'
-$env:NOCTURNE_MCP_URL = 'http://127.0.0.1:8799/mcp'
+$env:NOCTURNE_MCP_URL = "http://127.0.0.1:$(Get-FreePort)/mcp"        # free, and nobody listening
 $env:NOCTURNE_REPORTS_DIR = Join-Path $root 'reports-perf-none\nightly'
 & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $repo 'tools\build\perf_profile.ps1') -Force | Out-Null
 Assert ($LASTEXITCODE -eq 2) "exit code 2 when no editor answers (got $LASTEXITCODE)"

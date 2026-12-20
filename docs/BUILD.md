@@ -64,7 +64,7 @@ About 4 minutes, through the open editor: every room view under every graphics p
 
 ### If the PC's folders are somewhere else
 
-The scripts look for Unreal Engine 5.9 in the registry, the Epic launcher's list, `%USERPROFILE%\Epic Games\UE_5.9` and `Program Files\Epic Games\UE_5.9`, and for the project in `Documents\Unreal Projects\Nocturne`. To point them elsewhere, copy `tools\build\build.config.sample.json` to `tools\build\build.config.json` and edit it. That file is not in Git.
+The scripts look for Unreal Engine 5.9 in the registry, the Epic launcher's list, `%USERPROFILE%\Epic Games\UE_5.9` and `Program Files\Epic Games\UE_5.9`, and for the project in `Documents\Unreal Projects\Nocturne`. To point them elsewhere, copy `tools\build\build.config.sample.json` to `tools\build\build.config.json` and edit it. That file is not in Git. For Python they look on the PATH, then for the `py` launcher, then inside Unreal Engine; to name one outright, set the environment variable `NOCTURNE_PYTHON` to its `python.exe`. The dry run (`tests\ci\dry_run.ps1`) takes the same with `-Python`, and uses free ports, so the editor and the conversation helper can stay open while it runs.
 
 ## What has and has not been run
 
