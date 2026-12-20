@@ -7,6 +7,7 @@ import math
 import struct
 import tempfile
 import threading
+import time
 import unittest
 import urllib.error
 import urllib.request
@@ -203,8 +204,10 @@ class Listening(unittest.TestCase):
             return self.mics[-1]
         self.ear = Ear(self.settings, recogniser=self.rec, mic=mic, devices=lambda: self.found, clock=self.clock, threaded=False)
 
-    def say(self, pcm):
-        for f in vad.frames(pcm):
+    def say(self, pcm, game_asks=True):
+        for n, f in enumerate(vad.frames(pcm)):
+            if game_asks and n % 25 == 0 and self.ear.is_open:      # the game asks twice a second, as its graph does
+                self.ear.poll(0, speaking=self.ear.speaking[0], said=self.ear.speaking[2])
             self.ear.on_frame(f)
             self.clock.t += 0.02
 
@@ -371,6 +374,55 @@ class Listening(unittest.TestCase):
         self.say(sound(1500) + room(1000))
         self.assertEqual(self.events(), [])
         self.assertTrue(self.mics[-1].closed)
+
+    def test_a_new_interview_does_not_replay_the_last_one(self):
+        self.ear.open()
+        self.say(room(300) + sound(600) + room(1000))
+        self.assertEqual([e["type"] for e in self.events()], ["hearing", "heard"])
+        self.ear.close()
+        self.ear.open()
+        self.assertEqual(self.events(), [])
+
+    def test_words_worked_out_after_the_interview_ended_are_dropped(self):
+        self.ear.open()
+        hear = self.rec.hear
+
+        def slow(pcm):
+            self.ear.close()                    # the player walked away while the words were being worked out
+            self.ear.open()
+            return hear(pcm)
+        self.rec.hear = slow
+        self.say(room(300) + sound(600) + room(1000))
+        self.assertNotIn("heard", [e["type"] for e in self.events()])
+
+    def test_the_microphone_is_let_go_when_the_game_stops_asking(self):
+        self.ear.open()
+        self.say(room(3000))
+        self.assertFalse(self.mics[-1].closed)
+        self.say(room(7000), game_asks=False)   # the game crashed: nobody polls
+        self.assertTrue(self.mics[-1].closed)
+        self.assertFalse(self.ear.is_open)
+        self.say(sound(1500) + room(1000), game_asks=False)
+        self.assertEqual(self.ear.poll(0)["events"], [])
+
+    def test_a_check_begun_again_does_not_get_the_old_verdict(self):
+        self.ear.threaded = True                # the judge runs on its own thread, as in the game
+        gate, hear = threading.Event(), self.rec.hear
+
+        def slow(pcm):
+            gate.wait(5)
+            return hear(pcm)
+        self.rec.hear = slow
+        self.ear.check_start()
+        for f in vad.frames(room(1200) + sound(1500) + room(1500)):
+            self.ear.on_frame(f)
+        self.assertEqual(self.ear.check_status()["phase"], "working")
+        self.ear.check_cancel()
+        self.ear.check_start()
+        gate.set()
+        time.sleep(0.2)
+        self.assertEqual(self.ear.check_status()["phase"], "quiet")
+        self.ear.check_cancel()
 
     def test_only_the_last_questions_are_kept(self):
         self.ear.open()

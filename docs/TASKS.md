@@ -191,7 +191,7 @@ All M4 tasks share the branch `task/M4-01-lucia-live` (one commit per task): the
 | S-9 | In the editor: import story again, place D01 to D03, wire 06:00 and the toast clips | director (PC) | todo | Queue in PROGRESS.md, 2026-12-20 entry for D40 and D41 |
 | S-4 | Run the live benchmark on the PC with Jacob's key | director | todo | Needs a saved key; `python -m tests.live_benchmark` |
 
-## Spoken questions (cloud thread, then the PC; D42, docs/SPEAKING.md)
+## Spoken questions (cloud thread, then the PC; D45, docs/SPEAKING.md)
 
 | Id | Task | Owner | Status | Notes |
 |---|---|---|---|---|
@@ -202,3 +202,4 @@ All M4 tasks share the branch `task/M4-01-lucia-live` (one commit per task): the
 | EAR-5 | When the suspects' voices play in the game: `speaking` means a clip is playing, and cutting in stops it | gameplay-engineer (PC session) | todo | After VOICE_PIPELINE.md step 9. `bp_suspect_ear.dsl` says where |
 | EAR-6 | Ship it: the two packages and the speech model in the Helper folder, with fingerprints, licence texts and a test that the helper hears with no Python on the path | qa-agent (cloud) | todo | With the voice's own packaging (VOICE_PIPELINE.md section 9). Until then a released game has typing only |
 | EAR-7 | qa: a person speaks the 24 lines of `tests/ear/lines.txt` on the PC's headset; word errors and the wait, by `tools.suspect_ear.bench` | qa-agent | todo | The cloud numbers are a machine talking to a machine |
+| EAR-8 | release: pin the two speech packages and what they bring with them by fingerprint (`pip --require-hashes`), for the Python inside the Helper folder | build | todo | The model is checked by SHA-256 already; the packages are pinned by version only (reviewer, 2026-12-20). |

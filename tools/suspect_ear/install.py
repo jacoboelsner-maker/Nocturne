@@ -9,7 +9,8 @@ Nothing is installed into Windows, Unreal or the Python that runs this:
     ear_models/sherpa-onnx-whisper-base.en/   OpenAI's Whisper "base" English model (MIT), 160 MB, three files
 
 The model comes from the sherpa-onnx project's release page on GitHub (208 MB to fetch), and every
-file is checked against the fingerprints below before it is used. `ear_models/` is not in Git.
+model file is checked against the fingerprints below before it is used. The two packages are pinned
+by version, not by fingerprint (task EAR-8). `ear_models/` is not in Git.
 Run it with the Python that runs the helper (tools\\start_brain.ps1 uses the one inside Unreal).
 """
 from __future__ import annotations

@@ -32,6 +32,7 @@ from .stt.base import EarError
 SILENCE_MS = 15000          # this long with nothing said after a suspect's answer is itself an answer
 AFTER_SUSPECT_MS = 300      # on speakers: stay deaf this long after the suspect stops (the room rings)
 SPEAKING_STALE_S = 3.0      # the game says "the suspect is speaking" with every poll; believed this long
+ABANDONED_S = 6.0          # no question from the game for this long in an interview: the microphone is let go
 CHECK_QUIET_FRAMES = 50     # the microphone check listens to the room for a second first
 CHECK_SPEAK_MS = 12000
 CHECK_LINE = "Good evening. I have a few questions."
@@ -123,6 +124,8 @@ class Ear:
         self.quiet_frames = 0
         self.down_at = None
         self.check = None               # the microphone check, while it runs
+        self.turn = 0                   # goes up when an interview opens or closes: late words are dropped
+        self.early_running = None       # the last early job started, so a second never queues behind it
 
     # ------------------------------------------------------------------ what this PC can do
     def devices(self) -> list:
@@ -199,8 +202,15 @@ class Ear:
             return False
 
     def _shut_mic(self) -> None:
+        """Lets go of the microphone. Closing a real device waits for its own sound thread, and that
+        thread waits for our lock in `on_frame`, so the close itself never happens under the lock
+        nor on the sound thread: a short thread of its own does it."""
         mic, self.mic = self.mic, None
-        if mic is not None:
+        if mic is None:
+            return
+        if self.threaded:
+            threading.Thread(target=mic.close, daemon=True).start()
+        else:
             mic.close()
 
     def open(self) -> dict:
@@ -210,7 +220,9 @@ class Ear:
             self.mode = self.way()
             self.seg = vad.Segmenter(end_ms=_patience(self.settings), floor_db=self.settings.kept.get("floor_db"))
             self.early, self.quiet_frames, self.spoke_since, self.down_at = None, 0, False, None
-            self.speaking, self.stopped_at = (False, 0.0, None), -1e9
+            self.speaking, self.stopped_at = (False, self.clock(), None), -1e9
+            self.events.clear()         # the game counts from 0 again: nothing said to the last suspect is replayed
+            self.turn += 1
             self.is_open = True
             if self.mode != "type" and not self._open_mic():
                 self.mode = "type"
@@ -220,6 +232,7 @@ class Ear:
     def close(self) -> None:
         with self.lock:
             self.is_open = False
+            self.turn += 1
             self.seg.reset()
             self.early = None
             if self.check is None:
@@ -254,6 +267,13 @@ class Ear:
             if self.check is not None:
                 return self._check_frame(frame)
             if not self.is_open or self.mode == "type":
+                return
+            if self.clock() - self.speaking[1] > ABANDONED_S:      # the game stopped asking: it is gone
+                self.is_open = False
+                self.turn += 1
+                self.seg.reset()
+                self.early = None
+                self._shut_mic()
                 return
             speaking = self._suspect_speaking()
             if self.mode == "hold":
@@ -310,8 +330,11 @@ class Ear:
     def _early(self, snapshot: vad.Utterance) -> None:
         """A short silence: work the words out now. If the player says no more, they are ready when the
         question is known to be over; if they go on, this is thrown away."""
+        if self.early_running is not None and not self.early_running["done"].is_set():
+            self.early = None           # one is still at work: the whole question is worked out at its end
+            return
         job = {"voiced": sum(snapshot.voiced), "done": threading.Event(), "result": None}
-        self.early = job
+        self.early = self.early_running = job
 
         def run():
             try:
@@ -328,6 +351,7 @@ class Ear:
         with self.lock:
             self.working += 1
             self.spoke_since = False
+            turn = self.turn
 
         def run():
             event = None
@@ -352,7 +376,7 @@ class Ear:
             finally:
                 with self.lock:
                     self.working -= 1
-                    if event:
+                    if event and turn == self.turn:         # not if that interview has ended meanwhile
                         self.events.append(event)
         if self.threaded:
             threading.Thread(target=run, daemon=True).start()
@@ -447,20 +471,23 @@ class Ear:
                 self._check_done("silent")
 
     def _check_judge(self, utt: vad.Utterance) -> None:
+        mine = self.check               # a check cancelled or begun again meanwhile is not this one
+
         def run():
             try:
                 got = self.recogniser.hear(bytes(utt.trimmed().pcm))
                 text = fix.tidy(got.text, utt.voiced_ms)
             except Exception:
                 with self.lock:
-                    self._check_done("noengine")
+                    if self.check is mine:
+                        self._check_done("noengine")
                 return
             voiced = sorted(d for d, v in zip(utt.db, utt.voiced) if v)
             voice = voiced[len(voiced) // 2]
             want, have = set(fix_words(CHECK_LINE)), set(fix_words(text))
             with self.lock:
                 c = self.check
-                if c is None:
+                if c is not mine:
                     return
                 c["heard"] = text
                 if utt.clipped > max(2, len(voiced) // 10):
@@ -486,6 +513,7 @@ class Ear:
         self.check.update(phase="done", verdict=verdict)
         out = self.check_status()
         self.last_check, self.check = self.check, None
+        self.speaking = (self.speaking[0], self.clock(), self.speaking[2])     # the check is not a silence from the game
         if not self.is_open:
             self._shut_mic()
         return out

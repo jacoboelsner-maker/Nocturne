@@ -542,7 +542,7 @@ A dated log of every work session.
 - Not proven: on stand-ins only. "Game" is a common word, so a loose question such as "What do you make of Arturo's game?" counts; the director asked for that.
 - Reviewer (read-only): APPROVE WITH FIXES, applied. The story's own token for "Enzo shows his card" still used the old rule, so it now reads the same one; "role" and "games" count as naming it, since Enzo's own answers key on them; what was only named is kept apart from what was shown, so the notebook tray does not dim the role cards. The play-through bot now asks Enzo about his card even when the cards were seen on the table (one more step on some routes).
 
-## 2026-12-20 — Cloud thread: the detective speaks (D42, EAR-1, EAR-2)
+## 2026-12-20 — Cloud thread: the detective speaks (D45, EAR-1, EAR-2)
 
 - Jacob played the desktop game and asked for spoken interrogation as the default, with a headset prompt, typing as the way back, and suspects who feel tone. Built outside the editor: `tools/suspect_ear/` (the microphone, finding a question, speech to words, name rules, tone, the `/bp/listen` routes), a Speaking tab in Settings, the "Put on a headset" card, two new lines on the interview screen and the suspect's listening graph. Guide: `docs/SPEAKING.md`.
 - **On the processor, not the graphics card,** after the coordinator passed on the measurements from Jacob's PC (16.3 GB card, 9 GB of it the AI, stutter at 14.8 GB). Whisper base, English, 8-bit, through sherpa-onnx: 160 MB on disk, at most four threads.
@@ -552,3 +552,4 @@ A dated log of every work session.
 - Credits: five rows added (Whisper, sherpa-onnx, sounddevice with PortAudio, cffi, pycparser), all "not yet (M8)"; `tools/release/credits.py` now knows BSD-3-Clause.
 - **Not proven:** a real microphone, a human voice, anything in Unreal. The graphs' least sure points are named at the top of each file. Not built: the recogniser in the shipped Helper folder (EAR-6), a spoken accusation (the other thread), other languages.
 - PC queue: SPEAKING.md section 9 (EAR-3, EAR-4).
+- Reviewer pass (approve with fixes), applied: the microphone is never closed under the lock or from its own sound thread; a new interview starts with no old events, and words worked out after an interview ended are dropped; a check begun again cannot get the old check's verdict; the helper lets the microphone go if the game stops asking for six seconds; one early job at a time. Guide corrected where it promised more than the code does (other model sizes are by hand; packages pinned by version, task EAR-8). The decision is D45: D42 was taken on main.

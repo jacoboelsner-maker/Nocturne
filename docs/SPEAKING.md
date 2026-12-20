@@ -1,13 +1,13 @@
 # Speaking to the suspects
 
-How the detective's own voice reaches a suspect: the microphone, speech to words, tone, the screens, and what is and is not proven. Decision D42. Code: `tools/suspect_ear/`. Written 2026-12-20 by a cloud thread.
+How the detective's own voice reaches a suspect: the microphone, speech to words, tone, the screens, and what is and is not proven. Decision D45. Code: `tools/suspect_ear/`. Written 2026-12-20 by a cloud thread.
 
 **Status in one paragraph.** The helper's side is built and tested: 40 tests on made-up sound with a stand-in recogniser, and the real speech model timed in a cloud machine on 24 machine-spoken questions. **No real microphone and no human voice has been through it. Nothing here has run in Unreal:** the screens and graphs are scripts for the PC session (section 9). The suspects' side of tone (what a raised voice does to Lucia) belongs to another thread, "Rewrite suspects' lines for spoken play", which reads the record in section 4.
 
 ## 1. What the player gets
 
 - **Speaking is the default.** When the night begins, a card says "Put on a headset" and asks how the player is listening. On a headset they speak freely. On speakers they hold a key while speaking. Or they type. One spoken line is checked ("Good evening. I have a few questions."), and the card says whether it was heard and what was heard.
-- **In an interview** the microphone listens while the interview is open and at no other time. A question ends at a short silence; its words appear under the suspect's line ("You: ..."), and it is asked. Typing always works: click the line and type.
+- **In an interview** the microphone listens while the interview is open and at no other time (if the game stops asking the helper for six seconds, for instance because it crashed, the helper lets the microphone go by itself). A question ends at a short silence; its words appear under the suspect's line ("You: ..."), and it is asked. Typing always works: click the line and type.
 - **On a headset the player can cut in** while a suspect is speaking. The suspect's side is told.
 - **Tone travels with the words:** shouting, pressing, quiet, hesitant or calm, judged against the player's own usual voice. It can be switched off.
 - **Nothing is recorded.** The sound is turned into words on the player's PC and dropped. Only the words go on to the AI service, as typed words do.
@@ -41,7 +41,7 @@ Chosen on the check card and in Settings, Speaking.
 
 Things it will not do: listen outside an interview; keep any sound; send a line it could not make out (the game shows "Not heard clearly. Say it again, or type it."); hold the microphone for ever in a room louder than expected (a question is cut at 25 s and the room is learned again).
 
-**Saying nothing.** If the player says nothing for 15 s after an answer, the game is told once (`silence`). What a suspect does with a silence is the other thread's work; the game's graph does not act on it yet.
+**Saying nothing.** With an open microphone (not hold to talk, where the helper cannot tell a silence from a hand off the key), if the player says nothing for 15 s after an answer, the game is told once (`silence`). What a suspect does with a silence is the other thread's work; the game's graph does not act on it yet.
 
 ## 4. Tone, and the record a question carries
 
@@ -100,7 +100,7 @@ End to end, fed in real time through the whole path, the words were ready a medi
 How to read these numbers:
 
 - **The word errors flatter the model.** The name rules in `fix.py` were written partly from this same set, the speakers are machine voices, and those voices mangle the Italian names themselves ("Lucia" came out as "Usha" from one of them, every time). Before the name rules, base got 8.2% wrong. A person with a headset is an easier voice and a harder test. Only the PC can say.
-- **Base over tiny** for the hiss column; **base over small** because small takes a second longer on two threads, which is the whole budget. If Jacob's processor runs small in under half a second, `NOCTURNE_EAR_MODEL=small.en` is worth trying: it was much the best in noise.
+- **Base over tiny** for the hiss column; **base over small** because small takes a second longer on two threads, which is the whole budget. If Jacob's processor runs small in under half a second, `NOCTURNE_EAR_MODEL=small.en` is worth trying (the installer fetches only base; the tiny and small models must be unpacked by hand from the same release page into `ear_models\`, three files each): it was much the best in noise.
 - **The whole wait** before a suspect answers a spoken question is this 0.74 s, then the AI's first sentence, then the voice (docs/VOICE_PIPELINE.md, section 8). The suspect's face reacts as soon as the question is in.
 
 ## 7. The routes
@@ -131,10 +131,10 @@ POST /bp/settings/set?key=&value=   set a row straight to a choice
 
 In order. None has been run.
 
-1. **Install the recogniser:** `.\tools\install_ear.ps1`. It fetches two packages and the speech model (210 MB) into `ear_models\` in the repo, checks every file's fingerprint, and installs nothing into Windows or Unreal. *Proves it:* it ends by listing the microphones Windows offers. If Unreal's Python has no pip, run `python -m ensurepip` with that Python first.
-2. **Restart the helper** (`tools\start_brain.ps1`). *Proves it:* `http://127.0.0.1:8765/bp/listen` (from PowerShell, not a browser) starts `ear<t>open<t>open<t>ready`.
+1. **Install the recogniser:** `.\tools\install_ear.ps1`. It fetches two packages and the speech model (210 MB) into `ear_models\` in the repo, checks the model's fingerprint (the two packages are pinned by version only, not by fingerprint: task EAR-8, before release), and installs nothing into Windows or Unreal. *Proves it:* it ends by listing the microphones Windows offers. If Unreal's Python has no pip, run `python -m ensurepip` with that Python first.
+2. **Restart the helper** (`tools\start_brain.ps1`). *Proves it:* `http://127.0.0.1:8765/bp/listen` (from PowerShell, not a browser) starts `ear<t>open<t>open<t>loading`, and `ready` a few seconds later.
 3. **Hear it without Unreal:** POST `/bp/listen/check`, say the line, GET `/bp/listen/check` until it says `done`. This is the first time a real microphone and a real voice go through it: note the verdict and what was heard in `docs/PROGRESS.md`.
-4. **Measure on this PC:** record a few questions (16 kHz, one channel, .wav, with a .txt of what was said beside each) and run `python -m tools.suspect_ear.bench --wavs <folder> --models whisper-tiny.en whisper-base.en whisper-small.en` with the game running. Keep base unless small is under half a second.
+4. **Measure on this PC:** record a few questions (16 kHz, one channel, .wav, with a .txt of what was said beside each) and run `python -m tools.suspect_ear.bench --wavs <folder> --models whisper-base.en` (add `whisper-tiny.en whisper-small.en` once those are unpacked by hand) with the game running. Keep base unless small is under half a second.
 5. **Screens:** `python tools/unreal/ui/layout.py` is already run and committed. In the editor: `build_ui.py` with `ONLY = ['WBP_MicCheck']`; `build_ui.py` with `ONLY = ['WBP_Settings']` and `REPLACE = True` (it has a new tab); `add_interview_ear.py`; `style_ui.py` with `ONLY = ['WBP_Interview']`.
 6. **Graphs:** add the two lines named at the top of `bp_suspect_ear.dsl` to `BeginInterview` and `EndInterview`, then `.\tools\unreal\ui\apply_graphs.ps1` (it now remakes six more variables and writes `wbp_miccheck` and `bp_suspect_ear`; `wbp_title`, `wbp_settings` and `bp_detective_ui` changed too).
 7. **Play it.** Begin the night: the card. Sit with Lucia and ask aloud. *Proves it:* a screenshot of the card, and one of an interview with "You: ..." under her line.
