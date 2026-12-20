@@ -4,7 +4,6 @@
 <polygon points="-107.5,523.4 227.2,506.6 237.7,717.0 -96.9,733.8" fill="#d2c5a8" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
 <polygon points="1066.9,485.8 1490.5,496.7 1482.0,825.5 1058.5,814.6" fill="#d2c5a8" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
 <polygon points="285.8,496.2 722.6,506.7 715.9,784.6 279.2,774.1" fill="#d2c5a8" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
-<polygon points="486.0,475.8 -673.2,1951.2 -1774.0,1086.2 -614.8,-389.2" fill="#d2c5a8" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
 <polygon points="648.8,472.7 1074.5,533.9 1035.3,806.6 609.7,745.4" fill="#d2c5a8" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
 <polygon points="-469.0,-1949.0 350.0,-1949.0 350.0,641.0 -469.0,641.0" fill="#d2c5a8" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
 <polygon points="-428.4,81.0 40.6,81.0 40.6,613.0 -428.4,613.0" fill="#3a2c22" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
@@ -273,8 +272,6 @@
 <text x="257.6" y="342.0" fill="#fff" font-size="11" stroke="#0e1a3a" stroke-width="2.5" paint-order="stroke">Nico_T1</text>
 <path d="M786.0 487.0 h10 m-5 -5 v10" stroke="#fff" stroke-width="1.6"/>
 <text x="798.0" y="482.0" fill="#fff" font-size="11" stroke="#0e1a3a" stroke-width="2.5" paint-order="stroke">Cam_Terrace_South</text>
-<path d="M156.0 347.0 h10 m-5 -5 v10" stroke="#fff" stroke-width="1.6"/>
-<text x="168.0" y="342.0" fill="#fff" font-size="11" stroke="#0e1a3a" stroke-width="2.5" paint-order="stroke">Cam_Steps_Capri</text>
 <path d="M16 561 h70.0" stroke="#f2e9d0" stroke-width="3"/><text x="94.0" y="565" fill="#f2e9d0" font-size="12">1 m</text>
 <text x="136.0" y="565" fill="#f2e9d0" font-size="12">North is up. The sea is south.</text>
 <text x="1267.0" y="22" fill="#f2e9d0" font-size="12" text-anchor="end">Nico stood on the steps; the study doors are 18 m east along the terrace.</text>

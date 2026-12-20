@@ -147,7 +147,8 @@ A dated log of every work session.
 - Director's calls recorded as D18: the service passage stays shut and its script is not run; the study candle is out; Lucia's bench moved into moonlight (the pergola is gone).
 
 ## 2026-12-20 — Cloud thread: around the villa, and lighting per room (M5 groundwork)
-- `build_vista.py`: sea all round, the cliff under the villa, a rock arm and cove, the jetty 136 m south where the game opens and the police launch arrives, six fishing lamps, Capri as three dark hills with 80 lights 2 km north. Marks for the opening, the dawn and three cameras.
+- `build_vista.py`: sea all round, the cliff under the villa, a rock arm and cove, the jetty (a set for the detective's alibi in the opening, and where the police launch arrives), six fishing lamps, Capri as three dark hills with 80 lights 2 km north. Marks for the opening, the dawn and three cameras.
 - `build_room_post.py` and `docs/LIGHTING.md`: locked exposure and grade for the lemon walk, garden steps and jetty, and one table of every room's sources, colour, shadow lights and exposure.
-- Geography call: CASE.md puts the island south of Capri and the terrace faces south, so Capri is seen from the jetty and the west landing, not from the terrace. The terrace gets the moon's path and the fishing lamps.
-- Tests: 12 dry-run checks pass, including the villa's lit front being visible from the jetty end. **Nothing was run in Unreal.**
+- Geography call: CASE.md puts the island south of Capri and the terrace faces south, so Capri is seen from the jetty only, not from the terrace or the garden steps. The terrace gets the moon's path and the fishing lamps.
+- Reviewer (separate agent, read-only): REJECT on the first pass. Fixed: the rock arm buried the jetty and hid Capri (it now runs east of the jetty, which moved 30 m west); a camera mark that faced a wall is gone; outdoor exposure volumes rank below the rooms'; the jetty is a set for the opening, not a player start; Capri moved to 2 km; east and west labels on the jetty. New checks for each.
+- Tests: 12 dry-run checks pass: straight lines from the jetty end to a terrace lantern and an arch clear the balustrade, 64 of 80 Capri lights are in view, no rock above the deck. **Nothing was run in Unreal.**

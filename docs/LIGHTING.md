@@ -33,7 +33,7 @@ get a wider exposure, as eyes do, and each volume blends over a few steps at its
 | Study | Desk lamp, the moon through the French doors. The blackout candle is out (D18) | 2700 K | 1 | -2.8 | none | whoever builds the study (`build_study.py` as reference) |
 | Lemon walk | The moon only. **No light east of x = 630** | cool | 0 | -1.5 | shadows to blue, saturation just under 1, vignette 0.45 | `build_room_post.py` |
 | Garden steps | The moon, spill from the parlor | cool | 0 | -1.8 | shadows to blue, vignette 0.40 | `build_room_post.py` |
-| Jetty | One oil lantern, the moon on the water, Capri's lights | 2200 K | 1 | -1.2 | bloom 0.9, shadows to blue, vignette 0.50, grain 0.30 | `build_vista.py`, `build_room_post.py` |
+| Jetty (a set for the opening) | One oil lantern, the moon on the water, Capri's lights | 2200 K | 1 | -1.2 | bloom 0.9, shadows to blue, vignette 0.50, grain 0.30 | `build_vista.py`, `build_room_post.py` |
 
 Why these exposures: the parlor is the brightest place and sets the anchor. Stepping out to the
 terrace opens up 0.4 stop; walking east into the lemon walk opens another 0.7 over three metres, so
@@ -43,6 +43,8 @@ the second brightest thing in it.
 
 ## Budgets
 
+- The outdoor volumes have priority 0.5: above the global grade, below the rooms' volumes (1.0), so a
+  blend edge that touches a room's corner cannot pull that room's exposure.
 - At most three shadow-casting local lights in any room, and none on the lemon walk. Everything
   else is shadowless. (The dry-run check allows two per new space.)
 - Emissive beads (candle flames, Capri's lights, the fishing lamps) are not light actors.
@@ -58,7 +60,7 @@ and the rim is the moon; the lemon walk has no key and is not an interview place
 
 ## To check by screenshot
 
-1. Capri at 2 km through the fog, and the size of its lights.
+1. Capri at 2 km through the fog, and the size of its lights (about 4 m across) and of the fishing lamps.
 2. The lemon walk at -1.5: do the lemons read, and is Enzo's mark at the ashtray still dark enough
    that a white jacket there cannot be told apart?
 3. The step from the terrace into the walk: does the 3 m blend feel like eyes adjusting, or pump?

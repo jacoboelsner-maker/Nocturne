@@ -1,4 +1,4 @@
-# M5: what lies around the villa: the cliff it stands on, the cove and the jetty where the game opens,
+# M5: what lies around the villa: the cliff it stands on, the cove and the jetty (a set for the opening),
 # the fishing lamps out at sea, and Capri's lights two kilometres north. Design in docs/ROOMS.md, section 5.
 # Everything here is seen from a distance. Only the jetty deck can be stood on.
 # Run: villa_kit.py + vista_values.py + this file, through unreal-mcp execute_python, after build_grounds.py.
@@ -22,7 +22,7 @@ box('Sea_Far', -700000, -700000, SEA_Z - 24, 700000, 700000, SEA_Z - 4, 'MI_Sea_
 # ---------- 2. the island: the cliff under the house and terrace ----------
 C = V + 'Cliff'
 box('Cliff_Main', -630, -2600, SEA_Z, 3400, 960, -21, LW, C)                 # under the house, terrace and lemon walk
-box('Cliff_West', -1800, -2600, SEA_Z, -630, 1100, -185, LW, C)              # under the garden steps and the lower garden
+box('Cliff_West', -1800, -2600, SEA_Z, -630, 1100, -181, LW, C)              # under the garden steps and the lower garden
 for i in range(9):                                                           # buttresses that break up the south face
     x = -1500 + i * 560 + random.uniform(-120, 120)
     w, d = random.uniform(420, 760), random.uniform(260, 520)
@@ -32,28 +32,32 @@ for i in range(12):                                                          # f
     s = random.uniform(160, 420)
     rbox('Cliff_Rock_%d' % i, x, 1250 + random.uniform(-80, 260), SEA_Z - 40, s, s * random.uniform(0.6, 1.0), s * random.uniform(0.5, 0.9), random.uniform(0, 90), LW, C)
 
-# ---------- 3. the arm of rock that curls south to the jetty, enclosing the cove ----------
-ARM = [(-2600, 2000, -300), (-4200, 5000, -900), (-5600, 8500, -1600), (-6300, 11500, -2300), (-6300, 13200, -2700)]
-prev = (-1500, 600)
+# ---------- 3. the arm of rock that curls from the island's south-east round to the jetty ----------
+# It runs EAST of the jetty, so the view north from the jetty is open water all the way to Capri, and
+# the view north-north-east to the villa crosses the cove. It ends in a low causeway at deck height.
+# The jetty stands 90 m west of the villa's line, so the villa's own island hides only Capri's eastern hill.
+JX, JY, DECK = -9000.0, 13000.0, SEA_Z + 130.0
+ARM = [(3000, 3200, -600), (2400, 7200, -1300), (0, 11000, -2100), (-3300, 13600, -2700), (-6200, 13300, DECK - 2), (-8200, 12900, DECK - 2)]
+prev = (2900, 700)
 for i, (x, y, top) in enumerate(ARM):
     yaw = math.degrees(math.atan2(y - prev[1], x - prev[0]))
     length = math.hypot(x - prev[0], y - prev[1]) + 900
-    rbox('Cliff_Arm_%d' % i, (x + prev[0]) / 2.0, (y + prev[1]) / 2.0, SEA_Z, length, 2000 - i * 150, top - SEA_Z, yaw, LW, C)
+    rbox('Cliff_Arm_%d' % i, (x + prev[0]) / 2.0, (y + prev[1]) / 2.0, SEA_Z, length, max(900, 2000 - i * 250), top - SEA_Z, yaw, LW, C)
     prev = (x, y)
 
-# ---------- 4. the jetty: where the detective stands at 22:45, and where the police launch ties up at dawn ----------
+# ---------- 4. the jetty: where the detective stood at 22:45, and where the police launch ties up at dawn ----------
+# Local +X runs out to sea (south). With yaw 90, local +Y is WEST and local -Y is EAST.
 J = V + 'Jetty'
-JX, JY, DECK = -6000.0, 13000.0, SEA_Z + 130.0
 j = Frame('Jetty', JX, JY, 90.0, J)                                          # local +X runs out to sea (south)
-j.box('Shelf', -700, -600, SEA_Z - 0, 80, 700, DECK - 2, LW, collide=True)   # the rock it springs from
+j.box('Shelf', -900, -600, SEA_Z - 0, 80, 700, DECK - 2, LW, collide=True)   # the rock it springs from
 j.box('Deck', 0, -150, DECK - 30, 1600, 150, DECK, 'MI_Paving_Stone', collide=True)
 for i, x in enumerate(range(200, 1601, 350)):
     for side in (-1, 1):
-        j.cyl('Pile_%d_%s' % (i, 'W' if side < 0 else 'E'), x, side * 135, SEA_Z - 40, DECK - 30, 38, LW)
+        j.cyl('Pile_%d_%s' % (i, 'E' if side < 0 else 'W'), x, side * 135, SEA_Z - 40, DECK - 30, 38, LW)
 for i, (x, y) in enumerate(((500, -120), (500, 120), (1450, -120), (1450, 120))):
     j.cyl('Bollard_%d' % i, x, y, DECK, DECK + 38, 22, IRON)
     j.cyl('Bollard_%d_Cap' % i, x, y, DECK + 38, DECK + 44, 30, IRON)
-for nm, y0, y1, x0, x1 in (('W', -165, -150, 0, 1600), ('E', 150, 165, 0, 1600), ('End', -165, 165, 1600, 1615)):
+for nm, y0, y1, x0, x1 in (('E', -165, -150, 0, 1600), ('W', 150, 165, 0, 1600), ('End', -165, 165, 1600, 1615)):
     j.box('Blocker_' + nm, x0, y0, DECK, x1, y1, DECK + 200, LW, collide=True).set_actor_hidden_in_game(True)
 for a in j.parts[-3:]:
     setp(a.static_mesh_component, visible=False, cast_shadow=False)
@@ -77,14 +81,16 @@ B = V + 'Boats'
 for i in range(FISHING_BOATS):
     ang = math.radians(random.uniform(35, 145))                              # a fan across the southern horizon
     dist = random.uniform(45000, 160000)
-    bx, by = dist * math.cos(ang) * 1.3, 2000 + dist * math.sin(ang)
+    bx, by = dist * math.cos(ang), 2000 + dist * math.sin(ang)
     yaw = random.uniform(0, 180)
     rbox('Lampara_%d_Hull' % i, bx, by, SEA_Z - 10, 520, 170, 70, yaw, WAL, B, shadow=False)
-    cyl('Lampara_%d_Lamp' % i, bx + 230 * math.cos(math.radians(yaw)), by + 230 * math.sin(math.radians(yaw)), SEA_Z + 130, SEA_Z + 130 + 60, 60, 'MI_Lamp_Acetylene', B, shadow=False, mesh=SPH)
+    lx_, ly_ = bx + 230 * math.cos(math.radians(yaw)), by + 230 * math.sin(math.radians(yaw))
+    cyl('Lampara_%d_Post' % i, lx_, ly_, SEA_Z + 60, SEA_Z + 150, 6, IRON, B, shadow=False)
+    cyl('Lampara_%d_Lamp' % i, lx_, ly_, SEA_Z + 150, SEA_Z + 150 + BOAT_LAMP_SIZE, BOAT_LAMP_SIZE, 'MI_Lamp_Acetylene', B, shadow=False, mesh=SPH)
 
 # ---------- 6. Capri, two kilometres north: two dark hills, a saddle, and its lights ----------
 K = V + 'Capri'
-CY = -330000.0                                                               # the island's spine; its south shore is about 2 km from the villa
+CY = -280000.0                                                               # the island's spine; the saddle's south shore is 2 km from the villa
 HILLS = [('Solaro', -170000.0, CY, 190000.0, 110000.0, 58900.0),             # name, x, y, half-length, half-depth, height
          ('Tiberio', 210000.0, CY - 20000, 130000.0, 90000.0, 33500.0),
          ('Saddle', 30000.0, CY, 150000.0, 80000.0, 15000.0)]
@@ -94,8 +100,9 @@ for nm, hx, hy, rx, ry, hh in HILLS:
     _finish(a, 'Capri_' + nm, K, 'MI_Capri_Night', False, False)
 n = 0
 while n < CAPRI_LIGHTS:
-    nm, hx, hy, rx, ry, hh = HILLS[(0, 2, 2, 1, 2)[n % 5]]                    # most lights on the saddle: the town and Marina Piccola
-    u = random.uniform(-0.85, 0.85)                                          # along the island
+    hi = (0, 2, 2, 1, 2)[n % 5]                                              # most lights on the saddle: the town and Marina Piccola
+    nm, hx, hy, rx, ry, hh = HILLS[hi]
+    u = random.uniform(*((-0.85, 0.5), (-0.2, 0.85), (-0.3, 0.3))[hi])       # along the island; the saddle's lights are the town, bunched at its middle
     up = random.uniform(0.03, 0.55) ** 1.4                                   # fraction of the hill's height; thicker near the shore
     r = math.sqrt(max(0.0, 1.0 - up * up))
     px = hx + rx * u * r
@@ -107,12 +114,11 @@ while n < CAPRI_LIGHTS:
 # ---------- 7. marks for the opening, the dawn and the cameras ----------
 MK = V + 'Marks'
 ex, ey = j.pt(1420, 0)
-mark('Mark_Opening_Jetty', ex, ey, DECK, -90, MK, ['Staging', 'Opening', 'PlayerStart'])     # at the jetty's end, facing north to Capri
+mark('Mark_Opening_Jetty', ex, ey, DECK, -90, MK, ['Staging', 'Opening'])     # at the jetty's end, facing north to Capri
 mark('Mark_Cam_Jetty_Villa', ex, ey, DECK + 165, math.degrees(math.atan2(432 - ey, 0 - ex)), MK, ['Camera', 'Opening'])   # turns to the villa as it goes dark
-wx, wy = j.pt(800, -330)
+wx, wy = j.pt(800, 330)
 mark('Mark_Launch_Dawn', wx, wy, SEA_Z, 90, MK, ['Staging', 'Dawn'])                           # the Carabinieri launch, west side of the jetty
 mark('Mark_Cam_Terrace_South', 0, 880, 165, 90, MK, ['Camera', 'Vista'])                       # from the balustrade, out to the fishing lamps
-mark('Mark_Cam_Steps_Capri', -900, 680, 60, -100, MK, ['Camera', 'Vista'])                     # from the garden landing, north-west to Capri
 
 if SAVE:
     les.save_current_level()

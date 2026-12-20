@@ -314,6 +314,34 @@ def test_the_villa_can_be_seen_from_the_jetty_and_the_jetty_is_the_only_new_ligh
         assert hit is None, 'from the jetty, %s is hidden by %s' % (name, hit)
     assert [a.label for a in w.actors if a.kind == 'PointLight' and a.folder.startswith('Vista')] == ['Lamp_Jetty']
     assert r['vista']['capri_lights'] >= 40
+    # Capri from the jetty end: most of its lights must be in clear view to the north (CASE.md: "watching the lights of Capri")
+    land = [a for a in w.actors if visible(a) and (a.folder.startswith(('Vista/Cliff', 'Vista/Jetty', 'Blockout', 'Study/Shell', 'Grounds')) and not soft(a))]
+    hills = [a for a in w.actors if a.label in ('Capri_Solaro', 'Capri_Tiberio', 'Capri_Saddle')]
+
+    def in_hill(h, x, y, z):
+        return ((x - h.loc.x) / (h.scale.x * 50)) ** 2 + ((y - h.loc.y) / (h.scale.y * 50)) ** 2 + ((z - h.loc.z) / (h.scale.z * 50)) ** 2 < 0.98
+
+    lights = [a for a in w.actors if a.label.startswith('Capri_Light_')]
+    seen = 0
+    for l in lights:
+        tgt = (l.loc.x, l.loc.y, l.loc.z)
+        blocked = False
+        for i in range(1, 600):
+            t = (i / 600.0) ** 2 if i < 300 else i / 600.0          # fine steps near the eye, where the land is
+            x, y, z = (eye[k] + (tgt[k] - eye[k]) * t for k in range(3))
+            if (t < 0.12 and any(inside(a, x, y, z) for a in land)) or any(in_hill(h, x, y, z) for h in hills):
+                blocked = True
+                break
+        seen += 0 if blocked else 1
+    assert seen >= 0.7 * len(lights), 'only %d of %d Capri lights can be seen from the jetty end' % (seen, len(lights))
+    # nothing of the cliff rises above the deck where the jetty, its shelf and the boathouse stand
+    deck = r['vista']['jetty']['deck']
+    for a in w.actors:
+        if a.folder.startswith('Vista/Cliff'):
+            pts, z0, z1 = a.footprint()
+            jx = r['vista']['jetty']['x']
+            for (dx, y) in ((0, 13100), (0, 14000), (-500, 12600), (500, 12600), (-400, 12200), (300, 12300)):
+                assert not inside(a, jx + dx, y, z1) or z1 <= deck, a.label + ' buries the jetty'
     # nothing of the vista rises into the places the player walks
     for a in w.actors:
         if a.folder.startswith('Vista/Cliff'):
@@ -331,7 +359,8 @@ def test_darker_places_get_a_wider_locked_exposure_and_few_shadow_lights():
     w, r = build('none')
     e = r['post']['exposure']
     assert -2.2 < e['GardenSteps'] < e['LemonWalk'] < e['Jetty'], 'terrace (-2.2) < steps < walk < jetty'
-    assert sum(1 for a in w.actors if a.kind == 'PostProcessVolume' and a.folder == 'Post') == 3
+    vols = [a for a in w.actors if a.kind == 'PostProcessVolume' and a.folder == 'Post']
+    assert len(vols) == 3 and all(0 < a.props.get('priority') < 1 for a in vols), 'outdoor volumes rank below the rooms'
     for root in ('Study', 'Grounds', 'Passage', 'Vista'):
         casters = [a.label for a in w.actors if a.kind == 'PointLight' and a.folder.startswith(root) and a.static_mesh_component.props.get('cast_shadows')]
         assert len(casters) <= 2, 'too many shadow-casting lights in %s: %s' % (root, casters)
@@ -347,8 +376,8 @@ def draw_plans():
     plan(w, (-1130, 250, 700, 960), 'West terrace: the garden steps and the dinner table', out + 'terrace_west_plan.svg', 0.7,
          ('Nico stood on the steps; the study doors are 18 m east along the terrace.',))
     if 'vista' in ROOMS:
-        plan(w, (-9000, -3200, 5200, 15400), 'The island, the cove and the jetty (136 m south of the villa)', out + 'vista_plan.svg', 0.06,
-             ('The opening: the detective stands at the jetty end and sees the villa go dark across the cove.',), label_marks=True, zmax=1e9)
+        plan(w, (-10500, -3200, 5500, 15400), 'The island, the cove and the jetty', out + 'vista_plan.svg', 0.06,
+             ('The jetty end looks north over open water to Capri, and north-north-east across the cove to the villa.',), label_marks=True, zmax=1e9)
     if 'passage' in ROOMS:
         plan(w, (-960, -440, -560, -150), 'The service passage and the fuse cupboard', out + 'passage_plan.svg', 2.2)
     return r

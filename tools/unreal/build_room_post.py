@@ -17,11 +17,13 @@ ROOM_POST = {
     'GardenSteps': (-1100, 270, -200, -660, 830, 320, -1.8, 200.0, {
         'color_gain_shadows': V4(0.92, 0.96, 1.10, 1.0), 'vignette_intensity': 0.40}),
     # The jetty: one oil lantern and the moon on the water. The widest exposure in the game, so Capri's lights bloom.
-    'Jetty': (-7200, 11800, -3100, -4800, 15000, -2200, -1.2, 400.0, {
+    'Jetty': (-10200, 11800, -3100, -7800, 15000, -2200, -1.2, 400.0, {
         'bloom_intensity': 0.9, 'color_gain_shadows': V4(0.90, 0.95, 1.12, 1.0), 'vignette_intensity': 0.50, 'film_grain_intensity': 0.30}),
 }
 for name, (x0, y0, z0, x1, y1, z1, bias, blend, grade) in ROOM_POST.items():
-    exposure_volume('Post_' + name, x0, y0, z0, x1, y1, z1, bias, 1.0, 'Post', blend, grade)
+    # priority 0.5: above the global grade (0), below the rooms (PPV_Parlor and PPV_Study are 1), so a
+    # blend edge that reaches a room's corner can never pull that room's exposure
+    exposure_volume('Post_' + name, x0, y0, z0, x1, y1, z1, bias, 0.5, 'Post', blend, grade)
 if SAVE:
     les.save_current_level()
 report('post', volumes=sorted(ROOM_POST.keys()), exposure={k: v[6] for k, v in ROOM_POST.items()})
