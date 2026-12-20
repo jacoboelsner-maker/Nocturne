@@ -32,6 +32,8 @@ def build(installed, extra=None):
     if key not in _cache:
         w = fu.World(installed)
         fu.run(w, [T + 'build_parlor_blockout.py'])
+        if not (extra or {}).get('NO_PROP_MESHES'):
+            fu.run(w, [T + 'prop_shapes.py', T + 'create_prop_meshes.py'])
         fu.run(w, [T + 'dress_parlor_values.py', T + 'dress_parlor.py'])
         reports = {}
         for room, files in ROOMS.items():
@@ -203,6 +205,83 @@ def _moonlit_in_study(w, x, y, z):
         return False
     furniture = lambda a: not a.folder.startswith('Study/Furniture')
     return first_hit(w, (x, y, z), (hx, 400.0, hz), skip=furniture) is None
+
+
+def _area(o):
+    return sum(o[i][0] * o[(i + 1) % len(o)][1] - o[(i + 1) % len(o)][0] * o[i][1] for i in range(len(o))) / 2.0
+
+
+def test_the_parlor_props_are_modelled_and_fall_back_to_boxes():
+    """Coffee table, radiogram and mantel candelabra (prop_shapes.py, create_prop_meshes.py, dress_parlor.py)."""
+    sh = fu.SHAPES
+    for name, prof in sh['REVOLVED'].items():
+        assert all(r > 0 for r, h in prof), name + ': a lathe profile must stay off the axis'
+        assert all(b[1] >= a[1] for a, b in zip(prof, prof[1:])), name + ': heights must not go back down'
+    for name, (o, t) in list(sh['SLABS'].items()) + list(sh['EXTRUDED'].items()):
+        assert _area(o) > 0 and t > 0, name + ': outline must run counter-clockwise'
+
+    def parlor(installed, meshes):
+        w = fu.World(installed)
+        fu.run(w, [T + 'build_parlor_blockout.py'])
+        if meshes:
+            made = json.loads(fu.run(w, [T + 'prop_shapes.py', T + 'create_prop_meshes.py']))
+            assert len(made['meshes']) == 10
+        r = json.loads(fu.run(w, [T + 'dress_parlor_values.py', T + 'dress_parlor.py']))
+        n = len(w.actors)
+        fu.run(w, [T + 'dress_parlor_values.py', T + 'dress_parlor.py'])
+        assert len(w.actors) == n, 'a rerun changed the parlor'
+        return w, r, {a.label: a for a in w.actors if a.label}
+
+    # before create_prop_meshes.py has run, the room is built as it was: nothing depends on the new meshes
+    w, r, by = parlor('none', False)
+    assert r['props_modelled'] == [] and sorted(r['props_still_boxes']) == ['coffee table', 'mantel candelabra', 'radiogram']
+    assert visible(by['Radiogram']) and 'CoffeeTable_Leg_0' in by
+
+    w, r, by = parlor('none', True)
+    assert sorted(r['props_modelled']) == ['coffee table', 'mantel candelabra', 'radiogram'] and r['props_still_boxes'] == []
+    labels = [a.label for a in w.actors if a.label]
+    assert len(labels) == len(set(labels))
+    # candelabra: three candles a side on the mantel, each flame just above its own wick, the light among the flames
+    for nm, cy in (('N', -90), ('S', 90)):
+        stem = by['Mantel_Candelabra_' + nm].footprint()
+        assert stem[1] == 155 and abs(stem[2] - 177) < 0.01, 'the stem stands on the mantel and carries the middle cup'
+        arm = by['Mantel_Candelabra_%s_Arm' % nm].footprint()
+        ys = [p[1] for p in arm[0]]
+        assert abs(min(ys) - (cy - 10.7)) < 0.01 and abs(max(ys) - (cy + 10.7)) < 0.01, 'the arms lie along the mantel'
+        tips = []
+        for k in (-10, 0, 10):
+            cup, candle, flame = (by['Mantel_%s_%s_%d' % (kind, nm, k)].footprint() for kind in ('Cup', 'Candle', 'Flame'))
+            assert cup[1] == 177 and cup[2] > candle[1] == 180, 'the candle stands in its cup'
+            assert abs(flame[1] - candle[2] - 0.3) < 0.01
+            tips.append(candle[2])
+        assert len(set(tips)) == 3 and max(tips) == 192, 'the tapers have burned to different lengths, none taller than before'
+        light = by['Candles_Mantel_' + nm]
+        assert abs(light.loc.y - cy) < 0.01 and 0 < light.loc.z - max(tips) < 8
+    # radiogram: the box stays as the hidden collider, and nothing seen stands outside it
+    assert not visible(by['Radiogram'])
+    seen = [a for l, a in by.items() if l.startswith('Radiogram_') and a.kind == 'mesh']
+    assert len(seen) > 25
+    for a in seen:
+        pts, z0, z1 = a.footprint()
+        assert min(p[0] for p in pts) >= -600 and max(p[0] for p in pts) <= -552.5, a.label
+        assert min(p[1] for p in pts) >= 0 and max(p[1] for p in pts) <= 120 and 0 <= z0 and z1 <= 90.01, a.label
+    assert abs(by['Radiogram_Lid'].footprint()[2] - 90) < 0.01, 'the top is where the candelabra stands'
+    dial, lamp = by['Radiogram_Dial'].footprint(), by['Radiogram_Dial_Light']
+    assert dial[1] < lamp.loc.z < dial[2] and min(p[1] for p in dial[0]) < lamp.loc.y < max(p[1] for p in dial[0])
+    for i in range(4):
+        k = by['Radiogram_Knob_%d' % i].footprint()
+        assert min(p[0] for p in k[0]) == -555 and max(p[0] for p in k[0]) > -553, 'a knob stands out from the front, not into it'
+    # coffee table: same place and height as the box it replaces, and the lemon bowl stands on it
+    top = by['CoffeeTable_Top'].footprint()
+    assert abs(top[2] - 42) < 0.01 and by['LemonBowl'].footprint()[1] == 42
+    assert (min(p[0] for p in top[0]), max(p[0] for p in top[0]), min(p[1] for p in top[0]), max(p[1] for p in top[0])) == (410, 490, -60, 60)
+    for i in range(4):
+        leg = by['CoffeeTable_Leg_%d' % i].footprint()
+        assert leg[1] == 0 and 34 < leg[2] < 39.6, 'a leg reaches the apron and stops under the marble'
+
+    # with the free Fab meshes in the project, the Fab coffee table is used if it fits its place
+    w, r, by = parlor('all', True)
+    assert 'CoffeeTable_Fab' in by and 'CoffeeTable_Top' not in by and 'coffee table' not in r['props_modelled']
 
 
 def test_moonlight_through_the_doors_finds_the_shell():

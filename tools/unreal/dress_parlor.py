@@ -194,6 +194,23 @@ while y < 895:
 # Stone bench on the lemon walk (the ashtray clue sits here later)
 box('Bench_Seat', 1125, 850, 39, 1275, 895, 45, LW, T, collide=True); box('Bench_Leg_W', 1135, 855, 0, 1150, 890, 39, LW, T); box('Bench_Leg_E', 1250, 855, 0, 1265, 890, 39, LW, T)
 
+# Props modelled by script (prop_shapes.py + create_prop_meshes.py). have() is False until those have run,
+# and each use then falls back to the plain box version, so this script never depends on them.
+PROPP = '/Game/Nocturne/Props/'
+props_made, props_boxes = [], []
+def have(*names):
+    return all(unreal.EditorAssetLibrary.does_asset_exist(PROPP + n) for n in names)
+def prop(label, asset, x, y, z, m, folder, rot=None, scale=(1.0, 1.0, 1.0), shadow=True):
+    a = eas.spawn_actor_from_object(unreal.load_asset(PROPP + asset), unreal.Vector(x, y, z), rot or unreal.Rotator(roll=0, pitch=0, yaw=0))
+    a.set_actor_scale3d(unreal.Vector(*scale))
+    a.set_actor_label(label); a.set_folder_path(folder)
+    c = a.static_mesh_component
+    c.set_material(0, mat(m))
+    c.set_editor_property('cast_shadow', shadow)
+    c.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+    made[0] += 1
+    return a
+
 # Simple set dressing that carries the light: shades, candles, clock, baize, wall lanterns
 P = 'Dressing/Props'
 cyl('Shade_NE', 555, -345, 125, 160, 45, 'MI_Lampshade_Cream', P, shadow=False); cyl('Shade_SW', -545, 345, 125, 160, 45, 'MI_Lampshade_Cream', P, shadow=False)
@@ -201,15 +218,30 @@ cyl('CardTable_Baize', -280, -80, 74, 74.4, 100, 'MI_Baize_Green', P, shadow=Fal
 cyl('Candlestick', -280, -80, 74.4, 84, 6, 'MI_Brass', P); cyl('Candle', -280, -80, 84, 92, 2.2, 'MI_Linen_Ivory', P); cyl('Candle_Flame', -280, -80, 92.3, 95, 1.2, 'MI_Candle_Flame', P, shadow=False, mesh=SPH)
 MANTEL_CLOCK_DEFERRED = True
 actors_face = eas.get_all_level_actors()
+# Mantel candelabra, one each side of the clock: a turned brass stem, a half hoop for the two arms, three cups
+# and three tapers burned to different lengths. The flames stay where the two candle lights expect them.
+CANDELABRA = have('SM_Parlor_Candelabra_Stem', 'SM_Parlor_Candelabra_Arms', 'SM_Parlor_Candle_Cup', 'SM_Parlor_Candle_Taper')
+(props_made if CANDELABRA else props_boxes).append('mantel candelabra')
 for sgn, nm in ((-1, 'N'), (1, 'S')):
-    cyl('Mantel_Candelabra_%s' % nm, 572, 90 * sgn, 155, 180, 5, 'MI_Brass', P)
-    box('Mantel_Candelabra_%s_Arm' % nm, 571, 90 * sgn - 11, 178, 573, 90 * sgn + 11, 180, 'MI_Brass', P)
-    for k in (-10, 0, 10):
-        cyl('Mantel_Candle_%s_%d' % (nm, k), 572, 90 * sgn + k, 180, 192, 2, 'MI_Linen_Ivory', P)
-        cyl('Mantel_Flame_%s_%d' % (nm, k), 572, 90 * sgn + k, 192.3, 195, 1.2, 'MI_Candle_Flame', P, shadow=False, mesh=SPH)
+    cy = 90 * sgn
+    if CANDELABRA:
+        prop('Mantel_Candelabra_%s' % nm, 'SM_Parlor_Candelabra_Stem', 572, cy, 155, 'MI_Brass', P)
+        # the arms are cut in the x-z plane and pushed along y; a quarter turn lays them along the mantel
+        prop('Mantel_Candelabra_%s_Arm' % nm, 'SM_Parlor_Candelabra_Arms', 572.7, cy, 155, 'MI_Brass', P, unreal.Rotator(roll=0, pitch=0, yaw=90))
+    else:
+        cyl('Mantel_Candelabra_%s' % nm, 572, cy, 155, 180, 5, 'MI_Brass', P)
+        box('Mantel_Candelabra_%s_Arm' % nm, 571, cy - 11, 178, 573, cy + 11, 180, 'MI_Brass', P)
+    for k, burn in ((-10, 1.0), (0, 0.88), (10, 0.95)):
+        tip = 192.0
+        if CANDELABRA:
+            tip = 180 + 12 * burn
+            prop('Mantel_Cup_%s_%d' % (nm, k), 'SM_Parlor_Candle_Cup', 572, cy + k, 177, 'MI_Brass', P)
+            prop('Mantel_Candle_%s_%d' % (nm, k), 'SM_Parlor_Candle_Taper', 572, cy + k, 180, 'MI_Linen_Ivory', P, scale=(1.0, 1.0, burn))
+        else:
+            cyl('Mantel_Candle_%s_%d' % (nm, k), 572, cy + k, 180, 192, 2, 'MI_Linen_Ivory', P)
+        cyl('Mantel_Flame_%s_%d' % (nm, k), 572, cy + k, tip + 0.3, tip + 3.0, 1.2, 'MI_Candle_Flame', P, shadow=False, mesh=SPH)
 DESK_LAMP_DEFERRED = True
 box('Sconce_Plate', -84, -400, 172, -76, -398, 188, 'MI_Brass', P); cyl('Sconce_Shade', -80, -392, 172, 188, 12, 'MI_Lampshade_Cream', P, shadow=False)
-box('Radiogram_Dial', -555, 50, 66, -554.5, 70, 72, 'MI_Lampshade_Cream', P, shadow=False)
 for nm, x in (('W', -200), ('E', 200)):
     box('Lantern_%s' % nm, x - 10, 431, 215, x + 10, 446, 250, 'MI_Iron_Black', P); box('Lantern_%s_Glass' % nm, x - 7, 446, 220, x + 7, 447, 245, 'MI_Lampshade_Cream', P, shadow=False)
 cyl('Hurricane_Base', 250, 670, 75, 80, 12, 'MI_Brass', T); cyl('Hurricane_Flame', 250, 670, 84, 88, 1.5, 'MI_Candle_Flame', T, shadow=False, mesh=SPH)
@@ -267,9 +299,37 @@ for nm, y0, y1, back_lo in (('N', -260, -170, True), ('S', 170, 260, False)):
     box('Armchair_%s_Back' % nm, 420, by0, 30, 510, by1, 85, LN, F)
     box('Armchair_%s_Seat' % nm, 434, sy0, 30, 496, sy1, 44, LN, F)
     box('Armchair_%s_Arm_W' % nm, 420, sy0, 30, 434, sy1, 62, LN, F); box('Armchair_%s_Arm_E' % nm, 496, sy0, 30, 510, sy1, 62, LN, F)
-# Coffee table: walnut frame, marble top
-legs('CoffeeTable', 410, -60, 490, 60, 36, 5)
-box('CoffeeTable_Frame', 412, -58, 34, 488, 58, 39, 'MI_Walnut_Dark', F); box('CoffeeTable_Top', 410, -60, 39, 490, 60, 42, 'MI_Marble_White', F)
+# Coffee table, 80 x 120 and 42 high, its long side toward the sofa. First choice is the free Fab marble table
+# already in the project, if it fits between the sofa and the armchairs; then the modelled one (rounded marble
+# top on a brass band, walnut apron, tapered legs in brass ferrules); then the old boxes.
+def coffee_table_fab():
+    for turn in (0, 90):
+        a = fab('CoffeeTable_Fab', 'Fancy_Marble_Coffee_Table/Coffee_Table', 450, 0, 42, globals().get('YAW_COFFEETABLE', 0.0) + turn)
+        if a is None:
+            return None
+        o, e = a.get_actor_bounds(False)
+        if e.x <= 55 and e.y <= 80:
+            return a
+        eas.destroy_actor(a); made[0] -= 1
+        if e.y <= 55 and e.x <= 80:
+            continue                                   # it fits the other way round
+        warn.append('note: the Fab coffee table is %.0f x %.0f at 42 high, too big for its place; the modelled one is used' % (e.x * 2, e.y * 2))
+        return None
+    return None
+if globals().get('COFFEE_TABLE_FAB', True) and coffee_table_fab():
+    pass
+elif have('SM_Parlor_CoffeeTop', 'SM_Parlor_CoffeeApron', 'SM_Parlor_Leg_Taper'):
+    props_made.append('coffee table')
+    for i, (lx, ly) in enumerate(((419, -51), (481, -51), (419, 51), (481, 51))):
+        prop('CoffeeTable_Leg_%d' % i, 'SM_Parlor_Leg_Taper', lx, ly, 0, 'MI_Walnut_Dark', F, scale=(1.0, 1.0, 3.5))
+        cyl('CoffeeTable_Ferrule_%d' % i, lx, ly, 0, 2.6, 3.1, 'MI_Brass', F, shadow=False)
+    prop('CoffeeTable_Frame', 'SM_Parlor_CoffeeApron', 450, 0, 34, 'MI_Walnut_Dark', F)
+    prop('CoffeeTable_Band', 'SM_Parlor_CoffeeTop', 450, 0, 38.4, 'MI_Brass', F, scale=(0.985, 0.99, 0.5))
+    prop('CoffeeTable_Top', 'SM_Parlor_CoffeeTop', 450, 0, 39.6, 'MI_Marble_White', F)
+else:
+    props_boxes.append('coffee table')
+    legs('CoffeeTable', 410, -60, 490, 60, 36, 5)
+    box('CoffeeTable_Frame', 412, -58, 34, 488, 58, 39, 'MI_Walnut_Dark', F); box('CoffeeTable_Top', 410, -60, 39, 490, 60, 42, 'MI_Marble_White', F)
 # Card table and four chairs
 if not fab('CardTable_Fab', 'Megascans/3D/Wooden_Table_uc1kebzfa/Raw/uc1kebzfa_tier_0/StaticMeshes/uc1kebzfa_tier_0', -280, -80, 74, YAW_CARDTABLE):
     legs('CardTable', -330, -130, -230, -30, 68, 6)
@@ -286,8 +346,34 @@ for k, (cx, cy, bx, by) in enumerate([(-280, -170, 0, -1), (-280, 10, 0, 1), (-3
     else:
         y0 = cy + by * 22 - (4 if by > 0 else 0)
         box(nm + '_Back', cx - 22, y0, 47, cx + 22, y0 + 4, 90, 'MI_Walnut_Dark', F)
-# Radiogram: cloth grille on the room side
-box('Radiogram_Grille', -555, 8, 18, -554.4, 112, 58, 'MI_Linen_Ivory', F, shadow=False)
+# Radiogram against the west wall, 120 wide and 90 high like the greybox, which stays as the collider.
+# A 1950s console: walnut cabinet with rounded front corners on four tapered legs, a lid that overhangs,
+# a framed speaker cloth behind three brass bars, and a lit tuning dial between two pairs of knobs.
+RX = -555.0                                    # the cabinet's front face
+if have('SM_Parlor_Radiogram_Body', 'SM_Parlor_Radiogram_Lid', 'SM_Parlor_Leg_Taper', 'SM_Parlor_Knob'):
+    props_made.append('radiogram')
+    hide('Radiogram')
+    for i, (lx, ly) in enumerate(((-593, 9), (-562, 9), (-593, 111), (-562, 111))):
+        prop('Radiogram_Leg_%d' % i, 'SM_Parlor_Leg_Taper', lx, ly, 0, 'MI_Walnut_Dark', F, scale=(1.0, 1.0, 1.7))
+        cyl('Radiogram_Ferrule_%d' % i, lx, ly, 0, 2.4, 3.1, 'MI_Brass', F, shadow=False)
+    prop('Radiogram_Body', 'SM_Parlor_Radiogram_Body', -599, 60, 16, 'MI_Walnut_Dark', F)
+    prop('Radiogram_Lid', 'SM_Parlor_Radiogram_Lid', -599.5, 60, 86.5, 'MI_Walnut_Dark', F)
+    box('Radiogram_Grille', RX, 10, 22, RX + 0.4, 110, 58, 'MI_Linen_Ivory', F, shadow=False)
+    for nm, (y0, z0, y1, z1) in (('Sill', (8.5, 20.5, 111.5, 22)), ('Head', (8.5, 58, 111.5, 59.5)), ('N', (8.5, 22, 10, 58)), ('S', (110, 22, 111.5, 58))):
+        box('Radiogram_GrilleFrame_' + nm, RX, y0, z0, RX + 1.0, y1, z1, 'MI_Walnut_Dark', F, shadow=False)
+    for i, y in enumerate((35, 60, 85)):
+        box('Radiogram_GrilleBar_%d' % i, RX + 0.4, y - 0.4, 22, RX + 0.9, y + 0.4, 58, 'MI_Brass', F, shadow=False)
+    box('Radiogram_Dial', RX, 40, 66, RX + 0.5, 80, 74, 'MI_Lampshade_Cream', P, shadow=False)
+    for nm, (y0, z0, y1, z1) in (('Sill', (39, 65, 81, 66)), ('Head', (39, 74, 81, 75)), ('N', (39, 66, 40, 74)), ('S', (80, 66, 81, 74))):
+        box('Radiogram_DialFrame_' + nm, RX, y0, z0, RX + 0.9, y1, z1, 'MI_Brass', F, shadow=False)
+    box('Radiogram_DialNeedle', RX + 0.5, 66.8, 66.5, RX + 0.7, 67.1, 73.5, 'MI_Soot_Black', F, shadow=False)
+    # a knob is turned about its own z axis; pitched a quarter turn down, that axis points into the room (+x)
+    for i, (y, sc) in enumerate(((20, 1.0), (30, 0.75), (90, 0.75), (100, 1.0))):
+        prop('Radiogram_Knob_%d' % i, 'SM_Parlor_Knob', RX, y, 70, 'MI_Brass', F, unreal.Rotator(roll=0, pitch=-90, yaw=0), (sc, sc, 1.0), shadow=False)
+else:
+    props_boxes.append('radiogram')
+    box('Radiogram_Grille', -555, 8, 18, -554.4, 112, 58, 'MI_Linen_Ivory', F, shadow=False)
+    box('Radiogram_Dial', -555, 50, 66, -554.5, 70, 72, 'MI_Lampshade_Cream', P, shadow=False)
 # Drinks trolley: brass frame, two smoked-glass tiers, ice bucket and decanters
 if not fab('Trolley', 'Modern_Serving_Cart/Cart', -80, -355, TROLLEY_H, YAW_CART):
     legs('Trolley', -120, -380, -40, -330, 85, 2, 'MI_Brass', inset=0)
@@ -496,4 +582,4 @@ p, s = ppv('PPV_Parlor', (0, 0, 200), (6.0, 4.0, 2.0), False, EXPOSURE_PARLOR, 1
 p.set_editor_property('settings', s)
 
 les.save_current_level()
-json.dumps({'dressing_pieces': made[0], 'balusters': n, 'warnings': warn})
+json.dumps({'dressing_pieces': made[0], 'balusters': n, 'props_modelled': props_made, 'props_still_boxes': props_boxes, 'warnings': warn})

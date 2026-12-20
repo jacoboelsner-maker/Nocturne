@@ -36,7 +36,8 @@ the room's tuning values, the room script.
 Invoke-UnrealPython -Code ((Get-Content tools\unreal\villa_kit.py, tools\unreal\grounds_values.py, tools\unreal\build_grounds.py -Raw) -join "`n")
 ```
 
-- Run order: `build_parlor_blockout.py`, `create_materials.py`, `create_meshes.py`, `dress_parlor.py`, then these.
+- Run order: `build_parlor_blockout.py`, `create_materials.py`, `create_meshes.py`, `prop_shapes.py` + `create_prop_meshes.py`, `dress_parlor.py`, then these.
+- `create_prop_meshes.py` makes the parlor's modelled props (mantel candelabra, coffee table, radiogram cabinet) under `/Game/Nocturne/Props`. Until it has run, `dress_parlor.py` builds those three from boxes as before and lists them under `props_still_boxes` in its report.
 - **Rerun these after any rerun of the parlor scripts.** The parlor scripts put back the provisional
   M3 pieces (the east planter, the small terrace table) that these remove.
 - Each script deletes and rebuilds only its own outliner folder (`Grounds/`, `Passage/`, `Study/`, `Vista/`, `Post/`).
