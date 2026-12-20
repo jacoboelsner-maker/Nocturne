@@ -35,6 +35,7 @@ A question the AI service never answered (no key, no credit, no connection) cost
 | 00:00, 02:00, 04:00, 05:15, 05:45 | The detective's caption for the hour (scenes.json, NIGHT_HOURS), once each, only while walking. One that falls due during a conversation waits until the player can read it |
 | 02:00 to 03:00 | The crickets fall to about a third |
 | 05:15 to 06:10 | The sky light rises to three times its night value (the dawn sequences go to six) |
+| all night | The moon, the candles, the sea, the fog, the grade and the island's other sounds follow the hour: `docs/NIGHT_LIGHT.md` (D43). Their rows come on the same answer, after the lines below |
 | 05:40 to 06:10 | The crickets fade out and the dawn birds fade in (AUDIO_MAP.md, "Dawn") |
 | 06:00 | The last call. Nothing the detective does carries the clock further. The helper refuses a new question, a first look and a connection; the game opens the accusation |
 | 06:10 | The launch (the dawn sequences, after the verdict) |
@@ -75,6 +76,8 @@ The save's `clock=` on `POST /bp/save` is still read and no longer used: the hel
 | `tools/unreal/ui/graphs/bp_detective_ui.dsl` | One line in BeginPlay: the two-second timer on `AskClock` |
 
 ## 6. Queue for the PC session
+
+Steps 2 and 3 are now done together with the light of the hour: follow `docs/NIGHT_LIGHT.md` section 6, which runs both placement scripts and the one apply script.
 
 Commit the Unreal project first.
 

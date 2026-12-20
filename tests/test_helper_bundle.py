@@ -69,7 +69,7 @@ class BundleTest(unittest.TestCase):
         helper = self.out / "Helper"
         for rel in ("python/python.exe", "python/pythonw.exe", "python/Lib/os.py", "python/DLLs/_ssl.pyd",
                     "app/launch.py", "app/tools/suspect_brain/server.py", "app/tools/suspect_brain/providers/mock.py",
-                    "app/tools/story/__init__.py", "app/data/story/scenes.json", "app/data/story/evidence.json",
+                    "app/tools/story/__init__.py", "app/data/story/scenes.json", "app/data/story/evidence.json", "app/data/night/atmosphere.json",
                     "licenses/Python-LICENSE.txt", "README.txt", "manifest.json"):
             self.assertTrue((helper / rel).is_file(), rel)
         for rel in ("python/Lib/test", "python/Lib/site-packages", "python/include", "python/python.nuspec"):
@@ -157,6 +157,9 @@ class BundleTest(unittest.TestCase):
         # Decision D36: the helper decides what a night has earned; the list of names and icons stays out (Steam holds it).
         self.build()
         self.assertTrue((self.out / "Helper/app/tools/suspect_brain/achievements.py").is_file())
+        # the routes for spoken questions travel with the helper (server.py loads them on /bp/listen)
+        self.assertTrue((self.out / "Helper/app/tools/suspect_ear/door.py").is_file())
+        self.assertTrue((self.out / "Helper/app/tools/suspect_ear/stt/whisper.py").is_file())
         self.assertFalse(list((self.out / "Helper").rglob("achievements.json")))
 
     def test_released_start_never_switches_on_test_routes(self):

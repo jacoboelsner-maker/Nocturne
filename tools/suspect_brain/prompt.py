@@ -123,6 +123,10 @@ def unlocked_block(suspect: str, state: GameState) -> str:
     for layer in s["layers"]:
         if layer["id"] in st.unlocked:
             admitted.append(f"- It has come out ({layer['title']}): {layer['knowledge']}")
+            back = case.TAKES_BACK.get(layer["id"])
+            if back:        # the old account is still printed above: say outright that this part of it is dead
+                admitted.append(f"  You no longer say {back['gone']}. That part of your account is gone for good; "
+                                f"if asked, you stand by what has come out.")
     for f in s["fixed"]:
         if f["when"] and state.when(f["when"], suspect):
             now.append(f"- {f['q']}: \"{f['a']}\"")

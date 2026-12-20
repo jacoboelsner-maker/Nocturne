@@ -497,7 +497,13 @@ SUSPECTS = {
         ],
         "volunteer": [
             {"item": "B_ENZO", "ask": r"where were you|what did you do|after dinner|your evening|your movements|tell me about tonight|blackout|lights|fuse",
-             "detect": [r"fuse|lights", r"sat|waited|dark|ten to"]},
+             # A small model on the PC said "I was right here in the parlor" and never named the
+             # fuse (live run, 2026-12-20): saying where he was is the account, however it is put.
+             # One pattern, so the words must sit together: "I waited thirty years... and here we
+             # are" is not it. (No "not after E1" here: the reveal rules only ever add, which
+             # tests/test_stress.py holds; after E1 the guard stops the dark-parlor story anyway.)
+             "detect": [r"\bI (pulled|threw|took out) the (main )?fuse\b"
+                        r"|\bI (sat|stayed|waited|remained|was)( right| just| sitting| alone)* (here|there|in the parlou?r|in this room)\b(?! with)"]},
             {"item": "C02", "ask": r"card|role|assassin|where were you|blackout|lights|fuse",
              "line": "I'm the Assassin, Detective. Arturo's joke. Here is my card.",
              "detect": [r"assassin"]},
@@ -619,6 +625,50 @@ ANACHRONISM = [r"mobile phone|cell ?phone|smartphone|iphone", r"\binternet\b|\be
 INVENTION = [r"\b(butler|gardener|maid|cook|chauffeur|servant|housekeeper|footman)\b[^.?!]*\b(saw|said|told|was|heard|is|did|found|knows?|came|went|brought)\b",
              r"\b(gun|pistol|knife|poison|gunshot)\b"]
 STAFF_AWAY = r"capri|sent (them|the staff)|no (butler|gardener|maid|cook|staff|servants?)|staff"
+
+# Going back on what has come out. Each suspect's account of the night stays in their prompt
+# for the whole game, so after an admission the old line is still there to be said again
+# ("I didn't see him after dinner", after admitting to the study). Per admission: the old
+# story stated as fact (`patterns`; the guard stops it once the layer is out), and what the
+# suspect is told is no longer theirs to say (`gone`, added to the prompt when it comes out).
+# Seen live on gemma4:12b, 2026-12-20: Nico, after N1, in the whole-night run.
+TAKES_BACK = {
+    # `patterns` are the old story itself, so they are matched as written (a "No," in front
+    # does not excuse them); a question never counts. Each is tied to its subject so that true
+    # things said after the admission still pass: "I didn't go into the study" (in the dark),
+    # "I sat here with Nico over the cards", "I was at that desk days ago".
+    # `unless`: if the reply names one of these, "him" may be somebody else.
+    "L1": {"patterns": [r"\bI (did(n't| not|n’t)|never) (see|saw) (arturo|him) (at all |again )?(after dinner|after the cards)\b",
+                        r"\bI (was )?never (in|near|inside) (the|his) study\b",
+                        r"\bI never (went|set foot|stepped|entered) (in|into|inside|near)? ?(the|his) study\b"],
+           "unless": r"\b(enzo|rinaldi|nico|serra)\b",
+           "gone": "that you did not see Arturo after dinner, or were never in his study"},
+    "N1": {"patterns": [r"\bI (did(n't| not|n’t)|never) (see|saw) (arturo|him) (at all |again )?(after dinner|after the cards)\b",
+                        r"\bI (was )?never (in|near|inside) (the|his) study\b",
+                        r"\bI never (went|set foot|stepped|entered) (in|into|inside|near)? ?(the|his) study\b"],
+           "unless": r"\b(enzo|rinaldi)\b",
+           "gone": "that you did not see Arturo after dinner, or were never in his study"},
+    "N2": {"patterns": [r"\bI (stayed|was|remained|waited) in the garden (through|during|all|the whole|until|till)\b",
+                        r"\bI (never left|did(n't| not|n’t) (leave|move from)) the garden\b"],
+           "gone": "that you stayed in the garden through the blackout and did not move"},
+    "E1": {"patterns": [r"\bI (sat|was|stayed|waited)( right| just| sitting)* ((here|in the parlou?r|in this room),? )+(in the dark|through|during|the whole|for the five|when the lights|while the lights)\b",
+                        r"\bI (never|did not|didn't|didn’t) (leave|left) (the|this) (parlou?r|room)\b"],
+           "gone": "that you sat in the parlor through the dark and never left the room"},
+    "E2b": {"patterns": [r"\b(lost|dropped|missing|mislaid)\b[^.!?]{0,40}\bdays ago\b", r"\bdays ago\b[^.!?]{0,30}\b(lost|dropped|mislaid)\b"],
+            "gone": "that the cufflink was lost days ago"},
+    # CASE.md 7.3: he stops saying "days". The embrace itself is not withdrawn.
+    "E3c": {"patterns": [r"\b(scent|cologne|smell|it|that) (lasts?|lingers?|stays?|keeps?|holds?|clings?) (for )?days\b", r"\b(it is|it's|it’s|from) days old\b"],
+            "gone": "that the scent on the scarf is days old"},
+    "E4c": {"patterns": [r"\bhe was ill\b"], "gone": "that Arturo was ill"},
+}
+# "I told you I didn't see him after dinner. That was a lie." is owning up, not going back.
+# A sentence that only reports the old words ("I told you...") is excused when the reply
+# takes them back somewhere; "I told you X, and that is the truth" is not.
+RETRACTS = (r"\b((that|it|this) was (a|my) lie|I lied|I was lying|was(n't| not|n’t) (true|the truth)|not the truth|I was wrong|"
+            r"wanted to believe|wished to believe|was a lie)\b")
+REPORTS = r"\bI (said|told you|claimed|swore|let you think)\b"
+# Written fallback lines that stand on the old account. Not spoken once part of it is gone.
+STANDS_ON_ACCOUNT = r"told you where I was|given you my evening"
 
 # Cross-suspect consistency. Each suspect's prompt holds only their own night, so a line
 # that places another guest somewhere, or gives them an alibi, is either invented or the

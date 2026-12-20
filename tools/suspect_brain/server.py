@@ -22,6 +22,8 @@ The clock of the night is the helper's (clock.py). The game says where the playe
 the room, and what the hour has brought:
 
     POST /bp/clock?game=g1&x=&y=&walking=1                    every two seconds while walking
+                     fresh=1 on the first asking after the level loads: the hour's light and air are
+                     sent whole (atmosphere.py), and after that only what has changed
 
 With `--provider player` (the default) it also serves the first-launch key
 prompt and the Settings screen (docs/AI_KEY_SETUP.md):
@@ -57,7 +59,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from . import Engine, bridge, bridge_ui, case_data as case, clock
+from . import Engine, atmosphere, bridge, bridge_ui, case_data as case, clock
 from .settings import Settings
 from .achievements import Achievements
 from .hints import Hints
@@ -183,6 +185,7 @@ def save_door(path: str, q: dict, verb: str) -> str:
         engine = game(name)
         with engine.busy:
             engine.state = state
+            atmosphere.forget(engine)       # the level is loaded afresh at 23:10's light: the hour is sent whole again
     return bridge.ROW.join(lines)
 
 
@@ -211,7 +214,10 @@ def clock_door(q: dict) -> str:
         state = engine.state
         before = (state.clock, state.heard, state.told, state.room)
         clock.walk(state, q.get("x"), q.get("y"))
-        lines = [bridge.line(*row) for row in clock.due(state, walking=q.get("walking", "1") != "0")]
+        walking = q.get("walking", "1") != "0"
+        lines = [bridge.line(*row) for row in clock.due(state, walking=walking)]
+        # what the hour has done to the light and the air since this game last asked (atmosphere.py)
+        lines += [bridge.line(*row) for row in atmosphere.memory(engine).due(state, walking, q.get("fresh") == "1")]
         if (state.clock, state.heard, state.told, state.room) != before:
             engine._changed()               # the night is kept with its new time (saves.py)
         return bridge.ROW.join([bridge.line(*clock.reading(state))] + lines)
@@ -234,6 +240,8 @@ def settings_door(path: str, q: dict, text: str) -> str:
         if q.get("dir") not in ("-1", "1"):
             raise ValueError("dir must be -1 or 1")
         return st.step(q.get("key", ""), int(q["dir"]))
+    if path == "/bp/settings/set":
+        return st.choose(q.get("key", ""), q.get("value", ""))
     if path == "/bp/settings/keep":
         return st.keep(q.get("yes") == "1")
     if path == "/bp/settings/reset":
@@ -335,9 +343,13 @@ class Handler(BaseHTTPRequestHandler):
                 return self._text(PROVIDER_NAME)
             if url.path == "/bp/settings" or url.path.startswith("/bp/settings/"):
                 if url.path in ("/bp/settings/step", "/bp/settings/keep", "/bp/settings/reset", "/bp/settings/bind",
-                                "/bp/settings/screen", "/bp/settings/bench") and self.command != "POST":
+                                "/bp/settings/screen", "/bp/settings/bench", "/bp/settings/set") and self.command != "POST":
                     return self._text("use POST", 405)
                 return self._text(settings_door(url.path, q, text))
+            if url.path == "/bp/listen" or url.path.startswith("/bp/listen/"):      # the player's microphone (tools/suspect_ear)
+                from tools import suspect_ear
+                from tools.suspect_ear import door as ear_door
+                return self._text(ear_door.door(suspect_ear.ear(settings()), url.path, q, self.command))
             if url.path in ("/bp/save", "/bp/continue"):
                 return self._text(save_door(url.path, q, self.command))
             if url.path == "/bp/clock":
@@ -451,7 +463,8 @@ class Handler(BaseHTTPRequestHandler):
         if not self._trusted():
             return
         url = urlparse(self.path)
-        if url.path in BP_READS + ("/bp/poll", "/bp/services", "/bp/ai", "/bp/local", "/bp/who", "/bp/settings", "/bp/settings/apply", "/bp/save"):      # reads only; the rest need POST
+        if url.path in BP_READS + ("/bp/poll", "/bp/services", "/bp/ai", "/bp/local", "/bp/who", "/bp/settings", "/bp/settings/apply", "/bp/save",
+                        "/bp/listen", "/bp/listen/poll", "/bp/listen/check"):      # reads only; the rest need POST
             return self._bp(url, b"")
         if url.path.startswith("/bp/"):
             return self._text("use POST", 405)
