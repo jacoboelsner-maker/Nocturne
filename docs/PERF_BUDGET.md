@@ -119,7 +119,7 @@ Measured on Jacob's PC on 2026-12-20 (RTX 5080, 16,303 MiB, 2560 x 1440 at 164 H
 | gemma4:12b loaded through Ollama, 8,192 tokens of memory | 9,074 MiB |
 | All three | 13,420 MiB, about 2.9 GB spare |
 
-A card that fills does not fail. Windows moves the overflow into ordinary memory and frames wait for it. That was the stutter of the first hand test, when the editor and test runs held another 4.8 GB and more. **Never judge the game's smoothness with the editor open.**
+A card that fills does not fail. Windows moves the overflow into ordinary memory and frames wait for it. In the first hand test the editor and test runs held 14.8 GB before the game started, so that is taken as the cause of its stutter. It is a reading of the memory figures: no frame time and no shared-memory figure was taken then or since. **Never judge the game's smoothness with the editor open.**
 
 The budget (`tools/suspect_brain/vram.py`):
 
@@ -138,14 +138,14 @@ What is left decides the model (`choose` in `tools/suspect_brain/providers/ollam
 | gemma4:e4b | 6.6 GB | 7.4 GB (*start*) | a 16 GB card with other programs holding part of it |
 | gemma4:e2b | 4.6 GB | 5.4 GB (*start*) | 12 GB; and 8 GB, where part of it runs on the processor |
 
-- On NVIDIA cards the helper reads what is in use when it starts, so a browser or another game holding the card moves the choice down a model instead of overfilling. Other makes are judged by the card's size alone.
-- A model the player already has is still used if no downloaded model fits; the Settings answer then carries `tight`, so the screen can say the card is over-full.
-- While a model is loaded on a card with little room, the helper adds a texture memory limit to the picture commands it already sends the game (`r.Streaming.PoolSize`, between 800 and 3,000 MB). On Jacob's PC there is room and nothing is limited.
+- On NVIDIA cards the helper reads what is in use whenever it chooses a model (one look is kept for half a minute), so other programs holding more than the game's own share move the choice down a model instead of overfilling. The game's share is counted once, whether the game is already running or not. Other makes are judged by the card's size alone.
+- A model the player already has is still used if no downloaded model fits, so a player who downloaded gemma4:12b on a 12 GB card keeps it, over-full. The helper's answer to `/ai/local` then carries `tight`; the line the game's own Settings screen reads (`/bp/local`) does not carry it yet, so the player is not told. Open.
+- While a model is loaded or loading on a card with little room, the helper adds a texture memory limit to the picture commands it sends the game (`r.Streaming.PoolSize`, between 800 and 3,000 MB). With no model on the card nothing is sent. On Jacob's PC there is room and nothing is limited. Two things about it are unchecked and on the PC's list (TASKS B-13): the 3,000 MB taken as the engine's own pool, and whether the limit goes away again when a key takes over mid-session, since the commands are only sent when the game starts or a picture setting changes.
 - The model in use is never changed in the middle of a night (D36).
 
 **While a suspect answers** the model takes the card to 89 to 94 percent for those seconds. What holds frame time steady, in the order of what it costs:
 
-1. **No frames the screen cannot show.** The game's default is "No limit" with V-Sync on, and the helper turns "No limit" into a limit at the screen's own refresh rate, which it asks of Windows (`Settings._fps_cap`, `local_setup.screen_hz`). So the card is never spent on frames nobody sees, V-Sync on or off. The limit is never set below the screen's rate for the player: the first default, 60, juddered on the 164 Hz screen of the first hand test and was a second cause of the stutter (found and changed on the PC). A player may still choose 30, 60 or 120.
+1. **No frames the screen cannot show.** The game's default is "No limit" with V-Sync on, so frames follow the screen. With V-Sync switched off, the helper turns "No limit" into a limit at the primary screen's refresh rate, which it asks of Windows (`Settings._fps_cap`, `local_setup.screen_hz`), so the card is not spent on frames nobody sees. With V-Sync on no number is sent: Windows gives the rate as a whole number and for the primary screen only, and a limit a shade off the true rate judders. The first default, a 60 limit, was reported by the PC to judder on the 164 Hz screen of the first hand test and was changed there; no frame time was taken of that either. A player may still choose 30, 60 or 120.
 2. **The prompt read in smaller pieces** (`NOCTURNE_OLLAMA_BATCH`), so the card comes back to the game more often during an answer.
 3. **A smaller model**, if it passes the interrogations (`python -m tests.model_ladder`).
 4. **Part of the model on the processor** (`NOCTURNE_OLLAMA_GPU_LAYERS`), at the price of slower answers.

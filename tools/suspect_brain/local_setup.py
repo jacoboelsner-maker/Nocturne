@@ -86,7 +86,7 @@ def _nvidia(run=subprocess.run, env=os.environ, field: str = "memory.total") -> 
         want = 0 if field == "memory.total" else 1
         for row in out.splitlines():
             cells = [c.strip() for c in row.replace(",", " ").split()]
-            if cells and len(cells) > want and all(c.replace(".", "", 1).isdigit() for c in cells):
+            if len(cells) > want and all(cells[i].replace(".", "", 1).isdigit() for i in {0, want}):
                 cards.append((float(cells[0]), float(cells[want])))
         return max(cards)[1] / 1024 if cards else None
     except (OSError, ValueError, subprocess.SubprocessError):
@@ -123,13 +123,16 @@ def video_memory_gb(refresh: bool = False) -> float | None:
 
 def video_memory_used_gb() -> float | None:
     """Gigabytes of that card in use right now, by every program, or None if it cannot be told
-    (today only NVIDIA cards say). Looked up afresh each time: it is asked a few times a night."""
+    (today only NVIDIA cards say). Looked up afresh each time it is called: the caller keeps the
+    answer for a while (providers/ollama.py, `_room`), so a screen that asks often costs one look."""
     return _nvidia(field="memory.used")
 
 
 def screen_hz() -> int | None:
     """How many times a second this PC's main screen is redrawn (60, 144, 164...), or None if
-    Windows will not say. Asked of Windows itself, so the game needs no graph for it."""
+    Windows will not say. Asked of Windows itself, so the game needs no graph for it. Two limits:
+    it is the PRIMARY screen (a game on a second screen may be on another rate), and Windows gives
+    a whole number (59 for a 59.94 Hz mode). So the caller never uses it while V-Sync is on."""
     if sys.platform != "win32":
         return None
     try:

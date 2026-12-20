@@ -40,10 +40,15 @@ class Budget(unittest.TestCase):
     def test_other_programs_are_counted_for_what_they_hold_and_our_own_model_is_not(self):
         total = 16303 / 1024
         self.assertEqual(vram.room_for_model(total, 1.0), vram.room_for_model(total))      # never less than the desktop's share
+        # the game already at the title when the helper looks: its share is inside what is in use, not on top of it
+        self.assertEqual(vram.room_for_model(total, 4203 / 1024), vram.room_for_model(total))
+        self.assertGreaterEqual(vram.room_for_model(total, 4203 / 1024), 9074 / 1024)
+        self.assertLess(vram.room_for_model(total, 8.0), 9074 / 1024)                      # 8 GB held by others: the big one is out
         # the first hand test: editor and tests held 14.8 GB before the game started
-        self.assertLess(vram.room_for_model(total, 14837 / 1024), 0)
-        self.assertFalse(choose([], total, room_gb=vram.room_for_model(total, 14837 / 1024))["fits"] and
-                         not choose([], total, room_gb=vram.room_for_model(total, 14837 / 1024))["tight"])
+        crowded = vram.room_for_model(total, 14837 / 1024)
+        self.assertLess(crowded, 1.0)                                # no model fits in what was left
+        self.assertTrue(choose([], total, room_gb=crowded)["tight"])
+        self.assertEqual(choose([BIG], total, room_gb=crowded), {**choose([BIG], total), "tight": True})
         # the same reading when 8.9 GB of it is the model Ollama already holds for us
         self.assertEqual(vram.room_for_model(total, 1.4 + 8.9, 8.9), vram.room_for_model(total))
 
@@ -82,14 +87,15 @@ class WhatTheGameIsTold(unittest.TestCase):
         st.beside = None
         self.assertNotIn("PoolSize", st.apply_all())
 
-    def test_no_limit_means_the_screens_own_rate_and_never_a_rate_below_it(self):
+    def test_no_limit_follows_the_screen_and_is_never_a_rate_below_it(self):
         cmds = lambda st: [l.split("<t>")[1] for l in st.apply_all().split("<br>") if l.startswith("cmd<t>")]
         st = Settings(self.dir / "settings.json")
-        self.assertEqual((st.values["fps_limit"], st.values["vsync"]), ("0", "on"))
-        self.assertIn("t.MaxFPS 0", cmds(st))                       # the screen's rate is not known: no limit
         st.screen_hz = lambda: 164
-        self.assertIn("t.MaxFPS 164", cmds(st))                     # the PC of the first hand test: never 60 on 164 Hz
-        self.assertIn("r.VSync 1", cmds(st))
+        self.assertEqual((st.values["fps_limit"], st.values["vsync"]), ("0", "on"))
+        # V-Sync on: the screen sets the pace, and no number of ours can be a shade off its true rate
+        self.assertEqual([c for c in cmds(st) if c.startswith(("t.MaxFPS", "r.VSync"))], ["t.MaxFPS 0", "r.VSync 1"])
+        st.step("vsync", -1)
+        self.assertIn("t.MaxFPS 164", cmds(st))                     # V-Sync off: not more frames than the screen shows
         for odd in (None, 0, 1, 5000, "fast"):
             st.screen_hz = lambda odd=odd: odd
             self.assertIn("t.MaxFPS 0", cmds(st))
@@ -108,10 +114,23 @@ class WhatTheGameIsTold(unittest.TestCase):
         class Local:
             choice = {"vram_gb": 5.4}
             model = SMALL
+            loaded = True
             def _vram(self):
                 return 12.0
+            def on_the_card(self):
+                return self.loaded
         with mock.patch.object(server, "PROVIDER", Local()):
             self.assertTrue(server.beside_cmds()[0].startswith("r.Streaming.PoolSize "))
+            Local.loaded = False                                    # chosen, not loaded: the game keeps the whole card
+            self.assertEqual(server.beside_cmds(), [])
+        # a fresh provider on a 12 GB card, Ollama not even answering: no limit, and nothing is asked of it
+        fresh = OllamaProvider(base_url="http://127.0.0.1:9", vram_gb=12, wait=False)
+        with mock.patch.object(server, "PROVIDER", fresh), mock.patch.object(fresh, "_json", side_effect=AssertionError):
+            self.assertEqual(server.beside_cmds(), [])
+            fresh._pinned = True                                    # loaded
+            self.assertTrue(server.beside_cmds())
+            fresh._released = True                                  # a key took over
+            self.assertEqual(server.beside_cmds(), [])
         with mock.patch.object(server, "PROVIDER", object()):       # a key, or a stand-in: no model on the card
             self.assertEqual(server.beside_cmds(), [])
 
@@ -134,8 +153,9 @@ class WhatTheGameIsTold(unittest.TestCase):
         env = {"PATH": str(self.dir)}
         self.assertAlmostEqual(local_setup._nvidia(run=run, env=env), 16303 / 1024)
         self.assertAlmostEqual(local_setup._nvidia(run=run, env=env, field="memory.used"), 4203 / 1024)
-        Out.stdout = "[N/A], [N/A]\n"
+        Out.stdout = "16303, [N/A]\n"                               # a driver that will not say what is in use
         self.assertIsNone(local_setup._nvidia(run=run, env=env, field="memory.used"))
+        self.assertAlmostEqual(local_setup._nvidia(run=run, env=env), 16303 / 1024)       # still says how big the card is
 
 
 class FrameRecord(unittest.TestCase):
@@ -180,7 +200,8 @@ class FrameRecord(unittest.TestCase):
 
     def test_nonsense_from_the_game_is_dropped_and_a_cut_line_is_skipped(self):
         log = frames.FrameLog(self.path, on=True)
-        for bad in (("x", 1, 0, 0), (0, 1, 0, 0), (60, -1, 0, 0), (60, 1, 0, 61), (10 ** 9, 1, 0, 0), (None, None, None, None)):
+        for bad in (("x", 1, 0, 0), (0, 1, 0, 0), (60, -1, 0, 0), (60, 1, 0, 61), (10 ** 9, 1, 0, 0), (None, None, None, None),
+                    ("inf", 1, 0, 0), ("1e400", 1, 0, 0), (60, "nan", 0, 0)):
             self.assertTrue(log.add(*bad))
         self.assertFalse(self.path.exists())
         log.add(60, 1.0, 0.02, 0)

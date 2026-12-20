@@ -19,6 +19,9 @@ The file is `frames.csv` beside the settings (%APPDATA%\\Nocturne). Read it with
     python -m tools.suspect_brain.frames                 the table, by run and by answering or not
     python -m tools.suspect_brain.frames FILE --json
 
+"Answering" is known for the game's own questions (/bp/turn). A question asked through the
+voice server or the JSON door is not marked.
+
 What it cannot tell: the game counts game time between frames, so a hitch
 longer than the engine's own limit on one step is recorded as that limit, and
 nothing is counted while the game is paused. For the exact picture use the
@@ -75,7 +78,7 @@ class FrameLog:
         try:
             frames, slow = int(float(frames)), int(float(slow))
             seconds, worst = float(seconds), float(worst)
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, OverflowError):
             return True
         if not (0 < frames <= 5000 and 0 < seconds <= 60 and 0 <= worst <= 60 and 0 <= slow <= frames):
             return True

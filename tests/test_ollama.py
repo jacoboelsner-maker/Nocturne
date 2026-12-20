@@ -227,12 +227,25 @@ class Ollama(Served):
         self.assertEqual(pick([], 16.3, room_gb=6.0), small)
         self.assertEqual(pick([big, mid, small], 16.3, room_gb=8.0), mid)
         self.assertEqual(pick([], 16.3, (big,)), mid)                       # a model that failed to load is not chosen again
+        self.assertEqual(choose([mid], 8, (small,)), {"model": mid, "have": True, "fits": True, "tight": True,
+                                                      "download_gb": 6.6, "vram_gb": 7.4})
+        self.assertEqual(choose([], 8, (small,))["model"], mid)             # nor offered again as the fall-back
+        self.assertTrue(choose([small], 8, (big, mid))["have"])             # and what is on disk is never called missing
 
     def test_what_other_programs_hold_counts_and_our_own_loaded_model_does_not(self):
         big, mid, small = (m["id"] for m in MODELS)
-        # an editor holding 4.8 GB on top of the desktop: the big model no longer fits beside the game
-        p, fake = self.local(loaded={}, pulled=[], wait=False, vram_gb=16.3, vram_used_gb=6.2)
-        self.assertEqual(p.status()["model"], small)
+        # the game already at its title (4.2 GB in use with the desktop): it is not counted twice
+        p, fake = self.local(loaded={}, pulled=[], wait=False, vram_gb=15.92, vram_used_gb=4.2)
+        self.assertEqual((p.status()["model"], p.choice["tight"]), (big, False))
+        # other programs holding 8 GB: the big model no longer fits, the middle one does
+        p, fake = self.local(loaded={}, pulled=[], wait=False, vram_gb=16.3, vram_used_gb=8.0)
+        self.assertEqual(p.status()["model"], mid)
+        # the look at the card is kept: a screen asking again and again costs one look
+        looks = []
+        p, fake = self.local(loaded={}, pulled=[], wait=False, vram_gb=16.3, vram_used_gb=lambda: looks.append(1) or 8.0)
+        for _ in range(5):
+            p.status()
+        self.assertEqual((len(looks), fake.asked.count("/api/ps")), (1, 1))
         # the same reading, but 8.9 GB of it is our own model left loaded by Ollama: that is ours to use
         p, fake = self.local(loaded={big: NUM_CTX}, pulled=[], wait=False, vram_gb=16.3, vram_used_gb=lambda: 10.3)
         fake.held_gb = 8.9

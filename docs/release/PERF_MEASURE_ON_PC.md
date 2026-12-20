@@ -1,6 +1,6 @@
 # Measuring the stutter on Jacob's PC
 
-Written 2026-12-20 for the PC thread. The first question, **is the walking smooth when the game runs on its own**, is answered (section 0). Sections 1 to 4 are how it was asked and stay for the next card or the next build. Section 5 is what is still to measure: frame times while a suspect answers, and the smaller models.
+Written 2026-12-20 for the PC thread. The first question, **is the walking smooth when the game runs on its own**, has a first answer from the memory figures (section 0); no frame time has been taken yet. Sections 1 to 4 are how it was asked and stay for the next card or the next build. Section 5 is what is still to measure: frame times while a suspect answers, and the smaller models.
 
 Where a path or a behaviour is an expectation and not something seen on the PC, it says "expected".
 
@@ -11,12 +11,12 @@ Jacob's PC: RTX 5080, 16,303 MiB of video memory, 2560 x 1440 at 164 Hz.
 | | Video memory in use |
 |---|---|
 | Nothing running | 1,365 MiB |
-| The game alone, at the title | 2,984 MiB for the game, 4,203 MiB in all; the card 30 percent busy |
+| The game alone, at the title | 2,984 MiB for the game, 4,203 MiB in all as reported; the card 30 percent busy |
 | Plus gemma4:12b loaded (9,074 MiB) | 13,420 MiB in all, about 2.9 GB spare |
 | While a suspect answers | the card 89 to 94 percent busy for the whole answer, then back to 30 |
 | The first hand test: editor (4,795 MiB) and test runs open | 14,837 MiB in use before the game started |
 
-So the heavy stutter of the first hand test was the editor and the tests sharing the card, not the game: the game and the model alone fit. Two things are left. Frames may dip while a suspect answers, because the model takes nearly the whole card for those seconds; no frame times were taken, since the Shipping game has no readout. And 9 GB for the model leaves too little on a 12 GB card. What was built for both is in `docs/PERF_BUDGET.md` section 7; section 5 below is how to measure it.
+So the heavy stutter of the first hand test is put down to the editor and the tests sharing the card: the game and the model alone fit. That is read from the memory figures, not from a frame time or a shared-memory figure, and how the walking felt with the game alone is not written down here. Two things are left. Frames may dip while a suspect answers, because the model takes nearly the whole card for those seconds; no frame times were taken, since the Shipping game has no readout. And 9 GB for the model leaves too little on a 12 GB card. What was built for both is in `docs/PERF_BUDGET.md` section 7; section 5 below is how to measure it.
 
 ## What to send back
 
@@ -163,7 +163,7 @@ python -m tools.suspect_brain.frames
 
 It prints frames per second, the longest frame and the count of frames over 33 ms, separately for the seconds when a suspect was answering and the rest, and says STEADY or NOT STEADY. The record is `%APPDATA%\Nocturne\frames.csv`; send it back with the printed table. Without `NOCTURNE_FRAME_LOG` nothing is written and the game stops sending after the first second.
 
-Check first what the game is drawing at. The default is "No limit" with V-Sync on, which the helper sends as a limit at the screen's own rate (164 on Jacob's screen), so the table should show about 164 frames per second away from an answer. Much more than that means the saved settings are not reaching the game (`ApplySetting` in the editor queue).
+Check first what the game is drawing at. The default is "No limit" with V-Sync on, so frames follow the screen and the table should show about 164 frames per second away from an answer on Jacob's screen. Much more than that means the saved settings are not reaching the game (`ApplySetting` in the editor queue).
 
 ### 5.3 If it is NOT STEADY, try these in order
 

@@ -66,6 +66,7 @@ MODELS = (
     {"id": "gemma4:e2b", "download_gb": 4.6, "vram_gb": 5.4},      # start value. The small one
 )
 LEAST_CARD_GB = 8                   # below this the honest advice is a key
+ROOM_KEPT_S = 30.0                  # how long one look at what the card holds is trusted
 NUM_CTX = 8192
 KEEP_ALIVE_S = 30 * 60              # how long Ollama keeps the model loaded after each question
 CHARS_PER_TOKEN = 3.2               # a cautious count for English with names and Italian in it (4 is usual)
@@ -151,7 +152,7 @@ def choose(pulled, vram_gb: float | None, skip=(), room_gb: float | None = None)
     from .. import vram
     pulled = {_full(n) for n in pulled}
     models = [m for m in MODELS if m["id"] not in skip]
-    small = MODELS[-1]
+    small = models[-1] if models else MODELS[-1]        # the smallest that has not already failed here
 
     def out(m, have, fits=True, tight=False):
         return {"model": m["id"], "have": have, "fits": fits, "tight": tight,
@@ -164,6 +165,7 @@ def choose(pulled, vram_gb: float | None, skip=(), room_gb: float | None = None)
     have = [m for m in models if _full(m["id"]) in pulled]
     if room_gb is None:                             # a card of unknown size
         return out(have[0], True) if have else out(small, False)
+    small_here = _full(small["id"]) in pulled
     for m in have:
         if m["vram_gb"] <= room_gb:
             return out(m, True)
@@ -173,8 +175,8 @@ def choose(pulled, vram_gb: float | None, skip=(), room_gb: float | None = None)
         if m["vram_gb"] <= room_gb:
             return out(m, False)
     if vram_gb is not None and vram_gb >= LEAST_CARD_GB - 0.5:      # cards report a little under their nominal size
-        return out(small, False, tight=True)
-    return out(small, False, fits=False, tight=True)
+        return out(small, small_here, tight=True)
+    return out(small, small_here, fits=False, tight=True)
 
 
 class OllamaProvider:
@@ -203,6 +205,7 @@ class OllamaProvider:
         self.gpu_layers = _whole(gpu_layers if gpu_layers is not None else env("NOCTURNE_OLLAMA_GPU_LAYERS"), 0, 999)
         self.batch = _whole(batch if batch is not None else env("NOCTURNE_OLLAMA_BATCH"), 16, 2048)
         self._ours_gb = 0.0             # what Ollama held for any model when last asked
+        self._room_at = (0.0, None)     # (when, answer): the look at the card is kept for half a minute
         # starter: a function that starts an installed Ollama and says whether it did (the game's helper
         # passes one; test runs and the terminal do not start programs).
         self.starter = starter if self.base_url == DEFAULT_URL else None     # only ever for Ollama's own address on this PC
@@ -283,13 +286,24 @@ class OllamaProvider:
         """What the model may take of the card beside the game (vram.py), or None for an unknown card.
         What Ollama already holds is asked first, so a model of ours left loaded is not counted against us."""
         from .. import vram
+        when, room = self._room_at
+        if when and time.monotonic() - when < ROOM_KEPT_S:
+            return room                 # a Settings screen asks every second or two: one look serves them all
         used = self.vram_used_gb() if callable(self.vram_used_gb) else self.vram_used_gb
         if used is not None:
             try:
                 self._ours_gb = sum(float(m.get("size_vram") or 0) for m in self._json("/api/ps").get("models", [])) / 2 ** 30
             except (ProviderError, AttributeError, TypeError, ValueError):
                 self._ours_gb = 0.0
-        return vram.room_for_model(self._vram(), used, self._ours_gb)
+        room = vram.room_for_model(self._vram(), used, self._ours_gb)
+        self._room_at = (time.monotonic(), room)
+        return room
+
+    def on_the_card(self) -> bool:
+        """Whether a model of ours is loaded or being loaded now, as far as this process knows.
+        Flags only: nothing is asked of Ollama or the PC."""
+        loading = self._warming is not None and self._warming.is_alive()
+        return (self._pinned or loading) and not self._released
 
     def status(self) -> dict:
         """{"state", "model", ...}. state: ready, loading, asleep (there, not loaded), pulling (the

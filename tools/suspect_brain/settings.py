@@ -133,10 +133,11 @@ class Settings:
         # A function giving more console commands to follow the picture's own: the helper sets it, to keep
         # the game's textures inside its share of the graphics card while an AI model is loaded beside it (vram.py).
         self.beside = None
-        # A function giving the screen's refresh rate (60, 144, 164...) or None: the helper sets it. "No limit"
-        # then means the screen's own rate and not more: frames the screen cannot show only take the graphics
-        # card from the suspects' model. A limit below the screen's rate is never chosen for the player: 60 on
-        # a 164 Hz screen judders (the first hand test).
+        # A function giving the primary screen's refresh rate (60, 144, 164...) or None: the helper sets it.
+        # With V-Sync on, "No limit" is sent as no limit: frames already follow the screen they are shown on,
+        # and a limit a shade off that screen's true rate would judder (60 on a 164 Hz screen did, in the
+        # first hand test). With V-Sync off, "No limit" becomes that rate: frames the screen cannot show
+        # only take the graphics card from the suspects' model.
         self.screen_hz = None
         self._load()
 
@@ -242,11 +243,14 @@ class Settings:
         return out + [c for c in [self._res_cmd()] if c]
 
     def _fps_cap(self) -> int:
-        """The limit sent to the engine. The player's own choice as it stands; "No limit" becomes the
-        screen's refresh rate when that is known, and stays 0 (none) when it is not."""
+        """The limit sent to the engine. The player's own choice as it stands. "No limit" with V-Sync
+        on is no limit (the screen sets the pace); with V-Sync off it is the screen's refresh rate
+        when that is known, and 0 (none) when it is not."""
         limit = int(self.values["fps_limit"])
         if limit:
             return limit
+        if self.values["vsync"] == "on":
+            return 0
         try:
             hz = self.screen_hz() if self.screen_hz else None
         except Exception:

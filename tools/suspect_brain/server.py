@@ -167,8 +167,9 @@ def beside_cmds() -> list:
     """Console commands that keep the game inside its share of the graphics card while the
     suspects' model is loaded on it (vram.py). None when a key answers, or the card has room."""
     p = local_model()
-    if p is None:
-        return []
+    on_the_card = getattr(p, "on_the_card", None)
+    if p is None or on_the_card is None or not on_the_card():
+        return []                           # nothing of ours is on the card: the game keeps all of it
     return vram.game_cmds(p._vram(), (p.choice or {}).get("vram_gb"))
 
 
