@@ -3,7 +3,7 @@
 ; Variables (added by build_ui.py): Request (HttpRequestProxyObject), KeepLeft (Float).
 ; Every press is sent to the helper; its answer is lines (settings.py says what each means):
 ;   set<t>key<t>words<t>can_less<t>can_more   note<t>tab<t>words   cmd<t>console command
-;   confirm<t>seconds<t>question              vol<t>group<t>0..1   opt<t>key<t>value
+;   confirm<t>seconds<t>question (0 seconds: take the question down)   vol<t>group<t>0..1   opt<t>key<t>value
 ; vol and opt lines are passed to BP_Detective.ApplySetting, which is where the game acts on them.
 ; NOT yet run in the editor. Least sure: GetWidgetFromName by a built name, and Tick as the 15-second clock
 ; (Tick still runs while the game is paused; a Delay would not).
@@ -34,8 +34,10 @@
         (`KismetSystemLibrary.ExecuteConsoleCommand` (`KismetArrayLibrary.Array_Get` f 1)))
       (if (and (`KismetStringLibrary.EqualEqual_StrStr` (`KismetArrayLibrary.Array_Get` f 0) "confirm") (> (`KismetArrayLibrary.Array_Length` f) 2))
         (`TextBlock.SetText` (`self.KeepText`) (`KismetTextLibrary.Conv_StringToText` (`KismetArrayLibrary.Array_Get` f 2)))
-        (set `self.KeepLeft` 15.0)
-        (`Widget.SetVisibility` (`self.KeepPanel`) "Visible"))
+        (set `self.KeepLeft` (`KismetStringLibrary.Conv_StringToDouble` (`KismetArrayLibrary.Array_Get` f 1)))
+        (if (> (`self.KeepLeft`) 0.0)
+          (`Widget.SetVisibility` (`self.KeepPanel`) "Visible")
+          (`Widget.SetVisibility` (`self.KeepPanel`) "Collapsed")))
       (if (and (or (`KismetStringLibrary.EqualEqual_StrStr` (`KismetArrayLibrary.Array_Get` f 0) "vol") (`KismetStringLibrary.EqualEqual_StrStr` (`KismetArrayLibrary.Array_Get` f 0) "opt")) (> (`KismetArrayLibrary.Array_Length` f) 2))
         (bind det (cast `/Game/Nocturne/Blueprints/BP_Detective` (`GameplayStatics.GetPlayerPawn` :`PlayerIndex` 0)))
         (`/Game/Nocturne/Blueprints/BP_Detective.ApplySetting` det (`KismetArrayLibrary.Array_Get` f 0) (`KismetArrayLibrary.Array_Get` f 1) (`KismetArrayLibrary.Array_Get` f 2))))))
@@ -67,11 +69,6 @@
   (`Widget.SetVisibility` (`self.Tab_text`) "Collapsed")
   (`Widget.SetVisibility` (`self.Tab_controls`) "Collapsed")
   (`Widget.SetVisibility` (cast `Border` (`UserWidget.GetWidgetFromName` self (`KismetStringLibrary.Conv_StringToName` (`KismetStringLibrary.Concat_StrStr` "Tab_" Name)))) "Visible"))
-
-; The key screen opens over this one; Settings stays underneath and is there when it closes.
-(event `self.BtnOpenAI.OnClicked`
-  (bind det2 (cast `/Game/Nocturne/Blueprints/BP_Detective` (`GameplayStatics.GetPlayerPawn` :`PlayerIndex` 0)))
-  (`/Game/Nocturne/Blueprints/BP_Detective.OpenKeyScreen` det2))
 
 ; Done: a question still open counts as "go back". The screen underneath (title or pause menu) has the mouse again.
 (event `self.BtnDone.OnClicked`

@@ -112,7 +112,9 @@ def settings_door(path: str, q: dict, text: str) -> str:
     if path == "/bp/settings/apply":
         return st.apply_all()
     if path == "/bp/settings/step":
-        return st.step(q.get("key", ""), -1 if q.get("dir") == "-1" else 1)
+        if q.get("dir") not in ("-1", "1"):
+            raise ValueError("dir must be -1 or 1")
+        return st.step(q.get("key", ""), int(q["dir"]))
     if path == "/bp/settings/keep":
         return st.keep(q.get("yes") == "1")
     if path == "/bp/settings/reset":

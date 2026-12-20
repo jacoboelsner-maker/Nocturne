@@ -717,11 +717,6 @@
      "Button"
     ],
     [
-     "BtnOpenAI",
-     "OnClicked",
-     "Button"
-    ],
-    [
      "BtnLess_vol_everything",
      "OnClicked",
      "Button"
@@ -1720,24 +1715,6 @@
               "text": "What you type to a suspect is sent to the AI service you chose, to write their answers. Nocturne runs no server; your notebook and saved game stay on this PC. If you chose the AI on this PC, nothing you type leaves it.",
               "style": "p_body",
               "wrap": true
-             },
-             {
-              "type": "Button",
-              "name": "BtnOpenAI",
-              "var": true,
-              "slot": {
-               "h": "left"
-              },
-              "btn": "paper_primary",
-              "children": [
-               {
-                "type": "TextBlock",
-                "name": "BtnOpenAILabel",
-                "var": true,
-                "text": "Choose the AI service",
-                "style": "btn_dark"
-               }
-              ]
              }
             ]
            }

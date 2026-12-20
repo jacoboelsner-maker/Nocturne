@@ -64,12 +64,23 @@ class Rules(unittest.TestCase):
         self.assertEqual(got(a, "opt"), [["opt", "subtitle_size", "large"]])
         self.assertEqual(self.s.step("nonsense", 1).split("<t>")[0], "error")
 
-    def test_presets_keep_lumen_and_touching_a_control_makes_it_custom(self):
+    def test_presets_are_the_ones_the_performance_test_measures(self):
+        perf = json.loads((Path(__file__).parents[1] / "tools" / "build" / "perf_rooms.json").read_text(encoding="utf-8"))
+        self.assertEqual([p["name"].lower() for p in perf["presets"]], list(settings.PRESETS))
+        for p in perf["presets"]:
+            overall, bounce, reflect, tex, shadow, pct = settings.PRESETS[p["name"].lower()]
+            ours = {"sg.GlobalIlluminationQuality": bounce, "sg.ReflectionQuality": reflect, "sg.TextureQuality": tex, "sg.ShadowQuality": shadow}
+            for cvar, level in ours.items():
+                self.assertEqual(level, p["overrides"].get(cvar, p["quality"]), (p["name"], cvar))
+            self.assertEqual((overall, pct), (p["quality"], p["screen_percentage"]), p["name"])
+            self.assertLess(max(overall, bounce, reflect, tex, shadow), 4)                      # level 4 is never used
+            self.assertGreaterEqual(bounce, 1)                                                  # P-4: bounce light never goes to Low
+
+    def test_touching_a_control_makes_the_preset_custom(self):
         a = self.s.step("preset", 1)                                                           # auto -> performance
         cmds = [r[1] for r in got(a, "cmd")]
         self.assertIn("sg.ResolutionQuality 67", cmds)
-        self.assertIn("sg.GlobalIlluminationQuality 2", cmds)
-        self.assertFalse([c for c in cmds if "Lumen" in c or "DynamicGlobalIllumination" in c])   # P-4: no preset turns Lumen off
+        self.assertIn("sg.GlobalIlluminationQuality 1", cmds)
         self.assertEqual(got(a, "note", "picture")[0][2], settings.PRESET_LINES["performance"])
         for _ in range(9):
             a = self.s.step("preset", 1)
@@ -77,7 +88,12 @@ class Rules(unittest.TestCase):
         a = self.s.step("fps_limit", 1)
         self.assertEqual(got(a, "set", "preset")[0][2], "Custom")
         self.assertIn("t.MaxFPS 120", [r[1] for r in got(a, "cmd")])
-        self.assertFalse([r for r in got(a, "cmd") if r[1].startswith("sg.")])                 # Custom leaves the quality levels as they are
+        self.assertEqual(got(a, "set", "preset")[0][3:], ["1", "1"])                           # either button leaves Custom
+        self.assertIn("sg.ShadowQuality 3", [r[1] for r in got(a, "cmd")])                     # Custom keeps the levels of the preset it came from
+        again = Settings(self.path)
+        self.assertEqual((again.values["preset"], again.base), ("custom", "cinematic"))
+        self.assertIn("cmd<t>sg.ShadowQuality 3", again.apply_all())                           # and still has them after a restart
+        self.assertEqual(got(again.step("preset", -1), "set", "preset")[0][2], "Cinematic")
         a = self.s.step("motion_blur", 1)
         self.assertNotEqual(self.s.values["preset"], "auto")
         self.assertIn("r.MotionBlurQuality 4", [r[1] for r in got(a, "cmd")])
@@ -86,15 +102,20 @@ class Rules(unittest.TestCase):
         for score, preset in ((40, "Performance"), (100, "Balanced"), (200, "Quality"), (400, "Cinematic")):
             a = self.s.benchmark(score)
             self.assertEqual(got(a, "set", "preset")[0][2], f"Auto ({preset})")
-        self.assertIn("sg.ShadowQuality 4", [r[1] for r in got(a, "cmd")])
+        self.assertIn("sg.ShadowQuality 3", [r[1] for r in got(a, "cmd")])
         self.assertEqual(Settings(self.path).auto_preset, "cinematic")
+        for bad in (float("nan"), float("inf"), -1):
+            self.assertEqual(self.s.benchmark(bad).split("<t>")[0], "error")
+        self.assertEqual(self.s.auto_preset, "cinematic")
 
     def test_a_new_window_must_be_kept_or_it_goes_back(self):
         a = self.s.step("window", 1)                                                           # borderless -> windowed
         self.assertEqual(got(a, "confirm"), [["confirm", "15", "Keep this?"]])
         self.assertEqual(self.s.values["window"], "windowed")
         self.assertEqual(self.s.values["preset"], "custom")
+        self.assertEqual(Settings(self.path).values["window"], "borderless")                   # not in the file until it is kept
         a = self.s.keep(False)
+        self.assertEqual(got(a, "confirm"), [["confirm", "0", ""]])
         self.assertEqual(got(a, "set", "window")[0][2], "Borderless")
         self.assertEqual(self.s.values["preset"], "auto")                                      # going back undoes all of it
         self.s.step("window", 1)
@@ -111,6 +132,16 @@ class Rules(unittest.TestCase):
         self.assertEqual(self.s.values["window"], "fullscreen")
         self.s.keep(False)
         self.assertEqual(self.s.values["window"], "windowed")
+        # a press on another row, or a reset of any tab, is a no, and the screen is told to take the question down
+        self.s.step("window", -1)
+        a = self.s.step("vol_music", -1)
+        self.assertEqual((self.s.values["window"], got(a, "set", "window")[0][2]), ("windowed", "Windowed"))
+        self.assertEqual(got(a, "confirm"), [["confirm", "0", ""]])
+        self.assertEqual(self.s.keep(True).count("set<t>"), 0)                                 # too late: nothing is open
+        self.s.step("window", -1)
+        a = self.s.reset("sound")
+        self.assertEqual(self.s.values["window"], "windowed")
+        self.assertEqual(got(a, "confirm"), [["confirm", "0", ""]])
 
     def test_the_game_never_gets_a_size_the_screen_cannot_show(self):
         self.assertFalse([r for r in got(self.s.apply_all(), "cmd") if r[1].startswith("r.SetRes")])   # screen not known yet
@@ -140,6 +171,11 @@ class Rules(unittest.TestCase):
         self.path.write_text('{"values": {"vol_music": "9000", "preset": 7, "key_interact": "W", "extra": 1}}', encoding="utf-8")
         fresh = Settings(self.path)
         self.assertEqual(fresh.values, settings.defaults())                                    # bad values dropped; a clash puts the keys back
+        for bad in ('{"values": {"key_interact": "Enter"}}', '{"values": {"key_interact": "w"}}', '{"values": {"key_interact": "a<t>b"}}',
+                    '{"auto_preset": ["quality"], "base": {"a": 1}}', '{"values": []}', '[]'):
+            self.path.write_text(bad, encoding="utf-8")
+            fresh = Settings(self.path)
+            self.assertEqual((fresh.values, fresh.auto_preset, fresh.base), (settings.defaults(), "balanced", "balanced"), bad)
         self.path.write_text("not json", encoding="utf-8")
         self.assertEqual(Settings(self.path).values, settings.defaults())
 
@@ -148,6 +184,8 @@ class Rules(unittest.TestCase):
         self.assertEqual(got(a, "set", "key_interact")[0][2], "F")
         self.assertEqual(got(a, "opt"), [["opt", "key_interact", "F"]])
         self.assertIn("already", self.s.bind("notebook", "F"))                                 # C-4
+        self.assertIn("already", self.s.bind("notebook", "f"))
+        self.assertIn("menus", self.s.bind("notebook", "enter"))
         self.assertIn("menus", self.s.bind("notebook", "Enter"))
         self.assertEqual(self.s.bind("fly", "F").split("<t>")[0], "error")
         self.assertEqual(self.s.bind("notebook", "<t>x<br>").split("<t>")[0], "error")
@@ -172,6 +210,8 @@ class Door(unittest.TestCase):
         self.addCleanup(httpd.server_close)
         self.addCleanup(httpd.shutdown)
 
+        SETTINGS_BEFORE = dict(server.SETTINGS.values)
+
         def call(path, body=None, headers=None):
             req = urllib.request.Request(f"http://127.0.0.1:{httpd.server_port}{path}", data=body, headers=headers or {})
             try:
@@ -181,7 +221,14 @@ class Door(unittest.TestCase):
                 return e.code, e.read().decode()
 
         self.assertEqual(len(got(call("/bp/settings")[1], "set")), len(settings.defaults()))
-        self.assertEqual(call("/bp/settings/step?key=vol_room&dir=-1")[0], 405)                 # a change needs POST
+        changing = ("step?key=vol_room&dir=-1", "keep?yes=1", "reset?tab=sound", "bind?action=pause", "screen?w=1920&h=1080", "bench?score=180")
+        for route in changing:
+            self.assertEqual(call("/bp/settings/" + route)[0], 405, route)                     # a change needs POST
+            self.assertEqual(call("/bp/settings/" + route, b"O", {"Origin": "http://example.com"})[0], 403, route)   # and never from a web page
+            self.assertEqual(call("/bp/settings/" + route, b"O", {"Host": "evil.example"})[0], 403, route)
+        self.assertEqual(SETTINGS_BEFORE, server.SETTINGS.values)
+        self.assertEqual(call("/bp/settings/step?key=vol_room&dir=up", b"")[0], 400)
+        self.assertEqual(call("/bp/settings/bench?score=nan", b"")[1].split("<t>")[0], "error")
         self.assertEqual(got(call("/bp/settings/step?key=vol_room&dir=-1", b"")[1], "set")[0][2], "70%")
         self.assertIn("confirm<t>15", call("/bp/settings/step?key=window&dir=1", b"")[1])
         self.assertIn("Borderless", call("/bp/settings/keep?yes=0", b"")[1])

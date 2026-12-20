@@ -22,6 +22,7 @@ Only what PLAN.md and the requirements draft allow is here. The lines marked (pr
 from __future__ import annotations
 
 import json
+import math
 import threading
 import time
 from pathlib import Path
@@ -39,14 +40,15 @@ def _steps(lo: int, hi: int, step: int, unit: str = "") -> list:
 
 RESOLUTIONS = ["1280x720", "1600x900", "1920x1080", "2560x1440", "3440x1440", "3840x2160"]
 
-# P-3: what each picture preset sets. Starting values, to be replaced by measured ones
-# (docs/PERF_BUDGET.md section 3). Every preset keeps Lumen on (P-4).
+# P-3: what each picture preset sets: the same levels tools\\perf.cmd measures (tools/build/perf_rooms.json,
+# docs/PERF_BUDGET.md section 3; a test keeps the two alike). Unreal's levels: 1 Medium, 2 High, 3 Epic.
+# Level 4 is never used, and no preset turns Lumen off (P-4).
 #            overall  bounce light  reflections  textures  shadows  drawn at (percent)
 PRESETS = {
-    "performance": (3, 2, 2, 3, 3, 67),
-    "balanced":    (3, 3, 3, 3, 3, 75),
-    "quality":     (3, 3, 3, 4, 4, 100),
-    "cinematic":   (4, 4, 4, 4, 4, 100),
+    "performance": (2, 1, 1, 2, 2, 67),
+    "balanced":    (2, 2, 2, 2, 2, 75),
+    "quality":     (2, 2, 2, 3, 3, 100),
+    "cinematic":   (3, 3, 3, 3, 3, 100),
 }
 PRESET_LINES = {
     "auto": "The game measures this PC once and chooses for you.",
@@ -101,6 +103,15 @@ CUSTOM_MAKERS = ("resolution", "window", "fps_limit", "vsync", "brightness")    
 OPTS = ("subtitles", "subtitle_size", "subtitle_back", "text_size", "plain_notebook", "mono", "mouse_speed", "stick_speed", "invert_look")
 
 
+def _well_formed(name) -> bool:
+    return isinstance(name, str) and 0 < len(name) <= 40 and name.replace("_", "").isalnum() and name.isascii()
+
+
+def _usable_key(name) -> bool:
+    """A key name an action may have: well formed, and not one the menus and the question box need."""
+    return _well_formed(name) and name.casefold() not in {r.casefold() for r in RESERVED}
+
+
 def defaults() -> dict:
     d = {key: row[3] for key, row in ROWS.items()}
     d.update({"key_" + a: k for a, _, k in ACTIONS})
@@ -116,6 +127,7 @@ class Settings:
         self.lock = threading.RLock()
         self.values = defaults()
         self.auto_preset = "balanced"       # what Auto stands for until the benchmark has spoken (P-2)
+        self.base = "balanced"              # the preset "Custom" was made from: its quality levels still hold
         self.desktop = None                 # (w, h) once the game has told us
         self.pending = None                 # {"key", "back", "until"} while "Keep this?" is up
         self._load()
@@ -131,10 +143,11 @@ class Settings:
         for key, value in (saved.get("values") or {}).items() if isinstance(saved.get("values"), dict) else ():
             if key in ROWS and value in [v for v, _ in ROWS[key][2]]:
                 self.values[key] = value
-            elif key.startswith("key_") and key in self.values and isinstance(value, str) and 0 < len(value) <= 40:
+            elif key.startswith("key_") and key in self.values and _usable_key(value):
                 self.values[key] = value
-        if saved.get("auto_preset") in PRESETS:
-            self.auto_preset = saved["auto_preset"]
+        for name in ("auto_preset", "base"):
+            if isinstance(saved.get(name), str) and saved[name] in PRESETS:
+                setattr(self, name, saved[name])
         if self._clash():                   # a hand-edited file must not leave two actions on one key
             for a, _, k in ACTIONS:
                 self.values["key_" + a] = k
@@ -143,7 +156,10 @@ class Settings:
         try:
             self.path.parent.mkdir(parents=True, exist_ok=True)
             tmp = self.path.with_suffix(".tmp")
-            tmp.write_text(json.dumps({"values": self.values, "auto_preset": self.auto_preset}, indent=1), encoding="utf-8")
+            values, base = dict(self.values), self.base
+            if self.pending:                # not kept yet: a crash during "Keep this?" must come back to the old picture
+                values[self.pending["key"]], values["preset"], base = self.pending["back"], self.pending["preset"], self.pending["base"]
+            tmp.write_text(json.dumps({"values": values, "auto_preset": self.auto_preset, "base": base}, indent=1), encoding="utf-8")
             tmp.replace(self.path)
         except OSError:
             pass                            # a folder that cannot be written: the change still holds until the game closes
@@ -174,6 +190,8 @@ class Settings:
         words = self._words(key)
         if key == "preset" and value == "auto":
             words = f"Auto ({dict(ROWS['preset'][2])[self.auto_preset]})"
+        if at < 0:                          # Custom: either button leaves it for a preset
+            return line("set", key, words, 1, 1)
         return line("set", key, words, 1 if at > 0 else 0, 1 if at < len(choices) - 1 else 0)
 
     def _notes(self, tab: str) -> list:
@@ -198,7 +216,7 @@ class Settings:
     def _picture_cmds(self) -> list:
         v = self.values
         out = []
-        preset = self.auto_preset if v["preset"] == "auto" else v["preset"]
+        preset = {"auto": self.auto_preset, "custom": self.base}.get(v["preset"], v["preset"])
         if preset in PRESETS:
             overall, bounce, reflect, tex, shadow, pct = PRESETS[preset]
             for group in ("ViewDistance", "AntiAliasing", "PostProcess", "Effects", "Foliage", "Shading"):
@@ -260,9 +278,14 @@ class Settings:
 
     def _back(self, p) -> list:
         self.pending = None
-        self.values[p["key"]], self.values["preset"] = p["back"], p["preset"]
+        self.values[p["key"]], self.values["preset"], self.base = p["back"], p["preset"], p["base"]
         self._save()
         return [p["key"], "preset"]
+
+    def _closed(self, out: str) -> str:
+        """Tell the screen to take "Keep this?" down: the question was answered for it."""
+        from .bridge import ROW, line
+        return out + ROW + line("confirm", 0, "")
 
     def step(self, key: str, direction: int) -> str:
         """One press of "less" (-1) or "more" (+1) on a row."""
@@ -270,6 +293,7 @@ class Settings:
         with self.lock:
             if key not in ROWS:
                 return line("error", "No such setting.")
+            was_asking = bool(self.pending)
             changed = self._expire()
             if self.pending and self.pending["key"] != key:
                 changed += self._settle(False)               # one question at a time: the earlier change goes back
@@ -278,20 +302,25 @@ class Settings:
             at = choices.index(value) if value in choices else (-1 if direction > 0 else len(choices))
             to = min(len(choices) - 1, max(0, at + (1 if direction > 0 else -1)))
             if choices[to] == value:
-                return self._answer(changed or [key])
+                out = self._answer(changed or [key])
+                return self._closed(out) if was_asking and not self.pending else out
             if key in NEEDS_KEEPING and not self.pending:
-                self.pending = {"key": key, "back": value, "preset": self.values["preset"], "until": self.clock() + KEEP_SECONDS}
+                self.pending = {"key": key, "back": value, "preset": self.values["preset"], "base": self.base,
+                                "until": self.clock() + KEEP_SECONDS}
             elif key in NEEDS_KEEPING:
                 self.pending["until"] = self.clock() + KEEP_SECONDS
             self.values[key] = choices[to]
             changed.append(key)
             if key in CUSTOM_MAKERS and self.values["preset"] != "custom":
+                self.base = {"auto": self.auto_preset}.get(self.values["preset"], self.values["preset"])
                 self.values["preset"] = "custom"
                 changed.append("preset")
             self._save()
             out = self._answer(dict.fromkeys(changed))
             if self.pending:
                 out += ROW + line("confirm", KEEP_SECONDS, "Keep this?")
+            elif was_asking:
+                out = self._closed(out)
             return out
 
     def _settle(self, keep: bool) -> list:
@@ -304,7 +333,8 @@ class Settings:
         """The answer to "Keep this?". No answer within KEEP_SECONDS counts as no."""
         with self.lock:
             changed = self._expire() or self._settle(yes)
-            return self._answer(changed, tabs=["picture"])
+            self._save()                    # a kept change reaches the file only now
+            return self._closed(self._answer(changed, tabs=["picture"]))
 
     def reset(self, tab: str) -> str:
         """S-4: "Reset this tab". Never touches the AI key or service: that tab is not kept here."""
@@ -317,21 +347,23 @@ class Settings:
                 keys = [k for k, r in ROWS.items() if r[0] == tab]
             if not keys:
                 return line("error", "No such tab.")
-            self.pending = None
-            changed = [k for k in keys if self.values[k] != fresh[k]]
+            was_asking = bool(self.pending)
+            back = self._expire() or self._settle(False)     # an unanswered "Keep this?" is a no, whatever tab is reset
+            changed = back + [k for k in keys if self.values[k] != fresh[k] and k not in back]
             for k in keys:
                 self.values[k] = fresh[k]
             self._save()
-            return self._answer(changed, tabs=[tab])
+            out = self._answer(changed, tabs=[tab])
+            return self._closed(out) if was_asking else out
 
     # ------------------------------------------------------------------ keys (C-1, C-4)
     def _clash(self) -> str:
         seen = {}
         for a, label, _ in ACTIONS:
             k = self.values["key_" + a]
-            if k in seen:
-                return f"{k} is given to both {seen[k]} and {label}."
-            seen[k] = label
+            if k.casefold() in seen:
+                return f"{k} is given to both {seen[k.casefold()]} and {label}."
+            seen[k.casefold()] = label
         return ""
 
     def bind(self, action: str, key_name: str) -> str:
@@ -342,12 +374,12 @@ class Settings:
             labels = {a: label for a, label, _ in ACTIONS}
             if action not in labels:
                 return line("error", "No such action.")
-            if not key_name or len(key_name) > 40 or not key_name.replace("_", "").isalnum():
+            if not _well_formed(key_name):
                 return line("error", "That key cannot be used.")
-            if key_name in RESERVED:
+            if not _usable_key(key_name):
                 return line("error", f"{key_name} is needed by the menus and the question box.")
             for other, label in labels.items():
-                if other != action and self.values["key_" + other] == key_name:
+                if other != action and self.values["key_" + other].casefold() == key_name.casefold():
                     return line("error", f"{key_name} is already {label}. Change that one first.")
             self.values["key_" + action] = key_name
             self._save()
@@ -371,7 +403,10 @@ class Settings:
         """P-2: the engine's own hardware benchmark, run once by the game when the preset is Auto.
         The score is the lower of its CPU and GPU figures (about 100 is a mid-range PC). The cut-offs
         are starting values until tools\\perf.cmd has measured real PCs."""
+        from .bridge import line
         with self.lock:
+            if not math.isfinite(score) or score < 0:
+                return line("error", "Not a benchmark score.")
             self.auto_preset = ("performance" if score < 70 else "balanced" if score < 130 else
                                 "quality" if score < 260 else "cinematic")
             self._save()
