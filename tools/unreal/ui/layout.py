@@ -7,7 +7,7 @@ This file is the source. It has no Unreal in it:
 Inside the editor, `tools/unreal/style_ui.py` reads theme.json and restyle.json and
 restyles the screens that already exist (interview, key, notebook, accusation) in place,
 by widget name, without touching their variables or graphs. `tools/unreal/build_ui.py`
-reads screens.json and builds the screens that do not exist yet (title, pause). Sizes are pixels on a 1920 x 1080 canvas, as in docs/ui/mockups.html.
+reads screens.json and builds the screens that do not exist yet (title, pause, the three-step accusation, the ending card). Sizes are pixels on a 1920 x 1080 canvas, as in docs/ui/mockups.html.
 Every word a player reads is here, so it can be proofread in one place.
 """
 import json
@@ -160,12 +160,68 @@ def pause():
             anchor=[0, 0.5, 0, 0.5], align=[0, 0.5], pos=[150, 0], auto=True),
         shade="shade_light")
 
+def accusation():
+    """Three steps on one ivory page; only one step shows at a time. The old WBP_Accuse stays as it is."""
+    def step(name, *kids, hidden=False):
+        return border(name, vbox(name + "Box", *kids), var=True, hidden=hidden)
+    names = [button(k, label, "photo", pad=[0, 0, 16, 0]) for k, label in
+             (("BtnLucia", "Lucia Vale"), ("BtnNico", "Nico Serra"), ("BtnEnzo", "Enzo Rinaldi"))]
+    return n("CanvasPanel", "Root",
+        border("Shade", color="#0A0A16E0", **FULL),
+        border("Panel",
+            vbox("Steps",
+                step("StepWho",
+                    text("WhoOver", "The accusation  ·  one of three", "p_caps"),
+                    text("WhoHead", "Who killed Arturo Vale?", "p_h", pad=[0, 10, 0, 8]),
+                    text("WhoBody", "Name one of the three. What is in your notebook is what counts.", "p_body", wrap=True, pad=[0, 0, 0, 26]),
+                    hbox("Names", *names),
+                    text("Chosen", "No one named yet.", "p_chosen", var=True, pad=[0, 26, 0, 20]),
+                    hbox("WhoButtons", button("BtnNext", "Say why", "paper_primary"),
+                         button("BtnBack", "Not yet", "paper_quiet", pad=[8, 0, 0, 0], v="center"))),
+                step("StepWhy",
+                    text("WhyOver", "The accusation  ·  two of three", "p_caps"),
+                    text("WhyHead", "", "p_chosen", var=True, pad=[0, 10, 0, 8]),
+                    text("WhyBody", "Say how it was done, when, and why, in your own words. A few sentences will do.", "p_body", wrap=True, pad=[0, 0, 0, 16]),
+                    n("MultiLineEditableTextBox", "Reason", var=True, style="type_big", field="paper", height=300,
+                      hint="How did they do it, when, and why?"),
+                    text("WhyNote", "", "p_body", var=True, wrap=True, pad=[0, 14, 0, 10]),
+                    hbox("WhyButtons", button("BtnRead", "Read it back", "paper_primary"),
+                         button("BtnChange", "Change the name", "paper_quiet", pad=[8, 0, 0, 0], v="center")),
+                    hidden=True),
+                step("StepSay",
+                    text("SayOver", "The accusation  ·  three of three", "p_caps"),
+                    text("SayHead", "", "p_chosen", var=True, pad=[0, 10, 0, 12]),
+                    border("SayPage", text("SayReason", "", "type", var=True, wrap=True), color="paperlit", pad=[20, 16, 20, 16], line=["inkrule", 1]),
+                    text("SayWarn", "Say it in front of everyone. Once said, it cannot be unsaid.", "p_italic", wrap=True, pad=[0, 22, 0, 6]),
+                    text("SayNote", "", "p_body", var=True, wrap=True, pad=[0, 0, 0, 12]),
+                    hbox("SayButtons", button("BtnSay", "Say it in front of everyone", "paper_danger"),
+                         button("BtnEdit", "Change the words", "paper_quiet", pad=[8, 0, 0, 0], v="center")),
+                    hidden=True)),
+            color="paper", pad=[60, 48, 60, 40], anchor=[0.5, 0.5, 0.5, 0.5], align=[0.5, 0.5], pos=[0, 0], size=[1040, 800]))
+
+def ending():
+    """One ending card, full screen, in end-title type. The words come from the brain."""
+    return n("CanvasPanel", "Root",
+        border("Night", color="#080612F2", **FULL),
+        vbox("Card",
+            text("EndTitle", "", "end", var=True, just="center", h="center"),
+            rule("EndRule", size=[420, 1], pad=[0, 30, 0, 30], h="center"),
+            border("EndWidth", text("EndText", "", "italic", var=True, wrap=True, just="center"), width=980, h="center"),
+            text("Fine", "Fine", "caps", var=True, just="center", pad=[0, 44, 0, 34], h="center"),
+            hbox("EndButtons", button("BtnRetry", "Make your case once more", "plain", pad=[0, 0, 16, 0]),
+                 button("BtnTitle", "Return to the title", "quiet", v="center"), h="center"),
+            anchor=[0.5, 0.5, 0.5, 0.5], align=[0.5, 0.5], pos=[0, 0], auto=True))
+
 EXTRA_GRAPHS = {     # one-entry changes to graphs the PC session wrote; write them after the original file
     UI + "/WBP_KeySetup": "wbp_keysetup_ui.dsl",
+    UI + "/WBP_Notebook": "wbp_notebook_ui.dsl",      # Accuse opens the three-step screen
 }
 SCREENS = {
     "WBP_Title": {"tree": title(), "zorder": 5, "graph": "wbp_title.dsl", "variables": {"Request": "object:HttpRequestProxyObject", "bReady": "Boolean"}},
     "WBP_Pause": {"tree": pause(), "zorder": 8, "graph": "wbp_pause.dsl", "variables": {}},
+    "WBP_Ending": {"tree": ending(), "zorder": 30, "graph": "wbp_ending.dsl", "variables": {}},
+    "WBP_Accusation": {"tree": accusation(), "zorder": 20, "graph": "wbp_accusation.dsl",
+                       "variables": {"Accused": "String", "AccusedName": "String", "Request": "object:HttpRequestProxyObject"}},
 }
 BLUEPRINTS = {       # graph files for Blueprints that are not widgets, and the variables they need first
     BP + "/BP_Detective": {"graph": "bp_detective_ui.dsl",

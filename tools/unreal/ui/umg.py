@@ -255,7 +255,7 @@ class Ui:
         if spec['type'] == 'Button':
             self.button(w, spec['btn'])
         else:
-            self.apply(w, {k: v for k, v in look.items() if k in ('style', 'text', 'color', 'wrap', 'just', 'pad', 'line', 'blur', 'hidden')})
+            self.apply(w, {k: v for k, v in look.items() if k in ('style', 'text', 'color', 'wrap', 'just', 'pad', 'line', 'blur', 'hidden', 'field', 'hint')})
         if spec.get('var'):
             variables.append(w)
         for kid in spec.get('children', []):

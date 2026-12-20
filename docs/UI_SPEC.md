@@ -124,12 +124,22 @@ After the restyle: one ivory page on a nearly black screen. "Who killed Arturo V
 
 The page never shows which parts of the reasoning counted.
 
-**Target (frames 12 to 14), not built:** three steps on three screens. Who, as three photographs on the table; why, as a page with a 2,000-character count and notebook lines that can be clipped to it (the brain already accepts attached lines; the game does not send them yet); and one confirmation, "Say it in front of everyone. Once said, it cannot be unsaid.", then "The room is very quiet." while the judgment is made.
+**The three-step accusation (frames 12 to 14), scripted as a new screen, `WBP_Accusation`.** It is added beside the old page, which is not touched; the notebook's Accuse button is pointed at it by one graph entry (`graphs/wbp_notebook_ui.dsl`), and writing the old entry back undoes it. Same route, same answer.
 
-### 4.7 Endings (frames 15 and 16) — exist as text on the accusation page
+| Step | What the player sees | Leaves by |
+|---|---|---|
+| 1, who | "Who killed Arturo Vale?", three name cards, "No one named yet." then "You name Enzo Rinaldi." in red | "Say why" (needs a name, else "Name one of the three first."), or "Not yet" back to the villa |
+| 2, why | The name in red, a typewriter page for how, when and why | "Read it back" (needs words, else "Say how, when and why first."), or "Change the name" |
+| 3, say it | The name, the player's own words read back on a page, "Say it in front of everyone. Once said, it cannot be unsaid." | The one red button, "Say it in front of everyone", or "Change the words" back to step 2 |
+| Judging | Both buttons go dead; "The room is very quiet." | The ending card |
+| Refused or no answer | Back on step 2 with "Not yet: <why>" or "No answer. The suspects' AI helper is not running on this PC." Not counted as an attempt | |
+
+Left out of the frames on purpose: the photographs (they need a captured still of each face; the cards are names until then), the character count, and clipping notebook lines to the page (the brain accepts them, the game does not send them).
+
+### 4.7 Endings (frames 15 and 16) — text on the old page; a full-screen card with the new one
 Five cards: The truth, Enough, Not enough, and The wrong person twice. The words come from the brain (`bridge.ENDINGS`, first wording by the director). The restyle sets the title in Bodoni and the text in Bodoni Italic.
 
-**Target, not built:** each ending as its own full-screen card over the gathering scene, with "Fine" beneath, "Try once more" only after a first Not enough, and "Return to the title".
+**The ending card (frames 15 and 16), scripted as a new screen, `WBP_Ending`.** Opened by `WBP_Accusation` when the verdict arrives. Full screen on near-black: the ending's title in end-title type, a rule, its text in italic, "Fine" (not shown while a retry is left), then "Make your case once more" (shown only when the brain says a retry is left, which is after a first Not enough) and "Return to the title" (reloads the level). The gathering scene behind the card is not built: the card is on a plain dark field.
 
 ### 4.8 Pause (frame 17) — new, `WBP_Pause`
 Esc or P while walking. The villa blurs and dims. Back to the villa, Notebook, AI service, Return to the title. "Return to the title" reloads the level, which starts a new game: there is no save to lose yet, and no confirmation.
@@ -180,7 +190,7 @@ In `tools/suspect_brain/bridge_ui.py`, served by `server.py`. Same format as `br
 | Walking prompt and aim dot | | Yes |
 | Interview tray, clipped note, reveal line, failure card | | Yes |
 | Two-page notebook with tabs and "Ask about" | | Yes (data is served) |
-| Three-step accusation and full-screen ending cards | | Yes |
+| Three-step accusation and full-screen ending card | Yes, once their graphs compile | Photographs, character count, clipped notebook lines, the gathering scene behind the card |
 
 ## 9. How to apply it (for the session on the PC)
 
@@ -188,16 +198,18 @@ Commit the Unreal project first. Run each script through unreal-mcp's `execute_p
 
 1. `tools/unreal/import_ui_fonts.py`. If a font reports FAILED, its line says how to import that one by hand. Without fonts the next steps still work, in the default font.
 2. `tools/unreal/style_ui.py`. Check each screen reports `compiled: true` and an empty `missing` list. The script calls a compile failed if the tool's reply contains the word "error" and then does not save; if a good compile is reported as failed for that reason, read the `compile` text and adjust the check in `umg.py`. Take screenshots of the five screens and compare with frames 03, 02, 09, 12.
-3. `tools/unreal/build_ui.py`. Builds `WBP_Title` and `WBP_Pause` and adds the variables. Any it could not add are listed under `variables_to_add_by_hand`.
-4. Write the graphs with the Blueprint graph tool, in this order, because each uses members the one before adds: `graphs/wbp_title.dsl` onto `WBP_Title`; `graphs/bp_detective_ui.dsl` onto `BP_Detective`; `graphs/wbp_pause.dsl` onto `WBP_Pause`; `graphs/wbp_keysetup_ui.dsl` onto `WBP_KeySetup`. Node names follow the ones already used in `tools/unreal/*.dsl`. The ones not used there before, to check with FindNodeReferences if a write is refused: `self.Construct`, `UserWidget.IsInViewport`, `KismetSystemLibrary.QuitGame`, `GameplayStatics.SetGamePaused`, `GameplayStatics.OpenLevel`, `GameplayStatics.GetCurrentLevelName`, `Key|P`, `Key|Escape`.
+3. `tools/unreal/build_ui.py`. Builds `WBP_Title`, `WBP_Pause`, `WBP_Ending` and `WBP_Accusation` and adds the variables. Screens that exist already are left alone, so it is safe to run again after the first two were built. Any it could not add are listed under `variables_to_add_by_hand`.
+4. Write the graphs with the Blueprint graph tool, in this order, because each uses members the one before adds: `graphs/wbp_title.dsl` onto `WBP_Title`; `graphs/bp_detective_ui.dsl` onto `BP_Detective`; `graphs/wbp_pause.dsl` onto `WBP_Pause`; `graphs/wbp_keysetup_ui.dsl` onto `WBP_KeySetup`. Then the accusation, which can be done on its own later: `graphs/wbp_ending.dsl` onto `WBP_Ending`; `graphs/wbp_accusation.dsl` onto `WBP_Accusation`; `graphs/wbp_notebook_ui.dsl` onto `WBP_Notebook`. Not used in the PC session's graphs before: `KismetStringLibrary.Trim`, `KismetStringLibrary.TrimTrailing`, events with an Integer parameter. Node names follow the ones already used in `tools/unreal/*.dsl`. The ones not used there before, to check with FindNodeReferences if a write is refused: `self.Construct`, `UserWidget.IsInViewport`, `KismetSystemLibrary.QuitGame`, `GameplayStatics.SetGamePaused`, `GameplayStatics.OpenLevel`, `GameplayStatics.GetCurrentLevelName`, `Key|P`, `Key|Escape`.
 Known small gap: if Begin is pressed before the brain has answered whether a key is saved, the key screen opens even though one is.
 
-5. Tests that will need a line changed, because the title now comes first: `tests/m4_key_screen.py` expects the key screen at the moment play starts (it now opens when Begin is pressed with no key), and every in-game test should click `BtnBegin` on `WBP_Title` after play starts, the way they close the key screen today.
+5. `tests/m5_*` accusation test: it drives `WBP_Accuse` (BtnEnzo, Reason, BtnSubmit, VerdictTitle). After the notebook entry is replaced it must drive `WBP_Accusation` instead: a name button, BtnNext, Reason, BtnRead, BtnSay, then read EndTitle and EndText on `WBP_Ending`.
+
+6. Tests that will need a line changed, because the title now comes first: `tests/m4_key_screen.py` expects the key screen at the moment play starts (it now opens when Begin is pressed with no key), and every in-game test should click `BtnBegin` on `WBP_Title` after play starts, the way they close the key screen today.
 
 To change the look later: edit `tools/unreal/ui/layout.py`, run it, run `style_ui.py` again.
 
 ## 10. Tests
 
-- `python -m unittest tests.test_ui_data` (15): the JSON files match `layout.py`; every colour, font, text style and button kind referred to exists; red is used only for the accusation and contradictions; every widget the restyle names is one the PC session's scripts really made; every member the new graphs use exists; and the three editor scripts run end to end against a stand-in editor, creating the right widgets and deleting nothing.
+- `python -m unittest tests.test_ui_data` (21): the JSON files match `layout.py`; every colour, font, text style and button kind referred to exists; red is used only for the accusation and contradictions; every widget the restyle names is one the PC session's scripts really made; every member the new graphs use exists; and the three editor scripts run end to end against a stand-in editor, creating the right widgets and deleting nothing.
 - `python -m unittest tests.test_bridge_ui` (11): the new routes, over HTTP, with a stand-in model and an in-memory key store.
 - Not tested: anything in Unreal.
