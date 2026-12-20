@@ -91,6 +91,16 @@ class BundleTest(unittest.TestCase):
         self.assertEqual(cmd.count(b"\r\n"), cmd.count(b"\n"))
         self.assertTrue(all(b < 128 for b in cmd))
 
+    def test_released_start_never_switches_on_test_routes(self):
+        # The helper's /give route (hands the player clues) is for tests. The launcher refuses it
+        # outright (see the 404 check in LauncherTest); and neither the start file nor the
+        # launcher may pass the helper's --test switch.
+        self.build()
+        self.assertNotIn(b"--test", (self.out / "Play Nocturne.cmd").read_bytes())
+        launch = (self.out / "Helper/app/launch.py").read_text(encoding="utf-8")
+        self.assertNotIn("--test", launch)
+        self.assertNotIn("server.main", launch)         # main() is where the helper reads its own switches
+
     def test_the_launcher_copy_is_the_tested_one(self):
         self.build()
         self.assertEqual((self.out / "Helper/app/launch.py").read_bytes(),
@@ -265,7 +275,9 @@ class LauncherTest(unittest.TestCase):
                      call("/ai/select", {{"service": "{marker}"}}),
                      call("/turn", {{"game": "g", "suspect": "lucia", "text": "{marker}"}}),
                      call("/turn", b"{marker} is not JSON", raw=True),
-                     call("/{marker}", {{}})]
+                     call("/{marker}", {{}}),
+                     call("/give", {{"game": "g", "items": ["C05", "T1"]}}),
+                     call("/give/", {{"game": "g", "items": ["C05"]}})]
             json.dump({{"args": [], "port": port, "codes": codes}}, open(sys.argv[1], "w"))
         '''))
         game, type(self).game = self.game, probe
@@ -274,7 +286,8 @@ class LauncherTest(unittest.TestCase):
         finally:
             type(self).game = game
         self.assertEqual(res["codes"][0], 400, res)
-        self.assertEqual(len(res["codes"]), 5)
+        self.assertEqual(len(res["codes"]), 7)
+        self.assertEqual(res["codes"][5:], [404, 404], "the released helper must never hand out clues")
         self.assertIn("closing the helper", log)
         self.assertNotIn("MARKER", log)
         self.assertNotIn("MARKER", r.stdout + r.stderr)
