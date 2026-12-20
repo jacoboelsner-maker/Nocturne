@@ -21,6 +21,7 @@ notes = await add(unreal.TextBlock, 'Notes', vb_w)
 name = await add(unreal.TextBlock, 'SuspectName', vb_w)
 line = await add(unreal.TextBlock, 'SuspectLine', vb_w)
 inp = await add(unreal.EditableTextBox, 'PlayerInput', vb_w)
+unreal.load_object(None, inp['refPath'] if isinstance(inp, dict) else inp.get_path_name()).set_editor_property('clear_keyboard_focus_on_commit', False)   # Enter must leave the cursor in the box
 hint = await add(unreal.TextBlock, 'Hint', vb_w)
 
 # Panel: anchored bottom-centre, 1100 x 260, 40 px above the bottom edge

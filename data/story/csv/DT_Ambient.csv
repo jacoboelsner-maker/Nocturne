@@ -27,7 +27,7 @@ NICO_A05,nico,approach,defensive,rub_fingertips,nico:N1,nico:N2,,,"You have the 
 NICO_A06,nico,approach,afraid,hands_still,nico:N2,,,,Detective. Sit. I keep hearing that chair.
 NICO_A07,nico,approach,shaken,meet_eyes,nico:N3,,,,"A gentleman. There must be a reason, Detective. There must be."
 NICO_A08,nico,approach,shaken,look_floor,,,00:00,01:00,Midnight. He should be up and bowing by now. Gesù.
-NICO_A09,nico,approach,calm,sniff_air,,,03:00,,The crickets have stopped. You notice? The whole island smells of wet stone now.
+NICO_A09,nico,approach,calm,sniff_air,,,03:00,,The crickets have gone thin. You notice? The whole island smells of wet stone now.
 NICO_A10,nico,approach,afraid,sniff_air,,,05:00,,"Nearly light. I can smell the sea turning. They come with the light, no?"
 NICO_P01,nico,pass,calm,sniff_air,,,,,"Candle wax, cold ash, whisky. This room is all base notes tonight."
 NICO_P02,nico,pass,bitter,bite_nail,,,,,Twelve years. Twelve years at his bench.

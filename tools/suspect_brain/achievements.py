@@ -36,6 +36,10 @@ from .state import GameState
 
 # Notebook lines that only stand in for another until the real one can be seen (case_data.OBSERVE).
 _STAND_INS = {rule["otherwise"] for rule in case.OBSERVE.values() if "otherwise" in rule}
+# A suspect's first story is written only while they still tell it (case_data: `when not L1`), and what joins
+# to it goes with it. A night can pass them by for good, so no achievement may ask for them.
+_FIRST_STORIES = {i for i, item in case.ITEMS.items() if item.get("kind") == "story"}
+_MISSABLE = _FIRST_STORIES | {l["grants"] for l in case.LINKS if set(l["pair"]) & _FIRST_STORIES}
 _ARREST = ("enough", "truth")
 
 
@@ -75,11 +79,11 @@ RULES = {
     "study_open": ("ACH_LOCKED_ROOM", "the reveal that opens the closed room has happened",
                    lambda st: "STUDY_OPEN" in st.flags),
     "every_connection": ("ACH_LOOSE_ENDS", "every line a connection can write is in the notebook",
-                         lambda st: all(st.has(l["grants"]) for l in case.LINKS)),
+                         lambda st: all(st.has(l["grants"]) for l in case.LINKS if l["grants"] not in _MISSABLE)),
     "full_notebook": ("ACH_FULL_NOTEBOOK", "every line the case can write is in the notebook",
-                      lambda st: all(st.has(i) for i in case.ITEMS if i not in _STAND_INS)),
+                      lambda st: all(st.has(i) for i in case.ITEMS if i not in _STAND_INS | _MISSABLE)),
     "accused": ("ACH_ACCUSED", "an accusation has been made and judged",
-                lambda st: bool(st.accusations)),
+                lambda st: any(a.get("accused") for a in st.accusations)),      # silence at 06:00 names no one
     "right_person_held": ("ACH_RIGHT_NAME", "an accusation named the right person and ended in an arrest",
                           lambda st: any(a["accused"] == accusation.KILLER and a["outcome"] in _ARREST
                                          for a in st.accusations)),

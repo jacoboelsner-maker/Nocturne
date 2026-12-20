@@ -188,15 +188,29 @@ def items(engine) -> str:
     by the story's own rule for what is on screen now; spoken admissions get none."""
     from tools import story
     short = {i["clue"]: i.get("notebook") for i in story.evidence() if i.get("clue") and i["id"] == i["clue"]}
-    leads: dict = {}
-    for lead in story.leads_on_screen(engine.state):
-        key = lead.get("clue") or lead.get("entry") or lead.get("id")      # readable dressing has no clue id
-        if key:
-            leads.setdefault(key, []).append(f"{lead['to'].capitalize()}: {lead['about']}")
+    leads = leads_now(engine.state)
     rows = [line("item", e.id, getattr(e, "kind", "") or case_kind(e.id), e.title, short.get(e.id) or e.text,
                  " | ".join(leads.get(e.id, [])))
             for e in engine.state.notebook.values()]
     return ROW.join(rows) or "none"
+
+def leads_now(state) -> dict:
+    """{notebook id: ["Lucia: who wore these at dinner?", ...]}: the "Ask about" lines on screen now. One
+    rule for every screen that lists them (/bp/items and /bp/entries): the story's own conditions for a
+    thing seen in the villa, so no line shows before what it speaks of is known; and under a contradiction,
+    the person whose words it contradicts (leads.py), which the entry's own text already says."""
+    from tools import story
+    from .leads import leads_for
+    out: dict = {}
+    for lead in story.leads_on_screen(state):
+        key = lead.get("clue") or lead.get("entry") or lead.get("id")      # readable dressing has no clue id
+        if key:
+            out.setdefault(key, []).append(f"{lead['to'].capitalize()}: {lead['about']}")
+    for entry in state.notebook.values():
+        if entry.kind == "contradiction":
+            out.setdefault(entry.id, []).extend(f"{name}: {subject}" for _, name, subject in leads_for(entry.id))
+    return out
+
 
 def case_kind(item_id: str) -> str:
     from . import case_data as case
@@ -214,10 +228,10 @@ def link(engine, a: str, b: str) -> str:
 NOT_HEARD = "The room is silent. The accusation could not be heard just now, and nothing was counted. Say it again in a moment."
 
 
-def accuse(engine, accused: str, text: str) -> str:
+def accuse(engine, accused: str, text: str, attached=()) -> str:
     """Name the killer and say why: verdict<t>outcome<t>ending title<t>ending text<t>can_retry,
     or refused<t>why (not counted as an attempt)."""
-    r = engine.accuse(accused, text, ())
+    r = engine.accuse(accused, text, tuple(attached))
     if not r.get("ok"):
         return line("refused", r.get("why", ""))
     if r.get("judge_error") and r.get("judged_by") == "rules":
@@ -225,6 +239,8 @@ def accuse(engine, accused: str, text: str) -> str:
         # here would be a free reading of how many pillars landed, as often as the player liked.
         return line("refused", NOT_HEARD)
     title, text = ENDINGS.get(r.get("ending") or "", ("", ""))
+    if r.get("can_retry") and r.get("outcome") == "not_enough":
+        text = NOT_YET_CARD             # the night is not over: the epilogue is for the second time
     return line("verdict", r.get("outcome"), title, text, 1 if r.get("can_retry") else 0)
 
 
@@ -254,6 +270,8 @@ def silence(engine) -> str:
     return line("verdict", r["outcome"], ENDINGS[r["ending"]][0], SILENCE_CARD, 0)
 
 
+# The card under a first "Not enough", while one accusation is left: NOTYET_070 in data/story/scenes.json.
+NOT_YET_CARD = "You may say it once more before dawn."
 # The card under "Not enough" when nobody was named: the caption of ENDING_SILENCE in data/story/scenes.json.
 SILENCE_CARD = "You have nothing to tell them that they could write down."
 

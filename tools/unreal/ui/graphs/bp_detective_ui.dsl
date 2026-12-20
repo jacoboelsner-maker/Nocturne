@@ -65,14 +65,11 @@
   (`WidgetBlueprintLibrary.SetInputMode_UIOnlyEx` title_pc title_w "DoNotLock" false)
   (set `PlayerController.bShowMouseCursor` title_pc true))
 
+; The key screen never opens by itself (Jacob, 2026-12-20: "give me an ai key for this test" was the wrong first
+; thing to meet). With no key saved the helper uses the on-device AI; the screen is the title's "AI service" and F2.
 (event `OnAiStatus`
   (params (Response :type String) (bSuccessful :type Boolean) (OutHeader :type "HttpHeader Structure"))
-  (if (and bSuccessful (`KismetStringLibrary.StartsWith` Response "ready<t>0"))
-    (if (`KismetSystemLibrary.IsValid` (`self.TitleScreen`))
-      (if (not (`UserWidget.IsInViewport` (`self.TitleScreen`)))
-        (`self.OpenKeyScreen`))
-      (else
-        (`self.OpenKeyScreen`)))))
+  (set `self.LastSetting` Response))
 
 (event `OpenNotebook`
   (`/Game/Nocturne/UI/WBP_Notebook.Toggle` (`self.Notebook`))
@@ -203,7 +200,8 @@
       (`/Game/Nocturne/UI/WBP_Notebook.ShowToast` (`self.Notebook`) "The night you left could not be opened. This is a new one."))))
 
 ; The detective's own voice (docs/SPEAKING.md). When the night begins the title calls MaybeMicCheck: if the player
-; means to speak and the microphone has never been checked on this PC, "Put on a headset" opens once. Settings
+; can speak here (field 1, the way that will be used: it is "type" when the recogniser is not installed or no
+; microphone is found, whatever was chosen) and the microphone has never been checked, "Put on a headset" opens once. Settings
 ; opens the same screen from its Speaking tab. Variable: EarRequest (HttpRequestProxyObject). NOT yet run in the editor.
 ;   ear<t>way<t>chosen<t>engine<t>mic<t>checked<t>headset|speakers<t>talk key<t>problem<t>show what was heard
 (event `MaybeMicCheck`
@@ -215,7 +213,7 @@
   (params (Response :type String) (bSuccessful :type Boolean) (OutHeader :type "HttpHeader Structure"))
   (bind ef (`KismetStringLibrary.ParseIntoArray` Response "<t>" false))
   (if (and bSuccessful (> (`KismetArrayLibrary.Array_Length` ef) 5))
-    (if (and (`KismetStringLibrary.EqualEqual_StrStr` (`KismetArrayLibrary.Array_Get` ef 5) "0") (not (`KismetStringLibrary.EqualEqual_StrStr` (`KismetArrayLibrary.Array_Get` ef 2) "type")))
+    (if (and (`KismetStringLibrary.EqualEqual_StrStr` (`KismetArrayLibrary.Array_Get` ef 5) "0") (not (`KismetStringLibrary.EqualEqual_StrStr` (`KismetArrayLibrary.Array_Get` ef 1) "type")))
       (`self.OpenMicCheck`))))
 
 (event `OpenMicCheck`
