@@ -9,6 +9,7 @@
   (`TextBlock.SetText` (`self.EndText`) (`KismetTextLibrary.Conv_StringToText` Body))
   (if bRetry
     (`Widget.SetVisibility` (`self.BtnRetry`) "Visible")
+    (`Widget.SetVisibility` (`self.Fine`) "Collapsed")
     (else
       (`Widget.SetVisibility` (`self.BtnRetry`) "Collapsed"))))
 

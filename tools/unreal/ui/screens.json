@@ -492,6 +492,7 @@
        {
         "type": "TextBlock",
         "name": "Fine",
+        "var": true,
         "slot": {
          "pad": [
           0,
@@ -1105,7 +1106,7 @@
                   "type": "TextBlock",
                   "name": "BtnEditLabel",
                   "var": true,
-                  "text": "Not yet",
+                  "text": "Change the words",
                   "style": "p_small"
                  }
                 ]

@@ -186,7 +186,7 @@ class Accusation(unittest.TestCase):
 
     def test_the_screens_never_say_what_counted_or_who_did_it(self):
         words = " ".join(str(n.get("text", "")) for s in ("WBP_Accusation", "WBP_Ending")
-                         for n in walk(layout.build()["screens"][s]["tree"])) + self.g("wbp_ending.dsl")
+                         for n in walk(layout.build()["screens"][s]["tree"])) + self.g("wbp_ending.dsl") + self.g("wbp_accusation.dsl")
         for spoiler in ("scarf", "lighter", "formula", "pillar", "motive", "Assassin"):
             self.assertNotIn(spoiler, words)
 

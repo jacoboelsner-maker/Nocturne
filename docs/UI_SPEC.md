@@ -130,16 +130,16 @@ The page never shows which parts of the reasoning counted.
 |---|---|---|
 | 1, who | "Who killed Arturo Vale?", three name cards, "No one named yet." then "You name Enzo Rinaldi." in red | "Say why" (needs a name, else "Name one of the three first."), or "Not yet" back to the villa |
 | 2, why | The name in red, a typewriter page for how, when and why | "Read it back" (needs words, else "Say how, when and why first."), or "Change the name" |
-| 3, say it | The name, the player's own words read back on a page, "Say it in front of everyone. Once said, it cannot be unsaid." | The one red button, "Say it in front of everyone", or "Not yet" back to step 2 |
+| 3, say it | The name, the player's own words read back on a page, "Say it in front of everyone. Once said, it cannot be unsaid." | The one red button, "Say it in front of everyone", or "Change the words" back to step 2 |
 | Judging | Both buttons go dead; "The room is very quiet." | The ending card |
 | Refused or no answer | Back on step 2 with "Not yet: <why>" or "No answer. The suspects' AI helper is not running on this PC." Not counted as an attempt | |
 
 Left out of the frames on purpose: the photographs (they need a captured still of each face; the cards are names until then), the character count, and clipping notebook lines to the page (the brain accepts them, the game does not send them).
 
-### 4.7 Endings (frames 15 and 16) — exist as text on the accusation page
+### 4.7 Endings (frames 15 and 16) — text on the old page; a full-screen card with the new one
 Five cards: The truth, Enough, Not enough, and The wrong person twice. The words come from the brain (`bridge.ENDINGS`, first wording by the director). The restyle sets the title in Bodoni and the text in Bodoni Italic.
 
-**The ending card (frames 15 and 16), scripted as a new screen, `WBP_Ending`.** Opened by `WBP_Accusation` when the verdict arrives. Full screen on near-black: the ending's title in end-title type, a rule, its text in italic, "Fine", then "Make your case once more" (shown only when the brain says a retry is left, which is after a first Not enough) and "Return to the title" (reloads the level). The gathering scene behind the card is not built: the card is on a plain dark field.
+**The ending card (frames 15 and 16), scripted as a new screen, `WBP_Ending`.** Opened by `WBP_Accusation` when the verdict arrives. Full screen on near-black: the ending's title in end-title type, a rule, its text in italic, "Fine" (not shown while a retry is left), then "Make your case once more" (shown only when the brain says a retry is left, which is after a first Not enough) and "Return to the title" (reloads the level). The gathering scene behind the card is not built: the card is on a plain dark field.
 
 ### 4.8 Pause (frame 17) — new, `WBP_Pause`
 Esc or P while walking. The villa blurs and dims. Back to the villa, Notebook, AI service, Return to the title. "Return to the title" reloads the level, which starts a new game: there is no save to lose yet, and no confirmation.
@@ -190,7 +190,7 @@ In `tools/suspect_brain/bridge_ui.py`, served by `server.py`. Same format as `br
 | Walking prompt and aim dot | | Yes |
 | Interview tray, clipped note, reveal line, failure card | | Yes |
 | Two-page notebook with tabs and "Ask about" | | Yes (data is served) |
-| Three-step accusation and full-screen ending cards | | Yes |
+| Three-step accusation and full-screen ending card | Yes, once their graphs compile | Photographs, character count, clipped notebook lines, the gathering scene behind the card |
 
 ## 9. How to apply it (for the session on the PC)
 

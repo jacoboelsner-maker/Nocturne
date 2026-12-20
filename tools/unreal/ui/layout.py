@@ -7,7 +7,7 @@ This file is the source. It has no Unreal in it:
 Inside the editor, `tools/unreal/style_ui.py` reads theme.json and restyle.json and
 restyles the screens that already exist (interview, key, notebook, accusation) in place,
 by widget name, without touching their variables or graphs. `tools/unreal/build_ui.py`
-reads screens.json and builds the screens that do not exist yet (title, pause). Sizes are pixels on a 1920 x 1080 canvas, as in docs/ui/mockups.html.
+reads screens.json and builds the screens that do not exist yet (title, pause, the three-step accusation, the ending card). Sizes are pixels on a 1920 x 1080 canvas, as in docs/ui/mockups.html.
 Every word a player reads is here, so it can be proofread in one place.
 """
 import json
@@ -195,7 +195,7 @@ def accusation():
                     text("SayWarn", "Say it in front of everyone. Once said, it cannot be unsaid.", "p_italic", wrap=True, pad=[0, 22, 0, 6]),
                     text("SayNote", "", "p_body", var=True, wrap=True, pad=[0, 0, 0, 12]),
                     hbox("SayButtons", button("BtnSay", "Say it in front of everyone", "paper_danger"),
-                         button("BtnEdit", "Not yet", "paper_quiet", pad=[8, 0, 0, 0], v="center")),
+                         button("BtnEdit", "Change the words", "paper_quiet", pad=[8, 0, 0, 0], v="center")),
                     hidden=True)),
             color="paper", pad=[60, 48, 60, 40], anchor=[0.5, 0.5, 0.5, 0.5], align=[0.5, 0.5], pos=[0, 0], size=[1040, 800]))
 
@@ -207,7 +207,7 @@ def ending():
             text("EndTitle", "", "end", var=True, just="center", h="center"),
             rule("EndRule", size=[420, 1], pad=[0, 30, 0, 30], h="center"),
             border("EndWidth", text("EndText", "", "italic", var=True, wrap=True, just="center"), width=980, h="center"),
-            text("Fine", "Fine", "caps", just="center", pad=[0, 44, 0, 34], h="center"),
+            text("Fine", "Fine", "caps", var=True, just="center", pad=[0, 44, 0, 34], h="center"),
             hbox("EndButtons", button("BtnRetry", "Make your case once more", "plain", pad=[0, 0, 16, 0]),
                  button("BtnTitle", "Return to the title", "quiet", v="center"), h="center"),
             anchor=[0.5, 0.5, 0.5, 0.5], align=[0.5, 0.5], pos=[0, 0], auto=True))

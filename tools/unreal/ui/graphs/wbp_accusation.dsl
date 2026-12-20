@@ -6,23 +6,23 @@
 ; A refusal or no answer is not counted as an attempt: the player goes back to the page with the reason in plain words.
 ; The steps are three borders on one page; only one is visible at a time.
 
-(event `Name`
+(event `Choose`
   (params (Id :type String) (Full :type String))
   (set `self.Accused` Id)
   (set `self.AccusedName` Full)
   (`TextBlock.SetText` (`self.Chosen`) (`KismetTextLibrary.Conv_StringToText` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` "You name " Full) "."))))
 
 (event `self.BtnLucia.OnClicked`
-  (`self.Name` "lucia" "Lucia Vale"))
+  (`self.Choose` "lucia" "Lucia Vale"))
 
 (event `self.BtnNico.OnClicked`
-  (`self.Name` "nico" "Nico Serra"))
+  (`self.Choose` "nico" "Nico Serra"))
 
 (event `self.BtnEnzo.OnClicked`
-  (`self.Name` "enzo" "Enzo Rinaldi"))
+  (`self.Choose` "enzo" "Enzo Rinaldi"))
 
 ; step: 1 who, 2 why, 3 say it
-(event `GoTo`
+(event `ShowStep`
   (params (Step :type Integer))
   (`Widget.SetVisibility` (`self.StepWho`) "Collapsed")
   (`Widget.SetVisibility` (`self.StepWhy`) "Collapsed")
@@ -39,12 +39,12 @@
   (if (> (`KismetStringLibrary.Len` (`self.Accused`)) 0)
     (`TextBlock.SetText` (`self.WhyHead`) (`KismetTextLibrary.Conv_StringToText` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` "You name " (`self.AccusedName`)) ".")))
     (`TextBlock.SetText` (`self.WhyNote`) "")
-    (`self.GoTo` 2)
+    (`self.ShowStep` 2)
     (else
       (`TextBlock.SetText` (`self.Chosen`) "Name one of the three first."))))
 
 (event `self.BtnChange.OnClicked`
-  (`self.GoTo` 1))
+  (`self.ShowStep` 1))
 
 (event `self.BtnRead.OnClicked`
   (bind said (`KismetStringLibrary.TrimTrailing` (`KismetStringLibrary.Trim` (`KismetTextLibrary.Conv_TextToString` (`MultiLineEditableTextBox.GetText` (`self.Reason`))))))
@@ -52,14 +52,15 @@
     (`TextBlock.SetText` (`self.SayHead`) (`KismetTextLibrary.Conv_StringToText` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` "You name " (`self.AccusedName`)) ".")))
     (`TextBlock.SetText` (`self.SayReason`) (`KismetTextLibrary.Conv_StringToText` said))
     (`TextBlock.SetText` (`self.SayNote`) "")
+    (`TextBlock.SetText` (`self.WhyNote`) "")
     (`Widget.SetIsEnabled` (`self.BtnSay`) true)
     (`Widget.SetIsEnabled` (`self.BtnEdit`) true)
-    (`self.GoTo` 3)
+    (`self.ShowStep` 3)
     (else
       (`TextBlock.SetText` (`self.WhyNote`) "Say how, when and why first."))))
 
 (event `self.BtnEdit.OnClicked`
-  (`self.GoTo` 2))
+  (`self.ShowStep` 2))
 
 (event `self.BtnSay.OnClicked`
   (bind gm (cast `/Game/Nocturne/Blueprints/BP_NocturneGameMode` (`GameplayStatics.GetGameMode`)))
@@ -68,7 +69,7 @@
   (`TextBlock.SetText` (`self.SayNote`) "The room is very quiet.")
   (bind req (`HttpRequestProxyObject.CreateHttpRequestProxyObject`
     (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` "http://127.0.0.1:8765/bp/accuse?game=" (`/Game/Nocturne/Blueprints/BP_NocturneGameMode.GameId` gm)) "&accused=") (`self.Accused`))
-    "POST" (make `HttpHeader`) (`KismetTextLibrary.Conv_TextToString` (`MultiLineEditableTextBox.GetText` (`self.Reason`)))))
+    "POST" (make `HttpHeader`) (`KismetStringLibrary.TrimTrailing` (`KismetStringLibrary.Trim` (`KismetTextLibrary.Conv_TextToString` (`MultiLineEditableTextBox.GetText` (`self.Reason`)))))))
   (set `self.Request` req)
   (add `HttpRequestProxyObject.OnRequestComplete` req (delegate `OnVerdict`)))
 
@@ -87,7 +88,7 @@
         (`TextBlock.SetText` (`self.WhyNote`) (`KismetTextLibrary.Conv_StringToText` (`KismetStringLibrary.Concat_StrStr` "Not yet:  " (`KismetArrayLibrary.Array_Get` vf 1))))
         (else
           (`TextBlock.SetText` (`self.WhyNote`) "No answer. The suspects' AI helper is not running on this PC.")))
-      (`self.GoTo` 2))))
+      (`self.ShowStep` 2))))
 
 (event `self.BtnBack.OnClicked`
   (`WidgetBlueprintLibrary.SetInputMode_GameAndUIEx` (`UserWidget.GetOwningPlayer` self) :`InMouseLockMode` "DoNotLock" :`bHideCursorDuringCapture` false)
