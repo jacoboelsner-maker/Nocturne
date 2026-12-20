@@ -35,6 +35,8 @@ from collections import OrderedDict
 from typing import Iterator
 
 from . import casting, text as words, visemes
+from . import body as bodies
+from .body import Body
 from .face import FACE, Face, flinch_for
 from .tts.base import Clip, VoiceError
 
@@ -114,6 +116,7 @@ class VoicePipeline:
         self.engine, self.voice = engine, voice
         self.split_first = split_first  # cut the opening sentence at its first breath (off only to measure the gain)
         self.faces = {s: Face(s, seed) for s in casting.CASTING}
+        self.bodies = {s: Body(s, seed) for s in casting.CASTING}       # under the same lock as the faces
         self.face_lock = threading.Lock()
         self.audio = AudioStore(audio_dir)
         self.voice_down = None          # a setup problem with the voice, reported once
@@ -138,9 +141,39 @@ class VoicePipeline:
         return {"suspect": suspect, "fps": track.fps, "ms": round(track.seconds * 1000),
                 "flush": flush, "curves": track.encode()}
 
-    def idle(self, suspect: str, seconds: float = FACE_CHUNK) -> dict:
-        """The next stretch of face. The game asks for more before it runs out."""
-        return {"type": "face", **self._face(suspect, seconds)}
+    def _body(self, suspect: str, seconds: float = FACE_CHUNK, flush: bool = False, **react) -> dict:
+        with self.face_lock:
+            body = self.bodies[suspect]
+            if react:
+                body.react(**react)
+            track = body.chunk(seconds)
+        return {"suspect": suspect, "fps": track.fps, "ms": round(track.seconds * 1000),
+                "flush": flush, "count": len(track.channels), "curves": bodies.encode(track)}
+
+    def _talking(self, suspect: str, clip, say: dict, seconds: float) -> None:
+        """A clip is on its way: the face and the body both know for how long, and the body where its stresses fall."""
+        marks = bodies.accents(visemes.decode(say.get("mouth") or "", visemes.MOUTH, say.get("fps") or visemes.FPS))
+        with self.face_lock:
+            self.faces[suspect].speaking(seconds)
+            self.bodies[suspect].speaking(seconds, marks)
+
+    def idle(self, suspect: str, seconds: float = FACE_CHUNK, body: bool = False, attend: bool | None = None) -> dict:
+        """The next stretch of face, and of body if asked. The game asks for more before it runs out.
+        `attend`: the detective has sat down in front of this suspect (True) or walked away (False)."""
+        if attend is not None:
+            with self.face_lock:
+                self.bodies[suspect].attend(attend)
+        out = {"type": "face", **self._face(suspect, seconds)}
+        if body:
+            out["body"] = self._body(suspect, seconds)
+        return out
+
+    def idle_body(self, suspect: str, seconds: float = FACE_CHUNK, attend: bool | None = None) -> dict:
+        """The next stretch of body alone."""
+        if attend is not None:
+            with self.face_lock:
+                self.bodies[suspect].attend(attend)
+        return {"type": "body", **self._body(suspect, seconds)}
 
     # ----------------------------------------------------------------- voice
     def _clip(self, text: str, suspect: str, register: str) -> tuple[Clip | None, str | None]:
@@ -195,8 +228,7 @@ class VoicePipeline:
             event, clip = self._say(turn_id, seq, sentence, suspect, register)
             event.update(gap_ms=0 if seq == 0 else gap, not_before_ms=0)
             if clip:
-                with self.face_lock:
-                    self.faces[suspect].speaking(clip.seconds)
+                self._talking(suspect, clip, event, clip.seconds)
             out.append(event)
         return out
 
@@ -277,6 +309,8 @@ class VoicePipeline:
                     cue = event
                     event = {**event, "turn": turn_id,
                              "face": self._face(suspect, flush=True, register=cue["register"], emotion=cue["emotion"],
+                                                gesture=cue["gesture"], flinch=flinch_for(cue)),
+                             "body": self._body(suspect, flush=True, register=cue["register"], emotion=cue["emotion"],
                                                 gesture=cue["gesture"], flinch=flinch_for(cue))}
                 elif kind == "speech":
                     gap = casting.settings(suspect, cue["register"])["gap_ms"]
@@ -310,8 +344,7 @@ class VoicePipeline:
                             self.ms_per_word += (clip.synth_ms / n - self.ms_per_word) * 0.2
                             if stats["first_audio_ms"] is None:
                                 stats["first_audio_ms"], stats["first_audible_ms"] = round(ready), round(at)
-                            with self.face_lock:
-                                self.faces[suspect].speaking(clip.seconds + gap / 1000)
+                            self._talking(suspect, clip, say, clip.seconds + gap / 1000)
                         else:
                             stats["voice_errors"] += 1
                         out.put(say)
@@ -322,7 +355,9 @@ class VoicePipeline:
                 elif kind == "tags":
                     if (event.get("emotion"), event.get("gesture")) != (cue.get("emotion"), cue.get("gesture")):
                         event = {**event, "face": self._face(suspect, flush=True, emotion=event.get("emotion"),
-                                                             gesture=event.get("gesture"))}
+                                                             gesture=event.get("gesture")),
+                                 "body": self._body(suspect, flush=True, emotion=event.get("emotion"),
+                                                    gesture=event.get("gesture"))}
                 elif kind == "done":
                     event = {**event, **stats, "turn": turn_id, "voice": self.voice.name,
                              "voice_down": self.voice_down, "play_end_ms": round(play_end)}
@@ -337,4 +372,4 @@ class VoicePipeline:
             yield event
 
 
-CHANNELS = {"mouth": visemes.MOUTH, "face": FACE}
+CHANNELS = {"mouth": visemes.MOUTH, "face": FACE, "body": {s: bodies.channels(s) for s in bodies.ANCHORS}}
