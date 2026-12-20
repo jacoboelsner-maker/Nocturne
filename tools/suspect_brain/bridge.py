@@ -78,8 +78,9 @@ def start_turn(engine, suspect: str, text: str, present=()) -> str:
 
     def run():
         try:
-            for event in engine.turn(suspect, text, tuple(present)):
-                record["lines"].extend(event_lines(event))
+            with engine.busy:                                # one turn at a time in a night
+                for event in engine.turn(suspect, text, tuple(present)):
+                    record["lines"].extend(event_lines(event))
         except Exception as e:                           # the game must never wait forever
             print(f"[bridge] turn failed: {type(e).__name__}", flush=True)   # the type only: never the text
             record["lines"].append(line("problem", "bad_request", "retry", "Something went wrong",

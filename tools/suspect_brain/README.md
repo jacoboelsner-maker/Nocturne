@@ -118,7 +118,7 @@ Over HTTP, `POST /accuse` answers with the outcome only (`ok`, `outcome`, `endin
 | `player_ai.py` | The player's choice of service, model and key; what the Settings screen talks to. |
 | `keystore.py` | Where the key is kept: Windows Credential Manager. |
 | `cost.py` | Estimated cost per play-through. |
-| `server.py`, `cli.py` | A local web server for the game, and a terminal chat. |
+| `server.py`, `cli.py` | A local web server for the game, and a terminal chat. The server listens on this PC only, refuses any caller that looks like a web page (an `Origin` header, or a `Host` that is not this PC), answers changes only to POST, reads at most 64 KB, keeps at most eight nights, and lets one request at a time change a night (`engine.busy`); reads of the notebook do not wait for a turn. |
 | `tests/interrogation/` | The scripted interrogations and their report. |
 | `tests/test_case_loop.py` | Tests for connections, the reveal graph and the accusation. |
 | `tests/playthrough.py`, `tests/accusations.py` | The play-through bot's log, and the prepared accusations (run either with `--provider local` for a real model). |

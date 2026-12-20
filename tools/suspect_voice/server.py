@@ -104,6 +104,9 @@ class Turn:
                     "done": self.done and n + len(events) >= len(self.events)}
 
 
+MAX_SAY = 1000                      # /say speaks written lines; none is near this long
+
+
 class Handler(brain.Handler):
     def _bytes(self, data: bytes, kind: str):
         self.send_response(200)
@@ -130,7 +133,9 @@ class Handler(brain.Handler):
                     turn = TURNS.get(q.get("turn", ""))
                     if not turn:
                         return self._json({"error": "unknown turn"}, 404)
-                    return self._json(turn.since(int(q.get("since", 0)), float(q.get("wait", 250))))
+                    wait = float(q.get("wait", 250))
+                    wait = min(10000.0, max(0.0, wait)) if wait == wait else 250.0      # a bounded wait; "nan" is no number
+                    return self._json(turn.since(max(0, int(q.get("since", 0))), wait))
                 if url.path == "/face":
                     if q.get("suspect") not in case.SUSPECTS:
                         return self._json({"error": "unknown suspect"}, 400)
@@ -142,21 +147,27 @@ class Handler(brain.Handler):
         if url.path == "/state":
             if not self._trusted():
                 return
-            return self._json(brain.state_for_the_game(brain.game(q.get("game", "default"))))
+            try:
+                return self._json(brain.state_for_the_game(brain.game(q.get("game", "default"))))
+            except ValueError:
+                return self._json({"error": "bad request"}, 400)
         return super().do_GET()
 
     def do_POST(self):
         if self.path == "/turn":
             if not self._trusted():
                 return
-            self.rfile.read(min(int(self.headers.get("Content-Length") or 0), brain.MAX_BODY))
+            try:
+                self.rfile.read(min(brain.body_size(self.headers), brain.MAX_BODY))
+            except ValueError:
+                pass
             return self._json({"error": "on this server a turn goes through /talk"}, 409)
         if self.path not in ("/talk", "/talk/stream", "/say"):
             return super().do_POST()
         if not self._trusted():
             return
         try:
-            size = int(self.headers.get("Content-Length", 0))
+            size = brain.body_size(self.headers)
             if size > brain.MAX_BODY:
                 return self._json({"error": "too large"}, 413)
             body = json.loads(self.rfile.read(size) or b"{}")
@@ -164,12 +175,12 @@ class Handler(brain.Handler):
             if suspect not in case.SUSPECTS:
                 return self._json({"error": "unknown suspect"}, 400)
             text, present = str(body.get("text", "")), list(body.get("present") or [])
+            p = pipeline(name)
         except (ValueError, KeyError, TypeError, AttributeError) as e:
-            return self._json({"error": f"bad request: {e}"}, 400)
-        p = pipeline(name)
+            return self._json({"error": "bad request: " + brain.fault_kind(f"{type(e).__name__}: {e}")}, 400)
         if self.path == "/say":
             register = body.get("register") if body.get("register") in ("calm", "evasive", "caught", "cracking") else "calm"
-            return self._json({"events": p.speak(suspect, text, register)})
+            return self._json({"events": p.speak(suspect, text[:MAX_SAY], register)})
         with LOCK:                              # one turn at a time in a game: a second would race the notebook
             if name in BUSY:
                 return self._json({"error": "a turn is still running", "turn": BUSY[name].id}, 409)

@@ -51,6 +51,8 @@ STUBS: list = []                    # M4 only: items every new game starts with 
 HINTS = None                        # which teaching lines this player has seen (hints.py); made on first use
 SETTINGS = None                     # the player's settings (settings.py); made on first use
 MAX_BODY = 64 * 1024
+MAX_GAMES = 8                       # the game plays one night at a time; old ones are dropped, oldest first
+BP_READS = ("/bp/notebook", "/bp/items", "/bp/entries", "/bp/shown", "/bp/case")       # they show a night, and change nothing
 ACCUSE_LOCK = threading.Lock()      # one accusation at a time: the retry limit must hold
 
 
@@ -142,11 +144,27 @@ def settings_door(path: str, q: dict, text: str) -> str:
     return bridge.line("error", "No such settings route.")
 
 
-def game(name: str) -> Engine:
-    if name not in GAMES:
-        GAMES[name] = Engine(PROVIDER)
-        GAMES[name].grant(*[i for i in STUBS if i in case.ITEMS])
-    return GAMES[name]
+def game(name) -> Engine:
+    """The night with this name, made on first use. The handler holds `engine.busy` around a turn, a link,
+    a look and an accusation: each changes the same notebook, so they take turns."""
+    if not isinstance(name, str) or not 0 < len(name) <= 64:
+        raise ValueError("game must be a short name")
+    with _MAKE:
+        if name not in GAMES:
+            while len(GAMES) >= MAX_GAMES:
+                GAMES.pop(next(iter(GAMES)))
+            GAMES[name] = Engine(PROVIDER)
+            GAMES[name].grant(*[i for i in STUBS if i in case.ITEMS])
+        return GAMES[name]
+
+
+def body_size(headers) -> int:
+    """The length the caller declared. Raises ValueError for one that is not a plain count, so a
+    negative number can never make the server read until the caller hangs up."""
+    size = int(headers.get("Content-Length") or 0)
+    if size < 0:
+        raise ValueError("Content-Length")
+    return size
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -209,34 +227,47 @@ class Handler(BaseHTTPRequestHandler):
             if url.path == "/bp/poll":
                 return self._text(bridge.poll(q.get("turn", ""), int(q.get("from", 0))))
             engine = game(q.get("game", "default"))
-            if url.path == "/bp/notebook":
-                return self._text(bridge.notebook_text(engine))
-            if url.path == "/bp/entries":
-                return self._text(bridge_ui.entries(engine))
-            if url.path == "/bp/shown":
-                return self._text(bridge_ui.shown(engine, q.get("suspect", "")))
-            if url.path == "/bp/case":
-                return self._text(bridge_ui.case_status(engine))
-            if url.path == "/bp/items":
-                return self._text(bridge.items(engine))
-            if url.path == "/bp/link":
-                return self._text(bridge.link(engine, q.get("a", ""), q.get("b", "")))
-            if url.path == "/bp/accuse":
-                if q.get("accused") not in case.SUSPECTS:
-                    return self._text(bridge.line("refused", "name one of the three"))
-                with ACCUSE_LOCK:
-                    return self._text(bridge.accuse(engine, q["accused"], text))
-            if url.path == "/bp/hint":
-                return self._text(hints().on(q.get("on", ""), len(engine.state.notebook), settings().values))
-            if url.path == "/bp/observe":
-                return self._text(bridge.observe(engine, q.get("item", "")))
-            if url.path == "/bp/turn":
+            if url.path == "/bp/turn":      # answers at once with a turn id; the turn itself waits its turn (bridge.py)
                 if q.get("suspect") not in case.SUSPECTS:
                     return self._text("unknown suspect", 400)
                 present = [i for i in q.get("present", "").split(",") if i in case.ITEMS]
                 return self._text(bridge.start_turn(engine, q["suspect"], text, present))
+            # A change waits for the night's lock. A read waits only a moment: the notebook must still open
+            # while a suspect is answering, and what it shows then is at worst one line behind.
+            got = engine.busy.acquire(timeout=0.3 if url.path in BP_READS else -1)
+            try:
+                return self._bp_game(url, q, text, engine)
+            finally:
+                if got:
+                    engine.busy.release()
         except (ValueError, KeyError, TypeError) as e:
             return self._text("bad request: the question could not be read by the suspects' helper", 400)
+        except OSError:                     # Windows refused to read or write a key or a settings file
+            return self._text(bridge.line("error", "Windows would not allow that", "Nothing was changed. Try again."))
+
+    def _bp_game(self, url, q: dict, text: str, engine):
+        """The routes that read or change one night's state; the caller holds that night's lock."""
+        if url.path == "/bp/notebook":
+            return self._text(bridge.notebook_text(engine))
+        if url.path == "/bp/entries":
+            return self._text(bridge_ui.entries(engine))
+        if url.path == "/bp/shown":
+            return self._text(bridge_ui.shown(engine, q.get("suspect", "")))
+        if url.path == "/bp/case":
+            return self._text(bridge_ui.case_status(engine))
+        if url.path == "/bp/items":
+            return self._text(bridge.items(engine))
+        if url.path == "/bp/link":
+            return self._text(bridge.link(engine, q.get("a", ""), q.get("b", "")))
+        if url.path == "/bp/accuse":
+            if q.get("accused") not in case.SUSPECTS:
+                return self._text(bridge.line("refused", "name one of the three"))
+            with ACCUSE_LOCK:
+                return self._text(bridge.accuse(engine, q["accused"], text))
+        if url.path == "/bp/hint":
+            return self._text(hints().on(q.get("on", ""), len(engine.state.notebook), settings().values))
+        if url.path == "/bp/observe":
+            return self._text(bridge.observe(engine, q.get("item", "")))
         return self._text("not found", 404)
 
     def _ai(self, path: str, body: dict):
@@ -255,15 +286,15 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(PROVIDER.forget(body["service"]))
         except (ValueError, KeyError) as e:
             return self._json({"error": str(e).strip("'\"")}, 400)
-        except OSError as e:                # the key vault refused
-            return self._json({"error": str(e)}, 500)
+        except OSError:                     # the key vault refused; its own words stay out of the answer
+            return self._json({"error": "Windows would not store or read the key"}, 500)
         return self._json({"error": "not found"}, 404)
 
     def do_GET(self):
         if not self._trusted():
             return
         url = urlparse(self.path)
-        if url.path in ("/bp/poll", "/bp/notebook", "/bp/items", "/bp/entries", "/bp/shown", "/bp/case", "/bp/services", "/bp/ai", "/bp/who", "/bp/settings", "/bp/settings/apply"):      # reads only; the rest need POST
+        if url.path in BP_READS + ("/bp/poll", "/bp/services", "/bp/ai", "/bp/who", "/bp/settings", "/bp/settings/apply"):      # reads only; the rest need POST
             return self._bp(url, b"")
         if url.path.startswith("/bp/"):
             return self._text("use POST", 405)
@@ -271,13 +302,22 @@ class Handler(BaseHTTPRequestHandler):
             return self._ai("/ai", {})
         if url.path != "/state":
             return self._json({"error": "not found"}, 404)
-        self._json(state_for_the_game(game(parse_qs(url.query).get("game", ["default"])[0])))
+        try:
+            engine = game(parse_qs(url.query).get("game", ["default"])[0])
+        except ValueError:
+            return self._json({"error": "bad request"}, 400)
+        got = engine.busy.acquire(timeout=0.3)
+        try:
+            self._json(state_for_the_game(engine))
+        finally:
+            if got:
+                engine.busy.release()
 
     def do_POST(self):
         if not self._trusted():
             return
         try:
-            size = int(self.headers.get("Content-Length", 0))
+            size = body_size(self.headers)
             if size > MAX_BODY:
                 return self._json({"error": "too large"}, 413)
             if self.path.startswith("/bp/"):
@@ -287,28 +327,33 @@ class Handler(BaseHTTPRequestHandler):
                 return self._ai(self.path, body)
             engine = game(body.get("game", "default"))
             if self.path == "/observe":
-                return self._json(engine.observe(body["item"]))
+                with engine.busy:
+                    return self._json(engine.observe(body["item"]))
             if self.path == "/link":
-                return self._json(engine.link(body["a"], body["b"]))
+                with engine.busy:
+                    return self._json(engine.link(body["a"], body["b"]))
             if self.path == "/accuse":
-                with ACCUSE_LOCK:
+                with ACCUSE_LOCK, engine.busy:
                     return self._json(verdict_for_the_game(engine.accuse(body["accused"], str(body.get("text") or ""),
                                                                          body.get("attached") or [])))
             if self.path == "/give" and TEST_ROUTES:
-                engine.grant(*[i for i in body["items"] if i in case.ITEMS])
+                with engine.busy:
+                    engine.grant(*[i for i in body["items"] if i in case.ITEMS])
                 return self._json({"ok": True})
             if self.path != "/turn":
                 return self._json({"error": "not found"}, 404)
             if body.get("suspect") not in case.SUSPECTS:
                 return self._json({"error": "unknown suspect"}, 400)
+            present = [i for i in (body.get("present") or []) if isinstance(i, str) and i in case.ITEMS]
         except (ValueError, KeyError, TypeError, AttributeError) as e:
-            return self._json({"error": f"bad request: {e}"}, 400)
+            return self._json({"error": "bad request: " + fault_kind(f"{type(e).__name__}: {e}")}, 400)
         self.send_response(200)
         self.send_header("Content-Type", "application/x-ndjson; charset=utf-8")
         self.end_headers()
-        for event in engine.turn(body["suspect"], str(body.get("text", "")), body.get("present", [])):
-            self.wfile.write((json.dumps(for_the_game(event), ensure_ascii=False) + "\n").encode())
-            self.wfile.flush()
+        with engine.busy:                   # one turn at a time in a night
+            for event in engine.turn(body["suspect"], str(body.get("text", "")), present):
+                self.wfile.write((json.dumps(for_the_game(event), ensure_ascii=False) + "\n").encode())
+                self.wfile.flush()
 
     def log_message(self, *a):
         pass
