@@ -43,8 +43,9 @@ Not assets, but the released game must name them too. "Ships" says whether it is
 |---|---|---|---|---|---|
 | Unreal Engine 5.9 | Epic Games | Unreal Engine EULA | the engine | yes | Nocturne uses Unreal Engine. Unreal is a trademark or registered trademark of Epic Games, Inc. in the United States of America and elsewhere. Unreal Engine, Copyright 1998-2026, Epic Games, Inc. All rights reserved. |
 | MetaHuman | Epic Games | MetaHuman licence (Unreal Engine EULA) | Lucia, Nico and Enzo | not yet (M4) | Characters created with MetaHuman. |
-| Python 3 | Python Software Foundation | PSF License | the conversation helper | not yet (M8) | Python is copyright the Python Software Foundation. |
-| Anthropic Python SDK | Anthropic | MIT | the Claude route of the player's own key | not yet (M8) | Copyright Anthropic, PBC. MIT License. |
+| Python 3 | Python Software Foundation | PSF License | the conversation helper (`Helper/python`, decision D20) | yes | Python is copyright the Python Software Foundation. Its licence ships as Helper/licenses/Python-LICENSE.txt. |
+| Anthropic Python SDK | Anthropic | Apache-2.0 | the Claude route of the player's own key (`Helper/site`) | yes | Copyright Anthropic, PBC. Apache License 2.0 (versions before 2.0 were MIT). Its licence files ship in Helper/licenses/anthropic. |
+| Libraries the Anthropic SDK needs | their authors: annotated-types, anyio, docstring-parser, h11, httpcore2, httpx2, idna, jiter, opentelemetry-api, pydantic, pydantic_core, sniffio, truststore, typing-extensions, typing-inspection | MIT, BSD-3-Clause, Apache-2.0 or PSF-2.0 (each named in Helper/manifest.json) | loaded by the Anthropic SDK (`Helper/site`) | yes | Each library's own licence and notice files ship in Helper/licenses, one folder per library. The exact versions are listed in tools/release/helper_packages.json. |
 
 
 ## Sound sourced, not in the game yet
