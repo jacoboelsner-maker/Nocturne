@@ -91,55 +91,62 @@ _NAMES = [
     (r"\b(du ?val|duvalle|do ?vall?|de ?vall?)\b", "Duvall"),
     (r"\b(quoio|kwoyo|coio|coyo|quoyo|cuoyo|kwoio|cuoio) ?(nero|narrow|neru)\b", "Cuoio Nero"),
     (r"\b(nocturn|knock ?turn|nocturne)\b", "Nocturne"),
-    (r"\b(la )?(vedova|vedeva|ved ?over)\b", "La Vedova"),
+    (r"\b(the )?(la )?(vedova|vedeva|ved ?over)\b", "La Vedova"),
 ]
 # The night's times, as a recogniser writes them, put back the way the suspects say them.
 _TIMES = [
-    (r"\b(10|22)[:. ]?45\b( ?p\.?m\.?)?|\bten forty[- ]five\b|\bquarter (of|till?|before) eleven\b", "a quarter to eleven"),
+    (r"\b(10|22)[:. ]?45\b( ?p\.?m\.?)?|\bten forty[- ]five\b|\b(a )?quarter (of|till?|before) eleven\b", "a quarter to eleven"),
     (r"\b(10|22)[:. ]?40\b( ?p\.?m\.?)?|\bten forty\b(?![- ]?(one|two|three|four|six|seven|eight|nine))", "twenty to eleven"),
     (r"\b(10|22)[:. ]?50\b( ?p\.?m\.?)?|\bten fifty\b(?![- ]?(one|two|three|four|five|six|seven|eight|nine))", "ten to eleven"),
     (r"\b(10|22)[:. ]?49\b( ?p\.?m\.?)?|\bten forty[- ]nine\b", "22:49"),
     (r"\b(11|23)[:. ]00\b( ?p\.?m\.?)?", "eleven o'clock"),
 ]
+_AUX = (r"(?:did|do|does|didn't|don't|doesn't|were|was|weren't|wasn't|are|is|isn't|aren't|have|has|had|haven't|hasn't"
+        r"|hadn't|can|can't|could|couldn't|would|wouldn't|will|won't|shall|should|may|might)")
+_LEAD = r"^(?:(?:and|but|so|now|then|well|tell me|signora|signor|detective|lucia|nico|enzo)[, ]+)*"
+# A question opens with an auxiliary ("were you..."), or with a question word that an auxiliary follows
+# at once ("where were you", "how long did", "which card did"). A question word alone is not enough:
+# "when the lights went out you crossed the terrace" is a claim, and the guard must read it as one.
 _ASKS = re.compile(
-    r"^(?:(?:and|but|so|now|then|well|tell me|signora|signor|detective|lucia|nico|enzo)[, ]+)*"
-    r"(who|whom|what|where|when|why|how|which|whose|did|do|does|didn't|don't|doesn't|were|was|weren't|wasn't"
-    r"|are|is|isn't|aren't|have|has|had|haven't|hasn't|hadn't|can|can't|could|couldn't|would|wouldn't|will|won't"
-    r"|shall|should|may|might)\b", re.I)
-# "You were in the study weren't you": the comma and the mark are what make it a tag question.
-_TAIL = re.compile(r",?\s+((?:weren't|wasn't|didn't|haven't|hadn't|isn't|aren't|don't|won't|did|were|was|had) (?:you|it|he|she))$", re.I)
-_TAIL_WORD = re.compile(r",?\s+(right|correct|true|eh|vero)$", re.I)
+    _LEAD + r"(?:" + _AUX + r"\b"
+    r"|(?:who|whom|what|where|when|why|how|which|whose) " + _AUX + r"\b"
+    r"|(?:how (?:long|many|much|often|far|soon|late)|(?:what|which|whose) \w+) " + _AUX + r"\b"
+    r"|(?:who|whom|what|where|when|why|how|which|whose)\W*$"
+    r"|who (?!is it that)\w+ )", re.I)
+# "You were in the study weren't you": the guard knows a tag question by its comma and its mark.
+_TAIL = re.compile(r",?\s+((?:weren't|wasn't|didn't|haven't|hadn't|isn't|aren't|don't|won't|did|were|was|had) (?:you|it|he|she))\?*$", re.I)
 
 
-def repair(text: str) -> str:
-    """The heard line, with the case's names and times put right and its end mark put back.
-    Only for speech. It adds no word the detective did not say."""
+def repair(text: str, marks: bool = True) -> str:
+    """The heard line, with the case's names and times put right and, with `marks`, its end
+    mark put back. Only for speech. It adds no word the detective did not say, and it never
+    makes a claim read as a question: when in doubt the line ends in a full stop."""
     text = " ".join(text.replace("’", "'").split())
     for pattern, to in _NAMES + _TIMES:
         text = re.sub(pattern, to, text, flags=re.I)
-    if not text or text[-1] in ".!?…\"”":
+    if not marks or not text:
         return text
-    if _TAIL.search(text):
+    if _TAIL.search(text) and not _ASKS.search(text):       # also where the recogniser gave the mark and no comma
         return _TAIL.sub(r", \1?", text)
-    if _TAIL_WORD.search(text):
-        return _TAIL_WORD.sub(r", \1?", text)
+    if text[-1] in ".!?…\"”":
+        return text
     return text + ("?" if _ASKS.search(text) else ".")
 
 
-_FILLER = set("um umm uh uhh er erm ah oh hm hmm mm well so and but the a i you know like okay ok right "
-              "mean actually just now then yes yeah no".split())
+_HESITATION = set("um umm uh uhh er erm ah hm hmm mm".split())
 
 
 def unheard(text: str, heard: dict) -> str | None:
     """Why this line cannot be answered, or None if it can.
     "nothing": no words. "unclear": the recogniser could not make it out.
-    "fragment": a start with no end ("So, um, you")."""
+    "fragment": a start with no end ("So, um, you"). A short real prompt ("And then?",
+    "So?") is none of these."""
     words = re.findall(r"[a-zàèéìòù']+", text.lower())
     if not words:
         return "nothing"
     if heard.get("confidence") is not None and heard["confidence"] < LOW:
         return "unclear"
-    if len(words) <= 5 and all(w in _FILLER for w in words) and not re.fullmatch(r"\W*(yes|yeah|no)\W*", text, re.I):
+    if len(words) <= 4 and any(w in _HESITATION for w in words):
         return "fragment"
     if heard.get("partial") and len(words) < 3:
         return "fragment"
@@ -156,7 +163,7 @@ def unsure(heard: dict) -> bool:
 # when the detective says nothing at all. Chosen in turn, never by what was asked.
 SAY_AGAIN = {
     "lucia": ["Again, Detective, and to the back row this time. I did not catch it.",
-              "The sea is loud tonight. Say it once more?",
+              "That clock is loud tonight. Say it once more?",
               "You swallowed the line, Detective. Once more."],
     "nico": ["What? Say it again, Ispettore, I didn't hear.",
              "Uè, you are talking into your collar. Again?",
@@ -167,7 +174,7 @@ SAY_AGAIN = {
 }
 GO_ON = {
     "lucia": ["You began a sentence, Detective. I am waiting for the end of it.",
-              "Yes? Go on."],
+              "Well? Go on."],
     "nico": ["And? Finish it, Ispettore. You start and you stop.",
              "Go on, go on. Say the rest."],
     "enzo": ["Take your time, my dear Detective. You were saying?",
@@ -219,7 +226,8 @@ CUT_IN = {
     "enzo": "The detective cut in while you were still speaking. You yield at once, with a small courtesy, and answer what was asked.",
 }
 # A raised voice is met by a face, too. Only where no written beat (an admission, a tell) has the face already.
-TONE_FACE = {"shouting": {"lucia": "cold", "nico": "angry", "enzo": "calm"}}
+# Lucia has none: her cold face is the one she wears when caught, and shouting must not put it on.
+TONE_FACE = {"shouting": {"nico": "angry", "enzo": "calm"}}
 
 
 def direction(suspect: str, heard: dict) -> list[str]:
@@ -270,11 +278,16 @@ _WHO = {
     "enzo": r"enzo(?: rinaldi)?|(?:signor |mister |mr\.? )?rinaldi|(?:the|his) (?:business )?partner",
 }
 _YOU = r"(?:you,? )?"
-_NAMING = [r"\b(?:accus\w+|nam(?:e|ing)|arrest\w*|charg\w+)\s+" + _YOU + r"(?P<who>{w})\b",
-           r"\b(?:it was|it is|it's|(?:killer|murderer|strangler) (?:is|was)|guilty (?:one|party) is)\s+" + _YOU + r"(?P<who>{w})\b",
-           r"\b(?P<who>{w})\b,? (?:\w+ ){{0,2}}(?:killed|murdered|strangled|did it|is the (?:killer|murderer)|is guilty|is your (?:killer|murderer))"]
-_YES = re.compile(r"^\W*(yes|yeah|i do|i am|i will|that's right|that is right|correct|say it|i'm sure|i am sure|certain|sì|si)\b", re.I)
-_NO = re.compile(r"^\W*(no|not yet|wait|stop|i don't|i do not|hold on|never mind|cancel|not now)\b", re.I)
+# Plain acts of naming. Once a name has been given, only these may change it.
+_STRONG = [r"\b(?:accus\w+|nam(?:e|ing)|arrest\w*|charg\w+)\s+" + _YOU + r"(?P<who>{w})\b",
+           r"\b(?:killer|murderer|strangler|guilty (?:one|party)) (?:is|was)\s+" + _YOU + r"(?P<who>{w})\b"]
+# Ways of saying it that reasoning can look like ("it was Lucia who saw him"): a first name only.
+_WEAK = [r"\b(?:it was|it is|it's)\s+" + _YOU + r"(?P<who>{w})\b(?! (?:who|that|whose|and|saw|heard|told|said))",
+         r"(?<!not )\b(?P<who>{w})\b,? (?:killed|murdered|strangled|did it|is the (?:killer|murderer)|is guilty|is your (?:killer|murderer))"]
+_NAMING = _STRONG + _WEAK
+_YES = re.compile(r"\W*(yes|yeah|i do|yes,? i do|i am sure|i'm sure|yes,? i am sure|yes,? i'm sure|that's right|that is right"
+                  r"|correct|say it|yes,? say it|sì|si)\W*", re.I)
+_NO = re.compile(r"\W*(no|not yet|no,? not yet|wait|no,? wait|stop|hold on|never mind|cancel|not now|i do not|i don't)\W*", re.I)
 WHY_WORDS = 12          # fewer words of reasoning than this, and the game asks for the how, when and why first
 
 
@@ -282,21 +295,22 @@ def names_in(text: str) -> list[str]:
     return [s for s, w in _WHO.items() if re.search(r"\b(?:" + w + r")\b", text, re.I)]
 
 
-def accused_in(text: str, lone: bool = True) -> list[str]:
+def accused_in(text: str, lone: bool = True, strong: bool = False) -> list[str]:
     """Who the spoken accusation names as the killer. A name inside the reasoning ("Lucia saw
     him") is not an accusation, so a naming phrase wins; with none, a single name will do
-    (`lone`; not once a name has been given). An empty list, or two names: the game must ask."""
-    named = []
-    for s, w in _WHO.items():
-        if any(re.search(p.format(w=w), text, re.I) for p in _NAMING):
-            named.append(s)
-    return named or (names_in(text) if lone and len(names_in(text)) == 1 else [])
+    (`lone`; not once a name has been given). `strong`: only a plain act of naming ("I accuse",
+    "the killer is"). An empty list, or two names: the game must ask."""
+    patterns = _STRONG if strong else _NAMING
+    named = [s for s, w in _WHO.items() if any(re.search(p.format(w=w), text, re.I) for p in patterns)]
+    return named or (names_in(text) if lone and not strong and len(names_in(text)) == 1 else [])
 
 
 def yes_no(text: str) -> str | None:
-    if _NO.search(text):
+    """A yes or a no only when it is the whole of what was said. "I am not sure", "Say it
+    again" and "Yes, and another thing" are none of them."""
+    if _NO.fullmatch(text):
         return "no"
-    return "yes" if _YES.search(text) else None
+    return "yes" if _YES.fullmatch(text) else None
 
 
 def reasoning_words(text: str) -> int:

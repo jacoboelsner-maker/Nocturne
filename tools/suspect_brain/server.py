@@ -420,7 +420,7 @@ class Handler(BaseHTTPRequestHandler):
         if url.path == "/bp/link":
             return bridge.link(engine, q.get("a", ""), q.get("b", ""))
         if url.path == "/bp/accuse/say":
-            return bridge.hear_accusation(engine, text, q.get("heard"))
+            return bridge.hear_accusation(engine, text, q.get("heard"), begin=q.get("open") == "1")
         if url.path == "/bp/accuse":
             if q.get("accused") not in case.SUSPECTS:
                 return bridge.line("refused", "name one of the three")
@@ -501,7 +501,8 @@ class Handler(BaseHTTPRequestHandler):
                                                                          body.get("attached") or [])))
             if self.path == "/accuse/say":
                 with engine.busy:
-                    r = engine.hear_accusation(str(body.get("text") or ""), body.get("heard"), body.get("attached") or [])
+                    r = engine.hear_accusation(str(body.get("text") or ""), body.get("heard"), body.get("attached") or [],
+                                               begin=body.get("open") is True)
                     if r["step"] == "verdict":
                         seen = verdict_for_the_game(r)
                         return self._json({"step": "verdict" if seen.get("ok") else "refused", "say": "", **seen})

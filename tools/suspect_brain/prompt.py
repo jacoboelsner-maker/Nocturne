@@ -177,8 +177,9 @@ def directive(suspect: str, state: GameState, beat: dict) -> str:
         body.append(f"Register, {register}: {v['states'][register]['voice']}")
     if kind != "crack" and st.composure != "calm":
         body.append(f"You are {st.composure}, and it shows ({s['tells_lying']}).")
-    if heard:
-        # How the line was said (spoken.py). Manner only: nothing here can open what the beat above did not.
+    if heard and kind != "crack":
+        # How the line was said (spoken.py). Manner only: nothing here can open what the beat above did
+        # not. An admission is played as written, however the evidence was put.
         body += spoken.direction(suspect, heard)
     for v in beat.get("nudge", []):
         # Pressed: skipped once already, or asked for by showing the very thing it is about.

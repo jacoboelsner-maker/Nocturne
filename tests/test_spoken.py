@@ -74,7 +74,29 @@ class WhatWasSaid(unittest.TestCase):
         tag = spoken.repair("you were in the study weren't you")
         self.assertEqual(tag, "you were in the study, weren't you?")
         self.assertTrue(voice.puts_as_fact(tag))
+        self.assertTrue(voice.puts_as_fact(spoken.repair("you were in the study weren't you?")))    # a mark and no comma
         self.assertTrue(voice.puts_as_fact(spoken.repair("you took the letter right")))
+        # A question word alone does not make a question: these are claims, and must be guarded as claims.
+        for claim in ("when the lights went out you crossed the terrace to the study doors",
+                      "which means you had a brandy with him",
+                      "when the lights were out you went to the study"):
+            self.assertTrue(spoken.repair(claim).endswith("."), claim)
+            self.assertTrue(voice.puts_as_fact(spoken.repair(claim)), claim)
+        for question in ("how long were you in the garden", "which card did you draw", "what did you drink tonight",
+                         "who is Duvall", "why", "did you turn right", "who killed him"):
+            self.assertTrue(spoken.repair(question).endswith("?"), question)
+        self.assertEqual(spoken.repair("did you turn right"), "did you turn right?")
+        self.assertEqual(spoken.repair("a quarter of eleven"), "a quarter to eleven.")
+        self.assertEqual(spoken.repair("you drew the vedova"), "you drew La Vedova.")
+
+    def test_a_spoken_claim_is_guarded_exactly_as_the_typed_one(self):
+        from tools.suspect_brain.providers.mock import LeakyMockProvider as Leaky
+        for suspect, said in (("enzo", "when the lights went out you crossed the terrace to the study doors"),
+                              ("lucia", "which means you had a brandy with him in the study")):
+            typed = Engine(Leaky()).resolve(suspect, said[0].upper() + said[1:] + ".")
+            heard = Engine(Leaky()).resolve(suspect, spoken.repair(said))
+            self.assertEqual((heard["touches"], heard["premise"]), (typed["touches"], typed["premise"]), said)
+            self.assertTrue(typed["touches"], said)
 
     def test_what_cannot_be_answered(self):
         ok = aloud()
@@ -82,7 +104,7 @@ class WhatWasSaid(unittest.TestCase):
         self.assertEqual(spoken.unheard("so um you", ok), "fragment")
         self.assertEqual(spoken.unheard("the study", aloud(partial=True)), "fragment")
         self.assertEqual(spoken.unheard("Where were you at dinner?", aloud(confidence=0.2)), "unclear")
-        for fine in ("Where were you at dinner?", "No.", "Yes", "Why?", "Lucia saw you."):
+        for fine in ("Where were you at dinner?", "No.", "Yes", "Why?", "Lucia saw you.", "And then?", "So?", "And you?", "I know."):
             self.assertIsNone(spoken.unheard(fine, ok), fine)
         self.assertIsNone(spoken.unheard("Where were you?", {"confidence": None, "partial": False}))
 
@@ -107,8 +129,12 @@ class WrittenLines(unittest.TestCase):
             for suspect in case.SUSPECTS:
                 note = spoken.TONE_PLAY[tone][suspect]
                 self.assertEqual([v for v in violations(suspect, state, note) if v["severity"] == "strict"], [], note)
-        for suspect in case.SUSPECTS:
-            self.assertIn(spoken.TONE_FACE["shouting"][suspect], voice.EMOTIONS)
+        for emotion in spoken.TONE_FACE["shouting"].values():
+            self.assertIn(emotion, voice.EMOTIONS)
+        # No tone may put on the face a suspect wears when caught.
+        for tone, faces in spoken.TONE_FACE.items():
+            for suspect, emotion in faces.items():
+                self.assertNotEqual(emotion, voice.VOICES[suspect]["states"]["caught"]["emotion"])
 
 
 class NotHeard(unittest.TestCase):
@@ -127,13 +153,38 @@ class NotHeard(unittest.TestCase):
         self.assertEqual(len(e.provider.requests), asked)            # the model was never called
 
     def test_an_unsure_line_never_breaks_a_suspect(self):
+        said = "Nico saw you coming out of the study"
         e = Engine(MockProvider())
         e.grant("T1")
+        self.assertEqual(e.resolve("lucia", said)["layer"]["id"], "L1")
         for note in (aloud(confidence=0.5), aloud(partial=True)):
-            r = e.say("lucia", "explain this", ["T1"], heard=note)
+            r = e.say("lucia", said, heard=note)
             self.assertEqual((r["beat"], r["layer"]), ("unheard", None))
         self.assertEqual(e.state.suspects["lucia"].unlocked, [])
-        self.assertEqual(e.say("lucia", "explain this", ["T1"], heard=aloud())["layer"], "L1")
+        self.assertEqual(e.say("lucia", said, heard=aloud())["layer"], "L1")
+
+    def test_that_rule_does_not_show_what_a_suspect_hides(self):
+        # The same unsure words get the same written line from someone they cannot break,
+        # and from Lucia once she has nothing left to break on them.
+        said = "Nico saw Lucia coming out of the study"
+        e = Engine(MockProvider())
+        e.grant("T1")
+        self.assertIsNone(e.resolve("enzo", said)["layer"])
+        self.assertEqual(e.say("enzo", said, heard=aloud(confidence=0.5))["beat"], "unheard")
+        e.say("lucia", "Nico saw you coming out of the study", heard=aloud())
+        self.assertEqual(e.say("lucia", "Nico saw you coming out of the study", heard=aloud(partial=True))["beat"], "unheard")
+
+    def test_an_entry_picked_by_hand_was_not_heard_and_goes_through(self):
+        e = Engine(MockProvider())
+        e.grant("T1")
+        self.assertEqual(e.say("lucia", "explain this", ["T1"], heard=aloud(confidence=0.5))["layer"], "L1")
+
+    def test_a_spoken_turn_with_no_words_and_an_unknown_note_is_a_silence(self):
+        e = Engine(MockProvider())
+        before = night(e)
+        r = e.say("lucia", "", heard="an-id-nobody-knows")
+        self.assertEqual((r["beat"], r["spoken"], r["void"]), ("unheard", "", True))
+        self.assertEqual((night(e), e.provider.requests), (before, []))
 
     def test_an_unsure_line_that_breaks_nothing_is_answered_and_the_suspect_is_told(self):
         e = Engine(MockProvider())
@@ -239,7 +290,9 @@ class Tone(unittest.TestCase):
     def test_a_written_beat_keeps_its_own_face(self):
         e = Engine(MockProvider())
         calm = next(x for x in e.turn("lucia", "Do you like the sea?", heard=aloud(tone="shouting")) if x["type"] == "beat")
-        self.assertEqual((calm["emotion"], calm["tone"], calm["tell"]), ("cold", "shouting", False))
+        self.assertEqual((calm["emotion"], calm["tone"], calm["tell"]), ("amused", "shouting", False))
+        loud = next(x for x in e.turn("nico", "Do you like the sea?", heard=aloud(tone="shouting")) if x["type"] == "beat")
+        self.assertEqual(loud["emotion"], "angry")
         sore = next(x for x in e.turn("lucia", "Did you see Arturo after dinner?", heard=aloud(tone="shouting")) if x["type"] == "beat")
         typed = next(x for x in Engine(MockProvider()).turn("lucia", "Did you see Arturo after dinner?") if x["type"] == "beat")
         self.assertTrue(sore["tell"])
@@ -273,6 +326,23 @@ class CutIn(unittest.TestCase):
         said = e.provider.requests[-1]["messages"]
         self.assertEqual(said[-2]["content"], sentences(whole)[0])
         self.assertIn(spoken.CUT_IN["lucia"], said[-1]["content"])
+
+    def test_cutting_into_a_written_line_trims_nothing(self):
+        e = Engine(MockProvider())
+        e.say("lucia", "Where were you when the lights went out?")
+        whole = e.state.suspects["lucia"].history[-1]["reply"]
+        e.say("lucia", "mumble", heard=aloud(confidence=0.1))            # she asks for it again, from the page
+        e.say("lucia", "do you like the sea", heard=aloud(interrupted=True, heard_chars=4))
+        self.assertEqual(e.state.suspects["lucia"].history[0]["reply"], whole)
+
+    def test_an_admission_is_played_as_written_however_the_evidence_was_put(self):
+        e = Engine(MockProvider())
+        e.grant("T1")
+        e.say("lucia", "Explain this.", ["T1"], heard=aloud(tone="shouting", interrupted=True))
+        said = e.provider.requests[-1]["messages"][-1]["content"]
+        self.assertIn("beat=crack", said)
+        self.assertNotIn(spoken.TONE_PLAY["shouting"]["lucia"], said)
+        self.assertNotIn(spoken.CUT_IN["lucia"], said)
 
     def test_an_admission_is_never_cut_out_of_the_record(self):
         e = Engine(MockProvider())
@@ -323,7 +393,7 @@ class Accusation(unittest.TestCase):
         self.assertEqual(e.state.accusations, [])
         self.assertIsNone(e.pending_accusation)
         r = e.hear_accusation("It was Nico. " + TRUTH, aloud())
-        r = e.hear_accusation("I accuse Enzo", aloud())                     # said again, a new name replaces it
+        r = e.hear_accusation("I accuse Enzo", aloud())                     # a plain act of naming replaces it
         self.assertEqual((r["step"], r["accused"]), ("confirm", "enzo"))
 
     def test_no_name_two_names_and_noise(self):
@@ -340,7 +410,7 @@ class Accusation(unittest.TestCase):
         self.assertEqual(e.hear_accusation("I do", aloud())["step"], "who")
         e.hear_accusation("I accuse Lucia", aloud())
         r = e.hear_accusation("yes", aloud())
-        self.assertEqual((r["step"], r["text"]), ("why", "I accuse Lucia."))        # a name and no reasons: not ready
+        self.assertEqual((r["step"], r["text"]), ("why", "I accuse Lucia"))        # a name and no reasons: not ready
         self.assertEqual(e.state.accusations, [])
 
     def test_the_second_time_says_it_is_the_last(self):
@@ -351,6 +421,69 @@ class Accusation(unittest.TestCase):
         self.assertEqual(e.hear_accusation("yes", aloud())["outcome"], "not_enough")
         self.assertEqual(e.hear_accusation(thin, aloud())["say"], spoken.ui("accuse.spoken.confirm_last", name="Enzo Rinaldi"))
 
+    def test_only_a_whole_clear_yes_counts(self):
+        e = self.ready()
+        e.hear_accusation("I accuse Enzo Rinaldi. " + TRUTH, aloud())
+        for not_a_yes in ("Say it again", "I am not sure", "I am not ready", "I will not", "Certain? No.",
+                          "I do think the cufflink also matters", "Yes, and another thing, the lighter"):
+            r = e.hear_accusation(not_a_yes, aloud())
+            self.assertIn(r["step"], ("confirm", "again"), not_a_yes)
+            self.assertEqual(e.state.accusations, [], not_a_yes)
+        for unsure in (aloud(confidence=0.5), aloud(partial=True)):
+            self.assertEqual(e.hear_accusation("yes I do", unsure)["step"], "again")
+        self.assertEqual(e.state.accusations, [])
+        self.assertEqual(e.hear_accusation("Yes, I do.", aloud())["step"], "verdict")
+
+    def test_a_half_said_accusation_does_not_outlive_what_comes_next(self):
+        for then in (lambda e: e.say("lucia", "Do you like the sea?"), lambda e: e.observe("C01"),
+                     lambda e: e.link("E1", "C16"), lambda e: setattr(e, "state", GameState.from_dict(e.state.to_dict() | {"token": "0badf00d"}))):
+            e = self.ready()
+            self.assertEqual(e.hear_accusation("I accuse Lucia. " + TRUTH, aloud())["step"], "confirm")
+            then(e)
+            self.assertEqual(e.hear_accusation("yes", aloud())["step"], "who")
+            self.assertEqual(e.state.accusations, [])
+        e = self.ready()
+        e.hear_accusation("I accuse Lucia. " + TRUTH, aloud())
+        r = e.hear_accusation("I accuse Enzo", aloud(), begin=True)          # the accusation was opened afresh
+        self.assertEqual((r["step"], r["text"]), ("why", "I accuse Enzo"))
+
+    def test_a_name_in_the_reasoning_does_not_change_who_is_accused(self):
+        for reasoning in ("Lucia saw him at the ashtray by the lemon walk with his lighter",
+                          "It was Lucia who saw him at the ashtray",
+                          "The boy heard him strangled through the wall",
+                          "Lucia never killed anyone and neither did Nico"):
+            e = self.ready()
+            e.hear_accusation("I accuse Enzo Rinaldi", aloud())
+            r = e.hear_accusation(reasoning + ". " + TRUTH, aloud())
+            self.assertEqual((r["step"], r["accused"]), ("confirm", "enzo"), reasoning)
+        e = self.ready()
+        e.hear_accusation("I accuse Enzo Rinaldi", aloud())
+        self.assertEqual(e.hear_accusation("Nico killed him for the letter " + TRUTH, aloud())["step"], "who")   # asked, not swapped
+        self.assertEqual(e.hear_accusation("I accuse Enzo", aloud())["accused"], "enzo")
+
+    def test_said_in_breaths_it_is_judged_like_the_typed_one(self):
+        e = self.ready()
+        e.hear_accusation("I accuse Enzo Rinaldi", aloud())
+        for breath in ("when the lights went out he crossed the terrace", "to the study doors and Lucia saw him",
+                       "come out by the lemon walk ashtray with his lighter"):
+            r = e.hear_accusation(breath, aloud())
+        self.assertNotIn("?", r["text"])
+        self.assertEqual(r["text"].count("."), 0)
+        e.hear_accusation(prepared.HOW + " " + prepared.WHY, aloud())
+        self.assertEqual(e.hear_accusation("I do", aloud())["outcome"], "truth")
+
+    def test_not_yet_to_nothing_leaves_nothing_and_a_refusal_keeps_what_was_said(self):
+        e = self.ready()
+        self.assertEqual(e.hear_accusation("not yet", aloud())["step"], "dropped")
+        self.assertIsNone(e.pending_accusation)
+        e.hear_accusation("I accuse Enzo Rinaldi. " + TRUTH, aloud())
+        e.judge = type("Down", (), {"stream": lambda self, request: (_ for _ in ()).throw(TimeoutError("no judge"))})()
+        r = e.hear_accusation("yes", aloud())
+        if r["step"] == "refused":                                  # not counted: it need not be said again
+            self.assertEqual((e.state.accusations, e.pending_accusation["ready"]), ([], True))
+        else:
+            self.assertEqual(len(e.state.accusations), 1)
+
     def test_who_is_named(self):
         for text, who in (("I accuse you, Enzo Rinaldi", ["enzo"]), ("the killer is the widow", ["lucia"]),
                           ("Nico Serra strangled him", ["nico"]), ("it was his partner", ["enzo"]),
@@ -358,7 +491,8 @@ class Accusation(unittest.TestCase):
                           ("nobody did it", [])):
             self.assertEqual(spoken.accused_in(text), who, text)
         self.assertEqual(spoken.accused_in("Lucia saw him at the ashtray", lone=False), [])
-        for text, answer in (("Yes.", "yes"), ("I do", "yes"), ("not yet", "no"), ("No, wait", "no"), ("He burned it", None)):
+        for text, answer in (("Yes.", "yes"), ("I do", "yes"), ("not yet", "no"), ("No, wait", "no"), ("He burned it", None),
+                             ("No, it was Enzo", None), ("No one else had the cufflinks", None), ("I am not sure", None)):
             self.assertEqual(spoken.yes_no(text), answer)
 
     def test_every_line_the_flow_shows_is_written(self):

@@ -147,13 +147,13 @@ Two choices per service. Prices are US dollars per million tokens, read on 2026-
 
 | Service | Model | Typical (150 exchanges) | Heavy (400 exchanges) | Typical if the cache never helps |
 |---|---|---|---|---|
-| Claude | Claude Opus 5.5 (best) | $1.76 | $4.82 | $3.92 |
+| Claude | Claude Opus 5.5 (best) | $1.75 | $4.81 | $3.92 |
 | Claude | Claude Haiku 5.5 (fast) | $0.04 | $0.10 | $0.09 |
 | OpenAI | GPT-6.2 Sol (best) | $0.88 | $2.41 | $1.96 |
 | OpenAI | GPT-6 Luna (fast) | $0.04 | $0.10 | $0.09 |
 | Grok | Grok 4.7 (best) | $0.90 | $2.50 | $1.82 |
 | Grok | Grok 4.20 (quick) (fast) | $0.39 | $1.10 | $1.03 |
-| Gemini | Gemini 3.5 Flash (best) | $0.70 | $1.92 | $1.53 |
+| Gemini | Gemini 3.5 Flash (best) | $0.70 | $1.92 | $1.52 |
 | Gemini | Gemini 3.5 Flash-Lite (fast) | $0.11 | $0.30 | $0.27 |
 
 How to read it:

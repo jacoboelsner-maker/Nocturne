@@ -68,6 +68,9 @@ class Engine:
         # The accusation as it is being said aloud, until it is confirmed (hear_accusation). Never saved:
         # a night that is closed and opened again starts the accusation over.
         self.pending_accusation = None
+        # What each suspect last said aloud: "turn" (the last line of their transcript) or "page" (a
+        # written line that is not in it). Being cut off trims only the first.
+        self.last_voiced: dict = {}
 
     def _changed(self) -> None:
         if self.on_change is not None:
@@ -203,6 +206,8 @@ class Engine:
         else:
             st.again_i += 1
             said = speech.line(suspect, reason, st.again_i - 1)
+        if said:
+            self.last_voiced[suspect] = "page"
         register = voice.state_for(st.composure, {})
         v = voice.VOICES[suspect]["states"][register]
         emotion = v["emotion"] if reason in ("silence", "breath") else "puzzled"
@@ -221,7 +226,14 @@ class Engine:
         t0 = time.perf_counter()
         sheet, st = case.SUSPECTS[suspect], self.state.suspects[suspect]
         text = clean_player_text(text if isinstance(text, str) else "")
+        self.pending_accusation = None          # an accusation left half said is over once the talk goes on
+        note_id = isinstance(heard, str) and bool(heard)
         heard = speech.read(heard)              # None: the line was typed, and nothing below applies
+        if note_id and not heard and not text:
+            # The game sent a spoken turn with no words and a note nobody knows (no recogniser in this
+            # build): a silence, never a question for the model.
+            yield from self._from_the_page(suspect, "breath", t0)
+            return
         if heard:
             if not text and heard["silence_ms"] is not None:
                 yield from self._from_the_page(suspect, "silence" if heard["silence_ms"] >= speech.SILENCE_MS else "breath", t0)
@@ -229,12 +241,18 @@ class Engine:
             text = speech.repair(text)
         beat = self.resolve(suspect, text, present)
         if heard:
-            # A line the recogniser was unsure of never breaks a suspect: that cannot be taken back.
-            reason = speech.unheard(text, heard) or ("unclear" if beat["layer"] and speech.unsure(heard) else None)
+            # Nothing that cannot be taken back hangs on words that may have been mis-heard. So an unsure
+            # line that puts a notebook entry to the suspect by its words is asked for again, whether or
+            # not it would break them: the rule must not show what they hide. An entry picked from the
+            # notebook by hand was not heard at all, and goes through.
+            clicked = [i for i in present if isinstance(i, str)] if isinstance(present, (list, tuple)) else []
+            by_words = set(beat["presented"]) - set(clicked)
+            reason = speech.unheard(text, heard) or ("unclear" if by_words and speech.unsure(heard) else None)
             if reason:
                 yield from self._from_the_page(suspect, reason, t0)
                 return
-            if heard["interrupted"] and st.history and st.history[-1].get("beat") != "crack":
+            if (heard["interrupted"] and st.history and st.history[-1].get("beat") != "crack"
+                    and self.last_voiced.get(suspect) != "page"):       # a written line is not in the transcript
                 # The suspect's memory of their own last line is what the detective let them say.
                 last = st.history[-1]
                 cut = speech.trim(last["reply"], heard["heard_chars"])
@@ -242,6 +260,7 @@ class Engine:
                     last.update(reply=cut, cut=True)
             beat["heard"] = heard
         st.quiet_n = 0                          # the detective spoke: a later silence starts again
+        self.last_voiced[suspect] = "turn"
         before = copy.deepcopy(st)      # so a turn the AI service never answered can be taken back
         unlocked_before = list(st.unlocked)
         self._apply(suspect, beat)
@@ -275,7 +294,7 @@ class Engine:
                               fixed=asked_fixed,
                               hidden=[l["premise"] for l in sheet["layers"] if beat["touches"]
                                       and l["id"] not in st.unlocked and l.get("premise")])
-        first_ms, error, problem, heard = None, None, None, False
+        first_ms, error, problem, answered = None, None, None, False
 
         def speak(sentence):
             nonlocal first_ms
@@ -285,7 +304,7 @@ class Engine:
 
         try:
             for chunk in self.provider.stream(request):
-                heard = True
+                answered = True
                 for s in stream.feed(chunk):
                     yield speak(s)
                 if stream.tripped:
@@ -300,7 +319,7 @@ class Engine:
         # The service cannot answer until the player changes something (no key, bad key, no
         # credit, no connection) and it never began to answer: the turn did not happen. Nothing is
         # spoken or learned, and the same question can be asked again once it is fixed.
-        if problem is not None and problem.setup and not heard:
+        if problem is not None and problem.setup and not answered:
             st.__dict__.update(before.__dict__)     # in place: others hold this object
             yield {"type": "problem", **problem.to_dict()}
             yield {"type": "done", "beat": beat["beat"], "layer": None, "spoken": "", "raw": "",
@@ -369,8 +388,8 @@ class Engine:
             for v in sheet["volunteer"]:
                 if not self.state.when(v.get("when"), suspect):
                     continue
-                heard = not tripped and not error and (v["item"] in tags["clues"] or all(rx(p).search(spoken) for p in v["detect"]))
-                if v["item"] in forced or heard:
+                told = not tripped and not error and (v["item"] in tags["clues"] or all(rx(p).search(spoken) for p in v["detect"]))
+                if v["item"] in forced or told:
                     st.nudged.pop(v["item"], None)
                     new += [(i, spoken) for i in [v["item"]] + v.get("also", [])]
         for item_id, quote in new:
@@ -403,6 +422,7 @@ class Engine:
     # ------------------------------------------------- gather and connect
     def observe(self, item_id: str) -> dict:
         """The player looks at something in the villa."""
+        self.pending_accusation = None
         rule = case.OBSERVE.get(item_id) if isinstance(item_id, str) else None
         if rule is None:
             return {"ok": False, "why": "not something to look at"}
@@ -425,6 +445,7 @@ class Engine:
         """The player connects two notebook lines. A good connection writes a new
         line in the notebook: a contradiction to confront someone with, or a
         deduction. A wrong one costs nothing and says nothing."""
+        self.pending_accusation = None
         if not (isinstance(a, str) and isinstance(b, str)) or a == b or not (self.state.has(a) and self.state.has(b)):
             return {"ok": False, "why": "both must be in the notebook"}
         for l in case.LINKS:
@@ -448,58 +469,72 @@ class Engine:
             self._changed()
         return verdict
 
-    def hear_accusation(self, text: str, heard=None, attached=()) -> dict:
+    def hear_accusation(self, text: str, heard=None, attached=(), begin: bool = False) -> dict:
         """The accusation, said aloud. One call per thing the detective says; the answer's `step`
         tells the game what to show, and `say` is the line to show (data/story/ui_text.json):
 
-            again    it was not caught; nothing changed
+            again    it was not caught, or a yes was not heard clearly; nothing changed
             who      no one name could be made out
             why      a name, but not yet the how, when and why
             confirm  the name and the words as heard, read back: "yes" makes it count
             dropped  the detective said "not yet"; nothing was said in front of anyone
-                     (the game sends "Not yet" itself when the player leaves the accusation)
             verdict  it was said: the fields of `accuse` follow
             refused  `accuse` would not take it (too short, the night is over): `why`
 
-        Nothing counts until a "yes" to `confirm`, because an accusation cannot be taken back
-        and a name is easy to mis-hear. The detective may speak in several breaths: the words
-        add up until then. Who is accused is still one plain name, never the judge's reading."""
+        Nothing counts until a clear "yes" to `confirm`, and a yes is only a yes when it is the
+        whole of what was said: an accusation cannot be taken back and a name is easy to mis-hear.
+        The detective may speak in several breaths: the words add up until then. Who is accused is
+        still one plain name, never the judge's reading. `begin`: the game has just opened the
+        accusation, so anything left from before is thrown away. A half-said accusation is also
+        over as soon as the detective does anything else, or another night is opened."""
         if self.state.case_closed:
             return {"step": "refused", "why": "the case is closed", "say": ""}
-        note = speech.read(heard) or {"confidence": None, "partial": False}
-        text = speech.repair(accusation.clean(text if isinstance(text, str) else ""))
         pending = self.pending_accusation
+        if begin or (pending and pending["night"] != self.state.token):
+            pending = self.pending_accusation = None
+        note = speech.read(heard) or {"confidence": None, "partial": False}
+        # No end marks are guessed here: the judge reads a question as a question, and a claim made in
+        # two breaths is still one sentence.
+        text = speech.repair(accusation.clean(text if isinstance(text, str) else ""), marks=False)
         if speech.unheard(text, note):
             return {"step": "again", "say": speech.ui("accuse.spoken.again"), **self._pending_view()}
-        if pending and pending["ready"]:
-            answer = speech.yes_no(text)
-            if answer == "yes":
-                self.pending_accusation = None
-                verdict = self.accuse(pending["accused"], pending["text"], attached)
-                return {"step": "verdict" if verdict.get("ok") else "refused", "say": "", **verdict}
-            if answer == "no":
-                self.pending_accusation = None
-                return {"step": "dropped", "say": speech.ui("accuse.spoken.dropped")}
         answer = speech.yes_no(text)
-        if answer == "no" and pending:
+        if answer == "no":
             self.pending_accusation = None
             return {"step": "dropped", "say": speech.ui("accuse.spoken.dropped")}
-        pending = pending or {"accused": None, "text": "", "ready": False}
-        # A name inside the reasoning ("Lucia saw him") does not replace the one already given.
-        named = speech.accused_in(text, lone=pending["accused"] is None)
-        if len(named) > 1:
-            pending.update(accused=None, ready=False)
-        elif named:
-            pending["accused"] = named[0]
-        if not (answer == "yes" and len(text.split()) <= 3):        # a bare "I do" is not part of the reasoning
-            pending["text"] = (pending["text"] + " " + text).strip()[-accusation.MAX_CHARS:]
+        if answer == "yes":
+            if not (pending and pending["ready"]):          # a yes to nothing
+                step = "who" if not (pending and pending["accused"]) else "why"
+                name = speech.name_of(pending["accused"]) if step == "why" else ""
+                return {"step": step, "say": speech.ui("accuse.spoken." + step, name=name), **self._pending_view()}
+            if speech.unsure(note):
+                return {"step": "again", "say": speech.ui("accuse.spoken.again"), **self._pending_view()}
+            verdict = self.accuse(pending["accused"], pending["text"], pending["attached"] or attached)
+            if not verdict.get("ok") or (verdict.get("judge_error") and verdict.get("judged_by") == "rules"):
+                self.pending_accusation = pending           # nothing was counted: it need not be said again
+                return {"step": "refused", "say": "", **verdict}
+            return {"step": "verdict", "say": "", **verdict}
+        pending = pending or {"accused": None, "text": "", "ready": False, "attached": [], "night": self.state.token}
+        if attached:
+            pending["attached"] = list(attached)
+        if pending["accused"] is None:
+            named = speech.accused_in(text)
+            pending["accused"] = named[0] if len(named) == 1 else None
+        else:
+            # A name inside the reasoning ("Lucia saw him") does not replace the one already given. Only a
+            # plain act of naming does; anything that merely sounds like a second name is asked about.
+            strong, loose = speech.accused_in(text, strong=True), speech.accused_in(text, lone=False)
+            if len(strong) == 1:
+                pending["accused"] = strong[0]
+            elif strong or any(n != pending["accused"] for n in loose):
+                pending["accused"] = None
+        pending["text"] = (pending["text"] + " " + text).strip()[-accusation.MAX_CHARS:]
+        pending["ready"] = False
         self.pending_accusation = pending
         if not pending["accused"]:
-            pending["ready"] = False
             return {"step": "who", "say": speech.ui("accuse.spoken.who"), **self._pending_view()}
         name = speech.name_of(pending["accused"])
         if speech.reasoning_words(pending["text"]) < speech.WHY_WORDS:
-            pending["ready"] = False
             return {"step": "why", "say": speech.ui("accuse.spoken.why", name=name), **self._pending_view()}
         pending["ready"] = True
         last = bool(self.state.accusations)
@@ -513,6 +548,7 @@ class Engine:
     def silence(self) -> dict:
         """Dawn, and the player will not name anyone: the night ends as "Not enough"."""
         before = len(self.state.accusations)
+        self.pending_accusation = None
         verdict = accusation.silence(self.state)
         if len(self.state.accusations) != before:       # the night is over: its save goes (saves.py)
             self._changed()

@@ -18,9 +18,9 @@ by asking again every moment or so, which lets words appear as they arrive.
             problem <kind> <action> <title> <message>
          (&heard=<id> when the words were spoken: the recogniser's note on how, tools/suspect_brain/spoken.py.
           An empty body with a note that carries a silence is the detective saying nothing.)
-    POST /bp/accuse/say?game=g1[&heard=<id>]    body: what the detective said, aloud, toward an accusation
+    POST /bp/accuse/say?game=g1[&heard=<id>][&open=1]    body: what the detective said, aloud, toward an accusation
          -> "accuse <step> <accused id> <name> <line to show> <the words so far>", step one of
-            again, who, why, confirm, dropped; after a spoken yes to confirm, the verdict line of /bp/accuse
+            again, who, why, confirm, dropped; &open=1 on the first call after the accusation is opened; after a spoken yes to confirm, the verdict line of /bp/accuse
     POST /bp/observe?game=g1&item=C01           the player examined something
          -> one "note <id> <title> <text>" line per new notebook entry, or "none"
     GET  /bp/notebook?game=g1
@@ -205,11 +205,11 @@ def accuse(engine, accused: str, text: str) -> str:
     return line("verdict", r.get("outcome"), title, text, 1 if r.get("can_retry") else 0)
 
 
-def hear_accusation(engine, text: str, heard=None) -> str:
+def hear_accusation(engine, text: str, heard=None, begin: bool = False) -> str:
     """The accusation said aloud, one breath at a time (Engine.hear_accusation):
     accuse<t>step<t>accused id<t>name<t>line to show<t>the words as heard, for again, who, why, confirm
     and dropped; once it is confirmed, the same answer as `accuse` above."""
-    r = engine.hear_accusation(text, heard)
+    r = engine.hear_accusation(text, heard, begin=begin)
     if r["step"] == "refused":
         return line("refused", r.get("why", ""))
     if r["step"] == "verdict":
