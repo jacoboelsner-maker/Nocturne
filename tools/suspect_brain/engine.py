@@ -235,7 +235,9 @@ class Engine:
         sheet, st = case.SUSPECTS[suspect], self.state.suspects[suspect]
         text = clean_player_text(text if isinstance(text, str) else "")
         self.pending_accusation = None          # an accusation left half said is over once the talk goes on
-        note_id = isinstance(heard, str) and bool(heard)
+        if isinstance(heard, str):
+            heard = speech.take(heard)
+        note_id = isinstance(heard, dict) and heard.get("source") == "unknown"
         heard = speech.read(heard)              # None: the line was typed, and nothing below applies
         if note_id and not heard and not text:
             # The game sent a spoken turn with no words and a note nobody knows (no recogniser in this

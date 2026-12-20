@@ -207,7 +207,8 @@ class Handler(brain.Handler):
             for old in list(TURNS)[:-KEEP_TURNS]:
                 if TURNS[old].done:
                     del TURNS[old]
-        turn.start(p.turn(suspect, text, present, turn_id=turn.id, heard=body.get("heard")))
+        from tools.suspect_brain import spoken
+        turn.start(p.turn(suspect, text, present, turn_id=turn.id, heard=spoken.take(body.get("heard"))))
         first = turn.since(0, 2000)             # the beat: rules only, a few milliseconds
         if self.path == "/talk":
             return self._json(first)

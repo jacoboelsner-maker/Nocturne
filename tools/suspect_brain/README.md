@@ -83,7 +83,7 @@ notebook events, reveal events, done (timings)
 
 ## Spoken play
 
-The detective can speak instead of type (DECISIONS.md D44). The recogniser is `tools/suspect_ear`; it hands a turn the words and a note on how they were said:
+The detective can speak instead of type (DECISIONS.md D45). The recogniser is `tools/suspect_ear`; it hands a turn the words and a note on how they were said:
 
     engine.turn("lucia", "where were you at 10:45", heard={"source": "voice", "confidence": 0.8, "tone": "pressing"})
 

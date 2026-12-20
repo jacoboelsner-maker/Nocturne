@@ -1,4 +1,4 @@
-"""Spoken play: the detective talks to the suspects through a headset (DECISIONS.md D44).
+"""Spoken play: the detective talks to the suspects through a headset (DECISIONS.md D45).
 
 The recogniser lives in tools/suspect_ear (another package). It hands the engine the
 words it heard and a small note about how they were said:
@@ -49,15 +49,29 @@ SILENCE_MS = 6000       # a shorter silence is only a breath
 SILENCE_LINES = 3       # after this many unanswered silences in a row, the suspect waits too
 
 
+UNKNOWN = {"source": "unknown"}     # a note id nobody knows: the line counts as typed, but it was meant as speech
+
+
+def take(heard):
+    """For the doors: turn the id the game sent into the recogniser's note, before the night's lock
+    is taken (the recogniser has a lock of its own). A note that is already a dict passes through."""
+    if not isinstance(heard, str):
+        return heard
+    if not heard:
+        return None
+    try:
+        from tools import suspect_ear
+        note = suspect_ear.take(heard)
+    except Exception:                   # no recogniser in this build
+        note = None
+    return note if isinstance(note, dict) else dict(UNKNOWN)
+
+
 def read(heard) -> dict | None:
     """The note as the engine uses it, or None when the line was typed. Anything from
     outside is cleaned: unknown fields dropped, numbers clamped, a bad tone is calm."""
     if isinstance(heard, str):              # the game can only send an id (Blueprints build no JSON)
-        try:
-            from tools import suspect_ear
-            heard = suspect_ear.take(heard)
-        except Exception:                   # no recogniser in this build, or it did not know the id
-            heard = None
+        heard = take(heard)
     if not isinstance(heard, dict) or heard.get("source") != "voice":
         return None
 

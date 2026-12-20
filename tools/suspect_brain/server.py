@@ -59,7 +59,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from . import Engine, atmosphere, bridge, bridge_ui, case_data as case, clock
+from . import Engine, atmosphere, bridge, bridge_ui, case_data as case, clock, spoken
 from .settings import Settings
 from .achievements import Achievements
 from .hints import Hints
@@ -394,10 +394,12 @@ class Handler(BaseHTTPRequestHandler):
                 if clock.last_call(game(q.get("game", "default"), make=False).state):
                     return self._text(LAST_CALL, 409)       # six o'clock: no more questions (clock.py)
                 turn_id = bridge.start_turn(game(q.get("game", "default")), q["suspect"], text, present,
-                                            heard=q.get("heard"))
+                                            heard=spoken.take(q.get("heard")))
                 return self._text(turn_id) if turn_id else self._text("a turn is still running", 409)
             if url.path in BP_CHANGES:
                 engine = game(q.get("game", "default"))
+                if "heard" in q:                    # before the night's lock: the recogniser has its own
+                    q["heard"] = spoken.take(q["heard"])
                 with engine.busy:
                     # six o'clock: only the accusation is left (clock.py). A look or a connection would be free
                     # and without end, since nothing can carry the clock further.
@@ -506,6 +508,7 @@ class Handler(BaseHTTPRequestHandler):
                     return self._json(verdict_for_the_game(engine.accuse(body["accused"], str(body.get("text") or ""),
                                                                          body.get("attached") or [])))
             if self.path == "/accuse/say":
+                body["heard"] = spoken.take(body.get("heard"))
                 with engine.busy:
                     r = engine.hear_accusation(str(body.get("text") or ""), body.get("heard"), body.get("attached") or [],
                                                begin=body.get("open") is True)
@@ -529,11 +532,12 @@ class Handler(BaseHTTPRequestHandler):
             return self._json({"error": "bad request: " + fault_kind(f"{type(e).__name__}: {e}")}, 400)
         if clock.last_call(engine.state):
             return self._json({"error": LAST_CALL}, 409)    # six o'clock: no more questions (clock.py)
+        heard = spoken.take(body.get("heard"))      # before the night's lock: the recogniser has its own
         self.send_response(200)
         self.send_header("Content-Type", "application/x-ndjson; charset=utf-8")
         self.end_headers()
         with engine.busy:                   # one turn at a time in a night
-            for event in engine.turn(body["suspect"], str(body.get("text", "")), present, heard=body.get("heard")):
+            for event in engine.turn(body["suspect"], str(body.get("text", "")), present, heard=heard):
                 self.wfile.write((json.dumps(for_the_game(event), ensure_ascii=False) + "\n").encode())
                 self.wfile.flush()
 

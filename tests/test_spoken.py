@@ -1,4 +1,4 @@
-"""Spoken play (tools/suspect_brain/spoken.py, DECISIONS.md D44): the detective talks through a
+"""Spoken play (tools/suspect_brain/spoken.py, DECISIONS.md D45): the detective talks through a
 headset. Stand-in models only: this proves the rules, not how a real model sounds. SPOILERS.
 
     python -m unittest tests.test_spoken -v
