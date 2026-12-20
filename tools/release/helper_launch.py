@@ -156,6 +156,9 @@ def main(argv=None) -> int:
     # The log opens first: with no window, it is the only place a mistake on the command line can show.
     log = next((argv[i + 1] for i, a in enumerate(argv[:-1]) if a == "--log"), None)
     open_log(log_path(log))
+    # REMOVE BEFORE RELEASE: the frame record (tools/suspect_brain/frames.py) is on by default while the stutter
+    # Jacob saw is being measured, so every play writes %APPDATA%\\Nocturne\\frames.csv. NOCTURNE_FRAME_LOG=0 turns it off.
+    os.environ.setdefault("NOCTURNE_FRAME_LOG", "1")
     say(f"launcher: Python {sys.version.split()[0]} at {sys.executable}")
     say("looks for code in: " + " | ".join(sys.path))
     # No -h: every switch the launcher does not know belongs to the game.
