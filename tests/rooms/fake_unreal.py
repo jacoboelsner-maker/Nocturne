@@ -9,6 +9,10 @@ import math, os, tempfile
 from unittest.mock import MagicMock
 
 
+import runpy
+SHAPES = runpy.run_path(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'tools', 'unreal', 'prop_shapes.py'))
+
+
 class Vector(object):
     def __init__(self, x=0.0, y=0.0, z=0.0):
         self.x, self.y, self.z = float(x), float(y), float(z)
@@ -32,6 +36,7 @@ class Name(str):
 
 
 class FakeMesh(object):
+    sized = False                              # True when extent and origin are the mesh's real shape
     def __init__(self, path, extent=(50.0, 50.0, 50.0), origin=(0.0, 0.0, 0.0)):
         self.path, self.extent, self.origin = path, extent, origin
 
@@ -182,7 +187,16 @@ class FakeActor(object):
         sx, sy, sz = self.scale.x * 100, self.scale.y * 100, self.scale.z * 100
         r = math.radians(self.rot.yaw)
         c, s = math.cos(r), math.sin(r)
-        if name.endswith('SM_Cube'):
+        if getattr(self.obj, 'sized', False):          # a mesh whose real shape is known (tools/unreal/prop_shapes.py)
+            (ex, ey, ez), (ox, oy, oz) = self.obj.extent, self.obj.origin
+            ex, ey, ox, oy = ex * self.scale.x, ey * self.scale.y, ox * self.scale.x, oy * self.scale.y
+            pts = [(ox - ex, oy - ey), (ox + ex, oy - ey), (ox + ex, oy + ey), (ox - ex, oy + ey)]
+            z0, z1 = self.loc.z + (oz - ez) * self.scale.z, self.loc.z + (oz + ez) * self.scale.z
+            if abs(self.rot.pitch) == 90:              # a knob laid on its side: its height runs along x
+                d = (oz + ez) * self.scale.z
+                pts = [(0, -ey), (d, -ey), (d, ey), (0, ey)] if self.rot.pitch < 0 else [(-d, -ey), (0, -ey), (0, ey), (-d, ey)]
+                z0, z1 = self.loc.z - ex, self.loc.z + ex
+        elif name.endswith('SM_Cube'):
             pts = [(0, 0), (sx, 0), (sx, sy), (0, sy)]
             z0, z1 = self.loc.z, self.loc.z + sz
         else:
@@ -402,6 +416,12 @@ def make(world):
             return None
         if path.endswith('NS_Candle_Flame_01'):
             return FakeMesh(path, (2, 2, 5))
+        b = SHAPES['bounds'](path.split('/')[-1]) if path.startswith('/Game/Nocturne/Props/') else None
+        if b:
+            lo, hi = b
+            m = FakeMesh(path, tuple((hi[i] - lo[i]) / 2.0 for i in range(3)), tuple((hi[i] + lo[i]) / 2.0 for i in range(3)))
+            m.sized = True
+            return m
         return FakeMesh(path)
 
     u.load_asset = load_asset
@@ -427,7 +447,8 @@ def make(world):
 
         @staticmethod
         def save_asset(p):
-            pass
+            if p.startswith('/Game/Nocturne/Props/'):          # create_prop_meshes.py: the mesh it made now exists
+                world.created.add(p)
 
         @staticmethod
         def save_loaded_asset(a):
