@@ -161,7 +161,7 @@ A dated log of every work session.
 - Reviewer's notes left for the first real run (B-5): the editor may be throttled in the background; the tests assume Lvl_Parlor is open; the window picture is a screen copy.
 - Process note: the branch name was set by the thread, not `task/<id>`, and one branch carries five tasks.
 
-## 2026-12-20 - Free sound and music (cloud thread, M3-09)
+## 2026-12-20 - Free sound and music (cloud thread, M3-13)
 - ElevenLabs and Suno are not connected and there is no budget, so AUDIO_M3's plan was filled from free sources: 26 slots from Freesound recordings (CC0 or CC BY, each page opened and its licence read), listed with links, licences, levels and cut notes in `tools/unreal/audio_manifest.json` and, for people, `docs/AUDIO_MAP.md`. Credits are in `docs/CREDITS.md`.
 - Music: no free period track could be verified to the file, so the studio wrote its own. `tools/audio/render_music.py` plays three cues ("Salone, 23:10", an accusation bed, a dawn cue) and twelve stingers (reveal, lie, connection, notebook, accusation, verdict) on a CC0 orchestral sample library (VSCO 2 CE). Files are in `art/audio/original/` (5.8 MB).
 - `tools/unreal/import_audio.py` downloads the free previews, imports everything, and builds the sound classes, three mixes (interview ducking rides on the voice class) and falloff presets. `place_audio.py` now rebuilds only its own two emitters.
