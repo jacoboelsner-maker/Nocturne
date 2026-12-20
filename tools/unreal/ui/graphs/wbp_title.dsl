@@ -1,6 +1,6 @@
 ; WBP_Title: the title screen. Write onto /Game/Nocturne/UI/WBP_Title after build_ui.py.
 ; Variables (added by build_ui.py): Request (HttpRequestProxyObject), bReady (Boolean).
-; Begin puts the title away; with no AI key saved it then opens the key screen (docs/AI_KEY_SETUP.md section 1).
+; Begin puts the title away and never opens the key screen: that is the "AI service" button and F2 only.
 
 (event `self.Construct`
   (`self.RefreshAi`))
@@ -28,10 +28,7 @@
   (bind pc (`UserWidget.GetOwningPlayer` self))
   (`WidgetBlueprintLibrary.SetInputMode_GameOnly` pc false)
   (set `PlayerController.bShowMouseCursor` pc false)
-  (`Widget.RemoveFromParent` self)
-  (if (not (`self.bReady`))
-    (bind det (cast `/Game/Nocturne/Blueprints/BP_Detective` (`GameplayStatics.GetPlayerPawn` :`PlayerIndex` 0)))
-    (`/Game/Nocturne/Blueprints/BP_Detective.OpenKeyScreen` det)))
+  (`Widget.RemoveFromParent` self))   ; never opens the key screen by itself (Jacob, 2026-12-20): with no key the on-device AI answers; "AI service" opens it
 
 (event `self.BtnAI.OnClicked`
   (bind det2 (cast `/Game/Nocturne/Blueprints/BP_Detective` (`GameplayStatics.GetPlayerPawn` :`PlayerIndex` 0)))
