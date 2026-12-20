@@ -52,7 +52,7 @@ STUBS: list = []                    # M4 only: items every new game starts with 
 HINTS = None                        # which teaching lines this player has seen (hints.py); made on first use
 SETTINGS = None                     # the player's settings (settings.py); made on first use
 MAX_BODY = 64 * 1024
-MAX_GAMES = 8                       # the game plays one night at a time; old ones are dropped, oldest first
+MAX_GAMES = 8                       # the game plays one night at a time; past this the one used longest ago is dropped
 BP_READS = ("/bp/notebook", "/bp/items", "/bp/entries", "/bp/shown", "/bp/case")       # they show a night, and change nothing
 BP_CHANGES = ("/bp/link", "/bp/accuse", "/bp/observe")                                 # they wait for the night's lock
 
@@ -333,7 +333,10 @@ class Handler(BaseHTTPRequestHandler):
             engine = game(parse_qs(url.query).get("game", ["default"])[0], make=False)
         except ValueError:
             return self._json({"error": "bad request"}, 400)
-        self._json(read(engine, lambda: state_for_the_game(engine)))
+        try:
+            self._json(read(engine, lambda: state_for_the_game(engine)))
+        except Exception:
+            self._json({"error": "the state could not be read"}, 500)
 
     def do_POST(self):
         if not self._trusted():

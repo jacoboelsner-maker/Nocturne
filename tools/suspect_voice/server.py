@@ -51,12 +51,17 @@ TURNS: dict = {}                    # turn id -> Turn
 BUSY: dict = {}                     # game -> turn id still running
 LOCK = threading.Lock()
 KEEP_TURNS = 8
+IDLE = None                         # the pipeline that draws idle faces before a night exists
 
 
 def pipeline(name: str, make: bool = True) -> VoicePipeline:
     engine = brain.game(name, make)
-    if name not in brain.GAMES:                 # only looking (an idle face) at a night that does not exist: nothing is kept
-        return VoicePipeline(engine, VOICE, seed=0, audio_dir=AUDIO_DIR)
+    if name not in brain.GAMES:                 # only looking (an idle face) at a night that does not exist yet:
+        global IDLE                             # no night is made, and one shared pipeline keeps the faces moving on
+        with LOCK:
+            if IDLE is None or IDLE.voice is not VOICE:
+                IDLE = VoicePipeline(engine, VOICE, seed=0, audio_dir=AUDIO_DIR)
+            return IDLE
     with LOCK:
         for old in [n for n in PIPELINES if n not in brain.GAMES]:      # its night was dropped: so is its voice
             del PIPELINES[old]
@@ -156,7 +161,10 @@ class Handler(brain.Handler):
                 engine = brain.game(q.get("game", "default"), make=False)
             except ValueError:
                 return self._json({"error": "bad request"}, 400)
-            return self._json(brain.read(engine, lambda: brain.state_for_the_game(engine)))
+            try:
+                return self._json(brain.read(engine, lambda: brain.state_for_the_game(engine)))
+            except Exception:
+                return self._json({"error": "the state could not be read"}, 500)
         return super().do_GET()
 
     def do_POST(self):

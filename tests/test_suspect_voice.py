@@ -578,7 +578,10 @@ class Server(unittest.TestCase):
         self.assertEqual(self.call("/talk", {"game": "x" * 65, "suspect": "lucia", "text": "Hello."})[0], 400)
         self.assertEqual(self.call("/state?game=" + "x" * 65)[0], 400)
         before = set(brain_server.GAMES)
-        self.assertEqual(self.call("/face?game=nobody&suspect=lucia&ms=300")[0], 200)
+        code, one = self.call("/face?game=nobody&suspect=lucia&ms=10000")
+        code2, two = self.call("/face?game=nobody&suspect=lucia&ms=10000")
+        self.assertEqual((code, code2), (200, 200))
+        self.assertNotEqual(one, two)                                              # the idle face moves on, it does not start over
         self.assertEqual(self.call("/state?game=nobody")[0], 200)
         self.assertEqual(set(brain_server.GAMES), before)                          # looking makes no night
         code, got = self.call("/talk/poll?turn=zz&since=x")

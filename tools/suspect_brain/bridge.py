@@ -89,10 +89,15 @@ def start_turn(engine, suspect: str, text: str, present=()) -> str:
             record["lines"].append(line("problem", "bad_request", "retry", "Something went wrong",
                                         "Please ask again."))
         finally:
+            engine.turn_running = False                  # first: the game may ask again the moment it reads "done"
             record["done"] = True
-            engine.turn_running = False
 
-    threading.Thread(target=run, daemon=True).start()
+    try:
+        threading.Thread(target=run, daemon=True).start()
+    except RuntimeError:                                 # no thread to be had: the night must not stay "busy" for good
+        engine.turn_running, record["done"] = False, True
+        TURNS.pop(turn_id, None)
+        return ""
     return turn_id
 
 
