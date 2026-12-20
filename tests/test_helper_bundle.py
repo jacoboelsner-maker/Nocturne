@@ -88,8 +88,11 @@ class BundleTest(unittest.TestCase):
         for face in {f.name.split("-")[0] for f in bh.FONTS.glob("*.ttf")}:     # every face the game draws with
             self.assertTrue(any(n.startswith(face + "-") for n in shipped), face)
         self.assertEqual(len(m["notices"]), 1 + len(shipped))
+        stale = self.out / "Licenses" / "Fonts" / "Gone-OFL.txt"
+        stale.write_text("a face no longer used")
         self.build()                                    # a second run writes over its own copies
         self.assertTrue(notices.is_file())
+        self.assertFalse(stale.exists())
 
     def test_a_typeface_without_its_licence_text_stops_the_build(self):
         fonts = self.root / "fonts"
@@ -99,10 +102,24 @@ class BundleTest(unittest.TestCase):
         (fonts / "Jost-OFL.txt").write_text("text")
         old, bh.FONTS = bh.FONTS, fonts
         try:
-            with self.assertRaises(bh.BundleError):
+            with self.assertRaises(bh.BundleError) as stop:
                 self.build()
+            self.assertIn("Other", str(stop.exception))
+            self.assertFalse((self.out / "Helper").exists())       # checked before anything is unpacked
+            for f in fonts.glob("*.ttf"):
+                f.unlink()
+            with self.assertRaises(bh.BundleError) as stop:
+                self.build()
+            self.assertIn("No typefaces", str(stop.exception))
         finally:
             bh.FONTS = old
+        old, bh.NOTICES = bh.NOTICES, self.root / "nowhere.txt"
+        try:
+            with self.assertRaises(bh.BundleError) as stop:
+                self.build()
+            self.assertIn("tools.release.credits", str(stop.exception))
+        finally:
+            bh.NOTICES = old
 
     def test_python_looks_only_inside_the_bundle(self):
         self.build()

@@ -230,7 +230,8 @@ def notices_text(secs: dict) -> str:
         out += ["Music and stingers", "    Written for Nocturne. Played on " + SAMPLES + " (CC0 1.0), https://github.com/sgossner/VSCO-2-CE", ""]
     faces = secs.get(FONTS, [])
     if faces:
-        out += ["Typefaces", "-" * 9, ""]
+        out += ["Typefaces", "-" * 9, "",
+                "The licence texts named below are in the folder Licenses\\Fonts beside this file.", ""]
     for r in faces:
         out += [r["asset"], "    By " + r["author"] + ". Licence: " + r["licence"] + ", " + LICENCES[r["licence"]][2],
                 "    Source: " + r["link"] + ". " + r.get("ships as", ""), ""]
