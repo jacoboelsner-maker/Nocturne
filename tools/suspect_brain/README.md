@@ -2,7 +2,7 @@
 
 The rules of Nocturne's whole loop, with no Unreal in it: Talk, Gather, Connect, Reveal and Accuse. Python, standard library only.
 
-**Status:** the rules, guard, notebook, connections, accusation judge and test harnesses work and are tested. **No real language model has been measured in it yet**, as a suspect or as the judge. A player with no key plays free on a model on their own PC through Ollama (D35); a player's own key for Claude, OpenAI, Grok or Gemini (D13) takes over when one is saved; how well each of their models acts and judges inside it is the open question for M4 and M5.
+**Status:** the rules, guard, notebook, connections, accusation judge and test harnesses work and are tested. **No real language model has been measured in it yet**, as a suspect or as the judge. A player with no key plays free on a model on their own PC through Ollama (D36); a player's own key for Claude, OpenAI, Grok or Gemini (D13) takes over when one is saved; how well each of their models acts and judges inside it is the open question for M4 and M5.
 
 ## Try it
 
@@ -33,7 +33,7 @@ The engine only asks a provider for text. Which provider is one setting, and can
 
 - `--provider player` (the server's default): whatever the player set up. Their own key for **Claude**, **OpenAI**, **Grok** or **Gemini** (which has a free allowance), saved in Windows Credential Manager. With no key saved the free AI on this PC answers (next line). Each service starts on its cheap model. The screens that set it up are specified in `docs/AI_KEY_SETUP.md`.
 - `--provider claude | openai | grok | gemini`: one service directly, for QA runs. Keys from `ant auth login` or `ANTHROPIC_API_KEY`, `NOCTURNE_OPENAI_KEY`, `NOCTURNE_GROK_KEY`, `NOCTURNE_GEMINI_KEY`.
-- `--provider local` (or `ollama`): a model on the player's PC through Ollama. Free, no key, and what plays when no key is saved (D35). `gemma4:12b` unless `NOCTURNE_OLLAMA_MODEL` says otherwise; `NOCTURNE_OLLAMA_URL`, `NOCTURNE_OLLAMA_CTX`. See "The free AI on this PC" below.
+- `--provider local` (or `ollama`): a model on the player's PC through Ollama. Free, no key, and what plays when no key is saved (D36). `gemma4:12b` unless `NOCTURNE_OLLAMA_MODEL` says otherwise; `NOCTURNE_OLLAMA_URL`, `NOCTURNE_OLLAMA_CTX`. See "The free AI on this PC" below.
 - `--provider llamacpp`: the same idea through a llama.cpp or LM Studio server (`NOCTURNE_LOCAL_URL`, `NOCTURNE_LOCAL_MODEL`).
 - `--provider online`: any other hosted service with the OpenAI chat format (`NOCTURNE_ONLINE_URL`, `_MODEL`, `_KEY`).
 
@@ -122,6 +122,7 @@ Over HTTP, `POST /accuse` answers with the outcome only (`ok`, `outcome`, `endin
 |---|---|
 | `case_data.py` | Notebook items and the three truth sheets, transcribed from `docs/CASE.md`. Spoilers. |
 | `state.py` | Notebook, per-suspect admissions, pressure, transcript. Saves to JSON. |
+| `saves.py` | The saved night: one file, written after every change, read back by "Continue the night" (`docs/release/SAVE_GAME.md`). |
 | `voice.py` | The voice bibles: rhythm, words, 1962 idiom, the four registers with face and body cues, example exchanges, casting briefs. Read `docs/VOICES.md` for the same thing as a page. |
 | `voice_doc.py` | Renders `docs/VOICES.md` from `voice.py`. Run it after any change there. |
 | `prompt.py` | Builds what the model sees. |

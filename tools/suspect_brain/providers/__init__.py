@@ -10,7 +10,7 @@ Which one runs is a setting, not a rebuild (DECISIONS D13):
 
     claude, openai, grok, gemini   the player's own key, the default way to play
     local (or ollama)      a model on the player's PC through Ollama: free, no key,
-                           and what answers when no key is saved (D35)
+                           and what answers when no key is saved (D36)
     llamacpp               the same idea through a llama.cpp or LM Studio server
     online                 any other hosted service with the OpenAI chat format
     mock, leaky            stand-ins for tests

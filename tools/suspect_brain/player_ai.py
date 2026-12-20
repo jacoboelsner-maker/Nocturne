@@ -11,7 +11,7 @@ them. This is what the first-launch prompt and the Settings screen talk to
     Engine(ai)                        `ai.stream(request)` goes to the active service
 
 With no key saved the game still plays: the suspects are voiced by the free AI
-on this PC (Ollama, D35). If that is not running, has no model yet, or is still
+on this PC (Ollama, D36). If that is not running, has no model yet, or is still
 loading, the player gets a card that says which, and what to do.
 
 The key itself never leaves this object except to the service it belongs to:

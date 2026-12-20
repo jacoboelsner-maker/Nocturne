@@ -1,6 +1,6 @@
 # AI key setup: the first-launch prompt and the Settings screen
 
-Decision D13 (Jacob, 2026-12-19): the suspects speak through an AI service the player already pays for. The player pastes their own key for Claude, OpenAI, Grok or Gemini, once, before the first game or later in Settings. Nocturne runs no server and pays for nothing. With no key at all the game still plays, on the free AI on the player's own PC (Ollama, decision D35; section 2, "Playing without a key").
+Decision D13 (Jacob, 2026-12-19): the suspects speak through an AI service the player already pays for. The player pastes their own key for Claude, OpenAI, Grok or Gemini, once, before the first game or later in Settings. Nocturne runs no server and pays for nothing. With no key at all the game still plays, on the free AI on the player's own PC (Ollama, decision D36; section 2, "Playing without a key").
 
 This page is the spec for those two screens, the words on them, where the key is kept, and what a play-through costs the player. The logic behind the screens is built and tested (`tools/suspect_brain/player_ai.py`, `providers/`, `keystore.py`). The screens themselves are Unreal work for M4 and are not built.
 
@@ -29,7 +29,7 @@ Ivory card on the dark title background, the UI grotesque, one red accent on the
 
 ### Playing without a key
 
-The game works with nothing typed in. If no key is saved, whether the player pressed "Play without a key" or simply never opened Settings, the suspects are voiced by a free AI on the player's own PC (D35). No prompt blocks New Game, no account is needed and nothing is paid.
+The game works with nothing typed in. If no key is saved, whether the player pressed "Play without a key" or simply never opened Settings, the suspects are voiced by a free AI on the player's own PC (D36). No prompt blocks New Game, no account is needed and nothing is paid.
 
 What that needs, plainly:
 

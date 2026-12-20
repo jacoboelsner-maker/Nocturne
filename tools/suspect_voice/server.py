@@ -240,8 +240,12 @@ def main():
     ap.add_argument("--voice", default=None, help="kokoro (default, on this PC), gemini (the player's Google key), mock")
     ap.add_argument("--audio-dir", default=None, help="also write each clip here as a .wav file, for Unreal's media player")
     ap.add_argument("--port", type=int, default=8765)
+    ap.add_argument("--save", default="", help="keep the night in this file instead of the player's own folder")
+    ap.add_argument("--no-save", action="store_true", help="keep nothing on disk (scripted runs: never write over a player's own night)")
     args = ap.parse_args()
     brain.PROVIDER = make_provider(args.provider)
+    if not args.no_save:                        # the night is kept as the player goes (tools/suspect_brain/saves.py)
+        brain.start_saving(args.save or None)
     brain.warm_up()                             # the free AI on this PC, if it is what will answer
     VOICE, AUDIO_DIR = tts.make(args.voice), args.audio_dir
     status = voice_status()                     # load the voice now, not on the first question
