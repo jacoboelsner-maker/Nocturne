@@ -83,6 +83,9 @@ function Find-Python($EngineRoot) {
     # A Python 3.10+ to run the engine-free tests. Prefers one on the PATH, then the launcher,
     # then the Python that ships inside Unreal Engine, so nothing has to be installed.
     $found = @()
+    # NOCTURNE_PYTHON names one outright (build.config.json has no entry for it; it is for a
+    # PC whose Python is in an unusual place, and for the dry run).
+    if ($env:NOCTURNE_PYTHON -and (Test-Path $env:NOCTURNE_PYTHON)) { $found += ,@($env:NOCTURNE_PYTHON) }
     $cmd = Get-Command python -ErrorAction SilentlyContinue
     if ($cmd -and $cmd.Source -notmatch 'WindowsApps') { $found += ,@($cmd.Source) }
     $py = Get-Command py -ErrorAction SilentlyContinue
