@@ -111,7 +111,7 @@ def tree(label, x, y, z, height, k, folder, fruit=7):
         rad = height * 0.27
     for j in range(fruit):
         ang = random.uniform(0, 6.283)
-        r = rad * random.uniform(0.6, 0.98)
+        r = rad * random.uniform(0.25, 0.6)      # inside the leaves: at 0.6 to 0.98 the fruit hung in the air (first editor run)
         fx, fy, fz = x + r * math.cos(ang), y + r * math.sin(ang), z + height * random.uniform(0.45, 0.8)
         rot = unreal.Rotator(roll=random.uniform(0, 360), pitch=random.uniform(-30, 30), yaw=random.uniform(0, 360))
         if not place('%s_Fruit_%d' % (label, j), LEMON, fx, fy, fz, rot, 1.15, folder, shadow=False):
