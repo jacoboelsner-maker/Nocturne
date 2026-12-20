@@ -189,3 +189,10 @@ All M4 tasks share the branch `task/M4-01-lucia-live` (one commit per task): the
 | S-8 | Build proposal P6: toast, 06:00 last call and silence ending, radio-telephone, three readable props (D40) | story-audio-agent (cloud thread) | review | `data/story/`, `story.last_call`, `/bp/silence`, `tools/unreal/place_dressing.py`, `tools/art/make_dressing_textures.py` |
 | S-9 | In the editor: import story again, place D01 to D03, wire 06:00 and the toast clips | director (PC) | todo | Queue in PROGRESS.md, 2026-12-20 entry for D40 and D41 |
 | S-4 | Run the live benchmark on the PC with Jacob's key | director | todo | Needs a saved key; `python -m tests.live_benchmark` |
+
+## Fab gameplay systems (survey of 2026-12-20)
+
+| ID | Task | Owner | Status | Notes |
+|---|---|---|---|---|
+| FAB-1 | Survey Fab for free and cheap gameplay systems with a 5.9 build; short list with cost and risk | director (cloud thread) | done | `docs/FAB_GAMEPLAY_SYSTEMS.md`. One adoption (footstep sounds), three held in reserve, the rest skipped |
+| FAB-2 | Footsteps by surface in `BP_Detective`: tile, rug, limestone, shell; our own nodes, sounds from Essential Footsteps SFX and Freesound | gameplay-engineer, story-audio-agent (PC session) | todo | Steps in FAB_GAMEPLAY_SYSTEMS.md. Needs the editor |
