@@ -1,0 +1,92 @@
+# M4 live interview test. Needs the suspect brain running (tools/start_brain.ps1 -Provider mock for a
+# scripted stand-in, or -Provider player for the saved key). Starts Play-in-Editor, opens the interview,
+# asks one question through the same event the Enter key fires, and checks that words arrive a sentence
+# at a time, that the notebook line appears, and that a second question works.
+# Set SHOT_DIR and OUT_FILE (paths or None) before running.
+import json, time, base64, os
+
+res = {'checks': [], 'pass': True}
+def check(name, ok, detail=''):
+    res['checks'].append({'name': name, 'ok': bool(ok), 'detail': str(detail)})
+    if not ok:
+        res['pass'] = False
+
+les = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
+ues = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem)
+if not les.is_in_play_in_editor():
+    les.editor_request_begin_play()
+try:
+    world = None
+    for _ in range(600):
+        await asyncio.sleep(0.05)
+        world = ues.get_game_world()
+        if world and unreal.GameplayStatics.get_player_pawn(world, 0):
+            break
+    pawn = unreal.GameplayStatics.get_player_pawn(world, 0)
+    pc = unreal.GameplayStatics.get_player_controller(world, 0)
+    await asyncio.sleep(1.0)
+
+    async def shot(name):
+        if not SHOT_DIR:
+            return
+        os.makedirs(SHOT_DIR, exist_ok=True)
+        r = await call_tool('SceneCaptureToolset.SceneCaptureToolset.CaptureGameViewport', world=world, maxResolution=1600)
+        img = r['image']; data = img.get('data') if isinstance(img, dict) else img
+        open(os.path.join(SHOT_DIR, name + '.png'), 'wb').write(base64.b64decode(data) if isinstance(data, str) else bytes(data))
+
+    suspect = unreal.GameplayStatics.get_all_actors_of_class(world, unreal.load_asset('/Game/Nocturne/Blueprints/BP_Suspect').generated_class())[0]
+    check('The suspect in the parlor is Lucia', suspect.get_editor_property('SuspectId') == 'lucia', suspect.get_editor_property('SuspectId'))
+    suspect.call_method('BeginInterview', (pc,))
+    await asyncio.sleep(0.6)
+    widget = suspect.get_editor_property('ActiveWidget')
+    check('Interview UI is on screen', widget is not None and widget.is_in_viewport())
+    box = widget.get_editor_property('PlayerInput')
+    line = widget.get_editor_property('SuspectLine')
+    notes = widget.get_editor_property('Notes')
+
+    async def ask(question, wait=30.0):
+        """Returns (seconds to first words, seconds to the end, the growth steps seen)."""
+        before = str(line.get_text())
+        box.set_text(unreal.Text(question))
+        t0 = time.time()
+        box.on_text_committed.broadcast(unreal.Text(question), unreal.TextCommit.ON_ENTER)
+        first, steps, last = None, [], None
+        while time.time() - t0 < wait:
+            await asyncio.sleep(0)
+            now = str(line.get_text())
+            if now != last:
+                last = now
+                if now not in ('...', before, ''):
+                    steps.append(len(now))
+                    if first is None:
+                        first = time.time() - t0
+            if first is not None and not suspect.get_editor_property('bBusy'):
+                break
+        return first, time.time() - t0, steps
+
+    first, total, steps = await ask('Good evening, Signora Vale. Where were you when the lights went out?')
+    reply = str(line.get_text())
+    check('A typed question gets an answer', first is not None and len(reply) > 20, reply[:120])
+    check('The first words arrive within 1.2 s', first is not None and first <= 1.2, 'never' if first is None else '%.2f s' % first)
+    # A real model takes seconds and the line must grow while it speaks. The scripted stand-in answers at once.
+    check('The answer grows a sentence at a time (when it takes over half a second)', total - (first or 0) < 0.5 or len(steps) >= 2, steps)
+    check('The suspect is free for the next question', not suspect.get_editor_property('bBusy'), '%.2f s in all' % total)
+    check('The box is cleared for the next question', str(box.get_text()) == '')
+    check('The notebook line shows a new entry', str(notes.get_text()).startswith('Notebook'), str(notes.get_text())[:80])
+    res['first_reply'] = reply
+    res['first_words_s'] = first
+    await shot('m4-interview-live')
+
+    first2, total2, steps2 = await ask('And what did you think of Arturo?')
+    reply2 = str(line.get_text())
+    check('A second question gets its own answer', first2 is not None and reply2 != reply and len(reply2) > 10, reply2[:120])
+    res['second_reply'] = reply2
+
+    box.on_text_committed.broadcast(unreal.Text(''), unreal.TextCommit.ON_CLEARED)
+    await asyncio.sleep(0.8)
+    check('Leaving the interview still works', not widget.is_in_viewport())
+finally:
+    les.editor_request_end_play()
+if OUT_FILE:
+    open(OUT_FILE, 'w').write(json.dumps(res, indent=1))
+json.dumps(res, indent=1)

@@ -1,0 +1,58 @@
+{
+ "checks": [
+  {
+   "name": "The suspect in the parlor is Lucia",
+   "ok": true,
+   "detail": "lucia"
+  },
+  {
+   "name": "Interview UI is on screen",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "A typed question gets an answer",
+   "ok": true,
+   "detail": " After dinner I went to my room, then I took the air on the terrace, at the far end where the lemons are. I didn't see A"
+  },
+  {
+   "name": "The first words arrive within 1.2 s",
+   "ok": true,
+   "detail": "0.02 s"
+  },
+  {
+   "name": "The answer grows a sentence at a time (when it takes over half a second)",
+   "ok": true,
+   "detail": "[253]"
+  },
+  {
+   "name": "The suspect is free for the next question",
+   "ok": true,
+   "detail": "0.02 s in all"
+  },
+  {
+   "name": "The box is cleared for the next question",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "The notebook line shows a new entry",
+   "ok": true,
+   "detail": "Notebook:  Lucia's account"
+  },
+  {
+   "name": "A second question gets its own answer",
+   "ok": true,
+   "detail": " I have told you what I know, Detective. What else can I say?"
+  },
+  {
+   "name": "Leaving the interview still works",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "pass": true,
+ "first_reply": " After dinner I went to my room, then I took the air on the terrace, at the far end where the lemons are. I didn't see Arturo after dinner. When the lights went out I stayed where I was; I'm not afraid of the dark, Detective, I made four films at night.",
+ "first_words_s": 0.01847076416015625,
+ "second_reply": " I have told you what I know, Detective. What else can I say?"
+}

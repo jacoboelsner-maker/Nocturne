@@ -17,6 +17,7 @@ panel = await add(unreal.Border, 'Panel', root_w)
 panel_w = unreal.load_object(None, panel['widget']['refPath'])
 vb = await add(unreal.VerticalBox, 'Stack', panel_w)
 vb_w = unreal.load_object(None, vb['widget']['refPath'])
+notes = await add(unreal.TextBlock, 'Notes', vb_w)
 name = await add(unreal.TextBlock, 'SuspectName', vb_w)
 line = await add(unreal.TextBlock, 'SuspectLine', vb_w)
 inp = await add(unreal.EditableTextBox, 'PlayerInput', vb_w)
@@ -27,7 +28,7 @@ slot = unreal.load_object(None, panel['slot']['refPath'])
 slot.set_anchors(unreal.Anchors(minimum=unreal.Vector2D(0.5, 1.0), maximum=unreal.Vector2D(0.5, 1.0)))
 slot.set_alignment(unreal.Vector2D(0.5, 1.0))
 slot.set_position(unreal.Vector2D(0, -40))
-slot.set_size(unreal.Vector2D(1100, 260))
+slot.set_size(unreal.Vector2D(1100, 300))
 pw = unreal.load_object(None, panel['widget']['refPath'])
 pw.set_brush_color(unreal.LinearColor(0.02, 0.02, 0.04, 0.78))
 pw.set_padding(unreal.Margin(32, 22, 32, 22))
@@ -43,6 +44,7 @@ def text(info, s, size, color, wrap=False):
         t.set_editor_property('auto_wrap_text', True)
     return t
 
+text(notes, '', 13, unreal.LinearColor(0.95, 0.82, 0.45, 1), wrap=True)
 text(name, 'Suspect', 16, unreal.LinearColor(0.95, 0.64, 0.23, 1))
 text(line, '...', 22, unreal.LinearColor(0.96, 0.94, 0.9, 1), wrap=True)
 text(hint, 'Type a question and press Enter.  Esc to leave.', 13, unreal.LinearColor(0.7, 0.7, 0.75, 1))
@@ -52,7 +54,7 @@ for info, pad in ((line, (0, 10, 0, 16)), (inp, (0, 0, 0, 8))):
     s = unreal.load_object(None, info['slot']['refPath'])
     s.set_padding(unreal.Margin(*pad))
 
-for info in (name, line, inp):
+for info in (notes, name, line, inp):
     await call_tool(W + 'ToggleWidgetAsVariable', widgetBlueprint=wbp, widget=unreal.load_object(None, info['widget']['refPath']), bIsVariable=True)
 
 await call_tool(W + 'BindToEventProperty', widgetBlueprint=wbp, eventName='OnTextCommitted', propertyName='PlayerInput', propertyClass=unreal.EditableTextBox)

@@ -93,19 +93,8 @@ await hold_move((0, 1), 0.6)
 check('Player cannot walk during the interview', (pawn.get_actor_location() - pq).length() < 5, '%.0f cm' % (pawn.get_actor_location() - pq).length())
 await shot('04-interview-view')
 
-# 3. Canned reply to a typed line: type into the box and commit as the Enter key does
+# 3. (M4) The typed line now goes to the live suspect; tests/m4_live_interview.py covers it.
 box = widget.get_editor_property('PlayerInput')
-line = widget.get_editor_property('SuspectLine')
-box.set_text(unreal.Text('Where were you at a quarter to eleven?'))
-reply = suspect.call_method('ReplyTo', (unreal.Text('Where were you at a quarter to eleven?'),))
-check('Typed line gets a canned reply', 'placeholder' in str(reply).lower(), str(reply)[:80])
-RESULT_REPLY = str(reply)
-# the same path the Enter key takes: the text box's commit event
-box.on_text_committed.broadcast(unreal.Text('Where were you at a quarter to eleven?'), unreal.TextCommit.ON_ENTER)
-await asyncio.sleep(0.1)
-check('Pressing Enter shows the reply on screen and clears the box', str(line.get_text()) == str(reply) and str(box.get_text()) == '', str(line.get_text())[:60])
-await asyncio.sleep(0.3)
-await shot('05-interview-reply')
 
 # 4. Leaving the interview returns control
 # the same path the Esc key takes

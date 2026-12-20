@@ -33,7 +33,7 @@ import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from . import Engine, case_data as case
+from . import Engine, bridge, case_data as case
 from .player_ai import PlayerAI
 from .providers import make
 
@@ -69,6 +69,39 @@ class Handler(BaseHTTPRequestHandler):
         self._json({"error": "refused"}, 403)
         return False
 
+    def _text(self, text: str, code=200):
+        data = text.encode()
+        self.send_response(code)
+        self.send_header("Content-Type", "text/plain; charset=utf-8")
+        self.end_headers()
+        self.wfile.write(data)
+
+    def _bp(self, url, body: bytes):
+        """The plain-text door for the Unreal game. See bridge.py."""
+        q = {k: v[0] for k, v in parse_qs(url.query).items()}
+        text = body.decode("utf-8", "replace")
+        try:
+            if url.path == "/bp/ai":
+                if not isinstance(PROVIDER, PlayerAI):
+                    return self._text(bridge.line("ready", 1, "fixed", "fixed"))
+                return self._text(bridge.ai_status(PROVIDER))
+            if url.path == "/bp/key":
+                if not isinstance(PROVIDER, PlayerAI):
+                    return self._text(bridge.line("error", "Not available", "This server was started with a fixed provider."))
+                return self._text(bridge.save_key(PROVIDER, q.get("service", ""), text.strip(), q.get("model")))
+            if url.path == "/bp/poll":
+                return self._text(bridge.poll(q.get("turn", ""), int(q.get("from", 0))))
+            engine = game(q.get("game", "default"))
+            if url.path == "/bp/observe":
+                return self._text(bridge.observe(engine, q.get("item", "")))
+            if url.path == "/bp/turn":
+                if q.get("suspect") not in case.SUSPECTS:
+                    return self._text("unknown suspect", 400)
+                return self._text(bridge.start_turn(engine, q["suspect"], text))
+        except (ValueError, KeyError, TypeError) as e:
+            return self._text(f"bad request: {e}", 400)
+        return self._text("not found", 404)
+
     def _ai(self, path: str, body: dict):
         if not isinstance(PROVIDER, PlayerAI):
             return self._json({"error": "this server was started with a fixed provider"}, 409)
@@ -93,6 +126,8 @@ class Handler(BaseHTTPRequestHandler):
         if not self._trusted():
             return
         url = urlparse(self.path)
+        if url.path.startswith("/bp/"):
+            return self._bp(url, b"")
         if url.path == "/ai":
             return self._ai("/ai", {})
         if url.path != "/state":
@@ -106,6 +141,8 @@ class Handler(BaseHTTPRequestHandler):
             size = int(self.headers.get("Content-Length", 0))
             if size > MAX_BODY:
                 return self._json({"error": "too large"}, 413)
+            if self.path.startswith("/bp/"):
+                return self._bp(urlparse(self.path), self.rfile.read(size))
             body = json.loads(self.rfile.read(size) or b"{}")
             if self.path.startswith("/ai/"):
                 return self._ai(self.path, body)

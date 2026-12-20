@@ -3,7 +3,7 @@
   (switch `ETextCommit` CommitMethod
     (:`OnEnter`
       (if (not (`KismetTextLibrary.TextIsEmpty` Text))
-        (`TextBlock.SetText` (`self.SuspectLine`) (`/Game/Nocturne/Blueprints/BP_Suspect.ReplyTo` (`self.Suspect`) Text))
+        (`/Game/Nocturne/Blueprints/BP_Suspect.Ask` (`self.Suspect`) (`KismetTextLibrary.Conv_TextToString` Text))
         (`EditableTextBox.SetText` (`self.PlayerInput`) "")
         (`Widget.SetKeyboardFocus` (`self.PlayerInput`))))
     (:`OnCleared`
