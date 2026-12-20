@@ -155,12 +155,12 @@ VOICES = {
         "states": {
             "calm": {
                 "voice": "Amused and generous with words. An anecdote that circles the question and lands beside it, a compliment, a question back. You are giving a performance and you like the audience.",
-                "body": "Sits three-quarters to the detective as if to a camera, chin a little raised, one arm along the sofa back. Slow blinks. A smile that starts at one corner. Turns her glass by the stem.",
+                "body": "Sits three-quarters to the detective as if to a camera, chin a little raised, one arm along the sofa back. Slow blinks. A smile that starts at one corner. Smooths the silk of her gown over her knee.",
                 "delivery": "Low and warm, 130 to 140 words a minute, long legato phrases, a smile in the sound.",
-                "emotion": "amused", "gestures": ["turn_glass", "half_smile", "tilt_head"], "pause_ms": 0},
+                "emotion": "amused", "gestures": ["smooth_gown", "half_smile", "tilt_head"], "pause_ms": 0},
             "evasive": {
                 "voice": "The anecdote gets longer and more polished, the smile quicker. You answer a question with a question. A film title or a compliment stands where the answer should be.",
-                "body": "Touches her earring. Glances to the terrace doors. Smiles before the question is finished. Re-crosses her ankles, finds something to do with the glass.",
+                "body": "Touches her earring. Glances to the terrace doors. Smiles before the question is finished. Re-crosses her ankles, finds something to do with her hands.",
                 "delivery": "A shade brighter and quicker, 150 words a minute; the laugh comes early.",
                 "emotion": "guarded", "gestures": ["touch_earring", "glance_terrace", "quick_smile"], "pause_ms": 0},
             "caught": {
@@ -230,14 +230,14 @@ VOICES = {
         "states": {
             "calm": {
                 "voice": "Quick, bitter, funny. You say what you think of Arturo without being asked, and you describe whoever is mentioned by their scent. Your calm is restless.",
-                "body": "On the edge of the chair, one knee going. A thumbnail at his teeth until he notices. Sniffs the air when someone moves. Eyes everywhere. The white jacket is a size too big, the cuffs pushed back.",
+                "body": "Never still on his feet, his weight going from one foot to the other. A thumbnail at his teeth until he notices. Sniffs the air when someone moves. Eyes everywhere. The white jacket is a size too big, the cuffs pushed back.",
                 "delivery": "A light, quick tenor, 170 to 180 words a minute, words crowding each other, sudden stops.",
                 "emotion": "bitter", "gestures": ["bite_nail", "sniff_air", "lean_in"], "pause_ms": 0},
             "evasive": {
                 "voice": "Faster and louder. Too many details, and the small ones shift (\"two cigarettes, three…\"). Anger to cover fear: every question becomes what Arturo did to you.",
-                "body": "Talks to the floor. Rubs his thumb across his fingertips as if testing a blotter. Half rises and sits again. The hands fly, then get shoved under his arms.",
+                "body": "Talks to the floor. Rubs his thumb across his fingertips as if testing a blotter. Takes a step toward the detective and thinks better of it. The hands fly, then get shoved under his arms.",
                 "delivery": "190 words a minute and rising in pitch, breath snatched mid-sentence, the Neapolitan closer to the surface.",
-                "emotion": "defensive", "gestures": ["rub_fingertips", "look_floor", "half_rise"], "pause_ms": 0},
+                "emotion": "defensive", "gestures": ["rub_fingertips", "look_floor", "step_forward"], "pause_ms": 0},
             "caught": {
                 "voice": "The stream stops in the middle of a word. One or two short sentences, an oath in Neapolitan, then nothing. You cannot manage charm.",
                 "body": "Freezes with a hand in the air. The colour goes. The fingertips stop. He looks at the floor, then up, fast, to see how much the detective knows.",
@@ -245,9 +245,9 @@ VOICES = {
                 "emotion": "caught", "gestures": ["freeze", "look_floor", "quick_look_up"], "pause_ms": 700},
             "cracking": {
                 "voice": "Slow, low, exact. One thing to a sentence, in the order it happened. Sounds and smells before conclusions. You meet the detective's eyes. The anger is gone.",
-                "body": "Sits back for the first time all night. Hands flat on his knees. Holds the detective's eyes. When he names a scent his eyes close.",
+                "body": "Stands still for the first time all night. Hands open and quiet at his sides. Holds the detective's eyes. When he names a scent his eyes close.",
                 "delivery": "100 to 110 words a minute, a full tone lower, even, with real silences. No Neapolitan.",
-                "emotion": "afraid", "gestures": ["meet_eyes", "hands_on_knees", "close_eyes"], "pause_ms": 1500},
+                "emotion": "afraid", "gestures": ["meet_eyes", "hands_still", "close_eyes"], "pause_ms": 1500},
         },
         "sore_spots": [
             {"until": "N1", "about": "Arturo after dinner, the study, the letter", "ask": r"after dinner|after the cards|see arturo|saw arturo|study|letter|contract|quarter to|22:4",

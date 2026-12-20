@@ -133,20 +133,19 @@ script reports for every camera (eyes, hands, evidence).
 
 ### 2.4 Things this turned up
 
-- **Nico's gestures assume a chair.** His voice bible has `half_rise` and `hands_on_knees`; his
-  accepted place has him standing. Either he gets a seat or those two gestures get standing versions.
-- **Lucia has no glass to turn.** Her calm gesture is `turn_glass`; CLOSEUPS.md gives her no glass
-  in the parlor (a red drink or an unmarked glass both cause trouble). The gesture needs replacing
-  or the glass rule needs an exception.
+- **Nico's gestures assumed a chair** (`half_rise`, `hands_on_knees`) though his place is standing.
+  By the director's call they are now `step_forward` and `hands_still` in the voice bible and the
+  story text.
+- **Lucia had a glass to turn** (`turn_glass`) that CLOSEUPS.md took away. Her calm gesture is now
+  `smooth_gown`, which needs no prop and is not her earring.
 - **Seated idles** for Lucia and Enzo are still owed (CLOSEUPS.md section 6).
 
 ## 3. What is not shown, and why the sequences are staged as they are
 
 Three things shape the scripted scenes:
 
-- **The jetty is not shown.** This is the director's call as relayed to this thread on 2026-12-20,
-  to be recorded in DECISIONS.md as D20; when this was written it was not yet there, and ROOMS.md
-  still lists it as open call 7. The opening's quarter to eleven on the jetty (OPEN_070 to OPEN_110)
+- **The jetty is not shown.** This is the director's staging decision of 2026-12-20
+  (DECISIONS.md; ROOMS.md section 4, item 7). The opening's quarter to eleven on the jetty (OPEN_070 to OPEN_110)
   therefore plays **over black**: the 22:45 card and the notebook captions carry it. At dawn nobody
   is seen on the jetty.
 - **The hall is not built** (ROOMS.md). The key turning in the study door (OPEN_310 to OPEN_330) is
@@ -155,7 +154,7 @@ Three things shape the scripted scenes:
 - **The toast (OPEN_030 to OPEN_060) is still proposal P3.** It is over black; if it is struck,
   shorten shot A1 in `sequence_values.py`.
 
-**Staging here that nobody has decided, for the director to confirm or strike with D20:**
+**Staging chosen here, confirmed by the director on 2026-12-20 (the staging decision in DECISIONS.md):**
 
 1. At dawn the launch is shown from the terrace, far off, and people leave **by the garden steps**
    (down to the landing; the gate and whatever lies beyond are not shown). The story text has them

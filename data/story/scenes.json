@@ -49,7 +49,7 @@
         {"id": "OPEN_320", "type": "stage", "text": "The hall. Enzo turns the key in the study door and puts it in his pocket. Nobody says anything about any other way in."},
         {"id": "OPEN_330", "type": "sound", "text": "[A key turns in a lock]"},
         {"id": "OPEN_340", "type": "line", "speaker": "enzo", "emotion": "calm", "gesture": "small_smile", "text": "There. The police will want it as it was. The key stays with me until they ask for it."},
-        {"id": "OPEN_350", "type": "line", "speaker": "nico", "emotion": "defensive", "gesture": "half_rise", "text": "What police? There is no telephone. The launch is in Capri with the staff."},
+        {"id": "OPEN_350", "type": "line", "speaker": "nico", "emotion": "defensive", "gesture": "step_forward", "text": "What police? There is no telephone. The launch is in Capri with the staff."},
         {"id": "OPEN_360", "status": "proposed", "type": "caption", "text": "The radio-telephone in the boathouse raises Capri at the third attempt. The Carabinieri will put out at first light. Ten past six."},
         {"id": "OPEN_370", "type": "line", "speaker": "lucia", "emotion": "guarded", "gesture": "glance_terrace", "text": "Madonna. Until dawn, then. I shall wait in the parlor, where there is light."},
         {"id": "OPEN_380", "type": "line", "speaker": "enzo", "emotion": "warm", "gesture": "turn_lighter", "text": "My dear Detective. Arturo dealt you the Inspector tonight, and the poor man has died inside his own game. Play it properly until dawn. He'd have liked that."},
@@ -104,7 +104,7 @@
       "beats": [
         {"id": "GATH_010", "type": "stage", "text": "The parlor. Lucia on the sofa, Nico on the edge of a card chair, Enzo in the armchair by the lamp. A locked-off wide shot, then each face."},
         {"id": "GATH_020", "type": "caption", "text": "You ask the three of them to sit."},
-        {"id": "GATH_030", "type": "line", "speaker": "lucia", "emotion": "guarded", "gesture": "turn_glass", "text": "All of us in one room, and nobody acting. Arturo would have hated it."},
+        {"id": "GATH_030", "type": "line", "speaker": "lucia", "emotion": "guarded", "gesture": "smooth_gown", "text": "All of us in one room, and nobody acting. Arturo would have hated it."},
         {"id": "GATH_040", "type": "line", "speaker": "nico", "emotion": "defensive", "gesture": "rub_fingertips", "text": "Say it. Whatever it is, say it."},
         {"id": "GATH_050", "type": "line", "speaker": "enzo", "emotion": "warm", "gesture": "open_hand", "text": "The floor is yours, my dear Detective. Name your Assassin, and tell us how, when and why. That is how he always ended it."}
       ]
@@ -161,7 +161,7 @@
         {"id": "NOTYET_020", "type": "line", "speaker": "enzo", "emotion": "warm", "gesture": "small_smile", "text": "My dear Detective. I am the Assassin. Arturo dealt me the card himself. Of course his game points at me; it was built to."},
         {"id": "NOTYET_030", "type": "line", "speaker": "enzo", "emotion": "calm", "gesture": "turn_lighter", "text": "You have given us a feeling, and I do not blame you for it. It has been a cruel night. But a feeling is not an account. It does not balance."},
         {"id": "NOTYET_040", "type": "line", "speaker": "lucia", "emotion": "guarded", "gesture": "quick_smile", "text": "That was a first reading, Detective. Not a performance."},
-        {"id": "NOTYET_050", "type": "line", "speaker": "nico", "emotion": "defensive", "gesture": "half_rise", "text": "You can't hang a man on that. You can't hang anybody on that."},
+        {"id": "NOTYET_050", "type": "line", "speaker": "nico", "emotion": "defensive", "gesture": "step_forward", "text": "You can't hang a man on that. You can't hang anybody on that."},
         {"id": "NOTYET_060", "type": "line", "speaker": "enzo", "emotion": "warm", "gesture": "open_hand", "text": "Pazienza. The night is not over. Bring me the how, the when and the why, and I shall listen as carefully as I did just now."},
         {"id": "NOTYET_070", "type": "caption", "text": "Not enough. You may say it once more before dawn."}
       ]
@@ -202,7 +202,7 @@
         {"id": "WL_010", "type": "stage", "text": "Lucia does not move. The smile goes. Her hand comes down from her earring to her lap."},
         {"id": "WL_020", "type": "line", "speaker": "lucia", "emotion": "cold", "gesture": "lower_hand", "text": "So. The widow did it. Arturo wrote me that part for a joke, Detective, and you are the first person to believe it."},
         {"id": "WL_030", "type": "line", "speaker": "lucia", "emotion": "cold", "gesture": "level_stare", "text": "I did not hurt him. I shall say so to you, to the Carabinieri, and to every photographer in Naples, and it will change nothing. Yours is the better story."},
-        {"id": "WL_040", "type": "line", "speaker": "nico", "emotion": "angry", "gesture": "half_rise", "text": "Her? No. No, no. She smells of tuberose and debts. Not of this."},
+        {"id": "WL_040", "type": "line", "speaker": "nico", "emotion": "angry", "gesture": "step_forward", "text": "Her? No. No, no. She smells of tuberose and debts. Not of this."},
         {"id": "WL_050", "type": "line", "speaker": "enzo", "emotion": "warm", "gesture": "open_hand", "text": "Lucia, my dear, say nothing more until you have an advocate. I shall find you one. She has had a hard year, Detective. I did try to help."},
         {"id": "WL_060", "type": "line", "speaker": "lucia", "emotion": "guarded", "gesture": "look_away", "unless": ["lucia:L3"], "text": "Thank you, Enzo. You have always been generous to me."},
         {"id": "WL_061", "type": "line", "speaker": "lucia", "emotion": "afraid", "gesture": "still", "requires": ["lucia:L3"], "text": "Yes, Enzo. You have always been very patient with me."}
@@ -216,7 +216,7 @@
       "letterbox": true,
       "beats": [
         {"id": "WN_010", "type": "stage", "text": "Nico is on his feet before the detective has finished. Then the colour goes out of him and he sits."},
-        {"id": "WN_020", "type": "line", "speaker": "nico", "emotion": "furious", "gesture": "half_rise", "text": "Me? Me? Maronna mia. Because I shouted? Because he took my name off my own work? I shout, Detective. All my life, that is all I have ever done."},
+        {"id": "WN_020", "type": "line", "speaker": "nico", "emotion": "furious", "gesture": "step_forward", "text": "Me? Me? Maronna mia. Because I shouted? Because he took my name off my own work? I shout, Detective. All my life, that is all I have ever done."},
         {"id": "WN_030", "type": "line", "speaker": "nico", "emotion": "afraid", "gesture": "meet_eyes", "text": "I did not touch him. Look at my hands. They smell of iris and cheap tobacco. That is all that is on them."},
         {"id": "WN_040", "type": "line", "speaker": "lucia", "emotion": "cold", "gesture": "level_stare", "text": "A sweet, angry boy with the best nose in Italy. You have cast the easy part, Detective."},
         {"id": "WN_050", "type": "line", "speaker": "enzo", "emotion": "warm", "gesture": "open_hand", "text": "He has a temper, and tonight Arturo gave him a reason. I am sorry to have been right. Nico, you shall have an advocate. I shall see to the account myself."},

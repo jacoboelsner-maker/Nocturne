@@ -40,7 +40,7 @@ STAGING = {
 
 OPENING_A = [
     shot('A1_Black_Toast', B('OPEN', '010', '020', '030', '040', '050', '060'), 27.0, black=True),
-    # The jetty is not shown (director's call, to be recorded as D20). The quarter to eleven on the jetty is told over black, by its card and captions.
+    # The jetty is not shown (director's staging decision, 2026-12-20). The quarter to eleven on the jetty is told over black, by its card and captions.
     shot('A2_Black_2245', B('OPEN', '070', '080', '090', '100', '110'), 15.0, black=True),
     shot('A3_Parlor_Wide', B('OPEN', '120', '130'), 7.0, frm=(62, -330, 168), to=(62, -285, 162), look=(0, 180, 105), focal=28.0, stop=4.0, fade_in=1.5),
     shot('A4_Enzo_Drinks', B('OPEN', '140'), 6.5, frm=(70, -150, 152), look=(-80, -295, 160), focal=50.0),

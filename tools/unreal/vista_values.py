@@ -1,7 +1,7 @@
 # Tuning values for build_vista.py (prepend after villa_kit.py). Defaults are untested in the editor.
 SAVE = True
-# The jetty, Capri and the opening and dawn marks. False until the director records that the jetty is shown
-# (ROOMS.md section 4, open call 7). build_room_post.py reads the same switch for Post_Jetty.
+# The jetty, Capri and the jetty's opening and dawn marks. Kept for reference, not built
+# (ROOMS.md section 4, item 7: the jetty is not shown, so this stays False). build_room_post.py reads the same switch for Post_Jetty.
 BUILD_JETTY_SET = globals().get('BUILD_JETTY_SET', False)
 VISTA_LAMP_SCALE = 1.0      # the one jetty lantern
 CAPRI_LIGHTS = 80           # points of light on Capri

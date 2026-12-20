@@ -65,7 +65,7 @@ if not STUDY_DOORS_OPEN:
 SH = S + 'Shell'
 box('Study_Floor', X0, Y0 - 30, -20, X1 + 30, Y1 + 30, 0, 'MI_Terracotta', SH, collide=True)
 box('Study_Ceiling', X0 - 30, Y0 - 30, H, X1 + 30, Y1 + 30, H + 20, 'MI_Plaster_White', SH, collide=True)
-HD0, HD1 = 1180.0, 1280.0                      # hall door, locked all game (Enzo keeps the key)
+HD0, HD1 = 1180.0, 1280.0                      # hall door: open at 23:00 in the opening, locked by Enzo at 23:10 and for all of play
 box('StudyN_Wall_W', X0, Y0 - 30, 0, HD0, Y0, H, 'MI_Plaster_White', SH, collide=True)
 box('StudyN_Wall_E', HD1, Y0 - 30, 0, X1 + 30, Y0, H, 'MI_Plaster_White', SH, collide=True)
 box('StudyN_Wall_OverDoor', HD0, Y0 - 30, 220, HD1, Y0, H, 'MI_Plaster_White', SH, collide=True)

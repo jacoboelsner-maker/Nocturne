@@ -327,7 +327,7 @@ def capri_lights_seen(w, eye):
     return seen
 
 
-def test_the_jetty_set_is_held_back_until_the_director_decides():
+def test_the_jetty_set_is_not_built():
     if 'vista' not in ROOMS:
         return
     w, r = build('none')
