@@ -156,6 +156,11 @@ def main() -> int:
         check("It ignores the PC's Python settings", info["isolated"] == 1 and info["no_site"] == 1, info)
         check("It can check a secure connection (Windows certificates found)", info["certs"] > 0, info["certs"])
 
+    sig = subprocess.run(["powershell", "-NoProfile", "-Command",
+                          "$s = Get-AuthenticodeSignature '%s'; \"$($s.Status) / $($s.SignerCertificate.Subject)\""
+                          % (helper / "python" / "pythonw.exe")], capture_output=True, text=True, timeout=60)
+    print("      pythonw.exe signature, for information: " + (sig.stdout.strip() or sig.stderr.strip()[:200]))
+
     # 3. The repository's own conversation tests, on the bundled copy.
     r = subprocess.run([str(helper / "python" / "python.exe"), "-c", UNIT, str(REPO)], env=env, cwd=str(REPO),
                        capture_output=True, text=True, timeout=900)
@@ -164,6 +169,8 @@ def main() -> int:
     check("The conversation tests pass on the bundled copy with the bundled Python",
           r.returncode == 0 and inside(r.stdout.split("testing", 1)[-1].strip().splitlines()[0], helper), tail)
     print("      " + tail)
+    if r.returncode != 0:
+        print("\n".join((r.stdout + "\n" + r.stderr).splitlines()[-80:]))
 
     # 4. The player's double-click.
     csc = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "Microsoft.NET" / "Framework64" / "v4.0.30319" / "csc.exe"

@@ -32,6 +32,9 @@ LICENCES = {
     "MetaHuman licence (Unreal Engine EULA)": (True, False, "https://www.unrealengine.com/eula"),
     "PSF License": (False, False, "https://docs.python.org/3/license.html"),
     "MIT": (False, False, "https://opensource.org/license/mit"),
+    "Apache-2.0": (False, False, "https://www.apache.org/licenses/LICENSE-2.0"),
+    "MIT, BSD-3-Clause, Apache-2.0 or PSF-2.0 (each named in Helper/manifest.json)":
+        (False, False, "full texts in the Helper/licenses folder beside the game"),
 }
 UNPLACED = "Installed, not placed yet"
 CHANGED = re.compile(r"recolou?r|tint|modif|retextur|edited|cut down", re.I)

@@ -171,7 +171,7 @@ Until the screens exist, `python -m tools.suspect_brain.player_ai grok` is a pla
 
 ## 8. What the first live run must confirm
 
-Also a need for the M4 checkpoint: the Claude route uses Anthropic's official SDK, which is not part of Python's standard library, so it has to be bundled with the game's helper. Without it, choosing Claude gives the "Something went wrong" card.
+Also a need for the M4 checkpoint: the Claude route uses Anthropic's official SDK, which is not part of Python's standard library, so it has to be bundled with the game's helper. Without it, choosing Claude gives the "Something went wrong" card. (Done for the released game by decision D20: the SDK ships in the game's `Helper` folder, `docs/release/HELPER_BUNDLE.md`.)
 
 Nothing below could be checked without a real key.
 

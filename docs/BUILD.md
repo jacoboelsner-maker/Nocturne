@@ -84,7 +84,7 @@ The first run on the PC should be `tools\nightly.cmd -Quick` (a few minutes), th
 
 ## Known gaps
 
-- **The packaged game cannot hold a conversation yet.** The suspects' logic runs in a Python helper (`tools\suspect_brain`), and nothing puts that helper into the packaged build. Until that is done, the packaged build is the villa without live suspects. See `docs\release\RELEASE_PREP.md`.
+- **The packaged game cannot hold a conversation yet.** The suspects' logic runs in a Python helper (`tools\suspect_brain`). The nightly now puts that helper, with its own Python, beside the Shipping game and `Play Nocturne.cmd` starts both (decision D20, `docs\release\HELPER_BUNDLE.md`), but the game's Blueprints do not call it yet. The nightly's start-up check still starts `Nocturne.exe` alone.
 - **The packaged frame rate is measured standing still** at the player's start. A moving route inside the packaged game needs a small Blueprint in the project, which is the editor thread's work.
 - **The Unreal project is not under version control**, so a nightly report cannot say which version of the levels it tested, only the date.
 - **The editor may run slower in the background.** During a nightly the editor is not the front window. If its "Use less CPU when in background" preference is on, frame rates will read low. To check on the first real run.

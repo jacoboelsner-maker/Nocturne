@@ -155,6 +155,8 @@ class BundleTest(unittest.TestCase):
         credits = (bh.REPO / "docs" / "CREDITS.md").read_text(encoding="utf-8")
         self.assertIn("Python 3", credits)
         self.assertIn("Anthropic Python SDK", credits)
+        for p in bh.load_packages()["packages"]:
+            self.assertIn(p["name"], credits, f"{p['name']} ships in Helper/site and is not in docs/CREDITS.md")
 
 
 class LauncherTest(unittest.TestCase):
