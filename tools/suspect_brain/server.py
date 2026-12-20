@@ -38,6 +38,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
 from . import Engine, bridge, bridge_ui, case_data as case
+from .settings import Settings
 from .player_ai import PlayerAI
 from .providers import make
 
@@ -46,6 +47,7 @@ PROVIDER = None
 PROVIDER_NAME = ""
 TEST_ROUTES = False                 # --test: /give is answered. For the automated tests; a released game never passes it.
 STUBS: list = []                    # M4 only: items every new game starts with (--stub). Must not ship.
+SETTINGS = None                     # the player's settings (settings.py); made on first use
 MAX_BODY = 64 * 1024
 ACCUSE_LOCK = threading.Lock()      # one accusation at a time: the retry limit must hold
 
@@ -95,6 +97,35 @@ def state_for_the_game(engine: Engine) -> dict:
     return state
 
 
+def settings() -> Settings:
+    global SETTINGS
+    if SETTINGS is None:
+        SETTINGS = Settings()
+    return SETTINGS
+
+
+def settings_door(path: str, q: dict, text: str) -> str:
+    """The Settings screen's routes (settings.py says what the lines mean)."""
+    st = settings()
+    if path == "/bp/settings":
+        return st.show()
+    if path == "/bp/settings/apply":
+        return st.apply_all()
+    if path == "/bp/settings/step":
+        return st.step(q.get("key", ""), -1 if q.get("dir") == "-1" else 1)
+    if path == "/bp/settings/keep":
+        return st.keep(q.get("yes") == "1")
+    if path == "/bp/settings/reset":
+        return st.reset(q.get("tab", ""))
+    if path == "/bp/settings/bind":
+        return st.bind(q.get("action", ""), text.strip())
+    if path == "/bp/settings/screen":
+        return st.screen(int(q.get("w", 0)), int(q.get("h", 0)))
+    if path == "/bp/settings/bench":
+        return st.benchmark(float(q.get("score", 0)))
+    return bridge.line("error", "No such settings route.")
+
+
 def game(name: str) -> Engine:
     if name not in GAMES:
         GAMES[name] = Engine(PROVIDER)
@@ -136,6 +167,11 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if url.path == "/bp/who":
                 return self._text(PROVIDER_NAME)
+            if url.path == "/bp/settings" or url.path.startswith("/bp/settings/"):
+                if url.path in ("/bp/settings/step", "/bp/settings/keep", "/bp/settings/reset", "/bp/settings/bind",
+                                "/bp/settings/screen", "/bp/settings/bench") and self.command != "POST":
+                    return self._text("use POST", 405)
+                return self._text(settings_door(url.path, q, text))
             if url.path == "/bp/ai":
                 if not isinstance(PROVIDER, PlayerAI):
                     return self._text(bridge.line("ready", 1, "fixed", "fixed"))
@@ -209,7 +245,7 @@ class Handler(BaseHTTPRequestHandler):
         if not self._trusted():
             return
         url = urlparse(self.path)
-        if url.path in ("/bp/poll", "/bp/notebook", "/bp/items", "/bp/entries", "/bp/shown", "/bp/case", "/bp/services", "/bp/ai", "/bp/who"):      # reads only; the rest need POST
+        if url.path in ("/bp/poll", "/bp/notebook", "/bp/items", "/bp/entries", "/bp/shown", "/bp/case", "/bp/services", "/bp/ai", "/bp/who", "/bp/settings", "/bp/settings/apply"):      # reads only; the rest need POST
             return self._bp(url, b"")
         if url.path.startswith("/bp/"):
             return self._text("use POST", 405)

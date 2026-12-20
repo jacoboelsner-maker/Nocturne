@@ -423,3 +423,13 @@ A dated log of every work session.
 - `error` in `guard` and `done` events, and the voice server's `fault` and `voice_error`, carried a fault's full message (free text). They now carry the fault's kind only; a service problem keeps its kind (for example `ProviderError: bad_key`), which the game needs.
 - Reviewer (separate agent, read-only, ran nothing): APPROVE WITH FIXES, applied (the voice side's `fault` and `voice_error` trimmed too, an HTTP test of the "not heard" answer, doc lines).
 - QA and the play-through bots call the engine in process and still get everything. Tests in `tests/test_case_loop.py`.
+
+## 2026-12-20 — Cloud thread: the Settings screen (M8-P5)
+
+- Built from `docs/release/SETTINGS_MENU.md`, only what PLAN.md and the draft allow; nothing marked as a proposal.
+- The rules are in the helper, so they are tested without the editor: `tools/suspect_brain/settings.py` holds what is offered, the defaults, the saved file (`settings.json` beside `ai_settings.json`), and what the game must do about each change. Each press on the screen goes to `/bp/settings/...` and the answer is lines: what to show, console commands to run, volumes and options for the game, and "Keep this?" for a new resolution or window, which goes back after 15 seconds.
+- The screen is rows of name, less, value, more: buttons and text only, which the editor scripts already build and which work with mouse, keys and gamepad alike. Its graph is generated from the same list of rows, so screen, graph and saved file cannot drift apart.
+- Title and pause each gain a Settings entry. BP_Detective asks for the saved settings at start and has an `ApplySetting` event that is still to be filled in the editor.
+- Differs from the draft in one place: picture settings are saved in the same file and sent as console commands at start, not kept in the engine's own settings file.
+- **Not proven:** nothing was run in Unreal. Queued for the PC session, listed in SETTINGS_MENU.md section 10: building the screens, `ApplySetting` (volumes, subtitle and text options, speeds, keys), posting the screen size and benchmark score, the press-a-key capture.
+- Previews drawn from the screen data: `docs/ui/shots/18` to `22`.
