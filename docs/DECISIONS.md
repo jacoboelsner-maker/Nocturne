@@ -50,6 +50,15 @@ Three additions from Jacob later the same day, all part of D13:
 
 ## Proposals (waiting for Jacob)
 
+### P3 — 2026-12-20 — Four accessibility and performance options beyond the plan
+
+From the settings-menu requirements (`docs/release/SETTINGS_MENU.md`, section 8). None is built. Each needs a yes or no from Jacob.
+
+1. **Captions for what a suspect's face and body do** ("[Lucia touches her earring]"). The tells are part of catching a lie, so a player who cannot see them well gets less of the game. Cheap: the reactions are already emitted as tags from closed lists. It adds on-screen text, which STYLE.md keeps minimal. *Recommended: yes, as an option that is off by default.*
+2. **A relaxed clock.** If the dawn clock runs in real time, slow readers and typists are pressed for a reason that has nothing to do with deduction. Either the clock moves only when the player acts, or a switch slows it. Touches the clock's design (M5). *Recommended: the clock never moves while the player types, reads the notebook or is in a menu; the switch only if play-testing shows a need.*
+3. **Upscalers from the graphics-card makers** (DLSS, FSR, XeSS). More frame rate on weak cards, but one plugin per maker and their plugins have lagged behind new engine versions. *Recommended: no for release; the engine's own upscaler is used.*
+4. **A screen reader for menus and the notebook.** Valuable and not small. *Recommended: no for release; say so on the store page.*
+
 ### P2 — 2026-12-19 — Offer Google Gemini as a free way to play
 
 **Status: waiting for Jacob, at the M4 checkpoint.** The code is merged but the choice is not his yet: the coordinator chose how it is presented, to keep work moving.

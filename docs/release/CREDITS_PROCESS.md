@@ -1,0 +1,64 @@
+# The credits file process
+
+PLAN.md M8: "Every asset's license is listed (MetaHuman, Megascans/Fab, Meshy, ElevenLabs, Suno, fonts)." This is how that stays true without anyone remembering to do it.
+
+## One list, two generated files
+
+`docs/CREDITS.md` is the only place a human or an agent writes. Two files are made from it and never edited by hand:
+
+| File | What it is | Who reads it |
+|---|---|---|
+| `docs/release/credits_screen.txt` | The words for the in-game credits screen | players |
+| `docs/release/THIRD_PARTY_NOTICES.txt` | Every asset, author, licence and source. Ships beside `Nocturne.exe` | players, stores, authors |
+
+```
+python -m tools.release.credits            make both files
+python -m tools.release.credits --check    change nothing; fail if a file is stale or a row is incomplete
+```
+
+A test (`tests/test_release.py`) runs on every pull request. It fails when:
+
+- a row in CREDITS.md has a licence the tool does not know,
+- a CC BY asset has no author or no full link to its page,
+- an entry is unfinished ("TBD"),
+- CREDITS.md changed and the two files were not regenerated.
+
+So a pull request that adds an asset cannot merge with the credits out of date.
+
+## When you add an asset (any agent)
+
+1. Add a row to `docs/CREDITS.md` in the same commit that places the asset: its exact title on Fab, the author's name as shown there, the licence as shown there, what it is used for, the full link.
+2. If you changed it (recoloured, tinted, cut down), say so in "Used for". The tool then marks it "modified", which CC BY requires.
+3. Run `python -m tools.release.credits` and commit the two files.
+4. An asset that is installed but not placed goes under "Installed, not placed yet". It is not credited until it moves up.
+
+## What each licence asks for
+
+| Licence | On the credits screen | Notes |
+|---|---|---|
+| CC BY 4.0 | Title, author, the licence's name and link, the asset's link, and "modified" if changed | Seven assets today. This is the one that can go wrong: leaving an author out is a licence breach |
+| Fab Standard (free) | Not required. Authors are thanked together in one line | Check each listing was still under this licence when the build is cut |
+| Unreal Engine EULA | The Unreal Engine trademark and copyright notice | Already in CREDITS.md. The year in the notice must be the release year |
+| MetaHuman | Credit line; ships from M4 | Flip "Ships" to yes when Lucia is in the build |
+
+## Still to enter before release
+
+These have no row yet because nothing uses them yet. Each needs one when it arrives, and the tool needs the licence's rules added to `LICENCES` in `tools/release/credits.py`.
+
+| Thing | When | What to record |
+|---|---|---|
+| Fonts (UI grotesque, typewriter face, title serif) | when STYLE.md's picks are final | The font's licence file ships with the game. "Jost" and "Josefin Sans" are under the SIL Open Font License, which needs the licence text included but no on-screen credit |
+| The suspects' voices | M4 | Which service or on-device model, its licence for commercial use, and whether it asks for credit |
+| Music | M7 | If Suno is used: the plan that was active when each track was made (commercial use depends on it), and the track list |
+| The on-device AI model, if one ships | M4 or later | Its licence and any notice it requires |
+| Python and its packages inside the helper | when the helper is bundled | One row per package with its licence |
+| The player's AI service | now | No credit owed. The store page and the key screen name the services; their names are trademarks and are used only to say what the key is for |
+
+## The release check (M8)
+
+Before a build is called a release candidate:
+
+1. `python -m tools.release.credits --check` passes.
+2. Open every link in `THIRD_PARTY_NOTICES.txt` and confirm the listing still shows the licence recorded. Fab listings can change licence or be removed. Record the date at the top of CREDITS.md.
+3. Compare the list with what is really in the build: every folder under the project's `Content` that came from Fab has a row, and every row is still used. This comparison is the one step that needs the Unreal project, so the editor thread does it.
+4. `THIRD_PARTY_NOTICES.txt` is in the packaged folder next to `Nocturne.exe`, and the credits screen shows `credits_screen.txt` word for word.
