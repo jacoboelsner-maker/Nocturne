@@ -9,6 +9,8 @@ One table per suspect, read by every speech backend:
     registers pace, loudness, how wide the mouth opens and the silence between
               sentences, for calm, evasive, caught and cracking
     face      how much of a reaction leaks, and which way the terrace and door are
+    contact   (in a register) how much of the time the eyes stay on the detective, where the
+              voice bible fixes it: Enzo "never looks away", Nico cracking "holds the detective's eyes"
 
 NOBODY HAS HEARD THESE YET. The blends and accent rules are first guesses from
 the voice model's own notes on its voices. `python -m tools.suspect_voice.audition`
@@ -43,8 +45,8 @@ CASTING = {
         "registers": {
             "calm":     {"gain": 1.00, "mouth": 1.00, "gap_ms": 220, "style": "amused, warm, a smile in the sound, long legato phrases"},
             "evasive":  {"gain": 1.00, "mouth": 1.05, "gap_ms": 140, "style": "a shade brighter and quicker, the laugh comes early"},
-            "caught":   {"gain": 0.90, "mouth": 0.80, "gap_ms": 420, "style": "flat and dry, cold, hard consonants, every sentence closed"},
-            "cracking": {"gain": 0.72, "mouth": 0.65, "gap_ms": 750, "style": "near a whisper, afraid, the voice drops at the end of every line"},
+            "caught":   {"gain": 0.90, "mouth": 0.80, "gap_ms": 420, "contact": 1.0, "style": "flat and dry, cold, hard consonants, every sentence closed"},
+            "cracking": {"gain": 0.72, "mouth": 0.65, "gap_ms": 750, "contact": 0.92, "style": "near a whisper, afraid, the voice drops at the end of every line"},
         },
         "face": {"leak": 0.55, "terrace_yaw": 1, "door_yaw": -1},
     },
@@ -60,12 +62,12 @@ CASTING = {
             "calm":     {"gain": 1.00, "mouth": 1.10, "gap_ms": 120, "style": "quick, bitter, funny, words crowding each other"},
             "evasive":  {"gain": 1.08, "mouth": 1.20, "gap_ms": 70,  "style": "faster and rising in pitch, breath snatched, defensive"},
             "caught":   {"gain": 0.85, "mouth": 0.85, "gap_ms": 500, "style": "a dead stop, then short and thin"},
-            "cracking": {"gain": 0.80, "mouth": 0.80, "gap_ms": 800, "style": "a full tone lower, slow, even, with real silences"},
+            "cracking": {"gain": 0.80, "mouth": 0.80, "gap_ms": 800, "contact": 1.0, "style": "a full tone lower, slow, even, with real silences"},
         },
         "face": {"leak": 1.00, "terrace_yaw": 1, "door_yaw": -1},
     },
     "enzo": {
-        # Dry warm baritone, lightly smoked, 64: two older British men and a deep American.
+        # Dry warm baritone, lightly smoked, 64: an older British man, the Italian man and a deep American.
         "kokoro": {"blend": {"bm_george": 0.45, "im_nicola": 0.30, "am_onyx": 0.25},
                    "english": "en-gb", "pitch": 0.93,
                    "accent": ["tap_r"]},
@@ -74,7 +76,7 @@ CASTING = {
                             "never hurried, never raised."},
         "registers": {
             "calm":     {"gain": 1.00, "mouth": 0.85, "gap_ms": 320, "style": "warm, even, a smile in the pauses"},
-            "evasive":  {"gain": 0.96, "mouth": 0.82, "gap_ms": 340, "style": "the same pace exactly, a shade softer"},
+            "evasive":  {"gain": 0.96, "mouth": 0.82, "gap_ms": 340, "contact": 1.0, "style": "the same pace exactly, a shade softer"},
             "caught":   {"gain": 0.95, "mouth": 0.80, "gap_ms": 450, "style": "warmer if anything, a little rueful"},
             "cracking": {"gain": 0.82, "mouth": 0.70, "gap_ms": 900, "style": "a little hoarse, flat and tired, no smile in it"},
         },

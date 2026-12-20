@@ -22,8 +22,8 @@ out['plugins'] = plugins
 names = dir(unreal)
 out['classes'] = {n: (n in names) for n in ['MediaPlayer', 'MediaSoundComponent', 'FileMediaSource',
                                             'HttpBlueprintFunctionLibrary', 'JsonBlueprintFunctionLibrary',
-                                            'LiveLinkBlueprintLibrary', 'AnimNode_ModifyCurve']}
-# Epic's own audio-to-face, realtime: anything new here since 5.7 is worth a look (section 3, "the upgrade").
+                                            'LiveLinkBlueprintLibrary']}
+# Epic's own audio-to-face, realtime: anything new here since 5.7 is worth a look (section 7).
 out['metahuman_realtime'] = sorted(n for n in names if 'MetaHuman' in n and any(k in n for k in ('LiveLink', 'Audio', 'Realtime', 'Speech')))[:80]
 
 # 3. The MetaHumans in the project: face animation blueprints, and the pose asset that maps ARKit curve names.
@@ -50,7 +50,12 @@ curves = {}
 for path in found['face_skeletons'][:2]:
     try:
         sk = unreal.load_asset(path)
-        have = set(str(n) for n in unreal.AnimationLibrary.get_skeleton_curve_names(sk)) if hasattr(unreal.AnimationLibrary, 'get_skeleton_curve_names') else set()
+        if not hasattr(unreal.AnimationLibrary, 'get_skeleton_curve_names'):
+            # No way to list curves from Python here: this is "not known", not "missing". Check by eye
+            # in the face skeleton's Curves panel (docs/VOICE_PIPELINE.md section 6).
+            curves[path] = {'count': None, 'has': 'unknown: this editor has no curve list for Python'}
+            continue
+        have = set(str(n) for n in unreal.AnimationLibrary.get_skeleton_curve_names(sk))
         curves[path] = {'count': len(have), 'has': {n: (n in have) for n in sent}}
     except Exception as e:
         curves[path] = repr(e)

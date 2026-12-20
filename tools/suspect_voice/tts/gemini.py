@@ -2,7 +2,8 @@
 
 NEVER RUN AGAINST THE REAL SERVICE. Written from Google's speech-generation page as
 read on 2026-12-20 (model gemini-3.8-flash-lite-tts, one request per sentence, a WAV
-back). The first live run needs a key; the request shape is the thing to check.
+back). The first live run needs a key; the request shape is the thing to check. The key
+is read from the NOCTURNE_GEMINI_KEY environment variable, not yet from the key store.
 
 Why it is here: this voice can act. It takes a style sentence with every line
 ("near a whisper, afraid"), which the on-device voice cannot do. Why it is not the
@@ -27,6 +28,7 @@ URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateC
 
 class GeminiVoice:
     name = "gemini"
+    local = False           # text goes to Google: only ever text the guard has passed (no early start)
 
     def __init__(self, api_key: str | None = None, model: str = "gemini-3.8-flash-lite-tts", timeout: float = 20.0,
                  opener=None):

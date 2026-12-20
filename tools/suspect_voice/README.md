@@ -9,7 +9,7 @@ Turns what a suspect says into sound, lip sync and a living face, one sentence a
 From the repo folder:
 
 ```
-python -m unittest tests.test_suspect_voice                          58 tests, no voice model needed
+python -m unittest tests.test_suspect_voice                          62 tests on stand-ins, 4 more with the voice model
 python -m tools.suspect_voice.server --provider mock --voice mock    the game's server on stand-ins
 python -m tools.suspect_voice.player lucia                           talk to her in a terminal (sound on Windows)
 ```
@@ -33,5 +33,5 @@ python -m tools.suspect_voice.bench --out tests/voice/reports/kokoro how long be
 | `face.py` | Blinks, eyes, brows, head, the written reactions and the flinch when caught. |
 | `pipeline.py` | One turn: the engine's events with audio, lip sync and face added. Start here. |
 | `server.py` | The local server the game talks to. |
-| `player.py` | A stand-in for the game, and the reference for the Blueprint. |
+| `player.py` | A stand-in for the game: plays the sound in order, and holds the reference for reading the curves (`sample`, `Reader`). It has no face to move. |
 | `bench.py`, `audition.py` | Latency runs, and audition clips. |

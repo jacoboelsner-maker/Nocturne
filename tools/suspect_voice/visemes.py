@@ -167,12 +167,7 @@ def track(keys: list[Key], seconds: float, mouth: float = 1.0, fps: int = FPS) -
                 scale = (k.weight * mouth) if ch in SCALED else 1.0
                 acc[ch] += w * v * scale
         raw.append([min(1.0, acc[ch] / total) if total else 0.0 for ch in MOUTH])
-    # A mouth has mass: ease each curve toward its target, opening a little slower than closing.
-    frames, prev = [], [0.0] * len(MOUTH)
-    up, down = min(1.0, (1 / fps) / 0.030), min(1.0, (1 / fps) / 0.022)
-    for target in raw:
-        prev = [p + (t - p) * (up if t > p else down) for p, t in zip(prev, target)]
-        frames.append(list(prev))
+    frames = raw            # the lean of each shape into its neighbours (`blend`) is the smoothing; the game eases between frames
     # Lips that must shut are shown shut for at least one frame, however short the sound.
     jaw = MOUTH.index("jawOpen")
     for k in keys:

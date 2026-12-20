@@ -107,6 +107,7 @@ class Face:
         self.suspect, self.fps = suspect, fps
         self.sides = CASTING[suspect]["face"]
         self.leak = self.sides["leak"]
+        self.contact = {r: v["contact"] for r, v in CASTING[suspect]["registers"].items() if "contact" in v}
         self.rng = random.Random(f"{suspect}:{seed}")
         self.t = 0.0
         self.emotion, self.register = "calm", "calm"
@@ -135,7 +136,7 @@ class Face:
 
     def speaking(self, seconds: float) -> None:
         """The suspect will be talking for this long: livelier brows and head."""
-        self.talk_until = max(self.talk_until, self.t + seconds)
+        self.talk_until = max(self.talk_until, self.t) + seconds     # clips are made ahead of playback: add them up
 
     def _play(self, moves, scale: float, delay: float = 0.0) -> None:
         for curve, amount, start, attack, hold, release in moves:
@@ -168,7 +169,9 @@ class Face:
         if held:
             self.gaze, self.gaze_until = (0.0, 0.0), max(self.gaze_until, self.hold_until)
         elif t >= self.gaze_until:
-            contact = max(0.0, min(1.0, mood["contact"] * reg["contact"]))
+            contact = self.contact.get(self.register)       # the voice bible may fix it ("he never looks away")
+            if contact is None:
+                contact = max(0.0, min(1.0, mood["contact"] * reg["contact"]))
             if self.gaze == (0.0, 0.0) and self.rng.random() > contact:
                 side = self.rng.choice((-1, 1))
                 self.gaze = (side * self.rng.uniform(7, 15), self.rng.uniform(-8, -2))
@@ -254,6 +257,4 @@ def flinch_for(beat: dict) -> float:
         return 0.8
     if beat.get("tell"):
         return 0.45
-    if beat.get("premise"):
-        return 0.3
     return 0.0

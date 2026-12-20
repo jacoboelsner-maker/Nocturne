@@ -46,6 +46,7 @@ def default_dir() -> str:
 
 class KokoroVoice:
     name = "kokoro"
+    local = True            # nothing leaves this PC
 
     def __init__(self, model_dir: str | None = None, model: str = MODEL, accent: str | None = None):
         self.dir, self.model = model_dir or default_dir(), model

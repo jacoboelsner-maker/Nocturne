@@ -17,6 +17,7 @@ RATE = 16000
 
 class MockVoice:
     name = "mock"
+    local = True
 
     def __init__(self, seconds_per_second: float = 0.0):
         # How long it pretends to work, per second of audio made (0.25 is like the real one).

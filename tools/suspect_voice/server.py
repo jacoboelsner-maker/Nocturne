@@ -3,8 +3,10 @@
     python -m tools.suspect_voice.server                      the player's key, the on-device voice
     python -m tools.suspect_voice.server --provider mock --voice mock     no model, no voice files
 
-It listens on this PC only and keeps every endpoint of tools/suspect_brain/server.py
-(/turn, /observe, /link, /accuse, /state, /ai...). It adds a way to hold an interview
+It listens on this PC only and keeps the endpoints of tools/suspect_brain/server.py
+(/observe, /link, /accuse, /give, /state, /ai...) with two changes: /turn is refused
+here (a turn goes through /talk, so that only one runs in a game at a time), and
+/state leaves out the QA log of stopped replies. It adds a way to hold an interview
 that a Blueprint can use: Blueprints cannot read a reply while it is still arriving,
 so the game starts a turn, then asks for what has happened since.
 
@@ -18,7 +20,8 @@ so the game starts a turn, then asks for what has happened since.
     GET  /audio/<id>.wav          a clip named by a `say` event
     GET  /face?game=g1&suspect=lucia&ms=2000      the next stretch of idle face
     POST /say         {"game": "g1", "suspect": "lucia", "text": "Good evening, Detective.", "register": "calm"}
-                      -> {"events": [say...]}   a written line, no model
+                      -> {"events": [say...]}   a written line, no model. The text is spoken as
+                      given and is NOT checked by the guard: only for lines from data/story.
     GET  /voice       which voice is running, whether it is ready, and the curve names
 
 The events are those of tools/suspect_brain (README, "Events the game receives") with
@@ -57,24 +60,37 @@ def pipeline(name: str) -> VoicePipeline:
         return PIPELINES[name]
 
 
+def for_the_game(event: dict) -> dict:
+    """An event as the game may see it. Words the guard stopped never leave this
+    process: they stay in the engine's QA log (state.guard_log), which /state on this
+    server leaves out too."""
+    event = {k: v for k, v in event.items() if k != "raw"}
+    if event.get("type") == "guard":
+        event["violations"] = [{"rule": v.get("rule"), "severity": v.get("severity")}
+                               for v in event.get("violations") or []]
+    return event
+
+
 class Turn:
     """A turn under way: its events so far, for the game to collect."""
 
-    def __init__(self, game: str, events):
-        self.game, self.events, self.done = game, [], False
+    def __init__(self, game: str, turn_id: str):
+        self.game, self.id, self.events, self.done = game, turn_id, [], False
         self.changed = threading.Condition()
-        self.id = secrets.token_hex(4)      # replaced by the pipeline's own id when the beat arrives
+
+    def start(self, events) -> None:
         threading.Thread(target=self._run, args=(events,), daemon=True).start()
 
     def _run(self, events) -> None:
         try:
             for event in events:
-                event.pop("raw", None)          # the model's unchecked words stay in the QA log
+                event = for_the_game(event)
                 with self.changed:
-                    if event["type"] == "beat":
-                        self.id = event["turn"]
                     self.events.append(event)
                     self.changed.notify_all()
+        except Exception as e:                  # never leave the game asking for a turn that will not end
+            with self.changed:
+                self.events.append({"type": "done", "turn": self.id, "fault": f"{type(e).__name__}: {e}"})
         finally:
             with self.changed:
                 self.done = True
@@ -131,9 +147,21 @@ class Handler(brain.Handler):
                 return self._json(voice_status())
             except (ValueError, TypeError) as e:
                 return self._json({"error": f"bad request: {e}"}, 400)
+        if url.path == "/state":
+            if not self._trusted():
+                return
+            state = brain.game(q.get("game", "default")).state.to_dict()
+            for one in state.get("suspects", {}).values():
+                one.pop("guard_log", None)      # holds the model's stopped words: QA reads it in process
+            return self._json(state)
         return super().do_GET()
 
     def do_POST(self):
+        if self.path == "/turn":
+            if not self._trusted():
+                return
+            self.rfile.read(min(int(self.headers.get("Content-Length") or 0), brain.MAX_BODY))
+            return self._json({"error": "on this server a turn goes through /talk"}, 409)
         if self.path not in ("/talk", "/talk/stream", "/say"):
             return super().do_POST()
         if not self._trusted():
@@ -156,13 +184,13 @@ class Handler(brain.Handler):
         with LOCK:                              # one turn at a time in a game: a second would race the notebook
             if name in BUSY:
                 return self._json({"error": "a turn is still running", "turn": BUSY[name].id}, 409)
-            turn = BUSY[name] = Turn(name, p.turn(suspect, text, present))
-        first = turn.since(0, 2000)             # the beat: rules only, a few milliseconds
-        with LOCK:
-            TURNS[turn.id] = turn
+            turn = Turn(name, secrets.token_hex(4))
+            BUSY[name] = TURNS[turn.id] = turn
             for old in list(TURNS)[:-KEEP_TURNS]:
                 if TURNS[old].done:
                     del TURNS[old]
+        turn.start(p.turn(suspect, text, present, turn_id=turn.id))
+        first = turn.since(0, 2000)             # the beat: rules only, a few milliseconds
         if self.path == "/talk":
             return self._json(first)
         self.send_response(200)

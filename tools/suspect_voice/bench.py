@@ -30,7 +30,7 @@ from . import casting, text as words, tts
 from .pipeline import VoicePipeline
 
 PACES = {"fast": (0.35, 240.0), "ordinary": (0.80, 160.0), "slow": (2.30, 120.0)}   # first word s, characters a second
-TARGET_MS = 1200        # PLAN.md, M4: the wait before the first audible word
+TARGET_MS, TARGET_P95_MS = 1200, 2000      # PLAN.md, M4: median and 95th of the wait for the first audible word
 
 
 class ScriptedModel:
@@ -55,10 +55,10 @@ def pct(values, p):
     return values[min(len(values) - 1, round(p / 100 * (len(values) - 1)))] if values else 0
 
 
-def run(voice, pace: str, split_first: bool = True, limit: int | None = None, early: bool = True,
+def run(voice, pace: str, split_first: bool = True, limit: int | None = None, early: bool = False,
         phrase_cut: bool = False) -> list[dict]:
     first_s, cps = PACES[pace]
-    rows, words.PHRASE_CUT = [], phrase_cut
+    words.PHRASE_CUT = phrase_cut
     try:
         return _run(voice, first_s, cps, split_first, limit, early)
     finally:
@@ -129,8 +129,11 @@ def report(voice, results: dict, costs: list[dict], unsplit: list, late: list, p
              f"{os.cpu_count()} cores, {platform.system()}. No game was running beside it.", "",
              "The suspects' model is a stand-in speaking the voice bible's example lines at a set pace, so this "
              "measures the path after the model only. All times are milliseconds from the detective's line.", "",
-             f"Target (PLAN.md, M4): first audible word within {TARGET_MS} ms.", "",
-             "| Model pace | Turns | First sentence checked (median) | Voice adds (median / 95th) | Audio ready (median / 95th) | Heard, with written pauses (median / 95th) | Ready within target | Turns that stalled | Make time per second of speech |",
+             f"Target (PLAN.md, M4): the first audible word within {TARGET_MS} ms at the median and {TARGET_P95_MS} ms "
+             "at the 95th, over 50 turns, on the game's PC with the game running. These runs are 18 turns a pace on "
+             "another machine with no game, so they show where the time goes and do not pass or fail the target. "
+             "The target is read here against \"Audio ready\": a written pause before an answer is acting, not waiting.", "",
+             "| Model pace | Turns | First sentence checked (median) | Voice adds (median / 95th) | Audio ready (median / 95th) | Heard, with written pauses (median / 95th) | Ready within 1200 ms | Turns that stalled | Make time per second of speech |",
              "|---|---|---|---|---|---|---|---|---|"]
     for pace, rows in results.items():
         s = summary(rows)
@@ -139,14 +142,15 @@ def report(voice, results: dict, costs: list[dict], unsplit: list, late: list, p
                      f"{s['voice_p50']} / {s['voice_p95']} | {s['audio_p50']} / {s['audio_p95']} | {s['heard_p50']} / {s['heard_p95']} | "
                      f"{s['under_target']} of {s['voiced']} | {s['stalled']} (worst {s['stall_max']} ms) | {s['rtf']:.2f} s |")
     if unsplit:
-        a, b, c, d = summary(results["ordinary"]), summary(late), summary(unsplit), summary(phrase)
-        used = sum(1 for r in results["ordinary"] if r["early"])
-        lines += ["", "## What the two head starts buy", "",
-                  f"Ordinary pace, same lines. The early start was used on {used} of {a['turns']} turns.", "",
-                  "| | Audio ready (median / 95th) | Voice adds (median / 95th) | Ready within target |", "|---|---|---|---|",
+        a, b, c, d = summary(late), summary(results["ordinary"]), summary(unsplit), summary(phrase)
+        used = sum(1 for r in late if r["early"])
+        lines += ["", "## What each head start buys", "",
+                  f"Ordinary pace, same lines, one run each, so differences of a few tens of milliseconds are noise. "
+                  f"The early start was used on {used} of {a['turns']} turns.", "",
+                  "| | Audio ready (median / 95th) | Voice adds (median / 95th) | Ready within 1200 ms |", "|---|---|---|---|",
                   f"| As below, and comma-less openings also cut before a joining word (switched off: unheard) | {d['audio_p50']} / {d['audio_p95']} | {d['voice_p50']} / {d['voice_p95']} | {d['under_target']} of {d['voiced']} |",
-                  f"| The default: opening cut at its first comma, and made while the model is still writing | {a['audio_p50']} / {a['audio_p95']} | {a['voice_p50']} / {a['voice_p95']} | {a['under_target']} of {a['voiced']} |",
-                  f"| Opening cut at its first breath, made only once the sentence is checked | {b['audio_p50']} / {b['audio_p95']} | {b['voice_p50']} / {b['voice_p95']} | {b['under_target']} of {b['voiced']} |",
+                  f"| Opening cut at its first comma, and made while the model is still writing (switched off for now: the gain varied from nothing to about 170 ms between runs, and on a very short opening the guess disagrees with the guard and the work is thrown away) | {a['audio_p50']} / {a['audio_p95']} | {a['voice_p50']} / {a['voice_p95']} | {a['under_target']} of {a['voiced']} |",
+                  f"| The default: opening cut at its first comma, made once the sentence is checked | {b['audio_p50']} / {b['audio_p95']} | {b['voice_p50']} / {b['voice_p95']} | {b['under_target']} of {b['voiced']} |",
                   f"| Opening sentence whole, made once checked | {c['audio_p50']} / {c['audio_p95']} | {c['voice_p50']} / {c['voice_p95']} | {c['under_target']} of {c['voiced']} |"]
     if costs:
         lines += ["", "## Time to make one clip, by length", "", "| Words in the clip | Clips | Make time (median ms) | Slowest (ms) |", "|---|---|---|---|"]
@@ -181,8 +185,8 @@ def main():
     if args.calibrate:
         return calibrate(voice)
     results = {pace: run(voice, pace, limit=args.limit) for pace in PACES}
-    late = run(voice, "ordinary", limit=args.limit, early=False)
-    unsplit = run(voice, "ordinary", split_first=False, limit=args.limit, early=False)
+    late = run(voice, "ordinary", limit=args.limit, early=True)       # named for its old role: now the early-start run
+    unsplit = run(voice, "ordinary", split_first=False, limit=args.limit)
     phrase = run(voice, "ordinary", limit=args.limit, phrase_cut=True)
     text = report(voice, results, clip_costs(voice), unsplit, late, phrase)
     if args.out:

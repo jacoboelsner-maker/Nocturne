@@ -10,7 +10,7 @@ Built and tested outside Unreal, on 2026-12-20, in a cloud machine:
 - Lip sync made from the voice model's own timings.
 - Blinks, eyes, brows, head movement, each gesture's face, and a flinch when a suspect is caught.
 - A pipeline that speaks a reply one sentence at a time while the model is still writing it.
-- A local server the game can use from Blueprints, a terminal player to hear it without Unreal, latency runs and 56 automated tests.
+- A local server the game can use from Blueprints, a terminal player to hear it without Unreal, latency runs and 66 automated tests (62 on stand-ins, 4 more when the voice model is installed).
 
 **Not proven, and nobody should say otherwise:**
 
@@ -18,6 +18,12 @@ Built and tested outside Unreal, on 2026-12-20, in a cloud machine:
 - **Nothing has run in Unreal.** No MetaHuman has moved. The two editor scripts and the Blueprint steps in section 6 are unrun.
 - **The timings are from a 4-core cloud machine with no game running.** Jacob's PC will differ, in both directions: a faster processor, and a game using it.
 - No real language model was used: the latency runs use a stand-in speaking written lines at a set pace.
+
+**Needs from Jacob** (none stops the PC session from starting):
+
+- Listen to the audition clips in the project files, `voices/audition/`, and say for each suspect: the cast voice, the plain one, or neither.
+- An answer to proposal P6 in `docs/DECISIONS.md` (an optional online acted voice), after listening.
+- Before release, not now: the 340 MB voice download is fetched from GitHub by the PC session under his standing go-ahead, and the espeak-ng licence point in section 9 needs a choice between its two ways out.
 
 ## 2. The route, and what was ruled out
 
@@ -60,11 +66,11 @@ detective's line
 rules (tools/suspect_brain) ─► beat ─► FACE REACTS AT ONCE: the flinch, the tell, the look
    │                                    (a few milliseconds; no model has run)
    ▼
-model writes ──► first comma seen ──► voice starts making the opening piece  ┐ early, on a guess
-   │                                                                          │
-   ▼                                                                          │
-guard checks the first sentence ──► if unchanged, that audio is used ◄────────┘
-   │                                 if the guard replaced the line, it is thrown away
+model writes its first sentence
+   │
+   ▼
+guard checks the sentence ──► voice makes the opening piece, up to the first comma
+   │
    ▼
 say #0 ─► say #1 ─► say #2 ...   each with audio + mouth curves, made while the one before plays
    │
@@ -76,8 +82,10 @@ Four things keep the wait short:
 
 1. **The face answers first.** The reaction is chosen by rule and sent before the model is called.
 2. **Sentence by sentence.** Each sentence is voiced as soon as the guard has passed it.
-3. **A head start on the opening.** The opening sentence is cut at its first comma, and that piece is made into audio while the model is still writing the rest. Nothing is played before the guard has passed the whole sentence, because a spoken word cannot be taken back.
+3. **A short opening piece.** The opening sentence is cut at its first comma, so the first clip is a few words and quick to make. Nothing is made or played before the guard has passed the whole sentence, because a spoken word cannot be taken back.
 4. **Never falling behind.** While one clip plays the next is made. If a long sentence would take longer to make than the audio still waiting, it is cut at a comma so the speech keeps flowing. The pipeline learns how fast the machine makes speech as it goes.
+
+There is a further head start that is **built but switched off** (`VoicePipeline.early`): making the opening piece while the model is still writing, on a guess, and throwing it away if the guard changes the line. Across four runs it saved between nothing and 0.17 s, and on an opening of under four words its guess disagrees with the guard (which judges such an opening together with the next sentence), so the work is wasted. It is only ever allowed with a voice on this PC, since the guessed words have not passed the guard. Measure it on the game's PC before turning it on.
 
 The written pause before an answer (`pause_ms`, up to 2.5 s when a suspect is cornered) runs alongside all of this and is never added to it.
 
@@ -107,13 +115,19 @@ The events of `tools/suspect_brain` (its README, "Events the game receives"), wi
 
 **`tags`** gains `face` when the model chose a different emotion or gesture from the beat's.
 
-**`done`** gains `first_audio_ms`, `first_audible_ms`, `stall_ms`, `clips`, `speech_ms`, `early`, `voice`, `voice_down`.
+`say` also carries `suspect`, `register`, `synth_ms` (time taken to make the clip), `ready_ms` and `at_ms` (when it was ready, and the earliest it could start, since the question), and `voice_error` when there is no audio.
+
+**`guard`** (the guard stopped a reply) carries only each broken rule's `rule` and `severity`. The stopped words never leave the helper: they stay in its QA log, and `GET /state` on this server leaves that log out.
+
+**`done`** gains `turn`, `first_audio_ms`, `first_audible_ms`, `stall_ms`, `play_end_ms`, `clips`, `speech_ms`, `synth_ms`, `voice_errors`, `early`, `voice`, `voice_down`, and `fault` if the voice side broke (the words then arrive as `say` events with no audio).
+
+Two endpoints differ from the brain's server. `POST /turn` is refused: a turn goes through `/talk`, so only one runs in a game at a time. `POST /say` speaks a line exactly as given and does **not** pass it through the guard: it is for written lines from `data/story` only, never for a model's words.
 
 **The rule for playing clips:** start a clip when it has arrived, the clip before it has ended plus `gap_ms`, and (for `seq` 0) `not_before_ms` has passed since the beat.
 
 ### Curves as letters
 
-A track is a string. Every frame is one letter per curve, in a fixed order; `A` is 0.0 and `Y` is 1.0, so `value = (code - 65) / 24`. Thirty frames a second. At time `t` seconds into a track, frame `floor(t * fps)` starts at character `frame * curveCount`. Past the end of the string every curve is 0.
+A track is a string. Every frame is one letter per curve, in a fixed order; `A` is 0.0 and `Y` is 1.0, so `value = (code - 65) / 24`. Thirty frames a second. At time `t` seconds into a track, frame `floor(t * fps)` starts at character `frame * curveCount`. Before the first frame use the first frame; **past the end, hold the last frame**. Never fall back to 0: on a signed curve 0 is hard to one side, so the eyes would snap away. A mouth track always ends at rest, so holding its last frame is a closed mouth. `sample()` in `player.py` is the reference.
 
 **Mouth track, 10 curves, in order** (the `mouth` of a `say`):
 
@@ -139,7 +153,7 @@ A track is a string. Every frame is one letter per curve, in a fixed order; `A` 
 | `gazeYaw`, `gazePitch` | Signed: `degrees = (value - 0.5) * 60`. Yaw positive is the suspect's left, pitch positive is up. Drive `eyeLookOutLeft`/`eyeLookInRight` (left), `eyeLookInLeft`/`eyeLookOutRight` (right), `eyeLookUp...`, `eyeLookDown...` with `abs(degrees) / 30`, or feed the MetaHuman's own eye look-at |
 | `headYaw`, `headPitch`, `headRoll` | Signed: `degrees = (value - 0.5) * 30`. Add to the head bone, on top of the body animation |
 
-The two tracks never touch the same curve, so the game adds nothing together: mouth curves come from the clip that is playing (0 when none is), face curves from the face track.
+The two tracks never touch the same curve, so the game adds nothing together: mouth curves come from the clip that is playing (all 0 before any clip has played), face curves from the face track. One thing to check by eye in the editor: `mouthClose` on top of a nearly closed jaw may push the lips through each other on some MetaHumans; if it does, scale that curve down in the animation blueprint.
 
 The face track never ends. The game holds about two seconds of it and asks `GET /face` for more before it runs out.
 
@@ -160,7 +174,7 @@ From the casting briefs in `docs/VOICES.md`. One file holds all of it: `tools/su
 | Silence between sentences, calm to cracking | 0.22 s to 0.75 s | 0.12 s to 0.8 s | 0.32 s to 0.9 s |
 | How much a flinch shows | about half | all of it | a quarter: "the size of a breath" |
 
-- **Pace is read from the voice bible**, not typed twice. The voice model slurs below about 62% speed, so the slowest registers get the rest of their slowness from longer breaths at commas and full stops.
+- **Pace is read from the voice bible**, not typed twice. **The table shows the brief's pace, not what comes out.** The voice model slurs below about 62% speed, so the slowest registers are held at that floor and get the rest of their slowness from longer breaths at commas and full stops. Measured on the audition clips, Lucia's calm lines come out near 130 words a minute and her cornered and cracking lines near 120, not 110 and 95.
 - **Italian words are spoken with Italian sounds.** `text.py` lists the Italian and Neapolitan of the voice bibles and the names of the case (Lucia, Enzo, Ispettore, Maronna mia...).
 - **Accent rules are small on purpose.** The briefs say "never comic". They are the first thing to judge by ear.
 - **Clock times** written as `22:45` are said "a quarter to eleven".
@@ -169,24 +183,24 @@ From the casting briefs in `docs/VOICES.md`. One file holds all of it: `tools/su
 
 In order. Each step says what proves it.
 
-1. **Install the voice.** In the repo folder: `pip install kokoro-onnx`. Download `kokoro-v1.0.onnx` (310 MB) and `voices-v1.0.bin` (27 MB) from the `model-files-v1.1` release of `github.com/thewh1teagle/kokoro-onnx` into a new folder `voice_models/` in the repo (it is git-ignored). *Proves it:* `python -m unittest tests.test_suspect_voice` runs 56 tests with none skipped.
+1. **Install the voice.** In the repo folder: `pip install kokoro-onnx`. Download `kokoro-v1.0.onnx` (310 MB) and `voices-v1.0.bin` (27 MB) from the `model-files-v1.1` release of `github.com/thewh1teagle/kokoro-onnx` into a new folder `voice_models/` in the repo (it is git-ignored). *Proves it:* `python -m unittest tests.test_suspect_voice` runs 66 tests with none skipped.
 2. **Hear a suspect without Unreal.** `python -m tools.suspect_voice.server --provider mock` in one window, `python -m tools.suspect_voice.player lucia` in another, and type a question. With a real AI key saved, leave out `--provider mock`. *Proves it:* her voice from the speakers and a "first word heard after ... ms" line.
 3. **Audition the voices.** `python -m tools.suspect_voice.audition --out auditions`, then `--seams` for the joins. Listen. Edit `casting.py` (blends, accent rules, pitch) until each suspect sounds like their brief, then run the audition again. A first set rendered in the cloud is in the project files under `voices/audition/` for Jacob. *Proves it:* someone has listened and said so in `docs/PROGRESS.md`.
 4. **Measure on this PC.** `python -m tools.suspect_voice.bench --out tests/voice/reports/kokoro-pc`, once with the editor closed and once while the parlor is playing in the editor. If speech stalls with the game running, see section 8, "If it is too slow".
 5. **Probe the editor.** Run `tools/unreal/probe_voice_face.py` through the editor's Python and paste the answer into `docs/PROGRESS.md`. Section 7 says what each answer decides.
 6. **Enable the engine plugins** the probe reports as off: `HttpBlueprint` and `JsonBlueprintUtilities` (HTTP and JSON nodes), `WmfMedia` (plays `.wav` files). They ship with the engine; no download. Restart the editor.
 7. **Make the audio assets.** Run `tools/unreal/setup_voice_face.py`: a media player per suspect and a sound attenuation, under `/Game/Nocturne/Audio/Voice`.
-8. **Start the server with the game.** `python -m tools.suspect_voice.server --audio-dir "<project>/Saved/Voice"`. It replaces `python -m tools.suspect_brain.server` and answers everything that one did.
+8. **Start the server with the game.** `python -m tools.suspect_voice.server --audio-dir "<project>/Saved/Voice"`. It replaces `python -m tools.suspect_brain.server` and answers what that one did, except that a turn goes through `/talk` (`/turn` is refused) and `/state` leaves out the QA log.
 9. **BP_Suspect: the voice.**
    - Add a `MediaSoundComponent` attached to the head bone, with that suspect's `MP_Voice_...` as its media player and `SA_SuspectVoice` as its attenuation.
    - Variables: `Turn` (string), `Next` (int), `Queue` (array of `say` objects), `PlayEnd` (seconds), `BeatTime`, `Mouth` (string), `MouthStart`, `FaceCurves` (string), `FaceStart`.
    - **Ask:** `POST /talk` with the question. On the reply: store `turn` and `next`, set `BeatTime` to now, take the beat's `face` (below), and start a looping timer.
-   - **The timer** (every 0.1 s): `GET /talk/poll?turn=..&since=Next&wait=300`. For each event: a `say` goes on `Queue`; `notebook`, `reveal`, `problem` go where they already go; `tags` with a `face` replaces the face; when `done` is true stop the timer.
-   - **Each tick:** if `Queue` is not empty and now ≥ `PlayEnd + gap_ms` (and, for `seq` 0, now ≥ `BeatTime + not_before_ms`): take the first `say`, show its `text` as the subtitle, `Open File` its `file` on the media player (it plays on open), set `Mouth` to its `mouth`, `MouthStart` to now, and `PlayEnd` to now + `ms`. If `file` is null, just show the subtitle for `ms`.
-   - *Reference:* `play()` in `tools/suspect_voice/player.py` does exactly this in a few dozen lines of Python. Port it line for line.
-10. **BP_Suspect: the curves.** Each tick, for the mouth: `frame = floor((now - MouthStart) * 30)`; if the string has that frame, read ten letters with `Get Substring` and `Get Character As Number`, `(code - 65) / 24` each; otherwise ten zeros. The same for the face with sixteen letters and `FaceStart`. When less than one second of face is left, `GET /face?suspect=..&ms=2000` and append its `curves` (on `flush`, replace instead and set `FaceStart` to now). Write the 26 values into a `Map` of name to float on the suspect.
+   - **The timer** (every 0.1 s): if the last poll has not answered yet, do nothing (keep a `Polling` flag; two polls in flight would hand the same events over twice). Otherwise `GET /talk/poll?turn=..&since=Next&wait=300`, and on the answer set `Next` to its `next`. For each event: a `say` goes on `Queue`; `notebook`, `reveal`, `problem` go where they already go; `tags` with a `face` replaces the face; when `done` is true stop the timer.
+   - **Each tick:** if `Queue` is not empty and now ≥ `PlayEnd + gap_ms` (and, for `seq` 0, now ≥ `BeatTime + not_before_ms`): take the first `say`, show its `text` as the subtitle, `Open File` its `file` on the media player (it plays on open) and set `PlayEnd` to a far-off time so nothing else starts. On the media player's **On Media Opened** event (not at `Open File`: opening takes a few frames, and the lips would lead the sound by that much) set `Mouth` to its `mouth`, `MouthStart` to now, and `PlayEnd` to now + `ms`. If `file` is null, or opening fails, show the subtitle and set `PlayEnd` to now + `ms`.
+   - *Reference:* `play()` in `tools/suspect_voice/player.py` follows the same order for the sound. It has no face: `sample()` and `Reader` in the same file are the reference for step 10, and its `--face` switch prints the values.
+10. **BP_Suspect: the curves.** Each tick, for the mouth: `frame = floor((now - MouthStart) * 30)`; clamp the frame to the last one in the string (hold the last frame past the end; ten zeros only while `Mouth` is empty), then read ten letters with `Get Substring` and `Get Character As Number`, `(code - 65) / 24` each. The same for the face with sixteen letters and `FaceStart`. When less than half a second of face is left, `GET /face?game=..&suspect=..&ms=2000` (the same `game` as `/talk`, or the face comes from another game's suspect), cut off the letters already played, move `FaceStart` forward by the time they covered, and append the new `curves`, so the string never grows. A `face` on a beat or tags (`flush`) replaces the string instead and sets `FaceStart` to now. Write the 26 values into a `Map` of name to float on the suspect.
 11. **The face animation blueprint.** In a copy of the MetaHuman's face animation blueprint, before the node that turns ARKit curves into the face (the probe lists the pose asset): add a `Modify Curve` node, apply mode *Add*, with one pin per ARKit curve named in section 4, each fed from the suspect's map through a short interpolation (`FInterp To`, speed 25) so thirty frames a second look smooth at sixty. Head yaw, pitch and roll go on the head bone in the body animation blueprint with a `Transform (Modify) Bone` node, additive.
-12. **Prove it.** PLAN.md M4: a video capture of a 30 second answer with no visible drift between lips and sound; the wait before the first audible word from `done.first_audible_ms` over 30 exchanges; 60 fps held while a suspect speaks; a screenshot of the flinch (frame of a `crack` beat against the frame before). Run `qa-agent`.
+12. **Prove it.** PLAN.md M4: a video capture of a 30 second answer with no visible drift between lips and sound; the wait before the first audible word over 50 scripted turns, median under 1.2 s and 95th under 2.0 s (`done.first_audio_ms`, plus the measured time from `Open File` to On Media Opened; `first_audible_ms` also counts the written pause, which is acting); 60 fps held while a suspect speaks; a screenshot of the flinch (frame of a `crack` beat against the frame before). Run `qa-agent`.
 
 ## 7. What the probe decides
 
@@ -199,32 +213,36 @@ In order. Each step says what proves it.
 | Only a microphone source | Stay with this pipeline's mouth curves |
 | `arkit_pose_assets` empty | The MetaHumans have no ARKit mapping pose. Drive the `CTRL_expressions_...` curves instead; the mapping from ARKit names is one-to-one for every curve used here |
 | `curves` shows the ARKit names missing but `CTRL_expressions_jawOpen` present | The same as the line above |
+| `curves` says `unknown` | This editor's Python cannot list curves. It does not mean they are missing: open the face skeleton and look in its Curves panel |
 
 ## 8. Latency
 
-Measured on 2026-12-20 with the real voice model, on a 4-core cloud machine with nothing else running. The suspects' model was a stand-in speaking the voice bible's example lines (18 turns) at three paces. Times are from the detective's line. Full tables: `tests/voice/reports/kokoro/report.md`.
+Measured on 2026-12-20 with the real voice model, on a 4-core cloud machine with nothing else running, with the settings as shipped (early start off). The suspects' model was a stand-in speaking the voice bible's example lines (18 turns) at three paces. Times are from the detective's line. This is one run; the table is copied from `tests/voice/reports/kokoro/report.md`, which has every turn.
 
-| Suspects' model | Its first sentence is checked (median) | The voice adds (median / 95th) | Audio ready (median / 95th) | Ready within M4's 1.2 s | Turns where speech stalled |
+| Suspects' model | Its first sentence is checked (median) | The voice adds (median / 95th) | Audio ready (median / 95th) | Ready within 1.2 s | Turns where speech stalled |
 |---|---|---|---|---|---|
-| Fast (first word after 0.35 s) | 0.49 s | 0.58 s / 1.25 s | 1.10 s / 1.94 s | 10 of 18 | 0 |
-| Ordinary (first word after 0.8 s) | 1.00 s | 0.56 s / 1.20 s | 1.62 s / 2.24 s | 0 of 18 | 0 |
-| Slow (first word after 2.3 s) | 2.57 s | 0.49 s / 1.06 s | 3.12 s / 3.95 s | 0 of 18 | 1 (0.18 s) |
+| Fast (first word after 0.35 s) | 0.49 s | 0.57 s / 1.29 s | 1.14 s / 1.98 s | 11 of 18 | 0 |
+| Ordinary (first word after 0.8 s) | 1.00 s | 0.69 s / 1.36 s | 1.78 s / 2.49 s | 0 of 18 | 0 |
+| Slow (first word after 2.3 s) | 2.57 s | 0.59 s / 1.05 s | 3.27 s / 3.89 s | 0 of 18 | 0 |
+
+**The target.** PLAN.md, M4: the median wait before the first audible word under 1.2 s and the 95th under 2.0 s, across 50 scripted turns. Read against "audio ready", the fast-model row is inside both by a hair (1.14 s and 1.98 s), and the ordinary and slow rows are outside both. That is 18 turns on another machine with no game running and a stand-in model, so it neither passes nor fails M4: step 12 of section 6 does that, on the PC.
 
 What this says:
 
-- **On this machine the voice adds a little over half a second** to whatever the model takes, and over a second on a long opening with no comma.
-- **M4's target of 1.2 s to the first audible word is met only with a fast model, and then on about half the turns.** With an ordinary model the first sentence alone takes 1.0 s, so no voice could meet it. The model's speed is the larger half of the wait. Jacob's PC should make speech faster than this machine, but that is a guess until step 4 of section 6 is run.
-- **The face is not waiting.** The reaction plays within milliseconds of the question, and where the voice bible writes a pause (0.3 to 2.5 s on cornered answers) the wait is inside the acting.
-- **Cutting the opening sentence at its first comma is the clear gain:** the voice adds 0.78 to 0.97 s without it and 0.50 to 0.56 s with it, across three runs.
-- **The early start is a small gain at best here:** between nothing and 0.11 s across three runs, inside the run-to-run noise of about 0.06 s. It should help more on turns the guard holds back whole (bluffs, accusations), which the test lines barely include. Unproven either way.
-- **Speech does not stall:** making a second of speech takes about a quarter of a second, so later sentences are ready before they are needed.
-- A clip of 1 to 4 words takes about 0.35 s to make, 5 to 9 words 0.66 s, 10 to 16 words 1.1 s.
+- **On this machine the voice adds between half and seven tenths of a second** to whatever the model takes, and about 1.3 s on a long opening with no comma.
+- **The model's speed is the larger half of the wait.** With an ordinary model the first sentence alone takes 1.0 s, so no voice could bring the median under 1.2 s. Jacob's PC should make speech faster than this machine, but that is a guess until step 4 of section 6 is run.
+- **The face is not waiting.** The reaction is sent within milliseconds of the question, and where the voice bible writes a pause (0.3 to 2.5 s on cornered answers) the wait is inside the acting.
+- **Runs differ.** An earlier run the same night, same code path apart from the early start, gave 1.62 s / 2.24 s at the ordinary pace against 1.78 s / 2.49 s here, and had one stall of 0.18 s at the slow pace where this run had none. Treat differences under about 0.2 s as noise.
+- **Cutting the opening sentence at its first comma** took the voice's share from 0.78 to 0.97 s down to 0.50 to 0.56 s in three earlier runs. In this run the gain was smaller: the voice's share was 0.69 s cut against 0.81 s whole, the audio-ready medians were level (1.78 s and 1.76 s), and the cut was ahead at the 95th (2.49 s against 2.72 s).
+- **The early start (off)** saved 0.17 s at the median in this run and between nothing and 0.11 s in three earlier ones. See section 3 for why it is off.
+- **Speech rarely stalls once begun:** making a second of speech takes about a quarter of a second, so later sentences are ready before they are needed. One stall of 0.18 s was seen in one earlier run.
+- A clip of 1 to 4 words takes about 0.37 s to make, 5 to 9 words 0.72 s, 10 to 16 words 1.3 s.
 
 ### If it is too slow on the PC
 
 In order of least harm:
 
-1. Turn on `PHRASE_CUT` in `text.py` once the joins have been listened to (`audition --seams`).
+1. Turn on `PHRASE_CUT` in `text.py` once the joins have been listened to (`audition --seams`), and try `VoicePipeline.early` (section 3).
 2. Give the voice the graphics card: `pip install onnxruntime-directml` makes speech several times faster, at the price of sharing the card with the game. Measure 60 fps before keeping it.
 3. Use a faster model on the suspects' side: the wait before the first sentence is the larger half of the total.
 

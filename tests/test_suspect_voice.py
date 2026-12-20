@@ -292,7 +292,7 @@ class BrokenVoice:
 
 
 class CountingVoice:
-    name = "counting"
+    name, local = "counting", True
 
     def __init__(self):
         self.inner, self.said = tts.make("mock"), []
@@ -349,6 +349,8 @@ class Turns(unittest.TestCase):
     def test_the_opening_is_made_early_and_only_once(self):
         voice = CountingVoice()
         p = pipeline(voice=voice)
+        self.assertFalse(p.early)                               # off unless asked for
+        p.early = True
         events = list(p.turn("lucia", "Where were you when the lights went out?"))
         self.assertTrue(events[-1]["early"])
         self.assertEqual(len(voice.said), len(set(voice.said)))
@@ -357,6 +359,7 @@ class Turns(unittest.TestCase):
     def test_early_audio_is_dropped_when_the_guard_changes_the_line(self):
         voice = CountingVoice()
         p = VoicePipeline(Engine(make("leaky")), voice)
+        p.early = True
         events = list(p.turn("enzo", "You killed him. Admit it."))
         says = [e["text"] for e in events if e["type"] == "say"]
         self.assertTrue(events[-1]["guarded"])
@@ -376,7 +379,6 @@ class Turns(unittest.TestCase):
     def test_a_voice_that_needs_setting_up_is_not_asked_again(self):
         voice = BrokenVoice(setup=True)
         p = VoicePipeline(Engine(make("mock")), voice)
-        p.early = False
         events = list(p.turn("lucia", "Where were you when the lights went out?"))
         self.assertEqual(voice.calls, 1)
         self.assertEqual(events[-1]["voice_down"], "no voice today")
@@ -391,7 +393,50 @@ class Turns(unittest.TestCase):
         p._face = None                                          # break it on the first event
         events = list(p.turn("lucia", "Good evening."))
         self.assertEqual(events[-1]["type"], "done")
-        self.assertIn("voice pipeline", events[-1]["error"])
+        self.assertIn("voice pipeline", events[-1]["fault"])
+        says = [e for e in events if e["type"] == "say"]        # the words still arrive, as subtitles
+        self.assertTrue(says and all(e["audio"] is None and e["voice_error"] for e in says))
+        self.assertTrue(events[-1]["spoken"])
+
+    def test_a_turn_can_be_given_its_id(self):
+        events = list(pipeline().turn("lucia", "Good evening.", turn_id="abcd1234"))
+        self.assertEqual({e["turn"] for e in events if "turn" in e}, {"abcd1234"})
+        self.assertTrue(all(e["audio"].startswith("abcd1234-") for e in events if e["type"] == "say"))
+
+    def test_no_early_start_with_a_voice_that_is_not_on_this_pc(self):
+        voice = CountingVoice()
+        voice.local = False                                     # words would leave the PC before the guard saw them
+        p = pipeline(voice=voice)
+        p.early = True
+        events = list(p.turn("lucia", "Where were you when the lights went out?"))
+        self.assertFalse(events[-1]["early"])
+        self.assertEqual(voice.said, [e["text"] for e in events if e["type"] == "say"])
+
+    def test_an_early_clip_that_never_comes_is_made_afresh(self):
+        from tools.suspect_voice import pipeline as pl
+        release, inner = threading.Event(), tts.make("mock")
+
+        class Stuck:
+            name, local, calls = "stuck", True, 0
+
+            def warm(self):
+                pass
+
+            def say(self, text, suspect, register="calm"):
+                Stuck.calls += 1
+                if Stuck.calls == 1:
+                    release.wait(5)                             # the early one hangs
+                return inner.say(text, suspect, register)
+
+        p, old = pipeline(voice=Stuck()), pl.EARLY_WAIT
+        p.early, pl.EARLY_WAIT = True, 0.2
+        try:
+            events = list(p.turn("lucia", "Where were you when the lights went out?"))
+        finally:
+            pl.EARLY_WAIT = old
+            release.set()
+        self.assertFalse(events[-1]["early"])
+        self.assertTrue(all(e["audio"] for e in events if e["type"] == "say"))
 
     def test_the_engine_is_left_as_it_was(self):
         p = pipeline()
@@ -418,6 +463,45 @@ class Store(unittest.TestCase):
                 self.assertEqual(f.read(), b"RIFF\x02")
             self.assertIsNone(store.get("c0"))
             self.assertEqual(store.get("c2"), b"RIFF\x02")
+
+    def test_a_folder_that_cannot_be_written_still_leaves_the_clip_in_memory(self):
+        with tempfile.TemporaryDirectory() as d:
+            store = AudioStore(os.path.join(d, "clips"))
+        self.assertIsNone(store.put("gone", b"RIFF"))           # the folder has been removed
+        self.assertEqual(store.get("gone"), b"RIFF")
+
+
+class Reading(unittest.TestCase):
+    """What the game does with the letters (tools/suspect_voice/player.py is the reference)."""
+
+    def test_past_the_end_the_last_frame_is_held(self):
+        from tools.suspect_voice.player import sample
+        track = face.Face("lucia").chunk(1.0)
+        curves, n = track.encode(), len(face.FACE)
+        last = sample(curves, n, track.fps, 1.0 - 1 / track.fps)
+        self.assertEqual(sample(curves, n, track.fps, 5.0), last)
+        self.assertEqual(sample(curves, n, track.fps, -1.0), sample(curves, n, track.fps, 0.0))
+        yaw = face.FACE.index("gazeYaw")
+        self.assertAlmostEqual(sample(curves, n, track.fps, 5.0)[yaw], 0.5, delta=0.35)     # never hard to one side
+        self.assertEqual(sample("", n, 30, 0.0), [])
+
+    def test_the_face_is_topped_up_before_it_runs_out(self):
+        from tools.suspect_voice.player import Reader
+        f, now, asked = face.Face("enzo"), [0.0], []
+
+        def fetch(ms):
+            asked.append(ms)
+            return {"curves": f.chunk(ms / 1000).encode()}
+
+        reader = Reader(fetch, len(face.FACE), 30, clock=lambda: now[0])
+        for step in range(200):                                 # ten seconds at 20 frames a second
+            now[0] = step * 0.05
+            values = reader.values()
+            self.assertEqual(len(values), len(face.FACE))
+            self.assertTrue(all(0.0 <= v <= 1.0 for v in values))
+        self.assertTrue(5 <= len(asked) <= 8, asked)            # about one two-second chunk every two seconds
+        reader.replace({"curves": "M" * len(face.FACE) * 30})   # a beat: its face starts now
+        self.assertEqual(reader.values(), [0.5] * len(face.FACE))
 
 
 class Server(unittest.TestCase):
@@ -494,8 +578,42 @@ class Server(unittest.TestCase):
         self.assertEqual(self.call("/talk/poll?turn=nope")[0], 404)
         self.assertEqual(self.call("/audio/nope.wav")[0], 404)
         self.assertEqual(self.call("/face?suspect=butler")[0], 400)
-        for path, body in (("/talk", {"suspect": "lucia", "text": "hi"}), ("/voice", None), ("/face?suspect=lucia", None)):
-            self.assertEqual(self.call(path, body, headers={"Origin": "http://example.com"})[0], 403, path)
+        hi = {"suspect": "lucia", "text": "hi"}
+        for path, body in (("/talk", hi), ("/talk/stream", hi), ("/say", hi), ("/turn", hi), ("/voice", None),
+                           ("/face?suspect=lucia", None), ("/talk/poll?turn=nope", None), ("/audio/nope.wav", None),
+                           ("/state", None)):
+            for header in ({"Origin": "http://example.com"}, {"Sec-Fetch-Site": "cross-site"}):
+                self.assertEqual(self.call(path, body, headers=header)[0], 403, (path, header))
+
+    def test_words_the_guard_stopped_never_reach_the_game(self):
+        brain_server.GAMES["leak"] = Engine(make("leaky"))
+        events = self.collect("leak", "enzo", "You killed him. Admit it.")
+        guard = [e for e in events if e["type"] == "guard"]
+        self.assertTrue(guard and guard[0]["violations"])
+        self.assertTrue(all(set(v) == {"rule", "severity"} for e in guard for v in e["violations"]))
+        log = brain_server.GAMES["leak"].state.suspects["enzo"].guard_log
+        self.assertTrue(log and log[0]["raw"])                  # QA still has it, in process
+        stopped = [v["sentence"] for entry in log for v in entry["violations"]]
+        sent = json.dumps(events)
+        self.assertTrue(stopped and not any(s in sent for s in stopped))
+        self.assertNotIn("raw", sent.replace("\"rough\"", ""))
+        code, state = self.call("/state?game=leak")
+        self.assertEqual(code, 200)
+        self.assertNotIn("guard_log", json.dumps(state))
+        self.assertFalse(any(s in json.dumps(state) for s in stopped))
+
+    def test_a_turn_only_through_talk(self):
+        code, got = self.call("/turn", {"game": "a", "suspect": "lucia", "text": "Good evening."})
+        self.assertEqual(code, 409)
+        self.assertIn("/talk", got["error"])
+
+    def test_the_stream_gives_the_same_turn_line_by_line(self):
+        req = urllib.request.Request(self.base + "/talk/stream",
+                                     data=json.dumps({"game": "s", "suspect": "nico", "text": "Good evening."}).encode())
+        with urllib.request.urlopen(req, timeout=10) as r:
+            events = [json.loads(line) for line in r.read().decode().splitlines()]
+        self.assertEqual((events[0]["type"], events[-1]["type"]), ("beat", "done"))
+        self.assertEqual(len({e["turn"] for e in events if "turn" in e}), 1)
 
     def test_the_brain_servers_own_endpoints_still_answer(self):
         code, got = self.call("/observe", {"game": "a", "item": "C05"})

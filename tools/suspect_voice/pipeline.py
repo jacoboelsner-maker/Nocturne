@@ -39,6 +39,7 @@ from .face import FACE, Face, flinch_for
 from .tts.base import Clip, VoiceError
 
 FACE_CHUNK = 2.0            # seconds of face sent at a time
+EARLY_WAIT = 20.0           # longest wait for an early clip before making the piece afresh
 READING_WPM = 160.0         # how long a line is shown when there is no audio for it
 
 
@@ -68,18 +69,21 @@ class AudioStore:
             pass                                        # still open in the game: next time
 
     def put(self, clip_id: str, wav: bytes) -> str | None:
-        path = None
-        if self.folder:
-            path = os.path.join(self.folder, clip_id + ".wav")
-            with open(path + ".part", "wb") as f:
-                f.write(wav)
-            os.replace(path + ".part", path)            # the game never sees half a file
         with self.lock:
             self.clips[clip_id] = wav
             while len(self.clips) > self.keep:
                 old, _ = self.clips.popitem(last=False)
                 if self.folder:
                     self._remove(os.path.join(self.folder, old + ".wav"))
+        if not self.folder:
+            return None
+        path = os.path.join(self.folder, clip_id + ".wav")
+        try:
+            with open(path + ".part", "wb") as f:
+                f.write(wav)
+            os.replace(path + ".part", path)            # the game never sees half a file
+        except OSError:                                 # disk full, folder gone: the clip is still at its url
+            return None
         return path
 
     def get(self, clip_id: str) -> bytes | None:
@@ -113,7 +117,12 @@ class VoicePipeline:
         self.face_lock = threading.Lock()
         self.audio = AudioStore(audio_dir)
         self.voice_down = None          # a setup problem with the voice, reported once
-        self.early = True               # make the opening piece while the model is still writing
+        # Make the opening piece while the model is still writing. Off for now: across runs it
+        # saved between nothing and 170 ms (tests/voice/reports/kokoro/report.md), and on an opening
+        # of under four words its guess disagrees with the guard, so the work is thrown away.
+        # Measure on the game's PC before turning it on. Never used with a voice that is
+        # not on this PC, because the early piece has not passed the guard yet.
+        self.early = False
         self.ms_per_word = 85.0         # how long this machine takes to make a word of speech; it learns
         if not isinstance(engine.provider, _Listening):
             engine.provider = _Listening(engine.provider)
@@ -160,9 +169,12 @@ class VoicePipeline:
         if clip.phones and not clip.rough:
             keys = visemes.keys_from_ipa(clip.phones)
         elif clip.phones:                               # a stand-in voice with its own rough timings
-            keys = [visemes.Key(a, b, visemes.ROUGH.get(p.lstrip("'"), "sil"),
-                                visemes.STRESS["ˈ"] if p.startswith("'") else visemes.UNSTRESSED)
-                    for p, a, b in clip.phones if p != "_"]
+            keys = []
+            for p, a, b in clip.phones:
+                shape = visemes.ROUGH.get(p.lstrip("'"), "sil")
+                weight = (visemes.STRESS["ˈ"] if p.startswith("'") else visemes.UNSTRESSED) if shape in visemes.VOWELS else 1.0
+                if p != "_":
+                    keys.append(visemes.Key(a, b, shape, weight))
         else:                                           # a voice that reports nothing: estimate from the text
             lead_in, lead_out = visemes.silence_edges(clip.pcm, clip.rate)
             keys = visemes.keys_from_rough(words.rough_phones(words.spoken(text)), clip.seconds, lead_in, lead_out)
@@ -174,7 +186,8 @@ class VoicePipeline:
         return event, clip
 
     def speak(self, suspect: str, text: str, register: str = "calm") -> list[dict]:
-        """A written line with no model behind it (a greeting, an ambient remark)."""
+        """A written line with no model behind it (a greeting, one of the written ambient lines).
+        Never for a model's words: nothing here is checked by the guard."""
         turn_id, out, gap = secrets.token_hex(4), [], casting.settings(suspect, register)["gap_ms"]
         from ..suspect_brain.guard import sentences as split_sentences
         for seq, sentence in enumerate(split_sentences(text)):
@@ -187,9 +200,9 @@ class VoicePipeline:
         return out
 
     # ------------------------------------------------------------------ turn
-    def turn(self, suspect: str, text: str, present=()) -> Iterator[dict]:
+    def turn(self, suspect: str, text: str, present=(), turn_id: str | None = None) -> Iterator[dict]:
         t0 = time.perf_counter()
-        turn_id = secrets.token_hex(4)
+        turn_id = turn_id or secrets.token_hex(4)
         work: queue.Queue = queue.Queue()       # engine events, in order
         out: queue.Queue = queue.Queue()        # game events, in order
         stats = {"clips": 0, "speech_ms": 0, "synth_ms": 0, "stall_ms": 0, "first_audio_ms": None,
@@ -201,7 +214,7 @@ class VoicePipeline:
             return (time.perf_counter() - t0) * 1000
 
         def overhear(chunk: str) -> None:       # the model's reply, as it is written
-            if early["text"] is not None or not self.early:
+            if early["text"] is not None or not self.early or not getattr(self.voice, "local", False):
                 return
             early["so_far"] += chunk
             head = words.opening(early["so_far"])
@@ -229,9 +242,24 @@ class VoicePipeline:
         def voice():                            # the voice and the face
             try:
                 speak()
-            except Exception as e:              # a fault here must end the turn, not hang the game
-                out.put({"type": "done", "error": f"voice pipeline: {type(e).__name__}: {e}", "void": False,
-                         **stats, "turn": turn_id, "voice": self.voice.name, "voice_down": self.voice_down})
+            except Exception as e:
+                # A fault here must not hang the game or lose what the engine learned: pass the
+                # rest of the engine's events on as they are, with speech as subtitles only.
+                fault, seq = f"voice pipeline: {type(e).__name__}: {e}", 1000
+                while True:
+                    event = work.get()
+                    if event is None:
+                        break
+                    if event["type"] == "speech":
+                        event = {"type": "say", "seq": seq, "suspect": suspect, "text": event["text"], "audio": None,
+                                 "url": None, "file": None, "mouth": "", "fps": visemes.FPS, "rough": False, "gap_ms": 0,
+                                 "not_before_ms": 0, "ms": round(words.word_count(event["text"]) / READING_WPM * 60000) + 400,
+                                 "voice_error": fault}
+                        seq += 1
+                    elif event["type"] == "done":
+                        event = {**event, **stats, "turn": turn_id, "voice": self.voice.name,
+                                 "voice_down": self.voice_down, "fault": fault}
+                    out.put(event)
                 out.put(None)
 
         def speak():
@@ -254,9 +282,8 @@ class VoicePipeline:
                     i = 0
                     while pieces:
                         piece, made = pieces.pop(0), None
-                        if seq == 0 and early["text"] == piece:     # already being made: wait for that one
-                            early["ready"].wait()
-                            made, stats["early"] = early["made"], True
+                        if seq == 0 and early["text"] == piece and early["ready"].wait(EARLY_WAIT):
+                            made, stats["early"] = early["made"], True      # it was already being made
                         elif seq and self.split_first:
                             # Will this take longer to make than the audio still waiting to be played?
                             # Then make only as far as the next comma, and keep the speech flowing.
