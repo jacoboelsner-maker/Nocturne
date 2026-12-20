@@ -2,7 +2,7 @@
 
 A draft for the director and Jacob. Nothing here is built. It says what the Settings screen must do so that the game holds 60 fps on more PCs than Jacob's, the player can set up the AI, and people who need subtitles or larger text can play. Each requirement has an id and a way to test it.
 
-**Scope check.** PLAN.md puts the settings menu in M8 and subtitles, text size and key remapping in M7. Everything in sections 1 to 6 is inside that. Four ideas that go further are listed as proposals in section 8 and wait for Jacob.
+**Scope check.** PLAN.md names a settings menu (M8) and subtitles, text size and key remapping (M7), and nothing more. Sections 1 to 6 are this draft's reading of what such a menu needs; a line marked *(proposal)* goes beyond what PLAN.md or STYLE.md says and is not to be built until the director or Jacob accepts it. The larger ideas are in section 8 and in `docs/DECISIONS.md` as P4.
 
 **Blueprints only (D8).** Every graphics requirement below can be met with the engine's `GameUserSettings` functions, which Blueprints can call. No C++ and no plugin is needed.
 
@@ -12,9 +12,9 @@ A draft for the director and Jacob. Nothing here is built. It says what the Sett
 - **S-2** Opening Settings from the pause menu stops the game: no suspect speaks, and the dawn clock does not move.
 - **S-3** Every change shows at once where that is possible (volume, subtitles, text size, brightness). Changes to resolution or window mode ask "Keep this?" and go back by themselves after 15 seconds without an answer.
 - **S-4** Each tab has "Reset this tab". Nothing resets the AI key by accident: removing a key is its own button (AI_KEY_SETUP.md).
-- **S-5** Settings survive closing the game. Picture settings are kept by the engine's own settings file; the rest in a small settings save, separate from the game save, so a new game never resets them.
-- **S-6** The whole screen works with mouse alone, keyboard alone, and gamepad alone.
-- **S-7** The look follows STYLE.md: ivory card, the UI grotesque, one red accent on the selected item.
+- **S-5** Settings survive closing the game. Picture settings are kept by the engine's own settings file. The AI service and model stay where `docs/AI_KEY_SETUP.md` section 3 puts them (`%APPDATA%\Nocturne\ai_settings.json`), and the key only in Windows Credential Manager. Sound, subtitle, text and control settings go in a small settings save, separate from the game save, so a new game never resets them.
+- **S-6** The Settings screen itself works with mouse alone, keyboard alone, and gamepad alone. (The game as a whole still needs a keyboard to type questions; a gamepad-only way to ask them would be a new feature and is not proposed.)
+- **S-7** The look follows STYLE.md and matches the key panel in `docs/AI_KEY_SETUP.md` section 2: ivory card, the UI grotesque. That panel puts a red accent on its primary button, while STYLE.md reserves red for the scarf, Lucia's lipstick and the bougainvillea and names no interface accent. Which is right is a styling decision for the director; this screen uses whatever the key panel ends up using.
 
 ## 2. Picture: presets for 60 fps
 
@@ -26,14 +26,14 @@ The promise is 60 frames per second. The player picks one of four presets or let
 
 | Preset | Engine quality level | Lumen lighting | Picture drawn at | Meant for |
 |---|---|---|---|---|
-| Performance | Medium | off, see P-4 | 67 percent, sharpened up | older or laptop graphics cards |
+| Performance | High | on, at a smaller drawing size; off only if P-4 is accepted | 60 percent, sharpened up | older or laptop graphics cards |
 | Balanced | High | on (the engine's 60 fps setting) | 75 percent, sharpened up | mid-range cards |
 | Quality | High, with Epic textures and shadows | on (60 fps setting) | 100 percent | strong cards |
-| Cinematic | Epic | on (the engine's 30 fps setting) | 100 percent | the best cards; screenshots |
+| Cinematic | Epic | on (the engine's highest setting, which Epic tunes for 30 fps on consoles) | 100 percent | only cards that still hold 60 fps with it; Auto never picks it unless the benchmark says so |
 
-- **P-4** **The look is built on Lumen** (CLAUDE.md, STYLE.md). At the engine's Medium level Lumen is off, and a night interior without it loses its bounce light. Before Performance ships, the art-agent must check the parlor at that level side by side with Quality. If it does not hold the look, Performance keeps Lumen on at a lower drawing size instead. This is the one open art question in this document.
+- **P-4** **The look is built on Lumen** (CLAUDE.md, STYLE.md section 2), so every preset keeps Lumen on and Performance gets its frame rate from a smaller drawing size. *(proposal)* If that is not enough on weak cards, a Lumen-off Performance preset would need a baked or faked bounce light and the art-agent's side-by-side sign-off, and it departs from STYLE.md. Not to be built without a decision.
 - **P-5** Under the presets, five plain controls, each changing the preset to "Custom" when touched: **Resolution**, **Window mode** (full screen, borderless, windowed), **Frame rate limit** (30, 60, 120, none; default 60), **V-Sync**, **Brightness** (a slider with a test picture: "move until the candle is clear and the far wall is nearly black").
-- **P-6** **Field of view** slider, 70 to 100 degrees, default 80 (D9). **Motion blur** on or off, default off. **Film grain** on or off.
+- **P-6** **Motion blur** on or off, default off. *(proposal)* A **field of view** slider, 70 to 100 degrees, default 80: STYLE.md section 5 fixes the camera at 80 degrees, and a narrow fixed view makes some players motion-sick, so this is an accessibility request against a fixed style rule. *(proposal)* A **film grain** switch: the grain is part of the fixed look (STYLE.md section 1), and some players find it hard on the eyes.
 - **P-7** No frame-rate counter and no technical read-outs on this screen (STYLE.md: minimal on-screen text).
 - **P-8** The game never starts at a resolution the screen cannot show, and starts windowed if the saved resolution is no longer available.
 
@@ -41,7 +41,7 @@ The promise is 60 frames per second. The player picks one of four presets or let
 
 The panel is already specified in `docs/AI_KEY_SETUP.md` (D13): four services, the key box, two models with their cost, Test connection, Remove this key, and "Use the AI on this PC". For M8 it gains only:
 
-- **A-1** One line of plain disclosure: "What you type is sent to [service] to write the suspects' answers. Nocturne keeps no copy and runs no server."
+- **A-1** One line of plain disclosure, shown when an online service is selected: "What you type is sent to [service] to write the suspects' answers. Nocturne runs no server; your notebook and saved game stay on this PC." With "Use the AI on this PC" selected it reads: "Nothing you type leaves this PC."
 - **A-2** The estimated cost per play-through shown here must come from the same table as `docs/AI_KEY_SETUP.md` section 6, replaced by measured figures once M4-P6 has run.
 - **A-3** If there is no internet, the tab says so in one sentence instead of failing a test call.
 
@@ -53,14 +53,14 @@ The panel is already specified in `docs/AI_KEY_SETUP.md` (D13): four services, t
 
 ## 5. Subtitles and text
 
-Every spoken line in Nocturne is written by the AI a moment before it is spoken, so subtitles cost nothing extra: they are the same text the voice reads.
+Every spoken line in Nocturne exists as text before it is spoken, whether the AI wrote it a moment earlier or it is one of the written lines (the deflections, the admissions from CASE.md, the fixed scenes). So subtitles cost nothing extra: they are the same text the voice reads.
 
 - **T-1** **Subtitles** on or off. **Default: on.** PLAN.md M7 already requires a subtitle for every spoken line.
 - **T-2** Each subtitle names the speaker ("LUCIA"), appears sentence by sentence as the voice reaches it, and is never more than two lines.
 - **T-3** **Subtitle size**: small, medium, large. **Subtitle background**: none, soft, solid.
 - **T-4** **Text size** for the notebook, the interview box and the menus: normal, large, largest. At "largest" nothing is cut off or overlaps at 1920 x 1080 (automated screenshot check).
 - **T-5** **Plain notebook type** switch: replaces the handwriting-style and typewriter faces (STYLE.md section 9) with the plain UI face.
-- **T-6** Nothing is told by colour alone. The scarf is "the red scarf" in the notebook's words, the role cards are named by role, and a selected clue is marked by an outline as well as the red accent.
+- **T-6** Nothing is told by colour alone. The scarf is "the red scarf" in the notebook's words, the role cards are named by role, and a selected clue is marked by an outline as well as by colour.
 - **T-7** The typed-question box accepts Windows dictation (Windows key + H), so a player who cannot type easily can speak their questions with what Windows already has. To test on the PC; no speech feature is built for it.
 
 ## 6. Controls
@@ -75,7 +75,7 @@ Every spoken line in Nocturne is written by the AI a moment before it is spoken,
 
 | What | How | Where |
 |---|---|---|
-| Each preset holds 60 fps in every room | The fly-through (`tests\perf_flythrough.py`) once per preset, numbers in the nightly report | add a "presets" loop to the nightly when the presets exist |
+| Each preset that the game offers on a PC holds 60 fps in every room there | The fly-through (`tests\perf_flythrough.py`) once per preset, numbers in the nightly report | add a "presets" loop to the nightly when the presets exist |
 | Auto picks a preset that holds 60 fps | Run Auto, then the fly-through | nightly |
 | Settings survive a restart | Set every option, restart Play, read them back | new in-editor test |
 | Nothing overlaps at the largest text size | Screenshot each screen at "largest", check by eye once, then compare automatically | new in-editor test |
@@ -92,7 +92,9 @@ Recorded in `docs/DECISIONS.md` as P4. None is built.
 3. **An upscaler from the graphics-card makers** (DLSS, FSR, XeSS). It could add a great deal of frame rate on weaker cards. It needs a plugin per maker, their plugins have lagged behind new engine versions before (D16 notes this for NVIDIA), and the engine's own upscaler is already used above. Recommendation: not for release.
 4. **A screen reader for the menus and the notebook.** Valuable, and not small. Recommendation: not for release; say so plainly on the store page.
 
+5. **The three lines marked *(proposal)* above:** a Lumen-off Performance preset, a field of view slider, a film grain switch. Each departs from a fixed line in STYLE.md.
+
 ## 9. What only Jacob can settle
 
 - **Minimum and recommended PC.** The team has one PC to measure on. The store page needs a minimum graphics card. Either Jacob borrows or names a weaker PC to run `tools\nightly.cmd -Quick` on, or the store page states only what was measured and says so.
-- **The four proposals above.**
+- **The proposals above.**

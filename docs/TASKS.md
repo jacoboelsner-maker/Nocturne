@@ -96,5 +96,6 @@ Status: `todo` · `doing` · `review` · `done` · `blocked`. Each task gets a b
 | X-5 | One-command nightly with a report | qa-agent (cloud thread) | review | `tools\nightly.cmd`, guide in `docs/BUILD.md` |
 | X-6 | First real nightly on the PC: `tools\nightly.cmd -Quick`, then the full run; fix what the real engine rejects | qa-agent (device thread) | todo | Needs the editor lock. Camera positions in `shots.json` are from the blockout's coordinates and want an eye |
 | M8-P1 | Release prep drafts: settings menu requirements, credits process with generated credits files, release gaps, private store-page draft | director (cloud thread) | review | `docs/release/`; the store draft is in the private project files, not this public repository |
+| X-7 | Scope and correctness review of X-2 to X-5 and M8-P1 | reviewer | done | APPROVE WITH FIXES, scope clean; all 13 must-fix items applied (see PROGRESS) |
 | M8-P2 | Decide how the conversation helper ships inside the packaged game | director | todo | `docs/release/RELEASE_PREP.md`, gap 1. Blocks "runs start to finish" |
 

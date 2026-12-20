@@ -66,6 +66,11 @@ try {
         $result.warnings += 'Dry run: the command was printed, nothing was built.'
     } else {
         Write-Host "Packaging Nocturne ($Configuration). This can take from ten minutes to over an hour. Log: $log"
+        # Clear this script's own previous output first, so a failed build can never leave last
+        # night's game behind to be tested as tonight's. Only builds\Windows-<Configuration>\Windows,
+        # and only if it is a packaged Nocturne.
+        $previous = Join-Path $ArchiveDir 'Windows'
+        if (Test-Path (Join-Path $previous 'Nocturne.exe')) { Remove-Item -Path $previous -Recurse -Force }
         $started = Get-Date
         $code = Invoke-Logged -Exe $uat -ArgumentLine $line -LogFile $log -TimeoutMinutes $TimeoutMinutes -WorkDir $projectDir
         $result.minutes = [math]::Round(((Get-Date) - $started).TotalMinutes, 1)

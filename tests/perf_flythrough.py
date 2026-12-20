@@ -4,6 +4,8 @@
 # reports the average, the 1 percent low and the worst frame, for the whole route and per leg.
 # Run through unreal-mcp execute_python. Set OUT_FILE (a path or None) before running.
 # Optional: ROUTE (list of legs, see DEFAULT_ROUTE), TARGET_FPS (default 60).
+# The average is the engine's frame counter over real time; the 1 percent low and worst frame come
+# from each frame's own time. Half a frame per second of tolerance, for a display held at exactly 60.
 # Honest limit: this measures the editor's game view at whatever size it is on screen (recorded
 # in the result), not full screen at 1440p. tools\build\packaged_check.ps1 measures the packaged game.
 import json, time
@@ -83,17 +85,23 @@ try:
         pc.set_control_rotation(unreal.Rotator(roll=0, pitch=pitch, yaw=yaw))
         await asyncio.sleep(3.0)
 
+        cam = unreal.GameplayStatics.get_player_camera_manager(world, 0)
+        # the route gives eye positions: correct for the camera's offset from the player, as capture_pie.py does
+        eye = cam.get_camera_location() - pawn.get_actor_location()
         all_ms = []
         res['legs'] = []
+        frames_real = 0
+        wall = 0.0
         for leg in route:
             pts = leg['points']
             spans = len(pts) - 1
             ms = []
             x, y, z, pitch, yaw = pts[0]
-            pawn.set_actor_location(unreal.Vector(x, y, z), False, True)
+            pawn.set_actor_location(unreal.Vector(x, y, z) - eye, False, True)
             pc.set_control_rotation(unreal.Rotator(roll=0, pitch=pitch, yaw=yaw))
             await asyncio.sleep(0.5)
             t0 = time.time()
+            f0 = unreal.SystemLibrary.get_frame_count()
             while True:
                 u = (time.time() - t0) / float(leg['seconds'])
                 if u >= 1.0:
@@ -102,25 +110,35 @@ try:
                 i = min(int(f), spans - 1)
                 t = f - i
                 a, b = pts[i], pts[i + 1]
-                pawn.set_actor_location(unreal.Vector(lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)), False, True)
+                pawn.set_actor_location(unreal.Vector(lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)) - eye, False, True)
                 pc.set_control_rotation(unreal.Rotator(roll=0, pitch=lerp(a[3], b[3], t), yaw=lerp_angle(a[4], b[4], t)))
                 pawn.get_movement_component().set_editor_property('velocity', unreal.Vector(0, 0, 0))
                 await asyncio.sleep(0)
                 ms.append(unreal.GameplayStatics.get_world_delta_seconds(world) * 1000.0)
+            leg_wall = time.time() - t0
+            leg_frames = unreal.SystemLibrary.get_frame_count() - f0
+            frames_real += leg_frames
+            wall += leg_wall
             s = stats(ms)
             if s:
                 s['name'] = leg['name']
+                # the engine's own frame counter over real time, as tests/m2_walk_fps.py measures it
+                s['average'] = round(leg_frames / leg_wall, 1) if leg_wall > 0 else 0.0
                 res['legs'].append(s)
             all_ms += ms
         total = stats(all_ms)
         res['fps'] = total
         if total:
-            check('Average frame rate over the fly-through is %d fps or better' % TARGET_FPS, total['average'] >= TARGET_FPS,
+            total['average_from_frame_times'] = total['average']
+            total['average'] = round(frames_real / wall, 1) if wall > 0 else 0.0
+            total['frames'] = frames_real
+            total['seconds'] = round(wall, 2)
+            check('Average frame rate over the fly-through is %d fps or better' % TARGET_FPS, total['average'] >= TARGET_FPS - 0.5,
                   '%.1f fps over %d frames' % (total['average'], total['frames']))
-            check('The slowest 1 percent of frames still reach %d fps' % TARGET_FPS, total['one_percent_low'] >= TARGET_FPS,
+            check('The slowest 1 percent of frames still reach %d fps' % TARGET_FPS, total['one_percent_low'] >= TARGET_FPS - 0.5,
                   '1 percent low %.1f fps, worst frame %.1f ms' % (total['one_percent_low'], total['worst_frame_ms']))
             for s in res['legs']:
-                check('Leg "%s" averages %d fps or better' % (s['name'], TARGET_FPS), s['average'] >= TARGET_FPS, '%.1f fps' % s['average'])
+                check('Leg "%s" averages %d fps or better' % (s['name'], TARGET_FPS), s['average'] >= TARGET_FPS - 0.5, '%.1f fps' % s['average'])
         else:
             check('Frames were recorded', False, 'no frames')
 except Exception as e:

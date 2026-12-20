@@ -20,7 +20,7 @@ param(
     [string]$OutDir = '',
     [int]$SmokeSeconds = 0,       # 0: the configured value (45)
     [int]$SkipSeconds = 15,
-    [int]$CaptureFrames = 5400,
+    [int]$CaptureFrames = 12000,
     [int]$PerfTimeoutMinutes = 6,
     [switch]$SkipSmoke,
     [switch]$SkipPerf
@@ -36,9 +36,9 @@ New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
 
 $out = [ordered]@{
     smoke = [ordered]@{ ran = $false; ok = $false; exe = ''; seconds = 0; still_running = $false; answering = $false
-                        crash_reports = @(); screenshot = ''; error = '' }
+                        crash_reports = @(); screenshot = ''; error = 'Not run: tonight''s Shipping build failed or this part was switched off.' }
     perf  = [ordered]@{ ran = $false; ok = $false; exe = ''; width = 0; height = 0; stats = $null; csv = ''
-                        skipped_seconds = $SkipSeconds; error = ''; note = 'Camera at the player start, standing still.' }
+                        skipped_seconds = $SkipSeconds; error = 'Not run: tonight''s Development build failed or this part was switched off.'; note = 'Camera at the player start, standing still.' }
 }
 
 function Find-GameExe([string]$Dir) {
@@ -46,20 +46,23 @@ function Find-GameExe([string]$Dir) {
     return (Get-ChildItem -Path $Dir -Filter 'Nocturne.exe' -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1)
 }
 
-function Get-Descendants([int]$RootId) {
+function Get-Descendants($Root) {
     # The small Nocturne.exe at the top of a packaged build starts the real game program as a child.
-    $all = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue)
-    $ids = @($RootId); $found = @()
+    # Only processes created after the game was started count, so a reused process id can never
+    # make an unrelated program look like a child.
+    $since = $Root.StartTime.AddSeconds(-2)
+    $all = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object { $_.CreationDate -and $_.CreationDate -ge $since })
+    $ids = @($Root.Id); $found = @()
     for ($depth = 0; $depth -lt 4; $depth++) {
-        $next = @($all | Where-Object { $ids -contains $_.ParentProcessId -and $found -notcontains $_.ProcessId } | ForEach-Object { $_.ProcessId })
+        $next = @($all | Where-Object { $ids -contains $_.ParentProcessId -and $found -notcontains $_.ProcessId -and $_.ProcessId -ne $Root.Id } | ForEach-Object { [int]$_.ProcessId })
         if ($next.Count -eq 0) { break }
         $found += $next; $ids = $next
     }
     return $found
 }
 
-function Get-GameWindowProcess([int]$RootId) {
-    foreach ($id in (@($RootId) + (Get-Descendants $RootId))) {
+function Get-GameWindowProcess($Root) {
+    foreach ($id in (@($Root.Id) + (Get-Descendants $Root))) {
         $p = Get-Process -Id $id -ErrorAction SilentlyContinue
         if ($p -and $p.MainWindowHandle -ne [IntPtr]::Zero) { return $p }
     }
@@ -67,14 +70,20 @@ function Get-GameWindowProcess([int]$RootId) {
 }
 
 function Stop-Game($Root) {
-    # Ask politely first (as Alt+F4 would), then stop the program this script started and its children.
-    $w = Get-GameWindowProcess $Root.Id
-    if ($w) { [void]$w.CloseMainWindow() }
-    if (-not $Root.WaitForExit(15000)) { & taskkill.exe /PID $Root.Id /T /F 2>&1 | Out-Null }
+    # Ask politely first (as Alt+F4 would), then stop the game this script started and the
+    # children it was seen to start. Nothing else is touched.
+    $children = @(Get-Descendants $Root)
+    $w = Get-GameWindowProcess $Root
+    if ($w) { try { [void]$w.CloseMainWindow() } catch { } }
+    if (-not $Root.WaitForExit(15000)) {
+        foreach ($id in $children) { Stop-Process -Id $id -Force -ErrorAction SilentlyContinue }
+        Stop-Process -Id $Root.Id -Force -ErrorAction SilentlyContinue
+    }
     Start-Sleep -Seconds 2
 }
 
 function Get-CrashFolders([string]$BuildDir, [datetime]$Since) {
+    # BuildDir is the folder that holds Nocturne.exe; a Development build keeps its Saved folder there.
     $places = @((Join-Path $env:LOCALAPPDATA 'Nocturne\Saved\Crashes'), (Join-Path $BuildDir 'Nocturne\Saved\Crashes'))
     $hits = @()
     foreach ($pl in $places) {
@@ -111,19 +120,20 @@ function Save-WindowPicture($Process, [string]$Path) {
 if (-not $SkipSmoke) {
     $s = $out.smoke
     $exe = Find-GameExe $ShippingDir
+    $s.error = ''
     if (-not $exe) { $s.error = "No packaged Shipping build in $ShippingDir. Run tools\build\package.ps1 first." }
     else {
         $s.ran = $true; $s.exe = $exe.FullName
         $started = Get-Date
         try {
             Write-Host "Starting the packaged game for $SmokeSeconds seconds..."
-            $root = Start-Process -FilePath $exe.FullName -ArgumentList '-windowed -ResX=1600 -ResY=900' -PassThru
+            $root = Start-Process -FilePath $exe.FullName -PassThru
             $deadline = $started.AddSeconds($SmokeSeconds)
             while ((Get-Date) -lt $deadline -and -not $root.HasExited) { Start-Sleep -Seconds 2 }
             $s.seconds = [math]::Round(((Get-Date) - $started).TotalSeconds, 0)
             $s.still_running = -not $root.HasExited
             if ($s.still_running) {
-                $win = Get-GameWindowProcess $root.Id
+                $win = Get-GameWindowProcess $root
                 if ($win) {
                     $win.Refresh(); $s.answering = [bool]$win.Responding
                     $pic = Join-Path $OutDir 'packaged-shipping.png'
@@ -132,7 +142,7 @@ if (-not $SkipSmoke) {
                 Stop-Game $root
             } else { $s.error = "The game closed by itself after $($s.seconds) s (exit code $($root.ExitCode))." }
         } catch { $s.error = $_.Exception.Message }
-        $s.crash_reports = @(Get-CrashFolders $ShippingDir $started)
+        $s.crash_reports = @(Get-CrashFolders (Split-Path $exe.FullName -Parent) $started)
         $s.ok = ($s.still_running -and $s.answering -and $s.crash_reports.Count -eq 0)
     }
 }
@@ -141,6 +151,7 @@ if (-not $SkipSmoke) {
 if (-not $SkipPerf) {
     $p = $out.perf
     $exe = Find-GameExe $DevelopmentDir
+    $p.error = ''
     if (-not $exe) { $p.error = "No packaged Development build in $DevelopmentDir. Run tools\build\package.ps1 -Configuration Development first." }
     else {
         $p.ran = $true; $p.exe = $exe.FullName
@@ -190,7 +201,7 @@ if (-not $SkipPerf) {
                 }
             }
         } catch { $p.error = $_.Exception.Message }
-        $crashes = @(Get-CrashFolders $DevelopmentDir $started)
+        $crashes = @(Get-CrashFolders (Split-Path $exe.FullName -Parent) $started)
         if ($crashes.Count -gt 0) { $p.ok = $false; $p.error = ("Crash report: " + ($crashes -join '; ') + ' ' + $p.error).Trim() }
     }
 }

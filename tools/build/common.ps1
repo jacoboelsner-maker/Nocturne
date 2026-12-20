@@ -127,7 +127,7 @@ function Invoke-Logged {
     $psi.CreateNoWindow = $true
     $p = [System.Diagnostics.Process]::Start($psi)
     if (-not $p.WaitForExit($TimeoutMinutes * 60 * 1000)) {
-        & taskkill.exe /PID $p.Id /T /F 2>&1 | Out-Null
+        try { & taskkill.exe /PID $p.Id /T /F 2>&1 | Out-Null } catch { }
         Add-Content -Path $LogFile -Value "`r`nTIMED OUT after $TimeoutMinutes minutes; stopped by the build script."
         return -1
     }
@@ -136,12 +136,14 @@ function Invoke-Logged {
 
 function Get-EditorLock {
     # docs\TASKS.md carries one line "**Editor lock:** <who>". Only one agent drives the editor at a time.
+    # If the line cannot be found the answer is "unknown", which is treated as held.
     $tasks = Join-Path $script:NocturneRepo 'docs\TASKS.md'
-    if (-not (Test-Path $tasks)) { return 'nobody' }
-    foreach ($line in (Get-Content $tasks)) {
-        if ($line -match '^\*\*Editor lock:\*\*\s*(.+)$') { return $Matches[1].Trim() }
+    if (Test-Path $tasks) {
+        foreach ($line in (Get-Content $tasks)) {
+            if ($line -match '^\*\*Editor lock:\*\*\s*(.+)$') { return $Matches[1].Trim() }
+        }
     }
-    return 'nobody'
+    return 'unknown (no Editor lock line found in docs\TASKS.md)'
 }
 
 function Get-GitInfo {
@@ -197,18 +199,25 @@ function Get-FrameStats([double[]]$FrameMs, [double]$TargetFps = 60) {
 
 function Read-CsvProfile([string]$Path, [double]$SkipSeconds = 0) {
     # Reads an Unreal CSV-profiler file and returns the FrameTime column in milliseconds,
-    # leaving out the first SkipSeconds (loading and settling).
+    # leaving out the first SkipSeconds (loading and settling). Unreal may write the header row
+    # first, last, or both (columns can be added while it records), so the last header row found
+    # is the one used, and header and [metadata] rows are never read as frames.
+    $rows = New-Object System.Collections.Generic.List[object]
+    $header = $null
+    foreach ($line in [System.IO.File]::ReadLines($Path)) {
+        if (-not $line -or $line.StartsWith('[')) { continue }
+        $cells = $line.Split(',')
+        $isHeader = $false
+        foreach ($c in $cells) { if ($c.Trim() -eq 'FrameTime') { $isHeader = $true; break } }
+        if ($isHeader) { $header = $cells } else { $rows.Add($cells) }
+    }
     $frames = New-Object System.Collections.Generic.List[double]
+    if ($null -eq $header) { return ,$frames.ToArray() }
     $col = -1
+    for ($i = 0; $i -lt $header.Length; $i++) { if ($header[$i].Trim() -eq 'FrameTime') { $col = $i; break } }
     $elapsed = 0.0
     $inv = [System.Globalization.CultureInfo]::InvariantCulture
-    foreach ($line in [System.IO.File]::ReadLines($Path)) {
-        if (-not $line) { continue }
-        $cells = $line.Split(',')
-        if ($col -lt 0) {
-            for ($i = 0; $i -lt $cells.Length; $i++) { if ($cells[$i].Trim() -eq 'FrameTime') { $col = $i; break } }
-            continue
-        }
+    foreach ($cells in $rows) {
         if ($cells.Length -le $col) { continue }
         $v = 0.0
         if (-not [double]::TryParse($cells[$col], [System.Globalization.NumberStyles]::Float, $inv, [ref]$v)) { continue }

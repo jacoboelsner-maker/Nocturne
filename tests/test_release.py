@@ -40,6 +40,16 @@ class Credits(unittest.TestCase):
         found = credits.problems(secs)
         self.assertEqual(len(found), 2)
 
+    def test_a_new_section_with_licences_cannot_be_silently_skipped(self):
+        secs = {"Music": [{"asset": "A tune", "author": "Someone", "licence": "CC BY 4.0", "used for": "", "link": "https://x.example/2"}]}
+        self.assertEqual(len(credits.problems(secs)), 1)
+
+    def test_unplaced_assets_that_would_owe_credit_are_named_for_the_release_check(self):
+        names = " ".join(credits.warnings(self.secs))
+        for r in self.secs.get(credits.UNPLACED, []):
+            if r["licence"] == "CC BY 4.0":
+                self.assertIn(r["asset"], names)
+
     def test_software_not_in_the_build_yet_is_left_off_the_screen(self):
         screen = credits.screen_text(self.secs)
         self.assertIn("Unreal Engine", screen)

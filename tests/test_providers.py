@@ -387,7 +387,7 @@ class Claude(Served):
         self.assertEqual(self.kind(p), "declined")
 
     def test_no_connection(self):
-        p = make("claude", api_key=KEY, base_url="http://127.0.0.1:9", timeout=2, max_retries=0)
+        p = make("claude", api_key=KEY, base_url="http://127.0.0.1:9", timeout=REFUSED_TIMEOUT, max_retries=0)
         self.assertEqual(self.kind(p), "offline")
 
     def test_a_players_key_only_ever_goes_to_anthropic(self):

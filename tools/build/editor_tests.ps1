@@ -19,6 +19,7 @@ param(
     [int]$EditorStartMinutes = 15
 )
 $ErrorActionPreference = 'Stop'
+$Only = @($Only | ForEach-Object { "$_" -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 . "$PSScriptRoot\common.ps1"
 . (Join-Path $script:NocturneRepo 'tools\mcp.ps1')
 
@@ -63,7 +64,11 @@ if ($lock -notmatch '^nobody' -and -not $Force) {
 # ---- 2. Is the Nocturne editor answering?
 $problem = Test-Mcp
 $editorProcess = $null
-if ($problem -and $LaunchEditor) {
+$openEditors = @(Get-Process -Name 'UnrealEditor' -ErrorAction SilentlyContinue)
+if ($problem -and $LaunchEditor -and $openEditors.Count -gt 0) {
+    # Never start a second editor beside one that is open: it may be the Nocturne editor, busy.
+    $problem = "An Unreal editor is open but not answering as Nocturne ($problem)."
+} elseif ($problem -and $LaunchEditor) {
     try {
         $engine  = Find-UnrealEngine $cfg
         $project = Find-NocturneProject $cfg

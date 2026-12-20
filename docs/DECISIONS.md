@@ -43,6 +43,8 @@ Three additions from Jacob later the same day, all part of D13:
 
 **D17 — 2026-12-19 — Director calls on the connection and accusation rules.** From the M5 groundwork thread: (1) C10 with C04, C03 and N2 are support only and never carry a pillar of the accusation alone. (2) Where CASE.md sections 6 and 8 disagree, section 8 rules: the lesser verdict "Enough" can be reached without L2 or L3, and section 6 describes the path to "The truth". (3) If the judging model fails twice, the written rules alone may award at most "Enough", and that attempt does not use up the player's retry, because the rules cannot read a denial. (4) Lucia can be confronted with her own contradiction as well as with T1. Item 3 is a code change still to make (TASKS M5-P2). *By: director.*
 
+**D18 — 2026-12-20 — The store-page draft stays out of the public repository.** PLAN.md M8 says store materials are "drafts in the repo". The GitHub repository is public, so the draft is kept in the project's private files (`release/STORE_PAGE_DRAFT.md`) instead, and `docs/release/RELEASE_PREP.md` only points to it. If Jacob makes the repository private, the draft moves into `docs/release/` as PLAN.md says. *By: the build and release cloud thread; for the director to confirm.*
+
 ## Due before M4
 **Suspect-AI runtime options with costs:** done. Written as proposal P1 below, decided by Jacob as D16, then replaced by D13 (the player's own key).
 
@@ -50,7 +52,7 @@ Three additions from Jacob later the same day, all part of D13:
 
 ## Proposals (waiting for Jacob)
 
-### P4 — 2026-12-20 — Four accessibility and performance options beyond the plan
+### P4 — 2026-12-20 — Accessibility and performance options beyond the plan
 
 From the settings-menu requirements (`docs/release/SETTINGS_MENU.md`, section 8). None is built. Each needs a yes or no from Jacob.
 
@@ -58,6 +60,7 @@ From the settings-menu requirements (`docs/release/SETTINGS_MENU.md`, section 8)
 2. **A relaxed clock.** If the dawn clock runs in real time, slow readers and typists are pressed for a reason that has nothing to do with deduction. Either the clock moves only when the player acts, or a switch slows it. Touches the clock's design (M5). *Recommended: the clock never moves while the player types, reads the notebook or is in a menu; the switch only if play-testing shows a need.*
 3. **Upscalers from the graphics-card makers** (DLSS, FSR, XeSS). More frame rate on weak cards, but one plugin per maker and their plugins have lagged behind new engine versions. *Recommended: no for release; the engine's own upscaler is used.*
 4. **A screen reader for menus and the notebook.** Valuable and not small. *Recommended: no for release; say so on the store page.*
+5. **Three options that depart from STYLE.md**, marked *(proposal)* in the settings draft: a Performance preset with Lumen off (against section 2), a field of view slider (section 5 fixes 80 degrees), a film grain switch (section 1 makes grain part of the look). *Recommended: yes to the field of view slider, for players who get motion-sick; no to the other two unless testing on a weak PC forces it.*
 
 ### P3 — 2026-12-20 — Small story details written into the game's text
 

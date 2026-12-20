@@ -60,5 +60,6 @@ Before a build is called a release candidate:
 
 1. `python -m tools.release.credits --check` passes.
 2. Open every link in `THIRD_PARTY_NOTICES.txt` and confirm the listing still shows the licence recorded. Fab listings can change licence or be removed. Record the date at the top of CREDITS.md.
-3. Compare the list with what is really in the build: every folder under the project's `Content` that came from Fab has a row, and every row is still used. This comparison is the one step that needs the Unreal project, so the editor thread does it.
-4. `THIRD_PARTY_NOTICES.txt` is in the packaged folder next to `Nocturne.exe`, and the credits screen shows `credits_screen.txt` word for word.
+3. `python -m tools.release.credits` prints a "BEFORE RELEASE" line for each asset that is installed but not placed and would owe credit if it were in the build (two today, both CC BY). Delete each from the project, or confirm it is not cooked into the build, or move it up and credit it.
+4. Compare the list with what is really in the build: every folder under the project's `Content` that came from Fab has a row, and every row is still used. This comparison is the one step that needs the Unreal project, so the editor thread does it.
+5. `THIRD_PARTY_NOTICES.txt` is in the packaged folder next to `Nocturne.exe`, and the credits screen shows `credits_screen.txt` word for word.

@@ -133,7 +133,11 @@ else {
 $pc = $null
 if ($SkipPackagedCheck) { Add-Step 'Packaged game' 'skipped' 'Switched off for this run.' }
 else {
-    [void](Invoke-Child (Join-Path $build 'packaged_check.ps1') @('-OutDir', $runDir))
+    # Never test last night's build as if it were tonight's: a part whose packaging failed is not run.
+    $pcArgs = @('-OutDir', $runDir)
+    if ($pkg['Shipping'] -and -not $pkg['Shipping'].ok) { $pcArgs += '-SkipSmoke' }
+    if ($pkg['Development'] -and -not $pkg['Development'].ok) { $pcArgs += '-SkipPerf' }
+    [void](Invoke-Child (Join-Path $build 'packaged_check.ps1') $pcArgs)
     $pc = Read-JsonFile (Join-Path $runDir 'packaged-results.json')
     if (-not $pc) { Add-Step 'Packaged game' 'fail' 'The packaged-game check did not finish.' }
     else {

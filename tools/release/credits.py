@@ -33,6 +33,7 @@ LICENCES = {
     "PSF License": (False, False, "https://docs.python.org/3/license.html"),
     "MIT": (False, False, "https://opensource.org/license/mit"),
 }
+UNPLACED = "Installed, not placed yet"
 CHANGED = re.compile(r"recolou?r|tint|modif|retextur|edited|cut down", re.I)
 
 
@@ -84,11 +85,27 @@ def problems(secs: dict) -> list[str]:
         if not r.get("notice"):
             bad.append(f"{name}: no notice text.")
     for h, rows in secs.items():
+        known = re.match(r"In .* now$", h) or h in (UNPLACED, "Engine, software and services")
+        if not known and rows and "licence" in rows[0]:
+            bad.append(f"Section '{h}' has licences but is not a section this tool credits. "
+                       f"Name it 'In ... now', or teach credited() about it, so nothing in it is missed.")
+    for h, rows in secs.items():
         for r in rows:
             for v in r.values():
                 if re.search(r"\b(TBD|TODO)\b|\?\?", v):
                     bad.append(f"{r.get('asset') or r.get('name')}: unfinished entry in '{h}'.")
     return bad
+
+
+def warnings(secs: dict) -> list[str]:
+    """Not errors today, but each must be settled before a release build is cut."""
+    out = []
+    for r in secs.get(UNPLACED, []):
+        if LICENCES.get(r.get("licence", ""), (False,))[0]:
+            out.append(f"{r.get('asset')} ({r.get('author')}, {r.get('licence')}) is installed but not placed, so it is "
+                       f"not credited. Before release, delete it from the project or confirm it is not in the build; "
+                       f"if it is in the build it must be credited.")
+    return out
 
 
 def ships(row: dict) -> bool:
@@ -138,6 +155,8 @@ def main(argv=None) -> int:
     bad = problems(secs)
     for b in bad:
         print("PROBLEM:", b)
+    for w in warnings(secs):
+        print("BEFORE RELEASE:", w)
     want = {SCREEN: screen_text(secs) if not bad else None, NOTICES: notices_text(secs) if not bad else None}
     if bad:
         return 1

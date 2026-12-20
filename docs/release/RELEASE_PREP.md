@@ -12,7 +12,7 @@ A working draft, written ahead of M8 so that release is not a surprise. PLAN.md'
 
 ## The store-page draft is not in this repository
 
-This repository is public on GitHub. A store page is marketing that should not be readable before Jacob chooses to publish it, so the draft lives in the project's private files as `release/STORE_PAGE_DRAFT.md`, not here. PLAN.md says "drafts in the repo"; that line assumed a private repository.
+This repository is public on GitHub. A store page is marketing that should not be readable before Jacob chooses to publish it, so the draft lives in the project's private files as `release/STORE_PAGE_DRAFT.md`, not here. PLAN.md says "drafts in the repo"; that line assumed a private repository. Keeping the draft out is a departure from PLAN.md, recorded in `docs/DECISIONS.md` (D18) for the director to confirm or reverse once the repository is private.
 
 For the same reason, note for Jacob: **`docs/CASE.md` is public too, and it names the killer.** Anyone who finds the repository can read the solution. Making the repository private in GitHub's settings fixes both. That is Jacob's switch to flip, not the team's.
 
@@ -53,7 +53,7 @@ Checked on 2026-12-20 against Steam's content survey, the only store whose rules
 
 - **AI disclosure.** Steam asks every game to describe its AI use in two kinds. *Pre-generated* (made with AI during development and shipped): for Nocturne that may come to cover voices and music, depending on M4 and M7. *Live-generated* (made by AI while the game runs): the suspects' answers and the accusation verdict. For live-generated content Steam also asks what guardrails stop the AI producing illegal content. Nocturne has a real answer, already built and tested: the suspects speak only inside a written truth sheet, every reply is checked whole by rules before it is spoken, their reactions come from closed lists, and the scripted interrogation suite attacks all of this on every change. The draft store page has the wording.
 - **A third-party account.** The player needs a key from an AI service, which means an account elsewhere and, except on Google's free allowance, a payment to that service. Stores expect this to be stated plainly on the page. The draft does.
-- **Internet is required** (D13). To be stated on the page.
+- **Internet is required to play with an online AI service** (D13), which is the only way to play until an on-device AI ships with the game (`docs/AI_KEY_SETUP.md` section 2). To be stated on the page as things stand at release.
 - **Mature content.** A murder by strangling, a body in the study, alcohol and smoking in 1962. No sexual content, no gore. The survey answers follow from CASE.md; the draft lists them.
 
 Source: [Steamworks content survey](https://partner.steamgames.com/doc/gettingstarted/contentsurvey).

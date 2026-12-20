@@ -36,6 +36,14 @@ Assert ([math]::Abs($st.average_fps - 97.1) -lt 0.2) "average fps ($($st.average
 Assert ($st.one_percent_low -eq 25) "1 percent low ($($st.one_percent_low))"
 Assert ($st.worst_frame_ms -eq 40) "worst frame ($($st.worst_frame_ms))"
 
+# the same frames with the header written last, as Unreal does when columns are added while recording
+$csv2 = Join-Path $root 'header-last.csv'
+$body = @($lines | Select-Object -Skip 1 | Where-Object { $_ -notmatch '^\[' })
+Set-Content -Path $csv2 -Value (@($body) + @('EVENTS,GameThreadTime,FrameTime,RenderThreadTime', '[HasHeaderRowAtEnd],1')) -Encoding ASCII
+$st2 = Get-FrameStats (Read-CsvProfile $csv2 10) 60
+Assert ($st2 -and $st2.frames -eq 1000 -and $st2.worst_frame_ms -eq 40) "a recording with its header at the end reads the same (kept $($st2.frames))"
+Assert ((Get-EditorLock) -notmatch '^unknown') "the Editor lock line in docs\TASKS.md is found ($(Get-EditorLock))"
+
 # ---- the stand-in game: a real window program
 $game = Join-Path $root 'FakeGame.exe'
 Add-Type -OutputAssembly $game -OutputType WindowsApplication -ReferencedAssemblies System.Windows.Forms, System.Drawing -TypeDefinition @'
@@ -136,14 +144,14 @@ if ($env:GITHUB_STEP_SUMMARY) { Add-Content -Path $env:GITHUB_STEP_SUMMARY -Valu
 $editor = Start-FakeEditor 8766 'flythrough'
 $env:NOCTURNE_MCP_URL = 'http://127.0.0.1:8766/mcp'
 $env:FAKE_UAT_FAIL = 'Shipping'
-Remove-Item -Recurse -Force $env:NOCTURNE_ARCHIVE_DIR -ErrorAction SilentlyContinue
 try { $b = Run-Nightly 'build-fails' @('-NoLaunchEditor', '-Force', '-SkipPython') } finally { Stop-Process -Id $editor.Id -Force -ErrorAction SilentlyContinue }
 Assert ($b.code -eq 1) "exit code 1 (got $($b.code))"
 Assert ($b.report -match '\*\*FAIL: ') 'verdict is FAIL'
 Assert ($b.report -match 'Windows Shipping build \| \*\*FAIL\*\*') 'the failed build is reported'
 Assert ($b.report -match 'stand-in cook failure') "the build log's error line is quoted"
 Assert ($b.report -match 'fps in the editor \(fly-through\) \| \*\*FAIL\*\* \| average 41(\.0)? fps') 'the slow fly-through fails'
-Assert ($b.report -match 'Packaged game starts and stays up \| \*\*not run\*\*') 'no Shipping build, so the start-up check says not run'
+Assert ($b.report -match 'Packaged game starts and stays up \| \*\*not run\*\*') 'the Shipping build failed, so the start-up check says not run'
+Assert (-not (Test-Path (Join-Path $env:NOCTURNE_ARCHIVE_DIR 'Windows-Shipping\Windows\Nocturne.exe'))) "the first scenario's Shipping build was not left behind to be tested as tonight's"
 Assert ($b.report -match '\| Python tests \| skipped \|') 'a switched-off part says skipped'
 
 # ---- scenario 3: no editor answering, quick run

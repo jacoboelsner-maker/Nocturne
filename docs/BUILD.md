@@ -1,10 +1,10 @@
 # Building and testing Nocturne
 
-Three layers, from cheapest to most complete. Nothing here uploads, publishes, installs or buys anything.
+Three layers, from cheapest to most complete. Nothing here publishes, installs or buys anything. The only upload is GitHub keeping its own test logs for 14 days as a download on the test run (the repository is public, so those logs are too; they hold test output from stand-in models, no keys).
 
 | Layer | Where it runs | When | What it proves |
 |---|---|---|---|
-| Python tests | GitHub, on every pull request and push to `main` | automatic, about 2 minutes | The conversation engine, the case logic, the scripted interrogations, the play-through bot, the accusation rules, the credits files. Stand-in models only |
+| Python tests | GitHub, on every pull request and push to `main` | automatic, about 2 minutes | (The ten tests of the Claude route need Anthropic's SDK and are skipped on GitHub, as everywhere it is not installed.) The conversation engine, the case logic, the scripted interrogations, the play-through bot, the accusation rules, the credits files. Stand-in models only |
 | Nightly check | Jacob's PC | one command, 30 to 90 minutes | All of the above, plus the in-editor tests, the 60 fps checks, screenshots, a packaged Windows build, and that the packaged game starts |
 | A person | Jacob's PC | at checkpoints | Real key presses, sound, how it feels |
 
@@ -39,9 +39,12 @@ The exit code is 0 when everything passed, 1 when something failed, 2 when nothi
 
 ### Rules the script keeps
 
-- **One driver for the editor.** If the "Editor lock" line in `docs\TASKS.md` names a holder, the in-editor part is not run and the report says so.
+- **One driver for the editor.** If the "Editor lock" line in `docs\TASKS.md` names a holder, or the line cannot be found, the in-editor part is not run and the report says so. The script does not take the lock itself: an agent running the nightly writes its own name on that line first and passes `-Force`, and a person runs it when no agent is working in the editor.
+- **Never a second editor.** If any Unreal editor is open but not answering as Nocturne, the script does not start another one; the in-editor part reports "not run".
 - **Only the Nocturne editor.** The editor's reply must name the project "Nocturne" (as CLAUDE.md requires), or the in-editor part is not run.
-- **It only closes what it opened**: an editor it started, a game it started.
+- **It only closes what it opened**: an editor it started, a game it started. One exception to know: the in-editor tests start and end Play in the editor, so a Play session someone left running is ended.
+- **Never last night's build.** Packaging clears its own previous output first, and a build that failed tonight is not started or measured.
+- **The level that is open is the level tested.** The in-editor tests assume `Lvl_Parlor` is open, as they always have.
 - **Known problems stay visible.** A check listed under `known` in `tests\editor_tests.json` still shows as failing in the report. It is only told apart from a new failure, so a new one stands out.
 
 ### Adding to it
@@ -64,7 +67,7 @@ Written in a cloud session with no Windows PC and no Unreal Engine, so be clear 
 | Python test runner | Run for real, on Linux and on GitHub's Windows machines |
 | The scripts' plumbing: finding things, running RunUAT and reading its result, talking to the editor, the frame statistics, the report, exit codes, closing the game | Run on GitHub's Windows machines against stand-ins (`tests\ci\dry_run.ps1`): a pretend engine, a pretend editor and a tiny window program in place of the game |
 | The real RunUAT switches on UE 5.9 | **Not run.** They are the switches the editor's own Package Project uses for a Blueprint-only project, written from knowledge of earlier engine versions. The first real run on the PC is the test. If it fails, the report quotes the log's error lines |
-| `tests\perf_flythrough.py` inside the real editor | **Not run.** It uses only editor calls that the existing tests already use successfully |
+| `tests\perf_flythrough.py` inside the real editor | **Not run.** It uses the editor calls the existing tests already use, plus one new one to read the game view's size, which is allowed to fail without failing the test |
 | Starting the editor from the script and waiting for it | **Not run** |
 | The packaged game's frame recording (`-csvCaptureFrames`) on 5.9 | **Not run.** Documented by Epic for Development builds; Shipping builds have it removed, which is why a Development build is packaged too |
 
@@ -75,4 +78,6 @@ The first run on the PC should be `tools\nightly.cmd -Quick` (a few minutes), th
 - **The packaged game cannot hold a conversation yet.** The suspects' logic runs in a Python helper (`tools\suspect_brain`), and nothing puts that helper into the packaged build. Until that is done, the packaged build is the villa without live suspects. See `docs\release\RELEASE_PREP.md`.
 - **The packaged frame rate is measured standing still** at the player's start. A moving route inside the packaged game needs a small Blueprint in the project, which is the editor thread's work.
 - **The Unreal project is not under version control**, so a nightly report cannot say which version of the levels it tested, only the date.
+- **The editor may run slower in the background.** During a nightly the editor is not the front window. If its "Use less CPU when in background" preference is on, frame rates will read low. To check on the first real run.
+- **The picture of the packaged game is a copy of that part of the screen**, so a window on top of the game, or a locked PC, gives a wrong picture.
 - **No real AI model** is in any automated run. That needs a key or a local model (TASKS M4-P6).

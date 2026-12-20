@@ -122,7 +122,11 @@ def run_step(step: dict, out: Path, timeout: int) -> dict:
     log = out / (step["id"] + ".log")
     log.write_text(text, encoding="utf-8")
     expect_fail = bool(step.get("expect_fail"))
-    ok = (code != 0 and code != -1) if expect_fail else code == 0
+    if expect_fail:
+        # It must fail the way the harness fails (exit 1 and its own FAIL line), not by crashing.
+        ok = code == 1 and bool(re.search(r"^FAIL\b", text, re.M)) and "Traceback (most recent call last)" not in text
+    else:
+        ok = code == 0
     return {"id": step["id"], "name": step["name"], "ok": ok, "exit_code": code, "expected_to_fail": expect_fail,
             "seconds": seconds, "detail": detail(step["id"], text), "log": log.name,
             "tail": "" if ok else failure_text(text)}
