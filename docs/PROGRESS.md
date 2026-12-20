@@ -219,7 +219,8 @@ A dated log of every work session.
 - For the director: spoken admissions that break someone have no written lead; each notebook entry has two texts (story file and engine). See STRESS_REPORT section 8.
 
 ## 2026-12-20 — Cloud thread: stage directions matched to the camera plan
-- The director settled the staging from the camera work (PR 20, `docs/CAMERA.md`): the jetty is never shown, people leave by the garden steps, the dawn of "The truth" is the card table alone, the study's hall door stands open at 23:00, and the key in the study door is heard over black.
+- The director settled the staging from the camera work, as relayed to this thread by the coordinator on 2026-12-20 (PR 20 and its `docs/CAMERA.md` are not on main yet, and DECISIONS.md does not hold the call yet; the coordinator has been asked to record it): the jetty is never shown, people leave by the garden steps, the dawn of "The truth" is the card table alone, the study's hall door stands open at 23:00, and the key in the study door is heard over black.
+- Reviewer (separate agent, read-only, ran no tests): APPROVE WITH FIXES. Fixed: OPEN_180 now says the door was shut until the guests opened it (Nico heard the struggle through it) and that the unbuilt hall behind them is a black backing; a time the case does not give was dropped from OPEN_070; the check now also refuses police on screen. Still stale elsewhere, for whoever owns them: ROOMS.md section 3 and open call 7, the jetty row in LIGHTING.md, the hall door "locked all game" in ROOMS.md.
 - Reworded ten stage directions in `data/story/scenes.json` to say so: OPEN_070, OPEN_090, OPEN_180, OPEN_320, DAWN_020, DAWN_T10, DAWN_E10, DAWN_N10, DAWN_WL10, DAWN_WN10. Stage directions are never shown, so no line, caption, card or subtitle changed. Spoken lines and cards that mention the jetty in words are unchanged.
 - One check added so the staging cannot drift back. Tests: story text 41 of 41, import dry run 10 of 10.
 

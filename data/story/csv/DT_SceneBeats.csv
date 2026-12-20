@@ -6,7 +6,7 @@ OPEN_030,OPENING,3,line,arturo,,,,,,,proposed,"My friends. For the eighth summer
 OPEN_040,OPENING,4,sound,,,,,,,,proposed,[Laughter at the table]
 OPEN_050,OPENING,5,line,arturo,,,,,,,proposed,"Do it beautifully. At midnight I shall sit up, take my bow, and tell you who it was."
 OPEN_060,OPENING,6,line,arturo,,,,,,,proposed,"And you, Inspector. Before the lights go, walk down to the jetty and look at Capri. A detective should see the whole board before the game begins."
-OPEN_070,OPENING,7,stage,,,,,,,,canon,"Stay on black. The jetty is never shown: the quarter of an hour the detective spends there is told by the time card and the notebook captions alone. The sea is close now, and the dinner is gone."
+OPEN_070,OPENING,7,stage,,,,,,,,canon,"Stay on black. The jetty is never shown: the time the detective spends there is told by the time card and the notebook captions alone. The sea is close now, and the dinner is gone."
 OPEN_080,OPENING,8,card,,,,,,,,canon,22:45
 OPEN_090,OPENING,9,stage,,,,,,,,canon,"Still black. The crickets and the sea, and nothing else: the villa's lights going out is told by the caption, not seen."
 OPEN_100,OPENING,10,caption,,,,,,,,canon,"A quarter to eleven. The villa goes dark, on the minute. The programme promised five minutes of it."
@@ -17,7 +17,7 @@ OPEN_140,OPENING,14,line,enzo,warm,small_smile,,,,,canon,"There you are. Then we
 OPEN_150,OPENING,15,line,lucia,amused,quick_smile,,,,,canon,Then let us go and weep over him. I am the widow tonight. I have been practising.
 OPEN_160,OPENING,16,line,nico,defensive,rub_fingertips,,,,,canon,"Let's go, let's go. Every year the same: he dies, we clap, he bows. Let's have it over with."
 OPEN_170,OPENING,17,card,,,,,,,,canon,23:00
-OPEN_180,OPENING,18,stage,,,,,,,,canon,"The study. Its hall door stands open and the three guests come in by it, behind the camera. The tableau exactly as printed: Arturo Vale slumped across his desk, the red silk scarf at his neck. Slow dolly in. The three guests stop on the threshold as an audience does."
+OPEN_180,OPENING,18,stage,,,,,,,,canon,"The study, seen from just inside its hall door. The door was shut until now; the guests have just opened it, and at 23:00 it stands open with the three of them behind the camera. The hall behind them is not built: beyond the doorway is darkness, a black backing, in every shot that looks that way. The tableau exactly as printed: Arturo Vale slumped across his desk, the red silk scarf at his neck. Slow dolly in. The three guests stop on the threshold as an audience does."
 OPEN_190,OPENING,19,sound,,,,,,,,canon,[Applause]
 OPEN_200,OPENING,20,line,lucia,amused,tilt_head,,,,,canon,Arturo! Who has done this to poor Arturo? There. Was that too much? He likes it too much.
 OPEN_210,OPENING,21,line,enzo,warm,open_hand,,,,,canon,"Beautifully staged, as ever. Inspector, the body is yours. You have until midnight."

@@ -444,7 +444,7 @@ Scripted, not improvised. The detective never speaks: their thoughts are noteboo
 - Sound: [Laughter at the table] *(PROPOSED)*
 - **Arturo**: Do it beautifully. At midnight I shall sit up, take my bow, and tell you who it was. *(PROPOSED)*
 - **Arturo**: And you, Inspector. Before the lights go, walk down to the jetty and look at Capri. A detective should see the whole board before the game begins. *(PROPOSED)*
-- *Stage: Stay on black. The jetty is never shown: the quarter of an hour the detective spends there is told by the time card and the notebook captions alone. The sea is close now, and the dinner is gone.*
+- *Stage: Stay on black. The jetty is never shown: the time the detective spends there is told by the time card and the notebook captions alone. The sea is close now, and the dinner is gone.*
 - Card: 22:45
 - *Stage: Still black. The crickets and the sea, and nothing else: the villa's lights going out is told by the caption, not seen.*
 - Caption: A quarter to eleven. The villa goes dark, on the minute. The programme promised five minutes of it.
@@ -455,7 +455,7 @@ Scripted, not improvised. The detective never speaks: their thoughts are noteboo
 - **Lucia** [amused, quick_smile]: Then let us go and weep over him. I am the widow tonight. I have been practising.
 - **Nico** [defensive, rub_fingertips]: Let's go, let's go. Every year the same: he dies, we clap, he bows. Let's have it over with.
 - Card: 23:00
-- *Stage: The study. Its hall door stands open and the three guests come in by it, behind the camera. The tableau exactly as printed: Arturo Vale slumped across his desk, the red silk scarf at his neck. Slow dolly in. The three guests stop on the threshold as an audience does.*
+- *Stage: The study, seen from just inside its hall door. The door was shut until now; the guests have just opened it, and at 23:00 it stands open with the three of them behind the camera. The hall behind them is not built: beyond the doorway is darkness, a black backing, in every shot that looks that way. The tableau exactly as printed: Arturo Vale slumped across his desk, the red silk scarf at his neck. Slow dolly in. The three guests stop on the threshold as an audience does.*
 - Sound: [Applause]
 - **Lucia** [amused, tilt_head]: Arturo! Who has done this to poor Arturo? There. Was that too much? He likes it too much.
 - **Enzo** [warm, open_hand]: Beautifully staged, as ever. Inspector, the body is yours. You have until midnight.
