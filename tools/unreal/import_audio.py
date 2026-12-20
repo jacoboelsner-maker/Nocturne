@@ -7,10 +7,14 @@
 #     python tools/unreal/import_audio.py --check     validate the manifest, touch nothing
 #     python tools/unreal/import_audio.py --fetch     only download the free files into audio_src/
 #
-# What it does, in order. Safe to run again: existing assets are reused and re-imported in place.
+# What it does, in order. Running it again only adds what is missing: an asset that already exists is
+# left exactly as it is (your trims and levels are safe). To re-import and reset everything to the
+# manifest, for example after saving better originals, set NOCTURNE_AUDIO_FORCE = True first.
 #   1. Downloads each sound's first reachable source into <repo>/audio_src/ (git-ignored).
 #      Freesound's full-quality originals need a free account, so the script takes the public
-#      MP3 preview instead. If <repo>/audio_src/originals/<Name>.wav (or .flac/.aif/.ogg/.mp3)
+#      MP3 preview instead (Epic's import page lists MP3; not tried on 5.9. MP3 loops click at the
+#      seam, so looped beds want the originals). Where each file came from is kept in
+#      audio_src/provenance.json for the credits. If <repo>/audio_src/originals/<Name>.wav (or .flac/.aif/.ogg/.mp3)
 #      exists, that file wins: drop better files there and run again.
 #   2. Imports them to /Game/Nocturne/Audio/<folder>/<Name>, with the studio's own cues and stingers
 #      from art/audio/original/.
@@ -23,8 +27,8 @@
 #   6. Writes audio_src/import_report.json and returns the same text.
 #
 # Not proven: this file has never been run inside Unreal. The manifest check, the downloader and the
-# level maths are tested in tests/test_audio_manifest.py; every Unreal call is wrapped so that one
-# wrong property name is reported and skipped rather than stopping the run.
+# level maths are tested in tests/test_audio_manifest.py. Each stage is guarded: a failure is listed
+# under "problems", the later stages still run, and the report is always written.
 import json, os, re, sys
 
 try:
@@ -39,9 +43,10 @@ elif '__file__' in globals():
 else:
     REPO = r'C:\Users\jacob\nocturne'
 PLACE = bool(globals().get('NOCTURNE_AUDIO_PLACE', False))
+FORCE = bool(globals().get('NOCTURNE_AUDIO_FORCE', False))
 SRC = os.path.join(REPO, 'audio_src')
 EXTS = ('.wav', '.flac', '.aif', '.aiff', '.ogg', '.mp3')       # what the UE 5 importer accepts
-REPORT = {'fetched': [], 'reused': [], 'manual': [], 'imported': [], 'problems': [], 'classes': [], 'packs': {}, 'placed': []}
+REPORT = {'fetched': [], 'reused': [], 'manual': [], 'imported': [], 'kept': [], 'problems': [], 'classes': [], 'packs': {}, 'placed': []}
 
 
 def load_manifest():
@@ -127,35 +132,41 @@ def fetch(manifest, opener=None):
     """Download the first reachable source of every sound that has no file yet."""
     import urllib.request
     os.makedirs(os.path.join(SRC, 'originals'), exist_ok=True)
-    get = opener or (lambda u: urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0 (audio-import)'}), timeout=60).read())
+    get = opener or (lambda u: urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0 (audio-import)'}), timeout=20).read())
+    prov_path = os.path.join(SRC, 'provenance.json')
+    prov = json.load(open(prov_path, encoding='utf-8')) if os.path.isfile(prov_path) else {}
+    misses = 0
     for s in manifest['sounds']:
         if s.get('local'):
             continue
         if local_file(s):
             REPORT['reused'].append(s['name'])
             continue
-        done = False
+        done = False; last = 'no direct file'
         for src in s['sources']:
-            if not src.get('download'):
+            if not src.get('download') or misses >= 4:          # offline: stop trying, do not hang the editor
                 continue
             for url in candidates(src['download']):
                 try:
                     data = get(url)
-                    if len(data) < 1024:
-                        raise IOError('too small')
+                    if len(data) < 1024 or data[:1] == b'<' or data[:15].lstrip()[:1] == b'<':
+                        raise IOError('not an audio file')
                     ext = os.path.splitext(url.split('?')[0])[1].lower()
                     with open(os.path.join(SRC, s['name'] + (ext if ext in EXTS else '.mp3')), 'wb') as f:
                         f.write(data)
                     REPORT['fetched'].append({'name': s['name'], 'from': url, 'author': src['author'], 'licence': src['licence']})
-                    done = True
+                    prov[s['name']] = {'title': src['title'], 'author': src['author'], 'licence': src['licence'], 'page': src['page'], 'file': url}
+                    done = True; misses = 0
                     break
                 except Exception as e:                      # try the next URL or the next source
-                    last = '%s: %s' % (url, e)
+                    last = '%s: %s' % (url, e); misses += 1
             if done:
                 break
         if not done:
-            REPORT['manual'].append({'name': s['name'], 'get_it_from': [x['page'] for x in s['sources']],
+            REPORT['manual'].append({'name': s['name'], 'why': last, 'get_it_from': [x['page'] for x in s['sources']],
                                      'save_as': os.path.join(SRC, 'originals', s['name'] + '.wav')})
+    with open(prov_path, 'w', encoding='utf-8') as f:
+        json.dump(prov, f, indent=1)
 
 
 # ----------------------------------------------------------------------------------------------
@@ -174,10 +185,19 @@ def setp(obj, names, value, what):
     return False
 
 
+NEW = set()        # assets created by this run: only these (or everything, with FORCE) are configured
+
+
+def fresh(folder, name):
+    return FORCE or (folder + '/' + name) in NEW
+
+
 def get_or_create(name, folder, cls_name, factory_name):
     path = folder + '/' + name
     if unreal.EditorAssetLibrary.does_asset_exist(path):
+        NEW.discard(path)
         return unreal.load_asset(path)
+    NEW.add(path)
     cls = getattr(unreal, cls_name, None); fac = getattr(unreal, factory_name, None)
     if cls is None or fac is None:
         REPORT['problems'].append('this engine build has no %s or %s in Python: create %s by hand' % (cls_name, factory_name, path))
@@ -197,6 +217,8 @@ def build_classes(manifest, root):
         if sc is None:
             continue
         made[c['name']] = sc
+        if not fresh(folder, c['name']):
+            continue
         try:
             props = sc.get_editor_property('properties')
             props.set_editor_property('volume', float(c['volume']))
@@ -205,7 +227,7 @@ def build_classes(manifest, root):
             REPORT['problems'].append('volume on %s: %s' % (c['name'], e))
     for c in manifest['classes']:                               # the tree hangs from each parent's child list
         kids = [made[k['name']] for k in manifest['classes'] if k['parent'] == c['name'] and k['name'] in made]
-        if c['name'] in made and kids:
+        if c['name'] in made and kids and (FORCE or any(fresh(folder, k['name']) for k in manifest['classes'] if k['parent'] == c['name'])):
             setp(made[c['name']], 'child_classes', kids, c['name'])
             for k in kids:
                 try:
@@ -222,11 +244,17 @@ def build_mixes(manifest, root, classes):
         mix = get_or_create(m['name'], root + '/Mixes', 'SoundMix', 'SoundMixFactory')
         if mix is None:
             continue
+        made[m['name']] = mix
+        if not fresh(root + '/Mixes', m['name']):
+            continue
         adj = []
         for a in m['adjust']:
             if a['class'] not in classes:
                 continue
-            x = unreal.SoundClassAdjuster()
+            try:
+                x = unreal.SoundClassAdjuster()
+            except Exception as e:
+                REPORT['problems'].append('mix %s: %s' % (m['name'], e)); continue
             setp(x, 'sound_class_object', classes[a['class']], m['name'])
             setp(x, 'volume_adjuster', db_to_linear(a['db']), m['name'])
             setp(x, 'pitch_adjuster', 1.0, m['name'])
@@ -236,7 +264,6 @@ def build_mixes(manifest, root, classes):
         setp(mix, 'fade_in_time', float(m['fade_in']), m['name'])
         setp(mix, 'fade_out_time', float(m['fade_out']), m['name'])
         setp(mix, 'duration', -1.0, m['name'])
-        made[m['name']] = mix
         host = classes.get(m.get('passive_on') or '')
         if host is not None:                                    # the mix switches itself on while that class is heard
             try:
@@ -256,6 +283,9 @@ def build_attenuations(manifest, root):
         att = get_or_create(a['name'], root + '/Attenuation', 'SoundAttenuation', 'SoundAttenuationFactory')
         if att is None:
             continue
+        made[a['name']] = att
+        if not fresh(root + '/Attenuation', a['name']):
+            continue
         try:
             s = att.get_editor_property('attenuation')
             setp(s, 'falloff_distance', float(a['falloff_cm']), a['name'])
@@ -265,7 +295,6 @@ def build_attenuations(manifest, root):
             att.set_editor_property('attenuation', s)
         except Exception as e:
             REPORT['problems'].append('attenuation %s: %s' % (a['name'], e))
-        made[a['name']] = att
     return made
 
 
@@ -277,15 +306,22 @@ def import_sounds(manifest, root, classes, atts):
         if not f:
             continue
         dest = root + '/' + s['folder']
-        t = unreal.AssetImportTask()
-        t.set_editor_property('filename', f)
-        t.set_editor_property('destination_path', dest)
-        t.set_editor_property('destination_name', s['name'])
-        t.set_editor_property('automated', True)
-        t.set_editor_property('replace_existing', True)
-        t.set_editor_property('save', True)
+        if unreal.EditorAssetLibrary.does_asset_exist(dest + '/' + s['name']) and not FORCE:
+            out[s['name']] = unreal.load_asset(dest + '/' + s['name'])       # already there: leave trims and levels alone
+            REPORT['kept'].append(s['name'])
+            continue
+        before = unreal.EditorAssetLibrary.does_asset_exist(dest + '/' + s['name'])
         try:
+            t = unreal.AssetImportTask()
+            t.set_editor_property('filename', f)
+            t.set_editor_property('destination_path', dest)
+            t.set_editor_property('destination_name', s['name'])
+            t.set_editor_property('automated', True)
+            t.set_editor_property('replace_existing', True)
+            t.set_editor_property('save', True)
             tools.import_asset_tasks([t])
+            if not before and not unreal.EditorAssetLibrary.does_asset_exist(dest + '/' + s['name']):
+                raise Exception('the importer refused %s' % os.path.splitext(f)[1])
         except Exception as e:
             REPORT['problems'].append('import %s: %s' % (s['name'], e))
             continue
@@ -307,9 +343,12 @@ def import_sounds(manifest, root, classes, atts):
 
 def tag_existing(manifest, classes):
     for e in manifest.get('existing_assets', []):
-        a = unreal.load_asset(e['path']) if unreal.EditorAssetLibrary.does_asset_exist(e['path']) else None
-        if a is not None and e['class'] in classes and setp(a, 'sound_class_object', classes[e['class']], e['path']):
-            unreal.EditorAssetLibrary.save_loaded_asset(a)
+        try:
+            a = unreal.load_asset(e['path']) if unreal.EditorAssetLibrary.does_asset_exist(e['path']) else None
+            if a is not None and e['class'] in classes and setp(a, 'sound_class_object', classes[e['class']], e['path']):
+                unreal.EditorAssetLibrary.save_loaded_asset(a)
+        except Exception as x:
+            REPORT['problems'].append('%s: %s' % (e['path'], x))
     try:
         reg = unreal.AssetRegistryHelpers.get_asset_registry()
         waves = reg.get_assets_by_class(unreal.TopLevelAssetPath('/Script/Engine', 'SoundWave'))
@@ -337,7 +376,9 @@ def place(manifest, waves):
     for s in manifest['sounds']:
         if not s.get('place') or s['name'] not in waves or s.get('cut'):
             continue
-        target = next((a for key in s['place'] for a in actors if key.lower() in a.get_actor_label().lower().replace(' ', '')), None)
+        # a key must start a word in the label: "pot" finds "Pot_03" and "TerracePot", never "SpotLight"
+        target = next((a for key in s['place'] for a in actors if re.search(r'(?:^|[^A-Za-z]|(?<=[a-z]))' + re.escape(key.capitalize()), a.get_actor_label())
+                       or re.search(r'(?:^|[^A-Za-z])' + re.escape(key), a.get_actor_label().lower())), None)
         if target is None:
             REPORT['problems'].append('%s: no level actor labelled like %s, not placed' % (s['name'], s['place']))
             continue
@@ -355,21 +396,24 @@ def run():
     bad = check(manifest)
     if bad:
         raise Exception('audio_manifest.json is inconsistent: ' + '; '.join(bad))
-    fetch(manifest)
+    def stage(name, fn, default=None):
+        try:
+            return fn()
+        except Exception as e:
+            REPORT['problems'].append('%s stopped: %s' % (name, e))
+            return default
+    stage('download', lambda: fetch(manifest))
     if unreal is not None:
         root = manifest['content_root']
-        classes = build_classes(manifest, root)
-        build_mixes(manifest, root, classes)
-        atts = build_attenuations(manifest, root)
-        waves = import_sounds(manifest, root, classes, atts)
-        tag_existing(manifest, classes)
+        classes = stage('sound classes', lambda: build_classes(manifest, root), {})
+        stage('mixes', lambda: build_mixes(manifest, root, classes))
+        atts = stage('attenuation', lambda: build_attenuations(manifest, root), {})
+        waves = stage('import', lambda: import_sounds(manifest, root, classes, atts), {})
+        stage('Fab packs', lambda: tag_existing(manifest, classes))
         for sub in ('Classes', 'Mixes', 'Attenuation'):
-            try:
-                unreal.EditorAssetLibrary.save_directory(root + '/' + sub, only_if_is_dirty=False, recursive=True)
-            except Exception as e:
-                REPORT['problems'].append('save %s: %s' % (sub, e))
+            stage('save ' + sub, lambda: unreal.EditorAssetLibrary.save_directory(root + '/' + sub, only_if_is_dirty=False, recursive=True))
         if PLACE:
-            place(manifest, waves)
+            stage('placement', lambda: place(manifest, waves))
     os.makedirs(SRC, exist_ok=True)
     text = json.dumps(REPORT, indent=1)
     with open(os.path.join(SRC, 'import_report.json'), 'w', encoding='utf-8') as f:

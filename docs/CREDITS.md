@@ -50,8 +50,10 @@ Not assets, but the released game must name them too. "Ships" says whether it is
 ## Sound and music (added 2026-12-20, sources in `docs/AUDIO_MAP.md`)
 
 Not yet in the game: these are the sounds `tools/unreal/import_audio.py` fetches. Keep only the rows for files that ship.
-CC BY rows must appear in the credits screen as "Title" by Author, with the licence name and the link. CC0 rows need
-no credit and are listed as thanks. Alternatives are listed too, so a swap never loses its credit.
+CC BY rows must appear in the credits screen as "Title" by Author, with the link to the sound, the licence name with
+its link (creativecommons.org/licenses/by/4.0 or /3.0), and the words "edited" where the sound was cut, pitched or
+filtered, which is nearly all of them. `audio_src/provenance.json` on the PC that ran the import says which source each
+file came from. CC0 rows need no credit and are listed as thanks. Alternatives are listed too, so a swap never loses its credit.
 
 **Original score and stingers** (`art/audio/original/`): written by the studio, rendered with
 `tools/audio/render_music.py` from Versilian Studios Chamber Orchestra 2: Community Edition (VSCO 2 CE), CC0 1.0,
@@ -74,16 +76,13 @@ https://github.com/sgossner/VSCO-2-CE . No credit required; credited as thanks.
 | D107 Small Boat Arriving.wav | billcutbill | CC BY 4.0 | `SFX_Launch_Arriving` | https://freesound.org/people/billcutbill/sounds/669353/ |
 | Wing Flap Flutter | clgood | CC0 1.0 | `SFX_Lamp_Moths` | https://freesound.org/people/clgood/sounds/498180/ |
 | Antique Clock Ticking then Strikes Once | iainmccurdy | CC BY 4.0 | `SFX_Clock_Tick` | https://freesound.org/people/iainmccurdy/sounds/646411/ |
-| Grandfather Clock Chime.wav | lonemonk | CC BY (page read as 4.0 once and 3.0 once) | `SFX_Clock_Chime_Quarter` | https://freesound.org/people/lonemonk/sounds/62579/ |
+| Grandfather Clock Chime.wav | lonemonk | CC BY 4.0 | `SFX_Clock_Chime_Quarter` | https://freesound.org/people/lonemonk/sounds/62579/ |
 | Old clock - 4 o'clock | Snowback | CC0 1.0 | `SFX_Clock_Strike` | https://freesound.org/people/Snowback/sounds/718923/ |
 | old-radio-noise-defective-medium-wave-2.wav | DrNI | CC0 1.0 | `SFX_Radio_Hum` | https://freesound.org/people/DrNI/sounds/27510/ |
-| COMPhono_Vinyl record.Dead Wax 3_EM | newlocknew | CC BY 4.0 | `SFX_Record_Runout` | https://freesound.org/people/newlocknew/sounds/800345/ |
-| vinyl_record_needle_static_01.wav | joedeshon | CC BY 4.0 | `SFX_Vinyl_Static` | https://freesound.org/people/joedeshon/sounds/140295/ |
 | IceJangle44.wav | ahill86 | CC0 1.0 | `SFX_Ice_Settle` | https://freesound.org/people/ahill86/sounds/206161/ |
 | Door Squeak, Normal, A.wav | InspectorJ | CC BY 4.0 | `SFX_GlassDoor_Creak` | https://freesound.org/people/InspectorJ/sounds/342241/ |
 | R29-47-Giant Door Creaks and Rattles.wav | craigsmith | CC0 1.0 | `SFX_Door_Creaks_RAW` | https://freesound.org/people/craigsmith/sounds/483357/ |
 | door_open_close_bolt_lock.wav | Mystikuum | CC0 1.0 | `SFX_Door_Bolt_RAW` | https://freesound.org/people/Mystikuum/sounds/376461/ |
-| massive wooden door shut.aif | Tomlija | CC BY 3.0 | `SFX_Door_Shut_Heavy` | https://freesound.org/people/Tomlija/sounds/110104/ |
 | Pages- Turning and Riffling.flac | Hephaestus | CC0 1.0 | `FOL_Pages_RAW` | https://freesound.org/people/Hephaestus/sounds/232167/ |
 | glass being put down.wav | ToddBradley | CC0 1.0 | `FOL_Glass_Down` | https://freesound.org/people/ToddBradley/sounds/32912/ |
 | R10-22-Shoes on Tile Floor.wav | craigsmith | CC0 1.0 | `FS_Tile_RAW` | https://freesound.org/people/craigsmith/sounds/480606/ |

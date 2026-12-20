@@ -5,8 +5,7 @@
  "allowed_licences": [
   "CC0 1.0",
   "CC BY 4.0",
-  "CC BY 3.0",
-  "CC BY (page read as 4.0 once and 3.0 once)"
+  "CC BY 3.0"
  ],
  "classes": [
   {
@@ -63,6 +62,11 @@
    "name": "SC_SFX_Foley",
    "parent": "SC_SFX",
    "volume": 1.0
+  },
+  {
+   "name": "SC_UI",
+   "parent": "SC_Master",
+   "volume": 1.0
   }
  ],
  "mixes": [
@@ -88,6 +92,10 @@
     {
      "class": "SC_SFX_Spot",
      "db": -4
+    },
+    {
+     "class": "SC_Music_Stinger",
+     "db": -8
     }
    ]
   },
@@ -425,7 +433,7 @@
      "licence": "CC BY 4.0",
      "page": "https://freesound.org/people/iainmccurdy/sounds/646411/",
      "download": "https://cdn.freesound.org/previews/646/646411_3655844-lq.mp3",
-     "note": "Antique pendulum wall clock. About 17 s of ticking, then one strike."
+     "note": "Antique pendulum wall clock. About 17 s of ticking, then one strike. Do not place before the cut: the raw file strikes once, and the clock is the player's timekeeper."
     }
    ],
    "cut": "Keep only the ticking before the strike (about 0 to 16 s), cut on a tick so it loops.",
@@ -447,10 +455,10 @@
      "site": "Freesound",
      "title": "Grandfather Clock Chime.wav",
      "author": "lonemonk",
-     "licence": "CC BY (page read as 4.0 once and 3.0 once)",
+     "licence": "CC BY 4.0",
      "page": "https://freesound.org/people/lonemonk/sounds/62579/",
      "download": "https://cdn.freesound.org/previews/62/62579_230160-lq.mp3",
-     "note": "Real grandfather clock, full Westminster chime at five o'clock, 58 s."
+     "note": "Real grandfather clock, full Westminster chime at five o'clock, 58 s. Licence re-read on 2026-12-20: Attribution 4.0 (an older stored copy of the page showed 3.0)."
     }
    ],
    "cut": "Cut the first four-note phrase as the quarter chime. Code plays it 1 to 4 times."
@@ -503,53 +511,11 @@
      "licence": "CC0 1.0",
      "page": "https://freesound.org/people/DrNI/sounds/27510/",
      "download": "https://cdn.freesound.org/previews/27/27510_154509-lq.mp3",
-     "note": "A 1958 Siemens valve radio: 50 Hz hum with clicks and crackles. Low-pass to tame the crackle."
+     "note": "A 1958 Siemens valve radio: 50 Hz hum with clicks and crackles. Low-pass to tame the crackle. AUDIO_M3 wants hum without crackle or any trace of a broadcast: check."
     }
    ],
    "place": [
     "radio"
-   ]
-  },
-  {
-   "name": "SFX_Record_Runout",
-   "folder": "Spot",
-   "class": "SC_SFX_Spot",
-   "plan": "S4b",
-   "level_db": -32,
-   "loop": true,
-   "attenuation": "Att_Spot_Small",
-   "use": "Record turning in its run-out groove. Only if a turntable is in the room (D15 made the radiogram a radio)",
-   "sources": [
-    {
-     "site": "Freesound",
-     "title": "COMPhono_Vinyl record.Dead Wax 3_EM",
-     "author": "newlocknew",
-     "licence": "CC BY 4.0",
-     "page": "https://freesound.org/people/newlocknew/sounds/800345/",
-     "download": "https://cdn.freesound.org/previews/800/800345_5828667-lq.mp3",
-     "note": "Dead wax on an old mono turntable, 40 s."
-    }
-   ]
-  },
-  {
-   "name": "SFX_Vinyl_Static",
-   "folder": "Spot",
-   "class": "SC_Music_Source",
-   "plan": "gramophone layer",
-   "level_db": -30,
-   "loop": true,
-   "attenuation": "Att_Spot_Room",
-   "use": "Surface noise to lay over any source music so it reads as a record",
-   "sources": [
-    {
-     "site": "Freesound",
-     "title": "vinyl_record_needle_static_01.wav",
-     "author": "joedeshon",
-     "licence": "CC BY 4.0",
-     "page": "https://freesound.org/people/joedeshon/sounds/140295/",
-     "download": "https://cdn.freesound.org/previews/140/140295_1218676-lq.mp3",
-     "note": "Needle static loop with the needle-drop pop."
-    }
    ]
   },
   {
@@ -647,27 +613,6 @@
     }
    ],
    "cut": "Cut SFX_Door_Open, SFX_Door_Close and SFX_Door_Unlock."
-  },
-  {
-   "name": "SFX_Door_Shut_Heavy",
-   "folder": "Spot",
-   "class": "SC_SFX_Spot",
-   "plan": "doors",
-   "level_db": -18,
-   "loop": false,
-   "attenuation": "Att_Spot_Room",
-   "use": "A heavy wooden door closing",
-   "sources": [
-    {
-     "site": "Freesound",
-     "title": "massive wooden door shut.aif",
-     "author": "Tomlija",
-     "licence": "CC BY 3.0",
-     "page": "https://freesound.org/people/Tomlija/sounds/110104/",
-     "download": "https://cdn.freesound.org/previews/110/110104_1163166-lq.mp3",
-     "note": "The author asks to be told where it is used."
-    }
-   ]
   },
   {
    "name": "FOL_Pages_RAW",
@@ -920,7 +865,7 @@
   {
    "name": "ST_Note_01",
    "folder": "Stingers",
-   "class": "SC_Music_Stinger",
+   "class": "SC_UI",
    "plan": "loop moment",
    "level_db": -28,
    "loop": false,
@@ -931,7 +876,7 @@
   {
    "name": "ST_Note_02",
    "folder": "Stingers",
-   "class": "SC_Music_Stinger",
+   "class": "SC_UI",
    "plan": "loop moment",
    "level_db": -28,
    "loop": false,
@@ -942,7 +887,7 @@
   {
    "name": "ST_Note_03",
    "folder": "Stingers",
-   "class": "SC_Music_Stinger",
+   "class": "SC_UI",
    "plan": "loop moment",
    "level_db": -28,
    "loop": false,
@@ -1048,6 +993,24 @@
   {
    "need": "Public-domain period recordings",
    "status": "Leads only (pre-1926 Victor sides of Torna a Surriento). Not verified."
+  }
+ ],
+ "leads": [
+  {
+   "name": "Record run-out groove",
+   "title": "COMPhono_Vinyl record.Dead Wax 3_EM",
+   "author": "newlocknew",
+   "licence": "CC BY 4.0",
+   "page": "https://freesound.org/people/newlocknew/sounds/800345/",
+   "note": "Only if a turntable is ever in a room."
+  },
+  {
+   "name": "Record surface noise",
+   "title": "vinyl_record_needle_static_01.wav",
+   "author": "joedeshon",
+   "licence": "CC BY 4.0",
+   "page": "https://freesound.org/people/joedeshon/sounds/140295/",
+   "note": "Lay over source music so it reads as a record."
   }
  ]
 }

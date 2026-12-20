@@ -31,6 +31,7 @@ att = '\n'.join('| `%s` | %d cm | %d cm |' % (a['name'], a['inner_cm'], a['fallo
 mixes = '\n'.join('| `%s` | %s | %s | %s |' % (m['name'], ('automatic while `%s` is heard' % m['passive_on']) if m['passive_on'] else 'pushed by code',
         ', '.join('%s %+d dB' % (a['class'], a['db']) for a in m['adjust']), m['why']) for m in M['mixes'])
 packs = '\n'.join('| [%s](%s) | %s | `%s` | %s |' % (p['name'], p['page'], p['licence'], p['class'], p['use']) for p in M['packs'])
+leads = '; '.join('[%s](%s) by %s, %s. %s' % (l['title'], l['page'], l['author'], l['licence'], l['note']) for l in M['leads'])
 gaps = '\n'.join('- **%s.** %s' % (g['need'], g['status']) for g in M['gaps'])
 
 DOC = f"""# AUDIO_MAP.md: free sound and music for the villa
@@ -45,13 +46,20 @@ CC BY) and music the studio renders itself from public-domain samples. The table
 - **Nobody has listened to any of it.** The cloud thread cannot play audio and could not download the recordings.
   Every recording was chosen from its page (title, description, licence, length). The first job on Jacob's PC is to listen.
 - **Nothing has been run in Unreal.** `tools/unreal/import_audio.py` is written against the UE Python API from
-  memory and Epic's import page. It reports and skips anything that fails instead of stopping.
-- **Proven here:** the manifest is consistent, every source is CC0 or CC BY, every credit is in `docs/CREDITS.md`, the
-  downloader and level maths work (`tests/test_audio_manifest.py`, 8 tests), and the 15 music files render, have the
-  right pitches and do not clip.
+  memory and Epic's import page. Each stage is guarded: a failure is listed in the report and the later stages still run.
+- **MP3 import is unproven on 5.9.** The downloaded previews are MP3. Epic's import page lists MP3, but nobody has
+  tried it here. If the importer refuses them, the report says so, the studio's own music still imports (FLAC and Ogg),
+  and the recordings wait for originals from a free Freesound account. MP3 loops also click at the seam, so the looped
+  beds (tick, crickets, room tone, hum) want the originals anyway.
+- **Proven here:** the manifest is consistent, every Freesound source is CC0 or CC BY, every author is named in
+  `docs/CREDITS.md`, and the downloader and level maths work (`tests/test_audio_manifest.py`, 9 tests). The 15 music
+  files render and are peak-normalised to -6 dBFS (-8 for the accusation bed). Pitches were spot-checked by hand once,
+  not by a test. The Fab packs are under the Fab Standard licence, as in D15.
+- **Format:** AUDIO_M3 asked for 24-bit WAV at set loudness. Delivered are 16-bit FLAC and Ogg (Epic's page advises
+  16-bit) and MP3 previews, none loudness-normalised.
 - **Levels are first guesses.** They are AUDIO_M3's levels (relative to dialogue) plus {OFF} dB, because the free
   files are not normalised and the suspects' voices do not exist yet. Tune by ear once a voice is in.
-- Web lookups from the cloud were capped, so some needs have one candidate, and a few have none (section 8).
+- Web lookups from the cloud were capped, so some needs have one candidate, and a few have none (section 9).
 
 ## 2. Getting it into the game (about five minutes)
 
@@ -62,11 +70,14 @@ CC BY) and music the studio renders itself from public-domain samples. The table
    `audio_src/import_report.json`.
 2. Read the report: `manual` lists files it could not fetch, `problems` lists anything Unreal refused.
 3. Listen, cut the files marked "cut needed" (Unreal's waveform editor can trim), and place emitters. To let the
-   script place the simple ones (clock, radio, trolley, door, lamp, planting), set `NOCTURNE_AUDIO_PLACE = True`
-   before running it. They go in the outliner folder `Audio/Sourced`.
+   script place the ones that need no cut (radio, glass door, lamp moths, one cricket), set
+   `NOCTURNE_AUDIO_PLACE = True` before running it. They go in the outliner folder `Audio/Sourced`.
 
-Better files later: Freesound gives the full-quality original only to a signed-in account (free). Save an original as
-`audio_src/originals/<Sound name>.wav` and run the script again: it wins over the preview.
+Running it again is safe: anything already in the project is left as it is, so trims and levels survive. Better
+files later: Freesound gives the full-quality original only to a signed-in account (free). Save an original as
+`audio_src/originals/<Sound name>.wav`, set `NOCTURNE_AUDIO_FORCE = True` and run again. Force re-imports everything
+and resets levels, classes and mixes to the manifest, so use it before tuning, not after. `audio_src/provenance.json`
+records which source each downloaded file came from, for the credits.
 
 ## 3. Map by room
 
@@ -74,14 +85,14 @@ Better files later: Freesound gives the full-quality original only to a signed-i
 
 {table([('AMB_Parlor_RoomTone', 'Whole room, always'), ('MU_Salone_2310', 'On entering, then again after 20 to 40 s of silence. Fades out over 4 s on the terrace'),
         ('SFX_Clock_Tick', 'Longcase clock, north wall'), ('SFX_Clock_Chime_Quarter', 'Same clock, at :15 :30 :45 and four times before the hour'),
-        ('SFX_Clock_Strike', 'Same clock, once per hour stroke'), ('SFX_Radio_Hum', 'Valve radio on the writing desk'),
+        ('SFX_Clock_Strike', 'Same clock, once per hour stroke'), ('SFX_Radio_Hum', 'The valve radio'),
         ('SFX_Ice_Settle', 'Drinks trolley, random every 40 to 110 s'), ('SFX_GlassDoor_Creak', 'Open glass door leaf, random every 60 to 150 s'),
         ('SFX_Door_Creaks_RAW', 'Ceiling and hall doorway once cut: the house settling, one every 2 to 5 min, never during an answer'),
         ('AMB_Sea_Rocks', 'Heard through the open doors: low-passed at 1.2 kHz and 12 dB down indoors'),
         ('FS_Tile_RAW', 'Player steps on the cement tiles'), ('FS_Rug_RAW', 'Player steps on the rugs')])}
 
 Not in the parlor: any party murmur, staff, boats, a lit fire, or a record playing (AUDIO_M3 section 2).
-`SFX_Record_Runout` is sourced but stays out unless a turntable is added, because D15 turned the radiogram into a radio.
+A record's run-out groove was planned (AUDIO_M3 S4b) but D15 turned the radiogram into a radio, so it is only a lead (section 6).
 
 ### Terrace
 
@@ -123,6 +134,10 @@ No music on the terrace: the sea is its score.
 | **Verdict** | `ST_Verdict_Right` or `ST_Verdict_Wrong` | {lvl('ST_Verdict_Right')} | Stop the bed first. |
 | **Dawn** | `SFX_Launch_Arriving`, `AMB_Dawn_Birds`, `MU_Dawn` | {lvl('MU_Dawn')} | |
 
+Rules for every stinger: it never starts while a voice is playing or in the first 2 s of an answer. If one is still
+ringing when a suspect speaks, `Mix_Interview` takes it down 8 dB with the score. The notebook notes sit in `SC_UI`,
+so they do not dip the score.
+
 ## 5. The mix
 
 Sound classes, all under `/Game/Nocturne/Audio/Classes`:
@@ -139,6 +154,7 @@ SC_Master
     SC_SFX_Spot       clock, radio, ice, doors
     SC_SFX_Footsteps
     SC_SFX_Foley      paper, glass, notebook
+  SC_UI               the notebook's note sounds
 ```
 
 | Mix | Switches on | Changes | Why |
@@ -187,7 +203,7 @@ the blackout, it wants a dance-band record. None of these was checked to the fil
   [Francesco Daddi, matrix B-6050](https://adp.library.ucsb.edu/index.php/matrix/refer/200006978) and
   [Pasquale Amato, matrix B-14367](https://adp.library.ucsb.edu/index.php/matrix/refer/200014642). Dates, audio and rights lines were not read.
 - Do not use "'O sole mio": it is still in copyright in Italy (a 2002 court ruling added a co-author who died in 1972).
-- Laid over any of these, `SFX_Vinyl_Static` makes it read as a record.
+- Record noise, not imported, leads only: {leads}
 - STYLE.md 8 says "never real songs" for source music. A public-domain Neapolitan song on the gramophone bends that
   rule, so it is the director's call, recorded here and not decided.
 
@@ -205,11 +221,23 @@ The script sets their sound class if they are in the project:
 |---|---|---|---|
 {packs}
 
-## 8. Gaps
+## 8. Listen for these before anything is placed
+
+Some of these sounds could mislead a player about the case if they read wrongly:
+
+- **Shell against stone (clue C11).** The player must learn the shell path by ear. `FS_Stone_RAW` is gritty and
+  `FS_Shell_RAW` is gravel: if both crunch, use a clean hard step for limestone. The Fab footsteps pack may have no shell or gravel surface.
+- **The house settling.** `SFX_Door_Creaks_RAW` is a door. Each cut must read as timber, never as someone opening a door.
+- **The glass door.** `SFX_GlassDoor_Creak` is a hand-opened squeak. It must read as breeze (CASE.md N2 turns on that door's glass).
+- **The radio.** Hum only. No crackle that sounds like tuning, and no trace of a broadcast.
+- **The clock.** The raw tick file strikes once at about 17 s. Cut it before it goes near the level: the clock is the player's timekeeper.
+- **The launch.** Dawn only.
+
+## 9. Gaps
 
 {gaps}
 
-## 9. Needs from Jacob (none blocks the import)
+## 10. Needs from Jacob (none blocks the import)
 
 - **A free Freesound account**, only if the full-quality originals are wanted. The previews work without one.
 - **Add the four free Fab packs above to the project** from Fab (already signed in). Essential Footsteps is the one that matters.

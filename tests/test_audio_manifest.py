@@ -33,6 +33,12 @@ class AudioManifest(unittest.TestCase):
         for s in local:
             self.assertGreater(os.path.getsize(os.path.join(REPO, s['local'])), 20000, s['name'])
 
+    def test_notes_do_not_duck_the_score_and_stingers_duck_under_speech(self):
+        cls = {s['name']: s['class'] for s in self.m['sounds']}
+        self.assertEqual(cls['ST_Note_01'], 'SC_UI')
+        interview = next(x for x in self.m['mixes'] if x['name'] == 'Mix_Interview')
+        self.assertIn('SC_Music_Stinger', [a['class'] for a in interview['adjust']])
+
     def test_levels(self):
         self.assertAlmostEqual(ia.db_to_linear(-8), 0.3981, places=3)
         for s in self.m['sounds']:
@@ -65,13 +71,15 @@ class AudioManifest(unittest.TestCase):
                         raise IOError('404')
                     return b'x' * 5000
                 m = {'sounds': [
-                    {'name': 'A', 'sources': [{'download': 'https://cdn.freesound.org/previews/1/1_2-lq.mp3', 'author': 'a', 'licence': 'CC0 1.0', 'page': 'https://p/a'}]},
+                    {'name': 'A', 'sources': [{'download': 'https://cdn.freesound.org/previews/1/1_2-lq.mp3', 'title': 't', 'author': 'a', 'licence': 'CC0 1.0', 'page': 'https://p/a'}]},
                     {'name': 'B', 'sources': [{'download': None, 'author': 'b', 'licence': 'CC0 1.0', 'page': 'https://p/b'}]},
                     {'name': 'C', 'local': 'x.flac'}]}
                 ia.fetch(m, opener)
                 self.assertEqual(asked, ['https://cdn.freesound.org/previews/1/1_2-hq.mp3', 'https://cdn.freesound.org/previews/1/1_2-lq.mp3'])
                 self.assertTrue(os.path.isfile(os.path.join(d, 'A.mp3')))
                 self.assertEqual([x['name'] for x in ia.REPORT['manual']], ['B'])
+                prov = json.load(open(os.path.join(d, 'provenance.json')))
+                self.assertEqual(prov['A']['author'], 'a')
                 open(os.path.join(d, 'originals', 'A.wav'), 'wb').write(b'y' * 5000)
                 self.assertTrue(ia.local_file(m['sounds'][0]).endswith(os.path.join('originals', 'A.wav')))
                 ia.fetch(m, opener)

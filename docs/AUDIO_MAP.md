@@ -10,13 +10,20 @@ CC BY) and music the studio renders itself from public-domain samples. The table
 - **Nobody has listened to any of it.** The cloud thread cannot play audio and could not download the recordings.
   Every recording was chosen from its page (title, description, licence, length). The first job on Jacob's PC is to listen.
 - **Nothing has been run in Unreal.** `tools/unreal/import_audio.py` is written against the UE Python API from
-  memory and Epic's import page. It reports and skips anything that fails instead of stopping.
-- **Proven here:** the manifest is consistent, every source is CC0 or CC BY, every credit is in `docs/CREDITS.md`, the
-  downloader and level maths work (`tests/test_audio_manifest.py`, 8 tests), and the 15 music files render, have the
-  right pitches and do not clip.
+  memory and Epic's import page. Each stage is guarded: a failure is listed in the report and the later stages still run.
+- **MP3 import is unproven on 5.9.** The downloaded previews are MP3. Epic's import page lists MP3, but nobody has
+  tried it here. If the importer refuses them, the report says so, the studio's own music still imports (FLAC and Ogg),
+  and the recordings wait for originals from a free Freesound account. MP3 loops also click at the seam, so the looped
+  beds (tick, crickets, room tone, hum) want the originals anyway.
+- **Proven here:** the manifest is consistent, every Freesound source is CC0 or CC BY, every author is named in
+  `docs/CREDITS.md`, and the downloader and level maths work (`tests/test_audio_manifest.py`, 9 tests). The 15 music
+  files render and are peak-normalised to -6 dBFS (-8 for the accusation bed). Pitches were spot-checked by hand once,
+  not by a test. The Fab packs are under the Fab Standard licence, as in D15.
+- **Format:** AUDIO_M3 asked for 24-bit WAV at set loudness. Delivered are 16-bit FLAC and Ogg (Epic's page advises
+  16-bit) and MP3 previews, none loudness-normalised.
 - **Levels are first guesses.** They are AUDIO_M3's levels (relative to dialogue) plus 12 dB, because the free
   files are not normalised and the suspects' voices do not exist yet. Tune by ear once a voice is in.
-- Web lookups from the cloud were capped, so some needs have one candidate, and a few have none (section 8).
+- Web lookups from the cloud were capped, so some needs have one candidate, and a few have none (section 9).
 
 ## 2. Getting it into the game (about five minutes)
 
@@ -27,11 +34,14 @@ CC BY) and music the studio renders itself from public-domain samples. The table
    `audio_src/import_report.json`.
 2. Read the report: `manual` lists files it could not fetch, `problems` lists anything Unreal refused.
 3. Listen, cut the files marked "cut needed" (Unreal's waveform editor can trim), and place emitters. To let the
-   script place the simple ones (clock, radio, trolley, door, lamp, planting), set `NOCTURNE_AUDIO_PLACE = True`
-   before running it. They go in the outliner folder `Audio/Sourced`.
+   script place the ones that need no cut (radio, glass door, lamp moths, one cricket), set
+   `NOCTURNE_AUDIO_PLACE = True` before running it. They go in the outliner folder `Audio/Sourced`.
 
-Better files later: Freesound gives the full-quality original only to a signed-in account (free). Save an original as
-`audio_src/originals/<Sound name>.wav` and run the script again: it wins over the preview.
+Running it again is safe: anything already in the project is left as it is, so trims and levels survive. Better
+files later: Freesound gives the full-quality original only to a signed-in account (free). Save an original as
+`audio_src/originals/<Sound name>.wav`, set `NOCTURNE_AUDIO_FORCE = True` and run again. Force re-imports everything
+and resets levels, classes and mixes to the manifest, so use it before tuning, not after. `audio_src/provenance.json`
+records which source each downloaded file came from, for the credits.
 
 ## 3. Map by room
 
@@ -44,7 +54,7 @@ Better files later: Freesound gives the full-quality original only to a signed-i
 | `SFX_Clock_Tick` | Longcase clock, north wall | loop | -30 dB (asset volume 0.13) | Att_Clock |
 | `SFX_Clock_Chime_Quarter` | Same clock, at :15 :30 :45 and four times before the hour | one-shot | -14 dB (asset volume 0.79) | Att_Chime |
 | `SFX_Clock_Strike` | Same clock, once per hour stroke | one-shot | -12 dB (asset volume 1.00) | Att_Chime |
-| `SFX_Radio_Hum` | Valve radio on the writing desk | loop | -38 dB (asset volume 0.05) | Att_Spot_Small |
+| `SFX_Radio_Hum` | The valve radio | loop | -38 dB (asset volume 0.05) | Att_Spot_Small |
 | `SFX_Ice_Settle` | Drinks trolley, random every 40 to 110 s | one-shot | -24 dB (asset volume 0.25) | Att_Spot_Room |
 | `SFX_GlassDoor_Creak` | Open glass door leaf, random every 60 to 150 s | one-shot | -22 dB (asset volume 0.32) | Att_Spot_Room |
 | `SFX_Door_Creaks_RAW` | Ceiling and hall doorway once cut: the house settling, one every 2 to 5 min, never during an answer | one-shot | -26 dB (asset volume 0.20) | Att_Spot_Room |
@@ -53,7 +63,7 @@ Better files later: Freesound gives the full-quality original only to a signed-i
 | `FS_Rug_RAW` | Player steps on the rugs | one-shot | -28 dB (asset volume 0.16) | 2D |
 
 Not in the parlor: any party murmur, staff, boats, a lit fire, or a record playing (AUDIO_M3 section 2).
-`SFX_Record_Runout` is sourced but stays out unless a turntable is added, because D15 turned the radiogram into a radio.
+A record's run-out groove was planned (AUDIO_M3 S4b) but D15 turned the radiogram into a radio, so it is only a lead (section 6).
 
 ### Terrace
 
@@ -103,6 +113,10 @@ No music on the terrace: the sea is its score.
 | **Verdict** | `ST_Verdict_Right` or `ST_Verdict_Wrong` | -16 dB (asset volume 0.63) | Stop the bed first. |
 | **Dawn** | `SFX_Launch_Arriving`, `AMB_Dawn_Birds`, `MU_Dawn` | -22 dB (asset volume 0.32) | |
 
+Rules for every stinger: it never starts while a voice is playing or in the first 2 s of an answer. If one is still
+ringing when a suspect speaks, `Mix_Interview` takes it down 8 dB with the score. The notebook notes sit in `SC_UI`,
+so they do not dip the score.
+
 ## 5. The mix
 
 Sound classes, all under `/Game/Nocturne/Audio/Classes`:
@@ -119,11 +133,12 @@ SC_Master
     SC_SFX_Spot       clock, radio, ice, doors
     SC_SFX_Footsteps
     SC_SFX_Foley      paper, glass, notebook
+  SC_UI               the notebook's note sounds
 ```
 
 | Mix | Switches on | Changes | Why |
 |---|---|---|---|
-| `Mix_Interview` | automatic while `SC_Voice` is heard | SC_Music_Score -8 dB, SC_Music_Source -8 dB, SC_Ambience -4 dB, SC_SFX_Spot -4 dB | Dialogue always wins (STYLE.md 7): while any voice plays, music drops 8 dB and the room 4 dB. |
+| `Mix_Interview` | automatic while `SC_Voice` is heard | SC_Music_Score -8 dB, SC_Music_Source -8 dB, SC_Ambience -4 dB, SC_SFX_Spot -4 dB, SC_Music_Stinger -8 dB | Dialogue always wins (STYLE.md 7): while any voice plays, music drops 8 dB and the room 4 dB. |
 | `Mix_Stinger` | automatic while `SC_Music_Stinger` is heard | SC_Music_Score -6 dB | A stinger clears a little room for itself in the score. |
 | `Mix_Examine` | pushed by code | SC_Ambience -3 dB, SC_Music -3 dB | Pushed by the examine view: the room steps back while the player reads. |
 
@@ -176,7 +191,7 @@ the blackout, it wants a dance-band record. None of these was checked to the fil
   [Francesco Daddi, matrix B-6050](https://adp.library.ucsb.edu/index.php/matrix/refer/200006978) and
   [Pasquale Amato, matrix B-14367](https://adp.library.ucsb.edu/index.php/matrix/refer/200014642). Dates, audio and rights lines were not read.
 - Do not use "'O sole mio": it is still in copyright in Italy (a 2002 court ruling added a co-author who died in 1972).
-- Laid over any of these, `SFX_Vinyl_Static` makes it read as a record.
+- Record noise, not imported, leads only: [COMPhono_Vinyl record.Dead Wax 3_EM](https://freesound.org/people/newlocknew/sounds/800345/) by newlocknew, CC BY 4.0. Only if a turntable is ever in a room.; [vinyl_record_needle_static_01.wav](https://freesound.org/people/joedeshon/sounds/140295/) by joedeshon, CC BY 4.0. Lay over source music so it reads as a record.
 - STYLE.md 8 says "never real songs" for source music. A public-domain Neapolitan song on the gramophone bends that
   rule, so it is the director's call, recorded here and not decided.
 
@@ -201,18 +216,15 @@ Every row was opened on its own page and the licence read there. "Preview file" 
 | alternative |  | [blackbirds at dawn.wav](https://freesound.org/people/squashy555/sounds/341675/) ([preview file](https://cdn.freesound.org/previews/341/341675_1149179-lq.mp3)) | squashy555 | CC0 1.0 | UK blackbirds: wrong species for Capri, but CC0. |  |
 | `SFX_Launch_Arriving` | ending | [D107 Small Boat Arriving.wav](https://freesound.org/people/billcutbill/sounds/669353/) ([preview file](https://cdn.freesound.org/previews/669/669353_53551-lq.mp3)) | billcutbill | CC BY 4.0 | Small river boat arriving at a dock, 20 s. |  |
 | `SFX_Lamp_Moths` | S10 | [Wing Flap Flutter](https://freesound.org/people/clgood/sounds/498180/) ([preview file](https://cdn.freesound.org/previews/498/498180_4632327-lq.mp3)) | clgood | CC0 1.0 | Foley flutter, no taps on glass. Pitch up a little. |  |
-| `SFX_Clock_Tick` | S1 | [Antique Clock Ticking then Strikes Once](https://freesound.org/people/iainmccurdy/sounds/646411/) ([preview file](https://cdn.freesound.org/previews/646/646411_3655844-lq.mp3)) | iainmccurdy | CC BY 4.0 | Antique pendulum wall clock. About 17 s of ticking, then one strike. | Keep only the ticking before the strike (about 0 to 16 s), cut on a tick so it loops. |
-| `SFX_Clock_Chime_Quarter` | S2 | [Grandfather Clock Chime.wav](https://freesound.org/people/lonemonk/sounds/62579/) ([preview file](https://cdn.freesound.org/previews/62/62579_230160-lq.mp3)) | lonemonk | CC BY (page read as 4.0 once and 3.0 once) | Real grandfather clock, full Westminster chime at five o'clock, 58 s. | Cut the first four-note phrase as the quarter chime. Code plays it 1 to 4 times. |
+| `SFX_Clock_Tick` | S1 | [Antique Clock Ticking then Strikes Once](https://freesound.org/people/iainmccurdy/sounds/646411/) ([preview file](https://cdn.freesound.org/previews/646/646411_3655844-lq.mp3)) | iainmccurdy | CC BY 4.0 | Antique pendulum wall clock. About 17 s of ticking, then one strike. Do not place before the cut: the raw file strikes once, and the clock is the player's timekeeper. | Keep only the ticking before the strike (about 0 to 16 s), cut on a tick so it loops. |
+| `SFX_Clock_Chime_Quarter` | S2 | [Grandfather Clock Chime.wav](https://freesound.org/people/lonemonk/sounds/62579/) ([preview file](https://cdn.freesound.org/previews/62/62579_230160-lq.mp3)) | lonemonk | CC BY 4.0 | Real grandfather clock, full Westminster chime at five o'clock, 58 s. Licence re-read on 2026-12-20: Attribution 4.0 (an older stored copy of the page showed 3.0). | Cut the first four-note phrase as the quarter chime. Code plays it 1 to 4 times. |
 | `SFX_Clock_Strike` | S3 | [Old clock - 4 o'clock](https://freesound.org/people/Snowback/sounds/718923/) ([preview file](https://cdn.freesound.org/previews/718/718923_14615612-lq.mp3)) | Snowback | CC0 1.0 | Old pendulum wall clock, four strikes. | Cut one strike with its full ring. |
 | alternative |  | [Antique Clock Ticking then Strikes Once](https://freesound.org/people/iainmccurdy/sounds/646411/) ([preview file](https://cdn.freesound.org/previews/646/646411_3655844-lq.mp3)) | iainmccurdy | CC BY 4.0 | The single strike after 17 s, with full decay. |  |
-| `SFX_Radio_Hum` | S4 | [old-radio-noise-defective-medium-wave-2.wav](https://freesound.org/people/DrNI/sounds/27510/) ([preview file](https://cdn.freesound.org/previews/27/27510_154509-lq.mp3)) | DrNI | CC0 1.0 | A 1958 Siemens valve radio: 50 Hz hum with clicks and crackles. Low-pass to tame the crackle. |  |
-| `SFX_Record_Runout` | S4b | [COMPhono_Vinyl record.Dead Wax 3_EM](https://freesound.org/people/newlocknew/sounds/800345/) ([preview file](https://cdn.freesound.org/previews/800/800345_5828667-lq.mp3)) | newlocknew | CC BY 4.0 | Dead wax on an old mono turntable, 40 s. |  |
-| `SFX_Vinyl_Static` | gramophone layer | [vinyl_record_needle_static_01.wav](https://freesound.org/people/joedeshon/sounds/140295/) ([preview file](https://cdn.freesound.org/previews/140/140295_1218676-lq.mp3)) | joedeshon | CC BY 4.0 | Needle static loop with the needle-drop pop. |  |
+| `SFX_Radio_Hum` | S4 | [old-radio-noise-defective-medium-wave-2.wav](https://freesound.org/people/DrNI/sounds/27510/) ([preview file](https://cdn.freesound.org/previews/27/27510_154509-lq.mp3)) | DrNI | CC0 1.0 | A 1958 Siemens valve radio: 50 Hz hum with clicks and crackles. Low-pass to tame the crackle. AUDIO_M3 wants hum without crackle or any trace of a broadcast: check. |  |
 | `SFX_Ice_Settle` | S6 | [IceJangle44.wav](https://freesound.org/people/ahill86/sounds/206161/) ([preview file](https://cdn.freesound.org/previews/206/206161_2568776-lq.mp3)) | ahill86 | CC0 1.0 | Ice jangling in a glass, 5.7 s. A hand is moving it: cut the smallest clinks. | Cut two or three single clinks. |
 | `SFX_GlassDoor_Creak` | S7 | [Door Squeak, Normal, A.wav](https://freesound.org/people/InspectorJ/sounds/342241/) ([preview file](https://cdn.freesound.org/previews/342/342241_5121236-lq.mp3)) | InspectorJ | CC BY 4.0 | Wooden door squeak, 1.8 s. Credit required by the author. |  |
 | `SFX_Door_Creaks_RAW` | S7, S9 | [R29-47-Giant Door Creaks and Rattles.wav](https://freesound.org/people/craigsmith/sounds/483357/) ([preview file](https://cdn.freesound.org/previews/483/483357_2524442-lq.mp3)) | craigsmith | CC0 1.0 | Old film effects reel, 80 s of creaks and rattles. | Cut four or five short single creaks as SFX_House_Settle_01..05. |
 | `SFX_Door_Bolt_RAW` | reveal: a room opens | [door_open_close_bolt_lock.wav](https://freesound.org/people/Mystikuum/sounds/376461/) ([preview file](https://cdn.freesound.org/previews/376/376461_1643758-lq.mp3)) | Mystikuum | CC0 1.0 | Old wooden door and bolt locks, 46 s. | Cut SFX_Door_Open, SFX_Door_Close and SFX_Door_Unlock. |
-| `SFX_Door_Shut_Heavy` | doors | [massive wooden door shut.aif](https://freesound.org/people/Tomlija/sounds/110104/) ([preview file](https://cdn.freesound.org/previews/110/110104_1163166-lq.mp3)) | Tomlija | CC BY 3.0 | The author asks to be told where it is used. |  |
 | `FOL_Pages_RAW` | I1, I2, examine | [Pages- Turning and Riffling.flac](https://freesound.org/people/Hephaestus/sounds/232167/) ([preview file](https://cdn.freesound.org/previews/232/232167_3258707-lq.mp3)) | Hephaestus | CC0 1.0 | Close pages turned and riffled, 80 s. | Cut FOL_Notebook_Open, FOL_Notebook_Close, FOL_Page_Turn_01..03, FOL_Paper_Pick_01..02. |
 | `FOL_Glass_Down` | examine | [glass being put down.wav](https://freesound.org/people/ToddBradley/sounds/32912/) (no direct file: download from the page) | ToddBradley | CC0 1.0 | Thick glass on a hard counter. The page copy read had no preview link: download by hand. |  |
 | `FS_Tile_RAW` | F1 | [R10-22-Shoes on Tile Floor.wav](https://freesound.org/people/craigsmith/sounds/480606/) ([preview file](https://cdn.freesound.org/previews/480/480606_2524442-lq.mp3)) | craigsmith | CC0 1.0 | Slow steady steps, leather creak. 1930s film stock: hiss, narrow band. It suits 1962. | Slice eight single steps. |
@@ -232,7 +244,19 @@ The script sets their sound class if they are in the project:
 | [Small Sound Kit (Sound Works 12)](https://www.fab.com/listings/7191b22b-b183-4d21-8beb-cb29f641f333) | Fab Standard (free) | `SC_SFX_Foley` | Household sounds: glass, paper, small objects |
 | [SFX Essentials sample (InspectorJ)](https://www.fab.com/listings/c1913024-9011-41c6-95e9-3273724c3bd0) | Fab Standard (free) | `SC_SFX_Foley` | Doors, paper, small household sounds |
 
-## 8. Gaps
+## 8. Listen for these before anything is placed
+
+Some of these sounds could mislead a player about the case if they read wrongly:
+
+- **Shell against stone (clue C11).** The player must learn the shell path by ear. `FS_Stone_RAW` is gritty and
+  `FS_Shell_RAW` is gravel: if both crunch, use a clean hard step for limestone. The Fab footsteps pack may have no shell or gravel surface.
+- **The house settling.** `SFX_Door_Creaks_RAW` is a door. Each cut must read as timber, never as someone opening a door.
+- **The glass door.** `SFX_GlassDoor_Creak` is a hand-opened squeak. It must read as breeze (CASE.md N2 turns on that door's glass).
+- **The radio.** Hum only. No crackle that sounds like tuning, and no trace of a broadcast.
+- **The clock.** The raw tick file strikes once at about 17 s. Cut it before it goes near the level: the clock is the player's timekeeper.
+- **The launch.** Dawn only.
+
+## 9. Gaps
 
 - **S5 candle flame.** Nothing free and clean found. It is nearly inaudible at -40 dB: leave silent.
 - **S8 shutter knocking.** Nothing usable found (a windstorm and a 330 MB barn recording were rejected). Cut a wooden knock from SFX_Door_Bolt_RAW, or leave out.
@@ -240,7 +264,7 @@ The script sets their sound class if they are in the project:
 - **Source music for a radio or gramophone.** No track verified to file level. Leads in docs/AUDIO_MAP.md section 6. AUDIO_M3 keeps the radio silent tonight, so nothing in the parlor waits on this.
 - **Public-domain period recordings.** Leads only (pre-1926 Victor sides of Torna a Surriento). Not verified.
 
-## 9. Needs from Jacob (none blocks the import)
+## 10. Needs from Jacob (none blocks the import)
 
 - **A free Freesound account**, only if the full-quality originals are wanted. The previews work without one.
 - **Add the four free Fab packs above to the project** from Fab (already signed in). Essential Footsteps is the one that matters.

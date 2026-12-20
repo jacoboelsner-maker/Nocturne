@@ -233,7 +233,7 @@ def cue_dawn():
 
 
 def cue_accusation(I):
-    """Tension bed under the accusation. About 64 s, fades in and out so it can loop with a crossfade."""
+    """Tension bed under the accusation. About 62 s, fades in and out so it can loop with a crossfade."""
     e = []
     for t in range(0, 60, 6):
         e += [(t, 'cb', 'D2', 7.0, .6), (t + 1.0, 'vctr', 'D3', 5.6, .45 + .02 * (t // 6), {'swell': .4})]
@@ -290,6 +290,8 @@ def render_named(e, length):
 
 def main():
     global _I
+    if len(sys.argv) < 2:
+        raise SystemExit(__doc__)
     root = sys.argv[1]
     out = sys.argv[2] if len(sys.argv) > 2 else os.path.join(os.path.dirname(__file__), '..', '..', 'art', 'audio', 'original')
     os.makedirs(out, exist_ok=True)
