@@ -23,7 +23,8 @@ prompt and the Settings screen (docs/AI_KEY_SETUP.md):
 
 No reply ever contains a key, or words the guard stopped a suspect from saying:
 a `guard` event names the rule and its severity only, and /state leaves the QA
-log out. QA reads both in process (engine.state.suspects[...].guard_log). Requests that come from a web page are refused,
+log out. QA reads both in process (engine.state.suspects[...].guard_log).
+/accuse answers with the outcome only, never which parts of the case landed. Requests that come from a web page are refused,
 so a site open in the player's browser cannot reach this server.
 
 How the shipped game hosts this (a bundled helper program, or the same logic
@@ -53,10 +54,28 @@ def for_the_game(event: dict) -> dict:
     process: they stay in the engine's QA log (state.suspects[...].guard_log),
     which /state leaves out too."""
     event = {k: v for k, v in event.items() if k != "raw"}
+    error = event.get("error")
+    if isinstance(error, str) and not error.startswith("ProviderError:"):
+        event["error"] = error.split(":", 1)[0]     # the kind of fault only: its message is free text
     if event.get("type") == "guard":
         event["violations"] = [{"rule": v.get("rule"), "severity": v.get("severity")}
                                for v in event.get("violations") or []]
     return event
+
+
+VERDICT_KEYS = ("ok", "type", "accused", "outcome", "ending", "attached", "rejected_attachments",
+                "attempt", "final", "can_retry")
+
+
+def verdict_for_the_game(verdict: dict) -> dict:
+    """An accusation's answer as the game may see it: the outcome, never the judge's
+    working (which pillars landed, what was held or said, contradictions). With it a
+    player could tune a second accusation pillar by pillar. Same rule as bridge.accuse."""
+    if not verdict.get("ok"):
+        return {k: verdict[k] for k in ("ok", "why", "problem") if k in verdict}
+    if verdict.get("judge_error") and verdict.get("judged_by") == "rules":
+        return {"ok": False, "why": bridge.NOT_HEARD}      # not counted, so no reading of the rules' own score
+    return {k: verdict[k] for k in VERDICT_KEYS if k in verdict}
 
 
 def state_for_the_game(engine: Engine) -> dict:
@@ -210,8 +229,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(engine.link(body["a"], body["b"]))
             if self.path == "/accuse":
                 with ACCUSE_LOCK:
-                    return self._json(engine.accuse(body["accused"], str(body.get("text") or ""),
-                                                    body.get("attached") or []))
+                    return self._json(verdict_for_the_game(engine.accuse(body["accused"], str(body.get("text") or ""),
+                                                                         body.get("attached") or [])))
             if self.path == "/give" and TEST_ROUTES:
                 engine.grant(*[i for i in body["items"] if i in case.ITEMS])
                 return self._json({"ok": True})

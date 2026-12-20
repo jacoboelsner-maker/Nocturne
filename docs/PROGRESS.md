@@ -416,3 +416,9 @@ A dated log of every work session.
 - The hiding rule now lives in one place, the suspect server (`for_the_game`, `state_for_the_game`), and the voice server uses the same two functions. A `guard` event tells the game the rule and its severity only. The Blueprint bridge (`/bp/*`) never carried these words.
 - QA is unchanged: the interrogation harness reads `guard_log` in process. Save-game data from `/state` still loads (the log defaults to empty).
 - New test `test_game_server_never_returns_words_the_guard_stopped` with the stand-in model that blurts secrets.
+
+## 2026-12-20 — Cloud thread: two more things the suspect server kept telling (M4-P11 leads)
+
+- From the reviewer's pass on M4-P11. The plain `POST /accuse` route returned the judge's whole working: which pillars landed, what was held and said, contradictions. The game uses `/bp/accuse`, which withholds this on purpose, but anything else on the PC could read it and tune the one retry. It now answers with the outcome only (`verdict_for_the_game`), and when the judging model failed and only the rules read the accusation it answers "not heard, nothing counted", as the bridge does.
+- `error` in `guard` and `done` events carried a fault's full message (free text). It now carries the fault's kind only; a service problem keeps its kind (`ProviderError: auth`), which the game needs.
+- QA and the play-through bots call the engine in process and still get everything. Tests in `tests/test_case_loop.py`.

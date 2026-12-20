@@ -547,6 +547,22 @@ class HonestWords(unittest.TestCase):
 
 
 class Server(unittest.TestCase):
+    def test_what_the_game_is_told_about_an_accusation_and_a_fault(self):
+        full_verdict = full(False).accuse("lucia", "It was Lucia, for the money.")
+        self.assertIn("pillars", full_verdict)                      # QA still gets the working, in process
+        told = server.verdict_for_the_game(full_verdict)
+        self.assertEqual(told["outcome"], full_verdict["outcome"])
+        self.assertNotIn("pillars", json.dumps(told))
+        # the judging model failed and only the rules read it: nothing counted, so no outcome is shown
+        unheard = server.verdict_for_the_game({**full_verdict, "judged_by": "rules", "judge_error": "TimeoutError: slow"})
+        self.assertEqual(unheard, {"ok": False, "why": server.bridge.NOT_HEARD})
+        refused = server.verdict_for_the_game({"ok": False, "why": "Name someone.", "pillars": {"who": 1}})
+        self.assertEqual(refused, {"ok": False, "why": "Name someone."})
+        # a fault's message is free text and stays in the process; a service problem keeps its kind
+        self.assertEqual(server.for_the_game({"type": "done", "error": "ValueError: he said I did it"})["error"], "ValueError")
+        self.assertEqual(server.for_the_game({"type": "done", "error": "ProviderError: auth"})["error"], "ProviderError: auth")
+        self.assertIsNone(server.for_the_game({"type": "done", "error": None})["error"])
+
     def test_accuse_over_http(self):
         server.GAMES.clear()
         server.PROVIDER = MockProvider()
@@ -561,6 +577,9 @@ class Server(unittest.TestCase):
             self.assertTrue(post("/link", {"a": "C01", "b": "C02"})["ok"])
             v = post("/accuse", {"accused": "enzo", "text": TRUTH, "attached": ["C12", "NOPE"]})
             self.assertEqual((v["outcome"], v["attached"], v["rejected_attachments"]), ("truth", ["C12"], ["NOPE"]))
+            # the outcome only: the judge's working would let a player tune a retry pillar by pillar
+            self.assertEqual(set(v), set(server.VERDICT_KEYS))
+            self.assertFalse({"pillars", "contradictions", "ignored", "judge_error", "judged_by"} & set(v))
             self.assertFalse(post("/accuse", {"accused": "enzo", "text": TRUTH})["ok"])
 
             def status(path, raw):
