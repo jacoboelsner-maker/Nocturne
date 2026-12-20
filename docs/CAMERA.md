@@ -159,8 +159,10 @@ Three things shape the scripted scenes:
 1. At dawn the launch is shown from the terrace, far off, and people leave **by the garden steps**
    (down to the landing; the gate and whatever lies beyond are not shown).
 2. `SEQ_Dawn_Truth` shows only the card table, with no Enzo.
-3. In the opening the study's hall door stands open at 23:00 and the three come in by it. That needs
-   the door leaf opened for the scene and something dark behind it, since there is no hall.
+3. In the opening the study's hall door stands open at 23:00 and the three come in by it. `build_study.py`
+   now makes both states: for the scene the game hides the actors tagged `STUDY_HALL_SHUT` and shows the
+   one tagged `STUDY_HALL_OPEN`, which leaves a black panel in the doorway, since there is no hall. It
+   puts them back at 23:10. That wiring is owed (task M5-P14).
 
 **The story text follows this staging** since PR 23: the stage directions in `data/story/scenes.json` were
 reworded to match, and `tests/test_story_text.py` holds them to it.
@@ -224,8 +226,12 @@ MetaHumans, their animation, the cards and captions, and sound to the marks and 
    - the float track on `FocusSettings.ManualFocusDistance`;
    - deleting and recreating a sequence that is open in the editor (the script stops and says so);
    - `Dawn_Sun` as the second atmosphere light (index 1). If the dawn sky renders black, this is why.
-2. **The study.** A7 and B assume the study as `build_study.py` lays it out. The PC session builds the
-   study by hand, so the desk, the hall door and the threshold marks may sit elsewhere.
+2. **The study.** A7 and B were restaged on 2026-12-20 to the study as built (`build_study.py` is now
+   that room): the hall door at x 700 to 820 in the north wall, the desk at (1010, 60). A7 starts 1.2 m
+   inside the door and dollies toward the sheeted figure; B takes the three faces from the north-west
+   corner of the desk, Lucia with the dark doorway behind her. The dry run holds them clear of the walls,
+   of each other and of the furniture's blockers, but with no furniture meshes in it: check in the editor that the lamp, the chair and the
+   first bookcase do not cross the lens. `build_sequences.py` must be run again for the new marks.
 3. **Interview frames**, per suspect: the three sizes, the push, the evidence rack (CLOSEUPS.md
    section 7 lists what must and must not be in frame).
 4. **Lucia's cameras stand at the hearth.** The wide is 18 cm from the fireplace surround and just

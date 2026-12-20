@@ -5,7 +5,7 @@ would spawn has a known position and size (so layouts can be checked and drawn),
 the free Fab meshes are missing as well as when they are present. It proves nothing about how Unreal
 itself behaves: property names, material looks and lighting are untested until the scripts run in the editor.
 """
-import math
+import math, os, tempfile
 from unittest.mock import MagicMock
 
 
@@ -46,6 +46,14 @@ class FakeMesh(object):
 
     def get_name(self):
         return self.path.split('/')[-1]
+
+    def generated_class(self):                 # a Blueprint asset: its class, for spawn_actor_from_class
+        return type(self.get_name(), (), {'_kind': self.get_name(), 'path': self.path})
+
+    def __getattr__(self, n):                  # any other asset call (set_editor_property, set_material, ...) is accepted
+        if n.startswith('__'):
+            raise AttributeError(n)
+        return MagicMock()
 
 
 class FakeComponent(object):
@@ -145,6 +153,10 @@ class FakeActor(object):
     @property
     def tags(self):
         return self.props.get('tags', [])
+
+    @tags.setter
+    def tags(self, v):
+        self.props['tags'] = list(v)
 
     def get_actor_location(self):
         return Vector(self.loc.x, self.loc.y, self.loc.z)
@@ -314,8 +326,8 @@ class World(object):
             return n in KIT or n == 'M_Nocturne_Base'
         if path.startswith('/Game/Nocturne/Environment/'):
             return True
-        if path.startswith(('/Engine/', '/Game/LevelPrototyping/', '/Game/Nocturne/Maps/')):
-            return True
+        if path.startswith(('/Engine/', '/Game/LevelPrototyping/', '/Game/Nocturne/Maps/', '/Game/InspectionSystemPro/')):
+            return True                    # the examine pack is in the project (Jacob's own, 2026-12-19)
         if path.startswith(('/Game/Fab/', '/Game/Vefects/', '/Game/PN_', '/Game/GV_')):
             return self.installed == 'all'
         return False
@@ -418,6 +430,15 @@ def make(world):
             pass
 
         @staticmethod
+        def save_loaded_asset(a):
+            pass
+
+        @staticmethod
+        def duplicate_asset(src, dst):
+            world.created.add(dst)
+            return MagicMock()
+
+        @staticmethod
         def delete_asset(p):
             world.sequences.pop(p, None)
             world.created.discard(p)
@@ -437,6 +458,12 @@ def make(world):
         return MagicMock()
 
     tools.create_asset = create_asset
+
+    def import_asset_tasks(tasks):             # the file is taken on trust: the asset then exists at its destination
+        for t in tasks:
+            world.created.add(t.destination_path.rstrip('/') + '/' + t.destination_name)
+
+    tools.import_asset_tasks = import_asset_tasks
     u.AssetToolsHelpers.get_asset_tools.return_value = tools
     return u
 
@@ -447,7 +474,10 @@ def run(world, files, extra=None):
     src = '\n'.join(open(f, encoding='utf-8').read() for f in files)
     tree = ast.parse(src)
     last = tree.body.pop() if isinstance(tree.body[-1], ast.Expr) else None
-    g = {'unreal': make(world), '__name__': 'room_script'}
+    # build_study.py writes the meshes it makes as OBJ files and looks for paper textures: both go to a scratch folder
+    scratch = os.path.join(tempfile.gettempdir(), 'nocturne_dry_run')
+    g = {'unreal': make(world), '__name__': 'room_script', 'OBJ_DIR': os.path.join(scratch, 'meshes'), 'TEX_SRC': os.path.join(scratch, 'no_textures'),
+         'REPO': os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))}
     g.update(extra or {})
     exec(compile(tree, 'room_script', 'exec'), g)
     if last is not None:

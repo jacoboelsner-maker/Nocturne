@@ -1,4 +1,5 @@
-# Shared helpers for the room build scripts (build_study.py, build_grounds.py, build_service_passage.py).
+# Shared helpers for the room build scripts (build_grounds.py, build_service_passage.py, build_vista.py and the
+# camera scripts). build_study.py does not use it: it is the PC session's script and carries its own helpers.
 # Not run alone: prepend it, then the room's values file, then the room script, and send the lot through
 # unreal-mcp execute_python (see docs/ROOMS.md, "How to run"). Blueprint-only project: this is editor
 # Python, nothing here needs C++.

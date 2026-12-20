@@ -404,7 +404,7 @@ def test_people_have_room_to_stand_and_no_camera_is_in_their_faces():
         for i, a in enumerate(g):
             for b in g[i + 1:]:
                 assert math.dist((a.loc.x, a.loc.y), (b.loc.x, b.loc.y)) >= 60, 'two people overlap: %s %s' % (a.label, b.label)
-    study = [a for a in solids(w) if a.label != 'Door_StudyHall_Locked']         # that door stands open in the opening
+    study = [a for a in solids(w) if a.label != 'Study_HallDoor']                 # that door stands open in the opening
     for l, m in marks.items():
         hit = [a.label for a in (study if 'Threshold' in l else solids(w)) if tr.inside(a, m.loc.x, m.loc.y, m.loc.z + 90)]
         assert not hit, '%s stands inside %s' % (l, hit)
@@ -428,6 +428,38 @@ def test_people_have_room_to_stand_and_no_camera_is_in_their_faces():
             m = marks[l]
             seen = in_frame(r['p0'], r['look0'], r['focal'], (m.loc.x, m.loc.y, 160.0), 1.05)
             assert seen == (l == own), '%s: %s is %s frame' % (shot, l, 'in' if seen else 'out of')
+
+
+def test_the_study_shots_clear_the_furniture_blockers_and_the_open_door():
+    # The dry-run world has no furniture meshes, and solids() skips hidden actors, so the study's shots are
+    # also held clear of the hidden blockers for the desk, the body, the armchair and the bookcases, and of
+    # the hall door's open leaf, which is showing during the opening.
+    w, _, seq = world()
+    names = ('Study_Desk_Collider', 'Study_Body_Collider', 'Study_Armchair_Collider', 'Study_Bookcase_Collider', 'Study_HallDoor_OpenLeaf')
+    blocks = [a for a in w.actors if a.label in names]
+    assert len(blocks) == len(names)
+    marks = {a.label: a for a in w.actors if a.kind == 'TargetPoint' and a.folder.startswith('Cameras/Cinematics')}
+    for l, m in marks.items():
+        if 'Threshold' in l or l.endswith('_In'):
+            for a in blocks + [x for x in w.actors if x.label in ('Study_Wall_N', 'Study_HallDoor_Dark')]:
+                pts, _, _ = a.footprint()
+                xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+                gap = max(min(xs) - m.loc.x, m.loc.x - max(xs), min(ys) - m.loc.y, m.loc.y - max(ys))
+                assert gap >= 25, '%s has no room for a body beside %s (%.0f cm)' % (l, a.label, gap)
+    shots = [r for n in ('SEQ_Opening_A', 'SEQ_Opening_B') for r in seq['sequences'][n]['shots'] if r['id'].startswith(('A7', 'B'))]
+    assert len(shots) == 4
+    for r in shots:
+        for p, look in ((tuple(r['p0']), tuple(r['look0'])), (tuple(r['p1']), tuple(r['look1']))):
+            d = math.dist(p, look)
+            for i in range(0, int((d - 45.0) / 3.0)):
+                q = tuple(p[k] + (look[k] - p[k]) * (i * 3.0 / d) for k in range(3))
+                hit = [a.label for a in blocks if tr.inside(a, *q)]
+                assert not hit, '%s: %s is in the way' % (r['id'], hit)
+    # B1: the line through Lucia ends in the open doorway (x 704..820 at the north wall), not on the leaf or the wall
+    b1 = [r for r in shots if r['id'].startswith('B1')][0]
+    p, look = b1['p0'], b1['look0']
+    t = (-200.0 - p[1]) / (look[1] - p[1])
+    assert 704 < p[0] + (look[0] - p[0]) * t < 820, 'the dark doorway is not behind Lucia'
 
 
 def test_the_dawn_adds_no_light_to_the_night_and_the_launch_keeps_to_open_water():

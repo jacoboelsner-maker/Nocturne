@@ -24,14 +24,16 @@ STAGING = {
     'Mark_Open_Enzo_Drinks': (-80, -295, 0, 60, ['Staging', 'Opening', 'Enzo']),          # at the drinks cart, turning from it
     'Mark_Open_Lucia_Arch': (0, 385, 0, -90, ['Staging', 'Opening', 'Lucia']),            # in through the middle terrace doors
     'Mark_Open_Nico_Hall': (0, -375, 0, 90, ['Staging', 'Opening', 'Nico']),              # in by the hall door
-    # 23:00, the study's hall door (x 1180..1280): two in the doorway, Enzo behind them. The A7 camera is ahead of all three.
-    'Mark_Open_Lucia_Threshold': (1200, -128, 0, 150, ['Staging', 'Opening', 'Lucia']),
-    'Mark_Open_Nico_Threshold': (1262, -128, 0, 150, ['Staging', 'Opening', 'Nico']),
-    'Mark_Open_Enzo_Threshold': (1231, -190, 0, 150, ['Staging', 'Opening', 'Enzo']),
-    # A minute later they have come in, strung out across the player's view from the desk so that each face can be taken alone.
-    'Mark_Open_Lucia_In': (1177, -128, 0, 150, ['Staging', 'Opening', 'Lucia']),
-    'Mark_Open_Nico_In': (1215, -58, 0, 155, ['Staging', 'Opening', 'Nico']),
-    'Mark_Open_Enzo_In': (1253, 14, 0, 165, ['Staging', 'Opening', 'Enzo']),
+    # 23:00, the study's hall door as built (north wall, x 700..820, open on its dark backing): two a step inside the
+    # doorway, Enzo behind and between them. The A7 camera is ahead of all three. They face the desk (1010, 60).
+    'Mark_Open_Lucia_Threshold': (742, -110, 0, 32, ['Staging', 'Opening', 'Lucia']),
+    'Mark_Open_Nico_Threshold': (812, -110, 0, 41, ['Staging', 'Opening', 'Nico']),
+    'Mark_Open_Enzo_Threshold': (777, -165, 0, 41, ['Staging', 'Opening', 'Enzo']),          # 35 cm clear of the wall behind him
+    # A minute later they have come in and stopped along the west side of the room, strung out across the player's
+    # view from the desk so that each face can be taken alone: Lucia with the dark doorway behind her.
+    'Mark_Open_Lucia_In': (800, -135, 0, 47, ['Staging', 'Opening', 'Lucia']),             # the camera's line through her ends in the open doorway
+    'Mark_Open_Nico_In': (720, -50, 0, 12, ['Staging', 'Opening', 'Nico']),
+    'Mark_Open_Enzo_In': (735, 50, 0, -18, ['Staging', 'Opening', 'Enzo']),
     'Mark_Open_Enzo_Key': (0, -365, 0, 90, ['Staging', 'Opening', 'Enzo']),               # back in the parlor, pocketing the key
     'Mark_Open_Nico_2310': (-420, 330, 0, -90, ['Staging', 'Opening', 'Nico']),            # his interview place, the west arch
     'Mark_Dawn_Steps_Top': (-615, 680, 0, 180, ['Staging', 'Dawn']),                      # the head of the garden steps
@@ -47,13 +49,13 @@ OPENING_A = [
     shot('A5_Lucia_Arch', B('OPEN', '150'), 6.5, frm=(-95, 150, 152), look=(0, 385, 158), focal=50.0),
     shot('A6_Nico_Hall', B('OPEN', '160'), 6.5, frm=(115, -195, 152), look=(0, -375, 160), focal=50.0),
     # The tableau from the hall door, a slow dolly in. It ends where the player's own eyes take over.
-    shot('A7_Study_Tableau', B('OPEN', '170', '180', '190', '200', '210'), 21.0, frm=(1222, -58, 166), to=(1150, -10, 158), look=(900, 60, 88), focal=35.0, focal_to=40.0, stop=2.8),
+    shot('A7_Study_Tableau', B('OPEN', '170', '180', '190', '200', '210'), 21.0, frm=(775, -40, 166), to=(840, 0, 158), look=(1010, 40, 92), focal=35.0, focal_to=40.0, stop=2.8),
 ]
 # Between A and B the player walks to the desk and finds him dead (OPEN_220 to OPEN_260): first person, no sequence.
 OPENING_B = [
-    shot('B1_Lucia_Reads', B('OPEN', '270', '280'), 6.5, frm=(975, 20, 160), look=(1177, -128, 158), focal=85.0, stop=2.0),
-    shot('B2_Nico_Reads', B('OPEN', '290'), 4.5, frm=(975, 20, 160), look=(1215, -58, 163), focal=85.0, stop=2.0),
-    shot('B3_Enzo_Reads', B('OPEN', '300'), 6.5, frm=(975, 20, 160), look=(1253, 14, 165), focal=85.0, stop=2.0, fade_out=0.8),
+    shot('B1_Lucia_Reads', B('OPEN', '270', '280'), 6.5, frm=(915, -10, 160), look=(800, -135, 158), focal=85.0, stop=2.0),
+    shot('B2_Nico_Reads', B('OPEN', '290'), 4.5, frm=(915, -10, 160), look=(720, -50, 163), focal=85.0, stop=2.0),
+    shot('B3_Enzo_Reads', B('OPEN', '300'), 6.5, frm=(915, -10, 160), look=(735, 50, 165), focal=85.0, stop=2.0, fade_out=0.8),
 ]
 # 23:10. The hall is not built (ROOMS.md), so the key is heard over black and Enzo comes back into the parlor with it.
 OPENING_C = [

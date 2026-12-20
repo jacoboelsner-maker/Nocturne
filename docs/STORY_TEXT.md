@@ -110,7 +110,7 @@ What the player sees when they lift or look at each thing, what the notebook wri
 
 ### C05 — The red silk scarf
 
-- **Where:** study. On the body, at the neck.
+- **Where:** study. On the body, at the neck. Its tail trails out from under the sheet, across the desk.
 - **Available:** flag:STUDY_OPEN
 - **Up close:** The game's red scarf, where the programme said it would be. But the silk is twisted to a cord and has bitten in, and the marks under it are real. Close to, it carries a man's scent: leather, smoke, and something bright and bitter, like peel.
 
@@ -119,7 +119,7 @@ What the player sees when they lift or look at each thing, what the notebook wri
 
 ### C06 — A gold cufflink
 
-- **Where:** study. On the floor under the desk, against the leg.
+- **Where:** study. On the floor at the foot of the desk, on the side toward the terrace doors.
 - **Available:** flag:STUDY_OPEN
 - **Up close:** Small and heavy. Gold, shaped like the stopper of a perfume bottle. The post is bent and a thread of white cotton is still caught in it. It did not fall off. It was pulled.
 
@@ -137,7 +137,7 @@ What the player sees when they lift or look at each thing, what the notebook wri
 
 ### C08 — A carbon copy
 
-- **Where:** study. The top sheet in the letter file on the desk.
+- **Where:** study. On the desk, a loose sheet at the east end.
 - **Available:** flag:STUDY_OPEN
 - **Up close:** Thin copy paper, two punch holes, a blue-black carbon impression gone soft at the edges. Typed on the Olivetti: the small e sits a little high. Unsigned, as carbons are. The signed original is not in the room.
 
@@ -190,7 +190,7 @@ What the player sees when they lift or look at each thing, what the notebook wri
 
 ### C09 — A cheque stub
 
-- **Where:** study. In the desk drawer: the cheque book, dark green cloth.
+- **Where:** study. On the side table by the visitor's armchair: the cheque book, dark green cloth.
 - **Available:** flag:STUDY_OPEN
 - **Up close:** The last cheque has been torn out along the perforation. The stub is filled in quickly, in blue-black ink, in the same upright hand as the calendar.
 
@@ -455,14 +455,14 @@ Scripted, not improvised. The detective never speaks: their thoughts are noteboo
 - **Lucia** [amused, quick_smile]: Then let us go and weep over him. I am the widow tonight. I have been practising.
 - **Nico** [defensive, rub_fingertips]: Let's go, let's go. Every year the same: he dies, we clap, he bows. Let's have it over with.
 - Card: 23:00
-- *Stage: The study, seen from just inside its hall door. The door was shut until now; the guests have just opened it, and at 23:00 it stands open with the three of them behind the camera. The hall behind them is not built: beyond the doorway is darkness, a black backing, in every shot that looks that way. The tableau exactly as printed: Arturo Vale slumped across his desk, the red silk scarf at his neck. Slow dolly in. The three guests stop on the threshold as an audience does.*
+- *Stage: The study, seen from just inside its hall door. The door was shut until now; the guests have just opened it, and at 23:00 it stands open with the three of them behind the camera. The hall behind them is not built: beyond the doorway is darkness, a black backing, in every shot that looks that way. The tableau the programme promised, the victim slumped across the desk, but covered: a figure under a white linen sheet, the red silk scarf trailing out from under it. Arturo Vale is never seen. Slow dolly in. The three guests stop on the threshold as an audience does.*
 - Sound: [Applause]
 - **Lucia** [amused, tilt_head]: Arturo! Who has done this to poor Arturo? There. Was that too much? He likes it too much.
 - **Enzo** [warm, open_hand]: Beautifully staged, as ever. Inspector, the body is yours. You have until midnight.
 - *Stage: First person again. The player walks to the desk. The applause thins out behind them.*
 - Caption: He holds a pose well. He has had seven summers of practice.
-- Caption: The scarf is not draped. It is pulled tight.
-- Caption: No breath on the back of your hand. Nothing at the wrist.
+- Caption: Under the sheet the scarf is not draped. It is pulled tight.
+- Caption: You reach under the linen. No breath on the back of your hand. Nothing at the wrist.
 - Sound: [The applause stops]
 - *Stage: The player turns from the desk. The three of them read the detective's face. Hold on each in turn.*
 - **Lucia** [afraid, still]: Why do you look at us like that? Arturo. Arturo, basta.

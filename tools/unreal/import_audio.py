@@ -41,7 +41,7 @@ if 'NOCTURNE_REPO' in globals():
 elif '__file__' in globals():
     REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 else:
-    REPO = r'C:\Users\jacob\nocturne'
+    REPO = os.environ.get('NOCTURNE_REPO') or r'C:\Users\jacob\nocturne'
 PLACE = bool(globals().get('NOCTURNE_AUDIO_PLACE', False))
 FORCE = bool(globals().get('NOCTURNE_AUDIO_FORCE', False))
 SRC = os.path.join(REPO, 'audio_src')
