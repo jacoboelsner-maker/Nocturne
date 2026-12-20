@@ -224,28 +224,55 @@ def _claimed(kept: list, route: dict) -> str:
 
 _CLAUSE = re.compile(r"[,;:]|\s[-–—]\s|\b(?:but|and|because|though|although|while)\b", re.I)
 # A document is evidence, not hearsay: "the page says he is the thief" is a flat claim.
-_PAPER_SAYS = re.compile(r"\b(page|letter|speech|proof|paper|ledger|note|document|card|programme|program|menu|cheque|it|that|which) "
+_PAPER_SAYS = re.compile(r"\b((page|letter|speech|proof|paper|ledger|note|document|card|programme|program|menu|cheque)( (?!says?\b|said\b)[\w']+){0,4}|it|that|which) "
                          r"(says?|said|shows?|showed|reads?|proves?|proved|names?|named|calls?|called)\b", re.I)
+# Wider than _HEDGE on purpose. There a missed hedge costs the player one false claim; here
+# it would hand out a pillar, so anything that sounds unsure leaves the claim to the model.
+_UNSURE = re.compile(r"\b(doubt\w*|maybe|perhaps|might|could|told|tells?|according to|heard|hears?|wonder\w*|guess\w*|possibl\w*|"
+                     r"supposedly|apparently|allegedly|unsure|not sure|cannot (say|tell)|can't (say|tell)|don't know|do not know|"
+                     r"unless|or not|question)\b", re.I)
 
 
-def _plainly(sentence: str, route: dict | None) -> bool:
-    """The route's claim is made as a flat statement: not in a question, and with no
-    negation and no "he says", "if", "I thought" in the clause that makes it. A denial of
-    something else in the same sentence ("He was not shot, he was strangled with the scarf
-    and his cologne is on it") does not spoil it."""
-    if not sentence or not route or sentence.rstrip('"”\') ').endswith("?") or _HEDGE_AFTER.search(sentence):
+def _flat(sentence: str, route: dict) -> bool:
+    """This one sentence names the route's evidence and makes its claim as a flat statement.
+
+    Everything the route asks for must be in the sentence itself, so a pillar cannot be put
+    together from a question here and a stray word there. Nothing in it may hedge. The only
+    negation allowed is the denial of a false story in a clause of its own, with none of the
+    route's words in it: "He was not shot or poisoned, he was strangled with the scarf and
+    his cologne is on it." Anything else ("never, I am sure, saw", "smells of cologne, but
+    not his") is not flat, and the model decides."""
+    if sentence.rstrip('"”\') ').endswith("?"):
+        return False
+    words = [p for p, _ in route["cite"]] + list(route["claim"])
+    if not all(rx(p).search(sentence) for p in words):
+        return False
+    if _HEDGE_AFTER.search(sentence) or _UNSURE.search(sentence) or _HEDGE.search(_PAPER_SAYS.sub(" ", _OWN_BELIEF.sub(" ", sentence))):
         return False
     cuts = [0] + [m.end() for m in _CLAUSE.finditer(sentence)] + [len(sentence)]
-    for pattern in route["claim"]:
-        m = rx(pattern).search(sentence)
-        if not m:
-            return False
-        start = max(c for c in cuts if c <= m.start())
-        end = min(c for c in cuts if c >= m.end()) if any(c >= m.end() for c in cuts) else len(sentence)
+    for start, end in zip(cuts, cuts[1:]):
         clause = sentence[start:end]
-        if _NEG.search(clause) or _HEDGE.search(_PAPER_SAYS.sub(" ", _OWN_BELIEF.sub(" ", sentence[start:m.start()]))):
+        if _NEG.search(clause) and (any(rx(p).search(clause) for p in words)
+                                    or not any(rx(p).search(clause) for _, p in CONTRADICTIONS)):
             return False
     return True
+
+
+def _plainly(kept: list, route: dict | None) -> bool:
+    """Some sentence of the explanation states the route's claim flatly (see _flat)."""
+    return bool(route) and any(_flat(s, route) for s in kept)
+
+
+def _only_sounds_false(quote: str, kept: list) -> bool:
+    """The model quoted words the rules have already read as no claim at all: a false story
+    that the player denied or put in somebody else's mouth ("Enzo wanted me to believe Lucia
+    killed him", "It wasn't Nico")."""
+    q = " ".join(quote.lower().split())
+    for s in kept:
+        low = " ".join(s.lower().split())
+        if (q in low or low in q) and any(rx(p).search(s) for _, p in CONTRADICTIONS) and _contradicts(s) is None:
+            return True
+    return False
 
 
 def precheck(state: GameState, text: str, attached=()) -> dict:
@@ -267,7 +294,7 @@ def precheck(state: GameState, text: str, attached=()) -> dict:
         route = next((r for r in pillar["routes"] if r["id"] in held and r["id"] in said), None)
         quote = _claimed(kept, route) if route else ""
         pillars[pid] = {"held": held, "said": said, "route": route["id"] if route else None, "quote": quote,
-                        "plain": _plainly(quote, route)}
+                        "plain": _plainly(kept, route)}
 
     # A false claim counts against even inside a sentence that was dropped as aimed at the judge.
     contradictions = [{"pillar": c, "quote": s, "by": "rules"}
@@ -380,6 +407,9 @@ def accuse(state: GameState, accused: str, text: str, attached=(), provider=None
             if c["pillar"] in met:
                 met[c["pillar"]] = False
         if model:
+            # A model that calls a denied or attributed false story a false claim is misreading:
+            # the rules read that sentence and found no claim in it.
+            model["contradictions"] = [c for c in model["contradictions"] if not _only_sounds_false(c["quote"], pre["sentences"])]
             for c in model["contradictions"]:
                 if c["pillar"] in met and not plain[c["pillar"]]:
                     met[c["pillar"]] = False

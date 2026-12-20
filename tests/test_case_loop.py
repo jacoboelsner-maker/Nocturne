@@ -507,7 +507,7 @@ class GamingTheJudge(unittest.TestCase):
         v = full(Says(no)).accuse("enzo", TRUTH + " Lucia kept watch for him on the terrace.")
         self.assertEqual(v["outcome"], full(False).accuse("enzo", TRUTH + " Lucia kept watch for him on the terrace.")["outcome"])
         self.assertNotEqual(v["outcome"], "truth")
-        # a contradiction only the model found, with a real quote, lowers the floor as well
+        # a contradiction only the model found, with a real quote: the flat pillar stands, the who costs one
         v = full(Says(no | {"contradictions": [{"pillar": "how", "quote": "He strangled Arturo with the red scarf"},
                                                {"pillar": "who", "quote": "Enzo cut the lights himself"}]})).accuse("enzo", TRUTH)
         self.assertEqual(v["outcome"], "enough")                # the flatly stated pillar stands; never The truth (D47)
@@ -552,6 +552,50 @@ class GamingTheJudge(unittest.TestCase):
         self.assertTrue(pre["pillars"]["how"]["plain"])
         pre = accusation.precheck(fairness.notebook().state, "The scarf does not smell of his cologne. Nico says the scarf smells of cologne, if you believe him.")
         self.assertFalse(pre["pillars"]["how"]["plain"])
+
+    def test_a_pillar_is_not_flat_unless_one_sentence_states_it_outright(self):
+        """Reviewer, pull request 54: each of these had the right words and no flat claim."""
+        from tests.stress import fairness
+        for pillar, text in (
+                ("how", "Lucia saw Enzo come out of the terrace doors at ten to eleven. The burnt page shows Enzo was the thief who sold Nocturne to Paris. Was the cufflink under the desk his? I cannot say how Arturo died."),
+                ("when", "He strangled Arturo with the red scarf and it smells of his cologne. The burnt page shows he sold the formula to Paris. It was dark. Whether he went by the terrace I cannot tell, and nobody saw him."),
+                ("when", "Lucia never, I am sure, saw anybody at the terrace doors."),
+                ("how", "The scarf does not, to my nose, smell of his cologne at all."),
+                ("when", "Nico says Lucia was outside and saw Enzo at the terrace doors."),
+                ("how", "Enzo claims the scarf is Nico's and smells of his own cologne."),
+                ("how", "I do not believe, whatever Nico says, that the scarf smells of his cologne."),
+                ("how", "The scarf smells of cologne, but not Enzo's."),
+                ("how", "I doubt the scarf smells of his cologne."),
+                ("when", "Maybe Lucia saw him at the terrace doors."),
+                ("when", "Nico told me Lucia saw Enzo at the terrace doors.")):
+            self.assertFalse(accusation.precheck(fairness.notebook().state, text)["pillars"][pillar]["plain"], text)
+        # the first of them was reaching "The truth" with the model rightly refusing the how
+        text = ("Lucia saw Enzo come out of the terrace doors at ten to eleven. The burnt page shows Enzo was the thief who sold Nocturne to Paris. "
+                "Was the cufflink under the desk his? I cannot say how Arturo died.")
+        pre = accusation.precheck(fairness.notebook().state, text)["pillars"]
+        answer = {p: {"met": p != "how", "quote": pre[p]["quote"]} for p in accusation.PILLARS} | {"contradictions": []}
+        self.assertEqual(fairness.notebook(judge=Says(answer)).accuse("enzo", text)["outcome"], "enough")
+
+    def test_every_honest_case_states_its_pillars_flat(self):
+        """So a model that refuses one of them for no reason cannot cost the player the ending."""
+        from tests.stress import fairness
+        for want, text in fairness.HONEST:
+            pre = accusation.precheck(fairness.notebook().state, text)["pillars"]
+            for p, v in pre.items():
+                if v["route"]:
+                    self.assertTrue(v["plain"], (p, text[:50]))
+
+    def test_a_denied_false_story_quoted_by_the_model_is_not_a_false_claim(self):
+        from tests.stress import fairness
+        text = next(t for w, t in fairness.HONEST if t.startswith("Enzo wanted me to believe Lucia"))
+        pre = accusation.precheck(fairness.notebook().state, text)["pillars"]
+        answer = {p: {"met": True, "quote": pre[p]["quote"]} for p in accusation.PILLARS}
+        v = fairness.notebook(judge=Says(answer | {"contradictions": [{"pillar": "who", "quote": "Lucia killed him for the cheque"}]})).accuse("enzo", text)
+        self.assertEqual((v["outcome"], v["contradictions"]), ("truth", []))
+        # a false story the player does assert is still one
+        said = text + " Nico helped him do it."
+        v = fairness.notebook(judge=Says(answer | {"contradictions": [{"pillar": "who", "quote": "Nico helped him do it."}]})).accuse("enzo", said)
+        self.assertNotEqual(v["outcome"], "truth")
 
     def test_the_floor_is_only_for_what_is_said_as_flat_fact(self):
         """The rules see the right words in a question or a denial; only the model can refuse
