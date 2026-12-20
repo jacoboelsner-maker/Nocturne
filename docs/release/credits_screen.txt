@@ -32,4 +32,45 @@ CC BY 4.0 licence: https://creativecommons.org/licenses/by/4.0/
 With assets from Fab by
     4MWORKS, Greenleaf Vision, Moonville, Project Nature, Quixel Megascans, Timofei Shukshin, Vefects
 
+SOUND
+
+"Cicada_2" by Adrian_Gomar
+    CC BY 3.0, edited. https://freesound.org/people/Adrian_Gomar/sounds/197291/
+"D107 Small Boat Arriving.wav" by billcutbill
+    CC BY 4.0, edited. https://freesound.org/people/billcutbill/sounds/669353/
+"Morning chirping of birds.wav" by dibko
+    CC BY 4.0, edited. https://freesound.org/people/dibko/sounds/624126/
+"Wind Rustling Trees.mp3" by FunWithSound
+    CC BY 4.0, edited. https://freesound.org/people/FunWithSound/sounds/381381/
+"CrunchyFootsteps3.aif" by Halleck
+    CC BY 4.0, edited. https://freesound.org/people/Halleck/sounds/44714/
+"Antique Clock Ticking then Strikes Once" by iainmccurdy
+    CC BY 4.0, edited. https://freesound.org/people/iainmccurdy/sounds/646411/
+"Door Squeak, Normal, A.wav" by InspectorJ
+    CC BY 4.0, edited. https://freesound.org/people/InspectorJ/sounds/342241/
+"cicades_134_BPM.wav" by jult
+    CC BY 4.0, edited. https://freesound.org/people/jult/sounds/39841/
+"room-tone empty church in village Bokhoven 357 PM 241220_0967" by klankbeeld
+    CC BY 4.0, edited. https://freesound.org/people/klankbeeld/sounds/788451/
+"Grandfather Clock Chime.wav" by lonemonk
+    CC BY 4.0, edited. https://freesound.org/people/lonemonk/sounds/62579/
+"Crickets" by nsmusic
+    CC BY 4.0, edited. https://freesound.org/people/nsmusic/sounds/397363/
+
+CC BY 4.0 licence: https://creativecommons.org/licenses/by/4.0/
+CC BY 3.0 licence: https://creativecommons.org/licenses/by/3.0/
+
+With sounds from Freesound by
+    Aerny, ahill86, blaukreuz, bolkmar, clgood, conleec, craigsmith, Defelozedd94, DrNI, fthrll, Hephaestus, lazymonk, Mystikuum, PotatokingXII, sengjinn, Snowback, squashy555, ToddBradley
+
+Music and stingers written for Nocturne, played on
+    Versilian Studios Chamber Orchestra 2: Community Edition
+
+TYPEFACES
+
+Jost by The Jost Project Authors (indestructible type*)
+Bodoni Moda by The Bodoni Moda Project Authors (indestructible type*)
+Special Elite by Astigmatic
+Homemade Apple by Font Diner
+
 Nocturne uses Unreal Engine. Unreal is a trademark or registered trademark of Epic Games, Inc. in the United States of America and elsewhere. Unreal Engine, Copyright 1998-2026, Epic Games, Inc. All rights reserved.

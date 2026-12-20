@@ -26,6 +26,11 @@
      "Button"
     ],
     [
+     "BtnCredits",
+     "OnClicked",
+     "Button"
+    ],
+    [
      "BtnQuit",
      "OnClicked",
      "Button"
@@ -173,6 +178,24 @@
           "name": "BtnSettingsLabel",
           "var": true,
           "text": "Settings",
+          "style": "menu"
+         }
+        ]
+       },
+       {
+        "type": "Button",
+        "name": "BtnCredits",
+        "var": true,
+        "slot": {
+         "h": "left"
+        },
+        "btn": "menu",
+        "children": [
+         {
+          "type": "TextBlock",
+          "name": "BtnCreditsLabel",
+          "var": true,
+          "text": "Credits",
           "style": "menu"
          }
         ]
@@ -3332,6 +3355,909 @@
     ]
    }
   },
+  "WBP_Credits": {
+   "path": "/Game/Nocturne/UI/WBP_Credits",
+   "zorder": 12,
+   "graph": "wbp_credits.dsl",
+   "variables": {},
+   "events": [
+    [
+     "BtnBack",
+     "OnClicked",
+     "Button"
+    ]
+   ],
+   "tree": {
+    "type": "CanvasPanel",
+    "name": "Root",
+    "children": [
+     {
+      "type": "BackgroundBlur",
+      "name": "Blur",
+      "slot": {
+       "anchor": [
+        0,
+        0,
+        1,
+        1
+       ],
+       "offsets": [
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "blur": 14
+     },
+     {
+      "type": "Border",
+      "name": "Shade",
+      "slot": {
+       "anchor": [
+        0,
+        0,
+        1,
+        1
+       ],
+       "offsets": [
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "color": "shade"
+     },
+     {
+      "type": "Border",
+      "name": "Panel",
+      "slot": {
+       "anchor": [
+        0.5,
+        0.5,
+        0.5,
+        0.5
+       ],
+       "align": [
+        0.5,
+        0.5
+       ],
+       "pos": [
+        0,
+        0
+       ],
+       "size": [
+        1180,
+        900
+       ]
+      },
+      "color": "paper",
+      "pad": [
+       60,
+       44,
+       60,
+       36
+      ],
+      "children": [
+       {
+        "type": "VerticalBox",
+        "name": "Stack",
+        "children": [
+         {
+          "type": "ScrollBox",
+          "name": "Lines",
+          "slot": {
+           "fill": 1
+          },
+          "children": [
+           {
+            "type": "TextBlock",
+            "name": "Line000",
+            "text": "NOCTURNE",
+            "style": "p_h"
+           },
+           {
+            "type": "Spacer",
+            "name": "Gap001",
+            "size": [
+             0,
+             14
+            ]
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line002",
+            "slot": {
+             "pad": [
+              0,
+              8,
+              0,
+              0
+             ]
+            },
+            "text": "THIRD-PARTY ASSETS",
+            "style": "p_caps"
+           },
+           {
+            "type": "Spacer",
+            "name": "Gap003",
+            "size": [
+             0,
+             14
+            ]
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line004",
+            "text": "\"Candlestick / Chandelier / Candle Holder\" by ArchViz69270",
+            "style": "p_body",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line005",
+            "slot": {
+             "pad": [
+              28,
+              0,
+              0,
+              4
+             ]
+            },
+            "text": "CC BY 4.0. https://www.fab.com/listings/d619404f-c068-45bc-9550-91d894d588ed",
+            "style": "p_small",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line006",
+            "text": "\"Faceted Glass Decanter with Stopper\" by CG Art Studio",
+            "style": "p_body",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line007",
+            "slot": {
+             "pad": [
+              28,
+              0,
+              0,
+              4
+             ]
+            },
+            "text": "CC BY 4.0. https://www.fab.com/listings/0f6d287b-eb0a-4d32-9680-5b69c2ffa966",
+            "style": "p_small",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line008",
+            "text": "\"Modern Serving Cart\" by dimension Dazzle",
+            "style": "p_body",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line009",
+            "slot": {
+             "pad": [
+              28,
+              0,
+              0,
+              4
+             ]
+            },
+            "text": "CC BY 4.0, modified. https://www.fab.com/listings/1c7db9f6-e7ff-4aff-b6d3-62155797a43c",
+            "style": "p_small",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line010",
+            "text": "\"Ashtray\" by dimension Dazzle",
+            "style": "p_body",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line011",
+            "slot": {
+             "pad": [
+              28,
+              0,
+              0,
+              4
+             ]
+            },
+            "text": "CC BY 4.0. https://www.fab.com/listings/b2e9dd22-6d56-4022-ba13-9bd5361d1a2d",
+            "style": "p_small",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line012",
+            "text": "\"Vintage desk lamp\" by dusan.lamos",
+            "style": "p_body",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line013",
+            "slot": {
+             "pad": [
+              28,
+              0,
+              0,
+              4
+             ]
+            },
+            "text": "CC BY 4.0. https://www.fab.com/listings/382415ac-049e-463a-8ce6-1798d62b955c",
+            "style": "p_small",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line014",
+            "text": "\"Vintage Retro Sofa\" by Farkas Interactive",
+            "style": "p_body",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line015",
+            "slot": {
+             "pad": [
+              28,
+              0,
+              0,
+              4
+             ]
+            },
+            "text": "CC BY 4.0, modified. https://www.fab.com/listings/7eba276b-4db7-4483-8b6b-7d67df87a966",
+            "style": "p_small",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line016",
+            "text": "\"Mid-Century Modern Armchair\" by Haytham918",
+            "style": "p_body",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line017",
+            "slot": {
+             "pad": [
+              28,
+              0,
+              0,
+              4
+             ]
+            },
+            "text": "CC BY 4.0. https://www.fab.com/listings/692d9c83-27c6-4d20-8294-b871abe6d72c",
+            "style": "p_small",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line018",
+            "text": "\"Antique Bookcase\" by Krag Studio",
+            "style": "p_body",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line019",
+            "slot": {
+             "pad": [
+              28,
+              0,
+              0,
+              4
+             ]
+            },
+            "text": "CC BY 4.0. https://www.fab.com/listings/e56f2330-2a67-48ff-a66e-09527d07afc5",
+            "style": "p_small",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line020",
+            "text": "\"Leather Books\" by Krag Studio",
+            "style": "p_body",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line021",
+            "slot": {
+             "pad": [
+              28,
+              0,
+              0,
+              4
+             ]
+            },
+            "text": "CC BY 4.0. https://www.fab.com/listings/f9053a80-2a0c-4ecc-af1f-890edfe85859",
+            "style": "p_small",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line022",
+            "text": "\"Antique Desk\" by mtcollings",
+            "style": "p_body",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line023",
+            "slot": {
+             "pad": [
+              28,
+              0,
+              0,
+              4
+             ]
+            },
+            "text": "CC BY 4.0. https://www.fab.com/listings/3ef3b16a-bec9-4c79-bd62-7b6eadd70400",
+            "style": "p_small",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line024",
+            "text": "\"Antique Mantel Clock\" by mtcollings",
+            "style": "p_body",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line025",
+            "slot": {
+             "pad": [
+              28,
+              0,
+              0,
+              4
+             ]
+            },
+            "text": "CC BY 4.0. https://www.fab.com/listings/7b87a384-d0e5-4186-b171-21e8794fe6a2",
+            "style": "p_small",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line026",
+            "text": "\"Bovenkamp vintage chair 1950s\" by Ulucuvute",
+            "style": "p_body",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line027",
+            "slot": {
+             "pad": [
+              28,
+              0,
+              0,
+              4
+             ]
+            },
+            "text": "CC BY 4.0. https://www.fab.com/listings/2d83359d-6c7e-44b7-9e1b-7f2caa181a30",
+            "style": "p_small",
+            "wrap": true
+           },
+           {
+            "type": "Spacer",
+            "name": "Gap028",
+            "size": [
+             0,
+             14
+            ]
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line029",
+            "text": "CC BY 4.0 licence: https://creativecommons.org/licenses/by/4.0/",
+            "style": "p_body",
+            "wrap": true
+           },
+           {
+            "type": "Spacer",
+            "name": "Gap030",
+            "size": [
+             0,
+             14
+            ]
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line031",
+            "text": "With assets from Fab by",
+            "style": "p_body",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line032",
+            "slot": {
+             "pad": [
+              28,
+              0,
+              0,
+              4
+             ]
+            },
+            "text": "4MWORKS, Greenleaf Vision, Moonville, Project Nature, Quixel Megascans, Timofei Shukshin, Vefects",
+            "style": "p_small",
+            "wrap": true
+           },
+           {
+            "type": "Spacer",
+            "name": "Gap033",
+            "size": [
+             0,
+             14
+            ]
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line034",
+            "slot": {
+             "pad": [
+              0,
+              8,
+              0,
+              0
+             ]
+            },
+            "text": "SOUND",
+            "style": "p_caps"
+           },
+           {
+            "type": "Spacer",
+            "name": "Gap035",
+            "size": [
+             0,
+             14
+            ]
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line036",
+            "text": "\"Cicada_2\" by Adrian_Gomar",
+            "style": "p_body",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line037",
+            "slot": {
+             "pad": [
+              28,
+              0,
+              0,
+              4
+             ]
+            },
+            "text": "CC BY 3.0, edited. https://freesound.org/people/Adrian_Gomar/sounds/197291/",
+            "style": "p_small",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line038",
+            "text": "\"D107 Small Boat Arriving.wav\" by billcutbill",
+            "style": "p_body",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line039",
+            "slot": {
+             "pad": [
+              28,
+              0,
+              0,
+              4
+             ]
+            },
+            "text": "CC BY 4.0, edited. https://freesound.org/people/billcutbill/sounds/669353/",
+            "style": "p_small",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line040",
+            "text": "\"Morning chirping of birds.wav\" by dibko",
+            "style": "p_body",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line041",
+            "slot": {
+             "pad": [
+              28,
+              0,
+              0,
+              4
+             ]
+            },
+            "text": "CC BY 4.0, edited. https://freesound.org/people/dibko/sounds/624126/",
+            "style": "p_small",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line042",
+            "text": "\"Wind Rustling Trees.mp3\" by FunWithSound",
+            "style": "p_body",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line043",
+            "slot": {
+             "pad": [
+              28,
+              0,
+              0,
+              4
+             ]
+            },
+            "text": "CC BY 4.0, edited. https://freesound.org/people/FunWithSound/sounds/381381/",
+            "style": "p_small",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line044",
+            "text": "\"CrunchyFootsteps3.aif\" by Halleck",
+            "style": "p_body",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line045",
+            "slot": {
+             "pad": [
+              28,
+              0,
+              0,
+              4
+             ]
+            },
+            "text": "CC BY 4.0, edited. https://freesound.org/people/Halleck/sounds/44714/",
+            "style": "p_small",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line046",
+            "text": "\"Antique Clock Ticking then Strikes Once\" by iainmccurdy",
+            "style": "p_body",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line047",
+            "slot": {
+             "pad": [
+              28,
+              0,
+              0,
+              4
+             ]
+            },
+            "text": "CC BY 4.0, edited. https://freesound.org/people/iainmccurdy/sounds/646411/",
+            "style": "p_small",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line048",
+            "text": "\"Door Squeak, Normal, A.wav\" by InspectorJ",
+            "style": "p_body",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line049",
+            "slot": {
+             "pad": [
+              28,
+              0,
+              0,
+              4
+             ]
+            },
+            "text": "CC BY 4.0, edited. https://freesound.org/people/InspectorJ/sounds/342241/",
+            "style": "p_small",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line050",
+            "text": "\"cicades_134_BPM.wav\" by jult",
+            "style": "p_body",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line051",
+            "slot": {
+             "pad": [
+              28,
+              0,
+              0,
+              4
+             ]
+            },
+            "text": "CC BY 4.0, edited. https://freesound.org/people/jult/sounds/39841/",
+            "style": "p_small",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line052",
+            "text": "\"room-tone empty church in village Bokhoven 357 PM 241220_0967\" by klankbeeld",
+            "style": "p_body",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line053",
+            "slot": {
+             "pad": [
+              28,
+              0,
+              0,
+              4
+             ]
+            },
+            "text": "CC BY 4.0, edited. https://freesound.org/people/klankbeeld/sounds/788451/",
+            "style": "p_small",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line054",
+            "text": "\"Grandfather Clock Chime.wav\" by lonemonk",
+            "style": "p_body",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line055",
+            "slot": {
+             "pad": [
+              28,
+              0,
+              0,
+              4
+             ]
+            },
+            "text": "CC BY 4.0, edited. https://freesound.org/people/lonemonk/sounds/62579/",
+            "style": "p_small",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line056",
+            "text": "\"Crickets\" by nsmusic",
+            "style": "p_body",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line057",
+            "slot": {
+             "pad": [
+              28,
+              0,
+              0,
+              4
+             ]
+            },
+            "text": "CC BY 4.0, edited. https://freesound.org/people/nsmusic/sounds/397363/",
+            "style": "p_small",
+            "wrap": true
+           },
+           {
+            "type": "Spacer",
+            "name": "Gap058",
+            "size": [
+             0,
+             14
+            ]
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line059",
+            "text": "CC BY 4.0 licence: https://creativecommons.org/licenses/by/4.0/",
+            "style": "p_body",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line060",
+            "text": "CC BY 3.0 licence: https://creativecommons.org/licenses/by/3.0/",
+            "style": "p_body",
+            "wrap": true
+           },
+           {
+            "type": "Spacer",
+            "name": "Gap061",
+            "size": [
+             0,
+             14
+            ]
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line062",
+            "text": "With sounds from Freesound by",
+            "style": "p_body",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line063",
+            "slot": {
+             "pad": [
+              28,
+              0,
+              0,
+              4
+             ]
+            },
+            "text": "Aerny, ahill86, blaukreuz, bolkmar, clgood, conleec, craigsmith, Defelozedd94, DrNI, fthrll, Hephaestus, lazymonk, Mystikuum, PotatokingXII, sengjinn, Snowback, squashy555, ToddBradley",
+            "style": "p_small",
+            "wrap": true
+           },
+           {
+            "type": "Spacer",
+            "name": "Gap064",
+            "size": [
+             0,
+             14
+            ]
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line065",
+            "text": "Music and stingers written for Nocturne, played on",
+            "style": "p_body",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line066",
+            "slot": {
+             "pad": [
+              28,
+              0,
+              0,
+              4
+             ]
+            },
+            "text": "Versilian Studios Chamber Orchestra 2: Community Edition",
+            "style": "p_small",
+            "wrap": true
+           },
+           {
+            "type": "Spacer",
+            "name": "Gap067",
+            "size": [
+             0,
+             14
+            ]
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line068",
+            "slot": {
+             "pad": [
+              0,
+              8,
+              0,
+              0
+             ]
+            },
+            "text": "TYPEFACES",
+            "style": "p_caps"
+           },
+           {
+            "type": "Spacer",
+            "name": "Gap069",
+            "size": [
+             0,
+             14
+            ]
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line070",
+            "text": "Jost by The Jost Project Authors (indestructible type*)",
+            "style": "p_body",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line071",
+            "text": "Bodoni Moda by The Bodoni Moda Project Authors (indestructible type*)",
+            "style": "p_body",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line072",
+            "text": "Special Elite by Astigmatic",
+            "style": "p_body",
+            "wrap": true
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line073",
+            "text": "Homemade Apple by Font Diner",
+            "style": "p_body",
+            "wrap": true
+           },
+           {
+            "type": "Spacer",
+            "name": "Gap074",
+            "size": [
+             0,
+             14
+            ]
+           },
+           {
+            "type": "TextBlock",
+            "name": "Line075",
+            "text": "Nocturne uses Unreal Engine. Unreal is a trademark or registered trademark of Epic Games, Inc. in the United States of America and elsewhere. Unreal Engine, Copyright 1998-2026, Epic Games, Inc. All rights reserved.",
+            "style": "p_body",
+            "wrap": true
+           }
+          ]
+         },
+         {
+          "type": "Spacer",
+          "name": "Gap",
+          "size": [
+           0,
+           18
+          ]
+         },
+         {
+          "type": "Button",
+          "name": "BtnBack",
+          "var": true,
+          "slot": {
+           "h": "left"
+          },
+          "btn": "paper_primary",
+          "children": [
+           {
+            "type": "TextBlock",
+            "name": "BtnBackLabel",
+            "var": true,
+            "text": "Back",
+            "style": "btn_dark"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
   "WBP_Accusation": {
    "path": "/Game/Nocturne/UI/WBP_Accusation",
    "zorder": 20,
@@ -3903,7 +4829,8 @@
     "TitleScreen": "object:UserWidget",
     "PauseScreen": "object:UserWidget",
     "SettingsRequest": "object:Object",
-    "LastSetting": "String"
+    "LastSetting": "String",
+    "HintRequest": "object:Object"
    }
   }
  },

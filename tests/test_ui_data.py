@@ -31,7 +31,7 @@ MADE_BY = {
 # Members my graphs use that the PC session's graphs or the engine define.
 KNOWN = {"bp_detective_ui.dsl": {"Notebook", "Request", "OpenKeyScreen", "GetController", "ReceiveBeginPlay", "WatchEvidence", "InspectionCharacter"},
          "wbp_keysetup_ui.dsl": {"BtnClose"}, "wbp_title.dsl": {"Construct"}, "wbp_pause.dsl": set(),
-         "wbp_ending.dsl": set(), "wbp_accusation.dsl": set(), "wbp_settings.dsl": {"Construct", "Tick"}, "wbp_notebook_ui.dsl": {"BtnAccuse", "Toggle"}}
+         "wbp_ending.dsl": set(), "wbp_credits.dsl": set(), "wbp_accusation.dsl": set(), "wbp_settings.dsl": {"Construct", "Tick"}, "wbp_notebook_ui.dsl": {"BtnAccuse", "Toggle"}}
 
 
 # The notebook's first widgets were made by the M4 version of create_notebook_widget.py (commit 8986845);
@@ -163,6 +163,30 @@ class Graphs(unittest.TestCase):
         for f in (UI / "graphs").glob("*.dsl"):
             for m in re.findall(r"`/Game/Nocturne/Blueprints/BP_Detective\.(\w+)`", f.read_text(encoding="utf-8")):
                 self.assertIn(m, det_has, f"{f.name}: BP_Detective.{m}")
+
+
+class CreditsScreen(unittest.TestCase):
+    """The credits screen says what docs/release/credits_screen.txt says, word for word (CREDITS_PROCESS.md, release check 5)."""
+    def test_the_screen_is_the_credits_file_word_for_word(self):
+        # If this fails: python -m tools.release.credits, then python tools/unreal/ui/layout.py
+        saved = json.loads((UI / "screens.json").read_text(encoding="utf-8"))["screens"]["WBP_Credits"]["tree"]
+        found = []
+        def walk(node):
+            if node["name"] == "Lines":
+                found.extend(node["children"])
+            for kid in node.get("children", []):
+                walk(kid)
+        walk(saved)
+        lines = [("    " if (k.get("slot") or {}).get("pad", [0])[0] else "") + k["text"] if k["type"] == "TextBlock" else "" for k in found]
+        from tools.release import credits
+        want = credits.screen_text(credits.sections(credits.SOURCE.read_text(encoding="utf-8")))
+        self.assertEqual("\n".join(lines) + "\n", want)
+        self.assertGreater(len([k for k in found if k["type"] == "TextBlock"]), 40)
+        self.assertTrue(all(k.get("wrap") for k in found if k["type"] == "TextBlock" and len(k["text"]) > 60))     # a long link must not run off the card
+
+    def test_the_title_opens_it_and_back_closes_it(self):
+        self.assertIn("WBP_Credits.WBP_Credits_C", (UI / "graphs" / "wbp_title.dsl").read_text(encoding="utf-8"))
+        self.assertIn("RemoveFromParent", (UI / "graphs" / "wbp_credits.dsl").read_text(encoding="utf-8"))
 
 
 class SettingsScreen(unittest.TestCase):
@@ -359,7 +383,7 @@ class DryRun(unittest.TestCase):
     def test_build_ui_builds_the_title_and_pause_screens(self):
         ed = Editor(existing={"/Game/Nocturne/UI/Fonts/" + f for f in layout.THEME["fonts"]})
         out = ed.run("build_ui.py")
-        self.assertEqual([s["asset"] for s in out["screens"]], ["WBP_Title", "WBP_Pause", "WBP_Ending", "WBP_Settings", "WBP_Accusation"])
+        self.assertEqual([s["asset"] for s in out["screens"]], ["WBP_Title", "WBP_Pause", "WBP_Ending", "WBP_Settings", "WBP_Credits", "WBP_Accusation"])
         made = [w.name for kids in ed.tree.values() for w in kids]
         for name, s in layout.build()["screens"].items():
             for node in walk(s["tree"]):

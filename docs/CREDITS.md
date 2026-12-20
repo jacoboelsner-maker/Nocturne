@@ -60,52 +60,31 @@ Not assets, but the released game must name them too. "Ships" says whether it is
 Not in the table because it is not settled: the voice model's helper loads **espeak-ng** (GPL-3) to turn English words into speech sounds. Whether it ships, and how, is an open release question (`docs/VOICE_PIPELINE.md`, section 9). Licences of the three voice rows were read on 2026-12-20.
 
 
-## Sound sourced, not in the game yet
+## Typefaces
 
-Added 2026-12-20, sources in `docs/AUDIO_MAP.md`. These are the sounds `tools/unreal/import_audio.py` fetches. When one
-is placed in the game, move its row to an "In ... now" section (columns Asset, Author, Licence, Used for, Link) so the
-credits tool picks it up; CC BY 3.0 must first be added to that tool's licence list.
-CC BY rows must appear in the credits screen as "Title" by Author, with the link to the sound, the licence name with
-its link (creativecommons.org/licenses/by/4.0 or /3.0), and the words "edited" where the sound was cut, pitched or
-filtered, which is nearly all of them. `audio_src/provenance.json` on the PC that ran the import says which source each
-file came from. CC0 rows need no credit and are listed as thanks. Alternatives are listed too, so a swap never loses its credit.
+Chosen as D32. The font files and their licence texts are in `art/fonts/`; the licence texts ship with the game.
+Neither licence asks for a credit on screen; the faces are named there as thanks.
+
+| Asset | Author | Licence | Used for | Ships as | Link |
+|---|---|---|---|---|---|
+| Jost | The Jost Project Authors (indestructible type*) | SIL Open Font License 1.1 | menus, labels, body text | Licence text: Jost-OFL.txt | https://github.com/indestructible-type/Jost |
+| Bodoni Moda | The Bodoni Moda Project Authors (indestructible type*) | SIL Open Font License 1.1 | titles, headings, end cards | Licence text: BodoniModa-OFL.txt | https://github.com/indestructible-type/Bodoni |
+| Special Elite | Astigmatic | Apache-2.0 | typed documents and the notebook | Licence text: SpecialElite-LICENSE.txt | https://fonts.google.com/specimen/Special+Elite |
+| Homemade Apple | Font Diner | Apache-2.0 | handwriting | Licence text: HomemadeApple-LICENSE.txt | https://fonts.google.com/specimen/Homemade+Apple |
+
+## Sound
+
+The list of sounds is `tools/unreal/audio_manifest.json` (readable copy: `docs/AUDIO_MAP.md`), not a table here, so
+there is one list and the credits tool reads it directly. Each slot names the Freesound pages
+`tools/unreal/import_audio.py` may fetch from, with author and licence. The importer writes which page it really used
+to `audio_src/provenance.json` on the PC that ran it; commit a copy as `docs/release/sound_provenance.json` and the
+credits name exactly those. Until then every candidate page is credited, so no author can be left out.
+CC BY sounds are credited as "Title" by Author with the link, the licence and the word "edited" (all of them are cut,
+levelled or filtered). CC0 authors need no credit and are thanked by name.
 
 **Original score and stingers** (`art/audio/original/`): written by the studio, rendered with
 `tools/audio/render_music.py` from Versilian Studios Chamber Orchestra 2: Community Edition (VSCO 2 CE), CC0 1.0,
 https://github.com/sgossner/VSCO-2-CE . No credit required; credited as thanks.
-
-| Sound | Author | Licence | Used as | Link |
-|---|---|---|---|---|
-| Sea medium - a few waves on rocks | lazymonk | CC0 1.0 | `AMB_Sea_Rocks` | https://freesound.org/people/lazymonk/sounds/214317/ |
-| 120803_Brela_AT_Wharf_1_F_4824.wav | blaukreuz | CC0 1.0 | `AMB_Sea_Rocks` | https://freesound.org/people/blaukreuz/sounds/162696/ |
-| Crickets At Night - Clean sound | Defelozedd94 | CC0 1.0 | `AMB_Crickets_Bed` | https://freesound.org/people/Defelozedd94/sounds/522298/ |
-| Crickets | nsmusic | CC BY 4.0 | `AMB_Crickets_Bed` | https://freesound.org/people/nsmusic/sounds/397363/ |
-| AMBIENCE NIGHT FIELD CRICKET 01.wav | sengjinn | CC0 1.0 | `AMB_Crickets_Bed` | https://freesound.org/people/sengjinn/sounds/175020/ |
-| Cricket sound | bolkmar | CC0 1.0 | `AMB_Cricket_Solo` | https://freesound.org/people/bolkmar/sounds/401952/ |
-| cicades_134_BPM.wav | jult | CC BY 4.0 | `AMB_Cicada_Lamp` | https://freesound.org/people/jult/sounds/39841/ |
-| Cicada_2 | Adrian_Gomar | CC BY 3.0 | `AMB_Cicada_Lamp` | https://freesound.org/people/Adrian_Gomar/sounds/197291/ |
-| Wind Rustling Trees.mp3 | FunWithSound | CC BY 4.0 | `AMB_Leaves_Breeze` | https://freesound.org/people/FunWithSound/sounds/381381/ |
-| room-tone empty church in village Bokhoven 357 PM 241220_0967 | klankbeeld | CC BY 4.0 | `AMB_Parlor_RoomTone` | https://freesound.org/people/klankbeeld/sounds/788451/ |
-| Morning chirping of birds.wav | dibko | CC BY 4.0 | `AMB_Dawn_Birds` | https://freesound.org/people/dibko/sounds/624126/ |
-| blackbirds at dawn.wav | squashy555 | CC0 1.0 | `AMB_Dawn_Birds` | https://freesound.org/people/squashy555/sounds/341675/ |
-| D107 Small Boat Arriving.wav | billcutbill | CC BY 4.0 | `SFX_Launch_Arriving` | https://freesound.org/people/billcutbill/sounds/669353/ |
-| Wing Flap Flutter | clgood | CC0 1.0 | `SFX_Lamp_Moths` | https://freesound.org/people/clgood/sounds/498180/ |
-| Antique Clock Ticking then Strikes Once | iainmccurdy | CC BY 4.0 | `SFX_Clock_Tick` | https://freesound.org/people/iainmccurdy/sounds/646411/ |
-| Grandfather Clock Chime.wav | lonemonk | CC BY 4.0 | `SFX_Clock_Chime_Quarter` | https://freesound.org/people/lonemonk/sounds/62579/ |
-| Old clock - 4 o'clock | Snowback | CC0 1.0 | `SFX_Clock_Strike` | https://freesound.org/people/Snowback/sounds/718923/ |
-| old-radio-noise-defective-medium-wave-2.wav | DrNI | CC0 1.0 | `SFX_Radio_Hum` | https://freesound.org/people/DrNI/sounds/27510/ |
-| IceJangle44.wav | ahill86 | CC0 1.0 | `SFX_Ice_Settle` | https://freesound.org/people/ahill86/sounds/206161/ |
-| Door Squeak, Normal, A.wav | InspectorJ | CC BY 4.0 | `SFX_GlassDoor_Creak` | https://freesound.org/people/InspectorJ/sounds/342241/ |
-| R29-47-Giant Door Creaks and Rattles.wav | craigsmith | CC0 1.0 | `SFX_Door_Creaks_RAW` | https://freesound.org/people/craigsmith/sounds/483357/ |
-| door_open_close_bolt_lock.wav | Mystikuum | CC0 1.0 | `SFX_Door_Bolt_RAW` | https://freesound.org/people/Mystikuum/sounds/376461/ |
-| Pages- Turning and Riffling.flac | Hephaestus | CC0 1.0 | `FOL_Pages_RAW` | https://freesound.org/people/Hephaestus/sounds/232167/ |
-| glass being put down.wav | ToddBradley | CC0 1.0 | `FOL_Glass_Down` | https://freesound.org/people/ToddBradley/sounds/32912/ |
-| R10-22-Shoes on Tile Floor.wav | craigsmith | CC0 1.0 | `FS_Tile_RAW` | https://freesound.org/people/craigsmith/sounds/480606/ |
-| Shoes 02 / rubber sole.wav | Aerny | CC0 1.0 | `FS_Tile_RAW` | https://freesound.org/people/Aerny/sounds/578706/ |
-| FOLEY_Footsteps_Carpet_001.wav | conleec | CC0 1.0 | `FS_Rug_RAW` | https://freesound.org/people/conleec/sounds/148466/ |
-| CrunchyFootsteps3.aif | Halleck | CC BY 4.0 | `FS_Stone_RAW` | https://freesound.org/people/Halleck/sounds/44714/ |
-| FOLEY_Gravel Pebble Beach Walk Run Sit_fthrll.wav | fthrll | CC0 1.0 | `FS_Shell_RAW` | https://freesound.org/people/fthrll/sounds/583318/ |
-| Footsteps Dirt Gravel | PotatokingXII | CC0 1.0 | `FS_Shell_RAW` | https://freesound.org/people/PotatokingXII/sounds/352870/ |
 
 Free Fab packs that the sound map prefers where they fit (Fab Standard licence, free, not yet added to the project):
 Essential Footsteps SFX and Essential Ambience SFX (Sound Kajiya), Small Sound Kit (Sound Works 12), SFX Essentials

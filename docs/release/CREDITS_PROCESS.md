@@ -4,7 +4,7 @@ PLAN.md M8: "Every asset's license is listed (MetaHuman, Megascans/Fab, Meshy, E
 
 ## One list, two generated files
 
-`docs/CREDITS.md` is the only place a human or an agent writes. Two files are made from it and never edited by hand:
+`docs/CREDITS.md` is the only place a human or an agent writes about assets, software and typefaces. Sounds have their own list, `tools/unreal/audio_manifest.json`, which the importer also reads, and the credits tool reads it directly. Two files are made from these and never edited by hand:
 
 | File | What it is | Who reads it |
 |---|---|---|
@@ -25,6 +25,12 @@ A test (`tests/test_release.py`) runs on every pull request. It fails when:
 
 So a pull request that adds an asset cannot merge with the credits out of date.
 
+The screen in the game (`WBP_Credits`, opened from the title) is built from `credits_screen.txt` line for line by `tools/unreal/ui/layout.py`; run it after the credits tool. `tests/test_ui_data.py` fails if the screen's data and the file differ.
+
+## Sounds
+
+Each sound slot in the manifest names the pages the importer may fetch from, with author and licence. The importer records the page it really used in `audio_src/provenance.json` on the PC. Commit a copy of that file as `docs/release/sound_provenance.json` and the credits name exactly the sounds in the game. Until then, and for any slot missing from it, every candidate page is credited: one name too many costs nothing, one left out breaks a licence. Every sourced sound is marked "edited", because all are cut, levelled or filtered. The studio's own music and stingers are credited with the CC0 sample library they are played on.
+
 ## When you add an asset (any agent)
 
 1. Add a row to `docs/CREDITS.md` in the same commit that places the asset: its exact title on Fab, the author's name as shown there, the licence as shown there, what it is used for, the full link.
@@ -36,7 +42,9 @@ So a pull request that adds an asset cannot merge with the credits out of date.
 
 | Licence | On the credits screen | Notes |
 |---|---|---|
-| CC BY 4.0 | Title, author, the licence's name and link, the asset's link, and "modified" if changed | Seven assets today. This is the one that can go wrong: leaving an author out is a licence breach |
+| CC BY 4.0, CC BY 3.0 | Title, author, the licence's name and link, the asset's link, and "modified" or "edited" if changed | Twelve assets and up to twelve sounds today. This is the one that can go wrong: leaving an author out is a licence breach |
+| CC0 1.0 | Not required. Authors are thanked together in one line | Sounds from Freesound, and the sample library behind the score |
+| SIL Open Font License 1.1, Apache-2.0 (fonts) | Not required. The faces are named as thanks | The licence text of each font ships with the game (`art/fonts/`) |
 | Fab Standard (free) | Not required. Authors are thanked together in one line | Check each listing was still under this licence when the build is cut |
 | Unreal Engine EULA | The Unreal Engine trademark and copyright notice | Already in CREDITS.md. The year in the notice must be the release year |
 | MetaHuman | Credit line; ships from M4 | Flip "Ships" to yes when Lucia is in the build |
@@ -47,9 +55,7 @@ These have no row yet because nothing uses them yet. Each needs one when it arri
 
 | Thing | When | What to record |
 |---|---|---|
-| Fonts (UI grotesque, typewriter face, title serif) | when STYLE.md's picks are final | The font's licence file ships with the game. "Jost" and "Josefin Sans" are under the SIL Open Font License, which needs the licence text included but no on-screen credit |
 | The suspects' voices | M4 | Which service or on-device model, its licence for commercial use, and whether it asks for credit |
-| Music | M7 | If Suno is used: the plan that was active when each track was made (commercial use depends on it), and the track list |
 | The on-device AI model, if one ships | M4 or later | Its licence and any notice it requires |
 | Python and its packages inside the helper | when the helper is bundled | One row per package with its licence |
 | The player's AI service | now | No credit owed. The store page and the key screen name the services; their names are trademarks and are used only to say what the key is for |
@@ -62,4 +68,5 @@ Before a build is called a release candidate:
 2. Open every link in `THIRD_PARTY_NOTICES.txt` and confirm the listing still shows the licence recorded. Fab listings can change licence or be removed. Record the date at the top of CREDITS.md.
 3. `python -m tools.release.credits` prints a "BEFORE RELEASE" line for each asset that is installed but not placed and would owe credit if it were in the build (two today, both CC BY). Delete each from the project, or confirm it is not cooked into the build, or move it up and credit it.
 4. Compare the list with what is really in the build: every folder under the project's `Content` that came from Fab has a row, and every row is still used. This comparison is the one step that needs the Unreal project, so the editor thread does it.
-5. `THIRD_PARTY_NOTICES.txt` is in the packaged folder next to `Nocturne.exe`, and the credits screen shows `credits_screen.txt` word for word.
+5. `docs/release/sound_provenance.json` is the copy of the PC's `audio_src/provenance.json` from the import that made the build's sounds.
+6. `THIRD_PARTY_NOTICES.txt` is in the packaged folder next to `Nocturne.exe`, and the credits screen shows `credits_screen.txt` word for word.
