@@ -60,6 +60,13 @@ def entries(engine) -> str:
     return ROW.join([line("count", len(rows))] + rows)
 
 
+def attachable(engine) -> str:
+    """The notebook lines that can be laid beside an accusation, oldest first: pick<t>id<t>title, or "none".
+    Readable dressing (kind "note") is left out: it is not evidence, and the judge would drop it anyway."""
+    rows = [line("pick", e.id, e.title) for e in engine.state.notebook.values() if e.kind != "note"]
+    return ROW.join(rows) or "none"
+
+
 def shown(engine, suspect: str) -> str:
     if suspect not in case.SUSPECTS:
         return line("shown")
