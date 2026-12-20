@@ -170,6 +170,34 @@ try { $d = Run-Nightly 'wrong-project' @('-NoLaunchEditor', '-Force', '-Quick', 
 Assert ($d.code -eq 2) "exit code 2 (got $($d.code))"
 Assert ($d.report -match "serving project 'SomethingElse', not Nocturne") 'an editor with another project open is refused'
 
+# ---- the profiling run: every room view under every preset
+function Run-Perf([string]$Name, [int]$Port, [string]$FailTest) {
+    $editor = Start-FakeEditor $Port $FailTest
+    $env:NOCTURNE_MCP_URL = "http://127.0.0.1:$Port/mcp"
+    $env:NOCTURNE_REPORTS_DIR = Join-Path $root "reports-$Name\nightly"
+    Write-Host ''; Write-Host "Scenario: $Name"
+    try { & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $repo 'tools\build\perf_profile.ps1') -Force | ForEach-Object { Write-Host "    $_" }; $code = $LASTEXITCODE }
+    finally { Stop-Process -Id $editor.Id -Force -ErrorAction SilentlyContinue }
+    $latest = Join-Path $root "reports-$Name\perf\latest.md"
+    $text = ''; if (Test-Path $latest) { $text = [System.IO.File]::ReadAllText($latest) }
+    return @{ code = $code; report = $text }
+}
+$e = Run-Perf 'perf-good' 8770 ''
+Assert ($e.code -eq 0) "exit code 0 (got $($e.code))"
+Assert ($e.report -match '\*\*PASS\.\*\* The Quality preset holds an average of 60 fps in 7 of 8 views; 1 not built') 'the required preset passes, and the room that is not built is counted out, not counted as a pass'
+Assert ($e.report -match 'Not built in this level, so not measured: study') 'the unbuilt room is named'
+Assert ($e.report -match '\| lemon walk \| down the walk from its head \| 135(\.0)? \| 115(\.0)? \| 85(\.0)? \| \*\*47(\.0)?\*\* \|') 'one row per view, one column per preset, slow cells in bold'
+Assert ($e.report -match '\| Cinematic \| 49[.,]0 \|') 'the cost of each preset is averaged over the views'
+Write-Host ''; Write-Host '----- profile report -----'; Write-Host $e.report; Write-Host '----- end -----'
+$f = Run-Perf 'perf-slow' 8771 'perf-rooms'
+Assert ($f.code -eq 1) "exit code 1 when the required preset is slow somewhere (got $($f.code))"
+Assert ($f.report -match '\*\*FAIL\.\*\* The Quality preset is under 60 fps in 2 of 7 views') 'the report counts the slow views'
+$env:NOCTURNE_MCP_URL = 'http://127.0.0.1:8799/mcp'
+$env:NOCTURNE_REPORTS_DIR = Join-Path $root 'reports-perf-none\nightly'
+& powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $repo 'tools\build\perf_profile.ps1') -Force | Out-Null
+Assert ($LASTEXITCODE -eq 2) "exit code 2 when no editor answers (got $LASTEXITCODE)"
+Assert ([System.IO.File]::ReadAllText((Join-Path $root 'reports-perf-none\perf\latest.md')) -match 'NOT RUN') 'and the report says NOT RUN'
+
 Write-Host ''
 if ($script:failures -gt 0) { Write-Host "$($script:failures) check(s) failed."; exit 1 }
 Write-Host 'All dry-run checks passed.'

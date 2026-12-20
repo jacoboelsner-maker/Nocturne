@@ -6,6 +6,7 @@
 #   ... -Force            run even if docs\TASKS.md says an agent holds the editor
 #   ... -Only play,flythrough     just these tests (ids from tests\editor_tests.json)
 #   ... -NoShots          skip the screenshots
+#   ... -Manifest tests\perf_tests.json     another list of tests (tools\perf.cmd uses this)
 #
 # The tests are listed in tests\editor_tests.json and the camera positions in tools\build\shots.json.
 # Team rule: only one agent drives the editor at a time. If docs\TASKS.md names a holder on its
@@ -16,6 +17,7 @@ param(
     [switch]$Force,
     [string[]]$Only = @(),
     [switch]$NoShots,
+    [string]$Manifest = 'tests\editor_tests.json',   # which list of tests to run, relative to the repo
     [int]$EditorStartMinutes = 15
 )
 $ErrorActionPreference = 'Stop'
@@ -95,8 +97,9 @@ if ($problem) {
 $out.ran = $true
 
 # ---- 3. The tests
-$manifest = Read-JsonFile (Join-Path $script:NocturneRepo 'tests\editor_tests.json')
-foreach ($t in $manifest.tests) {
+$testList = Read-JsonFile (Join-Path $script:NocturneRepo ($Manifest -replace '/', '\'))
+if (-not $testList -or -not $testList.tests) { $out.errors += "No tests found in $Manifest." }
+foreach ($t in $testList.tests) {
     if ($Only.Count -gt 0 -and $Only -notcontains $t.id) { continue }
     $file = Join-Path $script:NocturneRepo ($t.file -replace '/', '\')
     $resultFile = Join-Path $OutDir ("test-" + $t.id + ".json")
@@ -111,10 +114,21 @@ foreach ($t in $manifest.tests) {
         if ($t.shots) { New-Item -ItemType Directory -Force -Path $shotDir | Out-Null; $pre += "SHOT_DIR = " + (PyPath (Join-Path $shotDir $t.id)) + "`n" }
         else { $pre += "SHOT_DIR = None`n" }
         if ($t.perf) { $pre += "TARGET_FPS = " + [double]$cfg.TargetFps + "`n" }
+        $inputsProblem = ''
+        if ($t.inputs) {
+            # A JSON file handed to the test as INPUTS. Read by Python's own JSON reader, so true, false and null are safe.
+            $inputsFile = Join-Path $script:NocturneRepo ($t.inputs -replace '/', '\')
+            if (-not (Test-Path $inputsFile)) { $inputsProblem = "Inputs file not found: $($t.inputs)" }
+            else {
+                $inputText = [System.IO.File]::ReadAllText($inputsFile)
+                if ($inputText.Contains("'''")) { $inputsProblem = "The inputs file $($t.inputs) may not contain three single quotes in a row." }
+                else { $pre += "import json as _json`nINPUTS = _json.loads(r'''" + $inputText + "''')`n" }
+            }
+        }
         $code = $pre + [System.IO.File]::ReadAllText($file)
         $timeout = 300; if ($t.timeout_s) { $timeout = [int]$t.timeout_s }
         $started = Get-Date
-        $text = Invoke-EditorScript $code $timeout
+        if ($inputsProblem) { $text = "ERROR: $inputsProblem" } else { $text = Invoke-EditorScript $code $timeout }
         $r.seconds = [math]::Round(((Get-Date) - $started).TotalSeconds, 0)
         $data = Read-JsonFile $resultFile
         if (-not $data -and $text -match '(?s)\{.*"checks".*\}') {

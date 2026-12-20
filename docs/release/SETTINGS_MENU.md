@@ -26,12 +26,14 @@ The promise is 60 frames per second. The player picks one of four presets or let
 
 | Preset | Engine quality level | Lumen lighting | Picture drawn at | Meant for |
 |---|---|---|---|---|
-| Performance | High | on, at a smaller drawing size; off only if P-4 is accepted | 60 percent, sharpened up | older or laptop graphics cards |
+| Performance | High, with Medium bounce light and reflections | on, in the engine's cheaper form; reflections are screen-space | 67 percent, sharpened up | older or laptop graphics cards |
 | Balanced | High | on (the engine's 60 fps setting) | 75 percent, sharpened up | mid-range cards |
 | Quality | High, with Epic textures and shadows | on (60 fps setting) | 100 percent | strong cards |
-| Cinematic | Epic | on (the engine's highest setting, which Epic tunes for 30 fps on consoles) | 100 percent | only cards that still hold 60 fps with it; Auto never picks it unless the benchmark says so |
+| Cinematic | Epic | on (the setting Epic tunes for 30 fps on consoles) | 100 percent | only cards that still hold 60 fps with it; Auto never picks it unless the benchmark says so |
 
-- **P-4** **The look is built on Lumen** (CLAUDE.md, STYLE.md section 2), so every preset keeps Lumen on and Performance gets its frame rate from a smaller drawing size. *(proposal)* If that is not enough on weak cards, a Lumen-off Performance preset would need a baked or faked bounce light and the art-agent's side-by-side sign-off, and it departs from STYLE.md. Not to be built without a decision.
+The exact values, and the budget behind them, are in `docs/PERF_BUDGET.md` section 3 and `tools/build/perf_rooms.json`. `tools\perf.cmd` measures every room under each of them.
+
+- **P-4** **The look is built on Lumen** (CLAUDE.md, STYLE.md section 2), so every preset keeps Lumen on. Performance uses the engine's cheaper Medium form of it and a smaller drawing size; the art-agent should still compare it side by side with Quality once. *(proposal)* If that is not enough on weak cards, a Lumen-off Performance preset would need a baked or faked bounce light and the art-agent's side-by-side sign-off, and it departs from STYLE.md. Not to be built without a decision.
 - **P-5** Under the presets, five plain controls, each changing the preset to "Custom" when touched: **Resolution**, **Window mode** (full screen, borderless, windowed), **Frame rate limit** (30, 60, 120, none; default 60), **V-Sync**, **Brightness** (a slider with a test picture: "move until the candle is clear and the far wall is nearly black").
 - **P-6** **Motion blur** on or off, default off. *(proposal)* A **field of view** slider, 70 to 100 degrees, default 80: STYLE.md section 5 fixes the camera at 80 degrees, and a narrow fixed view makes some players motion-sick, so this is an accessibility request against a fixed style rule. *(proposal)* A **film grain** switch: the grain is part of the fixed look (STYLE.md section 1), and some players find it hard on the eyes.
 - **P-7** No frame-rate counter and no technical read-outs on this screen (STYLE.md: minimal on-screen text).
@@ -75,7 +77,7 @@ Every spoken line in Nocturne exists as text before it is spoken, whether the AI
 
 | What | How | Where |
 |---|---|---|
-| Each preset that the game offers on a PC holds 60 fps in every room there | The fly-through (`tests\perf_flythrough.py`) once per preset, numbers in the nightly report | add a "presets" loop to the nightly when the presets exist |
+| Each preset that the game offers on a PC holds 60 fps in every room there | `tools\perf.cmd`: every room view under every preset | built (`docs/PERF_BUDGET.md`); not yet run in the real editor |
 | Auto picks a preset that holds 60 fps | Run Auto, then the fly-through | nightly |
 | Settings survive a restart | Set every option, restart Play, read them back | new in-editor test |
 | Nothing overlaps at the largest text size | Screenshot each screen at "largest", check by eye once, then compare automatically | new in-editor test |
