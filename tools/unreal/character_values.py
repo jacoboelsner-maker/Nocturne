@@ -46,10 +46,16 @@ MEN_WARDROBE = [
     {'slot': 'shoes', 'piece': 'MetaHuman Oxfords', 'source': 'fab_free', 'uid': LISTINGS['oxfords'], 'color': BLACK_CLOTH, 'rough': 0.25},
 ]
 
+# A preset may bring a lip, eye or blush style of its own. The men wear none, so red stays on Lucia's lips alone.
+NO_MAKEUP = {'foundation': {'apply_foundation': False},
+             'lips': {'type': 'enum:MetaHumanCharacterLipsMakeupType.NONE'},
+             'eyes': {'type': 'enum:MetaHumanCharacterEyeMakeupType.NONE'},
+             'blush': {'type': 'enum:MetaHumanCharacterBlushMakeupType.NONE'}}
+
 # ---------- the people ----------
-# `scripted` is what build_characters.py tries to write through MetaHuman Creator's Python properties. The
-# property names are guesses from Epic's page on scripting the Creator; the script reports every one it
-# could not find, with the names it did find, so the table can be corrected in one pass.
+# `scripted` is written through MetaHuman Creator's settings structs and committed (commit_makeup_settings
+# and its sisters). The names are from Epic's Python reference for 5.9's classes; the script still reports
+# every one it could not find, with the names it did find. A value 'enum:<Enum>.<MEMBER>' is looked up.
 CHARACTERS = {
     'Lucia': {
         'age': 47, 'from': 'Rome', 'height_cm': 166, 'legacy_body': 'f_med_nrw', 'posture': 'seated',
@@ -64,12 +70,16 @@ CHARACTERS = {
         'scripted': {
             'makeup_settings': {
                 'foundation': {'apply_foundation': True, 'intensity': 0.55, 'roughness': 0.7, 'concealer': 0.5},
-                'eyes': {'primary_color': '#6B5A50', 'secondary_color': '#17110E', 'roughness': 0.6, 'opacity': 0.35, 'metalness': 0.35},
-                'blush': {'color': '#B07A68', 'intensity': 0.25, 'roughness': 0.7},
+                # `type` is the style. Without one the colours do not show. The names are the members of
+                # MetaHumanCharacterEyeMakeupType, ...BlushMakeupType and ...LipsMakeupType.
+                'eyes': {'type': 'enum:MetaHumanCharacterEyeMakeupType.CAT_EYE', 'primary_color': '#6B5A50',
+                         'secondary_color': '#17110E', 'roughness': 0.6, 'opacity': 0.35, 'metalness': 0.0},
+                'blush': {'type': 'enum:MetaHumanCharacterBlushMakeupType.HIGH_CURVE', 'color': '#B07A68',
+                          'intensity': 0.25, 'roughness': 0.7},
                 # Epic's page says of this Opacity that lower values give a more opaque lip, so 0.08 is meant as
                 # nearly solid colour. A guess to check: if her lips are pale, this is the number to turn round.
-                # No style is chosen here for lips, eyes or blush: pick each by hand, or the colours may not show.
-                'lips': {'color': ROSSO_CAPRI, 'roughness': 0.32, 'opacity': 0.08, 'metalness': 0.0},
+                'lips': {'type': 'enum:MetaHumanCharacterLipsMakeupType.HOLLYWOOD', 'color': ROSSO_CAPRI,
+                         'roughness': 0.32, 'opacity': 0.08, 'metalness': 0.0},
             },
         },
         'wardrobe': [
@@ -89,7 +99,7 @@ CHARACTERS = {
                  'grooms': ['a built-in short wavy cut with length on top', LISTINGS['nomad_wave'], LISTINGS['male_11'], LISTINGS['short_hair_02']]},
         'brows': 'thick, dark, straight',
         'facial_hair': None,
-        'scripted': {'makeup_settings': {'foundation': {'apply_foundation': False}}},
+        'scripted': {'makeup_settings': NO_MAKEUP},
         'wardrobe': [dict(MEN_WARDROBE[0], fit='one size up: the jacket fitted to m_med_nrw on his m_med_unw body, cuffs pushed back'),
                      MEN_WARDROBE[1], MEN_WARDROBE[2]],
         'neck': 'collar open, no tie',
@@ -104,7 +114,7 @@ CHARACTERS = {
                  'grooms': ['a built-in short swept-back or side-parted cut', LISTINGS['male_11'], LISTINGS['short_hair_02']]},
         'brows': 'grey, tidy',
         'facial_hair': None,
-        'scripted': {'makeup_settings': {'foundation': {'apply_foundation': False}}},
+        'scripted': {'makeup_settings': NO_MAKEUP},
         'wardrobe': [dict(MEN_WARDROBE[0], fit='exact: the jacket fitted to his own body, buttoned'), MEN_WARDROBE[1], MEN_WARDROBE[2]],
         'neck': 'black tie; a bow tie if the free mesh passes review',
     },
@@ -118,7 +128,7 @@ CHARACTERS = {
                  'grooms': ['a built-in medium swept-back cut', LISTINGS['male_11']]},
         'brows': 'not seen',
         'facial_hair': None,
-        'scripted': {'makeup_settings': {'foundation': {'apply_foundation': False}}},
+        'scripted': {'makeup_settings': NO_MAKEUP},
         'wardrobe': [dict(MEN_WARDROBE[0], fit='exact'), MEN_WARDROBE[1], MEN_WARDROBE[2]],
         'neck': 'collar open under the scarf; the red scarf is the study set\'s own piece (C05)',
     },
@@ -169,12 +179,143 @@ JEWELLERY = [
 # marks and cameras carry the same tags, which is why the mesh is asked for first.)
 ACTOR_LABELS = {n: ['BP_%s' % n, 'MH_%s' % n, n] for n in ('Lucia', 'Nico', 'Enzo')}
 
+# How place_characters.py finds a suspect's stand-in in the level, and what it calls the finished figure.
+SUSPECT_LABELS = {n: 'Suspect_%s' % n for n in ('Lucia', 'Nico', 'Enzo')}
+MANNEQUIN_COMPONENT = 'Mannequin'           # create_blueprints.py: the stand-in mesh inside BP_Suspect
+# A built MetaHuman faces +Y in its own actor, like the mannequin mesh, and BP_Suspect faces +X.
+FIGURE_YAW = -90.0
+IDLE_SOURCE = '/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle'           # the stand-in's own idle (free, in the project)
+IDLE_SOURCE_MESH = '/Game/Characters/Mannequins/Meshes/SKM_Quinn_Simple'
+IDLE_PATH = CHAR_PATH + '/Animation/A_Suspect_Idle'                         # the name docs/ANIMATION.md step 2 asks for
+# The Creator ships animations made for the MetaHuman skeleton, and retargeters. An idle from there is first choice.
+MH_ANIM_DIRS = ('/MetaHumanCharacter/Optional/Animation/TemplateAnimations', '/MetaHumanCharacter/Animation')
+MH_RETARGET_DIR = '/MetaHumanCharacter/Animation/Retargeting'
+
+# ---------- the recipe build_characters.py follows ----------
+# What Jacob's PC has (its own listing, 2026-12-20, in project files characters-pc.zip): 29 presets in
+# /MetaHumanCharacter/Optional/Presets (Ada, Aera, Aoi, Asha, Bo, Bruce, Cameron, Celeste, Dominic, Etta,
+# Grace, Isaiah, Jelena, Jorge, Kelvin, Lani, Lorenzo, Mateo, Mikel, Omari, Orlando, Sook-ja, Sunita, Trey,
+# Tuya, Victor, Vivian, Walter, Zuri), about 37 head-hair items in .../Optional/Grooms/Bindings/Hair
+# (WI_Hair_<S|M|L>_<Style>), and one garment, .../Optional/Clothing/WI_DefaultGarment, in the slot "Outfits".
+# No face, groom or garment has been seen from the cloud: a preset is named here for its name alone, and
+# grooms are found by words. The script lists what it found, what it chose and what it could not find, so
+# a wrong word costs one more run and nothing else.
+PRESET_DIRS = ('/MetaHumanCharacter/Optional/Presets',)
+WARDROBE_DIRS = ('/MetaHumanCharacter/Optional/Grooms/Bindings', '/MetaHumanCharacter/Optional/Clothing')
+# Head hair is only what sits in a folder of this name. The PC's first run put a goatee on Nico's head: its
+# name, WI_Goatee_L_Wavy, has "wavy" in it and the Bindings folder holds beards and brows beside the hair.
+# Where no item is in such a folder (another install), the script falls back to words and says so.
+HAIR_DIRS = ('/Bindings/Hair/',)
+
+# Who is built. Arturo is under the linen sheet in the study and nothing of him is modelled (D23). His rows
+# stay below as a record of the look only; making him would need a decision first.
+BUILD_PEOPLE = ('Lucia', 'Nico', 'Enzo')
+
+# The face. `base` is the Creator preset the person starts as: a copy of it becomes MHC_<Name>, so the person
+# has that preset's skin, eyes, body, hair and clothes before anything else is done, and is never less than
+# a finished Epic character. The first name found wins. `sex` is checked by the eye, not by the script: the
+# PC session confirms each base and blend from its thumbnail before the first run (docs/CHARACTERS.md
+# section 1). `blend` moves the face model toward other presets by the given shares, and `vary` adds a small
+# fixed variation on top, so no preset can be recognised (STYLE.md: no preset as it comes).
+FACE = {
+    'Lucia': {'sex': 'woman', 'base': ['Vivian', 'Celeste', 'Grace'], 'blend': [('Celeste', 0.25), ('Grace', 0.15)], 'vary': 0.05, 'seed': 1915},
+    'Nico': {'sex': 'man', 'base': ['Lorenzo', 'Mateo', 'Orlando'], 'blend': [('Mateo', 0.25), ('Orlando', 0.15)], 'vary': 0.05, 'seed': 1931},
+    'Enzo': {'sex': 'man', 'base': ['Walter', 'Bruce', 'Victor'], 'blend': [('Bruce', 0.25), ('Victor', 0.15)], 'vary': 0.05, 'seed': 1898},
+    'Arturo': {'sex': 'man', 'base': ['Bruce', 'Walter'], 'blend': [], 'vary': 0.05, 'seed': 1901},
+}
+
+# The body. `height` in centimetres goes to the measurement named Height. Every other entry is a word to
+# look for in a measurement's name (the shortest name that has it) and where to set it between that
+# measurement's own least (0.0) and most (1.0), so no unit has to be known. The script's own body is
+# checked against the person's height in the table above by the tests.
+BODY = {
+    'Lucia': {'height': 166, 'shape': {'bust': 0.62, 'waist': 0.32, 'hip': 0.6}},
+    'Nico': {'height': 174, 'shape': {'chest': 0.3, 'waist': 0.28, 'shoulder': 0.35}},
+    'Enzo': {'height': 180, 'shape': {'chest': 0.4, 'waist': 0.38}},
+    'Arturo': {'height': 176, 'shape': {'chest': 0.7, 'waist': 0.8, 'neck': 0.8}},
+}
+
+# Words that tell the kinds of wardrobe slot apart, tried against the slot names the Creator reports.
+HAIR_SLOT = ('hair',)
+HAIRISH_SLOTS = ('hair', 'brow', 'lash', 'beard', 'mustache', 'moustache', 'stache', 'fuzz')
+NOT_HEAD_HAIR = ('brow', 'lash', 'beard', 'mustache', 'moustache', 'stache', 'fuzz')
+
+# Hair. `want`: words in a groom's name, best first; `avoid`: words that rule one out. If nothing is found the
+# preset's own hair stays and the script lists every groom there is. `set` colours whatever hair is worn:
+# each row is (words to find in a parameter's name, value); the first row that fits a parameter is used.
+# Epic's own example sets a number called "Melanin".
+HAIR = {
+    'Lucia': {'want': ['chignon', 'updo', 'bun', 'twist', 'pinned', 'tied', 'slick', 'ponytail', 'pixie', 'short'],
+              'avoid': ['afro', 'braid', 'dread', 'mohawk', 'buzz', 'bob', 'fringe', 'bangs', 'coil'],
+              'set': [(('melanin',), 0.88), (('redness',), 0.22), (('white', 'grey', 'gray', 'salt'), 0.0), (('roughness',), 0.25), (('dye',), False), (('dye',), 0.0)]},
+    'Nico': {'want': ['hair_s_casual', 'hair_s_messy', 'wavy', 'wave', 'curl', 'quiff', 'messy', 'tousled', 'short', 'side'],
+             'avoid': ['goatee', 'beard', 'stubble', 'mustache', 'afro', 'braid', 'dread', 'mohawk', 'buzz', 'fade', 'undercut', 'bun', 'ponytail', 'bald', 'coil'],
+             'set': [(('melanin',), 0.98), (('redness',), 0.08), (('white', 'grey', 'gray', 'salt'), 0.0), (('roughness',), 0.3), (('dye',), False), (('dye',), 0.0)]},
+    'Enzo': {'want': ['swept', 'slick', 'back', 'side', 'part', 'comb', 'classic', 'short'],
+             'avoid': ['afro', 'braid', 'dread', 'mohawk', 'buzz', 'fade', 'undercut', 'bun', 'ponytail', 'bald', 'messy', 'coil'],
+             'set': [(('melanin',), 0.08), (('redness',), 0.0), (('white', 'grey', 'gray', 'salt'), 1.0), (('roughness',), 0.4), (('dye',), False), (('dye',), 0.0)]},
+    'Arturo': {'want': ['swept', 'back', 'medium'], 'avoid': ['afro', 'braid', 'dread', 'mohawk', 'buzz', 'bun', 'bald'],
+               'set': [(('melanin',), 0.2), (('redness',), 0.0), (('white', 'grey', 'gray', 'salt'), 0.85), (('dye',), False), (('dye',), 0.0)]},
+}
+# No one has a beard or moustache (D33): a selection in such a slot is cleared.
+CLEAR_SLOTS = ('beard', 'mustache', 'moustache', 'stache', 'facial')
+
+# Clothes. One row per garment looked for: the words that find its slot (best first), then `want` and
+# `avoid` as for hair. This PC has one garment, the Creator's default, in one slot, so the first row finds
+# it and the others find nothing, which is reported and is no fault. If nothing is found in a slot, what the
+# preset wears there stays, and is still coloured. `CLOTH_SET` colours whatever is worn, by words in the
+# slot's name and the parameter's name together (Epic's example names one "PrimaryColorShirt"); rows are
+# tried in order, so trousers and shoes are named before the catch-all that makes every other cloth the
+# jacket's white or the gown's blue.
+MEN_CLOTHES = [
+    {'slot': ('outfit', 'top', 'torso', 'upper', 'garment', 'cloth'), 'want': ['dinner', 'tux', 'suit', 'blazer', 'jacket', 'sweater', 'crew', 'shirt', 'garment'],
+     'avoid': ['hood', 'tank', 'sleeveless', 'crop', 'dress', 'skirt', 'short', 'tee', 'tshirt', 't_shirt', 'polo']},
+    {'slot': ('bottom', 'leg', 'pant', 'trouser', 'lower'), 'want': ['trouser', 'slack', 'chino', 'pant', 'jean'], 'avoid': ['short', 'skirt', 'cargo', 'ripped']},
+    {'slot': ('shoe', 'foot', 'feet'), 'want': ['oxford', 'dress', 'loafer', 'derby', 'shoe'], 'avoid': ['sneaker', 'trainer', 'boot', 'sandal', 'flip']},
+]
+MEN_CLOTH_SET = [
+    (('pant', 'trouser', 'bottom', 'leg', 'jean', 'belt', 'short'), BLACK_CLOTH), (('shoe', 'sole', 'lace', 'boot', 'sock', 'foot'), BLACK_CLOTH),
+    (('tie',), BLACK_CLOTH), (('logo', 'print', 'decal', 'graphic'), False),
+    (('color', 'colour', 'tint', 'shirt', 'top', 'jacket', 'fabric'), WHITE_JACKET),
+]
+# Lucia wears the same garment as the men, there being one: all of it midnight blue, which reads as the
+# evening trouser suit Capri wore in 1962 (D53). A gown takes its place if a dress is ever installed.
+CLOTHES = {
+    'Lucia': [
+        {'slot': ('outfit', 'top', 'torso', 'upper', 'dress', 'garment', 'cloth'), 'want': ['gown', 'dress', 'sheath', 'turtleneck', 'sleeveless', 'blouse', 'garment'],
+         'avoid': ['hood', 'jacket', 'crop', 'mini', 'tee', 'tshirt', 't_shirt']},
+        {'slot': ('bottom', 'leg', 'pant', 'trouser', 'lower', 'skirt'), 'want': ['skirt', 'maxi', 'wide', 'trouser', 'slack', 'pant'], 'avoid': ['short', 'cargo', 'ripped', 'jean']},
+        {'slot': ('shoe', 'foot', 'feet'), 'want': ['heel', 'pump', 'flat', 'ballet', 'loafer', 'shoe'], 'avoid': ['sneaker', 'trainer', 'boot', 'flip']},
+    ],
+    'Nico': MEN_CLOTHES, 'Enzo': MEN_CLOTHES, 'Arturo': MEN_CLOTHES,
+}
+CLOTH_SET = {
+    'Lucia': [(('shoe', 'sole', 'lace', 'boot', 'sock', 'foot'), '#10173A'), (('logo', 'print', 'decal', 'graphic'), False),
+              (('color', 'colour', 'tint', 'shirt', 'top', 'dress', 'skirt', 'fabric', 'pant', 'bottom', 'leg'), MIDNIGHT_BLUE)],
+    'Nico': MEN_CLOTH_SET, 'Enzo': MEN_CLOTH_SET, 'Arturo': MEN_CLOTH_SET,
+}
+
+# The build. Where the finished figures go, and the two spellings of the rig enum seen so far (Epic's page
+# and example write JOINTS_AND_BLENDSHAPES; the PC's 5.9 run on 2026-12-20 accepted JOINTS_AND_BLEND_SHAPES).
+BUILT_PATH = CHAR_PATH + '/Built'
+RIG_NAMES = {'JOINTS_AND_BLEND_SHAPES': ('JOINTS_AND_BLEND_SHAPES', 'JOINTS_AND_BLENDSHAPES'), 'JOINTS_ONLY': ('JOINTS_ONLY',)}
+
 # ---------- switches for build_characters.py ----------
-# The last three reach Epic's servers or take minutes each, and the first use opens Epic's sign-in. They
-# stay off until Jacob has signed the editor in to MetaHuman.
 SAVE = globals().get('SAVE', True)
 CREATE_ASSETS = globals().get('CREATE_ASSETS', True)
 REQUEST_TEXTURES = globals().get('REQUEST_TEXTURES', False)
 REQUEST_RIG = globals().get('REQUEST_RIG', False)
 BUILD = globals().get('BUILD', False)
-ONLY = globals().get('ONLY', None)          # a name, to work on one person
+ONLY = globals().get('ONLY', None)          # a name, to work on one person. The slow steps insist on it
+# STEPS are the steps that stay on this PC. The three switches above reach Epic's MetaHuman service
+# (textures, rig) or take minutes and gigabytes of memory (build), so each is asked for by name, one per
+# run. A run that asks for one of them does none of the STEPS unless STEPS is given too: changing a face or
+# a body after its textures and rig have come back would throw them away.
+# 'face' is NOT among them: on Jacob's PC (5.9, 2026-12-20) set_face_model_coefficients brought the whole
+# editor down ("Autorigger: failure to set state parameters ... Deserialize from vector failed", then an
+# access violation in MetaHumanCoreTechLib), which no script can catch. It runs only when STEPS names it,
+# on a saved project, by someone ready to restart the editor. Until then a person's face is the base
+# preset's own, and the three differ by preset, body, make-up, hair and clothes.
+# 'colour' alone sets the hair and cloth colours again on what is already worn (a BUILD run does it too).
+STEPS = globals().get('STEPS', () if (REQUEST_TEXTURES or REQUEST_RIG or BUILD) else ('base', 'body', 'makeup', 'hair', 'clothes'))
+FORCE = globals().get('FORCE', False)       # redo the face and body even if this recipe was already applied (removes the rig)
