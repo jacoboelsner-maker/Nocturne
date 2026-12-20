@@ -77,7 +77,7 @@ Every spoken line in Nocturne exists as text before it is spoken, whether the AI
 
 | What | How | Where |
 |---|---|---|
-| Each preset that the game offers on a PC holds 60 fps in every room there | The fly-through (`tests\perf_flythrough.py`) once per preset, numbers in the nightly report | add a "presets" loop to the nightly when the presets exist |
+| Each preset that the game offers on a PC holds 60 fps in every room there | `tools\perf.cmd`: every room view under every preset | built (`docs/PERF_BUDGET.md`); not yet run in the real editor |
 | Auto picks a preset that holds 60 fps | Run Auto, then the fly-through | nightly |
 | Settings survive a restart | Set every option, restart Play, read them back | new in-editor test |
 | Nothing overlaps at the largest text size | Screenshot each screen at "largest", check by eye once, then compare automatically | new in-editor test |

@@ -43,7 +43,7 @@ The exit code is 0 when everything passed, 1 when something failed, 2 when nothi
 tools\perf.cmd
 ```
 
-About 4 minutes, through the open editor: every room view under every graphics preset, as one table in `reports\perf\latest.md`. Use it after a room is built or relit. It follows the same editor rules as the nightly (below), changes graphics settings while it runs and puts them back. What the numbers are held against is in `docs/PERF_BUDGET.md`.
+About 4 minutes, through the open editor: every room view under every graphics preset, as one table in `reports\perf\latest.md`. Use it after a room is built or relit. It follows the same editor rules as the nightly (below), changes graphics settings while it runs and is written to put them back (unproven until its first real run). What the numbers are held against is in `docs/PERF_BUDGET.md`.
 
 ### Rules the script keeps
 

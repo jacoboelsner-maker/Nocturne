@@ -1,8 +1,11 @@
 {
-  "about": "What tests/perf_rooms.py measures: every view under every preset. A view is an eye position (cm; +X east, +Y south to the sea, origin the centre of the parlor floor) with pitch and yaw. Views are chosen to be each room's heaviest look, not its prettiest. 'required' names the preset that must hold the target in every view on this PC; the others are reported. Add views when a room is built; rooms that are not in the open level yet simply measure whatever is there, so list only what exists. Quality numbers are Unreal's levels: 0 Low, 1 Medium, 2 High (Lumen tuned by Epic for 60 fps), 3 Epic (Lumen tuned for 30 fps on consoles), 4 Cinematic (offline rendering; never used).",
+  "about": "What tests/perf_rooms.py measures: every view under every preset. A view is an eye position (cm; +X east, +Y south to the sea, origin the centre of the parlor floor) with pitch and yaw. Views are chosen to be each room's heaviest look, not its prettiest. 'required' names the preset that must hold the target in every view on this PC; the others are reported. Add views when a room is built; a view with no floor under it (a room not built in the open level yet) is reported as not built and left out of the verdict. Quality numbers are Unreal's levels: 0 Low, 1 Medium, 2 High (Lumen tuned by Epic for 60 fps), 3 Epic (Lumen tuned for 30 fps on consoles), 4 Cinematic (offline rendering; never used).",
   "target_fps": 60,
   "seconds_per_sample": 5,
   "settle_seconds": 2.5,
+  "preset_settle_seconds": 5,
+  "min_view_width": 1600,
+  "min_view_height": 900,
   "required": "Quality",
   "presets": [
     {"name": "Performance", "quality": 2, "screen_percentage": 67, "overrides": { "sg.GlobalIlluminationQuality": 1, "sg.ReflectionQuality": 1 }},
@@ -12,12 +15,12 @@
   ],
   "views": [
     {"room": "parlor", "name": "whole room from the hall corner", "loc": [-540, -340, 175], "rot": [-6, 35]},
-    {"room": "parlor", "name": "across the room to the three arches", "loc": [0, -330, 170], "rot": [-3, 90]},
-    {"room": "parlor", "name": "card table and candles, close", "loc": [-250, 60, 165], "rot": [-15, 20]},
+    {"room": "parlor", "name": "across the room to the three arches", "loc": [20, -330, 170], "rot": [-3, 90]},
+    {"room": "parlor", "name": "card table and candles, close", "loc": [-250, 100, 165], "rot": [-15, -100]},
     {"room": "terrace", "name": "length of the terrace to the east", "loc": [-560, 680, 170], "rot": [-3, 0]},
-    {"room": "terrace", "name": "back into the lit parlor", "loc": [200, 860, 170], "rot": [-3, -100]},
-    {"room": "lemon walk", "name": "down the walk from its head", "loc": [1480, 690, 170], "rot": [-3, 0]},
-    {"room": "lemon walk", "name": "back to the house from the far end", "loc": [3100, 690, 170], "rot": [-3, 180]},
+    {"room": "terrace", "name": "back into the lit parlor", "loc": [380, 840, 170], "rot": [-3, -100]},
+    {"room": "lemon walk", "name": "down the walk from its head", "loc": [1480, 565, 170], "rot": [-3, 0]},
+    {"room": "lemon walk", "name": "back to the house from the far end", "loc": [3040, 565, 170], "rot": [-3, 180]},
     {"room": "study", "name": "from the French doors to the desk", "loc": [1010, 340, 170], "rot": [-6, -90]}
   ]
 }

@@ -51,8 +51,10 @@ def run_script(script: str) -> str:
         slow = ARGS.fail_test == "perf-rooms"
         base = {"Performance": 140.0, "Balanced": 120.0, "Quality": 90.0, "Cinematic": 52.0}
         samples = []
+        built = [v for v in inputs["views"] if v["room"] != "study"]         # the stand-in level has no study
+        not_built = [{"room": v["room"], "view": v["name"]} for v in inputs["views"] if v["room"] == "study"]
         for p in inputs["presets"]:
-            for i, v in enumerate(inputs["views"]):
+            for i, v in enumerate(built):
                 fps = base.get(p["name"], 100.0) - i
                 if slow and p["name"] == inputs["required"] and v["room"] == "lemon walk":
                     fps = 48.0
@@ -60,7 +62,7 @@ def run_script(script: str) -> str:
                                 "one_percent_low": fps - 12, "worst_frame_ms": 19.5, "median_frame_ms": round(1000 / fps, 2), "frames": int(fps * 5)})
         req = [s for s in samples if s["preset"] == inputs["required"]]
         res = {"checks": [{"name": "%s, %s" % (s["room"], s["view"]), "ok": s["average"] >= 59.5, "detail": "stand-in"} for s in req],
-               "samples": samples, "target_fps": inputs["target_fps"], "required": inputs["required"],
+               "samples": samples, "not_built": not_built, "target_fps": inputs["target_fps"], "required": inputs["required"],
                "view": {"width": 1600, "height": 900}, "settings_restored": True}
         res["pass"] = all(c["ok"] for c in res["checks"])
         open(out_file, "w").write(json.dumps(res, indent=1))

@@ -184,13 +184,14 @@ function Run-Perf([string]$Name, [int]$Port, [string]$FailTest) {
 }
 $e = Run-Perf 'perf-good' 8770 ''
 Assert ($e.code -eq 0) "exit code 0 (got $($e.code))"
-Assert ($e.report -match '\*\*PASS\.\*\* The Quality preset holds 60 fps in all 8 views') 'the required preset passes in every view'
+Assert ($e.report -match '\*\*PASS\.\*\* The Quality preset holds an average of 60 fps in 7 of 8 views; 1 not built') 'the required preset passes, and the room that is not built is counted out, not counted as a pass'
+Assert ($e.report -match 'Not built in this level, so not measured: study') 'the unbuilt room is named'
 Assert ($e.report -match '\| lemon walk \| down the walk from its head \| 135(\.0)? \| 115(\.0)? \| 85(\.0)? \| \*\*47(\.0)?\*\* \|') 'one row per view, one column per preset, slow cells in bold'
-Assert ($e.report -match '\| Cinematic \| 48[.,]5 \|') 'the cost of each preset is averaged over the views'
+Assert ($e.report -match '\| Cinematic \| 49[.,]0 \|') 'the cost of each preset is averaged over the views'
 Write-Host ''; Write-Host '----- profile report -----'; Write-Host $e.report; Write-Host '----- end -----'
 $f = Run-Perf 'perf-slow' 8771 'perf-rooms'
 Assert ($f.code -eq 1) "exit code 1 when the required preset is slow somewhere (got $($f.code))"
-Assert ($f.report -match '\*\*FAIL\.\*\* The Quality preset is under 60 fps in 2 of 8 views') 'the report counts the slow views'
+Assert ($f.report -match '\*\*FAIL\.\*\* The Quality preset is under 60 fps in 2 of 7 views') 'the report counts the slow views'
 $env:NOCTURNE_MCP_URL = 'http://127.0.0.1:8799/mcp'
 $env:NOCTURNE_REPORTS_DIR = Join-Path $root 'reports-perf-none\nightly'
 & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $repo 'tools\build\perf_profile.ps1') -Force | Out-Null

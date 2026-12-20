@@ -19,7 +19,8 @@ seconds = float(INPUTS.get('seconds_per_sample', 5))
 settle = float(INPUTS.get('settle_seconds', 2.5))
 required = INPUTS.get('required')
 
-res = {'checks': [], 'pass': True, 'samples': [], 'target_fps': target, 'required': required}
+preset_settle = float(INPUTS.get('preset_settle_seconds', 5))
+res = {'checks': [], 'pass': True, 'samples': [], 'not_built': [], 'target_fps': target, 'required': required}
 def check(name, ok, detail=''):
     res['checks'].append({'name': name, 'ok': bool(ok), 'detail': str(detail)})
     if not ok:
@@ -62,8 +63,24 @@ try:
         except Exception as e:
             res['view'] = {'width': 0, 'height': 0, 'note': 'size not read: %s' % e}
         # remember every setting this test touches, to put it back
-        for name in GROUPS + EXTRA:
+        check('The required preset "%s" is one of the presets' % required, required in [p['name'] for p in INPUTS['presets']])
+        touched = list(GROUPS + EXTRA)
+        for preset in INPUTS['presets']:              # anything a preset names is saved too, so it is put back
+            for name in preset.get('overrides', {}):
+                if name not in touched:
+                    touched.append(name)
+        for name in touched:
             saved[name] = unreal.SystemLibrary.get_console_variable_float_value(name)
+        # a view with no floor under it belongs to a room that is not in this level yet
+        built = []
+        for view in INPUTS['views']:
+            x, y, z = view['loc']
+            hit = unreal.SystemLibrary.line_trace_single(world, unreal.Vector(x, y, z), unreal.Vector(x, y, z - 600),
+                unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, [pawn], unreal.DrawDebugTrace.NONE, True)
+            if hit is None:
+                res['not_built'].append({'room': view['room'], 'view': view['name']})
+            else:
+                built.append(view)
         res['settings_before'] = dict(saved)
         command('t.MaxFPS 0')            # no frame-rate cap while measuring
 
@@ -74,8 +91,8 @@ try:
                 if name not in GROUPS:
                     command('%s %s' % (name, value))
             command('r.ScreenPercentage %d' % int(preset['screen_percentage']))
-            await asyncio.sleep(2.0)     # let the new quality level take hold
-            for view in INPUTS['views']:
+            await asyncio.sleep(preset_settle)     # textures, shadows and Lumen need time after a change of level
+            for view in built:
                 pc.set_control_rotation(unreal.Rotator(roll=0, pitch=view['rot'][0], yaw=view['rot'][1]))
                 pawn.set_actor_location(unreal.Vector(*view['loc']) - eye, False, True)
                 pawn.get_movement_component().set_editor_property('velocity', unreal.Vector(0, 0, 0))
@@ -93,9 +110,10 @@ try:
                     s.update({'preset': preset['name'], 'room': view['room'], 'view': view['name']})
                     res['samples'].append(s)
 
-        check('Every view was measured under every preset',
-              len(res['samples']) == len(INPUTS['presets']) * len(INPUTS['views']),
-              '%d of %d' % (len(res['samples']), len(INPUTS['presets']) * len(INPUTS['views'])))
+        check('At least one view is in this level', len(built) > 0, '%d not built' % len(res['not_built']))
+        check('Every built view was measured under every preset',
+              len(res['samples']) == len(INPUTS['presets']) * len(built),
+              '%d of %d' % (len(res['samples']), len(INPUTS['presets']) * len(built)))
         for s in res['samples']:
             if s['preset'] == required:
                 check('%s, %s: %s holds %d fps' % (s['room'], s['view'], required, target), s['average'] >= target - 0.5,
@@ -110,13 +128,30 @@ except Exception as e:
     import traceback
     check('Test ran without errors', False, traceback.format_exc()[-400:])
 finally:
-    try:
-        for name, value in saved.items():
-            command('%s %s' % (name, ('%d' % value) if float(value).is_integer() else value))
-        res['settings_restored'] = bool(saved)
-    except Exception as e:
-        res['settings_restored'] = False
-        check('Graphics settings were put back', False, e)
+    # Put every setting back, one at a time, and read each back to be sure. If the game was ended
+    # part-way its world is gone, so fall back to the editor's own world for the commands.
+    wrong = []
+    for name, value in saved.items():
+        text = '%s %s' % (name, ('%d' % value) if float(value).is_integer() else value)
+        for get_world in (lambda: world, lambda: ues.get_game_world(), lambda: ues.get_editor_world()):
+            try:
+                w = get_world()
+                if w is None:
+                    continue
+                unreal.SystemLibrary.execute_console_command(w, text)
+                if abs(unreal.SystemLibrary.get_console_variable_float_value(name) - value) < 0.001:
+                    break
+            except Exception:
+                pass
+        try:
+            now = unreal.SystemLibrary.get_console_variable_float_value(name)
+            if abs(now - value) >= 0.001:
+                wrong.append('%s is %s, was %s' % (name, now, value))
+        except Exception as e:
+            wrong.append('%s could not be read back: %s' % (name, e))
+    res['settings_restored'] = bool(saved) and not wrong
+    if saved:
+        check('Graphics settings were put back', not wrong, '; '.join(wrong))
     if les.is_in_play_in_editor():
         les.editor_request_end_play()
 if OUT_FILE:
