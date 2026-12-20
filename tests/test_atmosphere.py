@@ -464,6 +464,19 @@ class WhatIsSent(unittest.TestCase):
         self.assertTrue(got)
         self.assertEqual({g.rsplit("_", 1)[0] for g in got}, {"NIGHT_SPOT_SETTLE"})          # dead calm, the ice melted, the cicadas asleep
 
+    def test_a_missing_or_damaged_data_file_never_stops_the_clock(self):
+        keep_data, keep_path = air._DATA, air.DATA
+        try:
+            for bad in ("", "{", '{"curves": {}}'):
+                with tempfile.TemporaryDirectory() as tmp:
+                    air._DATA, air.DATA = None, Path(tmp) / "atmosphere.json"
+                    if bad:
+                        air.DATA.write_text(bad, encoding="utf-8")
+                    self.assertEqual(air.Memory(seed=1).due(GameState()), [])
+        finally:
+            air._DATA, air.DATA = keep_data, keep_path
+        self.assertTrue(air.Memory(seed=1).due(GameState()))
+
     def test_no_field_can_break_the_line(self):
         for m in (0, 133, 300, 420):
             for row in air.rows(m):

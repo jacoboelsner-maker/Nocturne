@@ -237,7 +237,15 @@ class Memory:
         self.now = now
 
     def due(self, state, walking: bool = True, fresh: bool = False) -> list[tuple]:
-        """The rows the game should apply now. Nothing once the case is closed: the dawn has the light."""
+        """The rows the game should apply now. Nothing once the case is closed: the dawn has the light.
+        If the data file is missing or damaged there is nothing to send and the night goes on as built:
+        the clock's own answer must never fail for want of a colour."""
+        try:
+            return self._due(state, walking, fresh)
+        except (OSError, ValueError, KeyError, TypeError, IndexError, ZeroDivisionError):
+            return []
+
+    def _due(self, state, walking: bool, fresh: bool) -> list[tuple]:
         if state.case_closed:
             return []
         if fresh:

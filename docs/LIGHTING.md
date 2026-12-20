@@ -21,6 +21,10 @@ The moon's direction does work in three places: it rakes through the study's Fre
 the desk, it throws the lemon trees' shadows across the walk, and it lays a path on the sea south
 of the terrace. Do not change it for one room without checking the others.
 
+## Through the night
+
+Everything in this file is the villa at 23:10. From there the hour moves the moon, burns the candles down, and lays two grades over the global one (the small hours, and the grey before dawn); the lamps and every exposure stay as they are here. The values, the reasons and the PC's checks are in `docs/NIGHT_LIGHT.md` (D42), the numbers in `data/night/atmosphere.json`. If the moon, a candle light or a candle is retuned here, change the data's `built` values and first points too: `tests/test_atmosphere.py` fails until the two agree.
+
 ## Per room
 
 Exposure is the locked bias of the room's post-process volume; higher is brighter. Darker places
