@@ -16,11 +16,18 @@
 #   REQUEST_TEXTURES, REQUEST_RIG   Epic's MetaHuman service (the editor must be signed in to MetaHuman)
 #   BUILD                           assembles the figure to BUILT_PATH (minutes, and gigabytes of memory)
 #
+# A person whose base preset is not found is left exactly as they are: no step touches them (`choose`).
+# The slow steps want ONLY, an asset that is a copy of a preset, and nothing else in the run.
+# Hair, clothes, their colours and the make-up are applied again on every run that includes those steps:
+# a piece chosen by hand in the Creator is replaced unless the step is left out of STEPS.
+#
 # The calls are those of Epic's Python reference for MetaHumanCharacterEditorSubsystem, MetaHumanCharacter,
-# MetaHumanCharacterPalette and MetaHumanInstance (read 2026-12-20). Names of presets, grooms, garments,
-# slots and parameters are not known from the cloud: they are found by the words in character_values.py.
-# The script never stops on something it cannot find. It reports what it chose, what there was to choose
-# from, and every parameter it saw, so the words can be corrected and the step run again.
+# MetaHumanCharacterPalette and MetaHumanInstance, and of the example scripts Epic ships in
+# Engine/Plugins/MetaHuman/MetaHumanCharacter/Content/Python/examples (read 2026-12-20). Grooms and
+# parameters are not known from the cloud: they are found by the words in character_values.py.
+# The script does not stop on something it cannot find or that the engine refuses. It reports what it
+# chose, what there was to choose from, and every parameter it saw, so the words can be corrected and the
+# step run again.
 import json
 import random
 
@@ -102,8 +109,8 @@ def fits(name, words):
     return any(w in low(name) for w in words)
 
 
-def best(names, want, avoid):
-    # The name carrying the earliest word of `want`, and none of `avoid`. None if no name fits.
+def ranked(names, want, avoid):
+    # The names carrying a word of `want` and none of `avoid`, the earliest word first.
     scored = []
     for n in names:
         short = low(n).split('/')[-1].split('.')[0]
@@ -112,7 +119,7 @@ def best(names, want, avoid):
         hits = [i for i, w in enumerate(want) if w in short]
         if hits:
             scored.append((hits[0], len(short), n))
-    return sorted(scored)[0][2] if scored else None
+    return [n for _, _, n in sorted(scored)]
 
 
 # ---------- what is installed ----------
@@ -127,9 +134,20 @@ def assets_of(*classes):
     return sorted(out)
 
 
+def listed(folders):
+    # The asset registry may not have read a plugin's optional folders: ask for them by path as well.
+    out = []
+    for d in folders:
+        try:
+            out += [str(p).split('.')[0] for p in eal.list_assets(d, True, False)]
+        except Exception:
+            pass
+    return out
+
+
 # Presets are the MetaHuman Characters that are not ours. Wardrobe items are grooms and garments alike.
-PRESETS = [p for p in assets_of('MetaHumanCharacter') if not p.startswith(CHAR_PATH + '/')]
-WARDROBE = assets_of('MetaHumanWardrobeItem')
+PRESETS = sorted(set([p for p in assets_of('MetaHumanCharacter') if not p.startswith(CHAR_PATH + '/')] + listed(PRESET_DIRS)))
+WARDROBE = sorted(set(assets_of('MetaHumanWardrobeItem') + [p for p in listed(WARDROBE_DIRS) if p.split('/')[-1].startswith('WI_')]))
 rep['available']['presets'] = [p.split('/')[-1] for p in PRESETS]
 rep['available']['wardrobe_items'] = WARDROBE
 
@@ -156,13 +174,21 @@ def tag(asset, key, val=None):
         if val is None:
             return str(eal.get_metadata_tag(asset, key) or '')
         eal.set_metadata_tag(asset, key, val)
-    except Exception:
-        pass
+        if str(eal.get_metadata_tag(asset, key) or '') != val:
+            raise Exception('not kept')
+    except Exception as e:
+        if val is not None:
+            rep['warnings'].append('the note %s could not be written on the asset (%s): a second run will not know this step was done. Do not run it twice' % (key, str(e)[:40]))
     return ''
 
 
 def editing(ch, label):
-    return sub is not None and call(label + ' open for editing', lambda: sub.try_add_object_to_edit(ch))[0]
+    if sub is None:
+        return False
+    ok, got = call(label + ' open for editing', lambda: sub.try_add_object_to_edit(ch))
+    if ok and got is False:
+        rep['warnings'].append('%s: could not be opened for editing. Is it open in the Creator? Close that window and run again' % label)
+    return ok and got is not False
 
 
 def done_editing(ch, label):
@@ -171,49 +197,47 @@ def done_editing(ch, label):
 
 # ---------- base: the person starts as a copy of a preset ----------
 def character(name):
+    # Returns the person's asset, or None when nothing may be done to them in this run.
     folder = '%s/%s' % (CHAR_PATH, name)
     path = '%s/MHC_%s' % (folder, name)
     have = eal.does_asset_exist(path)
     based = tag(unreal.load_asset(path), 'NocturneBase') if have else ''
-    if 'base' in STEPS and not based and CREATE_ASSETS:
-        src = next((p for p in (preset(n) for n in FACE[name]['base']) if p), None)
-        if src is None:
-            rep['choose'].append('%s: none of the presets %s is installed. Put the name of a %s from available.presets first in FACE[%r][\'base\'] and run again'
-                                 % (name, FACE[name]['base'], FACE[name]['sex'], name))
-        else:
-            if have:
-                # The asset made on 2026-12-20 has the Creator's default face. It is kept, under another name.
-                spare = path + '_Blank'
-                if eal.does_asset_exist(spare) or not call(name + ' keep the old asset', lambda: eal.rename_asset(path, spare))[0]:
-                    rep['warnings'].append('%s: the old asset could not be set aside as %s; it was left as it is and not rebased' % (name, spare))
-                    rep['found'].append(path)
-                    return unreal.load_asset(path)
-            ok, a = call(name + ' copy of preset', lambda: eal.duplicate_asset(src, path))
-            if ok and a is not None:
-                a = unreal.load_asset(path) or a
-                tag(a, 'NocturneBase', src.split('/')[-1])
-                rep['made'].append(path)
-                rep['based'][name] = src.split('/')[-1]
-                return a
-            rep['warnings'].append('%s: the preset %s could not be copied' % (name, src))
-    if have:
+    wanted = next((p for p in (preset(n) for n in FACE[name]['base']) if p), None)
+    if based:
         rep['found'].append(path)
-        if based:
-            rep['based'][name] = based
+        rep['based'][name] = based
+        if wanted and wanted.split('/')[-1] != based:
+            rep['warnings'].append('%s is a copy of %s; FACE now names %s first. To start again from %s, rename or delete MHC_%s by hand and run the base step'
+                                   % (name, based, wanted.split('/')[-1], wanted.split('/')[-1], name))
         return unreal.load_asset(path)
+    if 'base' not in STEPS:
+        if have:
+            rep['found'].append(path)
+            return unreal.load_asset(path)
+        rep['choose'].append('%s: there is no MHC_%s yet. Run the base step first' % (name, name))
+        return None
+    if wanted is None:
+        rep['choose'].append('%s: none of the presets %s is installed. Put the name of a %s from available.presets first in FACE[%r][\'base\'] and run again. Nothing was done to %s'
+                             % (name, FACE[name]['base'], FACE[name]['sex'], name, name))
+        return None
     if not CREATE_ASSETS:
         return None
-    # No preset to copy: an empty MetaHuman Character, as before. It has the Creator's default face.
-    cls = getattr(unreal, 'MetaHumanCharacter', None)
-    fac = next((getattr(unreal, n) for n in ('MetaHumanCharacterFactoryNew', 'MetaHumanCharacterFactory') if getattr(unreal, n, None)), None)
-    if cls is None or fac is None:
-        rep['by_hand'].append('%s: create the MetaHuman Character asset by hand (class or factory not offered to Python)' % path)
-        return None
-    ok, a = call(path, lambda: unreal.AssetToolsHelpers.get_asset_tools().create_asset('MHC_%s' % name, folder, cls, fac()))
+    if have:
+        # The asset made on 2026-12-20 has the Creator's default face. It is kept, under another name.
+        spare = path + '_Blank'
+        moved = not eal.does_asset_exist(spare) and call(name + ' keep the old asset', lambda: eal.rename_asset(path, spare)) == (True, True)
+        if not moved or eal.does_asset_exist(path):
+            rep['choose'].append('%s: the old MHC_%s could not be set aside as MHC_%s_Blank (it may exist already, or a redirector was left). Move it by hand and run again. Nothing was done to %s'
+                                 % (name, name, name, name))
+            return None
+    ok, a = call(name + ' copy of preset', lambda: eal.duplicate_asset(wanted, path))
+    a = unreal.load_asset(path) if ok and eal.does_asset_exist(path) else None
     if a is None:
-        rep['by_hand'].append('%s: create the MetaHuman Character asset by hand' % path)
+        rep['choose'].append('%s: the preset %s could not be copied to %s. Nothing else was done to %s' % (name, wanted, path, name))
         return None
+    tag(a, 'NocturneBase', wanted.split('/')[-1])
     rep['made'].append(path)
+    rep['based'][name] = wanted.split('/')[-1]
     return a
 
 
@@ -234,16 +258,14 @@ def face(name, ch):
     if tag(ch, 'NocturneFace') == sig and not FORCE:
         rep['face'][name] = 'already applied'
         return
+    # The face is always worked out from the base preset's own numbers, never from the person's current
+    # face: varying a varied face again would drift, and an asset that is not a copy of a preset is not ours
+    # to change.
     src = preset(base) if base else None
     start = coefficients(src, name + ' base preset') if src else None
     if start is None:
-        ok, start = call(name + ' face model', lambda: [float(x) for x in sub.get_face_model_coefficients(ch)])
-        if not start:
-            rep['face'][name] = 'not changed: the face model could not be read'
-            return
-        if tag(ch, 'NocturneFace'):
-            rep['face'][name] = 'not changed: its base preset is gone, and varying a varied face again would drift'
-            return
+        rep['face'][name] = 'not changed: %s' % ('not a copy of a preset' if not base else 'the face model of its base preset %s could not be read' % base)
+        return
     new, spread, used, share = list(start), [0.0] * len(start), [], 0.0
     for other, w in recipe['blend']:
         p = preset(other)
@@ -261,7 +283,8 @@ def face(name, ch):
     rnd = random.Random(recipe['seed'])
     for i in range(len(new)):
         new[i] += recipe['vary'] * rnd.gauss(0.0, 1.0) * (spread[i] or abs(start[i]) or 1.0)
-    # A rig belongs to the face it was made for: remove it before the face moves.
+    # A rig belongs to the face it was made for: it goes before the face moves (the Creator does not let a
+    # rigged face be changed).
     call(name + ' remove the old face rig', lambda: sub.remove_face_rig(ch))
     ok = call(name + ' set face model', lambda: sub.set_face_model_coefficients(ch, new))[0] and \
         call(name + ' commit face', lambda: sub.commit_face_state(ch))[0]
@@ -270,7 +293,7 @@ def face(name, ch):
         rep['face'][name] = {'base': base, 'toward': used, 'share': round(share, 2), 'numbers': len(new),
                              'then': 'textures and the face rig must be asked for again (REQUEST_TEXTURES, then REQUEST_RIG)'}
     else:
-        rep['face'][name] = 'not changed'
+        rep['face'][name] = 'not changed, but its face rig was removed: ask for the rig again before a build'
 
 
 # ---------- body ----------
@@ -292,26 +315,29 @@ def body(name, ch):
     if not ok or not cons:
         rep['body'][name] = 'no measurements offered'
         return
-    names, put = [], {}
+    byname = {}
     for c in cons:
-        n = str(c.get_editor_property('name'))
-        names.append(n)
+        try:
+            byname[str(c.get_editor_property('name'))] = c
+        except Exception:
+            pass
+    names, put, chosen = sorted(byname), {}, {}
+    # Height is the measurement called Height and no other ("Shoulder Height" is not it). Each other word
+    # goes to one measurement: the shortest name that has it.
+    tall = next((n for n in names if low(n) == 'height'), None)
+    if tall and want.get('height'):
+        chosen[tall] = ('cm', float(want['height']))
+    for word, share in want.get('shape', {}).items():
+        n = next(iter(sorted((n for n in names if word in low(n) and n not in chosen), key=len)), None)
+        if n:
+            chosen[n] = ('share', share)
+    for n, (kind, v) in chosen.items():
+        c = byname[n]
         try:
             lo, hi = float(c.get_editor_property('min_measurement')), float(c.get_editor_property('max_measurement'))
-        except Exception:
-            lo, hi = None, None
-        target = None
-        if 'height' in low(n) and want.get('height'):
-            target = float(want['height'])
-            if lo is not None and hi is not None and hi > lo:
-                target = min(max(target, lo), hi)
-        else:
-            word = next((w for w in want.get('shape', {}) if w in low(n)), None)
-            if word and lo is not None and hi is not None and hi > lo:
-                target = lo + want['shape'][word] * (hi - lo)
-        if target is None:
-            continue
-        try:
+            if kind == 'share' and not hi > lo:
+                continue
+            target = lo + v * (hi - lo) if kind == 'share' else (min(max(v, lo), hi) if hi > lo else v)
             c.set_editor_property('target_measurement', target)
             c.set_editor_property('is_active', True)
             put[n] = round(target, 1)
@@ -341,9 +367,9 @@ def settings(name, ch, table):
         if key in COMMIT and sub is not None:
             if call('%s commit %s' % (name, key), lambda: getattr(sub, COMMIT[key])(ch, struct))[0]:
                 rep['applied'].extend(inner)
-            else:
-                rep['missed'].append({'name': '%s.%s' % (name, key), 'error': 'the commit was refused', 'lost': inner})
-        else:
+                continue
+        if True:
+            # Epic's make-up example writes the struct straight onto the asset.
             try:
                 ch.set_editor_property(key, struct)
                 rep['applied'].extend(inner)
@@ -380,10 +406,26 @@ def wear(name, coll, inst, slot, item_path, into):
         if not ok or key is None:
             into.setdefault('refused', []).append('%s in %s' % (item_path.split('/')[-1], slot))
             return False
-    if call('%s wear %s' % (name, item_path.split('/')[-1]), lambda: inst.set_single_slot_selection(unreal.Name(slot), key))[0]:
+    def select():
+        try:
+            inst.set_single_slot_selection(unreal.Name(slot), key)
+        except Exception:
+            # Epic's examples add the selection this way.
+            if not inst.try_add_slot_selection(unreal.MetaHumanPipelineSlotSelection(slot_name=slot, selected_item=key)):
+                raise Exception('the selection was refused')
+    if call('%s wear %s' % (name, item_path.split('/')[-1]), select)[0]:
         into.setdefault('worn', {})[slot] = item_path.split('/')[-1]
         return True
     return False
+
+
+def slot_for(slots, words, taken=()):
+    # The slot whose name has the earliest of the words. The order the engine lists its slots in does not matter.
+    for w in words:
+        s = next((s for s in slots if w in low(s) and s not in taken), None)
+        if s:
+            return s
+    return None
 
 
 def hair(name, ch):
@@ -395,14 +437,16 @@ def hair(name, ch):
     for s in slots:
         if fits(s, CLEAR_SLOTS):
             # Nobody has a beard or a moustache (D33). An unset key clears the slot.
-            call('%s clear %s' % (name, s), lambda: inst.set_single_slot_selection(unreal.Name(s), unreal.MetaHumanPaletteItemKey()))
-            out.setdefault('cleared', []).append(s)
+            if call('%s clear %s' % (name, s), lambda: inst.set_single_slot_selection(unreal.Name(s), unreal.MetaHumanPaletteItemKey()))[0]:
+                out.setdefault('cleared', []).append(s)
+    if not out.get('cleared'):
+        rep['warnings'].append('%s: no beard or moustache slot was cleared (slots: %s). Check by eye that the face is bare (D33)' % (name, slots))
     slot = next((s for s in slots if fits(s, HAIR_SLOT) and not fits(s, NOT_HEAD_HAIR)), None)
     grooms = [p for p in WARDROBE if fits(p, ('hair', 'groom')) and not fits(p.split('/')[-1], NOT_HEAD_HAIR)]
-    pick = best(grooms, HAIR[name]['want'], HAIR[name]['avoid'])
-    if slot is None or pick is None or not wear(name, coll, inst, slot, pick, out):
-        out['kept'] = 'the preset\'s own hair (%s)' % ('no hair slot among %s' % slots if slot is None else 'no groom fits; see available.hair')
-        rep['available']['hair'] = [p.split('/')[-1] for p in grooms]
+    rep['available']['hair'] = [p.split('/')[-1] for p in grooms]
+    picks = ranked(grooms, HAIR[name]['want'], HAIR[name]['avoid'])
+    if slot is None or not any(wear(name, coll, inst, slot, p, out) for p in picks):
+        out['kept'] = 'the preset\'s own hair (%s)' % ('no hair slot among %s' % slots if slot is None else 'no groom fits or was accepted; see available.hair')
 
 
 def clothes(name, ch):
@@ -415,14 +459,25 @@ def clothes(name, ch):
     rep['available']['garments'] = [p.split('/')[-1] for p in garments]
     taken = set()
     for row in CLOTHES[name]:
-        slot = next((s for s in slots if fits(s, row['slot']) and not fits(s, HAIRISH_SLOTS) and s not in taken), None)
+        slot = slot_for([s for s in slots if not fits(s, HAIRISH_SLOTS)], row['slot'], taken)
         if slot is None:
             out.setdefault('no_slot', []).append('/'.join(row['want'][:3]))
             continue
         taken.add(slot)
-        pick = best(garments, row['want'], row['avoid'])
-        if pick is None or not wear(name, coll, inst, slot, pick, out):
+        # The next best is tried when the engine refuses one (a piece made for another slot, say).
+        if not any(wear(name, coll, inst, slot, p, out) for p in ranked(garments, row['want'], row['avoid'])):
             out.setdefault('kept', []).append('%s: what the preset wears' % slot)
+
+
+def kind_of(p):
+    # A getter for the wrong kind returns None, or raises: either way it is not that kind.
+    for kind in ('color', 'float', 'bool'):
+        try:
+            if getattr(p, 'get_' + kind)() is not None:
+                return kind
+        except Exception:
+            pass
+    return 'other'
 
 
 def colour(name, ch):
@@ -446,21 +501,27 @@ def colour(name, ch):
         rules = HAIR[name]['set'] if hairish else CLOTH_SET[name]
         ok, params = call('%s parameters of %s' % (name, shown or slot), lambda: list(inst.get_instance_parameters(path)))
         for p in (params or []):
-            pname = str(p.get_editor_property('name'))
-            kind = 'color' if p.get_color() is not None else 'float' if p.get_float() is not None else 'bool' if p.get_bool() is not None else 'other'
-            row = {'kind': kind}
-            for words, val in rules:
-                if not fits(pname, words):
-                    continue
-                if kind == 'color' and isinstance(val, str):
-                    row['set'] = val if p.set_color(hexcol(val)) else 'refused'
-                elif kind == 'float' and isinstance(val, (int, float)) and not isinstance(val, bool):
-                    row['set'] = val if p.set_float(float(val)) else 'refused'
-                elif kind == 'bool' and isinstance(val, bool):
-                    row['set'] = val if p.set_bool(val) else 'refused'
-                else:
-                    continue                    # the words fit but the kind does not: try the next row
-                break
+            try:
+                pname = str(p.get_editor_property('name'))
+            except Exception:
+                continue
+            row = {'kind': kind_of(p)}
+            try:
+                for words, val in rules:
+                    # The slot's name counts too: a trouser slot's plain "Color" is the trousers'.
+                    if not fits((slot + ' ' + pname) if not hairish else pname, words):
+                        continue
+                    if row['kind'] == 'color' and isinstance(val, str):
+                        row['set'] = val if p.set_color(hexcol(val)) else 'refused'
+                    elif row['kind'] == 'float' and isinstance(val, (int, float)) and not isinstance(val, bool):
+                        row['set'] = val if p.set_float(float(val)) else 'refused'
+                    elif row['kind'] == 'bool' and isinstance(val, bool):
+                        row['set'] = val if p.set_bool(val) else 'refused'
+                    else:
+                        continue                    # the words fit but the kind does not: try the next row
+                    break
+            except Exception as e:
+                row['error'] = str(e)[:80]
             seen.setdefault('%s: %s' % (slot, shown), {})[pname] = row
 
 
@@ -469,7 +530,8 @@ def cloud_and_build(name, who, ch):
     if REQUEST_TEXTURES:
         def textures():
             p = unreal.MetaHumanCharacterTextureRequestParams()
-            p.set_editor_property('blocking', True)
+            p.set_editor_property('blocking', True)             # Epic's example: required for running in batch
+            p.set_editor_property('report_progress', False)
             sub.request_texture_sources(ch, p)
         if call(name + ' textures', textures)[0]:
             rep['cloud'].append(name + ': textures')
@@ -481,65 +543,99 @@ def cloud_and_build(name, who, ch):
                 raise Exception('MetaHumanRigType has none of %s' % (RIG_NAMES[who['rig']],))
             p.set_editor_property('rig_type', kind)
             p.set_editor_property('blocking', True)
+            p.set_editor_property('report_progress', False)
             sub.request_auto_rigging(ch, p)
         if call(name + ' rig', rig)[0]:
             rep['cloud'].append(name + ': rig (%s)' % who['rig'])
     if BUILD:
+        try:
+            textured = bool(ch.get_editor_property('has_high_resolution_textures'))
+        except Exception:
+            textured = None
         ready = call(name + ' ready to build', lambda: sub.can_build_meta_human(ch, True))
-        if ready[0] and ready[1] is False:
-            rep['built'][name] = 'not built: the Creator says it is not ready (textures and rig first; the reason is in the Output Log)'
+        if textured is False or (ready[0] and ready[1] is False):
+            rep['built'][name] = 'not built: %s' % ('it has no texture sources yet (REQUEST_TEXTURES, which needs Jacob\'s yes to the download)' if textured is False
+                                                    else 'the Creator says it is not ready (textures and rig first; the reason is in the Output Log)')
             return
 
         def build():
             p = unreal.MetaHumanCharacterEditorBuildParameters()
-            p.set_editor_property('absolute_build_path', BUILT_PATH)
+            p.set_editor_property('absolute_build_path', BUILT_PATH)        # a content path, as in Epic's example
+            p.set_editor_property('common_folder_path', BUILT_PATH + '/Common')
             p.set_editor_property('name_override', name)
             p.set_editor_property('pipeline_type', unreal.MetaHumanDefaultPipelineType.OPTIMIZED)
             p.set_editor_property('pipeline_quality', getattr(unreal.MetaHumanQualityLevel, who['quality']))
             sub.build_meta_human(ch, p)
         if call(name + ' build', build)[0]:
-            made = [p for p in assets_of('Blueprint') if p.startswith(BUILT_PATH + '/') and ('/%s/' % name in p or p.endswith('_' + name))]
+            # The build must outlive the restart that follows it.
+            call(name + ' save the build', lambda: eal.save_directory(BUILT_PATH, False, True))
+            made = [p for p in assets_of('Blueprint') if p.startswith(BUILT_PATH + '/') and ('/%s/' % name in p or p.endswith('_' + name)) and '/Common/' not in p]
             rep['built'][name] = made or 'built, but no Blueprint was found under %s: look for it and name it in place_characters.py' % BUILT_PATH
 
 
 rep['switches'] = {'STEPS': list(STEPS), 'FORCE': FORCE, 'CREATE_ASSETS': CREATE_ASSETS, 'REQUEST_TEXTURES': REQUEST_TEXTURES,
                    'REQUEST_RIG': REQUEST_RIG, 'BUILD': BUILD, 'ONLY': ONLY, 'SAVE': SAVE}
-if sum(1 for x in (REQUEST_TEXTURES, REQUEST_RIG, BUILD) if x) > 1:
+SLOW = [n for n, on in (('REQUEST_TEXTURES', REQUEST_TEXTURES), ('REQUEST_RIG', REQUEST_RIG), ('BUILD', BUILD)) if on]
+if len(SLOW) > 1:
     rep['warnings'].append('more than one slow step in one run: the texture request may not have finished when the next step starts. One step per run is safer.')
+PEOPLE = [ONLY] if ONLY else list(BUILD_PEOPLE)
+if ONLY and ONLY not in CHARACTERS:
+    rep['warnings'].append('ONLY=%r is nobody. The people are %s' % (ONLY, sorted(CHARACTERS)))
+    PEOPLE = []
+if SLOW and not ONLY:
+    rep['warnings'].append('%s wants ONLY=<name>: one person per run. Nothing was done' % ', '.join(SLOW))
+    PEOPLE = []
 
-for name, who in CHARACTERS.items():
-    if (ONLY and name != ONLY) or (not ONLY and name not in BUILD_PEOPLE):
-        continue
+
+def person(name):
+    who = CHARACTERS[name]
     ch = character(name)
-    if ch is None:
-        continue
+    if ch is None or sub is None:
+        return
     path = '%s/%s/MHC_%s' % (CHAR_PATH, name, name)
-    if sub is None:
-        continue
+    if SLOW and name not in rep['based']:
+        rep['warnings'].append('%s is not a copy of a preset (the base step has not run): no textures, rig or build were asked for' % name)
+        return
     # The Creator's subsystem wants a character registered for editing before it is changed or built.
-    opened = editing(ch, name)
-    if 'face' in STEPS:
-        face(name, ch)
-    if 'body' in STEPS:
-        body(name, ch)
-    if 'makeup' in STEPS:
-        settings(name, ch, who.get('scripted', {}))
-    if 'hair' in STEPS:
-        hair(name, ch)
-    if 'clothes' in STEPS:
-        clothes(name, ch)
-    if 'hair' in STEPS or 'clothes' in STEPS:
-        colour(name, ch)
-    if SAVE:
-        eal.save_asset(path)
-    cloud_and_build(name, who, ch)
-    if SAVE and (REQUEST_TEXTURES or REQUEST_RIG or BUILD):
-        eal.save_asset(path)
-    if opened:
+    if not editing(ch, name):
+        return
+    try:
+        if 'face' in STEPS:
+            face(name, ch)
+        if 'body' in STEPS:
+            body(name, ch)
+        if 'makeup' in STEPS:
+            settings(name, ch, who.get('scripted', {}))
+        if 'hair' in STEPS:
+            hair(name, ch)
+        if 'clothes' in STEPS:
+            clothes(name, ch)
+        if 'hair' in STEPS or 'clothes' in STEPS:
+            colour(name, ch)
+        if SAVE:
+            eal.save_asset(path)
+        if SLOW:
+            cloud_and_build(name, who, ch)
+            if SAVE:
+                eal.save_asset(path)
+    finally:
         done_editing(ch, name)
+    try:
+        rep.setdefault('state', {})[name] = {'textures': bool(ch.get_editor_property('has_high_resolution_textures'))}
+    except Exception:
+        pass
 
-# If the editor keeps Python's globals between runs, a switch turned on once would stay on. Turn them off.
-REQUEST_TEXTURES = REQUEST_RIG = BUILD = FORCE = False
-ONLY = None
+
+try:
+    for name in PEOPLE:
+        try:
+            person(name)
+        except Exception as e:
+            rep['warnings'].append('%s: stopped at an error nothing expected, and the rest of this person was skipped: %s' % (name, str(e)[:160]))
+finally:
+    # The editor may keep Python's globals between runs: a switch turned on once must not stay on, and a
+    # STEPS left behind must not empty or fill the next run.
+    for k in ('REQUEST_TEXTURES', 'REQUEST_RIG', 'BUILD', 'FORCE', 'ONLY', 'STEPS'):
+        globals().pop(k, None)
 
 json.dumps(rep)

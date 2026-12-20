@@ -46,6 +46,12 @@ MEN_WARDROBE = [
     {'slot': 'shoes', 'piece': 'MetaHuman Oxfords', 'source': 'fab_free', 'uid': LISTINGS['oxfords'], 'color': BLACK_CLOTH, 'rough': 0.25},
 ]
 
+# A preset may bring a lip, eye or blush style of its own. The men wear none, so red stays on Lucia's lips alone.
+NO_MAKEUP = {'foundation': {'apply_foundation': False},
+             'lips': {'type': 'enum:MetaHumanCharacterLipsMakeupType.NONE'},
+             'eyes': {'type': 'enum:MetaHumanCharacterEyeMakeupType.NONE'},
+             'blush': {'type': 'enum:MetaHumanCharacterBlushMakeupType.NONE'}}
+
 # ---------- the people ----------
 # `scripted` is written through MetaHuman Creator's settings structs and committed (commit_makeup_settings
 # and its sisters). The names are from Epic's Python reference for 5.9's classes; the script still reports
@@ -93,7 +99,7 @@ CHARACTERS = {
                  'grooms': ['a built-in short wavy cut with length on top', LISTINGS['nomad_wave'], LISTINGS['male_11'], LISTINGS['short_hair_02']]},
         'brows': 'thick, dark, straight',
         'facial_hair': None,
-        'scripted': {'makeup_settings': {'foundation': {'apply_foundation': False}}},
+        'scripted': {'makeup_settings': NO_MAKEUP},
         'wardrobe': [dict(MEN_WARDROBE[0], fit='one size up: the jacket fitted to m_med_nrw on his m_med_unw body, cuffs pushed back'),
                      MEN_WARDROBE[1], MEN_WARDROBE[2]],
         'neck': 'collar open, no tie',
@@ -108,7 +114,7 @@ CHARACTERS = {
                  'grooms': ['a built-in short swept-back or side-parted cut', LISTINGS['male_11'], LISTINGS['short_hair_02']]},
         'brows': 'grey, tidy',
         'facial_hair': None,
-        'scripted': {'makeup_settings': {'foundation': {'apply_foundation': False}}},
+        'scripted': {'makeup_settings': NO_MAKEUP},
         'wardrobe': [dict(MEN_WARDROBE[0], fit='exact: the jacket fitted to his own body, buttoned'), MEN_WARDROBE[1], MEN_WARDROBE[2]],
         'neck': 'black tie; a bow tie if the free mesh passes review',
     },
@@ -122,7 +128,7 @@ CHARACTERS = {
                  'grooms': ['a built-in medium swept-back cut', LISTINGS['male_11']]},
         'brows': 'not seen',
         'facial_hair': None,
-        'scripted': {'makeup_settings': {'foundation': {'apply_foundation': False}}},
+        'scripted': {'makeup_settings': NO_MAKEUP},
         'wardrobe': [dict(MEN_WARDROBE[0], fit='exact'), MEN_WARDROBE[1], MEN_WARDROBE[2]],
         'neck': 'collar open under the scarf; the red scarf is the study set\'s own piece (C05)',
     },
@@ -181,31 +187,43 @@ FIGURE_YAW = -90.0
 IDLE_SOURCE = '/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle'           # the stand-in's own idle (free, in the project)
 IDLE_SOURCE_MESH = '/Game/Characters/Mannequins/Meshes/SKM_Quinn_Simple'
 IDLE_PATH = CHAR_PATH + '/Animation/A_Suspect_Idle'                         # the name docs/ANIMATION.md step 2 asks for
+# The Creator ships animations made for the MetaHuman skeleton, and retargeters. An idle from there is first choice.
+MH_ANIM_DIRS = ('/MetaHumanCharacter/Optional/Animation/TemplateAnimations', '/MetaHumanCharacter/Animation')
+MH_RETARGET_DIR = '/MetaHumanCharacter/Animation/Retargeting'
 
 # ---------- the recipe build_characters.py follows ----------
-# Nothing below can be seen from the cloud: every name of a preset, a groom or a garment is a word to look for
-# in what this engine's MetaHuman Creator has installed, never a path. The script lists what it found, what
-# it chose and what it could not find, so a wrong word costs one more run and nothing else.
-#
-# Who is built. Arturo is under the linen sheet in the study (D23), so no figure of him is made.
+# What Jacob's PC has (its own listing, 2026-12-20, in project files characters-pc.zip): 29 presets in
+# /MetaHumanCharacter/Optional/Presets (Ada, Aera, Aoi, Asha, Bo, Bruce, Cameron, Celeste, Dominic, Etta,
+# Grace, Isaiah, Jelena, Jorge, Kelvin, Lani, Lorenzo, Mateo, Mikel, Omari, Orlando, Sook-ja, Sunita, Trey,
+# Tuya, Victor, Vivian, Walter, Zuri), about 37 head-hair items in .../Optional/Grooms/Bindings/Hair
+# (WI_Hair_<S|M|L>_<Style>), and one garment, .../Optional/Clothing/WI_DefaultGarment, in the slot "Outfits".
+# No face, groom or garment has been seen from the cloud: a preset is named here for its name alone, and
+# grooms are found by words. The script lists what it found, what it chose and what it could not find, so
+# a wrong word costs one more run and nothing else.
+PRESET_DIRS = ('/MetaHumanCharacter/Optional/Presets',)
+WARDROBE_DIRS = ('/MetaHumanCharacter/Optional/Grooms/Bindings', '/MetaHumanCharacter/Optional/Clothing')
+
+# Who is built. Arturo is under the linen sheet in the study and nothing of him is modelled (D23). His rows
+# stay below as a record of the look only; making him would need a decision first.
 BUILD_PEOPLE = ('Lucia', 'Nico', 'Enzo')
 
 # The face. `base` is the Creator preset the person starts as: a copy of it becomes MHC_<Name>, so the person
 # has that preset's skin, eyes, body, hair and clothes before anything else is done, and is never less than
 # a finished Epic character. The first name found wins. `sex` is checked by the eye, not by the script: the
-# PC session confirms each base from its thumbnail before the first run (docs/CHARACTERS.md section 1).
-# `blend` moves the face model toward other presets by the given shares, and `vary` adds a small fixed
-# variation on top, so no preset can be recognised (STYLE.md: no preset as it comes).
+# PC session confirms each base and blend from its thumbnail before the first run (docs/CHARACTERS.md
+# section 1). `blend` moves the face model toward other presets by the given shares, and `vary` adds a small
+# fixed variation on top, so no preset can be recognised (STYLE.md: no preset as it comes).
 FACE = {
-    'Lucia': {'sex': 'woman', 'base': ['Vivian', 'Irene', 'Valerie'], 'blend': [('Irene', 0.25), ('Valerie', 0.15)], 'vary': 0.05, 'seed': 1915},
-    'Nico': {'sex': 'man', 'base': ['Emanuel', 'Ettore', 'Vincent'], 'blend': [('Ettore', 0.25), ('Vincent', 0.15)], 'vary': 0.05, 'seed': 1931},
-    'Enzo': {'sex': 'man', 'base': ['Oskar', 'Wallace', 'Cooper'], 'blend': [('Wallace', 0.25), ('Cooper', 0.15)], 'vary': 0.05, 'seed': 1898},
-    'Arturo': {'sex': 'man', 'base': ['Hudson', 'Bryan'], 'blend': [], 'vary': 0.05, 'seed': 1901},
+    'Lucia': {'sex': 'woman', 'base': ['Vivian', 'Celeste', 'Grace'], 'blend': [('Celeste', 0.25), ('Grace', 0.15)], 'vary': 0.05, 'seed': 1915},
+    'Nico': {'sex': 'man', 'base': ['Lorenzo', 'Mateo', 'Orlando'], 'blend': [('Mateo', 0.25), ('Orlando', 0.15)], 'vary': 0.05, 'seed': 1931},
+    'Enzo': {'sex': 'man', 'base': ['Walter', 'Bruce', 'Victor'], 'blend': [('Bruce', 0.25), ('Victor', 0.15)], 'vary': 0.05, 'seed': 1898},
+    'Arturo': {'sex': 'man', 'base': ['Bruce', 'Walter'], 'blend': [], 'vary': 0.05, 'seed': 1901},
 }
 
-# The body. `height` in centimetres goes to the measurement whose name contains 'height'. Every other entry
-# is a word to look for in a measurement's name and where to set it between that measurement's own least
-# (0.0) and most (1.0), so no unit has to be known.
+# The body. `height` in centimetres goes to the measurement named Height. Every other entry is a word to
+# look for in a measurement's name (the shortest name that has it) and where to set it between that
+# measurement's own least (0.0) and most (1.0), so no unit has to be known. The script's own body is
+# checked against the person's height in the table above by the tests.
 BODY = {
     'Lucia': {'height': 166, 'shape': {'bust': 0.62, 'waist': 0.32, 'hip': 0.6}},
     'Nico': {'height': 174, 'shape': {'chest': 0.3, 'waist': 0.28, 'shoulder': 0.35}},
@@ -221,55 +239,60 @@ NOT_HEAD_HAIR = ('brow', 'lash', 'beard', 'mustache', 'moustache', 'stache', 'fu
 # Hair. `want`: words in a groom's name, best first; `avoid`: words that rule one out. If nothing is found the
 # preset's own hair stays and the script lists every groom there is. `set` colours whatever hair is worn:
 # each row is (words to find in a parameter's name, value); the first row that fits a parameter is used.
+# Epic's own example sets a number called "Melanin".
 HAIR = {
     'Lucia': {'want': ['chignon', 'updo', 'bun', 'twist', 'pinned', 'tied', 'slick', 'ponytail', 'pixie', 'short'],
-              'avoid': ['afro', 'braid', 'dread', 'mohawk', 'buzz', 'long', 'bob', 'fringe', 'bangs'],
-              'set': [(('melanin',), 0.88), (('redness',), 0.22), (('white', 'grey', 'gray', 'salt'), 0.0), (('roughness',), 0.25), (('dye',), False)]},
+              'avoid': ['afro', 'braid', 'dread', 'mohawk', 'buzz', 'bob', 'fringe', 'bangs', 'coil'],
+              'set': [(('melanin',), 0.88), (('redness',), 0.22), (('white', 'grey', 'gray', 'salt'), 0.0), (('roughness',), 0.25), (('dye',), False), (('dye',), 0.0)]},
     'Nico': {'want': ['wavy', 'wave', 'curl', 'quiff', 'messy', 'tousled', 'short', 'side'],
-             'avoid': ['afro', 'braid', 'dread', 'mohawk', 'buzz', 'fade', 'undercut', 'long', 'bun', 'ponytail', 'bald'],
-             'set': [(('melanin',), 0.98), (('redness',), 0.08), (('white', 'grey', 'gray', 'salt'), 0.0), (('roughness',), 0.3), (('dye',), False)]},
+             'avoid': ['afro', 'braid', 'dread', 'mohawk', 'buzz', 'fade', 'undercut', 'bun', 'ponytail', 'bald', 'coil'],
+             'set': [(('melanin',), 0.98), (('redness',), 0.08), (('white', 'grey', 'gray', 'salt'), 0.0), (('roughness',), 0.3), (('dye',), False), (('dye',), 0.0)]},
     'Enzo': {'want': ['swept', 'slick', 'back', 'side', 'part', 'comb', 'classic', 'short'],
-             'avoid': ['afro', 'braid', 'dread', 'mohawk', 'buzz', 'fade', 'undercut', 'long', 'bun', 'ponytail', 'bald', 'messy'],
-             'set': [(('melanin',), 0.08), (('redness',), 0.0), (('white', 'grey', 'gray', 'salt'), 1.0), (('roughness',), 0.4), (('dye',), False)]},
+             'avoid': ['afro', 'braid', 'dread', 'mohawk', 'buzz', 'fade', 'undercut', 'bun', 'ponytail', 'bald', 'messy', 'coil'],
+             'set': [(('melanin',), 0.08), (('redness',), 0.0), (('white', 'grey', 'gray', 'salt'), 1.0), (('roughness',), 0.4), (('dye',), False), (('dye',), 0.0)]},
     'Arturo': {'want': ['swept', 'back', 'medium'], 'avoid': ['afro', 'braid', 'dread', 'mohawk', 'buzz', 'bun', 'bald'],
-               'set': [(('melanin',), 0.2), (('redness',), 0.0), (('white', 'grey', 'gray', 'salt'), 0.85), (('dye',), False)]},
+               'set': [(('melanin',), 0.2), (('redness',), 0.0), (('white', 'grey', 'gray', 'salt'), 0.85), (('dye',), False), (('dye',), 0.0)]},
 }
 # No one has a beard or moustache (D33): a selection in such a slot is cleared.
-CLEAR_SLOTS = ('beard', 'mustache', 'moustache', 'stache')
+CLEAR_SLOTS = ('beard', 'mustache', 'moustache', 'stache', 'facial')
 
-# Clothes. One row per garment looked for: the words that find its slot, then `want` and `avoid` as for hair.
-# If nothing is found in a slot, what the preset wears there stays, and is still coloured. `CLOTH_SET` colours
-# whatever is worn, by words in each parameter's name; rows are tried in order, so the shirt, trousers and
-# shoes are named before the catch-all that makes the main cloth the jacket's white or the gown's blue.
+# Clothes. One row per garment looked for: the words that find its slot (best first), then `want` and
+# `avoid` as for hair. This PC has one garment, the Creator's default, in one slot, so the first row finds
+# it and the others find nothing, which is reported and is no fault. If nothing is found in a slot, what the
+# preset wears there stays, and is still coloured. `CLOTH_SET` colours whatever is worn, by words in the
+# slot's name and the parameter's name together (Epic's example names one "PrimaryColorShirt"); rows are
+# tried in order, so trousers and shoes are named before the catch-all that makes every other cloth the
+# jacket's white or the gown's blue.
 MEN_CLOTHES = [
-    {'slot': ('top', 'outfit', 'cloth', 'garment', 'torso', 'upper'), 'want': ['dinner', 'tux', 'suit', 'blazer', 'jacket', 'shirt', 'sweater', 'crew'],
-     'avoid': ['hood', 'tank', 'sleeveless', 'crop', 'dress', 'skirt', 'short']},
-    {'slot': ('bottom', 'leg', 'pant', 'trouser', 'lower'), 'want': ['trouser', 'slack', 'suit', 'chino', 'pant', 'jean'], 'avoid': ['short', 'skirt', 'cargo', 'ripped']},
+    {'slot': ('outfit', 'top', 'torso', 'upper', 'garment', 'cloth'), 'want': ['dinner', 'tux', 'suit', 'blazer', 'jacket', 'sweater', 'crew', 'shirt', 'garment'],
+     'avoid': ['hood', 'tank', 'sleeveless', 'crop', 'dress', 'skirt', 'short', 'tee', 'tshirt', 't_shirt', 'polo']},
+    {'slot': ('bottom', 'leg', 'pant', 'trouser', 'lower'), 'want': ['trouser', 'slack', 'chino', 'pant', 'jean'], 'avoid': ['short', 'skirt', 'cargo', 'ripped']},
     {'slot': ('shoe', 'foot', 'feet'), 'want': ['oxford', 'dress', 'loafer', 'derby', 'shoe'], 'avoid': ['sneaker', 'trainer', 'boot', 'sandal', 'flip']},
 ]
 MEN_CLOTH_SET = [
-    (('shirt', 'inner', 'under', 'collar'), SHIRT_WHITE), (('tie',), BLACK_CLOTH),
-    (('pant', 'trouser', 'bottom', 'leg', 'jean', 'belt'), BLACK_CLOTH), (('shoe', 'sole', 'lace', 'boot', 'sock'), BLACK_CLOTH),
-    (('logo', 'print', 'decal', 'graphic'), False),
-    (('color', 'colour', 'tint', 'primary', 'main', 'base', 'top', 'jacket', 'fabric'), WHITE_JACKET),
+    (('pant', 'trouser', 'bottom', 'leg', 'jean', 'belt', 'short'), BLACK_CLOTH), (('shoe', 'sole', 'lace', 'boot', 'sock', 'foot'), BLACK_CLOTH),
+    (('tie',), BLACK_CLOTH), (('logo', 'print', 'decal', 'graphic'), False),
+    (('color', 'colour', 'tint', 'shirt', 'top', 'jacket', 'fabric'), WHITE_JACKET),
 ]
+# Lucia wears the same garment as the men, there being one: all of it midnight blue, which reads as the
+# evening trouser suit Capri wore in 1962 (D52). A gown takes its place if a dress is ever installed.
 CLOTHES = {
     'Lucia': [
-        {'slot': ('top', 'outfit', 'cloth', 'garment', 'torso', 'upper', 'dress'), 'want': ['gown', 'dress', 'sheath', 'turtleneck', 'sleeveless', 'tank', 'body', 'blouse', 'top'],
-         'avoid': ['hood', 'jacket', 'suit', 'crop', 'mini', 'tee', 'tshirt', 't_shirt']},
-        {'slot': ('bottom', 'leg', 'pant', 'trouser', 'lower', 'skirt'), 'want': ['skirt', 'maxi', 'long', 'wide', 'trouser', 'slack', 'pant'], 'avoid': ['short', 'cargo', 'ripped', 'jean']},
+        {'slot': ('outfit', 'top', 'torso', 'upper', 'dress', 'garment', 'cloth'), 'want': ['gown', 'dress', 'sheath', 'turtleneck', 'sleeveless', 'blouse', 'garment'],
+         'avoid': ['hood', 'jacket', 'crop', 'mini', 'tee', 'tshirt', 't_shirt']},
+        {'slot': ('bottom', 'leg', 'pant', 'trouser', 'lower', 'skirt'), 'want': ['skirt', 'maxi', 'wide', 'trouser', 'slack', 'pant'], 'avoid': ['short', 'cargo', 'ripped', 'jean']},
         {'slot': ('shoe', 'foot', 'feet'), 'want': ['heel', 'pump', 'flat', 'ballet', 'loafer', 'shoe'], 'avoid': ['sneaker', 'trainer', 'boot', 'flip']},
     ],
     'Nico': MEN_CLOTHES, 'Enzo': MEN_CLOTHES, 'Arturo': MEN_CLOTHES,
 }
 CLOTH_SET = {
-    'Lucia': [(('shoe', 'sole', 'lace', 'boot'), '#10173A'), (('logo', 'print', 'decal', 'graphic'), False), (('rough',), 0.3),
-              (('color', 'colour', 'tint', 'primary', 'main', 'base', 'top', 'dress', 'skirt', 'fabric', 'pant', 'bottom', 'leg'), MIDNIGHT_BLUE)],
+    'Lucia': [(('shoe', 'sole', 'lace', 'boot', 'sock', 'foot'), '#10173A'), (('logo', 'print', 'decal', 'graphic'), False),
+              (('color', 'colour', 'tint', 'shirt', 'top', 'dress', 'skirt', 'fabric', 'pant', 'bottom', 'leg'), MIDNIGHT_BLUE)],
     'Nico': MEN_CLOTH_SET, 'Enzo': MEN_CLOTH_SET, 'Arturo': MEN_CLOTH_SET,
 }
 
 # The build. Where the finished figures go, and the two spellings of the rig enum seen so far (Epic's page
-# writes JOINTS_AND_BLENDSHAPES; the PC's 5.9 run on 2026-12-20 accepted JOINTS_AND_BLEND_SHAPES).
+# and example write JOINTS_AND_BLENDSHAPES; the PC's 5.9 run on 2026-12-20 accepted JOINTS_AND_BLEND_SHAPES).
 BUILT_PATH = CHAR_PATH + '/Built'
 RIG_NAMES = {'JOINTS_AND_BLEND_SHAPES': ('JOINTS_AND_BLEND_SHAPES', 'JOINTS_AND_BLENDSHAPES'), 'JOINTS_ONLY': ('JOINTS_ONLY',)}
 
@@ -279,7 +302,7 @@ CREATE_ASSETS = globals().get('CREATE_ASSETS', True)
 REQUEST_TEXTURES = globals().get('REQUEST_TEXTURES', False)
 REQUEST_RIG = globals().get('REQUEST_RIG', False)
 BUILD = globals().get('BUILD', False)
-ONLY = globals().get('ONLY', None)          # a name, to work on one person (the only way to build Arturo)
+ONLY = globals().get('ONLY', None)          # a name, to work on one person. The slow steps insist on it
 # STEPS are the steps that stay on this PC. The three switches above reach Epic's MetaHuman service
 # (textures, rig) or take minutes and gigabytes of memory (build), so each is asked for by name, one per
 # run. A run that asks for one of them does none of the STEPS unless STEPS is given too: changing a face or

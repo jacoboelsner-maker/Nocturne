@@ -1,4 +1,4 @@
-"""Dry-run checks for the people: the look and wardrobe table, and the four editor scripts.
+"""Dry-run checks for the people: the look and wardrobe table, and the five editor scripts.
 Run: python3 tests/characters/test_characters.py   (no Unreal needed)
 
 The table is checked against the case (ages, who wears which cufflinks, where red may appear). The
@@ -223,25 +223,37 @@ class Path(object):
         return {'item': self.key}[k]
 
 
-SLOTS = ['Hair', 'Eyebrows', 'Beards', 'Mustaches', 'Top Garment', 'Bottom Garment', 'Shoes']
-GROOMS = ['Hair_S_Updo', 'Hair_M_SweptBack', 'Hair_S_WavyTop', 'Hair_L_Braids', 'Hair_S_Buzz', 'Eyebrows_M_Thick', 'Beards_Full']
-GARMENTS = ['Top_CrewSweater', 'Top_Hoodie', 'Top_SleevelessTurtleneck', 'Bottom_SlimJeans', 'Bottom_Shorts', 'Shoes_Oxfords', 'Shoes_Sneakers', 'Shoes_Flats']
+# What Jacob's PC has (project files characters-pc.zip, 2026-12-20): these slots are the ones Epic's examples
+# and its hair folders name, the one garment is the Creator's default, and "PrimaryColorShirt" and "Melanin"
+# are the two parameter names Epic's examples use. The groom styles and the other parameters are invented.
+SLOTS = ['Beards', 'Eyebrows', 'Eyelashes', 'Hair', 'Mustaches', 'Outfits', 'Peachfuzz']
+GROOMS = ['Hair/WI_Hair_S_Updo', 'Hair/WI_Hair_M_SweptBack', 'Hair/WI_Hair_S_WavyTop', 'Hair/WI_Hair_L_StraightBangs', 'Hair/WI_Hair_S_Buzz',
+          'Eyebrows/WI_Eyebrows_M_Thick', 'Beards/WI_Beards_Full', 'Mustaches/WI_Mustaches_Handlebar']
+GARMENTS = ['WI_DefaultGarment']
 ITEM_PARAMS = {'Hair': [('Melanin', 0.5), ('Redness', 0.5), ('Whiteness', 0.3), ('Roughness', 0.5), ('DyeColor', '#123456'), ('UseDye', True)],
-               'Eyebrows': [('Melanin', 0.5)],
-               'Top Garment': [('PrimaryColor', '#444444'), ('ShirtColor', '#555555'), ('ShowLogo', True), ('Roughness', 0.8)],
-               'Bottom Garment': [('PantsColor', '#224488')], 'Shoes': [('ShoeColor', '#663311'), ('SoleColor', '#FFFFFF')]}
-WARDROBE_ROOT = '/MetaHumanCharacter/Optional/Wardrobe/'
+               'Eyebrows': [('Melanin', 0.5)], 'Beards': [('Melanin', 0.5)], 'Mustaches': [('Melanin', 0.5)],
+               'Outfits': [('PrimaryColorShirt', '#444444'), ('SecondaryColorShirt', '#C02020'), ('ShowLogo', True), ('Roughness', 0.8),
+                           ('PrimaryColorPants', '#224488'), ('PrimaryColorShoes', '#663311'), ('SoleColor', '#FFFFFF')]}
+GROOM_ROOT = '/MetaHumanCharacter/Optional/Grooms/Bindings/'
+CLOTHING_ROOT = '/MetaHumanCharacter/Optional/Clothing/'
 PRESET_ROOT = '/MetaHumanCharacter/Optional/Presets/'
+PC_PRESETS = ('Ada Aera Aoi Asha Bo Bruce Cameron Celeste Dominic Etta Grace Isaiah Jelena Jorge Kelvin Lani Lorenzo Mateo Mikel '
+              'Omari Orlando Sook-ja Sunita Trey Tuya Victor Vivian Walter Zuri').split()
+PRESET_WEARS = ('Hair/WI_Hair_L_StraightBangs', 'Beards/WI_Beards_Full', 'Mustaches/WI_Mustaches_Handlebar', 'WI_DefaultGarment')
+
+
+def item_path(short):
+    return (CLOTHING_ROOT if short.startswith('WI_Default') else GROOM_ROOT) + short
 
 
 def slot_of(item):
-    n = item.split('/')[-1]
-    return {'Hair': 'Hair', 'Eyebrows': 'Eyebrows', 'Beards': 'Beards', 'Top': 'Top Garment', 'Bottom': 'Bottom Garment', 'Shoes': 'Shoes'}[n.split('_')[0]]
+    return 'Outfits' if '/Clothing/' in item else item.split('/')[-2]
 
 
 class Coll(object):
-    def __init__(self, wearing):
+    def __init__(self, wearing, slots=None):
         self.keys = {}                       # item path -> Key
+        self.slots = list(slots or SLOTS)
         self.inst = Inst(self)
         for item in wearing:
             self.inst.sel[slot_of(item)] = self._key(item)
@@ -257,7 +269,7 @@ class Coll(object):
         return {'default_instance': self.inst}[k]
 
     def get_slot_names(self):
-        return list(SLOTS)
+        return list(self.slots)
 
     def get_item_keys_for_wardrobe_item(self, item):
         return [self.keys[item.path]] if item.path in self.keys else []
@@ -298,8 +310,7 @@ class Inst(object):
         return {p.name: p.value for p in self.sel[slot].params}
 
 
-def creator(world, presets=('Vivian', 'Irene', 'Valerie', 'Emanuel', 'Ettore', 'Vincent', 'Oskar', 'Wallace', 'Cooper'),
-            with_concealer=True, old_assets=(), ready=True):
+def creator(world, presets=PC_PRESETS, with_concealer=True, old_assets=(), ready=True, registry_sees_plugin=True, slots=None):
     """The stand-in `unreal`, with a MetaHuman Creator that records what is asked of it."""
     u = fu.make(world)
     made, calls, tags = {}, [], {}
@@ -313,23 +324,23 @@ def creator(world, presets=('Vivian', 'Irene', 'Valerie', 'Emanuel', 'Ettore', '
             eyes=Rec(type=None, primary_color=None, secondary_color=None, roughness=0.0, opacity=0.0, metalness=0.0),
             blush=Rec(type=None, color=None, intensity=0.0, roughness=0.0),
             lips=Rec(type=None, color=None, roughness=0.0, opacity=0.0, metalness=0.0)),
-            internal_collection=Coll([WARDROBE_ROOT + w for w in wearing]), fixed_body_type=False)
-        ch.locked.update(('internal_collection', 'fixed_body_type'))
+            internal_collection=Coll([item_path(w) for w in wearing], slots), fixed_body_type=False, has_high_resolution_textures=False)
+        ch.locked.update(('internal_collection', 'fixed_body_type', 'has_high_resolution_textures'))
         r = __import__('random').Random(seed)
         ch.__dict__.update(coeffs=[r.uniform(-1, 1) for _ in range(40)], rigged=False, textures=False, editing=False,
                            body=[Rec(name=n, min_measurement=lo, max_measurement=hi, target_measurement=(lo + hi) / 2, is_active=False)
-                                 for n, lo, hi in (('Height', 150.0, 200.0), ('Bust', 70.0, 130.0), ('Chest', 70.0, 130.0),
-                                                   ('Waist', 55.0, 120.0), ('Hips', 75.0, 130.0), ('Shoulder Width', 34.0, 56.0))])
+                                 for n, lo, hi in (('Height', 150.0, 200.0), ('Shoulder Height', 120.0, 170.0), ('Bust', 70.0, 130.0), ('Chest', 70.0, 130.0),
+                                                   ('Waist', 55.0, 120.0), ('Front Waist Length', 30.0, 50.0), ('Hips', 75.0, 130.0), ('Shoulder Width', 34.0, 56.0))])
         for c in ch.body:
             c.locked.update(('name', 'min_measurement', 'max_measurement'))
         return ch
 
     for i, n in enumerate(presets):
-        made[PRESET_ROOT + n] = new_char(100 + i, ('Hair_L_Braids', 'Beards_Full', 'Top_Hoodie', 'Bottom_Shorts', 'Shoes_Sneakers'))
+        made[PRESET_ROOT + n] = new_char(100 + i, PRESET_WEARS)
     for n in old_assets:
         made['/Game/Nocturne/Characters/%s/MHC_%s' % (n, n)] = new_char(7)
         made['/Game/Nocturne/Characters/%s/MHC_%s' % (n, n)].rigged = True
-    items = [WARDROBE_ROOT + n for n in GROOMS + GARMENTS]
+    items = [item_path(n) for n in GROOMS + GARMENTS]
 
     def data(path, cls):
         d = fu.MagicMock()
@@ -337,8 +348,10 @@ def creator(world, presets=('Vivian', 'Irene', 'Valerie', 'Emanuel', 'Ettore', '
         return d
 
     def registry():
-        return ([data(p, 'MetaHumanCharacter') for p in made] + [data(p, 'MetaHumanWardrobeItem') for p in items] +
-                [data(p, 'Blueprint') for p in sorted(world.created) if '/Built/' in p])
+        plugin = [data(p, 'MetaHumanCharacter') for p in made if p.startswith(PRESET_ROOT)] + [data(p, 'MetaHumanWardrobeItem') for p in items]
+        return ([data(p, 'MetaHumanCharacter') for p in made if not p.startswith(PRESET_ROOT)] + (plugin if registry_sees_plugin else []) +
+                [data(p, 'Blueprint') for p in sorted(world.created) if '/Built/' in p] +
+                [data(p, 'AnimSequence') for p in sorted(world.created) if '/Animation/' in p and '/MetaHumanCharacter/' in p])
 
     reg = u.AssetRegistryHelpers.get_asset_registry.return_value
     reg.get_all_assets = registry
@@ -377,6 +390,9 @@ def creator(world, presets=('Vivian', 'Irene', 'Valerie', 'Emanuel', 'Ettore', '
         return made[dst]
 
     eal.rename_asset, eal.duplicate_asset = staticmethod(rename), staticmethod(duplicate)
+    eal.list_assets = staticmethod(lambda d, recursive=True, include_folder=False:
+                                   ['%s.%s' % (q, q.split('/')[-1]) for q in list(made) + items if q.startswith(d + '/')])
+    eal.save_directory = staticmethod(lambda d, only_dirty=False, recursive=True: calls.append('saved ' + d))
     eal.set_metadata_tag = staticmethod(lambda a, k, v: tags.__setitem__((id(a), k), v))
     eal.get_metadata_tag = staticmethod(lambda a, k: tags.get((id(a), k), ''))
 
@@ -421,7 +437,7 @@ def creator(world, presets=('Vivian', 'Irene', 'Valerie', 'Emanuel', 'Ettore', '
             ch.internal_collection.inst.assembled = True
 
         def request_texture_sources(self, ch, params):
-            ch.textures = True
+            ch.fields['has_high_resolution_textures'] = True
             calls.append('textures')
 
         def request_auto_rigging(self, ch, params):
@@ -429,7 +445,7 @@ def creator(world, presets=('Vivian', 'Irene', 'Valerie', 'Emanuel', 'Ettore', '
             calls.append('rig')
 
         def can_build_meta_human(self, ch, log_error=False):
-            return ready
+            return ready and ch.fields['has_high_resolution_textures']
 
         def build_meta_human(self, ch, params):
             assert ch.editing, 'the character must be open for edit'
@@ -442,6 +458,15 @@ def creator(world, presets=('Vivian', 'Irene', 'Valerie', 'Emanuel', 'Ettore', '
     u.MetaHumanCharacterEditorSubsystem = marker
     u.get_editor_subsystem = lambda c: Sub() if c is marker else plain_sub(c)
     u.MetaHumanPaletteItemKey = Key
+
+    def enum(*members):
+        return type('Enum', (), {m: m for m in members})
+
+    # real enums: a member that is not there must not be found (the two spellings of the rig type)
+    u.MetaHumanRigType = enum('JOINTS_ONLY', 'JOINTS_AND_BLENDSHAPES')
+    u.MetaHumanCharacterLipsMakeupType = enum('NONE', 'NATURAL', 'HOLLYWOOD', 'CUPID')
+    u.MetaHumanCharacterEyeMakeupType = enum('NONE', 'THIN_LINER', 'SOFT_SMOKEY', 'FULL_THIN_LINER', 'CAT_EYE', 'PANDA_SMUDGE', 'DRAMATIC_SMUDGE', 'DOUBLE_MOD', 'CLASSIC_BAR')
+    u.MetaHumanCharacterBlushMakeupType = enum('NONE', 'ANGLED', 'APPLE', 'LOW_SWEEP', 'HIGH_CURVE')
     return u, made, calls
 
 
@@ -465,77 +490,108 @@ def test_each_suspect_starts_as_a_copy_of_a_preset_and_the_old_asset_is_kept():
     w = fu.World('none')
     u, made, calls = creator(w, old_assets=('Lucia', 'Nico', 'Enzo', 'Arturo'))
     r = run_build(w, u)
-    assert r['based'] == {'Lucia': 'Vivian', 'Nico': 'Emanuel', 'Enzo': 'Oskar'}
+    assert r['based'] == {'Lucia': 'Vivian', 'Nico': 'Lorenzo', 'Enzo': 'Walter'}, 'presets this PC has'
     for n in ('Lucia', 'Nico', 'Enzo'):
         assert '/Game/Nocturne/Characters/%s/MHC_%s_Blank' % (n, n) in made, 'nothing is deleted'
     assert '/Game/Nocturne/Characters/Arturo/MHC_Arturo_Blank' not in made, 'Arturo is under the sheet (D23): not touched'
     assert not [c for c in calls if c in ('textures', 'rig', 'build')] and r['cloud'] == [] and r['built'] == {}
     assert not r['missed'] and not r['warnings'] and not r['choose'], r
     assert r['switches']['BUILD'] is False
-    # a second run finds them, copies nothing, and does not move the faces again
+    # a second run finds them, copies nothing, and does not move the faces or bodies again
     before = {n: list(mhc(made, n).coeffs) for n in ('Lucia', 'Nico', 'Enzo')}
-    n_assets = len(made)
+    n_assets, n_body = len(made), calls.count('body')
     r2 = run_build(w, u)
     assert r2['made'] == [] and len(r2['found']) == 3 and len(made) == n_assets
-    assert all(v == 'already applied' for v in r2['face'].values())
-    assert {n: list(mhc(made, n).coeffs) for n in before} == before
+    assert all(v == 'already applied' for v in r2['face'].values()) and all(v == 'already applied' for v in r2['body'].values())
+    assert {n: list(mhc(made, n).coeffs) for n in before} == before and calls.count('body') == n_body
+
+
+def test_the_presets_and_wardrobe_are_found_even_if_the_registry_has_not_read_the_plugin():
+    w = fu.World('none')
+    u, made, calls = creator(w, registry_sees_plugin=False)
+    r = run_build(w, u, ONLY='Lucia')
+    assert r['based'] == {'Lucia': 'Vivian'} and len(r['available']['presets']) == 29
+    assert r['hair']['Lucia']['worn'] == {'Hair': 'WI_Hair_S_Updo'}
 
 
 def test_no_two_faces_are_alike_and_none_is_a_preset_as_it_comes():
-    def faces():
+    def faces(**k):
         w = fu.World('none')
         u, made, calls = creator(w)
-        run_build(w, u)
+        run_build(w, u, **k)
         return made
     made = faces()
     got = {n: mhc(made, n).coeffs for n in ('Lucia', 'Nico', 'Enzo')}
-    presets = [c.coeffs for p, c in made.items() if p.startswith(PRESET_ROOT)]
+    presets = {p.split('/')[-1]: c.coeffs for p, c in made.items() if p.startswith(PRESET_ROOT)}
+    dist = lambda a, b: sum((x - y) ** 2 for x, y in zip(a, b)) ** 0.5
     for n, c in got.items():
-        assert all(c != p for p in presets), '%s is a preset as it comes (STYLE.md section 6)' % n
-    assert got['Lucia'] != got['Nico'] != got['Enzo']
+        nearest = min(dist(c, p) for p in presets.values())
+        assert nearest > 0.3, '%s is a preset as it comes (STYLE.md section 6)' % n
+    assert got['Lucia'] != got['Nico'] and got['Nico'] != got['Enzo'] and got['Lucia'] != got['Enzo']
     # the face depends on the recipe alone
     again = faces()
     assert all(mhc(again, n).coeffs == got[n] for n in got)
     # most of the face is still the base preset: the shares toward the others and the variation are small
-    base = made[PRESET_ROOT + 'Vivian'].coeffs
-    other = made[PRESET_ROOT + 'Oskar'].coeffs
-    dist = lambda a, b: sum((x - y) ** 2 for x, y in zip(a, b)) ** 0.5
-    assert dist(got['Lucia'], base) < 0.6 * dist(got['Lucia'], other)
+    assert dist(got['Lucia'], presets['Vivian']) < 0.6 * dist(got['Lucia'], presets['Walter'])
+    # without the variation the face is exactly the stated blend
+    plain = faces(edit="FACE['Lucia']['vary'] = 0.0", ONLY='Lucia')
+    want = [v + 0.25 * (c - v) + 0.15 * (g - v) for v, c, g in zip(presets['Vivian'], presets['Celeste'], presets['Grace'])]
+    assert max(abs(a - b) for a, b in zip(mhc(plain, 'Lucia').coeffs, want)) < 1e-9
 
 
-def test_a_rig_made_for_the_old_face_is_removed_once_and_the_report_says_what_to_redo():
+def test_a_rig_is_not_thrown_away_by_a_second_run_and_a_forced_face_is_the_same_face():
     w = fu.World('none')
     u, made, calls = creator(w)
     run_build(w, u, ONLY='Nico')
+    first = list(mhc(made, 'Nico').coeffs)
     mhc(made, 'Nico').rigged = True                       # the rig comes back from Epic
-    r = run_build(w, u, ONLY='Nico')
-    assert mhc(made, 'Nico').rigged, 'a second run with the same recipe must not throw the rig away'
+    run_build(w, u, ONLY='Nico')
+    assert mhc(made, 'Nico').rigged and 'rig removed' not in calls, 'a second run with the same recipe must not throw the rig away'
     r = run_build(w, u, ONLY='Nico', FORCE=True)
-    assert not mhc(made, 'Nico').rigged and 'REQUEST_RIG' in r['face']['Nico']['then']
+    assert not mhc(made, 'Nico').rigged and calls.count('rig removed') == 1 and 'REQUEST_RIG' in r['face']['Nico']['then']
+    assert mhc(made, 'Nico').coeffs == first, 'forcing works from the base preset again: no drift'
+    # a changed recipe is worked out from the base too
+    r = run_build(w, u, edit="FACE['Nico']['blend'] = []", ONLY='Nico')
+    assert r['face']['Nico']['toward'] == [] and mhc(made, 'Nico').coeffs != first
 
 
 def test_when_no_named_preset_is_installed_the_script_asks_and_harms_nothing():
     w = fu.World('none')
     u, made, calls = creator(w, presets=('Ada', 'Bo'), old_assets=('Lucia',))
+    old = mhc(made, 'Lucia')
+    face_before, worn_before = list(old.coeffs), dict(old.internal_collection.inst.worn())
     r = run_build(w, u)
     assert len(r['choose']) == 3 and "FACE['Lucia']['base']" in r['choose'][0] and 'woman' in r['choose'][0]
     assert r['available']['presets'] == ['Ada', 'Bo'], 'the report lists what there is to choose from'
     assert '/Game/Nocturne/Characters/Lucia/MHC_Lucia_Blank' not in made and r['based'] == {}
+    assert mhc(made, 'Lucia') is old and old.rigged and old.coeffs == face_before, 'the rig Epic returned and the face are untouched'
+    assert old.internal_collection.inst.worn() == worn_before and calls == [], 'no step ran on anybody'
+    assert '/Game/Nocturne/Characters/Nico/MHC_Nico' not in made, 'and no blank character is made in place of a preset'
     # naming one is enough
     r = run_build(w, u, edit="FACE['Lucia']['base'] = ['Ada']", ONLY='Lucia')
     assert r['based'] == {'Lucia': 'Ada'} and '/Game/Nocturne/Characters/Lucia/MHC_Lucia_Blank' in made
+    # changing one's mind afterwards is said, not silently ignored
+    r = run_build(w, u, edit="FACE['Lucia']['base'] = ['Bo']", ONLY='Lucia')
+    assert r['based'] == {'Lucia': 'Ada'} and any('is a copy of Ada' in x for x in r['warnings'])
 
 
 def test_makeup_is_committed_with_its_styles_and_the_men_wear_none():
     w = fu.World('none')
     u, made, calls = creator(w)
+    for p, c in made.items():                         # a preset may come made up
+        c.fields['makeup_settings'].fields['lips'].fields.update(type='CUPID', color='#C02020')
+        c.fields['makeup_settings'].fields['foundation'].fields['apply_foundation'] = True
     r = run_build(w, u)
     lucia = mhc(made, 'Lucia').fields['makeup_settings']
-    assert lucia.fields['lips'].fields['roughness'] == 0.32 and lucia.fields['lips'].fields['type'] is not None
-    assert lucia.fields['eyes'].fields['type'] is not None and lucia.fields['blush'].fields['type'] is not None
+    assert lucia.fields['lips'].fields['roughness'] == 0.32 and lucia.fields['lips'].fields['type'] == 'HOLLYWOOD'
+    assert lucia.fields['eyes'].fields['type'] == 'CAT_EYE' and lucia.fields['blush'].fields['type'] == 'HIGH_CURVE'
     assert 'Lucia.makeup_settings.lips.color' in r['applied'] and 'Lucia.makeup_settings.lips.type' in r['applied']
     assert calls.count('makeup') == 3
-    assert mhc(made, 'Nico').fields['makeup_settings'].fields['foundation'].fields['apply_foundation'] is False
+    for n in ('Nico', 'Enzo'):
+        m = mhc(made, n).fields['makeup_settings'].fields
+        assert m['foundation'].fields['apply_foundation'] is False
+        assert m['lips'].fields['type'] == 'NONE' and m['eyes'].fields['type'] == 'NONE' and m['blush'].fields['type'] == 'NONE', \
+            'red is on Lucia\'s lips and nowhere else, whatever the preset brought'
 
 
 def test_a_property_that_cannot_be_found_is_reported_and_the_rest_goes_on():
@@ -545,6 +601,26 @@ def test_a_property_that_cannot_be_found_is_reported_and_the_rest_goes_on():
     assert [m['name'] for m in r['missed']] == ['Lucia.makeup_settings.foundation.concealer']
     assert 'intensity' in r['missed'][0]['offers'], 'the report says what the object does offer'
     assert 'Lucia.makeup_settings.lips.color' in r['applied'], 'one missing name must not stop the rest'
+    # an enum member this engine does not have is reported the same way
+    r = run_build(w, u, edit="CHARACTERS['Lucia']['scripted']['makeup_settings']['lips']['type'] = 'enum:MetaHumanCharacterLipsMakeupType.VAMP'", ONLY='Lucia')
+    assert any(m['name'] == 'Lucia.makeup_settings.lips.type' and 'VAMP' in m.get('error', '') for m in r['missed'])
+
+
+def test_the_body_is_set_by_measurements_that_mean_what_the_recipe_means():
+    w = fu.World('none')
+    u, made, calls = creator(w)
+    r = run_build(w, u)
+    body = {c.name: c for c in mhc(made, 'Lucia').body}
+    assert body['Height'].target_measurement == 166.0 and body['Height'].is_active
+    assert not body['Shoulder Height'].is_active, 'only the measurement called Height is the height'
+    assert body['Waist'].is_active and not body['Front Waist Length'].is_active, 'one measurement per word: the shortest name'
+    assert abs(body['Waist'].target_measurement - (55.0 + 0.32 * 65.0)) < 1e-6, 'a share of the measurement\'s own range'
+    assert r['body']['Lucia']['set']['Height'] == 166.0 and 'Shoulder Width' in r['body']['Lucia']['measurements']
+    for n in ('Lucia', 'Nico', 'Enzo'):
+        assert V['BODY'][n]['height'] == PEOPLE[n]['height_cm'], n
+    # a height outside what the Creator allows is held to its range
+    r = run_build(w, u, edit="BODY['Enzo']['height'] = 230", ONLY='Enzo')
+    assert r['body']['Enzo']['set']['Height'] == 200.0
 
 
 def test_hair_is_of_the_year_ears_bare_no_beards_and_coloured():
@@ -552,69 +628,144 @@ def test_hair_is_of_the_year_ears_bare_no_beards_and_coloured():
     u, made, calls = creator(w)
     r = run_build(w, u)
     worn = {n: mhc(made, n).internal_collection.inst.worn() for n in ('Lucia', 'Nico', 'Enzo')}
-    assert worn['Lucia']['Hair'] == 'Hair_S_Updo', 'both ears bare: her tell is touching an earring'
-    assert worn['Nico']['Hair'] == 'Hair_S_WavyTop' and worn['Enzo']['Hair'] == 'Hair_M_SweptBack'
-    assert all('Beards' not in x and 'Mustaches' not in x for x in worn.values()), 'nobody has a beard (D33)'
+    assert worn['Lucia']['Hair'] == 'WI_Hair_S_Updo', 'both ears bare: her tell is touching an earring'
+    assert worn['Nico']['Hair'] == 'WI_Hair_S_WavyTop' and worn['Enzo']['Hair'] == 'WI_Hair_M_SweptBack'
+    assert all('Beards' not in x and 'Mustaches' not in x for x in worn.values()), 'the presets came bearded; nobody is now (D33)'
+    assert all(sorted(r['hair'][n]['cleared']) == ['Beards', 'Mustaches'] for n in worn)
     hair = {n: mhc(made, n).internal_collection.inst.params('Hair') for n in worn}
     assert hair['Enzo']['Whiteness'] == 1.0 and hair['Enzo']['Melanin'] < 0.2, 'silver'
     assert hair['Lucia']['Whiteness'] == 0.0 and hair['Nico']['Melanin'] > 0.9
     assert all(h['UseDye'] is False and h['DyeColor'] == '#123456' for h in hair.values()), 'a colour the rules do not name is left alone'
-    assert r['parameters']['Enzo']['Hair: Hair_M_SweptBack']['Whiteness'] == {'kind': 'float', 'set': 1.0}
+    assert r['parameters']['Enzo']['Hair: WI_Hair_M_SweptBack']['Whiteness'] == {'kind': 'float', 'set': 1.0}
+    assert 'WI_Hair_S_Buzz' in r['available']['hair'] and 'WI_Beards_Full' not in r['available']['hair']
 
 
-def test_the_three_men_are_dressed_alike_in_white_and_nothing_worn_is_red():
+def test_a_groom_the_engine_refuses_is_reported_and_a_missing_beard_slot_is_said():
+    w = fu.World('none')
+    u, made, calls = creator(w, slots=['Hair', 'Outfits'])
+    orig = Coll.try_add_item_from_wardrobe_item
+    try:
+        Coll.try_add_item_from_wardrobe_item = lambda self, slot, item: None if 'SweptBack' in item.path else orig(self, slot, item)
+        r = run_build(w, u, ONLY='Enzo')
+    finally:
+        Coll.try_add_item_from_wardrobe_item = orig
+    assert r['hair']['Enzo']['refused'] == ['WI_Hair_M_SweptBack in Hair']
+    assert 'kept' in r['hair']['Enzo'] and 'worn' not in r['hair']['Enzo'], 'a buzz cut is ruled out for him: the preset\'s hair stays and the report says so'
+    assert mhc(made, 'Enzo').internal_collection.inst.worn()['Hair'] == 'WI_Hair_L_StraightBangs'
+    assert any('no beard or moustache slot was cleared' in x for x in r['warnings']), 'a clean report must not hide a beard'
+
+
+def test_the_men_are_dressed_alike_in_white_over_black_and_nothing_worn_is_red():
     w = fu.World('none')
     u, made, calls = creator(w)
-    r = run_build(w, u, ONLY='Arturo')            # he can still be made when asked for by name
     r = run_build(w, u)
-    inst = {n: mhc(made, n).internal_collection.inst for n in ('Lucia', 'Nico', 'Enzo', 'Arturo')}
-    tops = [inst[n].params('Top Garment') for n in ('Nico', 'Enzo', 'Arturo')]
-    col = lambda v: v.a if isinstance(v, fu.Simple) else v
-    assert len({repr(col(t['PrimaryColor'])) for t in tops}) == 1 and all(isinstance(t['PrimaryColor'], fu.Simple) for t in tops)
-    assert all(max(col(t['PrimaryColor'])[:3]) > 0.8 and min(col(t['PrimaryColor'])[:3]) > 0.7 for t in tops), 'one white'
-    assert all(t['ShowLogo'] is False for t in tops), 'nothing after August 1962'
-    assert {inst[n].worn()['Top Garment'] for n in ('Nico', 'Enzo', 'Arturo')} == {'Top_CrewSweater'}, 'the same garment on all three'
-    assert all(inst[n].worn()['Shoes'] == 'Shoes_Oxfords' and inst[n].worn()['Bottom Garment'] == 'Bottom_SlimJeans' for n in ('Nico', 'Enzo'))
-    assert all(max(col(inst[n].params('Bottom Garment')['PantsColor'])[:3]) < 0.02 for n in ('Nico', 'Enzo')), 'black trousers'
-    lucia = inst['Lucia']
-    assert lucia.worn()['Top Garment'] == 'Top_SleevelessTurtleneck' and lucia.worn()['Shoes'] == 'Shoes_Flats'
-    r_, g_, b_ = col(lucia.params('Top Garment')['PrimaryColor'])[:3]
-    assert b_ > 2 * r_ and b_ > g_, 'midnight blue'
+    inst = {n: mhc(made, n).internal_collection.inst for n in ('Lucia', 'Nico', 'Enzo')}
+    col = lambda v: v.a[:3]
+    assert {i.worn()['Outfits'] for i in inst.values()} == {'WI_DefaultGarment'}, 'the one garment this PC has'
+    men = [inst[n].params('Outfits') for n in ('Nico', 'Enzo')]
+    assert repr(col(men[0]['PrimaryColorShirt'])) == repr(col(men[1]['PrimaryColorShirt'])), 'one white: from a distance the men look alike'
+    for m in men:
+        assert min(col(m['PrimaryColorShirt'])) > 0.7 and min(col(m['SecondaryColorShirt'])) > 0.7, 'white, and the preset\'s red trim is gone'
+        assert max(col(m['PrimaryColorPants'])) < 0.02 and max(col(m['PrimaryColorShoes'])) < 0.02 and max(col(m['SoleColor'])) < 0.02, 'black below (D52)'
+        assert m['ShowLogo'] is False, 'nothing after August 1962'
+    lucia = inst['Lucia'].params('Outfits')
+    for k in ('PrimaryColorShirt', 'SecondaryColorShirt', 'PrimaryColorPants'):
+        r_, g_, b_ = col(lucia[k])
+        assert b_ > 2 * r_ and b_ > g_, 'midnight blue, all of it'
     for n, i in inst.items():
         for slot in i.sel:
             for name, v in i.params(slot).items():
+                if name == 'DyeColor':
+                    continue                           # switched off by UseDye
+                assert isinstance(v, fu.Simple) or not (isinstance(v, str) and v.startswith('#')), 'a cloth colour the rules missed: %s %s' % (n, name)
                 if isinstance(v, fu.Simple):
                     r_, g_, b_ = v.a[:3]
                     assert not (r_ > 0.3 and r_ > 3 * g_ and r_ > 3 * b_), 'red is on Lucia\'s lips and nowhere else: %s %s' % (n, name)
+    # the colours that are written are free of red as data too
+    for rules in list(V['CLOTH_SET'].values()) + [h['set'] for h in V['HAIR'].values()]:
+        assert not [c for c in colours(rules) if is_red(c)]
 
 
-def test_the_slow_steps_run_only_when_switched_on_and_a_build_waits_until_ready():
+def test_a_trouser_slot_s_plain_colour_is_the_trousers():
+    # an engine with separate slots and parameters all called Color: the slot's name decides
+    w = fu.World('none')
+    u, made, calls = creator(w)
+    g = {}
+    exec(compile(read('tools', 'unreal', 'character_values.py'), 'v', 'exec'), g)
+    fits = lambda name, words: any(x in name.lower() for x in words)
+    pick = lambda slot, pname: next(v for words, v in g['MEN_CLOTH_SET'] if fits(slot + ' ' + pname, words) and isinstance(v, str))
+    assert pick('Bottom Garment', 'Color') == g['BLACK_CLOTH'] and pick('Shoes', 'BaseColor') == g['BLACK_CLOTH']
+    assert pick('Top Garment', 'Color') == g['WHITE_JACKET'] and pick('Outfits', 'PrimaryColorShirt') == g['WHITE_JACKET']
+    assert pick('Outfits', 'PrimaryColorPants') == g['BLACK_CLOTH']
+    assert "fits((slot + ' ' + pname) if not hairish else pname, words)" in read('tools', 'unreal', 'build_characters.py')
+
+
+def test_the_slow_steps_want_one_named_person_and_a_build_waits_for_textures():
     w = fu.World('none')
     u, made, calls = creator(w)
     run_build(w, u, ONLY='Enzo')
     del calls[:]
-    r = run_build(w, u, ONLY='Enzo', REQUEST_TEXTURES=True, REQUEST_RIG=True, BUILD=True)
-    assert calls == ['textures', 'rig', 'build'], 'and no step that would throw a rig away rides along'
-    assert r['built'] == {'Enzo': ['/Game/Nocturne/Characters/Built/Enzo/BP_Enzo']} and len(r['cloud']) == 2
-    assert r['switches']['REQUEST_RIG'] is True and any('One step per run' in x for x in r['warnings'])
-    w = fu.World('none')
-    u, made, calls = creator(w, ready=False)
+    r = run_build(w, u, BUILD=True)
+    assert calls == [] and any('wants ONLY' in x for x in r['warnings']), 'never all three in one editor session'
+    r = run_build(w, u, ONLY='Enzzo', BUILD=True)
+    assert calls == [] and any('is nobody' in x for x in r['warnings'])
+    r = run_build(w, u, ONLY='Nico', REQUEST_RIG=True)
+    assert calls == [] and '/Game/Nocturne/Characters/Nico/MHC_Nico' not in made, 'a slow step makes no blank character'
     r = run_build(w, u, ONLY='Enzo', BUILD=True)
-    assert 'build' not in calls and 'not built' in r['built']['Enzo']
+    assert 'build' not in calls and 'no texture sources' in r['built']['Enzo'], 'what the PC met on 2026-12-20, said plainly'
+    r = run_build(w, u, ONLY='Enzo', REQUEST_TEXTURES=True, REQUEST_RIG=True, BUILD=True)
+    assert [c for c in calls if not c.startswith('saved')] == ['textures', 'rig', 'build'], 'and no step that would throw a rig away rides along'
+    assert 'saved /Game/Nocturne/Characters/Built' in calls, 'the build must outlive the restart that follows'
+    assert r['built'] == {'Enzo': ['/Game/Nocturne/Characters/Built/Enzo/BP_Enzo']} and len(r['cloud']) == 2
+    assert r['cloud'][1] == 'Enzo: rig (JOINTS_AND_BLEND_SHAPES)', 'asked for under the spelling this engine has'
+    assert r['switches']['REQUEST_RIG'] is True and any('One step per run' in x for x in r['warnings'])
+    assert r['state']['Enzo'] == {'textures': True}
+
+
+def test_switches_do_not_outlive_the_run_if_the_editor_keeps_python_s_globals():
+    import ast
+    w = fu.World('none')
+    u, made, calls = creator(w)
+    g = {'unreal': u, '__name__': 'room_script', 'ONLY': 'Enzo', 'BUILD': True, 'FORCE': True}
+    src = read('tools', 'unreal', 'character_values.py') + '\n' + read('tools', 'unreal', 'build_characters.py')
+    exec(compile(ast.parse(src), 'kept', 'exec'), g)
+    assert not [k for k in ('REQUEST_TEXTURES', 'REQUEST_RIG', 'BUILD', 'FORCE', 'ONLY', 'STEPS') if k in g]
+    exec(compile(ast.parse(src), 'kept', 'exec'), g)          # the next plain run is a plain run
+    assert g['rep']['switches']['BUILD'] is False and g['rep']['switches']['STEPS'] == ['base', 'face', 'body', 'makeup', 'hair', 'clothes']
+    assert sorted(g['rep']['based']) == ['Enzo', 'Lucia', 'Nico']
 
 
 def test_steps_can_be_run_one_at_a_time():
     w = fu.World('none')
     u, made, calls = creator(w)
     run_build(w, u, ONLY='Lucia', STEPS=('base',))
-    assert calls == [] and mhc(made, 'Lucia').internal_collection.inst.worn()['Hair'] == 'Hair_L_Braids'
+    assert calls == [] and mhc(made, 'Lucia').internal_collection.inst.worn()['Hair'] == 'WI_Hair_L_StraightBangs'
     run_build(w, u, ONLY='Lucia', STEPS=('hair',))
-    assert mhc(made, 'Lucia').internal_collection.inst.worn()['Hair'] == 'Hair_S_Updo'
-    assert mhc(made, 'Lucia').internal_collection.inst.params('Top Garment')['PrimaryColor'] == '#444444', 'the clothes step was not asked for'
+    assert mhc(made, 'Lucia').internal_collection.inst.worn()['Hair'] == 'WI_Hair_S_Updo'
+    assert mhc(made, 'Lucia').internal_collection.inst.params('Outfits')['PrimaryColorShirt'] == '#444444', 'the clothes step was not asked for'
+    r = run_build(w, u, ONLY='Nico', STEPS=('hair',))
+    assert any('Run the base step first' in x for x in r['choose']) and '/Game/Nocturne/Characters/Nico/MHC_Nico' not in made
+
+
+def test_the_no_download_trial_works_on_a_copy_and_says_what_to_do_next():
+    w = fu.World('none')
+    u, made, calls = creator(w)
+    run_build(w, u, ONLY='Lucia')
+    lucia = mhc(made, 'Lucia')
+    face, worn, n_calls = list(lucia.coeffs), dict(lucia.internal_collection.inst.worn()), len(calls)
+    r = json.loads(fu.run(w, [VALUES, T + 'try_local_build.py'], extra=dict(unreal=u, ONLY='Lucia')))
+    assert r['who'] == 'Lucia' and r['next'] and r['state']['has_high_resolution_textures'] is False
+    assert set(r) >= {'unbaked', 'override', 'geometry', 'warnings'}
+    assert mhc(made, 'Lucia') is lucia and lucia.coeffs == face and lucia.internal_collection.inst.worn() == worn
+    assert not lucia.editing and '/Game/Nocturne/Characters/Lucia/MHC_Lucia_Trial' in made, 'the person is untouched; a copy took the trial'
+    assert not [c for c in calls[n_calls:] if c in ('textures', 'rig')], 'it asks Epic for nothing'
+    assert not [p for p in w.created if '/Built/' in p], 'and writes nothing where the real figures go'
+    r = json.loads(fu.run(w, [VALUES, T + 'try_local_build.py'], extra=dict(unreal=u)))
+    assert 'set ONLY' in r['warnings'][0]
 
 
 # ---------- into the level ----------
-def parlor(world, u, built=('Lucia', 'Nico', 'Enzo')):
+def parlor(world, u, built=('Lucia', 'Nico', 'Enzo'), shipped_idle=False):
     class Mesh(object):
         def __init__(self, n):
             self.n, self.visible, self.hidden_in_game, self.props = n, True, False, {}
@@ -650,6 +801,8 @@ def parlor(world, u, built=('Lucia', 'Nico', 'Enzo')):
         world.actors.append(a)
         suspects[n] = a
     world.created.update((V['IDLE_SOURCE'], V['IDLE_SOURCE_MESH']))
+    if shipped_idle:
+        world.created.add('/MetaHumanCharacter/Optional/Animation/TemplateAnimations/AS_MetaHuman_Idle_Standing')
     for n in built:
         world.created.add('/Game/Nocturne/Characters/Built/%s/BP_%s' % (n, n))
         world.created.add('/Game/Nocturne/Characters/Built/%s/Face/BP_Part_%s' % (n, n))
@@ -664,7 +817,7 @@ def parlor(world, u, built=('Lucia', 'Nico', 'Enzo')):
 
     eas.spawn_actor_from_object = spawn
     u.IKRetargetBatchOperation.duplicate_and_retarget = lambda assets, *a: [type('D', (), {'package_name': '/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle_MetaHuman'})()]
-    u.EditorAssetLibrary.rename_asset = staticmethod(lambda a, b: world.created.add(b) or True)
+    u.EditorAssetLibrary.duplicate_asset = staticmethod(lambda a, b: world.created.add(b) or object())
     return suspects
 
 
@@ -678,7 +831,8 @@ def test_the_built_people_stand_where_the_mannequins_stood():
     suspects = parlor(w, u)
     r = run_place(w, u)
     assert sorted(r['placed']) == ['Enzo', 'Lucia', 'Nico'] and not r['kept_mannequin'] and not r['warnings'], r
-    assert r['idle'] == 'retargeted from the mannequin idle'
+    assert r['idle'] == 'retargeted from the mannequin idle' and r['saved'] is True
+    assert V['IDLE_PATH'] in w.created, 'kept in the project under the name docs/ANIMATION.md asks for'
     for n, s in suspects.items():
         fig = next(a for a in w.actors if a.label == 'MH_' + n)
         assert r['placed'][n]['figure'] == '/Game/Nocturne/Characters/Built/%s/BP_%s' % (n, n), 'the person, not a part of them'
@@ -690,13 +844,20 @@ def test_the_built_people_stand_where_the_mannequins_stood():
         assert m.visible is False and m.hidden_in_game is True
         assert s.label == 'Suspect_' + n and s.folder == 'Gameplay', 'the suspect itself is untouched'
     before = len(w.actors)
-    run_place(w, u)
+    assert run_place(w, u)['idle'] == 'found'
     assert len(w.actors) == before, 'a second run replaces, it does not add'
-    # the jewellery script finds them by these labels
+    # the jewellery script finds them by these labels, and its pieces go when the figure they are pinned to goes
     assert all('MH_' + n in V['ACTOR_LABELS'][n] for n in suspects)
+    for label in ('Lucia_Earring_L_0', 'Nico_Cufflink_L_0', 'Nico_Cufflink_L_1'):
+        j = fu.FakeActor('mesh', object(), fu.Vector(0, 0, 0), None)
+        j.label, j.folder = label, 'Characters/Jewellery'
+        w.actors.append(j)
+    run_place(w, u, ONLY='Lucia')
+    assert sorted(a.label for a in w.actors if a.folder == 'Characters/Jewellery') == ['Nico_Cufflink_L_0', 'Nico_Cufflink_L_1'], \
+        'no pearl left hanging in the air, and Nico was not asked about'
     # and it can all be taken back
     r = run_place(w, u, UNDO=True)
-    assert sorted(r['undone']) == ['Enzo', 'Lucia', 'Nico'] and len(w.actors) == 3
+    assert sorted(r['undone']) == ['Enzo', 'Lucia', 'Nico'] and len(w.actors) == 3, 'figures and jewellery both'
     assert all(s.components[0].visible and not s.components[0].hidden_in_game for s in suspects.values())
 
 
@@ -708,6 +869,44 @@ def test_a_suspect_who_is_not_built_yet_keeps_the_mannequin():
     assert list(r['placed']) == ['Lucia'] and len(r['kept_mannequin']) == 2
     assert suspects['Nico'].components[0].visible and not suspects['Lucia'].components[0].visible
     assert len([a for a in w.actors if a.label.startswith('MH_')]) == 1
+    # if her Blueprint cannot be found on a later run, she is not swapped back for a mannequin
+    w.created = {p for p in w.created if '/Built/' not in p}
+    r = run_place(w, u)
+    assert len([a for a in w.actors if a.label == 'MH_Lucia']) == 1 and not suspects['Lucia'].components[0].visible
+    assert any('already standing was kept' in x for x in r['warnings'])
+
+
+def test_an_idle_the_creator_ships_is_used_before_any_retargeting():
+    w = fu.World('none')
+    u, made, calls = creator(w)
+    parlor(w, u, shipped_idle=True)
+    u.IKRetargetBatchOperation.duplicate_and_retarget = None       # must not be needed
+    r = run_place(w, u)
+    assert r['idle'] == 'a copy of the Creator\'s own AS_MetaHuman_Idle_Standing' and not r['warnings']
+
+
+def test_placing_refuses_the_wrong_level_and_puts_the_mannequin_back_if_it_fails_half_way():
+    w = fu.World('none')
+    u, made, calls = creator(w)
+    suspects = parlor(w, u)
+    ues = u.get_editor_subsystem(u.UnrealEditorSubsystem)
+    plain = ues.get_editor_world
+    ues.get_editor_world = lambda: type('W', (), {'get_name': lambda self: 'Lvl_Study'})()
+    r = run_place(w, u)
+    assert not r['placed'] and r['saved'] is False and len(w.actors) == 3 and 'Lvl_Parlor' in r['warnings'][0]
+    type(ues).get_editor_world = lambda self: type('W', (), {'get_name': lambda self: 'Lvl_Parlor'})()
+    del ues.get_editor_world
+    eas = u.get_editor_subsystem(u.EditorActorSubsystem)
+    spawn = eas.spawn_actor_from_object
+
+    def broken(obj, loc, rot=None):
+        a = spawn(obj, loc, rot)
+        a.set_actor_enable_collision = None                 # calling it raises
+        return a
+    eas.spawn_actor_from_object = broken
+    r = run_place(w, u)
+    assert not r['placed'] and len(r['kept_mannequin']) == 3 and len(w.actors) == 3, 'no half-made figure is left'
+    assert all(s.components[0].visible for s in suspects.values())
 
 
 def person(world, name, face_bones, body_bones=('lowerarm_twist_01_l', 'lowerarm_twist_01_r', 'hand_l', 'hand_r')):

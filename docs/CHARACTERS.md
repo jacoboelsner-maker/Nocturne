@@ -1,81 +1,119 @@
 # CHARACTERS.md — the look of the four people
 
-**SPOILERS** (the cufflinks). How Lucia, Nico, Enzo and Arturo's body should look as MetaHumans, what they
-wear, and how the session with the editor makes them. Drawn from `docs/CASE.md`, `docs/VOICES.md`,
+**SPOILERS** (the cufflinks). How Lucia, Nico and Enzo should look as MetaHumans, what they wear, and how
+the session with the editor makes them. Arturo's rows are kept as a record of his look only: he is under
+the sheet and nothing of him is modelled (D23). Drawn from `docs/CASE.md`, `docs/VOICES.md`,
 `docs/STYLE.md` section 6 and `docs/CLOSEUPS.md`. The same facts as data: `tools/unreal/character_values.py`.
 
-**What is proven (2026-12-20, second pass).** On the PC: the four MetaHuman Character assets exist with
-the Creator's default face, Epic's service returned rigs for all four and textures for at least three, and
-Jacob has installed the Creator's Core Data and signed the editor in to MetaHuman. Nobody has been built or
-placed, so the game still shows mannequins. From the cloud: the scripts now follow Epic's Python reference
-for 5.9 (the real class, method and property names; section 7), and are proven only by a dry run against a
-stand-in of that reference (`tests/characters/test_characters.py`, 22 checks). Which presets, grooms and
-garments this PC has is not known from here: the scripts find them by words and report what they found.
-The Fab listings in section 4 were read by title and description only.
+**What is proven (2026-12-20, second pass).** On the PC: MetaHuman Character assets exist for the three
+suspects, the Creator's own hair and its one garment attach by script, and Jacob has installed the
+Creator's Core Data and signed the editor in to MetaHuman. **The build stops**: "The Character is missing
+textures, use Download Texture Sources" (`has_high_resolution_textures` is false for all three; an earlier
+note that textures had come back was wrong). That download from Epic waits on Jacob's yes. Nobody is built
+or placed, so the game still shows mannequins. From the cloud: the scripts follow Epic's Python reference
+for 5.9 and the 19 example scripts Epic ships with the engine (read from the PC's copy; section 7), and are
+proven only by a dry run against a stand-in shaped like them (`tests/characters/test_characters.py`, 30
+checks). No face, groom or garment has been seen from here.
+
+**What the PC has** (its own listing, project files `characters-pc.zip`): 29 presets (Ada, Aera, Aoi, Asha,
+Bo, Bruce, Cameron, Celeste, Dominic, Etta, Grace, Isaiah, Jelena, Jorge, Kelvin, Lani, Lorenzo, Mateo,
+Mikel, Omari, Orlando, Sook-ja, Sunita, Trey, Tuya, Victor, Vivian, Walter, Zuri), about 37 head-hair
+pieces, **one garment** (the Creator's default outfit), the Creator's own animations and retargeters. No
+City Sample pack, no Fab clothes or hair. Sections 4.1 to 4.3 describe a wardrobe that is not installed;
+they stay as the wish (section 9).
 
 ## 1. How to run, on the PC
 
-**What this makes.** Lucia, Nico and Enzo as finished MetaHumans standing where the mannequins stand, each
-a copy of one of Epic's presets with the face moved toward two others, with period hair, no beards, Lucia's
-make-up, the men in one white and Lucia in midnight blue, and the earrings and cufflinks pinned on. Arturo
-is not made: he is under the sheet (D23). Nothing is bought or added from Fab. Textures and face rigs come
-from Epic's MetaHuman service, the one Jacob signed in to and that has already answered for these assets.
+**What this makes.** Lucia, Nico and Enzo as finished MetaHumans standing where the mannequins stand: each
+a copy of one of Epic's presets with the face moved toward two others, period hair, no beards, Lucia's
+make-up, the men in the one white over black, Lucia in midnight blue, earrings and cufflinks pinned on.
+Arturo is not made: he is under the sheet (D23). Nothing is bought or added from Fab.
+
+**The one thing that needs Jacob (asked 2026-12-20): step 6 downloads from Epic.** `REQUEST_TEXTURES`
+fetches each person's skin textures from Epic's MetaHuman service and `REQUEST_RIG` sends the face there to
+be rigged. Both are free and use the sign-in he already made, but they are downloads, and his word was no
+downloads without asking. **Do steps 1 to 5 now. Do not run step 6 until he has said yes.** If he says no,
+go to section 10.
 
 Every script is run through `execute_python` with `character_values.py` in front of it. Each returns a
-report; read it before the next step. One person per editor session for step 6 (memory, section 7).
+report; read it before the next step. After any editor restart, confirm the MCP `initialize` reply names
+`projectName: "Nocturne"` and reopen `Lvl_Parlor`.
 
 1. **Commit first** (`CLAUDE.md`: commit before a large editor change). Open `Lvl_Parlor`.
-2. **Probe.** `probe_metahuman.py`, alone. It changes nothing. From `Saved/metahuman_probe.json` note the
-   names under `assets.MetaHumanCharacter` (the presets) and `assets.MetaHumanWardrobeItem`.
-3. **Choose the bases, by eye.** In the Creator's preset browser look at the thumbnails and put one preset
-   name first in `FACE[<Name>]['base']` in `character_values.py`, held against the "look for" line in
-   section 3: a woman in her forties for Lucia, a lean dark man of about thirty for Nico, an older fair man
-   with a kind face for Enzo. Put two more of the same sex in `blend`. The script cannot tell a man from a
-   woman by a name; this is the one choice it leaves to the eye. Commit the edit.
+2. **Probe.** `probe_metahuman.py`, alone. It changes nothing. If `assets.MetaHumanCharacter` lists no
+   presets, the build script still finds them by folder; if its own report then shows
+   `available.presets` empty, stop: the Creator's Core Data is not where the script looks
+   (`PRESET_DIRS` in `character_values.py`).
+3. **Choose the faces, by eye.** `FACE` in `character_values.py` names a base and two blend presets per
+   person, chosen from the names alone: Lucia from Vivian toward Celeste and Grace; Nico from Lorenzo
+   toward Mateo and Orlando; Enzo from Walter toward Bruce and Victor. **Nobody has seen these faces.**
+   Open the Creator's preset browser (or `Optional/Grooms/Thumbnails` for hair) and check each against the
+   "look for" line in section 3: a woman in her forties for Lucia, a lean dark man of about thirty for
+   Nico, an older fair man with a kind face for Enzo, and the two blends the same sex as the base. Change
+   the names if they are wrong and commit the edit. Once a person has been copied from a base, changing
+   the base means renaming or deleting `MHC_<Name>` by hand first; the script says so and will not do it.
 4. **Look.** `character_values.py + build_characters.py`. Does base, face, body, make-up, hair and clothes
-   for the three. Read the report:
-   - `choose`: a base was not found. Fix the name (step 3) and run again.
+   for the three; asks Epic for nothing. Read the report:
+   - `choose`: a base was not found or the old asset could not be set aside. That person was left exactly
+     as they were. Fix what it names and run again.
    - `hair`, `clothes`: what was worn. `kept` means no installed piece fitted the words: pick one from
-     `available.hair` or `available.garments`, put a word of its name first in `HAIR[<Name>]['want']` or
-     the `CLOTHES` row, and run again with `STEPS=('hair', 'clothes')`.
+     `available.hair`, put a word of its name first in `HAIR[<Name>]['want']`, and run again with
+     `STEPS=('hair', 'clothes')`. `clothes.no_slot` for trousers and shoes is expected: this PC has one
+     garment in one slot.
    - `parameters`: every colour, number and switch each worn piece offers and what was set. A piece whose
      colour was not set has a parameter name the words in `HAIR[...]['set']` or `CLOTH_SET` do not cover:
-     add the word and run the step again.
+     add the word and run the step again. Check here that the trousers and shoes went black and no colour
+     was left as the preset had it.
    - `missed`, `warnings`: a call or a name the engine refused, with what it does offer.
-   Open each `MHC_<Name>` in the Creator and look. **Accept the look here**, before the slow steps: a face
-   changed later loses its textures and rig.
-5. **Textures, then rig**, one switch per run and one person per run:
-   `ONLY='Lucia'; REQUEST_TEXTURES=True`, then `ONLY='Lucia'; REQUEST_RIG=True`. Each call blocks the
-   editor until Epic answers. If the editor asks to sign in again, stop and put it on Jacob's list; do not
-   retry (each try freezes the editor for ten minutes).
-6. **Build**: `ONLY='Lucia'; BUILD=True`. The report's `built` names the Blueprint under
-   `/Game/Nocturne/Characters/Built/Lucia/`. Restart the editor, then steps 5 and 6 for Nico, then Enzo.
-7. **Into the level.** `character_values.py + place_characters.py`. Each built figure stands on its
-   suspect's spot, the mannequin is hidden, the figure plays the mannequin's standing idle. Someone not built
-   yet keeps the mannequin. `UNDO=True` takes it all back. If `built` named no Blueprint, give its path in
-   `FIGURES = {'Lucia': '/Game/...'}`.
-8. **Jewellery.** `villa_kit.py + character_values.py + dress_characters.py`, then nudge the pieces as
-   section 5 says.
-9. **Save, commit, and run the tests** (`tests/m2_pie_smoke.py`, `tests/m5_three_suspects.py`,
-   `tests/m5_playthrough.py`): walking up to a suspect, opening the interview and the full case must pass
-   as before, since `BP_Suspect` is untouched.
+   Hair, clothes, colours and make-up are applied again on every run that includes those steps: a piece
+   chosen by hand in the Creator is replaced, so leave the step out of `STEPS` once a hand choice is made.
+5. **Accept the look.** Open each `MHC_<Name>` in the Creator, look, then **close the Creator window**
+   (an open one stops the next script run). Each must read as their age: a Lucia of 35 loses her motive.
+   Accept here, before the slow steps: a face changed later loses its textures and rig.
+6. **Textures, then rig, then build, for Lucia only. Needs Jacob's yes.** One switch per run:
+   `ONLY='Lucia'; REQUEST_TEXTURES=True`, then `ONLY='Lucia'; REQUEST_RIG=True`, then
+   `ONLY='Lucia'; BUILD=True`. Each blocks the editor until it is done. If the editor asks to sign in
+   again, stop and put it on Jacob's list; do not retry (each try freezes the editor for ten minutes).
+   The report's `built` names the Blueprint under `/Game/Nocturne/Characters/Built/Lucia/`. The script
+   saves the build; do File, Save All as well.
+7. **Lucia into the level, and measured, before the other two.** `character_values.py +
+   place_characters.py` with `ONLY='Lucia'`. Take her interview picture. Close the editor and run
+   `tests/perf_rooms.py` with the on-device AI loaded, as the game is played: the graphics card was
+   already full on 2026-12-20 (`docs/PERF_BUDGET.md`). If the frame or the video memory fails, rebuild her
+   with `'quality': 'MEDIUM'` and set the same for all three: any of them may be the one in close-up.
+8. **Nico, then Enzo:** restart the editor, step 6, restart, step 6. Then `place_characters.py` for all.
+   Each built figure stands on its suspect's spot, the mannequin is hidden, the figure plays a standing
+   idle (`idle` in the report says where it came from). Someone not built yet keeps the mannequin. If
+   `built` named no Blueprint, give its path in `FIGURES = {'Lucia': '/Game/...'}`. `UNDO=True` removes
+   the figures and their jewellery and shows the mannequins again. `place_suspects.py` respawns the
+   suspects: run `place_characters.py` again after it.
+9. **Jewellery.** `villa_kit.py + character_values.py + dress_characters.py`, then nudge the pieces as
+   section 5 says. Run it again after every run of `place_characters.py`, which removes the pieces pinned
+   to a figure it replaces.
+10. **Restart the editor, reopen the parlor and look again**: the three must still stand and move. Then
+    save, commit, and have `qa-agent` run `tests/m2_pie_smoke.py`, `tests/m5_three_suspects.py` and
+    `tests/m5_playthrough.py`: walking up to a suspect, opening the interview and the full case must pass
+    as before, since `BP_Suspect` is untouched.
 
 **Acceptance. Not done until all of these are true and the pictures are in `checkpoints/M4/`:**
 
 | Check | How |
 |---|---|
 | A picture of each of Lucia, Nico and Enzo **in the interview**, taken in play (`tests/m5_screens.py` or `capture_pie.py`), showing a human face, hair and clothes; no mannequin visible in any of them | by eye |
-| No grey mannequin anywhere in a walk round the parlor; nobody in the build pose with arms out | by eye, one wide picture |
-| The three faces are plainly three people, and none is a preset as it comes | the three pictures side by side |
-| Lucia: lips red, hair off both ears, nothing else red on anybody. The men: the same white top, dark trousers | the pictures |
+| No grey mannequin anywhere in a walk round the parlor; nobody in the build pose with arms out; the same after an editor restart | by eye, one wide picture |
+| The three faces are plainly three people, none is a preset as it comes, and each reads as their age in `docs/CASE.md` (47, 31, 64) | the three pictures side by side, against the preset thumbnails |
+| No beard, moustache or styled stubble on anyone (D33) | the pictures |
+| Lucia: lips red, hair off both ears, a pearl on each ear. Nothing else red on anybody | the pictures |
+| The men: the same white above, black below; gold stoppers at both of Nico's wrists and black onyx at both of Enzo's, on a covered wrist. No logo, zip, print or metal button on anyone | the pictures, hands in frame |
 | Aiming at each suspect still shows the prompt and opens the interview | `tests/m5_three_suspects.py` |
-| The parlor holds 60 fps with all three in view, and video memory stays inside `docs/PERF_BUDGET.md` | `tests/perf_rooms.py`; if it fails, rebuild with `'quality': 'MEDIUM'` for the two who are across the room |
+| The parlor holds 60 fps with all three in view, the on-device AI loaded and the editor closed, and video memory stays inside `docs/PERF_BUDGET.md` | `tests/perf_rooms.py` (step 7) |
 | The packaged game shows the same three faces | `tools\build\package.ps1`, then one picture from the desktop build |
 
 **Known gaps when this is done** (say so in the checkpoint, do not hide them): the three stand (no seated
 idle exists, `docs/ANIMATION.md`); faces do not move with speech until the voice and face hookup
-(`docs/VOICE_PIPELINE.md` section 6); the men's top is the best free garment the Creator has, which may not
-be a lapelled jacket (section 4.1, D52); Nico's stains and bitten nails are owed (M4-P13).
+(`docs/VOICE_PIPELINE.md` section 6); the clothes are the Creator's one casual garment recoloured, not a
+lapelled dinner jacket or a gown, and if its sleeves are short the cufflinks have no cuff to sit on
+(section 9, D52); Nico's stains and bitten nails are owed (M4-P13).
 
 ## 2. Rules that hold for all four
 
@@ -157,7 +195,7 @@ Heights are standing heights. Colours are sRGB hex. "Look for" is the line to ho
 - **Check in the Close shot:** the pale eyes read as mild, not cold. He is the only fair, light-eyed
   person in the game; if that alone makes him look like the answer, darken the eyes toward hazel.
 
-### Arturo Vale, 61. The body
+### Arturo Vale, 61. The body (not made: D23)
 
 Seen only slumped across his desk with his face turned away (CLOSEUPS.md): the back of the head, one ear,
 the jaw line, the neck, the jacket's back and collar, the hands.
@@ -173,7 +211,7 @@ the jaw line, the neck, the jacket's back and collar, the hands.
 - **Made cheaply:** the lightest face rig (joints only), medium quality (section 8). The face still needs to be a face, in case
   the player leans round.
 
-## 4. Wardrobe from free pieces
+## 4. Wardrobe from free pieces (the wish: none of it is installed, see section 9 and D52)
 
 **The finding.** On 2026-12-20, about fifty searches of Fab's free listings by title found no dinner
 jacket, suit jacket, collared dress shirt, long dress or heeled shoe in MetaHuman form. A listing under
@@ -299,8 +337,7 @@ others describe the control and may be labelled differently in 5.9.
    textures with the lines kept. Nico: a young texture with more redness round the eyes. Freckles off for
    all; a few age spots for Enzo if the control exists.
 5. **Eyes.** Iris colour to the hex given. Nico: a little more redness in the whites.
-6. **Materials, Makeup.** Lucia only; `build_characters.py` tries to write the colours, and the styles
-   are chosen by hand.
+6. **Materials, Makeup.** Lucia only; `build_characters.py` writes the colours and the styles (section 7).
    **Foundation**: Apply Foundation on, Intensity about 0.55, matte. **Eyes**: the style nearest a short
    wing; Primary Color taupe `#6B5A50`, Secondary Color `#17110E`. **Blush**: `#B07A68`, low. **Lips**:
    a full classic style, Color `#B0182C`, satin. The men: Apply Foundation off.
@@ -313,7 +350,7 @@ others describe the control and may be labelled differently in 5.9.
    **Slot Name** and **Class to Filter**.
 10. **Textures and rig.** Download the texture sources and run the auto-rig. Both need the editor signed
     in to MetaHuman. Suspects: joints and blend shapes. Arturo: joints only.
-11. **Assemble** with the **UE Optimized** pipeline, to `/Game/Nocturne/Characters/<Name>/Built`.
+11. **Assemble** with the **UE Optimized** pipeline, to `/Game/Nocturne/Characters/Built/<Name>`.
 12. **Look at them where they will be seen**: on their interview mark, through `Cam_<Name>_Close`
     (docs/CAMERA.md), under that place's lamp. Judge nothing in the Creator's own light.
 
@@ -321,15 +358,17 @@ others describe the control and may be labelled differently in 5.9.
 |---|---|---|---|---|
 | Lucia | 166 cm | `f_med_nrw`, then fuller at bust and hip if her dress resizes | High | joints and blend shapes |
 | Nico | 174 cm | `m_med_unw` | High | joints and blend shapes |
-| Enzo | 180 cm if a tall jacket exists | `m_tal_nrw`, else `m_med_nrw` | High | joints and blend shapes |
+| Enzo | 180 cm | `m_tal_nrw`, else `m_med_nrw` | High | joints and blend shapes |
 | Arturo | 176 cm | `m_med_ovw` | Medium | joints only |
 
-The body codes come from a 2023 list of the Creator's body types; whether 5.9 offers them under those
-names is not known, and section 4.1 says when the body type overrides the height.
+The body codes come from a 2023 list of the Creator's body types and are a guide for the eye only: the
+script sets the height and a few measurements (`BODY` in `character_values.py`), and no fixed-size
+garment is installed that would override them.
 
-The interview cameras were set before these heights (`tools/unreal/camera_values.py`: eyes at 118, 163
-and 120 cm). Nico and Lucia should land close. Enzo at 180 cm may sit a few centimetres above his: change
-his `eye` there, not his height.
+The interview cameras in `tools/unreal/camera_values.py` were set for seated places (eyes at 118 and 120
+cm for Lucia and Enzo) that are not in use: under D52 all three stand and the game uses `BP_Suspect`'s own
+camera, which looks at about 160 cm. `place_characters.py` reports each head's height above the floor;
+if a face is cut off, move that camera, not the person's height.
 
 ## 7. What the scripts call
 
@@ -348,23 +387,32 @@ guessed these names from the scripting guide; the differences found are marked *
 | Colours | `assemble_for_preview(ch)`, then `default_instance.get_instance_parameter_item_paths()`, `get_instance_parameters(path)`; each parameter: `name`, `get_color/float/bool()`, `set_color/float/bool(v)` | Parameters exist only after the preview assembly. Their names are not documented: the report lists them |
 | Textures | `request_texture_sources(ch, MetaHumanCharacterTextureRequestParams)` with `blocking = True` | Epic's service |
 | Rig | `request_auto_rigging(ch, MetaHumanCharacterAutoRiggingRequestParams)` with `rig_type`, `blocking = True` | Epic's page spells the enum `JOINTS_AND_BLENDSHAPES`; the PC's run accepted `JOINTS_AND_BLEND_SHAPES`. Both are tried |
-| Build | `can_build_meta_human(ch, True)`, `build_meta_human(ch, MetaHumanCharacterEditorBuildParameters)` with `pipeline_type = MetaHumanDefaultPipelineType.OPTIMIZED`, `pipeline_quality`, `absolute_build_path`, `name_override` | Other members: `common_folder_path`, `animation_system_name`, `enable_wardrobe_item_validation`. Whether `absolute_build_path` takes a content path is **not confirmed** |
+| Build | `can_build_meta_human(ch, True)`, `build_meta_human(ch, MetaHumanCharacterEditorBuildParameters)` with `pipeline_type = MetaHumanDefaultPipelineType.OPTIMIZED`, `pipeline_quality`, `absolute_build_path`, `name_override` | Other members: `common_folder_path`, `animation_system_name`, `enable_wardrobe_item_validation`. `absolute_build_path` is a content path (Epic's example) |
 
-**Still to check against Epic's shipped examples** (`Engine/Plugins/MetaHuman/MetaHumanCharacter/Content/Python/examples/`:
-`example_add_grooms.py`, `example_add_clothing.py`, `example_assembly.py`, `example_auto_rig.py`,
-`example_download_textures.py`, and `test_set_character_instance_params.py` one folder up): whether
-wardrobe edits go to `internal_collection` as Epic's guide shows, or to `get_preview_collection(ch)`
-followed by `on_edit_preview_collection(ch)`; and the form of the build path.
+**Checked against the examples Epic ships** (`Engine/Plugins/MetaHuman/MetaHumanCharacter/Content/Python/examples/`,
+19 files, read from the PC's copy on 2026-12-20). Confirmed: wardrobe edits go on `internal_collection`
+(`example_add_grooms.py`, `example_add_clothing.py`); the slots are named `Hair` and `Outfits`; the
+garment is `/MetaHumanCharacter/Optional/Clothing/WI_DefaultGarment` and one of its colours is called
+`PrimaryColorShirt`; a groom's is `Melanin`; parameters appear only after `assemble_for_preview`; the
+build path is a content path (`example_assembly.py` uses `/Game/MetaHumans`); `blocking = True` is
+"required for running in batch" for textures and rig; body measurements are named as the Creator's
+panel names them (`example_sculpt_body.py`: "height", "upper_arm_length"). Different from this script,
+both accepted by the reference: Epic's examples select with `try_add_slot_selection` (the script uses
+`set_single_slot_selection` and falls back to it), and write make-up straight onto the asset (the script
+commits it and falls back to that). **Not in any example:** copying a preset, the face model's numbers,
+clearing a slot. Those rest on the reference alone.
 
 A forum report describes editor memory growing by several gigabytes per scripted build in 5.8.4. Build
 one person per editor session until that is known to be fixed in 5.9.
 
 **Into the level** (`place_characters.py`): the figure is the Blueprint the build writes; it is attached to
 the placed `BP_Suspect`, its collision is off, and its `Body` mesh plays `A_Suspect_Idle`. That idle is
-made once by `IKRetargetBatchOperation.duplicate_and_retarget` from the mannequin's `MM_Idle` with no
-retargeter given (the engine makes one for the two meshes); if that is refused, the MetaHuman skeleton is
-given the mannequin's as a compatible skeleton and plays `MM_Idle` itself. Both are **not confirmed in
-5.9**; the report says which was used, and what to do by hand if neither.
+found or made once, in this order: an idle among the animations the Creator ships for its own skeleton
+(`/MetaHumanCharacter/Optional/Animation/TemplateAnimations`, 32 files on the PC, names not seen); the
+mannequin's `MM_Idle` carried over by `IKRetargetBatchOperation.duplicate_and_retarget` with a retargeter
+the Creator ships (`/MetaHumanCharacter/Animation/Retargeting`), then with none given (the engine makes
+one); last, the MetaHuman skeleton is given the mannequin's as a compatible skeleton and plays `MM_Idle`
+itself. None is **confirmed in 5.9**; the report says which was used, and what to do by hand if none.
 
 ## 8. Cost
 
@@ -375,8 +423,9 @@ this is measured.
 
 ## 9. Needed from Jacob, and calls for the director
 
-**Jacob:** nothing is needed to get faces, hair and clothes on the three (D52). Done already: the Creator's
-Core Data and the MetaHuman sign-in (2026-12-20).
+**Jacob:** one yes is needed (asked 2026-12-20): the skin textures and the face rig come from Epic's
+MetaHuman service, free, under the sign-in he already made (section 1, step 6). Without it the build
+refuses and section 10 applies. Done already: the Creator's Core Data and the MetaHuman sign-in.
 
 1. **Only if he wants the lapelled white dinner jacket and a real gown**, and only on his word, since it
    means adding Fab items and a large download: City Sample Crowds (free, Epic, contents not confirmed),
@@ -391,10 +440,11 @@ Core Data and the MetaHuman sign-in (2026-12-20).
 
 1. Each person starts as a copy of an Epic preset and is moved away from it by the script. A finished
    Epic face that is a little too near its preset beats a mannequin.
-2. They wear what MetaHuman Creator has installed, recoloured: the men the same top in the one white with
-   black trousers, Lucia the plainest sleeveless or high-necked top in midnight blue. If the top has no
-   lapels, the words in the case still say "white jacket" and the white carries it. The jacket from
-   section 4.1 stays the wish, not a condition.
+2. They wear what MetaHuman Creator has installed, which on this PC is one garment, recoloured: the men in
+   the one white above and black below; Lucia in midnight blue from neck to ankle, which reads as the
+   evening trouser suit Capri wore in 1962, with dark blue shoes. The words in the case still say "white
+   jacket" and "gown"; the white and the blue carry them. The jacket and gown of section 4 stay the wish,
+   not a condition.
 3. Hair is the nearest installed groom to the year. For Lucia, bare ears outrank the exact style.
 4. Arturo is not made: he is under the sheet (D23).
 5. High quality for all three; Medium for whoever is across the room if the budget fails.
@@ -416,6 +466,28 @@ The six calls:
 "NoAI" tag, which concerns feeding an asset to a generative AI program, not placing it in a game. That is
 my reading, not Fab's wording: Jacob should read the tag's terms before relying on it, and in any case
 nobody should feed these meshes or textures to a generator.
+
+## 10. If Jacob says no to the texture download
+
+The build refuses without Epic's texture sources. Three ways round it are worth one run each before
+anything is designed around them; `tools/unreal/try_local_build.py` (with `ONLY='Lucia'`) tries all three on
+a copy of the person, touches nothing the game uses, and reports what each answered:
+
+| Trial | What it is | If it works |
+|---|---|---|
+| Unbaked | The build with material baking switched off ("unbaked assembly" on Epic's pages): the figure keeps the Creator's live skin, made from the textures this PC synthesises itself at 1024 | The finished figure, with hair and clothes. Epic warns the unbaked skin "has significant runtime GPU cost": measure the frame before accepting (section 1, step 7) |
+| Override | The build with the skin's material overrides on; Epic's page says custom override materials are applied as they are and baking does not run | As above, if the skin looks right |
+| Geometry | No build: head and body exported as bare skeletal meshes (`export_geometry`, which the reference says needs only an open character) | Bare, bald bodies. Skin materials from the PC's own face textures, hair and clothes would all have to be made by the studio: days of work with an uncertain result |
+
+Whether the first two get past the "missing textures" check is **not known**: Epic's pages do not say. The
+face rig is a second call to the same service; without it the face has no blend shapes, so lip sync
+would be jaw and joints only. That is also Jacob's yes or no.
+
+If none works there is no finished human face on this engine without the download, and the question goes
+back to Jacob with that said plainly. The fallback then is not a MetaHuman at all: the mannequins dressed
+by the studio's own made pieces (a white jacket shell, a gown, hair shapes) and a half mask for each
+guest, since Arturo's party is a game of masks already. That changes how the three are seen in every
+interview, so it is a proposal for Jacob and is not built.
 
 ## Sources
 
