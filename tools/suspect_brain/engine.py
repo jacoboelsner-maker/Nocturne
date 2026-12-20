@@ -5,6 +5,7 @@
     engine.observe("C05")          # the player looks at something in the villa
     engine.link("E1", "C16")       # the player connects two notebook lines
     engine.accuse("enzo", "He cut the lights himself and ...", attached=["C12"])
+    engine.silence()               # 06:00 came, Enzo asked, and the player named no one
 
 `turn` is a generator of events, in the order the game should play them:
 
@@ -88,7 +89,7 @@ class Engine:
         # list of item ids is ignored rather than allowed to stop the turn.
         present = [i for i in present if isinstance(i, str)] if isinstance(present, (list, tuple)) else []
         asked = list(dict.fromkeys(present + named))
-        presented = [i for i in asked if self.state.has(i)]
+        presented = [i for i in asked if self.state.has(i) and case.ITEMS[i].get("kind") != "note"]   # dressing: no effect
         # A suspect is not confronted with their own admissions or claims.
         presented = [i for i in presented if case.ITEMS[i].get("by") != suspect]
         # Asking about something this suspect is ready to tell ("did Enzo wear the gold ones at
@@ -387,6 +388,14 @@ class Engine:
         before = len(self.state.accusations)
         verdict = accusation.accuse(self.state, accused, text, attached, provider=self.judge or None)
         if len(self.state.accusations) != before:       # counted: the retry is spent, or the night is over
+            self._changed()
+        return verdict
+
+    def silence(self) -> dict:
+        """Dawn, and the player will not name anyone: the night ends as "Not enough"."""
+        before = len(self.state.accusations)
+        verdict = accusation.silence(self.state)
+        if len(self.state.accusations) != before:       # the night is over: its save goes (saves.py)
             self._changed()
         return verdict
 

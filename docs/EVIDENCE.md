@@ -49,6 +49,16 @@ Nothing here adds a clue to the case; it says how each existing clue is found an
 
 C04 (the note at dinner) stays testimony only. It is never found, by design.
 
+### Readable dressing (not clues)
+
+Three things can be picked up and read, and are not evidence (CASE.md section 5, D40). Texts are in `data/story/evidence.json`; the editor script is `tools/unreal/place_dressing.py`.
+
+| Id | Object and place | What the player sees up close | Notebook entry | Ask about |
+|---|---|---|---|---|
+| D01 | The dinner menu, on the terrace dinner table, between two of the places | A cream card, the programme's stock: four dishes, and in Arturo's hand "Five covers. Staff to Capri after service." | "The dinner menu. Five places laid. The staff left for Capri once dinner was served." | Lucia: what happened at dinner? |
+| D02 | A framed advertisement, on the parlor wall above the radio | A page from an illustrated weekly, 1949: a younger Lucia above a black bottle with a gold stopper | "An advertisement for Notturno, 1949. The face is Lucia's." | Lucia: you and Arturo |
+| D03 | A printer's proof, on the parlor writing desk under a paperweight | An invitation card with crop marks: Nocturne, Paris, October 1962, "a creation of Arturo Vale", passed for press in his hand | "A proof of the invitation to present Nocturne in Paris, in October. One name on it: Arturo Vale." | Nico: who made Nocturne? |
+
 ## Where this gets built
 
 - **M3 (the parlor):** C01 and C02 as real, examinable props on the card table, with readable text, and

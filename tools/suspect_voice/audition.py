@@ -52,16 +52,46 @@ def seams(args) -> None:
     print("\n".join(index))
 
 
+def toast_lines() -> list[tuple[str, str]]:
+    """Arturo's lines in the opening, from the story data: [(beat id, text)]."""
+    from .. import story
+    return [(b["id"], b["text"]) for b in story.scene("OPENING") if b.get("speaker") == "arturo"]
+
+
+def toast(args, voice=None) -> list[str]:
+    """Arturo's toast, one file a line, named by its beat so the opening can play them in order."""
+    voice = voice or tts.make("kokoro", **({"model_dir": args.model_dir} if args.model_dir else {}))
+    voice.warm()
+    index, files = ["# Arturo's toast", "",
+                    "The only time Arturo is heard: three lines over black at the start (DECISIONS.md D40). Listen for a "
+                    "host enjoying himself, older and bigger than Enzo, and clearly not Enzo. The setting is `HEARD` in "
+                    "`tools/suspect_voice/casting.py`.", ""], []
+    for beat, said in toast_lines():
+        clip = voice.say(said, "arturo", "calm")
+        fname = f"arturo-{beat}.wav"
+        with open(os.path.join(args.out, fname), "wb") as f:
+            f.write(clip.wav())
+        files.append(fname)
+        index.append(f"- `{fname}` ({clip.seconds:.1f} s): {said}")
+    with open(os.path.join(args.out, "toast.md"), "w", encoding="utf-8") as f:
+        f.write("\n".join(index) + "\n")
+    print("\n".join(index))
+    return files
+
+
 def main():
     ap = argparse.ArgumentParser(description="Render audition lines for the suspects' voices.")
     ap.add_argument("--out", default="auditions")
     ap.add_argument("--model-dir", default=None)
     ap.add_argument("--variants", default="cast,plain", help="comma list of: " + ", ".join(VARIANTS))
     ap.add_argument("--seams", action="store_true", help="render opening sentences whole and cut, to hear the joins")
+    ap.add_argument("--toast", action="store_true", help="render Arturo's three lines over black (the only time he is heard)")
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
     if args.seams:
         return seams(args)
+    if args.toast:
+        return toast(args)
     index = ["# Voice auditions", "",
              "Listen for: does each suspect sound like their brief, is the Italian accent present but never comic, "
              "and do the slow registers (caught, cracking) still sound natural. `cast` is the current setting in "
