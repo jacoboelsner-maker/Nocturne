@@ -130,6 +130,9 @@ class Settings:
         self.base = "balanced"              # the preset "Custom" was made from: its quality levels still hold
         self.desktop = None                 # (w, h) once the game has told us
         self.pending = None                 # {"key", "back", "until"} while "Keep this?" is up
+        # A function giving more console commands to follow the picture's own: the helper sets it, to keep
+        # the game's textures inside its share of the graphics card while an AI model is loaded beside it (vram.py).
+        self.beside = None
         self._load()
 
     # ------------------------------------------------------------------ the file
@@ -227,6 +230,10 @@ class Settings:
         out.append(f"r.VSync {1 if v['vsync'] == 'on' else 0}")
         out.append(f"gamma {v['brightness']}")
         out.append(f"r.MotionBlurQuality {4 if v['motion_blur'] == 'on' else 0}")
+        try:
+            out += [c for c in (self.beside() if self.beside else []) if isinstance(c, str) and "\n" not in c]
+        except Exception:
+            pass                            # a look at the PC that failed must not cost the player their settings
         return out + [c for c in [self._res_cmd()] if c]
 
     def _res_cmd(self) -> str:

@@ -26,6 +26,9 @@
   ; the clock of the night: the helper is told where the player stands and answers with the time (AskClock,
   ; tools/unreal/clock/bp_detective_clock.dsl, written after this file)
   (`KismetSystemLibrary.K2_SetTimer` self "AskClock" 2.0 true)
+  ; the frame record: once a second the helper is told how the last second drew (SendFrames,
+  ; tools/unreal/perf/bp_detective_frames.dsl, written after this file); it stops itself if the record is off
+  (`KismetSystemLibrary.K2_SetTimer` self "SendFrames" 1.0 true)
   (`self.ShowTitle`))
 
 ; The player's saved settings take hold when the game starts (tools/suspect_brain/settings.py):

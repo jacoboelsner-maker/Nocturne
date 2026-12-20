@@ -200,16 +200,59 @@ class Ollama(Served):
         self.assertEqual(p.status(), {"state": "ready", "model": DEFAULT_MODEL})
 
     # ------------------------------------------------------------ which model, for which PC
-    def test_the_model_is_chosen_by_what_is_there_and_what_the_card_can_hold(self):
-        big, small = (m["id"] for m in MODELS)
-        self.assertEqual(choose([big, small], 8)["model"], big)             # already downloaded wins, whatever the card
-        self.assertEqual(choose([small + ""], 24), {"model": small, "have": True, "fits": True, "download_gb": 4.6})
-        self.assertEqual(choose([], 24)["model"], big)
-        self.assertEqual(choose([], 11.9)["model"], big)                    # a "12 GB" card reports a little less
-        self.assertEqual(choose([], 8)["model"], small)
-        self.assertEqual(choose(["llama3.1:8b"], None), {"model": small, "have": False, "fits": True, "download_gb": 4.6})
-        self.assertFalse(choose([], 6)["fits"])                             # too small for either: advise a key
-        self.assertTrue(choose([small], 6)["fits"])                         # but what they already have, they may try
+    def test_the_model_is_chosen_by_what_is_there_and_the_room_beside_the_game(self):
+        big, mid, small = (m["id"] for m in MODELS)
+        pick = lambda *a, **kw: choose(*a, **kw)["model"]
+        # nothing downloaded: the best that fits beside the desktop, the game and a margin
+        self.assertEqual(pick([], 24), big)
+        self.assertEqual(pick([], 16.3), big)                               # the PC it was measured on
+        self.assertEqual(pick([], 15.9), big)                               # a "16 GB" card reports a little less
+        self.assertEqual(pick([], 12), small)                               # 12 GB: the big one and the game do not both fit
+        self.assertEqual(pick([], 11.9), small)
+        self.assertEqual(choose([], 8), {"model": small, "have": False, "fits": True, "tight": True,
+                                         "download_gb": 4.6, "vram_gb": 5.4})   # 8 GB: the small one, part of it on the processor
+        self.assertEqual(choose(["llama3.1:8b"], None), {"model": small, "have": False, "fits": True, "tight": False,
+                                                          "download_gb": 4.6, "vram_gb": 5.4})
+        self.assertFalse(choose([], 6)["fits"])                             # too small for any: advise a key
+        # downloaded: the best of them that fits; if none fits, the smallest of them, and it says so
+        self.assertEqual(choose([small + ""], 24), {"model": small, "have": True, "fits": True, "tight": False,
+                                                    "download_gb": 4.6, "vram_gb": 5.4})
+        self.assertEqual(pick([big, small], 16.3), big)
+        self.assertEqual(choose([big, small], 12)["model"], small)
+        self.assertEqual(choose([big], 12), {"model": big, "have": True, "fits": True, "tight": True,
+                                             "download_gb": 8.0, "vram_gb": 8.9})
+        self.assertTrue(choose([small], 6)["fits"])                         # what they already have, they may try
+        # the room can be given outright: other programs holding the card move the choice down
+        self.assertEqual(pick([], 16.3, room_gb=8.0), mid)
+        self.assertEqual(pick([], 16.3, room_gb=6.0), small)
+        self.assertEqual(pick([big, mid, small], 16.3, room_gb=8.0), mid)
+        self.assertEqual(pick([], 16.3, (big,)), mid)                       # a model that failed to load is not chosen again
+
+    def test_what_other_programs_hold_counts_and_our_own_loaded_model_does_not(self):
+        big, mid, small = (m["id"] for m in MODELS)
+        # an editor holding 4.8 GB on top of the desktop: the big model no longer fits beside the game
+        p, fake = self.local(loaded={}, pulled=[], wait=False, vram_gb=16.3, vram_used_gb=6.2)
+        self.assertEqual(p.status()["model"], small)
+        # the same reading, but 8.9 GB of it is our own model left loaded by Ollama: that is ours to use
+        p, fake = self.local(loaded={big: NUM_CTX}, pulled=[], wait=False, vram_gb=16.3, vram_used_gb=lambda: 10.3)
+        fake.held_gb = 8.9
+        self.assertEqual(p.status()["model"], big)
+        # a card that cannot say what is in use is judged by its size alone
+        p, fake = self.local(loaded={}, pulled=[], wait=False, vram_gb=16.3, vram_used_gb=lambda: None)
+        self.assertEqual(p.status()["model"], big)
+
+    def test_the_two_ways_to_lean_less_on_the_card_are_off_unless_set(self):
+        p, fake = self.local(wait=False)
+        list(p.stream(request_for()))
+        self.assertNotIn("num_gpu", fake.seen[-1]["body"]["options"])
+        self.assertNotIn("num_batch", fake.seen[-1]["body"]["options"])
+        p, fake = self.local(wait=False, gpu_layers=20, batch=128)
+        list(p.stream(request_for()))
+        opts = fake.seen[-1]["body"]["options"]
+        self.assertEqual((opts["num_gpu"], opts["num_batch"], opts["num_ctx"]), (20, 128, NUM_CTX))
+        with mock.patch.dict(os.environ, {"NOCTURNE_OLLAMA_GPU_LAYERS": "0", "NOCTURNE_OLLAMA_BATCH": "nonsense"}):
+            p, fake = self.local(wait=False)
+        self.assertEqual((p.gpu_layers, p.batch), (0, None))                # all on the processor; a bad value is no value
 
     def test_a_small_card_is_offered_the_small_model_and_plays_on_it(self):
         p, fake = self.local(loaded={}, pulled=[], wait=False, vram_gb=8)
@@ -262,7 +305,7 @@ class Ollama(Served):
 
     def test_a_small_card_with_the_big_model_on_disk_moves_down_to_the_small_one(self):
         full = (500, {"error": "model requires more system memory (9.1 GiB) than is available (5.2 GiB)"})
-        big, small = (m["id"] for m in MODELS)
+        big, _, small = (m["id"] for m in MODELS)
         p, fake = self.local(script=[full, ("ok", LINE), ("ok", LINE)], loaded={}, pulled=[big], wait=False, vram_gb=8)
         self.assertEqual(self.kind_of(p).kind, "loading")           # it tries what is there
         settle(p)
@@ -271,16 +314,15 @@ class Ollama(Served):
         p.pull()
         p._pulling.join(5)
         self.assertEqual((fake.pulls, p.status()["state"]), ([small], "ready"))
-        # with the small one already on disk too, it simply uses it
-        p, fake = self.local(script=[full, ("ok", LINE), ("ok", LINE)], loaded={}, pulled=[big, small], wait=False, vram_gb=8)
-        self.kind_of(p)
-        settle(p)
+        # with the small one already on disk too, it is used from the start: the big one is never tried
+        p, fake = self.local(script=[("ok", LINE)], loaded={}, pulled=[big, small], wait=False, vram_gb=8)
         self.kind_of(p)
         settle(p)
         self.assertEqual(p.status(), {"state": "ready", "model": small})
+        self.assertEqual({x["body"]["model"] for x in fake.seen}, {small})
 
     def test_the_model_is_never_swapped_in_the_middle_of_a_night(self):
-        big, small = (m["id"] for m in MODELS)
+        big, _, small = (m["id"] for m in MODELS)
         p, fake = self.local(loaded={small: NUM_CTX}, pulled=[small], wait=False, vram_gb=8)
         list(p.stream(request_for()))
         fake.pulled.append(big)                                     # something else on the PC downloads the big one

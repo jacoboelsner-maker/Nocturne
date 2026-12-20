@@ -41,7 +41,7 @@ The processor's share (game logic and preparing the frame) should stay under 8 m
 | Scanned meshes | Nanite on where it helps | The Megascans used so far are the medium-detail versions, which do not have Nanite switched on by default. Check each large one and switch it on where missing |
 | Glass and other see-through surfaces layered in one line of sight | 3 | Decanters in front of a window in front of the sea is the bad case |
 | Candle flames (Niagara) in view | 12 | |
-| Texture memory | 4 GB (*start*) | Assumes an 8 GB card, which is a guess until Jacob's card is written down (section 6) |
+| Texture memory | 3 GB of streamed textures (*start*) | Less on a card that also holds the suspects' model: section 7 |
 | A MetaHuman in an interview | 1 at full detail | The other two, if visible across the room, at a lower level of detail. Hair is usually the expensive part of a MetaHuman; to confirm in M4 |
 
 Rules that follow from how Lumen works, from Epic's Lumen performance guide:
@@ -103,9 +103,53 @@ Never fix a slow view by lowering the Quality preset's settings: that hides the 
 
 ## 6. Open, for the first real run
 
-- Jacob's graphics card and processor are not written down anywhere in the repository. The first `tools\perf.cmd` report should open with them, because every number here is relative to that PC.
+- Jacob's graphics card is an RTX 5080 with 16 GB, at 2560 x 1440 and 164 Hz (section 7). The processor is still not written down. The first `tools\perf.cmd` report should open with both, because every number here is relative to that PC.
 - Whether software or hardware ray tracing is switched on in the project today.
 - Whether the editor's "Use less CPU when in background" preference is on. If it is, every automated measurement reads low whenever the editor is not the front window.
 - An interview with a MetaHuman on screen is the heaviest moment in the game and cannot be measured until Lucia is in the level (M4). The one fifth held back in section 1 is a guess until then.
+
+## 7. Video memory: the game and the suspects' model on one card
+
+Measured on Jacob's PC on 2026-12-20 (RTX 5080, 16,303 MiB, 2560 x 1440 at 164 Hz; the processor is still not written down):
+
+| | Video memory |
+|---|---|
+| Windows and the desktop, nothing open | 1,365 MiB |
+| The game, at the title | 2,984 MiB |
+| gemma4:12b loaded through Ollama, 8,192 tokens of memory | 9,074 MiB |
+| All three | 13,420 MiB, about 2.9 GB spare |
+
+A card that fills does not fail. Windows moves the overflow into ordinary memory and frames wait for it. That was the stutter of the first hand test, when the editor and test runs held another 4.8 GB and more. **Never judge the game's smoothness with the editor open.**
+
+The budget (`tools/suspect_brain/vram.py`):
+
+| Share | Gigabytes | |
+|---|---|---|
+| Windows and the desktop | 1.4 | measured |
+| The game | 4.0 | *start*: 2.9 measured at the title, the rooms and an interview not yet |
+| Margin, so the card never quite fills | 0.8 | *start* |
+| The suspects' model | what is left | |
+
+What is left decides the model (`choose` in `tools/suspect_brain/providers/ollama.py`). All three are Ollama's plain tags, which are already the 4-bit builds; there is no smaller build of the same model to fall back on, only a smaller model.
+
+| Model | Download | Holds when loaded | Cards it is chosen for |
+|---|---|---|---|
+| gemma4:12b | 8.0 GB | 8.9 GB, measured | 16 GB and up |
+| gemma4:e4b | 6.6 GB | 7.4 GB (*start*) | a 16 GB card with other programs holding part of it |
+| gemma4:e2b | 4.6 GB | 5.4 GB (*start*) | 12 GB; and 8 GB, where part of it runs on the processor |
+
+- On NVIDIA cards the helper reads what is in use when it starts, so a browser or another game holding the card moves the choice down a model instead of overfilling. Other makes are judged by the card's size alone.
+- A model the player already has is still used if no downloaded model fits; the Settings answer then carries `tight`, so the screen can say the card is over-full.
+- While a model is loaded on a card with little room, the helper adds a texture memory limit to the picture commands it already sends the game (`r.Streaming.PoolSize`, between 800 and 3,000 MB). On Jacob's PC there is room and nothing is limited.
+- The model in use is never changed in the middle of a night (D36).
+
+**While a suspect answers** the model takes the card to 89 to 94 percent for those seconds. What holds frame time steady, in the order of what it costs:
+
+1. **The frame limit.** The game's default is 60 frames per second with V-Sync on (`tools/suspect_brain/settings.py`). In the first hand test the saved settings were not yet reaching the game, so it drew for a 164 Hz screen. At 60 the game needs well under half of what it took then, which is the room the model uses.
+2. **The prompt read in smaller pieces** (`NOCTURNE_OLLAMA_BATCH`), so the card comes back to the game more often during an answer.
+3. **A smaller model**, if it passes the interrogations (`python -m tests.model_ladder`).
+4. **Part of the model on the processor** (`NOCTURNE_OLLAMA_GPU_LAYERS`), at the price of slower answers.
+
+Only the first is on by default. The others are switches until the frame record says which is needed: `docs/release/PERF_MEASURE_ON_PC.md` section 5. **Not measured: any frame time.** Whether there is a dip at all at 60 frames per second is not known yet.
 
 Source for the Lumen facts: Epic's [Lumen Performance Guide](https://dev.epicgames.com/documentation/en-us/unreal-engine/lumen-performance-guide-for-unreal-engine), read 2026-12-20.
