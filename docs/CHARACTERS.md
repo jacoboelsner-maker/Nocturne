@@ -12,8 +12,17 @@ textures, use Download Texture Sources" (`has_high_resolution_textures` is false
 note that textures had come back was wrong). That download from Epic waits on Jacob's yes. Nobody is built
 or placed, so the game still shows mannequins. From the cloud: the scripts follow Epic's Python reference
 for 5.9 and the 19 example scripts Epic ships with the engine (read from the PC's copy; section 7), and are
-proven only by a dry run against a stand-in shaped like them (`tests/characters/test_characters.py`, 30
+proven only by a dry run against a stand-in shaped like them (`tests/characters/test_characters.py`, 33
 checks). No face, groom or garment has been seen from here.
+
+**First PC run of these scripts (2026-12-20, 22:50 UTC).** Bases Vivian, Lorenzo and Walter were copied;
+bodies and make-up applied; hair Updo, Casual and SweptUp; the one garment worn. Three things failed and
+are changed here: (1) **the face step crashed the editor** (`set_face_model_coefficients`: "Autorigger:
+failure to set state parameters ... Deserialize from vector failed", then an access violation), so it is
+out of the default run and each person keeps the face of their base preset; (2) no colour was set, because
+the instance listed no parameters, so each worn item is now asked directly, as Epic's examples do, and
+again before a build; (3) Nico was first given a goatee for hair, so head hair now comes only from the
+`Hair` folder. The no-download trial (section 10) found **no way to a finished face without the download**.
 
 **What the PC has** (its own listing, project files `characters-pc.zip`): 29 presets (Ada, Aera, Aoi, Asha,
 Bo, Bruce, Cameron, Celeste, Dominic, Etta, Grace, Isaiah, Jelena, Jorge, Kelvin, Lani, Lorenzo, Mateo,
@@ -25,7 +34,7 @@ they stay as the wish (section 9).
 ## 1. How to run, on the PC
 
 **What this makes.** Lucia, Nico and Enzo as finished MetaHumans standing where the mannequins stand: each
-a copy of one of Epic's presets with the face moved toward two others, period hair, no beards, Lucia's
+a copy of one of Epic's presets (its face as it comes, until the face step is safe), period hair, no beards, Lucia's
 make-up, the men in the one white over black, Lucia in midnight blue, earrings and cufflinks pinned on.
 Arturo is not made: he is under the sheet (D23). Nothing is bought or added from Fab.
 
@@ -52,8 +61,10 @@ report; read it before the next step. After any editor restart, confirm the MCP 
    Nico, an older fair man with a kind face for Enzo, and the two blends the same sex as the base. Change
    the names if they are wrong and commit the edit. Once a person has been copied from a base, changing
    the base means renaming or deleting `MHC_<Name>` by hand first; the script says so and will not do it.
-4. **Look.** `character_values.py + build_characters.py`. Does base, face, body, make-up, hair and clothes
-   for the three; asks Epic for nothing. Read the report:
+4. **Look.** `character_values.py + build_characters.py`. Does base, body, make-up, hair and clothes
+   for the three; asks Epic for nothing. **It does not do the face step**: that call crashed the editor
+   on this PC. Do not add `'face'` to `STEPS` unless everything is saved and a restart is acceptable; the
+   two blend presets in step 3 matter only then. Read the report:
    - `choose`: a base was not found or the old asset could not be set aside. That person was left exactly
      as they were. Fix what it names and run again.
    - `hair`, `clothes`: what was worn. `kept` means no installed piece fitted the words: pick one from
@@ -63,7 +74,10 @@ report; read it before the next step. After any editor restart, confirm the MCP 
    - `parameters`: every colour, number and switch each worn piece offers and what was set. A piece whose
      colour was not set has a parameter name the words in `HAIR[...]['set']` or `CLOTH_SET` do not cover:
      add the word and run the step again. Check here that the trousers and shoes went black and no colour
-     was left as the preset had it.
+     was left as the preset had it. `coloured` counts the values set per person. **If it is 0** the
+     Creator offered no parameters (the first run met this): go on, and run `STEPS=('colour',)` for that
+     person after the textures are in. `BUILD` sets the colours itself first, and if they can only be set
+     after the build it says to build once more.
    - `missed`, `warnings`: a call or a name the engine refused, with what it does offer.
    Hair, clothes, colours and make-up are applied again on every run that includes those steps: a piece
    chosen by hand in the Creator is replaced, so leave the step out of `STEPS` once a hand choice is made.
@@ -379,12 +393,12 @@ guessed these names from the scripting guide; the differences found are marked *
 |---|---|---|
 | Open for editing | `MetaHumanCharacterEditorSubsystem.try_add_object_to_edit(ch)`, `remove_object_to_edit(ch)` | Needed before any change, any read of the face model, and the build |
 | Base | `EditorAssetLibrary.duplicate_asset(preset, MHC_<Name>)` | Presets are `MetaHumanCharacter` assets outside `/Game/Nocturne/Characters`. Not on Epic's page: the page has no call that picks a preset, so a copy is the route |
-| Face | `get_face_model_coefficients(ch)`, `set_face_model_coefficients(ch, numbers)`, `commit_face_state(ch)`, `remove_face_rig(ch)` | The blend is arithmetic on the face model's numbers: base + share x (other - base), plus a seeded variation. That this looks like the Creator's own Blend tool is **not confirmed** |
+| Face (off) | `get_face_model_coefficients(ch)`, `set_face_model_coefficients(ch, numbers)`, `commit_face_state(ch)`, `remove_face_rig(ch)` | The blend is arithmetic on the face model's numbers: base + share x (other - base), plus a seeded variation. **Crashed the 5.9 editor on the PC** (2026-12-20, in MetaHumanCoreTechLib, "Deserialize from vector failed. invalid offset or size: 68 0"); the cause is not known (the numbers may not be a vector this call accepts back). Runs only when `STEPS` names `face` |
 | Body | `get_body_constraints(ch)`, set `target_measurement` and `is_active`, `set_body_constraints(ch, list)`, `commit_body_state(ch)` | `name`, `min_measurement`, `max_measurement` are read-only. The measurement names are not listed by Epic: the report gives them |
 | Make-up | read `ch.makeup_settings`, change, `commit_makeup_settings(ch, struct)` | Members: `foundation` (`apply_foundation`, `color`, `concealer`, `intensity`, `preset_index`, `roughness`), `eyes` (`type`, `primary_color`, `secondary_color`, `roughness`, `opacity`, `metalness`), `blush` (`type`, `color`, `intensity`, `roughness`), `lips` (`type`, `color`, `roughness`, `opacity`, `metalness`). **Was wrong:** no style was set; `type` is the style (`MetaHumanCharacterLipsMakeupType`: NONE, NATURAL, HOLLYWOOD, CUPID; `...EyeMakeupType`: THIN_LINER, SOFT_SMOKEY, FULL_THIN_LINER, CAT_EYE, PANDA_SMUDGE, DRAMATIC_SMUDGE, DOUBLE_MOD, CLASSIC_BAR; `...BlushMakeupType`: ANGLED, APPLE, LOW_SWEEP, HIGH_CURVE) |
 | Skin, eyes, teeth, lashes | `commit_skin_settings`, `commit_eyes_settings`, `commit_head_model_settings` | Not used: the base preset supplies them. `skin_settings` and `head_model_settings` are read-only on the asset (**was wrong** to write them as properties). Skin tone is `skin.u`, `skin.v` and `skin.face_texture_index`, with no documented meaning, so a hex cannot be turned into them; to try, add the table under the person's `scripted` |
 | Hair, clothes | `ch.internal_collection` (a `MetaHumanCollection`): `get_slot_names()`, `get_item_keys_for_wardrobe_item(item)`, `try_add_item_from_wardrobe_item(slot, item)`, `get_item_slot_name(key)`; its `default_instance` (a `MetaHumanInstance`): `set_single_slot_selection(slot, key)` | A selection with an empty `MetaHumanPaletteItemKey` clears a slot (how beards go). Slot names differ between Epic's pages ("Hair", "Outfits", "Top Garment"), so they are matched by words |
-| Colours | `assemble_for_preview(ch)`, then `default_instance.get_instance_parameter_item_paths()`, `get_instance_parameters(path)`; each parameter: `name`, `get_color/float/bool()`, `set_color/float/bool(v)` | Parameters exist only after the preview assembly. Their names are not documented: the report lists them |
+| Colours | `assemble_for_preview(ch)`, then `get_instance_parameters(MetaHumanPaletteItemPath(item_key=key))` for each worn item's key (Epic's examples), and `default_instance.get_instance_parameter_item_paths()` for anything else (empty on the PC before a build); each parameter: `name`, `get_color/float/bool()`, `set_color/float/bool(v)` | Parameters exist only after the preview assembly. Their names are not documented: the report lists them |
 | Textures | `request_texture_sources(ch, MetaHumanCharacterTextureRequestParams)` with `blocking = True` | Epic's service |
 | Rig | `request_auto_rigging(ch, MetaHumanCharacterAutoRiggingRequestParams)` with `rig_type`, `blocking = True` | Epic's page spells the enum `JOINTS_AND_BLENDSHAPES`; the PC's run accepted `JOINTS_AND_BLEND_SHAPES`. Both are tried |
 | Build | `can_build_meta_human(ch, True)`, `build_meta_human(ch, MetaHumanCharacterEditorBuildParameters)` with `pipeline_type = MetaHumanDefaultPipelineType.OPTIMIZED`, `pipeline_quality`, `absolute_build_path`, `name_override` | Other members: `common_folder_path`, `animation_system_name`, `enable_wardrobe_item_validation`. `absolute_build_path` is a content path (Epic's example) |
@@ -439,7 +453,10 @@ refuses and section 10 applies. Done already: the Creator's Core Data and the Me
 **Director's calls, second pass (D53, 2026-12-20)**, made so the three can be finished without waiting:
 
 1. Each person starts as a copy of an Epic preset and is moved away from it by the script. A finished
-   Epic face that is a little too near its preset beats a mannequin.
+   Epic face that is a little too near its preset beats a mannequin. (Since the first PC run the moving
+   is switched off, because it crashed the editor: until it is safe, or done by hand in the Creator
+   (section 6), the three are Vivian, Lorenzo and Walter as Epic made them, told apart by body, make-up,
+   hair and clothes. STYLE.md's "no preset as it comes" is knowingly not met.)
 2. They wear what MetaHuman Creator has installed, which on this PC is one garment, recoloured: the men in
    the one white above and black below; Lucia in midnight blue from neck to ankle, which reads as the
    evening trouser suit Capri wore in 1962, with dark blue shoes. The words in the case still say "white
@@ -479,11 +496,14 @@ a copy of the person, touches nothing the game uses, and reports what each answe
 | Override | The build with the skin's material overrides on; Epic's page says custom override materials are applied as they are and baking does not run | As above, if the skin looks right |
 | Geometry | No build: head and body exported as bare skeletal meshes (`export_geometry`, which the reference says needs only an open character) | Bare, bald bodies. Skin materials from the PC's own face textures, hair and clothes would all have to be made by the studio: days of work with an uncertain result |
 
-Whether the first two get past the "missing textures" check is **not known**: Epic's pages do not say. The
+**Tried on the PC, 2026-12-20:** the build pipeline offers no switch for baking, so the unbaked trial
+could not be asked for; the override build answered not ready; the geometry export works (Body, FullBody
+and Head under `Characters/Trial/Geometry`). So the first two do not get past the "missing textures"
+check, and only bare meshes can be had without the download. The
 face rig is a second call to the same service; without it the face has no blend shapes, so lip sync
 would be jaw and joints only. That is also Jacob's yes or no.
 
-If none works there is no finished human face on this engine without the download, and the question goes
+None worked: there is no finished human face on this engine without the download, and the question goes
 back to Jacob with that said plainly. The fallback then is not a MetaHuman at all: the mannequins dressed
 by the studio's own made pieces (a white jacket shell, a gown, hair shapes) and a half mask for each
 guest, since Arturo's party is a game of masks already. That changes how the three are seen in every

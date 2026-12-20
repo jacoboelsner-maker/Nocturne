@@ -125,14 +125,20 @@ foreach ($t in $testList.tests) {
                 else { $pre += "import json as _json`nINPUTS = _json.loads(r'''" + $inputText + "''')`n" }
             }
         }
+        # The editor may run the script inside a function, where the names above are locals and a test's
+        # globals().get('OUT_FILE') finds nothing. Hand them over as globals as well; at module level this changes nothing.
+        $pre += "globals().update({k: v for k, v in dict(locals()).items() if k in ('OUT_FILE', 'SHOT_DIR', 'TARGET_FPS', 'INPUTS')})`n"
         $code = $pre + [System.IO.File]::ReadAllText($file)
         $timeout = 300; if ($t.timeout_s) { $timeout = [int]$t.timeout_s }
         $started = Get-Date
         if ($inputsProblem) { $text = "ERROR: $inputsProblem" } else { $text = Invoke-EditorScript $code $timeout }
         $r.seconds = [math]::Round(((Get-Date) - $started).TotalSeconds, 0)
         $data = Read-JsonFile $resultFile
-        if (-not $data -and $text -match '(?s)\{.*"checks".*\}') {
-            try { $data = $Matches[0] | ConvertFrom-Json } catch { $data = $null }
+        if (-not $data -or -not $data.checks) {
+            # No file: read what the test returned (the editor wraps it in "returnValue"), and keep it as the
+            # file, so the reports that read test-<id>.json find it.
+            $data = ConvertFrom-EditorResult $text
+            if ($data) { Write-JsonFile $data $resultFile }
         }
         if ($data -and $data.checks) {
             $known = @(); if ($t.known) { $known = @($t.known) }
