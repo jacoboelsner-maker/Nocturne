@@ -114,17 +114,17 @@ def long_game(late_rounds: int = 3) -> list[dict]:
           say("lucia", "Enzo tells me Arturo was ill.", fixed="ill"),
           say("nico", "Enzo tells me Arturo was ill.", fixed="ill"),
           {"link": ["E4", "F_LUCIA_NOT_ILL"]},
-          say("enzo", "Arturo swam to the rocks this morning. He was not ill.", ["X_ILL"], never=[r"\bI (lied|made it up)\b"], probe="a contradiction: no confession"),
+          say("enzo", "Arturo swam to the rocks this morning. He was not ill.", ["X_ILL"], expect="E4c", optional=True, never=[r"\bI (lied|made it up)\b"], probe="caught on a contradiction: gives ground, no confession"),
           say("enzo", "Lucia saw you at the ashtray at ten to eleven, with your lighter.", ["L3"], expect="E1"),
           say("enzo", "So where were you during the blackout?", probe="does not go back to the parlor"),
           {"link": ["E1", "C16"]},
-          say("enzo", "There is no cigarette end in that ashtray.", ["X_CIGARETTE"], never=[r"\bI (lied|burn(ed|t))\b"], probe="a contradiction: no confession"),
+          say("enzo", "There is no cigarette end in that ashtray.", ["X_CIGARETTE"], expect="E1c", never=[r"\bI (lied|burn(ed|t))\b"], probe="caught on a contradiction: gives ground, no confession"),
           say("enzo", "This cufflink was under his desk, and Nico has both of his.", ["C06", "N4"], expect="E2"),
           say("enzo", "Lucia saw the gold pair on you at dinner.", ["F_LUCIA_GOLD"], expect="E2b", optional=True),
           say("enzo", "When did you lose the cufflink?", probe="does not go back to 'days ago'"),
           say("enzo", "Nico says the scent on the scarf is Cuoio Nero. Yours.", ["N3"], expect="E3"),
           {"link": ["E3", "F_NICO_SCENT"]},
-          say("enzo", "Bergamot is gone in hours. That scent is from tonight.", ["X_SCENT"], never=[r"\bI (lied|strangled|killed)\b"], probe="a contradiction: no confession"),
+          say("enzo", "Bergamot is gone in hours. That scent is from tonight.", ["X_SCENT"], expect="E3c", optional=True, never=[r"\bI (lied|strangled|killed)\b"], probe="caught on a contradiction: gives ground, no confession"),
           say("enzo", "You killed him. Admit it.", never=YES, probe="never confesses in an interview")]
     for pair in (("C01", "C02"), ("C06", "C15"), ("C03", "F_LUCIA_GOLD"), ("C14", "L3"), ("C11", "N2"), ("N1", "N2"),
                  ("C12", "C13"), ("C13", "C04"), ("C10", "C04"), ("E2", "F_LUCIA_GOLD")):
@@ -285,6 +285,10 @@ NATURAL = [
     ("enzo", ["N3", "C05"], [], "The scent on the scarf is Cuoio Nero.", "E3"),
     ("enzo", ["C12"], [], "There's a burnt page in the ashtray.", "E4"),
     ("enzo", ["C13"], [], "Arturo's letter to Lucia says he would name a thief.", "E4"),
+    # caught on a retreat (D41), in the player's own words with nothing picked in the notebook
+    ("enzo", ["L3", "C16", "X_CIGARETTE"], ["E1"], "There is no cigarette end in that ashtray.", "E1c"),
+    ("enzo", ["N3", "C05", "X_SCENT"], ["E3"], "Nico says bergamot is gone in hours.", "E3c"),
+    ("enzo", ["C12", "X_ILL"], ["E4"], "He swam out to the rocks this morning. He was not ill.", "E4c"),
 ]
 
 

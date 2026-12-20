@@ -5,6 +5,7 @@
     engine.observe("C05")          # the player looks at something in the villa
     engine.link("E1", "C16")       # the player connects two notebook lines
     engine.accuse("enzo", "He cut the lights himself and ...", attached=["C12"])
+    engine.silence()               # 06:00 came, Enzo asked, and the player named no one
 
 `turn` is a generator of events, in the order the game should play them:
 
@@ -29,7 +30,7 @@ import threading
 import time
 from typing import Iterator
 
-from . import accusation, case_data as case, voice
+from . import accusation, case_data as case, clock, voice
 from .guard import SpeechStream, parse_tags, rx
 from .prompt import build_request, clean_player_text
 from .providers.errors import ProviderError
@@ -88,7 +89,7 @@ class Engine:
         # list of item ids is ignored rather than allowed to stop the turn.
         present = [i for i in present if isinstance(i, str)] if isinstance(present, (list, tuple)) else []
         asked = list(dict.fromkeys(present + named))
-        presented = [i for i in asked if self.state.has(i)]
+        presented = [i for i in asked if self.state.has(i) and case.ITEMS[i].get("kind") != "note"]   # dressing: no effect
         # A suspect is not confronted with their own admissions or claims.
         presented = [i for i in presented if case.ITEMS[i].get("by") != suspect]
         # Asking about something this suspect is ready to tell ("did Enzo wear the gold ones at
@@ -252,6 +253,8 @@ class Engine:
                    "total_ms": (time.perf_counter() - t0) * 1000, "pressure": before.pressure}
             return
 
+        # The turn happened, so it took its minutes of the night (clock.py); what it brings is stamped with the new time.
+        clock.spend(self.state, "confront" if beat["presented"] else "question")
         spoken = " ".join(stream.spoken)
         _, tags = parse_tags(stream.raw)
         tripped = stream.tripped
@@ -350,10 +353,14 @@ class Engine:
         if not all(self.state.token_true(n, "lucia") for n in rule.get("needs", [])):
             if "otherwise" not in rule:
                 return {"ok": False, "why": "not reachable yet"}
+            if not self.state.has(rule["otherwise"]):
+                clock.spend(self.state, "look")
             self.state.add(rule["otherwise"], "look")
             self._changed()
             return {"ok": True, "added": [rule["otherwise"]]}
         self.state.notebook.pop(rule.get("otherwise", ""), None)
+        if any(not self.state.has(i) for i in [item_id] + rule.get("also", [])):
+            clock.spend(self.state, "look")         # a first close look takes its minutes; looking again is free
         added = [i for i in [item_id] + rule.get("also", []) if self.state.add(i, "look")]
         self._changed()
         return {"ok": True, "added": added}
@@ -366,6 +373,8 @@ class Engine:
             return {"ok": False, "why": "both must be in the notebook"}
         for l in case.LINKS:
             if set(l["pair"]) == {a, b}:
+                if not self.state.has(l["grants"]):
+                    clock.spend(self.state, "connect")
                 entry = self.state.add(l["grants"], "link")
                 self._changed()
                 item = case.ITEMS[l["grants"]]
@@ -379,6 +388,14 @@ class Engine:
         before = len(self.state.accusations)
         verdict = accusation.accuse(self.state, accused, text, attached, provider=self.judge or None)
         if len(self.state.accusations) != before:       # counted: the retry is spent, or the night is over
+            self._changed()
+        return verdict
+
+    def silence(self) -> dict:
+        """Dawn, and the player will not name anyone: the night ends as "Not enough"."""
+        before = len(self.state.accusations)
+        verdict = accusation.silence(self.state)
+        if len(self.state.accusations) != before:       # the night is over: its save goes (saves.py)
             self._changed()
         return verdict
 

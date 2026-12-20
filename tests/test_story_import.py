@@ -9,6 +9,7 @@ call: that needs the editor, on Jacob's PC.
 from __future__ import annotations
 
 import csv
+import importlib
 import io
 import json
 import unittest
@@ -129,7 +130,7 @@ class ImportStory(unittest.TestCase):
         self.assertEqual(sorted(n["struct"].rsplit("/", 1)[1] for n in out["needs"]), sorted(ALL), "each struct once")
         self.assertEqual(out["tables"], {})
         self.assertEqual(set(out["documents"]), {i["id"] for i in DOCS})
-        self.assertEqual(len(DOCS), 9)
+        self.assertEqual(len(DOCS), 12)             # nine clues and the three pieces of readable dressing (D40)
         for i in DOCS:
             d = out["documents"][i["id"]]
             self.assertTrue(d["saved"] and d["new"])
@@ -137,7 +138,7 @@ class ImportStory(unittest.TestCase):
             self.assertEqual((d["title"], d["pages"]), (i["title"], len(i["pages"])))
         self.assertEqual(out["documents"]["C01"]["asset"], EV + "DA_C01_Programme")
         self.assertIn("Be in the front row.", fake.assets[EV + "DA_C13"].props["text"][0])
-        self.assertNotIn("D01", out["documents"], "proposed dressing stays out by default")
+        self.assertIn("NOCTURNE", fake.assets[EV + "DA_D03_Proof"].props["text"][0])
 
     def test_with_the_structs_every_table_is_filled_and_saved(self):
         out, fake = run(ALL)
@@ -150,15 +151,38 @@ class ImportStory(unittest.TestCase):
             self.assertIn(ST + table, fake.saved)
 
     def test_proposed_text_reaches_no_table_unless_asked(self):
-        out, fake = run(ALL)
-        everything = json.dumps([a.rows for a in fake.assets.values()])
-        for gone in ("D01", "D03", "OPEN_030", "LAST_040", "SILENT_020", "DAWN_T30"):
-            self.assertNotIn(gone, everything)
-        out, fake = run(ALL, INCLUDE_PROPOSED=True)
-        everything = json.dumps([a.rows for a in fake.assets.values()])
-        self.assertIn("D01", out["documents"])
-        self.assertIn("OPEN_030", everything)
-        self.assertEqual(out["tables"]["DT_Evidence"]["rows"], len(story.evidence(include_proposed=True)))
+        """Nothing is marked proposed since D40, so the switch is tried on a copy of the data
+        with one item, one scene and one beat marked."""
+        ev, sc = json.loads(json.dumps(story.load("evidence"))), json.loads(json.dumps(story.load("scenes")))
+        next(i for i in ev["items"] if i["id"] == "D01")["status"] = "proposed"
+        next(s for s in sc["scenes"] if s["id"] == "ENDING_SILENCE")["status"] = "proposed"
+        next(b for s in sc["scenes"] for b in s["beats"] if b["id"] == "OPEN_030")["status"] = "proposed"
+        real = story.load
+        fake_load = lambda name: {"evidence": ev, "scenes": sc}.get(name) or real(name)
+        # The script reloads both modules, so the stand-in data is put in through the reload.
+        real_reload = importlib.reload
+
+        def reload(module):
+            module = real_reload(module)
+            module.load = fake_load
+            if module.__name__ == "tools.story.build":
+                module.outputs = lambda: {}             # the committed files are the real data's, not this copy's
+            return module
+        try:
+            with mock.patch("importlib.reload", reload):
+                out, fake = run(ALL)
+                everything = json.dumps([a.rows for a in fake.assets.values()])
+                for gone in ("D01", "OPEN_030", "SILENT_020"):
+                    self.assertNotIn(gone, everything)
+                self.assertNotIn("D01", out["documents"])
+                self.assertIn("D02", out["documents"])
+                out, fake = run(ALL, INCLUDE_PROPOSED=True)
+                everything = json.dumps([a.rows for a in fake.assets.values()])
+                self.assertIn("D01", out["documents"])
+                self.assertIn("OPEN_030", everything)
+                self.assertEqual(out["tables"]["DT_Evidence"]["rows"], len(ev["items"]))
+        finally:
+            real_reload(story), real_reload(build)
 
     def test_a_struct_missing_a_field_is_reported_not_saved(self):
         broken = dict(ALL, S_StoryAmbient=[f for f in ALL["S_StoryAmbient"] if f != "Text"])

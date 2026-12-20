@@ -217,6 +217,18 @@ class TheFile(Temp):
         self.saves.keep("g", engine.state)
         self.assertTrue(self.path.exists())
 
+    def test_a_night_that_ends_in_silence_is_not_kept(self):
+        """D40: at 06:00 the player names no one. The night is over, so its save goes, by the
+        engine's own call and not only when the game next asks."""
+        engine = self.night(7)
+        engine.on_change = lambda: self.saves.keep("g", engine.state)
+        self.saves.keep("g", engine.state)
+        self.assertTrue(self.path.exists())
+        self.assertEqual(engine.silence()["outcome"], "silence")
+        self.assertTrue(engine.state.case_closed)
+        self.assertFalse(self.path.exists())
+        self.assertFalse(engine.silence()["ok"])
+
     def test_the_one_retry_is_not_handed_out_twice(self):
         engine = self.night(3)
         first = engine.accuse("enzo", "Enzo did it. I cannot say how.", attached=[])
@@ -244,11 +256,13 @@ class Place(Temp):
     def test_where_the_player_stands_and_the_time_come_back(self):
         engine = self.night(4)
         self.saves.report("g", saves.place_from({"x": "120.5", "y": "-340", "z": "92", "yaw": "135", "clock": "61.5"}))
-        self.saves.report("g", saves.place_from({"clock": "75"}))                    # a later report of the time alone
+        self.saves.report("g", saves.place_from({"clock": "75"}))                    # the game's own count: no longer used
+        self.assertGreater(engine.state.clock, 0)
         self.saves.keep("g", engine.state)
         state, answer = Saves(self.path).resume("h")
         self.assertIn("where<t>120.5<t>-340.0<t>92.0<t>135.0", answer)
-        self.assertIn("clock<t>75.00", answer)
+        self.assertIn(f"clock<t>{engine.state.clock:.2f}", answer)                   # the helper's clock (clock.py)
+        self.assertEqual(state.clock, engine.state.clock)
 
     def test_only_sane_numbers_are_a_place(self):
         f = saves.place_from
@@ -333,7 +347,7 @@ class Door(unittest.TestCase):
         rows = answer.split("<br>")
         self.assertEqual(rows[0], "continue<t>1")
         self.assertIn("where<t>10.0<t>20.0<t>30.0<t>90.0", rows)
-        self.assertIn("clock<t>33.00", rows)
+        self.assertIn("clock<t>4.00", rows)          # a first look and a question, by the helper's count (Enzo had already shown the programme); not the game's 33
         self.assertEqual(self.call("/bp/entries?game=two")[1].split("<br>")[0], f"count<t>{len(before)}")
         self.assertIn("Where were you during the blackout?", json.dumps(server.GAMES["two"].state.suspects["enzo"].history))
         self.call("/bp/observe?game=two&item=C03", b"")                              # and the night goes on being kept
@@ -374,7 +388,8 @@ class Door(unittest.TestCase):
         text = self.path.read_text(encoding="utf-8")
         self.assertIn("MARKED-KEY", text)                    # what the player typed to a suspect is part of the night ...
         self.assertEqual(set(json.loads(text)), {"game", "version", "night", "saved_at", "place", "clock", "state"})
-        self.assertEqual(set(json.loads(text)["state"]), {"notebook", "flags", "suspects", "accusations"})      # ... and nothing else is
+        self.assertEqual(set(json.loads(text)["state"]), {"notebook", "flags", "suspects", "accusations",
+                                                          "clock", "heard", "told", "room"})        # ... and nothing else is
 
 
 if __name__ == "__main__":

@@ -42,7 +42,7 @@ import time
 from http.server import ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from ..suspect_brain import case_data as case, server as brain
+from ..suspect_brain import case_data as case, clock as night, server as brain
 from ..suspect_brain.providers import make as make_provider
 from . import tts, visemes
 from .pipeline import CHANNELS, VoicePipeline
@@ -203,6 +203,8 @@ class Handler(brain.Handler):
         if self.path == "/say":
             register = body.get("register") if body.get("register") in ("calm", "evasive", "caught", "cracking") else "calm"
             return self._json({"events": [for_the_game(e) for e in p.speak(suspect, text[:MAX_SAY], register)]})
+        if self.path != "/say" and night.last_call(p.engine.state):
+            return self._json({"error": brain.LAST_CALL}, 409)      # six o'clock: no more questions (clock.py)
         with LOCK:                              # one turn at a time in a game: a second would race the notebook
             if name in BUSY:
                 return self._json({"error": "a turn is still running", "turn": BUSY[name].id}, 409)

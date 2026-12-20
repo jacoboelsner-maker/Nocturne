@@ -8,6 +8,7 @@ brain without knowing Python. It listens on this PC only.
     POST /observe  {"game": "g1", "item": "C05"}
     POST /link     {"game": "g1", "a": "E1", "b": "C16"}
     POST /accuse   {"game": "g1", "accused": "enzo", "text": "...", "attached": ["C12"]}
+    POST /silence  {"game": "g1"}       06:00, and the player names no one: the night ends as "Not enough"
     POST /give     {"game": "g1", "items": ["T1"]}          (stubs for M4)
     GET  /state?game=g1                                      the night's data, for tools
 
@@ -16,6 +17,11 @@ The night is kept on disk as the player goes, and read back by "Continue the nig
     GET  /bp/save                                            is there a night to go back to
     POST /bp/save?game=g1&x=&y=&z=&yaw=&clock=                where the player stands, what time it is
     POST /bp/continue?game=g1                                the saved night becomes this night
+
+The clock of the night is the helper's (clock.py). The game says where the player stands and is told the time,
+the room, and what the hour has brought:
+
+    POST /bp/clock?game=g1&x=&y=&walking=1                    every two seconds while walking
 
 With `--provider player` (the default) it also serves the first-launch key
 prompt and the Settings screen (docs/AI_KEY_SETUP.md):
@@ -47,7 +53,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from . import Engine, bridge, bridge_ui, case_data as case
+from . import Engine, bridge, bridge_ui, case_data as case, clock
 from .settings import Settings
 from .achievements import Achievements
 from .hints import Hints
@@ -67,7 +73,7 @@ SAVES = None                        # the saved night (saves.py). None: nothing 
 MAX_BODY = 64 * 1024
 MAX_GAMES = 8                       # the game plays one night at a time; past this the one used longest ago is dropped
 BP_READS = ("/bp/notebook", "/bp/items", "/bp/entries", "/bp/shown", "/bp/case")       # they show a night, and change nothing
-BP_CHANGES = ("/bp/link", "/bp/accuse", "/bp/observe")                                 # they wait for the night's lock
+BP_CHANGES = ("/bp/link", "/bp/accuse", "/bp/observe", "/bp/silence")                                 # they wait for the night's lock
 
 
 def fault_kind(text: str) -> str:
@@ -182,6 +188,35 @@ def achievements() -> Achievements:
         if ACHIEVEMENTS is None:
             ACHIEVEMENTS = Achievements()
         return ACHIEVEMENTS
+
+
+def clock_door(q: dict) -> str:
+    """The clock's one route (clock.py says what the lines mean). Before anything has happened in a night
+    there is no night to count in: the answer is the opening reading, 23:10, with the room the player is
+    in, and walking about costs nothing yet. That keeps the rule that looking never makes a night."""
+    name = q.get("game", "default")
+    engine = game(name, make=False)
+    if name not in GAMES:
+        state = engine.state
+        clock.walk(state, q.get("x"), q.get("y"))
+        return bridge.line(*clock.reading(state))
+    # A suspect is answering: the time as it stands, and nothing is counted or handed over until they finish.
+    if not engine.busy.acquire(blocking=False):
+        return bridge.line(*clock.reading(engine.state))
+    try:
+        state = engine.state
+        before = (state.clock, state.heard, state.told, state.room)
+        clock.walk(state, q.get("x"), q.get("y"))
+        lines = [bridge.line(*row) for row in clock.due(state, walking=q.get("walking", "1") != "0")]
+        if (state.clock, state.heard, state.told, state.room) != before:
+            engine._changed()               # the night is kept with its new time (saves.py)
+        return bridge.ROW.join([bridge.line(*clock.reading(state))] + lines)
+    finally:
+        engine.busy.release()
+
+
+LAST_CALL = "lastcall"      # the answer to a question asked after 06:00: the game opens the accusation instead
+SIX = "It is six o'clock. There is only the accusation now."
 
 
 def settings_door(path: str, q: dict, text: str) -> str:
@@ -301,6 +336,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._text(settings_door(url.path, q, text))
             if url.path in ("/bp/save", "/bp/continue"):
                 return self._text(save_door(url.path, q, self.command))
+            if url.path == "/bp/clock":
+                return self._text(clock_door(q))
             if url.path == "/bp/ai":
                 if not isinstance(PROVIDER, PlayerAI):
                     return self._text(bridge.line("ready", 1, "fixed", "fixed"))
@@ -339,11 +376,17 @@ class Handler(BaseHTTPRequestHandler):
                 if q.get("suspect") not in case.SUSPECTS:
                     return self._text("unknown suspect", 400)
                 present = [i for i in q.get("present", "").split(",") if i in case.ITEMS]
+                if clock.last_call(game(q.get("game", "default"), make=False).state):
+                    return self._text(LAST_CALL, 409)       # six o'clock: no more questions (clock.py)
                 turn_id = bridge.start_turn(game(q.get("game", "default")), q["suspect"], text, present)
                 return self._text(turn_id) if turn_id else self._text("a turn is still running", 409)
             if url.path in BP_CHANGES:
                 engine = game(q.get("game", "default"))
                 with engine.busy:
+                    # six o'clock: only the accusation is left (clock.py). A look or a connection would be free
+                    # and without end, since nothing can carry the clock further.
+                    if url.path in ("/bp/observe", "/bp/link") and clock.last_call(engine.state):
+                        return self._text("none" if url.path == "/bp/observe" else bridge.line("link", 0, SIX))
                     return self._text(self._bp_change(url, q, text, engine))
             return self._text("not found", 404)
         except (ValueError, KeyError, TypeError) as e:
@@ -370,6 +413,8 @@ class Handler(BaseHTTPRequestHandler):
             if q.get("accused") not in case.SUSPECTS:
                 return bridge.line("refused", "name one of the three")
             return bridge.accuse(engine, q["accused"], text)
+        if url.path == "/bp/silence":
+            return bridge.silence(engine)
         return bridge.observe(engine, q.get("item", ""))
 
     def _ai(self, path: str, body: dict):
@@ -428,6 +473,8 @@ class Handler(BaseHTTPRequestHandler):
             if self.path.startswith("/ai/"):
                 return self._ai(self.path, body)
             engine = game(body.get("game", "default"))
+            if self.path in ("/observe", "/link") and clock.last_call(engine.state):
+                return self._json({"ok": False, "why": LAST_CALL})
             if self.path == "/observe":
                 with engine.busy:
                     return self._json(engine.observe(body["item"]))
@@ -438,6 +485,9 @@ class Handler(BaseHTTPRequestHandler):
                 with engine.busy:
                     return self._json(verdict_for_the_game(engine.accuse(body["accused"], str(body.get("text") or ""),
                                                                          body.get("attached") or [])))
+            if self.path == "/silence":
+                with engine.busy:
+                    return self._json(verdict_for_the_game(engine.silence()))
             if self.path == "/give" and TEST_ROUTES:
                 with engine.busy:
                     engine.grant(*[i for i in body["items"] if i in case.ITEMS])
@@ -449,6 +499,8 @@ class Handler(BaseHTTPRequestHandler):
             present = [i for i in (body.get("present") or []) if isinstance(i, str) and i in case.ITEMS]
         except (ValueError, KeyError, TypeError, AttributeError) as e:
             return self._json({"error": "bad request: " + fault_kind(f"{type(e).__name__}: {e}")}, 400)
+        if clock.last_call(engine.state):
+            return self._json({"error": LAST_CALL}, 409)    # six o'clock: no more questions (clock.py)
         self.send_response(200)
         self.send_header("Content-Type", "application/x-ndjson; charset=utf-8")
         self.end_headers()

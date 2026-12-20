@@ -177,7 +177,7 @@ class Softlocks(unittest.TestCase):
                     self.assertLessEqual(sum(v["line"] in t["reply"] for t in st.history), 1, v["item"])
 
     def test_evidence_shown_too_early_still_works_later(self):
-        order = ["L1", "L2", "L3", "N1", "N2", "N3", "N4", "E1", "E2", "E2b", "E3", "E4"]
+        order = ["L1", "L2", "L3", "N1", "N2", "N3", "N4", "E1", "E2", "E2b", "E3", "E4", "E1c", "E3c", "E4c"]
         e = Engine(MockProvider())
         given = {i for l in LAYER.values() for i in l[1]["grants"]} | {"C12", "C16", "C12_ASH"}
         e.grant(*[i for i in case.ITEMS if i not in given and case.ITEMS[i]["kind"] not in ("contradiction", "deduction")])
@@ -305,12 +305,13 @@ class RevealPaths(unittest.TestCase):
         want = {"L1": "not_enough",                     # the whole case hangs on Lucia's first admission
                 "L2": "enough",                         # no letter and no sighting: the motive cannot be shown
                 "L3": "truth", "N1": "truth", "N2": "truth", "N3": "truth", "N4": "truth",
-                "E1": "truth", "E2": "truth", "E2b": "truth", "E3": "truth", "E4": "truth"}
+                "E1": "truth", "E2": "truth", "E2b": "truth", "E3": "truth", "E4": "truth",
+                "E1c": "truth", "E3c": "truth", "E4c": "truth"}   # caught beats are support: they gate nothing
         self.assertEqual({k: r["outcome"] for k, r in rows.items()}, want)
         self.assertFalse(rows["L1"]["study"])
         self.assertTrue(all(r["study"] for k, r in rows.items() if k != "L1"))
         # None of Enzo's retreats gates anything a verdict needs.
-        for e in ("E1", "E2", "E2b", "E3", "E4"):
+        for e in ("E1", "E2", "E2b", "E3", "E4", "E1c", "E3c", "E4c"):
             self.assertEqual(sorted(rows[e]["pillars"]), ["how", "when", "why"])
 
     def test_lucia_or_nico_alone_cannot_be_skipped(self):
@@ -324,8 +325,15 @@ class RevealPaths(unittest.TestCase):
         """Lines that crack nothing, connect to nothing and carry no pillar. Listed so that
         adding or removing one is a decision, not an accident (docs/STRESS_REPORT.md, proposal 1)."""
         nowhere = {i for i, u in paths.uses().items() if not u and i in paths.full()}
-        self.assertEqual(nowhere, {"C07", "B_NICO", "B_ENZO", "L2", "E2b", "X_CIGARETTE", "X_SCENT", "X_ILL",
-                                   "D_LIGHTS", "D_CHANGED", "D_BLACKOUT", "D_MIDNIGHT"})
+        # D41 gave four of the old twelve a use: the three contradictions caught on Enzo now move
+        # him and support a pillar, and his first account counts towards the opportunity pillar.
+        # D01 to D03 are readable dressing (D40): they lead nowhere in the graph on purpose, and
+        # point at a person only through their "Ask about" line.
+        self.assertEqual(nowhere, {"C07", "B_NICO", "L2", "E2b", "D_LIGHTS", "D_CHANGED", "D_BLACKOUT", "D_MIDNIGHT",
+                                   "D01", "D02", "D03"})
+        for i in ("X_CIGARETTE", "X_SCENT", "X_ILL"):
+            self.assertTrue(any(u.startswith("cracks") for u in paths.uses()[i]), i)
+            self.assertTrue(any(u.startswith("pillar") for u in paths.uses()[i]), i)
 
     def test_the_gold_cufflink_contradiction_moves_enzo(self):
         e = Engine(MockProvider())

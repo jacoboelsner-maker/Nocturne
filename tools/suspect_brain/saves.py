@@ -13,7 +13,8 @@ What is kept:
     what has opened        the study's terrace doors, the ashtray
     accusations made       so the one retry is not handed out twice
     where the player is    position and facing, as the game last reported them
-    the time of night      minutes since 23:10, as the game last reported them
+    the time of night      minutes since 23:10. The helper keeps the clock itself (clock.py); the
+                           `clock=` the game still sends with its place is read and no longer used
 
 What is not kept: the QA log of what the guard stopped (it holds raw model text), the mark that tells
 real stage directions from typed ones (a new one is made each time a night is read back), and the
@@ -58,7 +59,7 @@ import threading
 import time
 from pathlib import Path
 
-from . import accusation, case_data as case, keystore
+from . import accusation, case_data as case, clock as hours, keystore
 from .prompt import clean_player_text
 from .state import Entry, GameState, SuspectState
 
@@ -108,7 +109,9 @@ def pack(state: GameState) -> dict:
         suspects[name] = {"unlocked": list(st.unlocked), "shown": list(st.shown), "pressure": st.pressure,
                           "history": [dict(h) for h in st.history], "deflect_i": st.deflect_i,
                           "nudged": dict(st.nudged)}
-    return {"notebook": [{"id": e.id, "source": e.source, "quote": e.quote} for e in state.notebook.values()],
+    return {"notebook": [{"id": e.id, "source": e.source, "quote": e.quote, "at": e.at}
+                         for e in state.notebook.values()],
+            "clock": state.clock, "heard": state.heard, "told": state.told, "room": state.room,
             "flags": list(state.flags), "suspects": suspects,
             "accusations": [dict(a) for a in state.accusations]}
 
@@ -135,12 +138,19 @@ def unpack(d) -> GameState:
     if not isinstance(d, dict) or not isinstance(d.get("suspects"), dict) or not isinstance(d.get("notebook"), list):
         raise ValueError("not a saved night")
     state = GameState()                     # with a new mark for stage directions: the old one is never written
+    # The clock first, so no line can be stamped later than the night has got to. The chimes and captions
+    # already passed are never played twice, and one not yet played is still owed.
+    state.clock = hours.clamp(_number(d.get("clock"), 0, 1e6) or 0.0)
+    state.heard = min(state.clock, hours.clamp(_number(d.get("heard"), 0, 1e6) or 0.0))
+    state.told = min(state.clock, hours.clamp(_number(d.get("told"), 0, 1e6) or 0.0))
+    state.room = d.get("room") if d.get("room") in hours.ROOM_NAMES else ""
     for row in d["notebook"][:len(case.ITEMS)]:
         if isinstance(row, dict) and row.get("id") in case.ITEMS and row["id"] not in state.notebook:
             item = case.ITEMS[row["id"]]
             source = row.get("source") if row.get("source") in SOURCES else "given"
+            at = _number(row.get("at"), 0, state.clock)
             state.notebook[row["id"]] = Entry(row["id"], item["title"], item["text"], item["kind"], source,
-                                              _text(row.get("quote")))
+                                              _text(row.get("quote")), at)
     state.flags = _strings(d.get("flags"), FLAGS)
     for name, sheet in case.SUSPECTS.items():
         one = d["suspects"].get(name)
@@ -222,7 +232,10 @@ class Saves:
         if d is None:
             return None, None
         try:
-            return unpack(d.get("state")), d
+            inner = d.get("state")
+            if isinstance(inner, dict) and "clock" not in inner:     # a night kept before the helper had a clock
+                inner = {**inner, "clock": d.get("clock"), "heard": d.get("clock"), "told": d.get("clock")}
+            return unpack(inner), d
         except Exception:                   # whatever is wrong with the file, it is "no night", not a crash
             return None, None
 
@@ -262,9 +275,9 @@ class Saves:
                         self.path.unlink()
                     return False
                 place = dict(self.places.get(name, {}))
-                clock = place.pop("clock", None)
+                place.pop("clock", None)                    # the game's own count; the night's clock is in the state
                 data = {"game": "nocturne", "version": VERSION, "night": night, "saved_at": self.now(),
-                        "place": place, "clock": clock, "state": pack(state)}
+                        "place": place, "clock": state.clock, "state": pack(state)}
                 text = json.dumps(data, ensure_ascii=False)
                 self.path.parent.mkdir(parents=True, exist_ok=True)
                 tmp = self.path.with_suffix(".tmp")
@@ -289,7 +302,7 @@ class Saves:
                 return None, [line("continue", 0, DAMAGED if self.path.exists() and state is None else NOTHING)]
             night = d.get("night") if isinstance(d.get("night"), str) and d["night"] else secrets.token_hex(8)
             self.nights[name] = night[:64]
-            place = place_from({**(d.get("place") if isinstance(d.get("place"), dict) else {}), "clock": d.get("clock")})
+            place = place_from({**(d.get("place") if isinstance(d.get("place"), dict) else {}), "clock": state.clock})
             self.places[name] = dict(place)
             self._trim()
         out = [line("continue", 1)]
