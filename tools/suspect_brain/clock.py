@@ -18,7 +18,8 @@ play for someone who talks a great deal. The scripted full play-through, which w
 
 **06:00, the last call.** Nothing the detective does can carry the clock past 06:00 (minute 410).
 From then on no new question is taken: the night's last ten minutes are the accusation, in front of
-everyone (the story's DAWN_LAST_CALL; `tools.story.last_call` gives its scenes). The launch is at
+everyone (the story's DAWN_LAST_CALL scene, built by the story-extras work). A first look and a
+connection are refused from then on as well, so the last call cannot be walked away from. The launch is at
 06:10 whatever happened (CASE.md section 1).
 
 **What the hour changes.** The parlor clock chimes the quarters and strikes the hours (STYLE.md
@@ -170,16 +171,24 @@ def _chimes(heard: float, now: float) -> list[tuple]:
     return [("chime", 4), ("strike", (last // 60 - 1) % 12 + 1)]
 
 
-def hour_captions() -> list[dict]:
-    """The detective's captions for the hours, from the story file: [{id, at (minutes), text}]."""
+_CAPTIONS: list | None = None
+
+
+def hour_captions() -> list[dict] | None:
+    """The detective's captions for the hours, from the story file: [{id, at (minutes), text}]. Read once.
+    None if the file could not be read this time (it is tried again at the next asking)."""
+    global _CAPTIONS
+    if _CAPTIONS is not None:
+        return _CAPTIONS
     try:
         from tools import story
         scenes = story.load("scenes")["scenes"]
         beats = next(s for s in scenes if s["id"] == "NIGHT_HOURS")["beats"]
-        return sorted(({"id": b["id"], "at": minutes_at(b["at"]), "text": b["text"]} for b in beats),
-                      key=lambda b: b["at"])
+        _CAPTIONS = sorted(({"id": b["id"], "at": minutes_at(b["at"]), "text": b["text"]} for b in beats),
+                           key=lambda b: b["at"])
+        return _CAPTIONS
     except (ImportError, OSError, ValueError, KeyError, StopIteration, TypeError):
-        return []                           # the story file is missing or damaged: no captions, the night goes on
+        return None                         # the story file is missing or damaged: no caption now, the night goes on
 
 
 def reading(state) -> tuple:
@@ -196,10 +205,12 @@ def due(state, walking: bool = True) -> list[tuple]:
     out += _chimes(clamp(state.heard), now)
     state.heard = now
     if walking and not state.case_closed:
-        passed = [c for c in hour_captions() if clamp(state.told) < c["at"] <= now]
-        if passed:
-            out.append(("caption", passed[-1]["id"], passed[-1]["text"], CAPTION_SECONDS))
-        state.told = now
+        captions = hour_captions()
+        if captions is not None:            # a caption that could not be read is still owed, not lost
+            passed = [c for c in captions if clamp(state.told) < c["at"] <= now]
+            if passed:
+                out.append(("caption", passed[-1]["id"], passed[-1]["text"], CAPTION_SECONDS))
+            state.told = now
     return out
 
 

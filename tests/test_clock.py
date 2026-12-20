@@ -239,6 +239,18 @@ class Hours(unittest.TestCase):
         self.assertEqual([c[1] for c in captions], ["HOUR_0545"])
         self.assertEqual([r for r in clock.due(s) if r[0] == "caption"], [])
 
+    def test_a_caption_that_could_not_be_read_is_still_owed(self):
+        s = GameState()
+        s.clock = 51.0
+        kept, clock._CAPTIONS = clock._CAPTIONS, None
+        real = story.load
+        try:
+            story.load = lambda name: (_ for _ in ()).throw(OSError("gone"))
+            self.assertEqual([r[0] for r in clock.due(s)], ["chime", "strike"])
+        finally:
+            story.load, clock._CAPTIONS = real, kept
+        self.assertEqual([r[1] for r in clock.due(s) if r[0] == "caption"], ["HOUR_0000"])
+
     def test_no_caption_after_the_verdict(self):
         s = GameState()
         s.accusations.append({"accused": "nico", "outcome": "wrong_person"})
@@ -411,6 +423,9 @@ class Door(unittest.TestCase):
             urllib.request.urlopen(req, timeout=5)
         self.assertEqual(refused.exception.code, 409)
         self.assertEqual(len(state.suspects["lucia"].history), asked)
+        self.assertEqual(self.call("/bp/observe?game=g&item=C02", b""), (200, "none"))     # no free looks either
+        self.assertNotIn("C02", state.notebook)
+        self.assertEqual(self.call("/bp/link?game=g&a=C01&b=C02", b"")[1].split("<t>")[:2], ["link", "0"])
         status, verdict = self.call("/bp/accuse?game=g&accused=nico", b"He did it, because he was angry.")
         self.assertEqual(verdict.split("<t>")[0], "verdict")
         self.assertEqual(self.clock("game=g&x=0&y=0")[0][3], "over")
@@ -480,6 +495,9 @@ class Editor(unittest.TestCase):
             self.assertIn("(event `%s`" % event, gm)
         self.assertEqual(len(re.findall(r"BP_NocturneGameMode\.Ring` ogm", det)), 2)
         self.assertIn("BP_NocturneGameMode.Ring` ogm 4 ", det)                # the hour: four phrases, then the strokes
+        chime = det.split('"chime")')[1].split("BP_NocturneGameMode.Ring`")[0]
+        self.assertIn('"4"', chime)                                           # ... rung once, by the strike line alone
+        self.assertIn("(not obusy)", det)                                     # the last call never opens over another screen
         ring = gm.split("(event `ClockSound`")[1]
         self.assertIn("SFX_Clock_Chime_Quarter", ring)
         self.assertIn("SFX_Clock_Strike", ring)

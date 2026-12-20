@@ -202,6 +202,7 @@ def clock_door(q: dict) -> str:
 
 
 LAST_CALL = "lastcall"      # the answer to a question asked after 06:00: the game opens the accusation instead
+SIX = "It is six o'clock. There is only the accusation now."
 
 
 def settings_door(path: str, q: dict, text: str) -> str:
@@ -360,6 +361,10 @@ class Handler(BaseHTTPRequestHandler):
             if url.path in BP_CHANGES:
                 engine = game(q.get("game", "default"))
                 with engine.busy:
+                    # six o'clock: only the accusation is left (clock.py). A look or a connection would be free
+                    # and without end, since nothing can carry the clock further.
+                    if url.path != "/bp/accuse" and clock.last_call(engine.state):
+                        return self._text("none" if url.path == "/bp/observe" else bridge.line("link", 0, SIX))
                     return self._text(self._bp_change(url, q, text, engine))
             return self._text("not found", 404)
         except (ValueError, KeyError, TypeError) as e:
@@ -442,6 +447,8 @@ class Handler(BaseHTTPRequestHandler):
             if self.path.startswith("/ai/"):
                 return self._ai(self.path, body)
             engine = game(body.get("game", "default"))
+            if self.path in ("/observe", "/link") and clock.last_call(engine.state):
+                return self._json({"ok": False, "why": LAST_CALL})
             if self.path == "/observe":
                 with engine.busy:
                     return self._json(engine.observe(body["item"]))

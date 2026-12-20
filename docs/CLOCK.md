@@ -36,7 +36,7 @@ A question the AI service never answered (no key, no credit, no connection) cost
 | 02:00 to 03:00 | The crickets fall to about a third |
 | 05:15 to 06:10 | The sky light rises to three times its night value (the dawn sequences go to six) |
 | 05:40 to 06:10 | The crickets fade out and the dawn birds fade in (AUDIO_MAP.md, "Dawn") |
-| 06:00 | The last call. Nothing the detective does carries the clock further. The helper refuses a new question; the game opens the accusation |
+| 06:00 | The last call. Nothing the detective does carries the clock further. The helper refuses a new question, a first look and a connection; the game opens the accusation |
 | 06:10 | The launch (the dawn sequences, after the verdict) |
 
 The suspects' written lines for the hour (`data/story/ambient.json`, "after 03:00" and so on) take the clock as `clock.hhmm(state.clock)`.
@@ -89,7 +89,8 @@ Commit the Unreal project first.
 ## 7. Open, for whoever builds next
 
 - **The scene at 06:00.** `LastCall` shows one caption and opens the accusation page. The story-extras work (D36) adds the scene before it (DAWN_LAST_CALL), and the ending if nobody is named (`POST /bp/silence`); both hang on `LastCall`.
-- **An interview open at 06:00.** The helper refuses the next question with `lastcall`; the interview screen does not yet say why or close itself. `BP_Suspect.OnTurnStarted` should end the interview on that answer, and the next `AskClock` then makes the last call.
+- **An interview open at 06:00.** The helper refuses the next question with `lastcall` and status 409; the interview screen does not yet say why or close itself (`bp_suspect_live.dsl` may read the answer as a turn's id, or as the helper not running).
+- **Back on the accusation page at 06:00** puts the player in the villa again with nothing left to do but open the notebook and accuse; the page is not opened a second time by itself. `BP_Suspect.OnTurnStarted` should end the interview on that answer, and the next `AskClock` then makes the last call.
 - **The suspects' lines for the hour** are written and take the clock, but nothing in the game plays ambient lines yet.
 - **The clock's hands.** The longcase clock is one mesh and its hands do not move. A player who walks up to it reads a wrong time. Either a clock with separate hands, or keep the face in shadow.
 - **The numbers.** Two minutes a question is a first guess that fits "a few hours". The first playtest should say whether dawn is felt at all; if nobody gets past 02:00, raise the costs.
