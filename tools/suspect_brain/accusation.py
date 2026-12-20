@@ -60,8 +60,9 @@ _THEFT = (r"thief|thieves|\bst(ole|olen|eal\w*)\b|\bs(old|ell\w*)\b|formula|duva
 # accusation in place of naming the evidence they were caught on. They are never in `needs`:
 # no pillar can be earned with them alone.
 #
-# A `needs` entry "asked:enzo:C02" holds when C02 is in the notebook and Enzo has been spoken
-# to: his card counts only once the detective has sat down with the man who holds it.
+# A `needs` entry "asked:enzo:C02" holds when C02 is in the notebook and has been put to Enzo:
+# the card itself was presented to him, or a question to him named the card, the cards or the
+# game (D42; ITEMS["C02"]["asked"]). A hello does not count.
 PILLARS = {
     "why": {
         "title": "Why (motive)",
@@ -185,9 +186,10 @@ def _norm(text: str) -> str:
 
 
 def _has(state: GameState, need: str) -> bool:
-    if need.startswith("asked:"):                # "asked:enzo:C02": held, and that suspect has been spoken to
+    if need.startswith("asked:"):                # "asked:enzo:C02": held, and put to that suspect
         _, who, item = need.split(":")
-        return state.has(item) and bool(state.suspects[who].history)
+        st = state.suspects[who]
+        return state.has(item) and (item in st.shown or item in st.asked)
     return state.has(need)
 
 
