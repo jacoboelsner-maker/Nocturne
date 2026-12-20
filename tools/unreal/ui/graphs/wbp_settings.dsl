@@ -66,6 +66,7 @@
   (`Widget.SetVisibility` (`self.Tab_picture`) "Collapsed")
   (`Widget.SetVisibility` (`self.Tab_ai`) "Collapsed")
   (`Widget.SetVisibility` (`self.Tab_sound`) "Collapsed")
+  (`Widget.SetVisibility` (`self.Tab_speaking`) "Collapsed")
   (`Widget.SetVisibility` (`self.Tab_text`) "Collapsed")
   (`Widget.SetVisibility` (`self.Tab_controls`) "Collapsed")
   (`Widget.SetVisibility` (cast `Border` (`UserWidget.GetWidgetFromName` self (`KismetStringLibrary.Conv_StringToName` (`KismetStringLibrary.Concat_StrStr` "Tab_" Name)))) "Visible"))
@@ -85,11 +86,21 @@
 (event `self.BtnTab_sound.OnClicked`
   (`self.ShowTab` "sound"))
 
+(event `self.BtnTab_speaking.OnClicked`
+  (`self.ShowTab` "speaking"))
+
 (event `self.BtnTab_text.OnClicked`
   (`self.ShowTab` "text"))
 
 (event `self.BtnTab_controls.OnClicked`
   (`self.ShowTab` "controls"))
+
+; The Speaking tab's way back to the microphone check. It opens over this screen and is removed by its own buttons.
+(event `self.BtnMicCheck.OnClicked`
+  (bind mpc (`UserWidget.GetOwningPlayer` self))
+  (bind mw (`|CreateWidget` :`Class` "/Game/Nocturne/UI/WBP_MicCheck.WBP_MicCheck_C" :`OwningPlayer` mpc))
+  (`UserWidget.AddToViewport` mw 14)
+  (`WidgetBlueprintLibrary.SetInputMode_UIOnlyEx` mpc mw "DoNotLock" false))
 
 (event `self.BtnReset_picture.OnClicked`
   (`self.Ask` "/bp/settings/reset?tab=picture" "POST"))
@@ -168,6 +179,45 @@
 
 (event `self.BtnMore_mono.OnClicked`
   (`self.Ask` "/bp/settings/step?key=mono&dir=1" "POST"))
+
+(event `self.BtnReset_speaking.OnClicked`
+  (`self.Ask` "/bp/settings/reset?tab=speaking" "POST"))
+
+(event `self.BtnLess_talk_mode.OnClicked`
+  (`self.Ask` "/bp/settings/step?key=talk_mode&dir=-1" "POST"))
+
+(event `self.BtnMore_talk_mode.OnClicked`
+  (`self.Ask` "/bp/settings/step?key=talk_mode&dir=1" "POST"))
+
+(event `self.BtnLess_listening_on.OnClicked`
+  (`self.Ask` "/bp/settings/step?key=listening_on&dir=-1" "POST"))
+
+(event `self.BtnMore_listening_on.OnClicked`
+  (`self.Ask` "/bp/settings/step?key=listening_on&dir=1" "POST"))
+
+(event `self.BtnLess_mic.OnClicked`
+  (`self.Ask` "/bp/settings/step?key=mic&dir=-1" "POST"))
+
+(event `self.BtnMore_mic.OnClicked`
+  (`self.Ask` "/bp/settings/step?key=mic&dir=1" "POST"))
+
+(event `self.BtnLess_mic_patience.OnClicked`
+  (`self.Ask` "/bp/settings/step?key=mic_patience&dir=-1" "POST"))
+
+(event `self.BtnMore_mic_patience.OnClicked`
+  (`self.Ask` "/bp/settings/step?key=mic_patience&dir=1" "POST"))
+
+(event `self.BtnLess_show_heard.OnClicked`
+  (`self.Ask` "/bp/settings/step?key=show_heard&dir=-1" "POST"))
+
+(event `self.BtnMore_show_heard.OnClicked`
+  (`self.Ask` "/bp/settings/step?key=show_heard&dir=1" "POST"))
+
+(event `self.BtnLess_tone.OnClicked`
+  (`self.Ask` "/bp/settings/step?key=tone&dir=-1" "POST"))
+
+(event `self.BtnMore_tone.OnClicked`
+  (`self.Ask` "/bp/settings/step?key=tone&dir=1" "POST"))
 
 (event `self.BtnReset_text.OnClicked`
   (`self.Ask` "/bp/settings/reset?tab=text" "POST"))
