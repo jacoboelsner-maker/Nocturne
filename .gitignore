@@ -21,3 +21,5 @@ audio_src/
 # The on-device voice's model files (337 MB; see tools/suspect_voice/tts/kokoro.py) and rendered clips
 voice_models/
 auditions/
+# Live benchmark runs (hold the player's own transcripts; never committed)
+tests/reports/

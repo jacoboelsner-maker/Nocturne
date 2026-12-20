@@ -258,7 +258,7 @@ In order of least harm:
 - The model's stock voices are synthetic and not copies of real people. The briefs forbid cloning a real actor, and nothing here clones anyone.
 - If proposal P6 is accepted, Google's terms apply to the online voice, and services of that kind commonly require telling the player the voice is machine-made. A line in the credits covers it.
 - The voice model adds about 340 MB to the download, and ONNX Runtime with its number library about 100 MB more.
-- **How the released game carries this.** D20 (pull request 19, open on this date) ships the helper with its own Python in a folder beside the game. The voice fits that plan: the folder also needs `kokoro-onnx`, ONNX Runtime and the two model files, and the launcher starts `tools.suspect_voice.server` in place of `tools.suspect_brain.server` (it answers everything the other did). That packaging work is not done here.
+- **How the released game carries this.** D20 (pull request 19, merged) ships the helper with its own Python in a folder beside the game. The voice fits that plan: the folder also needs `kokoro-onnx`, ONNX Runtime and the two model files, and the launcher starts `tools.suspect_voice.server` in place of `tools.suspect_brain.server` (it answers everything the other did). That packaging work is not done here.
 
 ## 10. Known limits
 

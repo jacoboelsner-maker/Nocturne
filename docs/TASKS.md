@@ -110,5 +110,17 @@ Status: `todo` · `doing` · `review` · `done` · `blocked`. Each task gets a b
 | B-7 | Performance budget and the profiling run: frame split, room limits, Lumen rules, presets; every room view under every preset in one table | qa-agent (cloud thread) | review | `docs/PERF_BUDGET.md`, `tools\perf.cmd`, `tests/perf_rooms.py`, `tools/build/perf_rooms.json`. Dry-run on GitHub against the stand-in editor; **not yet run in the real editor** |
 | B-9 | Scope and correctness review of B-7 | reviewer | done | APPROVE WITH FIXES, scope clean; all 9 must-fix items applied (see PROGRESS) |
 | B-8 | First real profile on the PC: `tools\perf.cmd`, then replace the *start* numbers in PERF_BUDGET.md with measured ones and write Jacob's graphics card and processor at its top | qa-agent (device thread) | todo | After B-5. View positions for the study and lemon walk come from `docs/ROOMS.md` and want an eye once those rooms are in the level |
-| M8-P2 | Decide how the conversation helper ships inside the packaged game | director | todo | `docs/release/RELEASE_PREP.md`, gap 1. Blocks "runs start to finish" |
+| M8-P2 | Decide how the conversation helper ships inside the packaged game | director (cloud thread) | review | Decision D20: its own Python in a `Helper` folder, started by `Play Nocturne.cmd`. `tools/release/bundle_helper.py`, `helper_launch.py`, `docs/release/HELPER_BUNDLE.md`. Proven with a stand-in game on GitHub's Windows machines; **not yet with the real game** |
+| B-10 | Scope and correctness review of M8-P2 | reviewer | done | APPROVE WITH FIXES, scope clean; all 6 must-fix items applied (see PROGRESS) |
+| M8-P3 | The game reads `-NocturneHelperPort=` and calls the helper; one plain sentence when the helper does not answer | gameplay-engineer (device thread) | todo | `docs/release/HELPER_BUNDLE.md`, "What the Unreal side must do". Needs the web-call answer from D16 |
+| M8-P4 | First real bundle on the PC: full `tools\nightly.cmd`, then start `Play Nocturne.cmd` in `builds\Windows-Shipping\Windows` and read `%LOCALAPPDATA%\Nocturne\helper.log` | qa-agent (device thread) | todo | After B-5 |
 
+## Whole-case stress test (cloud thread, outside the editor)
+
+| Id | Task | Owner | Status | Notes |
+|---|---|---|---|---|
+| S-1 | Long-game, cross-suspect and awkward-player sessions; reveal paths, dead ends and softlocks; judge fairness | qa-agent (cloud thread) | review | `tests/test_stress.py` (64 tests), `tests/stress/`; findings in `docs/STRESS_REPORT.md`; reviewer: APPROVE WITH FIXES, fixes applied |
+| S-2 | Fix the engine holes the stress test found | qa-agent (cloud thread) | review | Eleven, listed in the report; each has a test |
+| S-3 | Live benchmark: slips, first word and cost on a real key | qa-agent (cloud thread) | review | `tests/live_benchmark.py`; proved on stand-ins only |
+| S-5 | Second round: the notebook's leads against the clue graph; the accusation from the button to the dawn | qa-agent (cloud thread) | review | `tests/test_leads_and_accusation_flow.py` (28 tests), `tests/stress/leads.py`; three dead leads fixed; `story.after_accusation`, `story.leads_on_screen`; reviewer: APPROVE WITH FIXES, fixes applied |
+| S-4 | Run the live benchmark on the PC with Jacob's key | director | todo | Needs a saved key; `python -m tests.live_benchmark` |

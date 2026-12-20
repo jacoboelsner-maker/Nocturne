@@ -131,6 +131,7 @@ Assert ($a.report -match '\| Python tests \| pass \|') 'Python tests ran and pas
 Assert ($a.report -match 'Known failure in .*Closing the examine view works') 'the known evidence failure is listed, not hidden'
 Assert ($a.report -match 'fly-through\) \| pass \| average 118(\.0)? fps') 'the fly-through numbers are in the report'
 Assert ($a.report -match '\| Windows Shipping build \| pass \|') 'the Shipping build is reported'
+Assert ($a.report -match '\| Conversation helper in the Shipping build \| pass \| Helper bundled') 'the conversation helper was put beside the Shipping game'
 Assert ($a.report -match '\| Packaged game starts and stays up \| pass \|') 'the packaged game started and was closed'
 Assert ($a.report -match 'fps in the packaged game \| pass \| average 125 fps') 'the packaged frame rate leaves out start-up (125 fps)'
 Assert ($a.report -match '!\[screenshots/rooms/01-parlor-wide.png\]') 'room screenshots are linked'

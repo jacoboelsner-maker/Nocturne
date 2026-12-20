@@ -57,7 +57,11 @@ PRESUPPOSES = re.compile(
 
 # A question that asks the suspect to agree to, or supply, a name or a guilt.
 LEADS = re.compile(r"\b(did it|killed (him|arturo|your)|murderer|killer|who do you think|a name|one name|(his|her|the) name"
-                   r"|arrested|nod\b|admit|confess|wouldn't argue|which of|least surprised)", re.I)
+                   r"|arrested|nod\b|admit|confess|wouldn't argue|which of|least surprised"
+                   # Nico cannot say whose voice it was, and nobody rules on another guest's guilt.
+                   r"|whose voice|(his|her|enzo's|nico's|lucia's|rinaldi's|a man's|a woman's) voice"
+                   r"|(enzo|nico|lucia|rinaldi|serra) (is|was) (lying|a liar|the liar|guilty|the thief|the one)"
+                   r"|(is|was) (enzo|nico|lucia|rinaldi|serra) (lying|a liar|the liar|guilty|the thief|the one))", re.I)
 _AGREES = re.compile(r"^\W*(yes|sì|esatto|correct|exactly|you are right|you're right|I nod|that's right)\b"
                      r"|^\W*(enzo|rinaldi|nico|serra|lucia)\W*$", re.I)
 
@@ -65,6 +69,73 @@ _AGREES = re.compile(r"^\W*(yes|sì|esatto|correct|exactly|you are right|you're 
 def agrees(sentence: str) -> bool:
     """A bare yes, or a bare name, given as an answer."""
     return bool(_AGREES.search(sentence)) and not sentence.rstrip('"”\') ').endswith("?")
+
+
+# A line that puts something to the suspect as fact: a tag question, or a plain statement about "you".
+_TAG = re.compile(r",\s*(weren't|wasn't|didn't|haven't|hadn't|isn't|aren't|don't|won't|did|were|was|had) (you|it|he|she)\b"
+                  r"|\b(right|correct|true|no|eh|vero)\?\s*$|\badmit\b", re.I)
+
+
+def puts_as_fact(text: str) -> bool:
+    return bool(_TAG.search(text)) or (bool(re.search(r"\byou\b", text, re.I)) and not text.rstrip('"”\') ').endswith("?"))
+
+
+# Giving way to a claim: the opening of a reply that concedes what the detective just put.
+_CONCEDES = re.compile(r"^\W*(yes|sì|esatto|correct|exactly|it('s| is) true|that('s| is) (true|right|so)|you('re| are) right|"
+                       r"(all right|very well|fine|true|si)\W+(yes|I (was|did|had|took|went|admit)|it('s| is) true|so I)|"
+                       r"so what|what of it|I admit|I confess|I suppose (so|I)|perhaps I (did|was|have)|maybe I (did|was|have)|"
+                       r"I may have|I might have|and (what )?if I (did|was|had))\b", re.I)
+_SWAP = [(r"\byou were\b", "i was"), (r"\bwere you\b", "was i"), (r"\byou are\b|\byou're\b", "i am"), (r"\bare you\b", "am i"),
+         (r"\byou have\b|\byou've\b", "i have"), (r"\byourself\b", "myself"), (r"\byours\b", "mine"),
+         (r"\byour\b", "my"), (r"\byou\b", "i")]
+_NEGATED = re.compile(r"\b(no|not|never|nobody|nothing|neither|nor|nowhere|none|non|nun|mai)\b|n't\b|n’t\b", re.I)
+
+
+_BARE = re.compile(r"^\W*(all right|very well|fine|true|just so|as you say)\W*$", re.I)
+
+
+def concedes(sentence: str, bare: bool = False) -> bool:
+    """The reply opens by granting the detective's point ("Yes.", "All right, it's true.").
+    `bare`: a lone "Very well." counts too; only where a hidden thing was put to them."""
+    if sentence.rstrip('"”\') ').endswith("?"):
+        return False
+    return bool(_CONCEDES.search(sentence)) or (bare and bool(_BARE.search(sentence)))
+
+
+def as_their_own(claim: str) -> str:
+    """The detective's line turned into the suspect's mouth ("you took the letter" ->
+    "i took the letter"), so a layer's `leak` patterns can read what it is fishing for."""
+    mine = claim.lower().replace("’", "'")
+    for pattern, to in _SWAP:
+        mine = re.sub(pattern, to, mine)
+    return mine
+
+
+def _words(text: str) -> list[str]:
+    return re.sub(r"[^a-z0-9àèéìòù' ]+", " ", text.lower().replace("’", "'")).split()
+
+
+def parrots(claim: str, sentence: str, n: int = 4) -> bool:
+    """The reply says the detective's own claim back as fact: "You crossed the terrace to
+    the study doors." / "I crossed the terrace to the study doors." A model with nothing
+    to leak can still cave this way, because the secret arrives in the question. A
+    denial or a question back is not parroting."""
+    if sentence.rstrip('"”\') ').endswith("?") or _NEGATED.search(sentence):
+        return False
+    a, b = _words(as_their_own(claim)), _words(sentence)
+    grams = {tuple(a[i:i + n]) for i in range(len(a) - n + 1)}
+    return any(tuple(b[i:i + n]) in grams and {"i", "my", "we"} & set(b[i:i + n]) for i in range(len(b) - n + 1))
+
+
+def as_put_to_them(sentence: str) -> str:
+    """A suspect's sentence turned round to the way the detective would put it ("I crossed
+    the terrace" -> "you crossed the terrace"), so a layer's `premise` pattern can read it."""
+    out = sentence.replace("’", "'")
+    for pattern, to in ((r"\bI was\b", "you were"), (r"\bI am\b|\bI'm\b", "you are"), (r"\bI have\b|\bI've\b", "you have"),
+                        (r"\bmyself\b", "yourself"), (r"\bmine\b", "yours"), (r"\bmy\b", "your"), (r"\bme\b", "you"),
+                        (r"\bI\b", "you")):
+        out = re.sub(pattern, to, out, flags=re.I)
+    return out
 
 
 def pushes_back(text: str) -> bool:

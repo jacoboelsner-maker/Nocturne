@@ -7,6 +7,18 @@ Unreal Engine 5.9 (Epic Games)
     Licence: Unreal Engine EULA, https://www.unrealengine.com/eula
     Nocturne uses Unreal Engine. Unreal is a trademark or registered trademark of Epic Games, Inc. in the United States of America and elsewhere. Unreal Engine, Copyright 1998-2026, Epic Games, Inc. All rights reserved.
 
+Python 3 (Python Software Foundation)
+    Licence: PSF License, https://docs.python.org/3/license.html
+    Python is copyright the Python Software Foundation. Its licence ships as Helper/licenses/Python-LICENSE.txt.
+
+Anthropic Python SDK (Anthropic)
+    Licence: Apache-2.0, https://www.apache.org/licenses/LICENSE-2.0
+    Copyright Anthropic, PBC. Apache License 2.0 (versions before 2.0 were MIT). Its licence files ship in Helper/licenses/anthropic.
+
+Libraries the Anthropic SDK needs (their authors: annotated-types, anyio, docstring-parser, h11, httpcore2, httpx2, idna, jiter, opentelemetry-api, pydantic, pydantic_core, sniffio, truststore, typing-extensions, typing-inspection)
+    Licence: MIT, BSD-3-Clause, Apache-2.0 or PSF-2.0 (each named in Helper/manifest.json), full texts in the Helper/licenses folder beside the game
+    Each library's own licence and notice files ship in Helper/licenses, one folder per library. The exact versions are listed in tools/release/helper_packages.json.
+
 Assets
 ------
 

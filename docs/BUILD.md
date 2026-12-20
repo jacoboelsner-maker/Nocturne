@@ -31,7 +31,7 @@ What it does, in order:
 
 1. **Python tests** with `python -m tools.ci.run_python_tests`, the same run GitHub does. Uses the PC's Python, or the Python inside Unreal Engine if there is no other.
 2. **In-editor tests** through the open Nocturne editor (`tools\build\editor_tests.ps1`): every test listed in `tests\editor_tests.json`, then the fly-through frame-rate test (`tests\perf_flythrough.py`), then room screenshots from the positions in `tools\build\shots.json`. If the editor is closed it is started and closed again afterwards; an editor that was already open is left open.
-3. **Packaging** (`tools\build\package.ps1`): a Windows **Shipping** build with Unreal's RunUAT, and a **Development** build of the same content for the frame-rate check. Blueprints only (D8), so nothing is compiled and no Visual Studio is needed. Builds go to `builds\Windows-Shipping\` and `builds\Windows-Development\`.
+3. **Packaging** (`tools\build\package.ps1`): a Windows **Shipping** build with Unreal's RunUAT, and a **Development** build of the same content for the frame-rate check. Blueprints only (D8), so nothing is compiled and no Visual Studio is needed. Builds go to `builds\Windows-Shipping\` and `builds\Windows-Development\`. After the Shipping build, `tools\release\bundle_helper.py` puts the conversation helper and its own Python beside the game (`Helper` folder, `Play Nocturne.cmd`); its first run downloads 23 MB from nuget.org and PyPI, checked against pinned checksums, and keeps them in `builds\.helper-cache`.
 4. **The packaged game** (`tools\build\packaged_check.ps1`): starts the Shipping build as a player would, confirms it stays up and answers for 45 seconds with no crash report, saves a picture of its window, and closes it. Then runs the Development build full screen at 2560 x 1440 and records every frame.
 5. **The report**: `reports\nightly\<date-time>\report.md`, copied to `reports\nightly\latest.md`. The newest 14 runs are kept.
 
@@ -84,7 +84,7 @@ The first run on the PC should be `tools\nightly.cmd -Quick` (a few minutes), th
 
 ## Known gaps
 
-- **The packaged game cannot hold a conversation yet.** The suspects' logic runs in a Python helper (`tools\suspect_brain`), and nothing puts that helper into the packaged build. Until that is done, the packaged build is the villa without live suspects. See `docs\release\RELEASE_PREP.md`.
+- **The packaged game cannot hold a conversation yet.** The suspects' logic runs in a Python helper (`tools\suspect_brain`). The nightly now puts that helper, with its own Python, beside the Shipping game and `Play Nocturne.cmd` starts both (decision D20, `docs\release\HELPER_BUNDLE.md`), but the game's Blueprints do not call it yet. The nightly's start-up check still starts `Nocturne.exe` alone.
 - **The packaged frame rate is measured standing still** at the player's start. A moving route inside the packaged game needs a small Blueprint in the project, which is the editor thread's work.
 - **The Unreal project is not under version control**, so a nightly report cannot say which version of the levels it tested, only the date.
 - **The editor may run slower in the background.** During a nightly the editor is not the front window. If its "Use less CPU when in background" preference is on, frame rates will read low. To check on the first real run.

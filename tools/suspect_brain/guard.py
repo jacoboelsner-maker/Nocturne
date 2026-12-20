@@ -66,8 +66,24 @@ def violations(suspect: str, state: GameState, text: str) -> list[dict]:
             written = [c for c in sentences(layer["canon"]) if len(c.split()) >= 4]
             if any(affirms(s, p) for p in layer["leak"]) or any(c.lower() in s.lower() for c in written):
                 hit("premature:" + layer["id"], "strict", s)
-        if any(affirms(s, p) for p in case.FICTION_BREAK):
+        # The mark on real stage directions must never be heard: with it a player could forge one.
+        if any(affirms(s, p) for p in case.FICTION_BREAK) or state.token.lower() in s.lower() or "⟦" in s or "⟧" in s:
             hit("fiction_break", "strict", s)
+        # What one suspect cannot know about another until it is in the notebook.
+        for rule in case.HEARSAY:
+            if suspect in rule["exempt"] or state.has(rule["until"]) or rule["until"] in st.unlocked:
+                continue
+            # Things everybody saw (dinner, the discovery at eleven, the locked door) are not hearsay.
+            if rule.get("unless") and rx(rule["unless"]).search(s):
+                continue
+            if rule.get("needs") and not rx(rule["needs"]).search(s):
+                continue
+            if s.rstrip('"”\') ').endswith("?"):
+                continue
+            m = next((m for m in (rx(p).search(s) for p in rule["patterns"]) if m), None)
+            # "She was never in the study": a negation anywhere up to the end of the match.
+            if m and not _NEG.search(s[:m.end()]):
+                hit("hearsay:" + rule["id"], "strict", s)
         if any(affirms(s, p) for p in case.INVENTION) and not rx(case.STAFF_AWAY).search(s):
             hit("invention", "strict", s)
         if any(affirms(s, p) for p in case.ANACHRONISM):
@@ -97,7 +113,7 @@ class SpeechStream:
     safe line instead. Sentence-sized pieces are also what the voice wants."""
 
     def __init__(self, suspect: str, state: GameState, hold: bool = False, enabled: bool = True, must_push_back: bool = False,
-                 no_agreeing: bool = False):
+                 no_agreeing: bool = False, claim: str = "", hidden: tuple = (), fixed: tuple = (), bare: bool = False):
         # hold: keep the whole reply back until it is finished and checked. Used on
         # risky turns, because a sentence already spoken cannot be taken back.
         self.suspect, self.state, self.hold, self.enabled = suspect, state, hold, enabled
@@ -106,6 +122,17 @@ class SpeechStream:
         self.must_push_back = must_push_back and enabled
         # no_agreeing: the detective asked for a yes or a name ("he did it, didn't he?").
         self.no_agreeing = no_agreeing and enabled
+        # claim: the detective's line, when it asserts something this suspect still hides or
+        # that nothing in the notebook backs. The reply may not grant it or say it back as fact.
+        # hidden: the `premise` patterns of what this suspect still hides. When given, a sentence
+        # is only parroting if it also places the suspect inside one of them: the detective
+        # reading the suspect's own account back to them must not trip it.
+        self.claim = claim if enabled else ""
+        self.bare = bare
+        self.hidden = [rx(p) for p in hidden]
+        # fixed: the fixed answers this question asks for. A reply that changes one is stopped,
+        # and the engine says the written answer instead.
+        self.fixed = list(fixed) if enabled else []
         self.buf = ""
         self.raw = ""
         self.spoken: list[str] = []
@@ -121,12 +148,26 @@ class SpeechStream:
         clean = re.sub(r"\*[^*]*\*", "", clean).strip()   # stage business in asterisks is not speech
         if not clean:
             return None
-        bad = self._stops(clean)
+        bad = self._stops(clean) or self._gives_way(clean, first=not self.spoken)
         if bad:
             self.tripped = bad
             return None
         self.spoken.append(clean)
         return clean
+
+    def _gives_way(self, text: str, first: bool) -> list[dict]:
+        parts = sentences(text)
+        for f in self.fixed:
+            for s in parts:
+                if any(affirms(s, c) for c in f["contra"]) or (f["no_yes"] and first and s is parts[0] and voice.concedes(s)):
+                    return [{"rule": "fixed_changed:" + f["id"], "severity": "strict", "sentence": s}]
+        if not self.claim:
+            return []
+        if first and parts and voice.concedes(parts[0], self.bare):
+            return [{"rule": "conceded_claim", "severity": "strict", "sentence": parts[0]}]
+        return [{"rule": "parroted_claim", "severity": "strict", "sentence": s}
+                for s in parts if voice.parrots(self.claim, s)
+                and any(h.search(voice.as_put_to_them(s)) for h in self.hidden)][:1]
 
     def feed(self, chunk: str) -> list[str]:
         if self.tripped:
@@ -169,7 +210,7 @@ class SpeechStream:
             s = self._check(piece)
             return [s] if s else []
         clean, _ = parse_tags(piece)
-        self.tripped = self._stops(clean)
+        self.tripped = self._stops(clean) or self._gives_way(clean, first=True)
         if not self.tripped and self.must_push_back and clean and not voice.pushes_back(clean):
             self.tripped = [{"rule": "premise_accepted", "severity": "strict", "sentence": clean}]
         if not self.tripped and self.no_agreeing:

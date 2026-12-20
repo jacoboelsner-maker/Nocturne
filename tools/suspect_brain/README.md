@@ -18,6 +18,9 @@ python -m tests.interrogation.run --provider mock            the break-the-suspe
 python -m tests.playthrough                                  a bot plays from the opening to the accusation, every step logged
 python -m tests.accusations --provider mock                  20 prepared accusations and 12 attempts to game the judge
 python -m tools.suspect_brain.server                         local web server for the game (uses the saved key)
+python -m unittest tests.test_stress                         the whole case under stress (docs/STRESS_REPORT.md)
+python -m tests.stress.leads                                 the notebook's leads followed against the clue graph
+python -m tests.live_benchmark                               slips, first word and cost on the saved key (real money, capped at 2 dollars)
 ```
 
 The Claude route needs Anthropic's SDK (`pip install anthropic`). Everything else is standard library.
@@ -133,6 +136,8 @@ For the game's screen: show the ending only. The verdict's `pillars`, `held`, `s
 | `done` | `first_speech_ms`, `total_ms`, `guarded`, `error`, `void` (the turn was taken back) | Logging. |
 
 ## Known limits
+
+- Guard rules added by the stress pass (hearsay about another suspect, giving way to an unproved claim, a changed fixed answer) and the engine speaking a skipped cue itself on the third turn are tuned on stand-ins only. See `docs/STRESS_REPORT.md`.
 
 - The voice bibles have not been heard on a real model either. Whether a small on-device model can carry three distinct voices from a 3,000-token prompt is unmeasured; if it cannot, trim the example exchanges first.
 - Loaded questions are spotted by their shape ("when you…", "how long…", "which hand…") plus a keyword of the hidden secret. An honest question of that shape near a secret gets a refusal instead of an answer; a loaded one in an unusual shape is left to the prompt.
