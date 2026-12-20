@@ -23,7 +23,7 @@ A pillar counts only when both agree. So the model can only ever take a pillar
 away, never add one: a model that has been talked round, or a bad model, cannot
 give a better ending than the rules allow. And it cannot take everything: a
 pillar stated as flat fact (no question, denial or hedge in the clause that makes
-the claim) stands even if the model refuses it (DECISIONS.md D44, D47), though
+the claim) stands even if the model refuses it (DECISIONS.md D44, D48), though
 the model must agree on two of the three for "The truth". Whether a question or a
 denial makes a claim is still the model's alone to say.
 
@@ -388,7 +388,7 @@ def accuse(state: GameState, accused: str, text: str, attached=(), provider=None
                 # accusing would buy the more lenient rules-only judge.
                 return {"ok": False, "why": e.message, "problem": e.to_dict()}
             counted = model is not None          # D17: the model failed twice, so the retry is not spent
-        # D47: a pillar the rules matched and the player stated as flat fact stands, whatever
+        # D48: a pillar the rules matched and the player stated as flat fact stands, whatever
         # the model says of it. Seen live on gemma4:12b, twice: honest accusations in clumsy
         # words lost a pillar to the model for no reason it could quote. So the model's refusal
         # only counts where the rules cannot tell: a question, a denial, a hedged claim, which

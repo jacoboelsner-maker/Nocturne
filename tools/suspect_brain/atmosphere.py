@@ -11,7 +11,8 @@ sets them, and decides nothing.
     candle   <index> <wax scale z> <wax further down cm> <flame further down cm> <lit 0|1>
     grade    <tag> <weight 0..1>                                the small-hours grade and the grey before dawn
     fog      <density>                                          its colour is left to the sky
-    skytint  <r> <g> <b>
+    skytint  <r> <g> <b>                                        the sky light's colour
+    dome     <r> <g> <b>                                        the sky itself: how many times its night brightness, per channel
     sea      <r> <g> <b>                                        the sea's own colour
     bed      <tag> <level>                                      a looping sound, as a multiple of its own volume
     show     <tag> <0|1>                                        the fishing lamps
@@ -176,6 +177,14 @@ def _rgb(c) -> tuple[str, str, str]:
     return tuple(_n(x, 3) for x in c)
 
 
+def dome(minutes) -> tuple[float, float, float]:
+    """What the sky's own brightness is multiplied by, red, green and blue (SkyAtmosphere's sky luminance
+    factor). 1 1 1 all night. From five it rises, and warmer than it is bright, because a sky lit only by a
+    blue moon is blue and the hour wants grey. The moon stays the sky's only light: nothing new is lit."""
+    gain = at("dome_gain", minutes)
+    return tuple(gain * c for c in at("dome_colour", minutes))
+
+
 def rows(minutes) -> list[tuple]:
     """Everything the hour sets, as the rows the game is sent. Does not include the sounds that happen
     now and then (spots), which are a matter of chance and real seconds."""
@@ -194,6 +203,7 @@ def rows(minutes) -> list[tuple]:
     out.append(("grade", "NIGHT_GRADE_GREY", _n(at("grade_grey", m), 2)))
     out.append(("fog", _n(at("fog_density", m), 4)))
     out.append(("skytint", *_rgb(at("sky_tint", m))))
+    out.append(("dome", *_rgb(dome(m))))
     out.append(("sea", *_rgb(at("sea_tint", m))))
     for tag, bed in _named(d["beds"]).items():
         out.append(("bed", tag, _n(at(bed["level"], m), 2)))
@@ -211,7 +221,7 @@ def closing() -> list[tuple]:
     for row in rows(m):
         if row[0] == "grade":
             out.append((row[0], row[1], "0"))
-        elif row[0] in ("fog", "skytint", "sea", "bed", "show"):
+        elif row[0] in ("fog", "skytint", "dome", "sea", "bed", "show"):
             out.append(row)
     return out
 
@@ -349,7 +359,7 @@ def table(times=("23:10", "00:00", "01:00", "02:00", "03:00", "04:00", "05:00", 
                     "moon": (round(-at("moon_pitch", m), 1), round((at("moon_yaw", m) + 270.0) % 360.0, 1), round(at("moon_lux", m), 2)),     # height, compass bearing, lux
                     "candles_lit": sum(c["lit"] for c in cs), "candles": len(cs),
                     "shortest_cm": round(min(load()["candles"]["list"][c["index"]]["length_cm"] - c["flame_down"] for c in cs if c["lit"]), 1),
-                    "deep": round(at("grade_deep", m), 2), "grey": round(at("grade_grey", m), 2), "sky": sky,
+                    "deep": round(at("grade_deep", m), 2), "grey": round(at("grade_grey", m), 2), "sky": sky, "dome": round(at("dome_gain", m), 2),
                     "fog": round(at("fog_density", m), 4), "wind": round(at("wind", m), 2), "sea_sound": round(at("sea_sound", m), 2),
                     "crickets": crickets, "birds": birds, "moths": round(at("moths", m), 2),
                     "lampare": at("fishing_lamps", m) >= 0.5,
@@ -359,13 +369,13 @@ def table(times=("23:10", "00:00", "01:00", "02:00", "03:00", "04:00", "05:00", 
 
 def markdown() -> str:
     """The table in docs/NIGHT_LIGHT.md section 2 (a test holds the two together)."""
-    head = ("| Time | Moon: height, bearing, lux | Candles lit | Shortest left | Small-hours grade | Grey | Sky light | Fog | "
+    head = ("| Time | Moon: height, bearing, lux | Candles lit | Shortest left | Small-hours grade | Grey | Sky light | Sky itself | Fog | "
             "Wind | Sea (sound) | Crickets | Birds | Moths | Fishing lamps | Shadow lights, worst view |")
-    lines = [head, "|" + "---|" * 15]
+    lines = [head, "|" + "---|" * 16]
     for r in table():
-        lines.append("| %s | %g°, %g°, %.2f | %d of %d | %.1f cm | %.2f | %.2f | x%.2f | %.4f | %.2f | %.2f | %.2f | %.2f | %.2f | %s | %d |" % (
+        lines.append("| %s | %g°, %g°, %.2f | %d of %d | %.1f cm | %.2f | %.2f | x%.2f | x%.2f | %.4f | %.2f | %.2f | %.2f | %.2f | %.2f | %s | %d |" % (
             r["time"], r["moon"][0], r["moon"][1], r["moon"][2], r["candles_lit"], r["candles"], r["shortest_cm"], r["deep"], r["grey"],
-            r["sky"], r["fog"], r["wind"], r["sea_sound"], r["crickets"], r["birds"], r["moths"], "out" if r["lampare"] else "gone", r["shadow_lights"]))
+            r["sky"], r["dome"], r["fog"], r["wind"], r["sea_sound"], r["crickets"], r["birds"], r["moths"], "out" if r["lampare"] else "gone", r["shadow_lights"]))
     return "\n".join(lines)
 
 

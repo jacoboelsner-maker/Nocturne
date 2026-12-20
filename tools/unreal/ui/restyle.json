@@ -68,10 +68,24 @@
     ]
    }
   },
+  "HeardLine": {
+   "style": "you",
+   "just": "center",
+   "wrap": true,
+   "slot": {
+    "pad": [
+     0,
+     0,
+     0,
+     10
+    ],
+    "h": "center"
+   }
+  },
   "PlayerInput": {
    "style": "input",
    "field": "line",
-   "hint": "Ask in your own words…",
+   "hint": "Ask aloud, or type here…",
    "slot": {
     "pad": [
      0,
@@ -81,10 +95,23 @@
     ]
    }
   },
+  "EarLine": {
+   "style": "hint",
+   "just": "center",
+   "slot": {
+    "h": "center",
+    "pad": [
+     0,
+     0,
+     0,
+     4
+    ]
+   }
+  },
   "Hint": {
    "style": "hint",
    "just": "center",
-   "text": "Enter to ask.  Esc to leave.",
+   "text": "Esc to leave.",
    "slot": {
     "h": "center"
    }

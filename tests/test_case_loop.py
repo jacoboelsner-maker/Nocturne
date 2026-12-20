@@ -510,7 +510,7 @@ class GamingTheJudge(unittest.TestCase):
         # a contradiction only the model found, with a real quote: the flat pillar stands, the who costs one
         v = full(Says(no | {"contradictions": [{"pillar": "how", "quote": "He strangled Arturo with the red scarf"},
                                                {"pillar": "who", "quote": "Enzo cut the lights himself"}]})).accuse("enzo", TRUTH)
-        self.assertEqual(v["outcome"], "enough")                # the flatly stated pillar stands; never The truth (D47)
+        self.assertEqual(v["outcome"], "enough")                # the flatly stated pillar stands; never The truth (D48)
 
     def test_the_accusations_the_free_ai_marked_down_on_the_pc(self):
         """Second live run on gemma4:12b, 2026-12-20: three honest accusations got "enough" for

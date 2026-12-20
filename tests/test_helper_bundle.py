@@ -157,6 +157,9 @@ class BundleTest(unittest.TestCase):
         # Decision D36: the helper decides what a night has earned; the list of names and icons stays out (Steam holds it).
         self.build()
         self.assertTrue((self.out / "Helper/app/tools/suspect_brain/achievements.py").is_file())
+        # the routes for spoken questions travel with the helper (server.py loads them on /bp/listen)
+        self.assertTrue((self.out / "Helper/app/tools/suspect_ear/door.py").is_file())
+        self.assertTrue((self.out / "Helper/app/tools/suspect_ear/stt/whisper.py").is_file())
         self.assertFalse(list((self.out / "Helper").rglob("achievements.json")))
 
     def test_released_start_never_switches_on_test_routes(self):

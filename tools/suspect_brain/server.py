@@ -25,6 +25,10 @@ the room, and what the hour has brought:
                      fresh=1 on the first asking after the level loads: the hour's light and air are
                      sent whole (atmosphere.py), and after that only what has changed
 
+How smoothly the game draws can be recorded (frames.py; off unless NOCTURNE_FRAME_LOG=1 or --frame-log):
+
+    POST /bp/frames?n=&s=&worst=&slow=                        every second; answers "frames on" or "frames off"
+
 With `--provider player` (the default) it also serves the first-launch key
 prompt and the Settings screen (docs/AI_KEY_SETUP.md):
 
@@ -59,7 +63,8 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from . import Engine, atmosphere, bridge, bridge_ui, case_data as case, clock
+from . import Engine, atmosphere, bridge, bridge_ui, case_data as case, clock, vram
+from .frames import FrameLog
 from .settings import Settings
 from .achievements import Achievements
 from .hints import Hints
@@ -75,6 +80,7 @@ STUBS: list = []                    # M4 only: items every new game starts with 
 ACHIEVEMENTS = None                 # which Steam achievements the game has been handed (achievements.py)
 HINTS = None                        # which teaching lines this player has seen (hints.py); made on first use
 SETTINGS = None                     # the player's settings (settings.py); made on first use
+FRAMES = None                       # the frame record (frames.py); made on first use, off unless asked for
 SAVES = None                        # the saved night (saves.py). None: nothing is kept; see start_saving
 MAX_BODY = 64 * 1024
 MAX_GAMES = 8                       # the game plays one night at a time; past this the one used longest ago is dropped
@@ -135,7 +141,57 @@ def settings() -> Settings:
     with _MAKE:
         if SETTINGS is None:
             SETTINGS = Settings()
+            SETTINGS.beside = beside_cmds
+            SETTINGS.screen_hz = screen_hz
         return SETTINGS
+
+
+_HZ: list = []
+
+
+def screen_hz():
+    """The main screen's refresh rate, asked of Windows once."""
+    if not _HZ:
+        from . import local_setup
+        _HZ.append(local_setup.screen_hz())
+    return _HZ[0]
+
+
+def local_model():
+    """The provider of the AI on this PC, if that is what answers, without making one; else None."""
+    p = PROVIDER
+    if isinstance(p, PlayerAI):
+        return p._local_provider if p.using == "local" else None
+    return p if hasattr(p, "choice") and hasattr(p, "_vram") else None
+
+
+def beside_cmds() -> list:
+    """Console commands that keep the game inside its share of the graphics card while the
+    suspects' model is loaded on it (vram.py). None when a key answers, or the card has room."""
+    p = local_model()
+    on_the_card = getattr(p, "on_the_card", None)
+    if p is None or on_the_card is None or not on_the_card():
+        return []                           # nothing of ours is on the card: the game keeps all of it
+    return vram.game_cmds(p._vram(), (p.choice or {}).get("vram_gb"))
+
+
+def frames() -> FrameLog:
+    global FRAMES
+    with _MAKE:
+        if FRAMES is None:
+            FRAMES = FrameLog()
+        return FRAMES
+
+
+def frames_door(q: dict) -> str:
+    """One second of play, as the game counted it (frames.py)."""
+    log = frames()
+    if log.on:
+        p = local_model()
+        answering = any(getattr(e, "turn_running", False) for e in list(GAMES.values()))
+        log.add(q.get("n"), q.get("s"), q.get("worst"), q.get("slow"), answering,
+                getattr(p, "model", "") if p is not None else getattr(PROVIDER, "using", "") or PROVIDER_NAME)
+    return bridge.line("frames", "on" if log.on else "off")
 
 
 def hints() -> Hints:
@@ -240,6 +296,8 @@ def settings_door(path: str, q: dict, text: str) -> str:
         if q.get("dir") not in ("-1", "1"):
             raise ValueError("dir must be -1 or 1")
         return st.step(q.get("key", ""), int(q["dir"]))
+    if path == "/bp/settings/set":
+        return st.choose(q.get("key", ""), q.get("value", ""))
     if path == "/bp/settings/keep":
         return st.keep(q.get("yes") == "1")
     if path == "/bp/settings/reset":
@@ -341,13 +399,19 @@ class Handler(BaseHTTPRequestHandler):
                 return self._text(PROVIDER_NAME)
             if url.path == "/bp/settings" or url.path.startswith("/bp/settings/"):
                 if url.path in ("/bp/settings/step", "/bp/settings/keep", "/bp/settings/reset", "/bp/settings/bind",
-                                "/bp/settings/screen", "/bp/settings/bench") and self.command != "POST":
+                                "/bp/settings/screen", "/bp/settings/bench", "/bp/settings/set") and self.command != "POST":
                     return self._text("use POST", 405)
                 return self._text(settings_door(url.path, q, text))
+            if url.path == "/bp/listen" or url.path.startswith("/bp/listen/"):      # the player's microphone (tools/suspect_ear)
+                from tools import suspect_ear
+                from tools.suspect_ear import door as ear_door
+                return self._text(ear_door.door(suspect_ear.ear(settings()), url.path, q, self.command))
             if url.path in ("/bp/save", "/bp/continue"):
                 return self._text(save_door(url.path, q, self.command))
             if url.path == "/bp/clock":
                 return self._text(clock_door(q))
+            if url.path == "/bp/frames":
+                return self._text(frames_door(q))
             if url.path == "/bp/ai":
                 if not isinstance(PROVIDER, PlayerAI):
                     return self._text(bridge.line("ready", 1, "fixed", "fixed"))
@@ -457,7 +521,8 @@ class Handler(BaseHTTPRequestHandler):
         if not self._trusted():
             return
         url = urlparse(self.path)
-        if url.path in BP_READS + ("/bp/poll", "/bp/services", "/bp/ai", "/bp/local", "/bp/who", "/bp/settings", "/bp/settings/apply", "/bp/save"):      # reads only; the rest need POST
+        if url.path in BP_READS + ("/bp/poll", "/bp/services", "/bp/ai", "/bp/local", "/bp/who", "/bp/settings", "/bp/settings/apply", "/bp/save",
+                        "/bp/listen", "/bp/listen/poll", "/bp/listen/check"):      # reads only; the rest need POST
             return self._bp(url, b"")
         if url.path.startswith("/bp/"):
             return self._text("use POST", 405)
@@ -567,6 +632,7 @@ def main():
     ap.add_argument("--test", action="store_true", help="answer /give, which puts items straight into a notebook (tests only)")
     ap.add_argument("--save", default="", help="keep the night in this file instead of the player's own folder")
     ap.add_argument("--no-save", action="store_true", help="keep nothing on disk")
+    ap.add_argument("--frame-log", action="store_true", help="record how smoothly the game draws (frames.py); also NOCTURNE_FRAME_LOG=1")
     args = ap.parse_args()
     TEST_ROUTES = args.test
     STUBS = [i.strip() for i in args.stub.split(",") if i.strip()]
@@ -574,6 +640,10 @@ def main():
     if STUBS:
         print("*** STUB ITEMS ON (M4 only, must not ship): every game starts holding " + ", ".join(STUBS) + " ***", flush=True)
     PROVIDER = make(args.provider)
+    if args.frame_log:
+        frames().on = True
+    if frames().on:
+        print(f"Frames are recorded in {frames().path}", flush=True)
     # A brain started for the automated tests (--test) keeps nothing unless it is told where: the editor's
     # scripted play-throughs must always find a title screen with no night to continue.
     if args.save or not (args.test or args.no_save):

@@ -1,3 +1,4 @@
 # The story tables are compared byte for byte and imported into Unreal: keep one line ending everywhere.
 data/story/** text eol=lf
 docs/STORY_TEXT.md text eol=lf
+data/animation/** text eol=lf
