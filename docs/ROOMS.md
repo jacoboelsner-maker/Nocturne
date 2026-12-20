@@ -22,7 +22,7 @@ Everything is in the one level, `Lvl_Parlor`, so the player walks between rooms 
 | Terrace, lemon walk, garden steps | `build_grounds.py` | walk 18.3 m x 2.7 m path; steps 1.6 m wide, 6 risers | 2 dinner candles, moon | 305 |
 | Service passage and fuse cupboard (door shut, not to be run: D18) | `build_service_passage.py` | 2.7 x 1.4 x 2.6 m | 1 bare bulb | 54 |
 | Sea, cliff, rock arm, fishing lamps (section 5) | `build_vista.py` | sea to 7 km, six boats | none | 48 |
-| The jetty and Capri (section 5; **held back**, built only with `BUILD_JETTY_SET = True`) | `build_vista.py` | jetty 16 m long, about 165 m from the villa | 1 jetty lantern | 119 more |
+| The jetty and Capri (section 5; **not built**: the jetty is never shown; `BUILD_JETTY_SET` stays False) | `build_vista.py` | jetty 16 m long, about 165 m from the villa | 1 jetty lantern | 119 more |
 | Exposure and grade for the outdoor spaces (docs/LIGHTING.md) | `build_room_post.py` | 2 volumes (3 with the jetty set) | none | 0 |
 | Study (offered as reference, see section 3) | `build_study.py` | 7.7 x 5.5 x 4.0 m | desk lamp, moon | 316 |
 
@@ -201,7 +201,10 @@ touches the outliner folder `Study/` and hides two placeholder actors.
 
 **Shell.** Interior x 630 to 1400, y -150 to 400: 7.7 m x 5.5 m, ceiling 4.0 m. The west wall is the
 parlor's east wall. The French doors are the existing opening at x 930 to 1090 in the south wall.
-The hall door (north wall, x 1180 to 1280) is locked all game; Enzo has the key.
+The hall door (north wall, x 1180 to 1280) stands open at the 23:00 discovery, when the three guests
+come in by it (docs/CAMERA.md, shot A7), onto a dark backing, since the hall is not built. Enzo
+locks it at 23:10 and keeps the key, so it is shut and locked for all of play. The reference script
+still builds it shut (`Door_StudyHall_Locked`); opening it for the opening is by hand in the editor.
 
 **The one idea worth keeping: light leads to the clues.**
 
@@ -249,14 +252,14 @@ an ashtray would muddy C16 and tuberose in the air is C07.
 ![plan](rooms/vista_plan.png)
 
 Run after `build_grounds.py`: `villa_kit.py` + `vista_values.py` + `build_vista.py`. Folder `Vista/`.
-Everything here is seen from a distance; only the jetty deck can be stood on. It adds no clue and
-no room.
+Everything here is seen from a distance. It adds no clue and no room.
 
-**What is built now, and what waits.** By default the script builds only what the terrace sees: the
-sea, the cliff, the rock arm and the fishing lamps (48 pieces). The jetty, Capri, the opening and
-dawn marks and `Post_Jetty` (119 more pieces) are built only when `BUILD_JETTY_SET = True` in
-`vista_values.py`. They are not to be run in the editor until the director records that the jetty
-is shown (section 4, open call 7), as D18 did for the service passage.
+**What is built, and what is not.** The script builds only what the terrace sees: the sea, the
+cliff, the rock arm and the fishing lamps (48 pieces). The jetty, Capri, the jetty's opening and
+dawn marks and `Post_Jetty` (119 more pieces) sit behind `BUILD_JETTY_SET` in `vista_values.py`,
+which stays False: the jetty is never shown (the director's staging decision of 2026-12-20 (DECISIONS.md),
+section 4, item 7), as D18 shut the service passage. The code is kept, unrun, in case the jetty
+ever comes back as a camera shot, which would need Jacob's sign-off.
 
 **Geography, from CASE.md.** The island lies two kilometres off the *south* coast of Capri, and the
 terrace faces south. So Capri is behind the house, and the terrace looks out on open sea.
@@ -270,10 +273,10 @@ terrace faces south. So Capri is behind the house, and the terrace looks out on 
 | Fishing lamps (lampare) | Six boats, 450 m to 1.6 km out, across the southern horizon | A hull and one hard white lamp on a post each, the lamp oversized (1.4 m) so it does not shimmer below a pixel. A real sight off Capri at night, and something for the eye from the terrace |
 | Capri | The saddle's south shore is 2 km north; two hills (589 m and 335 m) either side | Three dark shapes and 80 warm points of light, each about 4 m across, most on the saddle (the town) |
 
-**A set for the opening.** The game opens on the 23:00 discovery (CASE.md, PLAN.md); the jetty is
+**A set for the opening (not built; kept for reference).** The game opens on the 23:00 discovery (CASE.md, PLAN.md); the jetty is
 the detective's alibi, "mentioned in the opening". CASE.md puts the detective there at 22:45,
-"watching the lights of Capri", and has them see the villa go dark. This set makes that showable
-as a flashback or cinematic. `Mark_Opening_Jetty` is at the jetty's end, facing north over open
+"watching the lights of Capri", and has them see the villa go dark. This set would have made that showable
+as a flashback or cinematic; the decision is to tell it over black instead (docs/CAMERA.md). `Mark_Opening_Jetty` is at the jetty's end, facing north over open
 water: in the dry-run geometry 64 of the 80 lights are in clear view (all of the western hill and
 the town). The eastern hill's 16 are hidden behind the villa's own island. `Mark_Cam_Jetty_Villa`
 turns to the villa: across the cove, 10 degrees up, straight lines to a terrace lantern and to the
@@ -281,23 +284,21 @@ middle arch's fanlight clear the balustrade in the dry-run geometry. Whether the
 from there is for a screenshot to say. The cliff steps the detective climbs (22:49 to 22:58) are
 suggested by one flight going up into the dark; the climb is a cut, not a walk.
 
-**Not decided: is the jetty ever shown, and is it ever walked on?** D2 fixes three rooms, and the
-pending proposal P3 opens on Arturo's toast over black. The deck has unseen rails so it is safe
-either way, but nothing here makes it a player start. The call is listed in section 4 (open call 7)
-and belongs in DECISIONS.md. `Lamp_Jetty` would be lit in a 22:45 shot while STYLE.md gives the
-blackout moonlight only; an oil lantern does not go out with the fuses, but that is part of the call.
+**Decided: the jetty is not shown and not walked on.** Under the scope rule (D2 fixes three
+rooms), the quarter to eleven on the jetty plays over black, and at dawn the launch is seen far off
+from the terrace while people leave by the garden steps (docs/CAMERA.md section 3).
 
-**The dawn.** `Mark_Launch_Dawn` is where the Carabinieri launch ties up at 06:10.
+**The dawn.** `Mark_Launch_Dawn` (jetty set only) is where the launch would tie up at 06:10. The
+dawn sequence does not use it: `build_sequences.py` moves its own launch across open water.
 
 **The boathouse** is a shut, dark shell beside the jetty, because CASE.md says the radio-telephone
 is there. It is not a room; the boathouse as a room stays an M6 proposal (D2).
 
 **From the terrace.** South: the moon's path on the water and the fishing lamps
 (`Mark_Cam_Terrace_South`). To the south-east the rock arm runs down to the water. Capri is
-behind the house. It is not wholly hidden: if the jetty set is built, the dry-run geometry says about
+behind the house. It is not wholly hidden: if the jetty set were built, the dry-run geometry says about
 17 of Capri's lights show from the middle of the terrace, past the west side of the house and above
-the garden wall. Whether that is wanted (or the garden wall is raised) is part of open call 7, and a
-screenshot must settle it.
+the garden wall. With the set unbuilt there is no Capri to see.
 
 **Unknowns to check in the editor.** Whether the height fog (density 0.008) swallows Capri at 2 km;
 whether points of light 4 m wide read at that distance or need to be larger (`CAPRI_LIGHT_SIZE`);
@@ -306,7 +307,7 @@ how Lumen copes with a 14 km sea plane and hills 3.8 km long; the 4 cm step wher
 whether the flat sea material reflects the villa's lights across the cove; whether the plain cliff
 blocks pass at night from the jetty.
 
-## 4. Owed, and open calls for the director
+## 4. Owed, and the director's calls
 
 1. **Run and tune.** The session with the editor runs the grounds script, screenshots it, and tunes
    `grounds_values.py`.
@@ -318,8 +319,8 @@ blocks pass at night from the jetty.
    out; Lucia's bench is in moonlight.
 6. **Not built, on purpose:** the hall and the lower garden. The case never sends the
    player there. The perfume organ room and the boathouse stay M6 proposals (D2).
-7. **Open call: is the jetty ever shown?** Nothing in the three rooms sees the jetty, and the opening
-   is not decided (P3 proposes the toast over black). If the 22:45 jetty moment or the 06:10 launch
-   is to be shown, the director records it in DECISIONS.md and says whether the player walks the deck
-   or it is a camera shot only. Until then the jetty, Capri and their marks stay unbuilt
-   (`BUILD_JETTY_SET = False`).
+7. **Decided: the jetty is not shown** (the director's staging decision of 2026-12-20 (DECISIONS.md)).
+   The jetty beats of the opening play over black; the dawn launch is seen far off and people leave
+   by the garden steps; the study's hall door stands open at 23:00 on a dark backing. The jetty,
+   Capri and their marks stay unbuilt (`BUILD_JETTY_SET = False`). If the jetty ever comes back it
+   is a camera shot only and needs Jacob's sign-off.

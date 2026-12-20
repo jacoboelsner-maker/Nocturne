@@ -1,7 +1,7 @@
 ---,Suspect,Moment,Emotion,Gesture,Requires,Unless,After,Before,Text
 LUCIA_A01,lucia,approach,amused,half_smile,,,,,Detective. Come and sit. I promise to be only a little difficult.
 LUCIA_A02,lucia,approach,amused,tilt_head,,,,,You again. Good. I was beginning to hear the clock.
-LUCIA_A03,lucia,approach,amused,turn_glass,,,,,"Ask, Detective. I have been questioned by worse men in better light."
+LUCIA_A03,lucia,approach,amused,smooth_gown,,,,,"Ask, Detective. I have been questioned by worse men in better light."
 LUCIA_A04,lucia,approach,warm,half_smile,,,,,Sit where the lamp is kind to both of us.
 LUCIA_A05,lucia,approach,cold,level_stare,lucia:L1,lucia:L3,,,"No more scenes, Detective. Ask me plainly and I shall answer plainly."
 LUCIA_A06,lucia,approach,ashamed,look_away,lucia:L2,lucia:L3,,,"You have my letter and you have my debts. What is left for you to ask, Detective? The costume?"
@@ -10,11 +10,11 @@ LUCIA_A08,lucia,approach,grieving,look_away,,,00:00,01:00,"Midnight. This is whe
 LUCIA_A09,lucia,approach,amused,half_smile,,,03:00,,Three in the morning is a bad hour for a face. Be kind and look at the lamp.
 LUCIA_A10,lucia,approach,grieving,glance_terrace,,,05:00,,It will be light soon. I always look my age at dawn. Tonight I feel it as well.
 LUCIA_P01,lucia,pass,grieving,look_away,,,,,Seven summers. He always got up.
-LUCIA_P02,lucia,pass,calm,turn_glass,,,,,"Madonna, this heat. Even the sea is holding its breath."
+LUCIA_P02,lucia,pass,calm,smooth_gown,,,,,"Madonna, this heat. Even the sea is holding its breath."
 LUCIA_P03,lucia,pass,grieving,still,,,,,"The widow. Arturo, caro, you might have asked me first."
 LUCIA_P04,lucia,pass,afraid,glance_door,lucia:L3,,,,"Do not be long, Detective. This room has got smaller."
 LUCIA_S01,lucia,silence,amused,tilt_head,,,,,"You are staring, Detective. In my day one bought a ticket."
-LUCIA_S02,lucia,silence,calm,turn_glass,,,,,Take your time. I have been lit worse and kept waiting longer.
+LUCIA_S02,lucia,silence,calm,smooth_gown,,,,,Take your time. I have been lit worse and kept waiting longer.
 LUCIA_S03,lucia,silence,afraid,still,lucia:L3,,,,Say something. I do not like it quiet tonight.
 LUCIA_L01,lucia,leave,calm,half_smile,,,,,"Go on, then. I shall be here. Where else is there?"
 LUCIA_L02,lucia,leave,amused,tilt_head,,,,,"Come back with a better question, Detective. I shall find you a better answer."
@@ -24,7 +24,7 @@ NICO_A02,nico,approach,calm,sniff_air,,nico:N1,,,"You smell of salt and the jett
 NICO_A03,nico,approach,bitter,bite_nail,,nico:N1,,,"Uè, Ispettore. I'm here. Where would I go? I can't swim to Naples."
 NICO_A04,nico,approach,calm,lean_in,,,,,"Quick, then. I think better when I talk."
 NICO_A05,nico,approach,defensive,rub_fingertips,nico:N1,nico:N2,,,"You have the letter, Detective. You have read it. So don't look at me as if you were still guessing."
-NICO_A06,nico,approach,afraid,hands_on_knees,nico:N2,,,,Detective. Sit. I keep hearing that chair.
+NICO_A06,nico,approach,afraid,hands_still,nico:N2,,,,Detective. Sit. I keep hearing that chair.
 NICO_A07,nico,approach,shaken,meet_eyes,nico:N3,,,,"A gentleman. There must be a reason, Detective. There must be."
 NICO_A08,nico,approach,shaken,look_floor,,,00:00,01:00,Midnight. He should be up and bowing by now. Gesù.
 NICO_A09,nico,approach,calm,sniff_air,,,03:00,,The crickets have stopped. You notice? The whole island smells of wet stone now.
@@ -33,9 +33,9 @@ NICO_P01,nico,pass,calm,sniff_air,,,,,"Candle wax, cold ash, whisky. This room i
 NICO_P02,nico,pass,bitter,bite_nail,,,,,Twelve years. Twelve years at his bench.
 NICO_P03,nico,pass,bitter,rub_fingertips,,,,,The heart of it is mine. Let them print that.
 NICO_P04,nico,pass,bitter,bite_nail,,,,,Mannaggia. Is there no water in this house without a lemon in it?
-NICO_S01,nico,silence,defensive,half_rise,,,,,What? Say it. Don't stand there measuring me.
+NICO_S01,nico,silence,defensive,step_forward,,,,,What? Say it. Don't stand there measuring me.
 NICO_S02,nico,silence,calm,sniff_air,,,,,You're thinking. I can almost smell it. Go on.
-NICO_S03,nico,silence,afraid,hands_on_knees,nico:N2,,,,"Don't go quiet on me, Detective. Not tonight."
+NICO_S03,nico,silence,afraid,hands_still,nico:N2,,,,"Don't go quiet on me, Detective. Not tonight."
 NICO_L01,nico,leave,bitter,bite_nail,,nico:N1,,,"Go, go. Ask the others. Then come back and ask me properly."
 NICO_L02,nico,leave,defensive,look_floor,,nico:N1,,,"That's all? Fine. I'm not going anywhere, Ispettore."
 NICO_L03,nico,leave,calm,meet_eyes,nico:N1,,,,"Go on, Detective. I have told you. It is easier to breathe, you know that?"
