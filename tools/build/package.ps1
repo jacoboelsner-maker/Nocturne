@@ -52,7 +52,8 @@ try {
     $uat = Join-Path $engine 'Engine\Build\BatchFiles\RunUAT.bat'
     $editorCmd = Join-Path $engine 'Engine\Binaries\Win64\UnrealEditor-Cmd.exe'
     # The same switches the editor's own "Package Project" passes for a content-only project on an
-    # installed engine: cook, stage, pak, archive; never compile the editor, the tool or the game.
+    # installed engine: cook, stage, pak, archive. They ask Unreal not to compile the editor or its
+    # tools; Unreal still compiles the game program when the project's plugins require it (see the top).
     $uatArgs = @(
         'BuildCookRun', "-project=`"$project`"", '-noP4', '-utf8output', '-unattended',
         '-platform=Win64', "-clientconfig=$Configuration",
@@ -94,10 +95,16 @@ try {
                       Select-Object -First 15 | ForEach-Object { $_.Line.Trim() })
             if ($code -ne 0) {
                 # The compiler or the Windows SDK is missing: say what to install, first, in plain words.
-                $toolLine = Select-String -Path $log -Pattern $script:BuildToolsPattern -ErrorAction SilentlyContinue | Select-Object -First 1
+                # Only a line that both names the tools and reports a failure counts: a healthy
+                # PC's log names Visual Studio and the SDK on every run. Never after a timeout.
+                $toolLine = $null
+                if ($code -ne -1) {
+                    $toolLine = Select-String -Path $log -Pattern $script:BuildToolsPattern -ErrorAction SilentlyContinue |
+                                Where-Object { $_.Line -match $script:BuildToolsFailure } | Select-Object -First 1
+                }
                 if ($toolLine) {
-                    $have = 'Found on this PC: ' + $tools.found + '.'
-                    $result.errors += ("Unreal had to compile the game program and this PC cannot: install Visual Studio Build Tools 2022 (workload 'Desktop development with C++') and Windows SDK $($script:WantedWindowsSdk). The studio does not install software; this is for Jacob. $have Log line: " + $toolLine.Line.Trim())
+                    $lack = $tools.missing; if (-not $lack) { $lack = 'nothing this script can see, so check the versions' }
+                    $result.errors += ("Unreal had to compile the game program and could not. It needs Visual Studio Build Tools 2022 (workload 'Desktop development with C++') and Windows SDK $($script:WantedWindowsSdk). Missing on this PC: $lack. Found: $($tools.found). The studio does not install software; this is for Jacob. Unreal's line: " + $toolLine.Line.Trim())
                 }
                 $result.errors += $errs
             }

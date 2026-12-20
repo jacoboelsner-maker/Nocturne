@@ -5,8 +5,9 @@
 # It builds three stand-ins in a temporary folder: an "engine" whose RunUAT.bat copies a tiny
 # window program to where the packaged game would go, that tiny "game" (it opens a window and
 # writes a frame-time recording when asked), and an "editor" (tests\ci\fake_unreal_mcp.py).
-# Then it runs tools\nightly.ps1 for real against them, three times: everything fine, a failed
-# build with a slow fly-through, and no editor at all. It checks the exit codes and the reports.
+# Then it runs tools\nightly.ps1 for real against them, four times: everything fine, a failed
+# build with a slow fly-through, no editor at all, and another project's editor. It also runs the packaging script alone
+# against a PC that cannot compile. It checks the exit codes and the reports.
 # This proves the scripts' plumbing, error handling and report. It proves nothing about the real
 # engine: the real RunUAT switches and the real editor are only tested on the PC.
 $ErrorActionPreference = 'Stop'
@@ -83,6 +84,7 @@ foreach ($a in $args) { if ("$a" -match '^-archivedirectory=(.+)$') { $dir = $Ma
 foreach ($need in @('BuildCookRun', '-platform=Win64', '-cook', '-stage', '-pak', '-archive', '-nocompileeditor', '-installed')) {
     if ($line -notmatch [regex]::Escape($need)) { Write-Host "ERROR: missing switch $need"; exit 5 }
 }
+Write-Host 'Using Visual Studio 2022 14.38.33130 toolchain (C:\Program Files\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.38.33130) and Windows 10.0.22621.0 SDK (C:\Program Files (x86)\Windows Kits\10).'
 if ($env:FAKE_UAT_SDK -eq '1') { Write-Host 'ERROR: Windows SDK must be installed in order to build this target.'; Write-Host 'AutomationTool exiting with ExitCode=6 (Error_UnknownBuildFailure)'; exit 6 }
 if ($env:FAKE_UAT_FAIL -eq $conf) { Write-Host 'LogCook: Error: stand-in cook failure'; Write-Host 'AutomationTool exiting with ExitCode=25 (Error_UnknownCookFailure)'; exit 25 }
 if (-not $dir) { Write-Host 'ERROR: no archive directory'; exit 5 }
@@ -151,6 +153,7 @@ Assert ($b.code -eq 1) "exit code 1 (got $($b.code))"
 Assert ($b.report -match '\*\*FAIL: ') 'verdict is FAIL'
 Assert ($b.report -match 'Windows Shipping build \| \*\*FAIL\*\*') 'the failed build is reported'
 Assert ($b.report -match 'stand-in cook failure') "the build log's error line is quoted"
+Assert ($b.report -notmatch 'needs Visual Studio Build Tools') 'an ordinary cook failure is not blamed on missing build tools'
 Assert ($b.report -match 'fps in the editor \(fly-through\) \| \*\*FAIL\*\* \| average 41(\.0)? fps') 'the slow fly-through fails'
 Assert ($b.report -match 'Packaged game starts and stays up \| \*\*not run\*\*') 'the Shipping build failed, so the start-up check says not run'
 Assert (-not (Test-Path (Join-Path $env:NOCTURNE_ARCHIVE_DIR 'Windows-Shipping\Windows\Nocturne.exe'))) "the first scenario's Shipping build was not left behind to be tested as tonight's"
@@ -169,7 +172,7 @@ $sdkCode = $LASTEXITCODE
 $env:FAKE_UAT_SDK = ''
 $sdkRes = Get-Content (Join-Path $sdkOut 'package-result-Development.json') -Raw | ConvertFrom-Json
 Assert ($sdkCode -eq 1) "packaging without build tools ends with exit code 1 (got $sdkCode)"
-Assert (@($sdkRes.errors)[0] -match 'install Visual Studio Build Tools 2022 .* and Windows SDK 10\.0\.22621\.0') 'the first error says in plain words what to install'
+Assert (@($sdkRes.errors)[0] -match 'needs Visual Studio Build Tools 2022 .* and Windows SDK 10\.0\.22621\.0') 'the first error says in plain words what is needed'
 Assert (@($sdkRes.errors)[0] -match 'Windows SDK must be installed') "it quotes Unreal's own line"
 Assert (@(Get-ChildItem -Path $intSrc -Filter '*.Target.cs').Count -eq 0) 'target files left by an earlier run were removed first'
 Assert (Test-Path (Join-Path $intSrc 'keep.txt')) 'nothing else in that folder was touched'

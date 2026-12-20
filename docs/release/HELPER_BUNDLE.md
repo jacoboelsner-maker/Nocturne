@@ -63,7 +63,7 @@ Every file is pinned by SHA-256 in the repository (`PYTHON_SHA256` in `bundle_he
 
 For a store build, set the store's launch target to `Helper\python\pythonw.exe` with the argument `Helper\app\launch.py`, or to `Play Nocturne.cmd`. Not done and not needed until Jacob decides on a store.
 
-The helper's `/give` route, which hands the player clues, is for tests and needs the helper's own `--test` switch. The launcher never reads the helper's switches (it uses the helper's request handler directly and hands every unknown switch to the game), and a test checks that neither `Play Nocturne.cmd` nor the launcher mentions `--test`. So the switch must default to off inside `server.py` for the released game to be safe.
+The helper's `/give` route, which hands the player any clue, is for tests. The launcher refuses it outright (it answers "not found"), whatever `server.py` itself allows, and a test calls it through the launcher to check. The launcher also never passes the helper's `--test` switch.
 
 ## What is proven, and what is not
 
@@ -75,7 +75,7 @@ Proven on GitHub's Windows machines on every pull request (job "Helper bundle", 
 - `Play Nocturne.cmd` beside a stand-in game laid out as Unreal lays one out (a starter that hands over to the real program), in a folder whose name has spaces, brackets and an accent: the stand-in is handed the port, gets answers for as long as it runs, and the helper is gone once it has closed.
 - Every bundled library's licence text is in `Helper\licenses`.
 
-Proven everywhere (20 tests in `tests/test_helper_bundle.py`): the folder's layout, the launcher's behaviour with a stand-in game (answers, a busy port, a helper that cannot start, a missing game, a mistyped switch, nothing typed reaching the log), refusal of tampered downloads, unsafe archives and libraries without a licence, and a clean second run after a failed one.
+Proven everywhere (21 tests in `tests/test_helper_bundle.py`): the folder's layout, the launcher's behaviour with a stand-in game (answers, a busy port, a helper that cannot start, a missing game, a mistyped switch, nothing typed reaching the log, `/give` refused), refusal of tampered downloads, unsafe archives and libraries without a licence, and a clean second run after a failed one.
 
 Not proven:
 
