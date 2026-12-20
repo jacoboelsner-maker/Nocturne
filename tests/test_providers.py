@@ -62,12 +62,14 @@ class FakeService(BaseHTTPRequestHandler):
     # downloaded, what it has loaded (name -> memory size), and every question about either.
     pulled, loaded, asked = ["gemma4:12b"], {"gemma4:12b": 8192}, []
     pulls, unloads, pull_fails = [], [], False
+    held_gb = 0.0               # graphics memory each loaded model reports holding
 
     def do_GET(self):
         cls = type(self)
         cls.asked.append(self.path)
         if self.path == "/api/ps":
-            data = {"models": [{"name": n, "model": n, "context_length": c} for n, c in cls.loaded.items()]}
+            data = {"models": [{"name": n, "model": n, "context_length": c, "size_vram": int(cls.held_gb * 2 ** 30)}
+                               for n, c in cls.loaded.items()]}
         elif self.path == "/api/tags":
             data = {"models": [{"name": n, "model": n} for n in cls.pulled]}
         else:

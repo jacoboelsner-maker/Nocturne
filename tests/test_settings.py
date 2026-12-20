@@ -34,7 +34,7 @@ class Rules(unittest.TestCase):
 
     def test_defaults_follow_the_requirements(self):
         v = self.s.values
-        self.assertEqual((v["preset"], v["fps_limit"], v["motion_blur"], v["subtitles"]), ("auto", "60", "off", "on"))   # P-2, P-5, P-6, T-1
+        self.assertEqual((v["preset"], v["fps_limit"], v["motion_blur"], v["subtitles"]), ("auto", "0", "off", "on"))   # P-2, P-5 (no limit, V-Sync on), P-6, T-1
         self.assertGreaterEqual(int(v["vol_voices"]), max(int(v["vol_music"]), int(v["vol_room"])))                   # U-3
         self.assertEqual(len({v["key_" + a] for a, _, _ in settings.ACTIONS}), len(settings.ACTIONS))                  # C-4
         for key, (tab, label, choices, default) in settings.ROWS.items():
@@ -85,7 +85,7 @@ class Rules(unittest.TestCase):
         for _ in range(9):
             a = self.s.step("preset", 1)
         self.assertEqual(got(a, "set", "preset")[0][2:], ["Cinematic", "1", "0"])              # Custom cannot be chosen
-        a = self.s.step("fps_limit", 1)
+        a = self.s.step("fps_limit", -1)
         self.assertEqual(got(a, "set", "preset")[0][2], "Custom")
         self.assertIn("t.MaxFPS 120", [r[1] for r in got(a, "cmd")])
         self.assertEqual(got(a, "set", "preset")[0][3:], ["1", "1"])                           # either button leaves Custom
