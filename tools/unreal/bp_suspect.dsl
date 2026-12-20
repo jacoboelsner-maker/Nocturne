@@ -20,6 +20,7 @@
     (`UserWidget.AddToViewport` w 0)
     (`WidgetBlueprintLibrary.SetInputMode_UIOnlyEx` PC (`/Game/Nocturne/UI/WBP_Interview.PlayerInput` w) "DoNotLock" false)
     (set `PlayerController.bShowMouseCursor` PC true)
+    (`self.StartListening`)   ; the detective may speak (docs/SPEAKING.md); before Enzo's notes, which wait a moment
     ; EVIDENCE.md: Enzo's onyx cufflinks (C03) and gold lighter (C14) are on him and seen in the interview.
     ; Until his MetaHuman wears them, the detective notes both on first sitting down with him.
     (if (`KismetStringLibrary.EqualEqual_StrStr` (`self.SuspectId`) "enzo")
@@ -30,6 +31,7 @@
 
 (event `EndInterview`
   (if (`self.bInInterview`)
+    (`self.StopListening`)
     (set `self.bInInterview` false)
     (`PlayerController.SetViewTargetWithBlend` (`self.InterviewPC`) (`Controller.K2_GetPawn` (`self.InterviewPC`)) 0.4 "VTBlend_Cubic" 2.0 false)
     (`Widget.RemoveFromParent` (`self.ActiveWidget`))
