@@ -1,7 +1,7 @@
 """The clock of the night: 23:10, when Enzo locks the study, to 06:10, when the launch comes in.
 
 The game is Blueprints only (D8), so the rules are here, where they are tested without the editor
-(docs/DECISIONS.md, D38; guide: docs/CLOCK.md).
+(docs/DECISIONS.md, D39; guide: docs/CLOCK.md).
 
 **What moves the time.** Only what the detective does. Standing still, reading the notebook, waiting
 for a suspect's AI to answer, a paused game: none of them cost a minute. A slow typist and a slow

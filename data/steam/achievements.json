@@ -1,0 +1,117 @@
+{
+ "about": "Nocturne's Steam achievements. The one list: tools/release/steam_achievements.py checks it and writes the upload files and the table in docs/release/ACHIEVEMENTS.md; tools/suspect_brain/achievements.py holds the rule behind each `rule` name. No text here may name a guest or hint at the solution: the repository is public.",
+ "achievements": [
+  {
+   "api": "ACH_FIRST_WORDS",
+   "name": "Good Evening",
+   "description": "Put your first question to a guest.",
+   "hidden": false,
+   "rule": "first_question",
+   "icon": "An amber speech mark on night blue."
+  },
+  {
+   "api": "ACH_FIRST_LOOK",
+   "name": "A Closer Look",
+   "description": "Examine something in the villa.",
+   "hidden": false,
+   "rule": "first_look",
+   "icon": "An ivory magnifying glass, amber rim, on night blue."
+  },
+  {
+   "api": "ACH_WHOLE_TABLE",
+   "name": "The Whole Table",
+   "description": "Speak to all three guests.",
+   "hidden": false,
+   "rule": "spoke_to_all",
+   "icon": "Three ivory place cards in a fan on sea blue."
+  },
+  {
+   "api": "ACH_FIRST_LINK",
+   "name": "Two and Two",
+   "description": "Connect two lines in the notebook that belong together.",
+   "hidden": false,
+   "rule": "first_connection",
+   "icon": "Two paper slips joined by an amber thread."
+  },
+  {
+   "api": "ACH_ON_THE_CONTRARY",
+   "name": "On the Contrary",
+   "description": "Put a contradiction in front of a guest.",
+   "hidden": false,
+   "rule": "contradiction_shown",
+   "icon": "A notebook page turned to face out, one line underlined in red."
+  },
+  {
+   "api": "ACH_SMALL_CORRECTION",
+   "name": "A Small Correction",
+   "description": "Hear a guest change their story.",
+   "hidden": false,
+   "rule": "first_admission",
+   "icon": "A struck-through typed line with a handwritten line above it, ink on paper."
+  },
+  {
+   "api": "ACH_EVERYONE",
+   "name": "Everyone Has Something",
+   "description": "Hear all three guests change their stories.",
+   "hidden": false,
+   "rule": "admission_from_all",
+   "icon": "Three struck-through lines on an ivory page."
+  },
+  {
+   "api": "ACH_LOCKED_ROOM",
+   "name": "The Locked Room",
+   "description": "Open a door that was closed to you.",
+   "hidden": false,
+   "rule": "study_open",
+   "icon": "A brass key, candle yellow, on shadow."
+  },
+  {
+   "api": "ACH_LOOSE_ENDS",
+   "name": "Loose Ends",
+   "description": "Make every connection the notebook allows.",
+   "hidden": false,
+   "rule": "every_connection",
+   "icon": "A knot of amber thread pulled tight on night blue."
+  },
+  {
+   "api": "ACH_FULL_NOTEBOOK",
+   "name": "Nothing Left to Ask",
+   "description": "Fill the notebook. Every line of it.",
+   "hidden": false,
+   "rule": "full_notebook",
+   "icon": "A closed leather notebook, ribbon in amber."
+  },
+  {
+   "api": "ACH_ACCUSED",
+   "name": "Before the Launch",
+   "description": "Name someone before the police arrive.",
+   "hidden": false,
+   "rule": "accused",
+   "icon": "A pointing ivory hand on red."
+  },
+  {
+   "api": "ACH_RIGHT_NAME",
+   "name": "The Right Name",
+   "description": "See the right person taken away at dawn.",
+   "hidden": true,
+   "rule": "right_person_held",
+   "icon": "A lemon-yellow sun on the sea line, night blue above."
+  },
+  {
+   "api": "ACH_THE_TRUTH",
+   "name": "The Truth",
+   "description": "Tell it so well there is nothing left to deny.",
+   "hidden": true,
+   "rule": "the_truth",
+   "icon": "An ivory playing card face up on green baize."
+  },
+  {
+   "api": "ACH_ONE_BREATH",
+   "name": "In One Breath",
+   "description": "Reach the truth with your first accusation.",
+   "hidden": true,
+   "rule": "truth_first_time",
+   "icon": "A single candle flame, candle yellow, on shadow."
+  }
+ ]
+}

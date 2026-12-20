@@ -54,6 +54,7 @@ from urllib.parse import parse_qs, urlparse
 
 from . import Engine, bridge, bridge_ui, case_data as case, clock
 from .settings import Settings
+from .achievements import Achievements
 from .hints import Hints
 from .saves import NOTHING as NOTHING_KEPT, Saves, place_from
 from .player_ai import PlayerAI
@@ -64,6 +65,7 @@ PROVIDER = None
 PROVIDER_NAME = ""
 TEST_ROUTES = False                 # --test: /give is answered. For the automated tests; a released game never passes it.
 STUBS: list = []                    # M4 only: items every new game starts with (--stub). Must not ship.
+ACHIEVEMENTS = None                 # which Steam achievements the game has been handed (achievements.py)
 HINTS = None                        # which teaching lines this player has seen (hints.py); made on first use
 SETTINGS = None                     # the player's settings (settings.py); made on first use
 SAVES = None                        # the saved night (saves.py). None: nothing is kept; see start_saving
@@ -177,6 +179,14 @@ def save_door(path: str, q: dict, verb: str) -> str:
         with engine.busy:
             engine.state = state
     return bridge.ROW.join(lines)
+
+
+def achievements() -> Achievements:
+    global ACHIEVEMENTS
+    with _MAKE:
+        if ACHIEVEMENTS is None:
+            ACHIEVEMENTS = Achievements()
+        return ACHIEVEMENTS
 
 
 def clock_door(q: dict) -> str:
@@ -356,6 +366,11 @@ class Handler(BaseHTTPRequestHandler):
             if url.path == "/bp/hint":      # looks at the notebook's length and answers at once, turn or no turn
                 engine = game(q.get("game", "default"), make=False)
                 return self._text(hints().on(q.get("on", ""), len(engine.state.notebook), settings().values))
+            if url.path == "/bp/achievements":  # reads the night as it stands and answers at once, like a hint
+                if q.get("all") == "1":
+                    return self._text(achievements().all())
+                engine = game(q.get("game", "default"), make=False)
+                return self._text(read(engine, lambda: achievements().on(engine.state)))
             if url.path == "/bp/turn":
                 if q.get("suspect") not in case.SUSPECTS:
                     return self._text("unknown suspect", 400)

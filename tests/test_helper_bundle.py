@@ -134,6 +134,31 @@ class BundleTest(unittest.TestCase):
         self.assertEqual(cmd.count(b"\r\n"), cmd.count(b"\n"))
         self.assertTrue(all(b < 128 for b in cmd))
 
+    def test_report_a_problem(self):
+        # The player's way to send what went wrong: a second start file and the tested tool, standing alone.
+        self.build()
+        cmd = (self.out / "Report a problem.cmd").read_bytes()
+        self.assertIn(b'"%~dp0Helper\\python\\python.exe" "%~dp0Helper\\app\\report.py" %*', cmd)
+        self.assertEqual(cmd.count(b"\r\n"), cmd.count(b"\n"))
+        self.assertTrue(all(b < 128 for b in cmd))
+        self.assertEqual((self.out / "Helper/app/report.py").read_bytes(),
+                         Path(bh.__file__).with_name("bug_report.py").read_bytes())
+        self.assertIn("Report a problem.cmd", (self.out / "Helper/README.txt").read_text())
+        # It runs from where it lies, with nothing but the standard library, and names this folder as the game's.
+        import subprocess, sys
+        scratch = self.out.parent / "report-scratch"
+        r = subprocess.run([sys.executable, "-I", str(self.out / "Helper/app/report.py"), "--local", str(scratch / "local"),
+                            "--roaming", str(scratch / "roaming"), "--out", str(scratch / "desktop"), "--quiet"],
+                           capture_output=True, text=True, timeout=60)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertTrue(list((scratch / "desktop").glob("*.zip")), r.stdout)
+
+    def test_the_achievement_rules_ship_with_the_helper(self):
+        # Decision D36: the helper decides what a night has earned; the list of names and icons stays out (Steam holds it).
+        self.build()
+        self.assertTrue((self.out / "Helper/app/tools/suspect_brain/achievements.py").is_file())
+        self.assertFalse(list((self.out / "Helper").rglob("achievements.json")))
+
     def test_released_start_never_switches_on_test_routes(self):
         # The helper's /give route (hands the player clues) is for tests. The launcher refuses it
         # outright (see the 404 check in LauncherTest); and neither the start file nor the

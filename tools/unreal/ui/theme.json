@@ -19,7 +19,7 @@
   "leather": "#3A2417",
   "ivory": "#F6F0E4",
   "dim": "#F6F0E49E",
-  "faint": "#F6F0E466",
+  "faint": "#F6F0E49E",
   "rule": "#F2A33A8C",
   "inkdim": "#5B607A",
   "inkrule": "#141A3359",
@@ -300,7 +300,7 @@
   },
   "danger": {
    "fill": "red",
-   "hover": "#D64A6E",
+   "hover": "#A82E4E",
    "line": "red",
    "w": 1,
    "text": "btn",
@@ -378,7 +378,7 @@
   },
   "paper_danger": {
    "fill": "red",
-   "hover": "#D64A6E",
+   "hover": "#A82E4E",
    "line": "red",
    "w": 1,
    "text": "btn_light",

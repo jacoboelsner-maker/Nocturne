@@ -1,6 +1,6 @@
 # The clock of the night
 
-The night runs from 23:10, when Enzo locks the study, to 06:10, when the Carabinieri launch comes in (CASE.md section 1). Until now nothing moved the time. Decision: `docs/DECISIONS.md`, D38. Task: M6-P1.
+The night runs from 23:10, when Enzo locks the study, to 06:10, when the Carabinieri launch comes in (CASE.md section 1). Until now nothing moved the time. Decision: `docs/DECISIONS.md`, D39. Task: M6-P1.
 
 **State on 2026-12-20:** the rules are built in the helper and tested in the cloud (35 tests in `tests/test_clock.py`). The game's side is written as two graph files and two scripts and has **not been run in Unreal**. Section 6 is the queue for the PC.
 
