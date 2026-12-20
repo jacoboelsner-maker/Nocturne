@@ -627,3 +627,9 @@ A dated log of every work session.
 - Fixed in data, helper, graph and editor script: `moon_lux` holds (1.1 at 05:15, 1.0 at 06:10); a new row `dome r g b` sets the SkyAtmosphere's sky luminance factor (1 until 05:00, then 1.6, 2.6, 4, 5.5, 6 times, tinted warm so a blue sky goes grey; 4.0, 3.07, 2.21 at 05:45); `NIGHT_GRADE_GREY` gains `color_gain` 1.18, 1.18, 1.2 and `color_offset` 0.012, 0.012, 0.014. The closing set carries the dome as at 06:10. `place_night.py` reports a SkyAtmosphere whose factor is not 1.
 - The guide's queue now opens with the sound import (the clock's and the night's sounds were not in the project) and lists the exact values to expect at 395 and 410.
 - **Not proven:** that the sky luminance factor reaches the sky light's real-time capture in 5.9, and every new number. The PC's fix to `AdjustVolume` (pins by name) is on the PC branch and is not in this change.
+
+## 2026-12-20 — Cloud thread: when speaking cannot work on a PC (after the PC's first run of EAR-3)
+- The PC found two things with the recogniser not installed: the interview's line showed the developer's sentence with the install command, and the headset card still opened.
+- Now the helper looks for the recogniser's files at the first status call and knows at once (`Recogniser.present`). The player is told "You can type your questions." and nothing more; the reason and the command go to the helper's console (`Ear.detail`). A microphone that will not open is told plainly too.
+- `MaybeMicCheck` opens the headset card on the way that will be used (field 1), not the way chosen (field 2), so no card when the recogniser is missing or no microphone is found. **The PC must apply `bp_detective_ui.dsl` again.**
+- Built on the PC's branch (interview lines ordered without `insert_child_at`). Three new tests; 46 in `tests/test_suspect_ear.py`.

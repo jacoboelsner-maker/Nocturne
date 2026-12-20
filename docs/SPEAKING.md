@@ -37,7 +37,7 @@ Chosen on the check card and in Settings, Speaking.
 | **Speak freely** (default) | The microphone is open through the interview. A question ends after a silence of 0.5, 0.7 or 1.2 s ("Wait before answering": Short, Normal, Long). After 0.24 s of silence the words are already being worked out, so they are ready when the silence is long enough; if the player goes on, that work is thrown away | A headset |
 | Speak freely, on speakers | The same, but the microphone is deaf while the suspect speaks and for 0.3 s after, so it does not hear the game. No cutting in | Speakers, by choice |
 | **Hold a key to speak** | Only what is said while the key (Space) is down counts | Speakers (the check card chooses this), noisy rooms |
-| **Type** | The microphone is never opened | Always available; also what happens by itself when there is no microphone or the recogniser is not installed, with a line saying why |
+| **Type** | The microphone is never opened | Always available; also what happens by itself when there is no microphone or the recogniser is not installed, with one plain line ("You can type your questions.", or that no microphone was found). The headset card does not open then, and the reason with the command that mends it goes to the helper's console only, never to the screen |
 
 Things it will not do: listen outside an interview; keep any sound; send a line it could not make out (the game shows "Not heard clearly. Say it again, or type it."); hold the microphone for ever in a room louder than expected (a question is cut at 25 s and the room is learned again).
 
