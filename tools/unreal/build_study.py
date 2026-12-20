@@ -214,9 +214,10 @@ v.set_editor_property('settings', s)
 
 # ---------- 4. meshes made here (OBJ files written to art/meshes, then imported) ----------
 os.makedirs(OBJ_DIR, exist_ok=True)
-def obj_mesh(name, V, UV, Fc):
+def obj_mesh(name, V, UV, Fc, parts=None):
     # V in Unreal cm. The importer maps OBJ (x, y, z) to Unreal (x, -y, z), so y is written negated
     # and each face's winding is reversed to stay facing the same way.
+    # parts: [(material name, first face, one past the last face)] gives the mesh one material slot per part.
     p = os.path.join(OBJ_DIR, name + '.obj')
     if eal.does_asset_exist(PROPS + '/' + name) and name not in globals().get('REMAKE', ()):
         return unreal.load_asset(PROPS + '/' + name)
@@ -226,7 +227,15 @@ def obj_mesh(name, V, UV, Fc):
             f.write('v %.3f %.3f %.3f\n' % (x, -y, z))
         for u, w in UV:
             f.write('vt %.4f %.4f\n' % (u, w))
-        for face in Fc:
+        if parts:
+            f.write('mtllib %s.mtl\n' % name)
+            with open(os.path.join(OBJ_DIR, name + '.mtl'), 'w') as fm:
+                for pn, _, _ in parts:
+                    fm.write('newmtl %s\nKd 0.8 0.8 0.8\n' % pn)
+        for k, face in enumerate(Fc):
+            for pn, f0, f1 in parts or ():
+                if k == f0:
+                    f.write('usemtl %s\n' % pn)     # no 'g' line: the 5.9 importer makes one mesh per group (found on the PC, 2026-12-20)
             f.write('f ' + ' '.join('%d/%d' % (i + 1, i + 1) for i in reversed(face)) + '\n')
     t = unreal.AssetImportTask()
     t.filename = p; t.destination_path = PROPS; t.destination_name = name
@@ -325,18 +334,183 @@ def scarf_pt(i, j):
         y, z = 12 + 1.2 * (1 - math.exp(-d / 3.0)), 0.5 - d + 0.0
     return (w + 2.5 * math.sin(along * 0.09) + (0.6 * math.sin(w * 0.9 + along * 0.4) if along >= 12 else 0), y, z)
 scarf = grid_mesh('SM_Study_Scarf', 7, 40, scarf_pt)
-# 4c. the brandy glass (a balloon on a short stem), the gold cufflink shaped like a perfume stopper, crushed shell
-glass = lathe_mesh('SM_Study_BrandyGlass', [(0.0, 0.0), (3.2, 0.0), (3.2, 0.25), (0.5, 0.6), (0.45, 3.4), (2.2, 4.4), (4.1, 6.4), (4.5, 8.4), (4.1, 10.6), (3.3, 12.4), (3.15, 12.4), (3.95, 10.6), (4.35, 8.4), (3.95, 6.5), (2.1, 4.7), (0.0, 4.4)])
+# 4c. the brandy glass (a balloon on a short stem), the gold cufflink shaped like a perfume stopper
+# The glass has three parts, each with its own material slot: the glass, a finger of brandy left in it, and the
+# lipstick print on the rim (Rosso Capri, the value in character_values.py: D33). New mesh names, so the first
+# flat versions already in the project are not picked up again.
+def lathe_part(V, UV, Fc, profile, seg=28):
+    n, base = len(profile), len(V)
+    for s_ in range(seg + 1):
+        a = 2 * math.pi * s_ / seg
+        for k, (r, z) in enumerate(profile):
+            V.append((r * math.cos(a), r * math.sin(a), z)); UV.append((s_ / float(seg), k / (n - 1.0)))
+    for s_ in range(seg):
+        for k in range(n - 1):
+            a = base + s_ * n + k; b = a + n
+            Fc.append((a, b, b + 1)); Fc.append((a, b + 1, a + 1))
+
+GLASS_PROFILE = [(0.0, 0.0), (3.2, 0.0), (3.2, 0.25), (0.5, 0.6), (0.45, 3.4), (2.2, 4.4), (4.1, 6.4), (4.5, 8.4), (4.1, 10.6), (3.3, 12.4), (3.15, 12.4), (3.95, 10.6), (4.35, 8.4), (3.95, 6.5), (2.1, 4.7), (0.0, 4.4)]
+def rounded(run, steps=5):
+    # a smooth curve through the points of a profile run (Catmull-Rom), so the bowl is round and not banded
+    res = []
+    for k in range(len(run) - 1):
+        p0, p1, p2, p3 = run[max(k - 1, 0)], run[k], run[k + 1], run[min(k + 2, len(run) - 1)]
+        for q in range(steps):
+            t = q / float(steps)
+            res.append(tuple(0.5 * (2 * p1[c] + (p2[c] - p0[c]) * t + (2 * p0[c] - 5 * p1[c] + 4 * p2[c] - p3[c]) * t * t + (3 * p1[c] - p0[c] - 3 * p2[c] + p3[c]) * t ** 3) for c in (0, 1)))
+    return res + [run[-1]]
+BOWL_OUT = rounded(GLASS_PROFILE[4:10])
+BOWL_IN = rounded(GLASS_PROFILE[10:16])
+GLASS_PROFILE = GLASS_PROFILE[:4] + BOWL_OUT + BOWL_IN
+def glass_radius(z):
+    # the outside of the bowl at height z
+    run = [p_ for p_ in BOWL_OUT if p_[1] >= 6.4]
+    for (r0, z0), (r1, z1) in zip(run, run[1:]):
+        if z0 <= z <= z1:
+            return r0 + (r1 - r0) * (z - z0) / (z1 - z0)
+    return run[-1][0]
+gV, gUV, gF = [], [], []
+lathe_part(gV, gUV, gF, GLASS_PROFILE, seg=40)
+g_glass = len(gF)
+lathe_part(gV, gUV, gF, [(0.0, 4.43)] + [(r_ - 0.04, z_ + 0.02) for r_, z_ in reversed(BOWL_IN) if 4.5 < z_ < 5.8] + [(3.36, 5.8), (0.0, 5.8)], seg=40)          # the brandy: it fills the bowl's foot to 5.8 cm
+g_brandy = len(gF)
+# the print of a lower lip, a crescent 2.6 cm wide just under the rim, lying a hair outside the glass
+LW, LN = 27, 17
+lip0 = len(gV)
+for jj in range(LN):
+    for ii in range(LW):
+        u, w = ii / (LW - 1.0) * 2 - 1, jj / (LN - 1.0) * 2 - 1          # -1..1 across, -1..1 up
+        z = 11.9 + w * 0.5
+        a = math.radians(u * 21.0)
+        r = glass_radius(z) + 0.03
+        gV.append((r * math.cos(a), r * math.sin(a), z)); gUV.append((ii / (LW - 1.0), jj / (LN - 1.0)))
+def in_print(u, w):
+    edge = math.sqrt(max(0.0, 1 - u * u))
+    return -0.95 * edge <= w <= 0.9 - 0.75 * (1 - edge) and not (w > 0.55 and abs(u) < 0.12)   # full in the middle, thin at the corners
+for jj in range(LN - 1):
+    for ii in range(LW - 1):
+        u, w = (ii + 0.5) / (LW - 1.0) * 2 - 1, (jj + 0.5) / (LN - 1.0) * 2 - 1
+        if in_print(u, w):
+            a = lip0 + jj * LW + ii
+            gF.append((a, a + 1, a + LW + 1)); gF.append((a, a + LW + 1, a + LW))
+glass = obj_mesh('SM_Study_BrandyGlass_B', gV, gUV, gF, parts=[('Glass', 0, g_glass), ('Brandy', g_glass, g_brandy), ('Lipstick', g_brandy, len(gF))])
+out['lip_print_faces'] = len(gF) - g_brandy
 # The same three shapes as STOPPER in character_values.py (base disc 1.5 cm, neck 0.6 cm, flattened ball 1.15 cm), so C06 and the pair on Nico (C15) read as one object (M5-P10).
 link = lathe_mesh('SM_Study_Cufflink', [(0.0, 0.0), (0.75, 0.0), (0.75, 0.25), (0.3, 0.25), (0.3, 0.566), (0.44, 0.661), (0.54, 0.796), (0.575, 0.95), (0.54, 1.104), (0.44, 1.239), (0.288, 1.34), (0.1, 1.393), (0.0, 1.4)], seg=24)
+# Crushed shell (C11) and cigarette ash (C12) are built as small solid things, not as a flat patch: seen close in
+# the examine view a patch reads as a card.
+def put(V, UV, Fc, verts, faces):
+    b = len(V)
+    V.extend(verts); UV.extend([(0.5, 0.5)] * len(verts)); Fc.extend(tuple(b + k for k in f) for f in faces)
+
+def turned(pts, tilt, tilt_dir, yaw, at_xy):
+    # tip the piece by `tilt` degrees about a level axis, turn it, rest its lowest point on the ground, move it
+    t, d, y = math.radians(tilt), math.radians(tilt_dir), math.radians(yaw)
+    res = []
+    for x, yy, z in pts:
+        x1, y1 = x * math.cos(-d) - yy * math.sin(-d), x * math.sin(-d) + yy * math.cos(-d)
+        x2, z2 = x1 * math.cos(t) - z * math.sin(t), x1 * math.sin(t) + z * math.cos(t)
+        x3, y3 = x2 * math.cos(d + y) - y1 * math.sin(d + y), x2 * math.sin(d + y) + y1 * math.cos(d + y)
+        res.append((x3, y3, z2))
+    low = min(p[2] for p in res)
+    return [(px + at_xy[0], py + at_xy[1], pz - low) for px, py, pz in res]
+
+def shard(rnd, size):
+    # a broken piece of shell: an uneven outline, a shallow dome, a real thickness
+    n = rnd.choice((5, 6, 7))
+    cup = rnd.choice((1.0, 1.0, -1.0)) * rnd.uniform(0.12, 0.32) * size
+    thick = max(0.05, 0.07 * size)
+    rim = [(size * rnd.uniform(0.55, 1.0), 2 * math.pi * (k + rnd.uniform(-0.25, 0.25)) / n) for k in range(n)]
+    top = [(0.0, 0.0, cup)] + [(r * math.cos(a), r * math.sin(a), cup * (1 - (r / size) ** 2)) for r, a in rim]
+    bot = [(x, y, z - thick) for x, y, z in top]
+    faces = []
+    for k in range(n):
+        a, b = 1 + k, 1 + (k + 1) % n
+        faces.append((0, a, b))                                          # upper face
+        faces.append((n + 1, n + 1 + b, n + 1 + a))                      # under face
+        faces.append((n + 1 + a, n + 1 + b, b)); faces.append((n + 1 + a, b, a))   # the broken edge
+    return top + bot, faces
+
+def grain(rnd, size):
+    b = [(size * math.cos(a), size * math.sin(a), 0.0) for a in (0.3, 1.9, 3.4, 5.0)]
+    return b + [(0.0, 0.0, size * rnd.uniform(0.5, 1.1))], [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4), (0, 3, 2), (0, 2, 1)]
+
 rs2 = random.Random(11)
-bump = [[rs2.uniform(0.0, 1.0) for _ in range(19)] for _ in range(19)]
-def shell_pt(i, j):
-    x, y = (i - 9) * 1.4, (j - 9) * 1.1
-    d = math.sqrt((x / 12.6) ** 2 + (y / 9.9) ** 2)
-    return (x, y, max(0.0, (1 - d * d)) * (0.25 + 0.75 * bump[j][i]) if d < 1 else 0.0)
-shell = grid_mesh('SM_Study_Shell', 19, 19, shell_pt)
-for sm_, m_ in ((sheet, SHEET), (scarf, SILK), (glass, GLASS), (link, GOLD), (shell, mat('MI_Shell_White'))):
+sV, sUV, sF = [], [], []
+for _ in range(70):                                                      # shards, thickest in the middle of the scatter
+    rr, aa = 11.0 * rs2.random() ** 0.8, rs2.uniform(0, 2 * math.pi)
+    v_, f_ = shard(rs2, rs2.uniform(0.3, 0.95) * (1.25 - rr / 22.0))
+    put(sV, sUV, sF, turned(v_, rs2.uniform(0, 28), rs2.uniform(0, 360), rs2.uniform(0, 360), (rr * math.cos(aa) * 1.25, rr * math.sin(aa))), f_)
+for _ in range(150):                                                     # grit between them, thinning outward
+    rr, aa = 14.0 * rs2.random() ** 0.7, rs2.uniform(0, 2 * math.pi)
+    v_, f_ = grain(rs2, rs2.uniform(0.08, 0.26))
+    put(sV, sUV, sF, turned(v_, 0, 0, rs2.uniform(0, 360), (rr * math.cos(aa) * 1.25, rr * math.sin(aa))), f_)
+shell = obj_mesh('SM_Study_ShellCrushed', sV, sUV, sF)
+
+# The ash in the lemon walk ashtray (place_grounds_evidence.py uses it): a low soft grey heap with a few thin
+# curled flakes. It is paper ash that passes for cigarette ash at a glance: no cigarette end, no match, no
+# tobacco, nothing shaped like a cigarette (C12, C16).
+rs3 = random.Random(16)
+aV, aUV, aF = [], [], []
+AR, AS = 9, 36                                                           # rings and spokes of the heap
+edge = [1.0 + 0.10 * math.sin(k * 0.9 + 1.0) + 0.06 * math.sin(k * 2.3) for k in range(AS)]
+def ash_z(x, y):
+    d2 = (x / 7.0) ** 2 + (y / 5.5) ** 2
+    if d2 >= 1:
+        return 0.0
+    return (1 - d2) ** 1.3 * (0.9 + 0.14 * math.sin(x * 0.9 + 0.6) * math.sin(y * 1.1))
+heap, hf_ = [(0.0, 0.0, ash_z(0.0, 0.0))], []
+for ri in range(1, AR + 1):
+    for k in range(AS):
+        a_ = 2 * math.pi * k / AS
+        f_ = (ri / float(AR)) * edge[k]
+        x_, y_ = 7.0 * f_ * math.cos(a_), 5.5 * f_ * math.sin(a_)
+        heap.append((x_, y_, 0.0 if ri == AR else ash_z(x_ / edge[k], y_ / edge[k])))
+for k in range(AS):
+    hf_.append((0, 1 + k, 1 + (k + 1) % AS))
+    for ri in range(1, AR):
+        a_, b_ = 1 + (ri - 1) * AS + k, 1 + (ri - 1) * AS + (k + 1) % AS
+        hf_.append((a_, a_ + AS, b_ + AS)); hf_.append((a_, b_ + AS, b_))
+put(aV, aUV, aF, heap, hf_)
+for _ in range(9):                                                       # thin curled flakes of burnt paper ash lying on the heap
+    cx, cy = rs3.uniform(-4.5, 4.5), rs3.uniform(-3.5, 3.5)
+    v_, f_ = shard(rs3, rs3.uniform(0.35, 0.9))
+    placed = turned(v_, rs3.uniform(5, 40), rs3.uniform(0, 360), rs3.uniform(0, 360), (cx, cy))
+    put(aV, aUV, aF, [(x, y, z + ash_z(cx, cy) * 0.85) for x, y, z in placed], f_)
+ash = obj_mesh('SM_Grounds_Ash', aV, aUV, aF)
+
+BRANDY = tint_mi('MI_Brandy', (0.42, 0.16, 0.03), 0.08)
+LIPSTICK = tint_mi('MI_Lipstick_RossoCapri', (0.434, 0.009, 0.025), 0.45, two_sided=True)      # #B0182C, Lucia's (D33)
+ASH = tint_mi('MI_Ash_Grey', (0.20, 0.19, 0.18), 1.0, two_sided=True, spec=0.1)
+
+def slots(sm, table, first):
+    # gives each named part of a mesh its material: one material per slot, the slot's name must be the part's name
+    # or end with it. If the import did not keep every part, the whole mesh gets `first` and the report says so.
+    try:
+        names = [str(sl.material_slot_name) for sl in sm.get_editor_property('static_materials')]
+    except Exception:
+        names = []
+    found = {}
+    for k, nm in enumerate(names):
+        for key in table:
+            if nm.lower() == key.lower() or nm.lower().endswith('_' + key.lower()):
+                found.setdefault(key, k)
+                break
+    if len(found) == len(table):
+        for key, k in found.items():
+            sm.set_material(k, table[key])
+    else:
+        for k in range(max(1, len(names))):
+            sm.set_material(k, first)
+        out['warn'].append('%s: %d of %d material parts found after import (%s); it has the plain glass material' % (sm.get_name(), len(found), len(table), names))
+    return len(found)
+
+if glass:
+    out['glass_parts'] = slots(glass, {'Glass': GLASS, 'Brandy': BRANDY, 'Lipstick': LIPSTICK}, GLASS)
+    eal.save_loaded_asset(glass)
+if ash:
+    ash.set_material(0, ASH); eal.save_loaded_asset(ash)
+for sm_, m_ in ((sheet, SHEET), (scarf, SILK), (link, GOLD), (shell, mat('MI_Shell_White'))):
     if sm_:
         sm_.set_material(0, m_); eal.save_loaded_asset(sm_)
 
@@ -497,8 +671,8 @@ item('C06', 'DA_C06_Cufflink', 'A gold cufflink',
      "A gold cufflink, torn off, the post bent. It is shaped like a perfume stopper.",
      link, PLACES['C06'], (90, 0, 35), centre=(0.0, 0.0, -9.0))   # its pivot is its base: lowered to the middle of the view (scaled units, 15.6x)
 item('C11', 'DA_C11_Shell', 'Crushed shell on the rug',
-     "Crushed white shell from the terrace path, trodden into the rug. The study's terrace doors are unlatched.",
-     shell, PLACES['C11'], turn=(65.0, 0.0, 90.0))   # a flat patch, tilted up to the camera
+     "Crushed white shell from the terrace path, lying dry on the rug. The study's terrace doors are unlatched.",
+     shell, PLACES['C11'], turn=(65.0, 0.0, 90.0))   # tilted up to the camera
 # A clue's examine camera follows its actor's own rotation, so a clue laid on its side by rolling the actor (C06
 # above) is examined sideways. Run tools/unreal/place_examine_stages.py after this script: it stands each actor
 # upright, keeps the mesh where it lies and picks a clear direction.

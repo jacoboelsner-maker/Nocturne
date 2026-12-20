@@ -161,6 +161,39 @@ def test_the_study_doors_open_by_tag():
     assert any('Soot_Black' in getattr(m, 'path', '') for m in dark.static_mesh_component.materials.values())
 
 
+def test_the_small_props_are_solid_things_not_flat_cards():
+    # the meshes build_study.py writes for the examine view: read back the OBJ files of a dry run
+    import tempfile
+    w, r = build('none')
+    d = os.path.join(tempfile.gettempdir(), 'nocturne_dry_run', 'meshes')
+
+    def read(name):
+        v, f, parts = [], 0, []
+        for line in open(os.path.join(d, name + '.obj')):
+            t = line.split()
+            if t and t[0] == 'v':
+                v.append((float(t[1]), float(t[2]), float(t[3])))
+            elif t and t[0] == 'f':
+                f += 1
+            elif t and t[0] == 'usemtl':
+                parts.append(t[1])
+        return v, f, parts
+
+    v, f, parts = read('SM_Study_ShellCrushed')
+    span = lambda v, k: max(p[k] for p in v) - min(p[k] for p in v)
+    assert f > 1500 and 20 < span(v, 0) < 40 and 0.4 < span(v, 2) < 2.0, 'a scatter of fragments with real height, about 30 cm across'
+    assert min(p[2] for p in v) >= -0.001, 'nothing below the rug'
+    v, f, parts = read('SM_Grounds_Ash')
+    assert 10 < span(v, 0) < 18 and 0.8 < span(v, 2) < 2.0 and f > 700, 'a low heap of ash that fits the ashtray'
+    assert 'lengths of ash' not in open(T + 'build_study.py', encoding='utf-8').read(), 'nothing shaped like a cigarette (C16)'
+    v, f, parts = read('SM_Study_BrandyGlass_B')
+    assert parts == ['Glass', 'Brandy', 'Lipstick'], 'three material parts: the glass, the brandy left in it, the print on the rim'
+    assert r['study']['lip_print_faces'] > 100
+    assert 12.3 < span(v, 2) < 12.5 and span(v, 0) < 9.2, 'a balloon glass 12.4 cm high'
+    src = open(T + 'build_study.py', encoding='utf-8').read()
+    assert "tint_mi('MI_Lipstick_RossoCapri', (0.434, 0.009, 0.025)" in src, 'Rosso Capri, #B0182C in linear values (D33)'
+
+
 def _moonlit_in_study(w, x, y, z):
     # Holds once the leaves have swung in at the reveal, which is the only time the player is in the room.
     # the ray toward the moon must leave through the French doors (x 932..1088, below the transom at 176)
@@ -183,7 +216,7 @@ def test_moonlight_through_the_doors_finds_the_shell():
         assert not _moonlit_in_study(w, c6.loc.x, c6.loc.y, c6.loc.z + 1.0), 'the cufflink is now moonlit: say so in ROOMS.md'
 
 
-def test_study_has_two_lights_and_the_scarf_is_the_only_red():
+def test_study_has_two_lights_and_the_scarf_is_the_only_red_cloth():
     w, _ = build('none')
     lights = {a.label: a for a in w.actors if a.kind == 'PointLight' and a.folder.startswith('Study')}
     assert sorted(lights) == ['Study_Fill', 'Study_Lamp_Light'], 'the desk lamp and one soft fill, nothing else'

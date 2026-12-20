@@ -392,3 +392,19 @@ A dated log of every work session.
 - Merged the PC branch once more (0a8a884, which holds 5118c51) and wrote its exact examine settings into the scripts so a rerun keeps them: scarf centre (-0.5, -6.6, 15.0) and yaw 90, cufflink centre z -9, brandy glass centre z -10, shell and ash tilted to the camera (roll 65, yaw 90).
 - After PR 29: `build_study.py` (the one script) rerun on the PC: 279 pieces, no warnings, captions from the story data; `place_examine_stages.py` and `build_sequences.py` rerun, no warnings; study test 17 of 17; the cufflink view is as before, by screenshot.
 - M5-P14, the switch only: BP_NocturneGameMode has `SetStudyHallOpen(Open)` (`tools/unreal/bp_gamemode_hall.dsl`). Tried in the running game: open hides the shut door and its knob and drops their collision and shows the open leaf; shut puts all three back. Nothing calls it yet: the opening is not played by the game until the suspects have figures, and whatever plays it must call this at shot A7 and again at the end of SEQ_Opening_B.
+
+
+
+## 2026-12-20 — Cloud thread: three props for the close view (M5-P16)
+
+- Asked by the PC session through the coordinator: the shell and ash clues were flat cards in the examine view, and the brandy glass a flat tint with no lipstick though its caption names it.
+- All three are now modelled in `build_study.py` (ROOMS.md section 3): crushed shell as fragments and grit, cigarette ash as a heap with fallen lengths of ash, the glass with a rounder bowl, brandy in it and a lower-lip print in Rosso Capri. New mesh names; `place_grounds_evidence.py` takes the new ash and falls back to the old patch if it is missing.
+- No free asset was searched for: these are a few hundred triangles each and the script already makes its own meshes, so nothing is added to the project's downloads.
+- **Not proven:** nothing was imported into Unreal. The one real doubt is whether the OBJ import keeps the glass's three material parts; the script reports it. Shapes were checked with a small software render here.
+- Reviewer (separate agent, read-only, ran nothing): APPROVE WITH FIXES. Applied: the ash had six cylinders that would read as cigarette ash or a butt, against C16 (paper ash, no cigarette end), now thin flakes; the glass's materials are assigned by exact part name, one per slot, with a plain fallback; ROOMS.md no longer says the scarf is the only red; the shell's fallback caption no longer says trodden in. Also: smaller shell fragments, brandy meets the glass wall, lipstick and ash two-sided.
+
+
+## 2026-12-20 (morning) — PC session: the remade props in the level
+
+- After PR 30: the first rerun of `build_study.py` failed to import the brandy glass (`import failed SM_Study_BrandyGlass_B`, C07 not placed). Cause: Unreal 5.9's OBJ importer makes one mesh per `g` group, named after the group, and ignores the asked name. Fixed by writing only `usemtl` lines (no `g`); the six stray assets of the failed run (Glass, Brandy, Lipstick and Glass1, Brandy1, Lipstick1) deleted. Second run: no warnings, `glass_parts` 3, 279 pieces.
+- `place_grounds_evidence.py`, `place_examine_stages.py` and `build_sequences.py` rerun, no warnings. Study test 17 of 17. By screenshot: the glass shows its brandy and the lip print from the default view; the shell reads as scattered fragments.
