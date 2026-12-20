@@ -80,7 +80,7 @@ Not proven:
 - **The real game calling the helper.** The stand-in is a 30-line program. The Blueprint side above is unbuilt.
 - **A real AI answer through the bundle.** No key exists in the cloud. The SDK loads and builds its client; no call was made.
 - **A PC with no Python anywhere on its disk.** GitHub's machines have one. The check shows the bundle does not look for it; a clean Windows account on a second PC is the real test, with the minimum-spec test.
-- **Antivirus and SmartScreen.** The Python Software Foundation signs its Windows programs, which helps (the check prints what Windows says about the signature of `pythonw.exe`); a `.cmd` that starts a hidden program is the kind of thing a strict antivirus may question. To watch for at the first outside play test.
+- **Antivirus and SmartScreen.** Whether Windows sees `pythonw.exe` from this package as signed was not confirmed (the check asks and got no answer on GitHub's machine); a `.cmd` that starts a hidden program is the kind of thing a strict antivirus may question. To watch for at the first outside play test.
 - **A folder players cannot write to** (Program Files). Compiling ahead is there for it; no test installs the game in one.
 - **The case's truth is readable in `Helper\app\tools\suspect_brain\case_data.py`.** Anyone who opens that file can read who did it. Left as it is: a compiled file is as easy to read for anyone who looks that far, and the game's own data files hold the same story.
 - **The console window.** `Play Nocturne.cmd` shows a black window for a moment before the game appears. A store's launch target avoids it.
