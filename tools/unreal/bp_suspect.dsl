@@ -19,7 +19,14 @@
     (`TextBlock.SetText` (`/Game/Nocturne/UI/WBP_Interview.SuspectLine` w) "Good evening, Detective. What would you like to know?")
     (`UserWidget.AddToViewport` w 0)
     (`WidgetBlueprintLibrary.SetInputMode_UIOnlyEx` PC (`/Game/Nocturne/UI/WBP_Interview.PlayerInput` w) "DoNotLock" false)
-    (set `PlayerController.bShowMouseCursor` PC true)))
+    (set `PlayerController.bShowMouseCursor` PC true)
+    ; EVIDENCE.md: Enzo's onyx cufflinks (C03) and gold lighter (C14) are on him and seen in the interview.
+    ; Until his MetaHuman wears them, the detective notes both on first sitting down with him.
+    (if (`KismetStringLibrary.EqualEqual_StrStr` (`self.SuspectId`) "enzo")
+      (bind edet (cast `/Game/Nocturne/Blueprints/BP_Detective` (`Controller.K2_GetPawn` PC)))
+      (`/Game/Nocturne/Blueprints/BP_Detective.Observe` edet "C03")
+      (`KismetSystemLibrary.Delay` 1.5)
+      (`/Game/Nocturne/Blueprints/BP_Detective.Observe` edet "C14"))))
 
 (event `EndInterview`
   (if (`self.bInInterview`)

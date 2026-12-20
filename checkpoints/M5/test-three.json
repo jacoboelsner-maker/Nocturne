@@ -1,0 +1,58 @@
+{
+ "checks": [
+  {
+   "name": "Lucia, Nico and Enzo are all in the villa",
+   "ok": true,
+   "detail": "['enzo', 'lucia', 'nico']"
+  },
+  {
+   "name": "Interact starts an interview with Nico Serra",
+   "ok": true,
+   "detail": "Nico Serra"
+  },
+  {
+   "name": "Nico Serra answers and the notebook takes it",
+   "ok": true,
+   "detail": " After the cards I went to the garden to smoke. I stayed there through / Notebook:  Nico saw Lucia leave the study"
+  },
+  {
+   "name": "Leaving Nico Serra gives the player back control",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Interact starts an interview with Enzo Rinaldi",
+   "ok": true,
+   "detail": "Enzo Rinaldi"
+  },
+  {
+   "name": "Enzo Rinaldi answers and the notebook takes it",
+   "ok": true,
+   "detail": " I'm the Assassin, Detective. Arturo's joke. At a quarter to eleven I  / Notebook:  The role cards"
+  },
+  {
+   "name": "Leaving Enzo Rinaldi gives the player back control",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Interact starts an interview with Lucia Vale",
+   "ok": true,
+   "detail": "Lucia Vale"
+  },
+  {
+   "name": "Lucia Vale answers and the notebook takes it",
+   "ok": true,
+   "detail": " After dinner I went to my room, then I took the air on the terrace, a / Notebook:  Lucia's account"
+  },
+  {
+   "name": "Leaving Lucia Vale gives the player back control",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "pass": true,
+ "nico": " After the cards I went to the garden to smoke. I stayed there through the blackout, I didn't move, I'm not stupid, in the dark you break your neck on those steps. I came in when the lights came back. I didn't see Arturo after dinner and I didn't want to. I'll tell you what I saw, Ispettore. The Signora, coming out of the study onto the terrace, twenty to eleven. From the garden steps you can see his doors.",
+ "enzo": " I'm the Assassin, Detective. Arturo's joke. At a quarter to eleven I pulled the fuse, as the programme says, and then I sat right here in the dark like a fool and waited the five minutes. I put the lights back on at ten to. I last saw Arturo at dinner. I locked the study because the police will want it as it was. And may I say, the poor man died inside his own game, and you're the inspector in it. Play it well. He'd have liked that. I'm the Assassin, Detective. Arturo's joke. Here is my card.",
+ "lucia": " After dinner I went to my room, then I took the air on the terrace, at the far end where the lemons are. I didn't see Arturo after dinner. When the lights went out I stayed where I was; I'm not afraid of the dark, Detective, I made four films at night."
+}
