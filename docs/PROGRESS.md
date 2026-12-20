@@ -362,3 +362,10 @@ A dated log of every work session.
 - Examine views: the system's camera follows the clue actor's own rotation, so a clue laid on its side by rolling the actor was examined sideways, half behind the desk. New `tools/unreal/place_examine_stages.py` keeps each in-level mesh where it is, stands the actor upright and turns it so camera and sight line are clear. C06 and C07 now read clearly by screenshot; study test 17 of 17.
 - Still wrong in the examine view, not fixed: a long caption runs off both sides of the screen (seen on the scarf, C05); the scarf is seen edge-on; the cufflink sits a little high (its pivot is its base).
 - QA agent, reviewer findings 10 and 11: the fixed user-folder path in nine editor scripts can now be overridden (`REPO` global or `NOCTURNE_REPO`); `m5_three_suspects.py` has four stricter checks (14 in all), **not yet run in the editor**. Python suite passed (486 tests), dry run passed. The project's copy of `init_unreal.py` (Content/Python) still needs the new text copied across.
+
+## 2026-12-20 (early morning) — PC session: the examine view reads properly
+
+- Caption: Inspection System Pro's own caption did not wrap. `tools/unreal/fix_examine_caption.py` turns wrapping on, centred, 20 pt, with side padding, in WBP_ItemInspectionMenu and WBP_SceneInspectionMenu (a change to a Fab asset in the project).
+- Scarf (C05): its examine turn is yaw 90 so the cloth faces the camera, centred by a mesh offset; MI_Silk_Red is two-sided. Cufflink (C06): centred (offset z -9; the offset is in scaled units). These three settings were made in the editor on the config assets and are not yet in `build_study_built.py`.
+- `m5_three_suspects.py` with the stricter checks: 14 of 14 in the editor. The project's `Content/Python/init_unreal.py` now matches the repo's.
+- Study test 17 of 17 after each change; screenshots of C05, C06 and C07 checked by eye.
