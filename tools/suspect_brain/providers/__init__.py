@@ -3,13 +3,23 @@
     stream(request) -> iterator of text chunks
 
 where `request` is the dict from prompt.build_request: {"system": [stable,
-unlocked], "messages": [...], "max_tokens": n, "suspect": id}. Which one ships
-is a setting, not a rebuild: local (on the player's PC, D16), online (a hosted
-service with a key, which can be the player's own), or a stand-in for tests.
+unlocked], "messages": [...], "max_tokens": n, "suspect": id}. A provider
+raises `errors.ProviderError` when its service fails.
+
+Which one runs is a setting, not a rebuild (DECISIONS D13):
+
+    claude, openai, grok, gemini   the player's own key, the default way to play
+    local                  a small model on the player's PC, the optional fallback
+    online                 any other hosted service with the OpenAI chat format
+    mock, leaky            stand-ins for tests
 """
 from __future__ import annotations
 
 import os
+
+from .errors import ProviderError
+
+__all__ = ["make", "ProviderError"]
 
 
 def make(name: str | None = None, **kw):
@@ -20,13 +30,22 @@ def make(name: str | None = None, **kw):
     if name == "leaky":
         from .mock import LeakyMockProvider
         return LeakyMockProvider(**kw)
-    if name == "anthropic":
+    if name in ("claude", "anthropic"):
         from .anthropic import AnthropicProvider
         return AnthropicProvider(**kw)
+    if name in ("openai", "gpt", "chatgpt", "grok", "xai", "gemini", "google"):
+        from . import catalog
+        from .hosted import HostedChatProvider
+        sid = catalog.ALIASES.get(name, name)
+        kw.setdefault("api_key", os.environ.get(f"NOCTURNE_{sid.upper()}_KEY"))
+        return HostedChatProvider(name, **kw)
     if name == "local":
         from .openai_compat import OpenAICompatProvider
         return OpenAICompatProvider(**kw)
     if name == "online":
         from .openai_compat import online
         return online(**kw)
-    raise ValueError(f"unknown provider {name!r}: use local, online, anthropic, mock or leaky")
+    if name == "player":            # whatever the player set up in Settings
+        from ..player_ai import PlayerAI
+        return PlayerAI(**kw)
+    raise ValueError(f"unknown provider {name!r}: use claude, openai, grok, gemini, local, online, player, mock or leaky")

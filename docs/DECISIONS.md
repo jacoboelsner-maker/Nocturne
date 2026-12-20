@@ -28,7 +28,12 @@ Big choices, newest last. A decision is not reopened unless Jacob asks. Proposal
 
 **D12 — 2026-12-19 — Layout fixes owed to the story, scheduled for M5.** The lemon walk must be long enough for Lucia to stand unseen at its far end, the garden steps Nico names must exist below the west end of the terrace, and the terrace dinner table grows to seat five. These change the level when the study is built (M5); the M3 ashtray position is provisional. *By: director.*
 
-**D13 — 2026-12-19 — Suspects' AI: the player brings their own API key.** Jacob, relayed from the project chat: "I think we should just have people put on their API key for their Claude gpt or grok for the AI support. Keeps it lighter right?" The default is now that the player enters their own key for Claude, GPT or Grok. This replaces the earlier reported choice to run the AI entirely on the player's PC; that route stays as an optional fallback because the conversation-engine thread already built it. Jacob on the flow: the player is asked for their key before the first session begins, and can set or change it in Settings beforehand. Consequences: the key-entry screen moves from release prep up to M4; the engine needs Anthropic's API alongside the OpenAI-format route (which also covers Grok); the key is stored only on the player's PC and never sent anywhere but the chosen provider; the graphics budget no longer has to leave room for a language model. Voice stays on the player's PC for now, to be raised at the M4 checkpoint if it should change. *By: Jacob.*
+**D13 — 2026-12-19 — The player brings their own AI key. Replaces D16 as the default.** Jacob, the same day: "I think we should just have people put on their API key for their Claude gpt or grok for the AI support. Keeps it lighter right?" and "the player is asked before beginning the session or in the settings beforehand they put in an ai key". So: the suspects' words come from Claude (Anthropic), GPT (OpenAI) or Grok (xAI) on a key the player pastes once, at first launch or in Settings. Nocturne runs no relay server and carries no per-player cost; the player pays their own service, an estimated few cents to about $1.70 per typical play-through depending on the model. The on-device route of D16 stays as an optional fallback in Settings, not the default, so D16's hardware floor (an RTX card with roughly 12 GB) no longer applies to ordinary players. The game now needs internet to play. The spec for the key prompt and Settings screen, key storage, error messages and costs is `docs/AI_KEY_SETUP.md`; the code is `tools/suspect_brain/providers/`, `player_ai.py` and `keystore.py`. Not covered by this decision: the suspects' voice. D16 put the voice on the player's PC and nothing here changes that. *By: Jacob.*
+
+Three additions from Jacob later the same day, all part of D13:
+- **Cheap models are the default.** Asked whether the game should default to the cheap models: "Yes default to a cheap one". Every service starts on "Faster and cheaper" (about 3 cents a play-through on Claude and OpenAI); "Best acting" is one click away.
+- **The game starts with no key.** "It will work without anything tho right". The key prompt can be skipped and New Game is never blocked: with no key saved the suspects are voiced by the on-device AI of D16. That only helps once an on-device AI ships with the game, which is M4 work not yet done and limited to strong graphics cards. Until then a player with no key gets a card pointing to Settings when they first speak to a suspect.
+- **A free online option.** Jacob asked: "Is there a free AI we can link to online?" The answer and what was built for it are proposal P2 below, which waits for his sign-off. The key screen moves up to M4 (it was release prep).
 
 **D14 — 2026-12-19 — Physical evidence steers the questions.** Jacob: clues are physical things around the villa whose job is to point the player at what to ask which suspect; the player picks them up and examines them. Plan in `docs/EVIDENCE.md`. Built with "Inspection System Pro", which Jacob added to his Fab library, used for the examine view only. Examine is not an inventory: nothing is carried or combined. The case has no knife (the weapon is the scarf), so none is added. *By: Jacob; plan by director.*
 
@@ -39,8 +44,27 @@ Big choices, newest last. A decision is not reopened unless Jacob asks. Proposal
 **D17 — 2026-12-19 — Director calls on the connection and accusation rules.** From the M5 groundwork thread: (1) C10 with C04, C03 and N2 are support only and never carry a pillar of the accusation alone. (2) Where CASE.md sections 6 and 8 disagree, section 8 rules: the lesser verdict "Enough" can be reached without L2 or L3, and section 6 describes the path to "The truth". (3) If the judging model fails twice, the written rules alone may award at most "Enough", and that attempt does not use up the player's retry, because the rules cannot read a denial. (4) Lucia can be confronted with her own contradiction as well as with T1. Item 3 is a code change still to make (TASKS M5-P2). *By: director.*
 
 ## Due before M4
-**Suspect-AI runtime options with costs:** chosen, see D13 (player's own API key; on-device as fallback). The options and costs were written up by the AI-runtime thread on GitHub and are pulled from `main` at M4.
+**Suspect-AI runtime options with costs:** done. Written as proposal P1 below, decided by Jacob as D16, then replaced by D13 (the player's own key).
+
+**Default model per service, for M4 to confirm.** Each service offers two models, "Best acting" and "Faster and cheaper" (names and prices in `docs/AI_KEY_SETUP.md`, section 6). Jacob set the default to "Faster and cheaper" (D13). M4 must run the interrogation suite and first-word timings on real keys; if a cheap model cannot hold character, the director reports that at the M4 checkpoint with the cost of the alternative.
+
 ## Proposals (waiting for Jacob)
+
+### P2 — 2026-12-19 — Offer Google Gemini as a free way to play
+
+**Status: waiting for Jacob, at the M4 checkpoint.** The code is merged but the choice is not his yet: the coordinator chose how it is presented, to keep work moving.
+
+Jacob asked whether there is a free AI to link to online. Google Gemini, Groq, Cerebras and OpenRouter were checked on 2026-12-19. Only Gemini's free allowance needs no card and is large enough for a play-through (developers report about 500 answers a day on the quick model; Google publishes no figure). Groq and OpenRouter run out mid-game; Cerebras needs a payment method. Figures and sources: `docs/AI_KEY_SETUP.md`, section 6.
+
+What is built: Gemini is a fourth service in the key panel, tagged "Free", not pre-selected, with its caveats written beside it.
+
+Why it needs a decision rather than just shipping:
+- Google's terms describe the service as for developers, "not for consumer use".
+- The free allowance may not be used for apps offered to people in the EEA, the UK or Switzerland.
+- On the free allowance Google may read what players type.
+- The allowance is unpublished and Google has cut it before.
+
+Options: keep it listed as now; promote it as the suggested choice; or remove it and leave the three paid services (cheapest about 3 cents a play-through). To decide after a live test, and to look at again before the Steam release (M8).
 
 ### P1 — 2026-12-19 — How the suspects' AI runs in the released game
 

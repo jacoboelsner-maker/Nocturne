@@ -2,7 +2,7 @@
 
 The rules of Nocturne's whole loop, with no Unreal in it: Talk, Gather, Connect, Reveal and Accuse. Python, standard library only.
 
-**Status:** the rules, guard, notebook, connections, accusation judge and test harnesses work and are tested. **No real language model has run through it yet**, as a suspect or as the judge. How well a model acts and judges inside it is the open question for M4 and M5.
+**Status:** the rules, guard, notebook, connections, accusation judge and test harnesses work and are tested. **No real language model has run through it yet**, as a suspect or as the judge. The default way to play is the player's own key for Claude, OpenAI, Grok or Gemini (D13), with the AI on the player's PC as the fallback when no key is saved; how well each of their models acts and judges inside it is the open question for M4 and M5.
 
 ## Try it
 
@@ -10,23 +10,32 @@ From the repo folder:
 
 ```
 python -m tools.suspect_brain.cli lucia --provider mock      talk in a terminal (stand-in model)
-python -m unittest tests.test_suspect_brain tests.test_case_loop     73 automated tests
+python -m unittest tests.test_suspect_brain tests.test_case_loop tests.test_providers    144 automated tests
+python -m tools.suspect_brain.player_ai grok                 paste your own key (hidden), test it, save it
+python -m tools.suspect_brain.cli lucia --provider player    talk to Lucia on that key
+python -m tools.suspect_brain.cost                           estimated cost per play-through
 python -m tests.interrogation.run --provider mock            the break-the-suspect suite
 python -m tests.playthrough                                  a bot plays from the opening to the accusation, every step logged
 python -m tests.accusations --provider mock                  20 prepared accusations and 12 attempts to game the judge
-python -m tools.suspect_brain.server --provider local        local web server for the game
+python -m tools.suspect_brain.server                         local web server for the game (uses the saved key)
 ```
 
-With a real model on this PC (D16): start any llama.cpp, Ollama or LM Studio server, then use `--provider local`. Settings: `NOCTURNE_LOCAL_URL` (default `http://127.0.0.1:8080/v1`), `NOCTURNE_LOCAL_MODEL`.
+The Claude route needs Anthropic's SDK (`pip install anthropic`). Everything else is standard library.
 
-## On the PC or online: a setting, not a rebuild
+## Which AI answers: a setting, not a rebuild
 
-The engine only asks a provider for text. Which provider is one setting, and can change after release.
+The engine only asks a provider for text. Which provider is one setting, and can change mid-game.
 
-- `--provider local`: a model on the player's PC (D16, the default route).
-- `--provider online`: any hosted service that speaks the common OpenAI chat format, with a key. The key can be **the player's own**: set `NOCTURNE_ONLINE_URL` (for example `https://api.x.ai/v1` for Grok), `NOCTURNE_ONLINE_MODEL` and `NOCTURNE_ONLINE_KEY`. The key stays on the player's PC and goes only to the service they chose, so no relay server is needed.
+- `--provider player` (the server's default): whatever the player set up. Their own key for **Claude**, **OpenAI**, **Grok** or **Gemini** (which has a free allowance), saved in Windows Credential Manager. With no key saved it falls back by itself to the on-device route. Each service starts on its cheap model. The screens that set it up are specified in `docs/AI_KEY_SETUP.md`.
+- `--provider claude | openai | grok | gemini`: one service directly, for QA runs. Keys from `ant auth login` or `ANTHROPIC_API_KEY`, `NOCTURNE_OPENAI_KEY`, `NOCTURNE_GROK_KEY`, `NOCTURNE_GEMINI_KEY`.
+- `--provider local`: a model on the player's PC through any llama.cpp, Ollama or LM Studio server (`NOCTURNE_LOCAL_URL`, `NOCTURNE_LOCAL_MODEL`). The optional fallback.
+- `--provider online`: any other hosted service with the OpenAI chat format (`NOCTURNE_ONLINE_URL`, `_MODEL`, `_KEY`).
 
-The guard, the notebook and the crack rules sit outside the model, so they behave the same on either route. The interrogation suite should be run once per model before that model is trusted. A "bring your own key" box in the game's settings menu is a small M8 item, not built here.
+Model names and prices live in one file, `providers/catalog.py`, and need a look before each release.
+
+When a service fails, the provider raises one error type with a kind (`bad_key`, `no_credit`, `rate_limited`, `offline` and so on) and words the player can act on. If the player has to fix something, the engine takes the turn back: nothing is spoken, learned or cracked, and a `problem` event tells the game what to show. Passing trouble is covered by the suspect in character.
+
+The guard, the notebook and the crack rules sit outside the model, so they behave the same on every route. The interrogation suite should be run once per model before that model is trusted.
 
 ## How a turn works
 
@@ -102,7 +111,10 @@ For the game's screen: show the ending only. The verdict's `pillars`, `held`, `s
 | `engine.py` | `turn`, `observe`, `link`, `accuse`. Start here. |
 | `accusation.py` | The rubric, the written checks and the judging model's prompt. Spoilers. |
 | `graph.py` | What is open to the player right now, and the play-through bot. |
-| `providers/` | `local` (on-device, the release route), `online` (a hosted service with a key), `mock` and `leaky` (stand-ins), `anthropic` (for comparison runs only). |
+| `providers/` | `anthropic.py` (Claude), `hosted.py` (OpenAI, Grok and Gemini), `openai_compat.py` (on-device and other services), `catalog.py` (model names and prices), `errors.py` (every failure, in the player's words), `mock.py` (stand-ins). |
+| `player_ai.py` | The player's choice of service, model and key; what the Settings screen talks to. |
+| `keystore.py` | Where the key is kept: Windows Credential Manager. |
+| `cost.py` | Estimated cost per play-through. |
 | `server.py`, `cli.py` | A local web server for the game, and a terminal chat. |
 | `tests/interrogation/` | The scripted interrogations and their report. |
 | `tests/test_case_loop.py` | Tests for connections, the reveal graph and the accusation. |
@@ -117,7 +129,8 @@ For the game's screen: show the ending only. The verdict's `pillars`, `held`, `s
 | `tags` | `register`, `emotion`, `gesture` | Face and body for the line. Always from the closed lists in `docs/VOICES.md`; anything else the model writes is replaced. |
 | `notebook` | `id`, `title`, `text`, `kind`, `quote` | Add the entry. |
 | `reveal` | `id` (`STUDY_OPEN`, `ASHTRAY`) | Open the room, or make the ashtray worth a look. |
-| `done` | `first_speech_ms`, `total_ms`, `guarded`, `error` | Logging. |
+| `problem` | `kind`, `title`, `message`, `action` (`settings` or `retry`) | The AI service failed: show the card. If `done.void` is true the turn was taken back: let the reaction from `beat` settle and keep the question in the box. |
+| `done` | `first_speech_ms`, `total_ms`, `guarded`, `error`, `void` (the turn was taken back) | Logging. |
 
 ## Known limits
 
@@ -137,5 +150,5 @@ For the game's screen: show the ending only. The verdict's `pillars`, `held`, `s
 
 ## Needs
 
-- A small model running on a PC to do the first live run (D16 names a Qwen-class 4B model). Nothing was downloaded or installed for this work.
+- A real key for at least one of Claude, OpenAI, Grok or Gemini (free) to do the first live run (`docs/AI_KEY_SETUP.md`, section 8). None was used for this work.
 - A decision in M4 on how the shipped game hosts this logic: a bundled helper program next to the game, or a port into the game itself. The event list above is the contract either way.
