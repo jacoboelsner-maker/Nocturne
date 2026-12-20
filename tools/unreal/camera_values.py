@@ -8,7 +8,7 @@ SENSOR_W, SENSOR_H = 36.0, 20.25        # full-frame width, 16:9, so focal lengt
 # name: x, y, floor z, yaw the suspect faces (0 = east, 90 = south), eye height, hands (f, r, z), seated
 PLACES = {
     'Lucia': {'x': 330.0, 'y': -60.0, 'z': 0.0, 'yaw': 0.0, 'eye': 118.0, 'hands': (28.0, 12.0, 72.0), 'seated': True},      # sofa, facing the fireplace
-    'Enzo': {'x': -280.0, 'y': -170.0, 'z': 0.0, 'yaw': 110.0, 'eye': 120.0, 'hands': (38.0, 14.0, 82.0), 'seated': True},    # card table, turned a little west of south: yaw 135 put the longcase clock behind him
+    'Enzo': {'x': -280.0, 'y': -170.0, 'z': 0.0, 'yaw': 110.0, 'eye': 120.0, 'hands': (56.0, -26.0, 78.0), 'seated': True},   # card table, turned a little west of south: yaw 135 put the longcase clock behind him. Hands: the lighter in his left hand on the baize (body_values.py); the old mark (38, 14, 82) hung in the air off the table
     'Nico': {'x': -420.0, 'y': 330.0, 'z': 0.0, 'yaw': -90.0, 'eye': 163.0, 'hands': (26.0, 8.0, 124.0), 'seated': False},   # west arch, facing north
 }
 

@@ -1,0 +1,841 @@
+{
+ "about": "Written by `python -m tools.suspect_voice.body_doc`. Do not edit by hand. Guide: docs/ANIMATION.md.",
+ "fps": 30,
+ "letters_per_value": 2,
+ "levels": 625,
+ "signed": {
+  "leanFwd": 20.0,
+  "leanSide": 10.0,
+  "twist": 20.0,
+  "pelvisFwd": 30.0,
+  "pelvisSide": 8.0,
+  "rollR": 90.0,
+  "rollL": 90.0
+ },
+ "lift_cm": 10.0,
+ "step_cm": 30.0,
+ "kept_props": [
+  "cigOut",
+  "letterDown",
+  "lighterDown"
+ ],
+ "suspects": {
+  "lucia": {
+   "posture": "seated",
+   "count": 22,
+   "curves": [
+    "leanFwd",
+    "leanSide",
+    "twist",
+    "shrugL",
+    "shrugR",
+    "breath",
+    "pelvisFwd",
+    "pelvisSide",
+    "stepR",
+    "R_lap_r",
+    "R_ear",
+    "R_thigh",
+    "R_knee",
+    "liftR",
+    "rollR",
+    "curlR",
+    "pinchR",
+    "L_lap_l",
+    "liftL",
+    "rollL",
+    "curlL",
+    "pinchL"
+   ],
+   "places": {
+    "R": [
+     "lap_r",
+     "ear",
+     "thigh",
+     "knee"
+    ],
+    "L": [
+     "lap_l"
+    ]
+   },
+   "rest": {
+    "R": "lap_r",
+    "L": "lap_l"
+   },
+   "props": [],
+   "gestures": {
+    "touch_earring": {
+     "body": true,
+     "face": true,
+     "seconds": 1.75,
+     "hands": [
+      "R"
+     ],
+     "places": [
+      "ear"
+     ]
+    },
+    "still": {
+     "body": true,
+     "face": true,
+     "seconds": 2.2,
+     "hands": [],
+     "places": []
+    },
+    "look_away": {
+     "body": true,
+     "face": true,
+     "seconds": 2.1,
+     "hands": [],
+     "places": []
+    },
+    "glance_door": {
+     "body": true,
+     "face": true,
+     "seconds": 1.1,
+     "hands": [],
+     "places": []
+    },
+    "smooth_gown": {
+     "body": true,
+     "face": false,
+     "seconds": 1.8,
+     "hands": [
+      "R"
+     ],
+     "places": [
+      "knee",
+      "thigh"
+     ]
+    },
+    "half_smile": {
+     "body": false,
+     "face": true,
+     "seconds": 0.0,
+     "hands": [],
+     "places": []
+    },
+    "tilt_head": {
+     "body": true,
+     "face": true,
+     "seconds": 2.15,
+     "hands": [],
+     "places": []
+    },
+    "glance_terrace": {
+     "body": true,
+     "face": true,
+     "seconds": 1.15,
+     "hands": [],
+     "places": []
+    },
+    "quick_smile": {
+     "body": false,
+     "face": true,
+     "seconds": 0.0,
+     "hands": [],
+     "places": []
+    },
+    "lower_hand": {
+     "body": true,
+     "face": false,
+     "seconds": 2.7,
+     "hands": [
+      "L",
+      "R"
+     ],
+     "places": []
+    },
+    "level_stare": {
+     "body": true,
+     "face": true,
+     "seconds": 2.6,
+     "hands": [],
+     "places": []
+    }
+   },
+   "fidgets": [
+    "fold_hands",
+    "settle",
+    "sigh"
+   ]
+  },
+  "nico": {
+   "posture": "standing",
+   "count": 27,
+   "curves": [
+    "leanFwd",
+    "leanSide",
+    "twist",
+    "shrugL",
+    "shrugR",
+    "breath",
+    "pelvisFwd",
+    "pelvisSide",
+    "stepR",
+    "R_waist",
+    "R_mouth",
+    "R_nose",
+    "R_offer_r",
+    "R_breast",
+    "R_throw",
+    "R_talk",
+    "liftR",
+    "rollR",
+    "curlR",
+    "pinchR",
+    "L_offer_l",
+    "liftL",
+    "rollL",
+    "curlL",
+    "pinchL",
+    "letterHand",
+    "letterDown"
+   ],
+   "places": {
+    "R": [
+     "waist",
+     "mouth",
+     "nose",
+     "offer_r",
+     "breast",
+     "throw",
+     "talk"
+    ],
+    "L": [
+     "offer_l"
+    ]
+   },
+   "rest": {
+    "R": null,
+    "L": null
+   },
+   "props": [
+    "letterHand",
+    "letterDown"
+   ],
+   "gestures": {
+    "rub_fingertips": {
+     "body": true,
+     "face": true,
+     "seconds": 1.95,
+     "hands": [
+      "R"
+     ],
+     "places": [
+      "waist"
+     ]
+    },
+    "meet_eyes": {
+     "body": true,
+     "face": true,
+     "seconds": 2.6,
+     "hands": [],
+     "places": []
+    },
+    "throw_letter": {
+     "body": true,
+     "face": true,
+     "seconds": 1.45,
+     "hands": [
+      "R"
+     ],
+     "places": [
+      "breast",
+      "throw"
+     ]
+    },
+    "smell_eyes_closed": {
+     "body": true,
+     "face": true,
+     "seconds": 3.1,
+     "hands": [
+      "R"
+     ],
+     "places": [
+      "nose"
+     ]
+    },
+    "show_wrists": {
+     "body": true,
+     "face": true,
+     "seconds": 2.7,
+     "hands": [
+      "L",
+      "R"
+     ],
+     "places": [
+      "offer_l",
+      "offer_r"
+     ]
+    },
+    "bite_nail": {
+     "body": true,
+     "face": true,
+     "seconds": 1.6,
+     "hands": [
+      "R"
+     ],
+     "places": [
+      "mouth"
+     ]
+    },
+    "sniff_air": {
+     "body": true,
+     "face": true,
+     "seconds": 0.9,
+     "hands": [],
+     "places": []
+    },
+    "lean_in": {
+     "body": true,
+     "face": true,
+     "seconds": 2.7,
+     "hands": [],
+     "places": []
+    },
+    "look_floor": {
+     "body": true,
+     "face": true,
+     "seconds": 1.9,
+     "hands": [],
+     "places": []
+    },
+    "step_forward": {
+     "body": true,
+     "face": true,
+     "seconds": 2.4,
+     "hands": [],
+     "places": []
+    },
+    "freeze": {
+     "body": true,
+     "face": true,
+     "seconds": 1.6,
+     "hands": [],
+     "places": []
+    },
+    "quick_look_up": {
+     "body": true,
+     "face": true,
+     "seconds": 0.73,
+     "hands": [],
+     "places": []
+    },
+    "hands_still": {
+     "body": true,
+     "face": false,
+     "seconds": 3.0,
+     "hands": [
+      "L",
+      "R"
+     ],
+     "places": []
+    },
+    "close_eyes": {
+     "body": true,
+     "face": true,
+     "seconds": 2.2,
+     "hands": [],
+     "places": []
+    }
+   },
+   "fidgets": [
+    "roll_shoulders",
+    "shift_back",
+    "shift_weight",
+    "sigh"
+   ]
+  },
+  "enzo": {
+   "posture": "seated",
+   "count": 31,
+   "curves": [
+    "leanFwd",
+    "leanSide",
+    "twist",
+    "shrugL",
+    "shrugR",
+    "breath",
+    "pelvisFwd",
+    "pelvisSide",
+    "stepR",
+    "R_knee_r",
+    "R_mouth_r",
+    "R_ashtray",
+    "R_open",
+    "liftR",
+    "rollR",
+    "curlR",
+    "pinchR",
+    "L_table_l",
+    "L_near",
+    "L_mouth_l",
+    "L_set",
+    "liftL",
+    "rollL",
+    "curlL",
+    "pinchL",
+    "lighterTurn",
+    "lighterDown",
+    "flame",
+    "ember",
+    "smoke",
+    "cigOut"
+   ],
+   "places": {
+    "R": [
+     "knee_r",
+     "mouth_r",
+     "ashtray",
+     "open"
+    ],
+    "L": [
+     "table_l",
+     "near",
+     "mouth_l",
+     "set"
+    ]
+   },
+   "rest": {
+    "R": "knee_r",
+    "L": "table_l"
+   },
+   "props": [
+    "lighterTurn",
+    "lighterDown",
+    "flame",
+    "ember",
+    "smoke",
+    "cigOut"
+   ],
+   "gestures": {
+    "reach_lighter": {
+     "body": true,
+     "face": true,
+     "seconds": 1.4,
+     "hands": [
+      "L"
+     ],
+     "places": [
+      "near"
+     ]
+    },
+    "exhale_smoke": {
+     "body": true,
+     "face": true,
+     "seconds": 3.0,
+     "hands": [
+      "R"
+     ],
+     "places": [
+      "mouth_r"
+     ]
+    },
+    "shrug": {
+     "body": true,
+     "face": true,
+     "seconds": 0.9,
+     "hands": [],
+     "places": []
+    },
+    "stub_cigarette": {
+     "body": true,
+     "face": true,
+     "seconds": 2.5,
+     "hands": [
+      "R"
+     ],
+     "places": [
+      "ashtray"
+     ]
+    },
+    "still": {
+     "body": true,
+     "face": true,
+     "seconds": 2.2,
+     "hands": [],
+     "places": []
+    },
+    "turn_lighter": {
+     "body": true,
+     "face": false,
+     "seconds": 1.6,
+     "hands": [],
+     "places": []
+    },
+    "light_cigarette": {
+     "body": true,
+     "face": false,
+     "seconds": 3.4,
+     "hands": [
+      "L",
+      "R"
+     ],
+     "places": [
+      "mouth_l",
+      "mouth_r"
+     ]
+    },
+    "small_smile": {
+     "body": false,
+     "face": true,
+     "seconds": 0.0,
+     "hands": [],
+     "places": []
+    },
+    "hold_smile": {
+     "body": false,
+     "face": true,
+     "seconds": 0.0,
+     "hands": [],
+     "places": []
+    },
+    "tap_ash": {
+     "body": true,
+     "face": false,
+     "seconds": 1.5,
+     "hands": [
+      "R"
+     ],
+     "places": [
+      "ashtray"
+     ]
+    },
+    "open_hand": {
+     "body": true,
+     "face": false,
+     "seconds": 2.0,
+     "hands": [
+      "R"
+     ],
+     "places": [
+      "open"
+     ]
+    },
+    "set_down_lighter": {
+     "body": true,
+     "face": true,
+     "seconds": 1.5,
+     "hands": [
+      "L"
+     ],
+     "places": [
+      "set"
+     ]
+    }
+   },
+   "fidgets": [
+    "settle",
+    "sigh"
+   ]
+  }
+ },
+ "blueprint": {
+  "asset": "/Game/Nocturne/Characters/Animation/ABP_Suspect_Body",
+  "variables": {
+   "BaseIdle": "AnimSequence: the standing idle underneath (body_values.py BASE_IDLE)",
+   "PelvisOffset": "Vector, cs cm: hips to the seat (seated), plus pelvisFwd along the body's forward and pelvisSide to its left",
+   "FootTargetL": "Vector, cs",
+   "FootTargetR": "Vector, cs",
+   "KneeTarget": "Vector, cs",
+   "FootAlpha": "Float: 1, always. The feet are held where they stand or rest",
+   "LeanFwd": "Float, degrees",
+   "LeanSide": "Float, degrees",
+   "Twist": "Float, degrees",
+   "Breath": "Float 0..1",
+   "ShrugL": "Float 0..1",
+   "ShrugR": "Float 0..1",
+   "HandTargetL": "Vector, cs",
+   "HandTargetR": "Vector, cs",
+   "HandAlphaL": "Float 0..1",
+   "HandAlphaR": "Float 0..1",
+   "ElbowTargetL": "Vector, cs: 30 cm out from the shoulder and 25 cm below it",
+   "ElbowTargetR": "Vector, cs",
+   "RollL": "Float, degrees",
+   "RollR": "Float, degrees",
+   "CurlL": "Float 0..1",
+   "CurlR": "Float 0..1",
+   "PinchL": "Float 0..1",
+   "PinchR": "Float 0..1",
+   "HeadYaw": "Float, degrees, from the FACE track",
+   "HeadPitch": "Float, degrees",
+   "HeadRoll": "Float, degrees"
+  },
+  "nodes": [
+   {
+    "node": "Sequence Player",
+    "sequence": "BaseIdle",
+    "loop": true,
+    "why": "the breathing and the small life of a standing idle"
+   },
+   {
+    "node": "Local To Component"
+   },
+   {
+    "node": "Transform (Modify) Bone",
+    "bone": "pelvis",
+    "translation": "PelvisOffset",
+    "mode": "Add to Existing",
+    "space": "Component",
+    "why": "sits Lucia and Enzo down; Nico's shift of weight and his half step"
+   },
+   {
+    "node": "Two Bone IK",
+    "ik_bone": "foot_l",
+    "effector": "FootTargetL",
+    "effector_space": "Component",
+    "joint_target": "KneeTarget",
+    "alpha": "FootAlpha",
+    "allow_stretching": false,
+    "why": "the feet stay on the floor when the hips move: the legs fold by themselves"
+   },
+   {
+    "node": "Two Bone IK",
+    "ik_bone": "foot_r",
+    "effector": "FootTargetR",
+    "effector_space": "Component",
+    "joint_target": "KneeTarget",
+    "alpha": "FootAlpha",
+    "allow_stretching": false
+   },
+   {
+    "node": "Transform (Modify) Bone",
+    "bone": "spine_01",
+    "rotation": "(Roll=LeanSide/3, Pitch=LeanFwd/3, Yaw=Twist/3)",
+    "mode": "Add to Existing",
+    "space": "Component",
+    "why": "the lean, shared between three bones so the back curves. Which of roll and pitch leans forward depends on the skeleton's axes: check with LeanFwd = 20"
+   },
+   {
+    "node": "Transform (Modify) Bone",
+    "bone": "spine_03",
+    "rotation": "(Roll=LeanSide/3, Pitch=LeanFwd/3, Yaw=Twist/3)",
+    "mode": "Add to Existing",
+    "space": "Component"
+   },
+   {
+    "node": "Transform (Modify) Bone",
+    "bone": "spine_05",
+    "rotation": "(Roll=LeanSide/3, Pitch=LeanFwd/3 - 1.5*Breath, Yaw=Twist/3)",
+    "mode": "Add to Existing",
+    "space": "Component",
+    "why": "and a breath lifts the chest"
+   },
+   {
+    "node": "Transform (Modify) Bone",
+    "bone": "clavicle_l",
+    "translation": "(0, 0, 3*ShrugL + 0.5*Breath)",
+    "mode": "Add to Existing",
+    "space": "Component"
+   },
+   {
+    "node": "Transform (Modify) Bone",
+    "bone": "clavicle_r",
+    "translation": "(0, 0, 3*ShrugR + 0.5*Breath)",
+    "mode": "Add to Existing",
+    "space": "Component"
+   },
+   {
+    "node": "Two Bone IK",
+    "ik_bone": "hand_l",
+    "effector": "HandTargetL",
+    "effector_space": "Component",
+    "joint_target": "ElbowTargetL",
+    "alpha": "HandAlphaL",
+    "allow_stretching": false,
+    "why": "the hand goes where the track says; alpha 0 leaves the idle's own arm"
+   },
+   {
+    "node": "Two Bone IK",
+    "ik_bone": "hand_r",
+    "effector": "HandTargetR",
+    "effector_space": "Component",
+    "joint_target": "ElbowTargetR",
+    "alpha": "HandAlphaR",
+    "allow_stretching": false
+   },
+   {
+    "node": "Transform (Modify) Bone",
+    "bone": "lowerarm_l",
+    "rotation": "about the forearm's own long axis by RollL",
+    "mode": "Add to Existing",
+    "space": "Bone",
+    "why": "the palm turns up. After the IK, so the wrist stays where it was put"
+   },
+   {
+    "node": "Transform (Modify) Bone",
+    "bone": "lowerarm_r",
+    "rotation": "about the forearm's own long axis by RollR",
+    "mode": "Add to Existing",
+    "space": "Bone"
+   },
+   {
+    "node": "Transform (Modify) Bone",
+    "bone": "head",
+    "rotation": "(Roll=HeadRoll, Pitch=HeadPitch, Yaw=HeadYaw)",
+    "mode": "Add to Existing",
+    "space": "Component",
+    "why": "the face track's head (docs/VOICE_PIPELINE.md, step 11)"
+   },
+   {
+    "node": "Component To Local"
+   },
+   {
+    "node": "Layered blend per bone",
+    "optional": true,
+    "layers": [
+     {
+      "pose": "a closed hand from the free 60 Finger Poses pack",
+      "branch": "hand_l",
+      "weight": "CurlL"
+     },
+     {
+      "pose": "the same",
+      "branch": "hand_r",
+      "weight": "CurlR"
+     },
+     {
+      "pose": "thumb to fingertips",
+      "branch": "hand_l",
+      "weight": "PinchL"
+     },
+     {
+      "pose": "the same",
+      "branch": "hand_r",
+      "weight": "PinchR"
+     }
+    ],
+    "why": "fingers. Leave it out until the pack is in the project: the hands then keep the idle's fingers"
+   },
+   {
+    "node": "Output Pose"
+   }
+  ],
+  "tick": [
+   "Read one frame: frame = floor((now - BodyStart) * fps), held at the last frame; `count` values of two letters each, value = ((first - 65) * 25 + (second - 65)) / 624.",
+   "A signed curve: real = (value - 0.5) * 2 * range (the `signed` table). The others are used as they are.",
+   "Ease every value toward what was read (FInterp To, speed 25), so thirty frames a second look smooth at sixty.",
+   "For each hand: total = the sum of its place weights. HandAlpha = min(1, total). HandTarget = the weighted mean of the Anchor_ marks' locations (weights / total), raised by lift * lift_cm, turned into the Body mesh's component space.",
+   "PelvisOffset = (seated: the Seat_ mark minus where the idle has the pelvis, read once at BeginPlay) + forward * pelvisFwd + left * pelvisSide.",
+   "FootTarget: seated, the Foot_ marks. Standing, where the idle has each foot at BeginPlay; the right one moved forward by stepR * step_cm and lifted by 5 * sin(pi * stepR) cm.",
+   "Props: a prop is in its hand while its curve is below 0.5, otherwise at its Prop_ mark. lighterTurn turns the lighter once end over end (0 and 1 are the same way up). flame, ember and smoke are levels 0..1 for the lighter's flame, the cigarette's glow and a breath of smoke.",
+   "When less than half a second of body is left, GET /face?game=..&suspect=..&ms=2000&body=1 and append both tracks. Ask then and not sooner: the helper works out what the game has shown from the clock.",
+   "A `body` on any event (a beat, a say, tags) has flush true: it replaces the track and sets BodyStart to now. It was made from the moment the game had reached, so the join does not jump.",
+   "On opening an interview call /face once with &attend=1, on closing it with &attend=0."
+  ]
+ },
+ "face": {
+  "letters_per_value": 1,
+  "levels": 25,
+  "mouth": {
+   "jawOpen": [
+    "jawOpen"
+   ],
+   "mouthClose": [
+    "mouthClose"
+   ],
+   "mouthFunnel": [
+    "mouthFunnel"
+   ],
+   "mouthPucker": [
+    "mouthPucker"
+   ],
+   "mouthStretch": [
+    "mouthStretchLeft",
+    "mouthStretchRight"
+   ],
+   "mouthRollLower": [
+    "mouthRollLower"
+   ],
+   "mouthUpperUp": [
+    "mouthUpperUpLeft",
+    "mouthUpperUpRight"
+   ],
+   "mouthLowerDown": [
+    "mouthLowerDownLeft",
+    "mouthLowerDownRight"
+   ],
+   "mouthPress": [
+    "mouthPressLeft",
+    "mouthPressRight"
+   ],
+   "tongueOut": [
+    "tongueOut"
+   ]
+  },
+  "face": {
+   "browInnerUp": [
+    "browInnerUp"
+   ],
+   "browDown": [
+    "browDownLeft",
+    "browDownRight"
+   ],
+   "browOuterUp": [
+    "browOuterUpLeft",
+    "browOuterUpRight"
+   ],
+   "eyeBlink": [
+    "eyeBlinkLeft",
+    "eyeBlinkRight"
+   ],
+   "eyeWide": [
+    "eyeWideLeft",
+    "eyeWideRight"
+   ],
+   "eyeSquint": [
+    "eyeSquintLeft",
+    "eyeSquintRight"
+   ],
+   "cheekSquint": [
+    "cheekSquintLeft",
+    "cheekSquintRight"
+   ],
+   "noseSneer": [
+    "noseSneerLeft",
+    "noseSneerRight"
+   ],
+   "mouthSmile": [
+    "mouthSmileLeft",
+    "mouthSmileRight"
+   ],
+   "mouthFrown": [
+    "mouthFrownLeft",
+    "mouthFrownRight"
+   ],
+   "mouthDimple": [
+    "mouthDimpleLeft",
+    "mouthDimpleRight"
+   ],
+   "gazeYaw": [
+    "eyeLookOutLeft",
+    "eyeLookInRight",
+    "eyeLookInLeft",
+    "eyeLookOutRight"
+   ],
+   "gazePitch": [
+    "eyeLookUpLeft",
+    "eyeLookUpRight",
+    "eyeLookDownLeft",
+    "eyeLookDownRight"
+   ],
+   "headYaw": [
+    "(the head bone, in the body graph)"
+   ],
+   "headPitch": [
+    "(the head bone, in the body graph)"
+   ],
+   "headRoll": [
+    "(the head bone, in the body graph)"
+   ]
+  },
+  "signed": {
+   "gazeYaw": 30.0,
+   "gazePitch": 30.0,
+   "headYaw": 15.0,
+   "headPitch": 15.0,
+   "headRoll": 15.0
+  }
+ }
+}

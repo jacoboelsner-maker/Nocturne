@@ -22,7 +22,7 @@ from tools.suspect_brain import Engine, case_data as case, voice as bible
 from tools.suspect_brain import server as brain_server
 from tools.suspect_brain.guard import sentences
 from tools.suspect_brain.providers import make
-from tools.suspect_voice import VoicePipeline, bench, casting, face, text as words, tts, visemes
+from tools.suspect_voice import VoicePipeline, bench, body, casting, face, text as words, tts, visemes
 from tools.suspect_voice import server as voice_server
 from tools.suspect_voice.pipeline import AudioStore
 from tools.suspect_voice.tts.base import Clip, VoiceError
@@ -633,7 +633,8 @@ class Server(unittest.TestCase):
         self.assertEqual((code, got["type"], len(got["curves"])), (200, "face", len(face.FACE) * 30))
         code, got = self.call("/voice")
         self.assertEqual((got["voice"], got["ready"]), ("mock", True))
-        self.assertEqual(got["channels"], {"mouth": visemes.MOUTH, "face": face.FACE})
+        self.assertEqual(got["channels"], {"mouth": visemes.MOUTH, "face": face.FACE,
+                                           "body": {s: body.channels(s) for s in body.ANCHORS}})
         code, got = self.call("/say", {"game": "a", "suspect": "enzo", "text": "Good evening."})
         self.assertEqual((code, got["events"][0]["text"]), (200, "Good evening."))
 
