@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="1192" viewBox="0 0 960 1192" font-family="Helvetica, Arial, sans-serif">
 <rect width="100%" height="100%" fill="#0e1a3a"/>
-<text x="14" y="30" fill="#f2e9d0" font-size="20" font-weight="bold">The island, the cove and the jetty</text>
+<text x="14" y="30" fill="#f2e9d0" font-size="20" font-weight="bold">The island, the cove and the jetty (jetty held back: BUILD_JETTY_SET)</text>
 <polygon points="598.7,306.1 605.8,312.7 601.1,317.8 594.0,311.2" fill="#d2c5a8" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
 <polygon points="678.9,313.2 689.6,317.6 686.6,324.9 675.9,320.5" fill="#d2c5a8" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
 <circle cx="98.1" cy="1030.0" r="1.1" fill="#d2c5a8" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
@@ -945,14 +945,14 @@
 <path d="M574.6 221.8 h10 m-5 -5 v10" stroke="#fff" stroke-width="1.6"/>
 <text x="586.6" y="216.8" fill="#fff" font-size="11" stroke="#0e1a3a" stroke-width="2.5" paint-order="stroke">FuseCupboard</text>
 <circle cx="97.2" cy="1024.0" r="18.9" fill="#ffb347" fill-opacity=".16"/><circle cx="97.2" cy="1024.0" r="4" fill="#ffb347"/>
+<path d="M625.0 290.8 h10 m-5 -5 v10" stroke="#fff" stroke-width="1.6"/>
+<text x="637.0" y="285.8" fill="#fff" font-size="11" stroke="#0e1a3a" stroke-width="2.5" paint-order="stroke">Cam_Terrace_South</text>
 <path d="M85.0 1103.2 h10 m-5 -5 v10" stroke="#fff" stroke-width="1.6"/>
 <text x="97.0" y="1098.2" fill="#fff" font-size="11" stroke="#0e1a3a" stroke-width="2.5" paint-order="stroke">Opening_Jetty</text>
 <path d="M85.0 1103.2 h10 m-5 -5 v10" stroke="#fff" stroke-width="1.6"/>
 <text x="97.0" y="1098.2" fill="#fff" font-size="11" stroke="#0e1a3a" stroke-width="2.5" paint-order="stroke">Cam_Jetty_Villa</text>
 <path d="M65.2 1066.0 h10 m-5 -5 v10" stroke="#fff" stroke-width="1.6"/>
 <text x="77.2" y="1061.0" fill="#fff" font-size="11" stroke="#0e1a3a" stroke-width="2.5" paint-order="stroke">Launch_Dawn</text>
-<path d="M625.0 290.8 h10 m-5 -5 v10" stroke="#fff" stroke-width="1.6"/>
-<text x="637.0" y="285.8" fill="#fff" font-size="11" stroke="#0e1a3a" stroke-width="2.5" paint-order="stroke">Cam_Terrace_South</text>
 <path d="M16 1180 h6.0" stroke="#f2e9d0" stroke-width="3"/><text x="30.0" y="1184" fill="#f2e9d0" font-size="12">1 m</text>
 <text x="72.0" y="1184" fill="#f2e9d0" font-size="12">North is up. The sea is south.</text>
 <text x="946.0" y="22" fill="#f2e9d0" font-size="12" text-anchor="end">The jetty end looks north over open water to Capri, and north-north-east across the cove to the villa.</text>

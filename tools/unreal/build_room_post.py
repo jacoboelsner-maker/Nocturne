@@ -20,6 +20,8 @@ ROOM_POST = {
     'Jetty': (-10200, 11800, -3100, -7800, 15000, -2200, -1.2, 400.0, {
         'bloom_intensity': 0.9, 'color_gain_shadows': V4(0.90, 0.95, 1.12, 1.0), 'vignette_intensity': 0.50, 'film_grain_intensity': 0.30}),
 }
+if not globals().get('BUILD_JETTY_SET', False):
+    ROOM_POST.pop('Jetty')   # held back with the jetty set: see vista_values.py
 for name, (x0, y0, z0, x1, y1, z1, bias, blend, grade) in ROOM_POST.items():
     # priority 0.5: above the global grade (0), below the rooms (PPV_Parlor and PPV_Study are 1), so a
     # blend edge that reaches a room's corner can never pull that room's exposure

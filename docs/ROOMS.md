@@ -21,8 +21,9 @@ Everything is in the one level, `Lvl_Parlor`, so the player walks between rooms 
 |---|---|---|---|---|
 | Terrace, lemon walk, garden steps | `build_grounds.py` | walk 18.3 m x 2.7 m path; steps 1.6 m wide, 6 risers | 2 dinner candles, moon | 305 |
 | Service passage and fuse cupboard (door shut, not to be run: D18) | `build_service_passage.py` | 2.7 x 1.4 x 2.6 m | 1 bare bulb | 54 |
-| Cliff, cove, jetty, fishing lamps, Capri (section 5) | `build_vista.py` | jetty 16 m long, about 165 m from the villa | 1 jetty lantern | 167 |
-| Exposure and grade for the outdoor spaces (docs/LIGHTING.md) | `build_room_post.py` | 3 volumes | none | 3 |
+| Sea, cliff, rock arm, fishing lamps (section 5) | `build_vista.py` | sea to 7 km, six boats | none | 48 |
+| The jetty and Capri (section 5; **held back**, built only with `BUILD_JETTY_SET = True`) | `build_vista.py` | jetty 16 m long, about 165 m from the villa | 1 jetty lantern | 119 more |
+| Exposure and grade for the outdoor spaces (docs/LIGHTING.md) | `build_room_post.py` | 2 volumes (3 with the jetty set) | none | 0 |
 | Study (offered as reference, see section 3) | `build_study.py` | 7.7 x 5.5 x 4.0 m | desk lamp, moon | 316 |
 
 ## How to run
@@ -38,7 +39,7 @@ Invoke-UnrealPython -Code ((Get-Content tools\unreal\villa_kit.py, tools\unreal\
 - Run order: `build_parlor_blockout.py`, `create_materials.py`, `create_meshes.py`, `dress_parlor.py`, then these.
 - **Rerun these after any rerun of the parlor scripts.** The parlor scripts put back the provisional
   M3 pieces (the east planter, the small terrace table) that these remove.
-- Each script deletes and rebuilds only its own outliner folder (`Grounds/`, `Passage/`, `Study/`).
+- Each script deletes and rebuilds only its own outliner folder (`Grounds/`, `Passage/`, `Study/`, `Vista/`, `Post/`).
   Commit before running, as the team rule says.
 - Each returns JSON: pieces made, which free meshes it found (`fab_used`), what it built from simple
   shapes instead (`built_from_shapes`), and warnings to read.
@@ -251,6 +252,12 @@ Run after `build_grounds.py`: `villa_kit.py` + `vista_values.py` + `build_vista.
 Everything here is seen from a distance; only the jetty deck can be stood on. It adds no clue and
 no room.
 
+**What is built now, and what waits.** By default the script builds only what the terrace sees: the
+sea, the cliff, the rock arm and the fishing lamps (48 pieces). The jetty, Capri, the opening and
+dawn marks and `Post_Jetty` (119 more pieces) are built only when `BUILD_JETTY_SET = True` in
+`vista_values.py`. They are not to be run in the editor until the director records that the jetty
+is shown (section 4, open call 7), as D18 did for the service passage.
+
 **Geography, from CASE.md.** The island lies two kilometres off the *south* coast of Capri, and the
 terrace faces south. So Capri is behind the house, and the terrace looks out on open sea.
 
@@ -274,8 +281,11 @@ middle arch's fanlight clear the balustrade in the dry-run geometry. Whether the
 from there is for a screenshot to say. The cliff steps the detective climbs (22:49 to 22:58) are
 suggested by one flight going up into the dark; the climb is a cut, not a walk.
 
-**Not decided: is the jetty ever walked on?** D2 fixes three rooms. The deck has unseen rails so
-it is safe either way, but nothing here makes it a player start. That call belongs in DECISIONS.md.
+**Not decided: is the jetty ever shown, and is it ever walked on?** D2 fixes three rooms, and the
+pending proposal P3 opens on Arturo's toast over black. The deck has unseen rails so it is safe
+either way, but nothing here makes it a player start. The call is listed in section 4 (open call 7)
+and belongs in DECISIONS.md. `Lamp_Jetty` would be lit in a 22:45 shot while STYLE.md gives the
+blackout moonlight only; an oil lantern does not go out with the fuses, but that is part of the call.
 
 **The dawn.** `Mark_Launch_Dawn` is where the Carabinieri launch ties up at 06:10.
 
@@ -283,8 +293,11 @@ it is safe either way, but nothing here makes it a player start. That call belon
 is there. It is not a room; the boathouse as a room stays an M6 proposal (D2).
 
 **From the terrace.** South: the moon's path on the water and the fishing lamps
-(`Mark_Cam_Terrace_South`). To the south-east the rock arm runs down to the water. Capri cannot be
-seen from the terrace or the garden steps: the house and the garden walls are in the way.
+(`Mark_Cam_Terrace_South`). To the south-east the rock arm runs down to the water. Capri is
+behind the house. It is not wholly hidden: if the jetty set is built, the dry-run geometry says about
+17 of Capri's lights show from the middle of the terrace, past the west side of the house and above
+the garden wall. Whether that is wanted (or the garden wall is raised) is part of open call 7, and a
+screenshot must settle it.
 
 **Unknowns to check in the editor.** Whether the height fog (density 0.008) swallows Capri at 2 km;
 whether points of light 4 m wide read at that distance or need to be larger (`CAPRI_LIGHT_SIZE`);
@@ -305,3 +318,8 @@ blocks pass at night from the jetty.
    out; Lucia's bench is in moonlight.
 6. **Not built, on purpose:** the hall and the lower garden. The case never sends the
    player there. The perfume organ room and the boathouse stay M6 proposals (D2).
+7. **Open call: is the jetty ever shown?** Nothing in the three rooms sees the jetty, and the opening
+   is not decided (P3 proposes the toast over black). If the 22:45 jetty moment or the 06:10 launch
+   is to be shown, the director records it in DECISIONS.md and says whether the player walks the deck
+   or it is a camera shot only. Until then the jetty, Capri and their marks stay unbuilt
+   (`BUILD_JETTY_SET = False`).
