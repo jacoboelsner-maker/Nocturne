@@ -91,7 +91,7 @@ def test_scripts_run_with_and_without_the_free_meshes_and_rerun_cleanly():
             fu.run(w, files)
         assert len(w.actors) == before, 'a rerun changed the actor count (%s)' % installed
         for room, r in reports.items():
-            assert r['pieces'] > 20, room
+            assert r['pieces'] > 20 or room == 'post', room
             if installed == 'none':
                 assert not r['fab_used'], room
         _cache.clear()
@@ -302,10 +302,45 @@ def test_the_passage_is_shut_and_has_every_fuse():
     assert abs(leaf.rot.yaw - 90.0) < 0.01 and leaf.static_mesh_component.collision, 'the service door is shut and solid'
 
 
-def test_the_villa_can_be_seen_from_the_jetty_and_the_jetty_is_the_only_new_light():
+JETTY_SET = {'BUILD_JETTY_SET': True}
+
+
+def capri_lights_seen(w, eye):
+    """How many of Capri's lights have a clear straight line to the eye."""
+    land = [a for a in w.actors if visible(a) and (a.folder.startswith(('Vista/Cliff', 'Vista/Jetty', 'Blockout', 'Study/Shell', 'Grounds')) and not soft(a))]
+    hills = [a for a in w.actors if a.label in ('Capri_Solaro', 'Capri_Tiberio', 'Capri_Saddle')]
+
+    def in_hill(h, x, y, z):
+        return ((x - h.loc.x) / (h.scale.x * 50)) ** 2 + ((y - h.loc.y) / (h.scale.y * 50)) ** 2 + ((z - h.loc.z) / (h.scale.z * 50)) ** 2 < 0.98
+
+    seen = 0
+    for l in [a for a in w.actors if a.label.startswith('Capri_Light_')]:
+        tgt = (l.loc.x, l.loc.y, l.loc.z)
+        blocked = False
+        for i in range(1, 600):
+            t = (i / 600.0) ** 2 if i < 300 else i / 600.0          # fine steps near the eye, where the land is
+            x, y, z = (eye[k] + (tgt[k] - eye[k]) * t for k in range(3))
+            if (t < 0.12 and any(inside(a, x, y, z) for a in land)) or any(in_hill(h, x, y, z) for h in hills):
+                blocked = True
+                break
+        seen += 0 if blocked else 1
+    return seen
+
+
+def test_the_jetty_set_is_held_back_until_the_director_decides():
     if 'vista' not in ROOMS:
         return
     w, r = build('none')
+    assert r['vista']['jetty_set'] is False
+    held = [a.label for a in w.actors if a.folder.startswith(('Vista/Jetty', 'Vista/Capri', 'Vista/Lights')) or a.label in ('Post_Jetty', 'Mark_Opening_Jetty', 'Mark_Cam_Jetty_Villa', 'Mark_Launch_Dawn')]
+    assert not held, held
+    assert any(a.label.startswith('Lampara_') for a in w.actors) and any(a.label == 'Cliff_Main' for a in w.actors)
+
+
+def test_the_villa_can_be_seen_from_the_jetty_and_the_jetty_is_the_only_new_light():
+    if 'vista' not in ROOMS:
+        return
+    w, r = build('none', JETTY_SET)
     m = marks(w)
     j = m['Mark_Opening_Jetty']
     eye = (j.loc.x, j.loc.y, j.loc.z + 165.0)
@@ -314,6 +349,20 @@ def test_the_villa_can_be_seen_from_the_jetty_and_the_jetty_is_the_only_new_ligh
         assert hit is None, 'from the jetty, %s is hidden by %s' % (name, hit)
     assert [a.label for a in w.actors if a.kind == 'PointLight' and a.folder.startswith('Vista')] == ['Lamp_Jetty']
     assert r['vista']['capri_lights'] >= 40
+    # Capri from the jetty end: most of its lights must be in clear view to the north (CASE.md: "watching the lights of Capri")
+    lights = [a for a in w.actors if a.label.startswith('Capri_Light_')]
+    seen = capri_lights_seen(w, eye)
+    assert seen >= 0.7 * len(lights), 'only %d of %d Capri lights can be seen from the jetty end' % (seen, len(lights))
+    # nothing of the cliff rises above the deck where the jetty, its shelf and the boathouse stand
+    deck = r['vista']['jetty']['deck']
+    for a in w.actors:
+        if a.folder.startswith('Vista/Cliff'):
+            pts, z0, z1 = a.footprint()
+            jx = r['vista']['jetty']['x']
+            samples = [(dx, y) for y in range(13000, 14601, 100) for dx in (-150, 0, 150)]
+            samples += [(-500, 12600), (500, 12600), (-400, 12200), (300, 12300)]
+            for (dx, y) in samples:
+                assert not inside(a, jx + dx, y, z1) or z1 <= deck, a.label + ' buries the jetty'
     # nothing of the vista rises into the places the player walks
     for a in w.actors:
         if a.folder.startswith('Vista/Cliff'):
@@ -323,6 +372,21 @@ def test_the_villa_can_be_seen_from_the_jetty_and_the_jetty_is_the_only_new_ligh
                 assert z1 <= -20, a.label + ' pokes through a floor'
             if max(xs) > -1072 and min(xs) < -630 and max(ys) > 270 and min(ys) < 830:
                 assert z1 <= -180, a.label + ' pokes through the garden steps'
+
+
+def test_darker_places_get_a_wider_locked_exposure_and_few_shadow_lights():
+    if 'post' not in ROOMS:
+        return
+    w0, r0 = build('none')
+    assert sorted(r0['post']['exposure']) == ['GardenSteps', 'LemonWalk'], 'Post_Jetty waits with the jetty set'
+    w, r = build('none', JETTY_SET)
+    e = r['post']['exposure']
+    assert -2.2 < e['GardenSteps'] < e['LemonWalk'] < e['Jetty'], 'terrace (-2.2) < steps < walk < jetty'
+    vols = [a for a in w.actors if a.kind == 'PostProcessVolume' and a.folder == 'Post']
+    assert len(vols) == 3 and all(0 < a.props.get('priority') < 1 for a in vols), 'outdoor volumes rank below the rooms'
+    for root in ('Study', 'Grounds', 'Passage', 'Vista'):
+        casters = [a.label for a in w.actors if a.kind == 'PointLight' and a.folder.startswith(root) and a.static_mesh_component.props.get('cast_shadows')]
+        assert len(casters) <= 2, 'too many shadow-casting lights in %s: %s' % (root, casters)
 
 
 def draw_plans():
@@ -335,8 +399,8 @@ def draw_plans():
     plan(w, (-1130, 250, 700, 960), 'West terrace: the garden steps and the dinner table', out + 'terrace_west_plan.svg', 0.7,
          ('Nico stood on the steps; the study doors are 18 m east along the terrace.',))
     if 'vista' in ROOMS:
-        plan(w, (-9000, -3200, 5200, 15400), 'The island, the cove and the jetty (136 m south of the villa)', out + 'vista_plan.svg', 0.06,
-             ('The opening: the detective stands at the jetty end and sees the villa go dark across the cove.',), label_marks=True, zmax=1e9)
+        plan(build('none', JETTY_SET)[0], (-10500, -3200, 5500, 15400), 'The island, the cove and the jetty (jetty held back: BUILD_JETTY_SET)', out + 'vista_plan.svg', 0.06,
+             ('The jetty end looks north over open water to Capri, and north-north-east across the cove to the villa.',), label_marks=True, zmax=1e9)
     if 'passage' in ROOMS:
         plan(w, (-960, -440, -560, -150), 'The service passage and the fuse cupboard', out + 'passage_plan.svg', 2.2)
     return r
