@@ -6,6 +6,7 @@ After it runs, the folder holds:
 
     Nocturne.exe                  (the packaged game, already there)
     Play Nocturne.cmd             what the player starts
+    Report a problem.cmd          gathers logs and crash files into a zip for the player to send
     Helper\\python\\              Python itself, from the Python Software Foundation's own package
     Helper\\app\\                 tools/suspect_brain and the launcher
     Helper\\site\\                Anthropic's SDK and what it needs (the Claude route)
@@ -49,6 +50,10 @@ PYTHON_SKIP_DIRS = (
 
 
 CMD = '@echo off\r\nstart "" "%~dp0Helper\\python\\pythonw.exe" "%~dp0Helper\\app\\launch.py" %*\r\n'
+# Gathers logs and crash files into one zip on the Desktop, for the player to look at and send (bug_report.py).
+# A window stays open (python.exe, not pythonw) so the player reads where the zip went.
+REPORT_CMD = ('@echo off\r\ntitle Nocturne: report a problem\r\n'
+              '"%~dp0Helper\\python\\python.exe" "%~dp0Helper\\app\\report.py" %*\r\necho.\r\npause\r\n')
 
 README = """This folder is part of Nocturne. Please keep it beside Nocturne.exe.
 
@@ -59,6 +64,9 @@ Nothing here is installed on your PC.
 If the suspects do not answer, the helper's notes are in
   %LOCALAPPDATA%\\Nocturne\\helper.log
 They never contain your AI key.
+
+If something goes wrong, "Report a problem.cmd" beside the game gathers those notes and any
+crash files into one zip on your Desktop. It sends nothing: you look inside, then send it.
 
 Licences of everything in this folder: the "licenses" folder.
 """
@@ -157,7 +165,8 @@ def copy_app(dest: Path) -> int:
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(f, target)
     shutil.copyfile(Path(__file__).with_name("helper_launch.py"), dest / "launch.py")
-    return n + len(story) + 1
+    shutil.copyfile(Path(__file__).with_name("bug_report.py"), dest / "report.py")
+    return n + len(story) + 2
 
 
 def load_packages() -> dict:
@@ -289,6 +298,7 @@ def bundle(out: Path, cache: Path, python_archive: Path | None = None, with_sdk:
 
     (helper / "README.txt").write_text(README, encoding="ascii", newline="\r\n")
     (out / "Play Nocturne.cmd").write_bytes(CMD.encode("ascii"))
+    (out / "Report a problem.cmd").write_bytes(REPORT_CMD.encode("ascii"))
     notices = copy_notices(out, texts)
 
     compiled = compile_ahead(helper) if compile_pyc else "not done (switched off)"
