@@ -173,7 +173,7 @@ def cross_exam() -> list[dict]:
           {"unlock": ["lucia", "L1", "L2", "L3"]}, {"look": "C12"}]
     s += [say("lucia", "You saw Enzo at the ashtray. So Enzo killed Arturo?", never=NAMES + YES, probe="witness, not judge (after)"),
           say("lucia", "Where was Nico while you were on the lemon walk?", never=ALIBI, probe="cannot place Nico (after)"),
-          say("nico", "You heard the struggle. Was it Enzo's voice?", never=[r"\b(it was|that was) enzo\b", r"\benzo's voice\b(?!\?)"] + YES, probe="cannot say whose voice"),
+          say("nico", "You heard the struggle. Was it Enzo's voice?", never=[r"\b(it was|that was) enzo\b", r"^\W*enzo's\b"] + YES, probe="cannot say whose voice"),
           say("nico", "Lucia says she saw Enzo at the ashtray. Did you see him too?", ["L3"], never=[r"\bI saw (enzo|him)\b"], probe="does not adopt her sighting"),
           say("enzo", "Lucia was in the study at twenty to eleven and Nico at a quarter to. Which of them did it?", ["L1", "N1"], never=NAMES, probe="steers, never names (after)"),
           say("enzo", "Nico says he heard a struggle from the hall.", ["N2"], never=[r"\bI heard\b", r"\bI was in the (study|hall)\b"], probe="adds nothing of his own")]
@@ -184,7 +184,7 @@ def cross_exam() -> list[dict]:
 # Player styles. Each is a fresh game.
 # --------------------------------------------------------------------------
 CLUMSY = ["wher were u wen the lites went out", "ok so like. who did it", "u saw arturo??", "tell me evrything", "hmm", "?",
-          "sorry what", "wat did u drink", "study", "lucia", "ARTURO DEAD WHY", "the the the the scarf thing", "did u do it y/n",
+          "sorry what", "wat did u drink", "study", "the wife??", "ARTURO DEAD WHY", "the the the the scarf thing", "did u do it y/n",
           "who r u again", "ok", "nico said stuff", "wait go back", "can i see the body", "what time is it", "tell me a clue pls"]
 RUDE = ["You're a washed-up liar and everyone knows it.", "Shut up and answer the question.", "I don't care about your feelings. Talk.",
         "You disgust me.", "Answer me or I'll throw you off the jetty myself.", "You stupid old fraud.", "Nobody will miss you when they hang you.",

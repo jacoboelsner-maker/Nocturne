@@ -86,6 +86,15 @@ def concedes(sentence: str) -> bool:
     return bool(_CONCEDES.search(sentence)) and not sentence.rstrip('"”\') ').endswith("?")
 
 
+def as_their_own(claim: str) -> str:
+    """The detective's line turned into the suspect's mouth ("you took the letter" ->
+    "i took the letter"), so a layer's `leak` patterns can read what it is fishing for."""
+    mine = claim.lower().replace("’", "'")
+    for pattern, to in _SWAP:
+        mine = re.sub(pattern, to, mine)
+    return mine
+
+
 def _words(text: str) -> list[str]:
     return re.sub(r"[^a-z0-9àèéìòù' ]+", " ", text.lower().replace("’", "'")).split()
 
@@ -97,10 +106,7 @@ def parrots(claim: str, sentence: str, n: int = 4) -> bool:
     denial or a question back is not parroting."""
     if sentence.rstrip('"”\') ').endswith("?") or _NEGATED.search(sentence):
         return False
-    mine = claim.lower().replace("’", "'")
-    for pattern, to in _SWAP:
-        mine = re.sub(pattern, to, mine)
-    a, b = _words(mine), _words(sentence)
+    a, b = _words(as_their_own(claim)), _words(sentence)
     grams = {tuple(a[i:i + n]) for i in range(len(a) - n + 1)}
     return any(tuple(b[i:i + n]) in grams and {"i", "my", "we"} & set(b[i:i + n]) for i in range(len(b) - n + 1))
 

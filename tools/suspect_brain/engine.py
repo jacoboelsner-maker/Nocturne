@@ -111,8 +111,10 @@ class Engine:
         # weren't you?"). The reply is watched for giving way; see guard.SpeechStream.claim.
         beat["touches"] = None
         if beat["beat"] != "crack":
+            mine = voice.as_their_own(text)
             beat["touches"] = next((l["id"] for l in sheet["layers"] if l["id"] not in st.unlocked
-                                    and l.get("premise") and rx(l["premise"]).search(text)), None)
+                                    and (l.get("premise") and rx(l["premise"]).search(text)
+                                         or any(rx(p).search(mine) for p in l["leak"]))), None)
 
         beat["nudge"] = [v for v in sheet["volunteer"]
                          if v.get("line") and not self.state.has(v["item"])
@@ -173,11 +175,12 @@ class Engine:
         led = beat["accused"] or bool(voice.LEADS.search(text))
         risky = beat["beat"] in ("bluff", "evidence") or led or bool(beat["premise"])
         claimed = not layer and (beat["touches"] or beat["beat"] == "bluff" or beat["accused"])
+        asked_fixed = [f for f in sheet["fixed"] if not layer and self.state.when(f["when"], suspect)
+                       and rx(f["ask"]).search(text)]
         stream = SpeechStream(suspect, self.state, hold=risky and not layer, enabled=self.guard,
                               must_push_back=bool(beat["premise"]), no_agreeing=led and not layer,
                               claim=text if claimed else "",
-                              fixed=[f for f in sheet["fixed"] if not layer and self.state.when(f["when"], suspect)
-                                     and rx(f["ask"]).search(text)],
+                              fixed=asked_fixed,
                               hidden=[l["premise"] for l in sheet["layers"] if beat["touches"]
                                       and l["id"] not in st.unlocked and l.get("premise")])
         first_ms, error, problem, heard = None, None, None, False
@@ -227,8 +230,11 @@ class Engine:
         elif tripped or error or not spoken:
             gave_way = any(v["rule"] in ("conceded_claim", "parroted_claim") for v in tripped)
             changed = next((v["rule"].split(":")[1] for v in tripped if v["rule"].startswith("fixed_changed:")), None)
+            plain = beat["beat"] == "talk" and not (beat["accused"] or beat["premise"] or beat["touches"] or led or gave_way)
             if changed:         # the fact itself is the safest line there is
                 line = next(f["a"] for f in sheet["fixed"] if f["id"] == changed and self.state.when(f["when"], suspect))
+            elif asked_fixed and plain:     # a plain question with a written answer: give it
+                line = asked_fixed[0]["a"]
             else:
                 line = self._deflection(suspect, premise=bool(beat["premise"]) or gave_way)
             yield speak(line)
