@@ -218,7 +218,7 @@ class TheFile(Temp):
         self.assertTrue(self.path.exists())
 
     def test_a_night_that_ends_in_silence_is_not_kept(self):
-        """D36: at 06:00 the player names no one. The night is over, so its save goes, by the
+        """D40: at 06:00 the player names no one. The night is over, so its save goes, by the
         engine's own call and not only when the game next asks."""
         engine = self.night(7)
         engine.on_change = lambda: self.saves.keep("g", engine.state)

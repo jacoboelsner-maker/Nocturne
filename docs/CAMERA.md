@@ -151,7 +151,7 @@ Three things shape the scripted scenes:
 - **The hall is not built** (ROOMS.md). The key turning in the study door (OPEN_310 to OPEN_330) is
   heard over black, and Enzo's line about the key is played as he comes back into the parlor. Where
   people enter by the parlor's hall door (A6, C2), the door is already shut behind them on camera.
-- **The toast (OPEN_030 to OPEN_060) is in (D36).** It is heard over black, in shot A1.
+- **The toast (OPEN_030 to OPEN_060) is in (D40).** It is heard over black, in shot A1.
 
 **Staging chosen here, confirmed by the director on 2026-12-20 (D22; the two camera rules are D29):**
 

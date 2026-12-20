@@ -1,4 +1,4 @@
-# Readable dressing (DECISIONS.md D36, CASE.md section 5 "Readable dressing", docs/EVIDENCE.md):
+# Readable dressing (DECISIONS.md D40, CASE.md section 5 "Readable dressing", docs/EVIDENCE.md):
 #   D01  the dinner menu          on the terrace dinner table, between two of the places
 #   D02  the 1949 advertisement   framed in brass on the parlor's west wall, above the radio
 #   D03  the printer's proof      on the parlor writing desk, under a paperweight

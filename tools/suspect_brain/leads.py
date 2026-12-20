@@ -22,7 +22,7 @@ LEADS = {
     "C13": [("enzo", "The thief"), ("nico", "Was Arturo ill or afraid?")],
     "C14": [("lucia", "The lighter flare you saw")],
     "C15": [("enzo", "Where is your pair?")],
-    # Readable dressing (DECISIONS.md D36): not clues, one question each.
+    # Readable dressing (DECISIONS.md D40): not clues, one question each.
     "D01": [("lucia", "What happened at dinner?")],
     "D02": [("lucia", "You and Arturo")],
     "D03": [("nico", "Who made Nocturne?")],

@@ -546,7 +546,7 @@ class Interface(unittest.TestCase):
             self.assertTrue(all(len(r) == len(rows[0]) for r in rows), name)
 
     def test_the_details_that_waited_as_p6_are_in(self):
-        """DECISIONS.md D36: nothing is marked proposed any more."""
+        """DECISIONS.md D40: nothing is marked proposed any more."""
         self.assertEqual([i["id"] for i in EV["items"] if i["status"] == "proposed"], [])
         self.assertEqual({i["id"] for i in story.evidence() if i["status"] == "dressing"}, {"D01", "D02", "D03"})
         for s in SC["scenes"]:

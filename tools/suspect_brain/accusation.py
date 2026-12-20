@@ -55,7 +55,7 @@ _THEFT = (r"thief|thieves|\bst(ole|olen|eal\w*)\b|\bs(old|ell\w*)\b|formula|duva
 #          notebook lines that stand for it when attached to the accusation).
 # `claim`: what the evidence shows must be said in words; attaching is not enough.
 #
-# Support only (DECISIONS.md D17 item 1 and D37): a contradiction caught on Enzo (X_CIGARETTE,
+# Support only (DECISIONS.md D17 item 1 and D41): a contradiction caught on Enzo (X_CIGARETTE,
 # X_SCENT, X_ILL) and what he said when it was put to him (E1c, E3c, E4c) may be laid beside the
 # accusation in place of naming the evidence they were caught on. They are never in `needs`:
 # no pillar can be earned with them alone.
@@ -83,7 +83,7 @@ PILLARS = {
              "cite": [(r"lucia|signora|ex[- ]?wife|widow", ["L3", "D_LIGHTER"])],
              "claim": [r"\b(saw|seen|sees|watch\w*|witness\w*|spotted|notic\w*|glimpsed|recogni[sz]ed|caught sight)\b",
                        r"terrace|ashtray|lighter|doors?|lemon"]},
-            # D37: the programme and an unlatched door say that somebody could. This route also
+            # D41: the programme and an unlatched door say that somebody could. This route also
             # needs Enzo himself: his own account of the blackout (his first, or the terrace
             # cigarette), or the Assassin's card once the detective has spoken to him.
             {"id": "lights_and_terrace", "needs": [["C01", "C02"], ["C11", "N2"], ["B_ENZO", "E1", "asked:enzo:C02"]],

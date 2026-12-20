@@ -84,7 +84,7 @@ CASTING = {
     },
 }
 
-# Heard and never seen (DECISIONS.md D36): Arturo speaks three lines of his toast over black at
+# Heard and never seen (DECISIONS.md D40): Arturo speaks three lines of his toast over black at
 # the start of the game, and nothing else. A fourth voice for those lines only: no face, no
 # registers beyond the one, no place in the interviews. NOBODY HAS HEARD THIS EITHER; the pace
 # of the blend at speed 1.0 is a guess until `bench --calibrate` has measured it.

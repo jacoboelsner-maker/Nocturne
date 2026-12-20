@@ -1,4 +1,4 @@
-"""Draws the printed faces of the three pieces of readable dressing (DECISIONS.md D36):
+"""Draws the printed faces of the three pieces of readable dressing (DECISIONS.md D40):
 
     python -m tools.art.make_dressing_textures            writes art/textures/T_D01_Menu.png, T_D02_Advert.png, T_D03_Proof.png
 

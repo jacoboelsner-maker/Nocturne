@@ -103,7 +103,7 @@ class ServerHardening(unittest.TestCase):
             return e.code, e.read().decode()
 
     def test_silence_at_six_through_both_doors(self):
-        """D36: the game's plain-text door wants POST; the answer carries no pillar."""
+        """D40: the game's plain-text door wants POST; the answer carries no pillar."""
         self.assertEqual(self.call("/bp/silence?game=s1")[0], 405)
         status, text = self.call("/bp/silence?game=s1", body=b"")
         self.assertEqual((status, text.split(bridge.FIELD)[:2]), (200, ["verdict", "silence"]))

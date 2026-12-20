@@ -134,7 +134,7 @@ class Casting(unittest.TestCase):
             self.assertIn(c["kokoro"]["english"], ("en-gb", "en-us"))
 
     def test_arturo_is_cast_for_the_toast_and_nothing_else(self):
-        """D36: heard once, over black. A voice, no face, no place among the suspects."""
+        """D40: heard once, over black. A voice, no face, no place among the suspects."""
         import tempfile
         from types import SimpleNamespace
         from tools import story

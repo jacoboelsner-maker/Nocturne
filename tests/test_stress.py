@@ -325,9 +325,9 @@ class RevealPaths(unittest.TestCase):
         """Lines that crack nothing, connect to nothing and carry no pillar. Listed so that
         adding or removing one is a decision, not an accident (docs/STRESS_REPORT.md, proposal 1)."""
         nowhere = {i for i, u in paths.uses().items() if not u and i in paths.full()}
-        # D37 gave four of the old twelve a use: the three contradictions caught on Enzo now move
+        # D41 gave four of the old twelve a use: the three contradictions caught on Enzo now move
         # him and support a pillar, and his first account counts towards the opportunity pillar.
-        # D01 to D03 are readable dressing (D36): they lead nowhere in the graph on purpose, and
+        # D01 to D03 are readable dressing (D40): they lead nowhere in the graph on purpose, and
         # point at a person only through their "Ask about" line.
         self.assertEqual(nowhere, {"C07", "B_NICO", "L2", "E2b", "D_LIGHTS", "D_CHANGED", "D_BLACKOUT", "D_MIDNIGHT",
                                    "D01", "D02", "D03"})

@@ -130,7 +130,7 @@ class ImportStory(unittest.TestCase):
         self.assertEqual(sorted(n["struct"].rsplit("/", 1)[1] for n in out["needs"]), sorted(ALL), "each struct once")
         self.assertEqual(out["tables"], {})
         self.assertEqual(set(out["documents"]), {i["id"] for i in DOCS})
-        self.assertEqual(len(DOCS), 12)             # nine clues and the three pieces of readable dressing (D36)
+        self.assertEqual(len(DOCS), 12)             # nine clues and the three pieces of readable dressing (D40)
         for i in DOCS:
             d = out["documents"][i["id"]]
             self.assertTrue(d["saved"] and d["new"])
@@ -151,7 +151,7 @@ class ImportStory(unittest.TestCase):
             self.assertIn(ST + table, fake.saved)
 
     def test_proposed_text_reaches_no_table_unless_asked(self):
-        """Nothing is marked proposed since D36, so the switch is tried on a copy of the data
+        """Nothing is marked proposed since D40, so the switch is tried on a copy of the data
         with one item, one scene and one beat marked."""
         ev, sc = json.loads(json.dumps(story.load("evidence"))), json.loads(json.dumps(story.load("scenes")))
         next(i for i in ev["items"] if i["id"] == "D01")["status"] = "proposed"

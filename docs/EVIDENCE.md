@@ -51,7 +51,7 @@ C04 (the note at dinner) stays testimony only. It is never found, by design.
 
 ### Readable dressing (not clues)
 
-Three things can be picked up and read, and are not evidence (CASE.md section 5, D36). Texts are in `data/story/evidence.json`; the editor script is `tools/unreal/place_dressing.py`.
+Three things can be picked up and read, and are not evidence (CASE.md section 5, D40). Texts are in `data/story/evidence.json`; the editor script is `tools/unreal/place_dressing.py`.
 
 | Id | Object and place | What the player sees up close | Notebook entry | Ask about |
 |---|---|---|---|---|

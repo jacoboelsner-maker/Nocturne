@@ -207,7 +207,7 @@ class RevealGraph(unittest.TestCase):
     def test_section_8_also_allows_a_shorter_path_to_enough(self):
         """Pinned on purpose. CASE.md section 8 accepts the programme or Enzo's card
         with the unlatched doors as opportunity, so Enough is reachable without L2
-        or L3, sooner than section 6's "minimum path". Since D37 that route also
+        or L3, sooner than section 6's "minimum path". Since D41 that route also
         needs Enzo himself: his account of the blackout, or his card once he has
         been spoken to. Not one word to him is "not enough"."""
         def short(*extra):
@@ -231,7 +231,7 @@ class RevealGraph(unittest.TestCase):
             self.assertEqual(e.accuse("enzo", TRUTH)["outcome"], "enough")
 
     def test_a_contradiction_caught_on_enzo_is_support_and_never_a_pillar(self):
-        """D37: X_CIGARETTE, X_SCENT, X_ILL and what Enzo says when caught may stand in for
+        """D41: X_CIGARETTE, X_SCENT, X_ILL and what Enzo says when caught may stand in for
         naming the evidence. They never earn a pillar the notebook cannot support."""
         support = {"when": ("X_CIGARETTE", "E1c"), "how": ("X_SCENT", "E3c"), "why": ("X_ILL", "E4c")}
         for pid, ids in support.items():
@@ -255,7 +255,7 @@ class RevealGraph(unittest.TestCase):
         self.assertTrue(e.accuse("enzo", claim, attached=["X_SCENT"])["pillars"]["how"]["met"])
 
     def test_enzo_caught_on_each_retreat(self):
-        """D37: each retreat broken by its contradiction gives a written beat and a notebook line."""
+        """D41: each retreat broken by its contradiction gives a written beat and a notebook line."""
         e = Engine(MockProvider())
         graph.play(e)                               # the bot finds them by itself: connect, then confront
         for i in ("X_CIGARETTE", "X_SCENT", "X_ILL", "E1c", "E3c", "E4c"):

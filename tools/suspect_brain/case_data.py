@@ -82,7 +82,7 @@ ITEMS = {
             "text": "There is no Turkish cigarette end in the lemon walk ashtray: only ash and the burnt page.",
             "room": "terrace"},
 
-    # Dressing that can be read (DECISIONS.md D36). None is a clue: kind "note" is never shown to the
+    # Dressing that can be read (DECISIONS.md D40). None is a clue: kind "note" is never shown to the
     # accusation judge, links to nothing and breaks nobody. Each only points at one person to ask.
     "D01": {"kind": "note", "title": "The dinner menu",
             "text": "The dinner menu. Five places laid. The staff left for Capri once dinner was served.", "room": "terrace"},
@@ -225,7 +225,7 @@ OBSERVE = {
     "C11": {"needs": ["flag:STUDY_OPEN"]},
     # R8: the ashtray is only worth a look after L3. Before, it is cigarette ash.
     "C12": {"needs": ["has:L3"], "otherwise": "C12_ASH", "also": ["C16"]},
-    # Readable dressing, there from the start (D36).
+    # Readable dressing, there from the start (D40).
     "D01": {}, "D02": {}, "D03": {},
 }
 
@@ -551,7 +551,7 @@ SUSPECTS = {
              "grants": ["E4"], "reveals": [],
              "leak": [r"saw thieves everywhere", r"\bhe was ill\b"]},
 
-            # Caught on a retreat (CASE.md 7.3, DECISIONS.md D37): the player has connected one of
+            # Caught on a retreat (CASE.md 7.3, DECISIONS.md D41): the player has connected one of
             # Enzo's new accounts with the fact that breaks it, and puts the contradiction to him.
             # He gives ground with nothing better to offer. It is the loop's Connect and Reveal for
             # Enzo: a notebook line that supports a pillar of the accusation. Never a confession.

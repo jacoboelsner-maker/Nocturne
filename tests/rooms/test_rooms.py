@@ -154,7 +154,7 @@ def dressing(installed='none', extra=None):
 
 
 def test_the_readable_dressing_is_placed_where_the_story_says():
-    """D36: the dinner menu, the framed advertisement and the printer's proof. Not clues, but picked up and
+    """D40: the dinner menu, the framed advertisement and the printer's proof. Not clues, but picked up and
     read like one. This proves where they go and that the script runs twice; nothing about Unreal."""
     story = {i['id']: i for i in json.load(open(os.path.join(ROOT, 'data', 'story', 'evidence.json'), encoding='utf-8'))['items']}
     for installed in ('none', 'all'):

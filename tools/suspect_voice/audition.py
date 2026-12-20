@@ -63,7 +63,7 @@ def toast(args, voice=None) -> list[str]:
     voice = voice or tts.make("kokoro", **({"model_dir": args.model_dir} if args.model_dir else {}))
     voice.warm()
     index, files = ["# Arturo's toast", "",
-                    "The only time Arturo is heard: three lines over black at the start (DECISIONS.md D36). Listen for a "
+                    "The only time Arturo is heard: three lines over black at the start (DECISIONS.md D40). Listen for a "
                     "host enjoying himself, older and bigger than Enzo, and clearly not Enzo. The setting is `HEARD` in "
                     "`tools/suspect_voice/casting.py`.", ""], []
     for beat, said in toast_lines():

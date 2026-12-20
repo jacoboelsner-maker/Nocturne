@@ -11,7 +11,7 @@ Supersedes the first draft at `Documents\Unreal Projects\Nocturne\CASE.md` (same
 - **Date:** Saturday, 18 August 1962. Night, a bright moon, warm sirocco air, a calm sea.
 - **Place:** Villa Notturna, on Isola di Vale, a small private island two kilometres off the south coast of Capri. One villa, a lemon walk along the cliff, a stone jetty. No telephone line; the radio-telephone is in the boathouse and the launch is in Capri for the night. As every year on game night, Arturo sent the staff to Capri on the launch after dinner was served: tonight there are only the four guests and the host on the island.
 - **The police:** after the study is locked at 23:10 the detective goes down to the boathouse and raises Capri on the radio-telephone; the Carabinieri put out at first light. Their launch arrives at dawn, **06:10**. That is the game's clock. The detective has from 23:10 to dawn. The police are a launch, an engine and boots on stone: no faces and no voices, so no new characters.
-- **Arturo is heard once and never seen.** The game opens on three lines of his toast at dinner, over black. Nothing else of him is voiced or shown (D23, D36).
+- **Arturo is heard once and never seen.** The game opens on three lines of his toast at dinner, over black. Nothing else of him is voiced or shown (D23, D40).
 - **The party game:** every summer since 1955 Arturo Vale has staged his own murder. Guests draw role cards at dinner, a printed programme sets the evening's beats, and at 23:00 the guests "discover" Arturo posed as the victim. Then they play detective until midnight, when Arturo sits up, takes a bow and reveals the solution. Everyone has done it before. Everyone knows the rules.
 - **Dress code:** white dinner jackets for men, as always. This matters: from a distance, in moonlight, the two men look alike.
 
@@ -113,7 +113,7 @@ Player-facing names and descriptions for each clue live in the game's data table
 
 ### Readable dressing (not clues)
 
-Three things in the villa can be read and are not evidence (D36). Each restates something this file already says, writes one plain line in the notebook, and points at one person with one question. None can be connected to anything, put to a suspect to any effect, or counted in the accusation.
+Three things in the villa can be read and are not evidence (D40). Each restates something this file already says, writes one plain line in the notebook, and points at one person with one question. None can be connected to anything, put to a suspect to any effect, or counted in the accusation.
 
 | Id | What | Where | Says | Points to |
 |---|---|---|---|---|
@@ -264,7 +264,7 @@ Shared rules for all three (these go into every suspect's system prompt):
 - **E2** — confronted with **C06** with **N4** (his cufflink): "I lost that one days ago. In Arturo's study, as it happens. We worked there all week." (He changed to onyx "because the gold pinches in the heat.") **E2b**, if the player says Lucia saw the gold pair at dinner: "Then I lost it tonight. In a study I visited all week. My dear Detective, a cufflink is not a rope."
 - **E3** — confronted with **N3** (his scent on the scarf): "I embraced him at dinner, Detective, we're Italians. And that scarf has been in that study all week. Ask Nico how long a leather note lasts on silk. He'll tell you: days." (A lie: the scarf was set out by Arturo tonight, and Nico's fixed answer contradicts him.)
 - **E4** — confronted with **C12** or **C13** (the thief, Paris): composure cracks for one beat (a pause of two to three seconds, he puts out his cigarette). "Arturo saw thieves everywhere this year. He was ill, you know. Tired." (Arturo was not ill. Lucia and Nico both have fixed answers that disprove it.)
-- **Caught on a retreat** (D37). Each of E1, E3 and E4 can be broken by connecting it, in the notebook, with the fact that disproves it. When that contradiction is put to him he gives ground, has nothing better, and says so with his manners intact. Each puts a line in the notebook and is support for one pillar of the accusation (section 8). None is a confession, and none adds a fact about the crime.
+- **Caught on a retreat** (D41). Each of E1, E3 and E4 can be broken by connecting it, in the notebook, with the fact that disproves it. When that contradiction is put to him he gives ground, has nothing better, and says so with his manners intact. Each puts a line in the notebook and is support for one pillar of the accusation (section 8). None is a confession, and none adds a fact about the crime.
   - **E1c** — E1 with **C16** (no cigarette end), the opportunity pillar: "No cigarette end. Then you have been through the ashtray, my dear Detective. I threw it over the wall, into the sea. A habit of many summers on that terrace. It sounds thin. I can hear that it does."
   - **E3c** — E3 with Nico's fixed answer on bergamot, the means pillar: "Hours. Well. Nico is the nose; I only wear it. Then I cannot tell you how it comes to be there, my dear Detective. I wish I could." He stops saying "days" and stops sending the detective to Nico.
   - **E4c** — E4 with Lucia's or Nico's "he swam to the rocks", the motive pillar: "He swam to the rocks. Yes. He would. Then perhaps I only wished him tired, Detective. It is easier than believing he suspected his friends." He stops saying "ill". He still knows nothing of a thief, Paris or a page.
@@ -311,11 +311,11 @@ Outcomes:
 
 Claims that contradict this file (for example "Lucia strangled him") count against the explanation.
 
-**Opportunity needs the man himself (D37).** The programme and an unlatched door say that somebody could have crossed the terrace in the dark. Without Lucia's sighting (L3), the opportunity pillar also needs something from Enzo: his own account of the blackout (his first story, or the cigarette on the terrace), or his Assassin's card once the detective has spoken to him. A detective cannot put Enzo in that room without ever having sat down with him.
+**Opportunity needs the man himself (D41).** The programme and an unlatched door say that somebody could have crossed the terrace in the dark. Without Lucia's sighting (L3), the opportunity pillar also needs something from Enzo: his own account of the blackout (his first story, or the cigarette on the terrace), or his Assassin's card once the detective has spoken to him. A detective cannot put Enzo in that room without ever having sat down with him.
 
 **Support.** A contradiction caught on Enzo, and what he said when it was put to him (7.3, "Caught on a retreat"), may be laid beside the accusation in place of naming the evidence it was caught on. Support never earns a pillar alone: the evidence in the table must still be in the notebook and the claim must still be made in words.
 
-**Six o'clock (D36).** If the clock reaches 06:00 and nobody has been accused, or a first "not enough" has not been followed by a second attempt, Enzo says: "The Carabinieri are on the water, my dear Detective. If you have something to say, say it properly. In front of everyone. That's how Arturo's game ends." The three gather and the accusation opens. If the player still names no one, a short scene plays ("Nothing to say") and the night ends as **Not enough**. It is not a fifth ending. A first accusation made at this last call that comes back "not enough" does not send anyone back into the night: the three stay gathered and the player has the one retry there and then, or says nothing.
+**Six o'clock (D40).** If the clock reaches 06:00 and nobody has been accused, or a first "not enough" has not been followed by a second attempt, Enzo says: "The Carabinieri are on the water, my dear Detective. If you have something to say, say it properly. In front of everyone. That's how Arturo's game ends." The three gather and the accusation opens. If the player still names no one, a short scene plays ("Nothing to say") and the night ends as **Not enough**. It is not a fifth ending. A first accusation made at this last call that comes back "not enough" does not send anyone back into the night: the three stay gathered and the player has the one retry there and then, or says nothing.
 
 ---
 

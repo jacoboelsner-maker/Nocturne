@@ -60,7 +60,7 @@ def _join(xs) -> str:
 
 def tables(include_proposed: bool = True) -> dict[str, str]:
     """The CSVs. With include_proposed False, anything marked proposed (waiting
-    for sign-off; nothing is, since DECISIONS.md D36) is left out: its evidence, pages, ask lines,
+    for sign-off; nothing is, since DECISIONS.md D40) is left out: its evidence, pages, ask lines,
     scenes, beats and subtitle cues. The committed files hold everything."""
     ev, sc, am, ui = load("evidence"), load("scenes"), load("ambient"), load("ui_text")
     if not include_proposed:
@@ -153,7 +153,7 @@ def story_doc() -> str:
          "`python -m tools.story.build`. A test fails if the two differ. The same files are written out as DataTable CSVs in `data/story/csv/`.",
          "",
          "Anything marked PROPOSED is new, waits for sign-off and is left out of the game. Nothing is at present: "
-         "the details that waited as proposal P6 are in (DECISIONS.md D36).",
+         "the details that waited as proposal P6 are in (DECISIONS.md D40).",
          "",
          "## 1. Evidence",
          "",

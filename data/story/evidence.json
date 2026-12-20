@@ -5,7 +5,7 @@
     "pages": "For a readable object, pages are shown in order. An Italian page is followed by its English reading (reading: true), the same two-page convention the parlor already uses for C01 and C02.",
     "available": "start | flag:STUDY_OPEN | flag:ASHTRAY | lucia:L1 | lucia:L2 | nico:N1 | nico:N4 | enzo:asked_card | interview:enzo | interview:nico. Flags and layers are the ones in tools/suspect_brain.",
     "ask": "Each line names one person and a subject. It never names a conclusion. 'anyone' is used only where docs/EVIDENCE.md already does. An ask line with requires is shown under the entry only once those tokens hold (has:C06 = that entry is in the notebook), so the notebook never hands the player something a suspect has not yet said.",
-    "status": "canon = a clue of CASE.md section 5, placed by EVIDENCE.md. dressing = something that can be read and is not a clue (CASE.md section 5, \"Readable dressing\"; DECISIONS.md D36): it has its own notebook line and one question for one person, and its clue is null. proposed = waiting for sign-off; tools.story.evidence() leaves it out unless asked. The CSVs carry every row with a Status column."
+    "status": "canon = a clue of CASE.md section 5, placed by EVIDENCE.md. dressing = something that can be read and is not a clue (CASE.md section 5, \"Readable dressing\"; DECISIONS.md D40): it has its own notebook line and one question for one person, and its clue is null. proposed = waiting for sign-off; tools.story.evidence() leaves it out unless asked. The CSVs carry every row with a Status column."
   },
   "items": [
     {

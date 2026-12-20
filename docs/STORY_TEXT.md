@@ -4,7 +4,7 @@
 
 **Do not edit this page by hand.** It is rendered from `data/story/*.json`. Change those files, then run `python -m tools.story.build`. A test fails if the two differ. The same files are written out as DataTable CSVs in `data/story/csv/`.
 
-Anything marked PROPOSED is new, waits for sign-off and is left out of the game. Nothing is at present: the details that waited as proposal P6 are in (DECISIONS.md D36).
+Anything marked PROPOSED is new, waits for sign-off and is left out of the game. Nothing is at present: the details that waited as proposal P6 are in (DECISIONS.md D40).
 
 ## 1. Evidence
 
