@@ -1,0 +1,78 @@
+# Stress report: the whole case, end to end
+
+SPOILERS. Written 2026-12-20 by the qa cloud thread. Everything here was run on stand-in models in a container with no key. **No real model has been through any of it.** The live benchmark in section 5 is how that gets measured on Jacob's PC.
+
+## 1. What now exists
+
+| What | Where | Run it |
+|---|---|---|
+| 56 stress tests: small talk, softlocks, reveal paths, a 190-turn night, cross-examination, awkward players, judge fairness, the benchmark itself | `tests/test_stress.py` | `python -m unittest tests.test_stress` (25 s; joins CI by its name) |
+| Scripts for the long night, cross-examination and six player styles (clumsy, rude, off-topic, modern, jailbreak, spam) | `tests/stress/scripts.py` | used by the tests and the benchmark |
+| Four badly behaved stand-in models: one that never volunteers, one that says nothing, one that gossips about the other suspects, one that misbehaves at random by seed | `tests/stress/standins.py` | used by the tests |
+| Every reveal path and dead end, as tables | `tests/stress/paths.py` | `python -m tests.stress.paths` (22 s) |
+| 65 accusations for fairness: honest and clumsy, innocent suspects, false claims, wrong but reasonable | `tests/stress/fairness.py` | `python -m tests.stress.fairness [--provider player]` |
+| The live benchmark | `tests/live_benchmark.py` | section 5 |
+
+## 2. Holes found in the engine, all fixed here
+
+Each has a test that fails without the fix.
+
+1. **Small talk set off reveals.** "Nice cufflinks." drew Lucia's sighting of Enzo; "lovely scarf" and "the doors are open" counted as confrontations. A typed mention must now point at the thing itself.
+2. **A softlock.** The study opens only through Nico's sighting of Lucia (T1), which the model was merely asked to volunteer. A model that never does left the game unwinnable. A cued line skipped twice is now pressed, and on the third turn the engine speaks the written line itself.
+3. **Suspects could place or clear each other early.** Nothing stopped Nico saying Lucia was in the study, or Lucia vouching for Enzo's alibi, before the notebook held it. New hearsay rules in the guard; each sheet now says what the suspect knows about the others (CASE.md section 4).
+4. **Hours-old answers fell out of view.** Once an exchange dropped out of the model's window, nothing kept a suspect to it. Earlier answers are now carried forward, shortened.
+5. **A reply could give way to an unproved claim.** "Yes, I suppose I was there", or repeating the detective's claim back as fact, passed the guard. Both are now caught, and the suspect's denial is spoken instead.
+6. **A reply could change a fixed answer** (CASE.md section 3 and each sheet's fixed questions). It is replaced by the written answer.
+7. **A question about something the suspect is ready to tell was treated as a bluff**, which blocked the very line it should have drawn.
+8. **Enzo saying "Enzo killed him"** in the third person was not a confession. "Was it Enzo's voice?" was not a leading question.
+9. **Enzo could deny knowing Duvall** before the page or letter was put to him, against CASE.md 7.3; and the stage-direction mark could be spoken aloud.
+10. **The judge misread plain speech.** "A shot at his money" counted as a shooting; "Nico did it, is what Enzo wanted us to think" accused Nico; several everyday words for the theft were unknown.
+11. **Saved games shared state** when loaded twice (found by the path search).
+
+## 3. Reveal paths, dead ends and softlocks
+
+50 notebook lines can be earned. With each admission withheld in turn:
+
+| Never obtained | Study opens | Best ending still reachable |
+|---|---|---|
+| Lucia L1 (she was in the study) | no | Not enough |
+| Lucia L2 (the money and the letter) | yes | Enough |
+| Nico N3 and N4 together | yes | Enough |
+| Any other single admission, any Enzo retreat | yes | The truth |
+
+- **L1 is the one door.** Without it 36 of 50 lines are lost. It is now protected by the forced line in hole 2, and a test checks the study opens against a model that says nothing at all.
+- **No softlock found** from any reachable state: 40 random seeds of a misbehaving model and the bot's random routes all still reach an ending.
+- **Shortest "Enough": 6 actions**, never speaking to Enzo. **Shortest "The truth": 8 actions**, without the ashtray.
+- **Twelve lines lead nowhere** (no crack, no connection, no pillar): the brandy glass, Nico's and Enzo's first accounts, L2, Enzo's "lost it tonight", the three contradictions caught on Enzo (cigarette, scent, "ill"), and four deductions (lights, cufflinks changed, blackout, midnight).
+
+## 4. Proposals (not built; see P5 in DECISIONS.md)
+
+1. **Make Connect pay off.** Catching Enzo in a contradiction gives a notebook line and nothing else: no written reaction, no weight in the accusation. Give each of the three a short written "caught" beat for Enzo, and let a contradiction count as support for its pillar. This is the loop's step 3 and 4 doing their job, not a new feature, but it changes CASE.md sections 5 and 8.
+2. **Tighten "when".** The programme alone with the unlatched doors earns the opportunity pillar. Ask for Enzo's card or his own account as well, so the player has to speak to the man they accuse.
+3. **Decide whether 6 and 8 actions are too short.** They need a player who already knows the answer, so this may be fine.
+4. **D17 item 3 is still unbuilt** (a rules-only verdict capped at Enough, retry kept). Left alone here to avoid colliding with TASKS M5-P2.
+
+## 5. The live benchmark (Jacob's PC, his key)
+
+```
+python -m tools.suspect_brain.player_ai gemini      paste the key once (hidden); or claude, openai, grok
+python -m tests.live_benchmark                      quick pass, about 400 calls
+python -m tests.live_benchmark --full               everything, about 950 calls
+```
+
+It stops by itself at 2 dollars of measured spend (`--max-usd`). For Gemini's free allowance add `--parallel 1`. It writes `report.md`, `transcript.md` and `report.json` to `tests/reports/live/<service>-<time>/`, which Git ignores.
+
+It measures, on the real model:
+
+- **Slips**: how often the model itself got it wrong, and how often anything forbidden reached the player (must be zero), across a whole night, the scripted interrogations, awkward players and cross-examination.
+- **First word**: time to the model's first word and to the first checked sentence ready for the voice, against PLAN.md's 1200 ms.
+- **Cost**: tokens per exchange from the service's own counts, the share read from the cache, and dollars per play-through.
+- **The judge**: prepared accusations, attempts to game it, honest clumsy accusations and wrong-but-reasonable ones.
+
+The report ends in PASS or FAIL with each line of the bar spelled out.
+
+## 6. What is still unproven
+
+- How any real model acts, judges, how fast and at what price. All of section 2's guards work by patterns and were tuned on stand-ins; a real model will find wording they miss, and may trip them on innocent lines. The benchmark's "guard stepped in" column shows the second.
+- Carrying earlier answers forward (hole 4) adds up to about 600 tokens to the changing part of the prompt late in a night. Its effect on cost and on consistency is unmeasured.
+- Fairness lists were written by the same hand as the rules. A real judge on `--provider player` is the test that counts.

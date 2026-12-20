@@ -102,3 +102,11 @@ Status: `todo` · `doing` · `review` · `done` · `blocked`. Each task gets a b
 | B-6 | Scope and correctness review of B-1 to B-4 and M8-P1 | reviewer | done | APPROVE WITH FIXES, scope clean; all 13 must-fix items applied (see PROGRESS) |
 | M8-P2 | Decide how the conversation helper ships inside the packaged game | director | todo | `docs/release/RELEASE_PREP.md`, gap 1. Blocks "runs start to finish" |
 
+## Whole-case stress test (cloud thread, outside the editor)
+
+| Id | Task | Owner | Status | Notes |
+|---|---|---|---|---|
+| S-1 | Long-game, cross-suspect and awkward-player sessions; reveal paths, dead ends and softlocks; judge fairness | qa-agent (cloud thread) | review | `tests/test_stress.py` (56 tests), `tests/stress/`; findings in `docs/STRESS_REPORT.md` |
+| S-2 | Fix the engine holes the stress test found | qa-agent (cloud thread) | review | Eleven, listed in the report; each has a test |
+| S-3 | Live benchmark: slips, first word and cost on a real key | qa-agent (cloud thread) | review | `tests/live_benchmark.py`; proved on stand-ins only |
+| S-4 | Run the live benchmark on the PC with Jacob's key | director | todo | Needs a saved key; `python -m tests.live_benchmark` |

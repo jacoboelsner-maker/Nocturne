@@ -161,3 +161,13 @@ A dated log of every work session.
 - Reviewer's notes left for the first real run (B-5): the editor may be throttled in the background; the tests assume Lvl_Parlor is open; the window picture is a screen copy.
 - Process note: the branch name was set by the thread, not `task/<id>`, and one branch carries five tasks.
 
+## 2026-12-20 — Cloud thread: the whole case under stress
+- Worked outside the editor on branch `claude/project-thread-9gdihx`. No Unreal content touched. CASE.md not changed. `server.py` not touched.
+- Built `tests/test_stress.py` (56 tests) and `tests/stress/`: a 190-turn night, cross-examination, six awkward player styles, four badly behaved stand-in models, every reveal path with each admission withheld, and 65 accusations for fairness.
+- Found and fixed eleven holes in the engine, guard and judge, among them a softlock (a model that never volunteers Nico's sighting left the study shut for good) and small talk setting off reveals ("Nice cufflinks."). Full list in `docs/STRESS_REPORT.md`.
+- Wrote `tests/live_benchmark.py` for the PC: slips, time to first word, tokens and dollars per play-through, and the judge, on the saved key, capped at 2 dollars.
+- Tests: `python -m tools.ci.run_python_tests` passes after merging main (258 unit tests, interrogations, play-through routes, prepared accusations). Benchmark dry runs on both stand-ins complete.
+- **Not done:** no real model, as before. The new guards are tuned on stand-ins and may trip on innocent lines from a real one.
+- Proposal P5 in DECISIONS.md (make connections pay off, tighten the opportunity pillar). D17 item 3 is still unbuilt.
+- No reviewer pass yet: this thread may not start subagents. The pull request waits for one.
+- Process note: the branch name was set by the thread, and one branch carries four tasks.

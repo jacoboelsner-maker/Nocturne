@@ -54,6 +54,15 @@ Three additions from Jacob later the same day, all part of D13:
 
 ## Proposals (waiting for Jacob)
 
+### P5 — 2026-12-20 — Make connections pay off, and tighten the opportunity pillar
+
+From the stress test (`docs/STRESS_REPORT.md`, sections 3 and 4). Not built. Both change CASE.md, so they wait here.
+
+1. Catching Enzo in a contradiction (the cigarette with no end, tonight's scent, "Arturo was ill") gives a notebook line and nothing more. Proposed: a short written "caught" reaction for Enzo on each, and each counts as support for its pillar in the accusation. Twelve of the 50 notebook lines currently lead nowhere; this would give three of them a use.
+2. The opportunity pillar can be earned with the programme and the unlatched doors alone, so "Enough" is reachable in 6 actions without ever speaking to Enzo. Proposed: also require Enzo's card or his own account.
+
+*By: the qa cloud thread; for the director and Jacob.*
+
 ### P4 — 2026-12-20 — Accessibility and performance options beyond the plan
 
 From the settings-menu requirements (`docs/release/SETTINGS_MENU.md`, section 8). None is built. Each needs a yes or no from Jacob.
