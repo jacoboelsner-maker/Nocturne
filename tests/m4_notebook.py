@@ -3,7 +3,7 @@ import asyncio
 # the notebook is on screen and empty, examines the programme with the Interact action and checks
 # that the notebook names it and holds it, and that Tab's event opens and closes the panel.
 # Set SHOT_DIR and OUT_FILE (paths or None) before running.
-import json, time, base64, os, urllib.request
+import json, time, base64, os
 
 res = {'checks': [], 'pass': True}
 def page(nb):
@@ -35,9 +35,12 @@ try:
     # These checks start from what Nico saw and two study clues. The brain's test-only /give hands them over,
     # so the brain itself can run clean (no starting items), as a player's does.
     _gid = str(unreal.GameplayStatics.get_game_mode(world).get_editor_property('GameId'))
-    def _give():
-        urllib.request.urlopen(urllib.request.Request('http://127.0.0.1:8765/give', data=json.dumps({'game': _gid, 'items': ['T1', 'C07', 'C09']}).encode(), headers={'Content-Type': 'application/json'}), timeout=5).read()
-    await asyncio.to_thread(_give)
+    _body = json.dumps({'game': _gid, 'items': ['T1', 'C07', 'C09']}).encode()
+    _r, _wr = await asyncio.open_connection('127.0.0.1', 8765)
+    _wr.write(b'POST /give HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Type: application/json\r\nConnection: close\r\nContent-Length: ' + str(len(_body)).encode() + b'\r\n\r\n' + _body)
+    await _wr.drain()
+    await _r.read()
+    _wr.close()
     await asyncio.sleep(2.0)
     for w in unreal.WidgetLibrary.get_all_widgets_of_class(world, unreal.load_asset('/Game/Nocturne/UI/WBP_KeySetup').generated_class(), True):
         w.get_editor_property('BtnClose').on_clicked.broadcast()      # no key saved: put the key screen away
