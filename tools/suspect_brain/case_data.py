@@ -309,7 +309,8 @@ SUSPECTS = {
             _fx("enzo", "What you think of Enzo", "He's been patient with me. I've always been afraid of patient men.", r"think of enzo|about enzo|trust enzo", r"patient", when={"all": ["L3"]}),
         ],
         "volunteer": [
-            {"item": "B_LUCIA", "ask": r"where were you|what did you do|after dinner|your evening|your movements|tell me about tonight|blackout|lights went out",
+            {"item": "B_LUCIA", "when": {"not": ["L1"]},      # her first story; once she has taken it back it is not written as her claim
+             "ask": r"where were you|what did you do|after dinner|your evening|your movements|tell me about tonight|blackout|lights went out",
              "detect": [r"my room", r"terrace|lemons?"]},
             {"item": "C04", "ask": r"at dinner|during dinner|\benzo\b|odd|strange|unusual|anything else",
              "line": "At dinner Arturo passed Enzo a folded note. Enzo read it and smiled like a man reading his own obituary.",
@@ -399,7 +400,8 @@ SUSPECTS = {
             _fx("scent", "How long scent lasts on silk", "Birch tar lasts days. Bergamot is gone in hours. If I can smell bergamot on this, it was put there tonight.", r"how long|last on silk|days old|all week", r"bergamot|hours", when={"any": ["flag:STUDY_OPEN"]}),
         ],
         "volunteer": [
-            {"item": "B_NICO", "ask": r"where were you|what did you do|after dinner|after the cards|your evening|your movements|tell me about tonight|blackout|lights went out",
+            {"item": "B_NICO", "when": {"not": ["N1"]},
+             "ask": r"where were you|what did you do|after dinner|after the cards|your evening|your movements|tell me about tonight|blackout|lights went out",
              "detect": [r"garden", r"smok|cigarette|blackout|lights"]},
             {"item": "T1", "eager": True, "ask": r"lucia|signora|anyone|see any|who else|suspect|notice",
              "line": "I'll tell you what I saw, Ispettore. The Signora, coming out of the study onto the terrace, twenty to eleven. From the garden steps you can see his doors.",
@@ -500,8 +502,8 @@ SUSPECTS = {
              # A small model on the PC said "I was right here in the parlor" and never named the
              # fuse (live run, 2026-12-20): saying where he was is the account, however it is put.
              # One pattern, so the words must sit together: "I waited thirty years... and here we
-             # are" is not it. (No "not after E1" here: the reveal rules only ever add, which
-             # tests/test_stress.py holds; after E1 the guard stops the dark-parlor story anyway.)
+             # are" is not it. (No "not after E1" here, as Lucia's and Nico's first stories have:
+             # after E1 the guard stops the dark-parlor story anyway, and this pattern does not match the new one.)
              "detect": [r"\bI (pulled|threw|took out) the (main )?fuse\b"
                         r"|\bI (sat|stayed|waited|remained|was)( right| just| sitting| alone)* (here|there|in the parlou?r|in this room)\b(?! with)"]},
             {"item": "C02", "ask": r"card|role|assassin|where were you|blackout|lights|fuse",

@@ -186,7 +186,7 @@ def test_the_readable_dressing_is_placed_where_the_story_says():
         advert = ev['D02']
         frame = [a for a in w.actors if a.label == 'Dressing_Advert_Frame'][0]
         assert -600 < advert.loc.x < -590 and 0 <= advert.loc.y <= 120 and 130 < advert.loc.z < 200
-        assert frame.loc.x < advert.loc.x and abs(advert.rot.pitch) == 90, 'the page stands in front of its frame'
+        assert frame.loc.x < advert.loc.x and abs(advert.rot.roll) == 90 and abs(advert.rot.yaw) == 90, 'the page stands in front of its frame'   # upright by roll, turned to the room by yaw: the rotation seen right in the editor
         assert 'wall' in story['D02']['place'] and 'radio' in story['D02']['place']
         # run again: the same three, nothing doubled
         w, r, again = dressing(installed)

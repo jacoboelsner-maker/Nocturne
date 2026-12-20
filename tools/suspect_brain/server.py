@@ -8,6 +8,7 @@ brain without knowing Python. It listens on this PC only.
     POST /observe  {"game": "g1", "item": "C05"}
     POST /link     {"game": "g1", "a": "E1", "b": "C16"}
     POST /accuse   {"game": "g1", "accused": "enzo", "text": "...", "attached": ["C12"]}
+    POST /bp/accuse?game=g1&accused=enzo&attached=C12,E1c     body: the player's words (bridge.py)
     POST /silence  {"game": "g1"}       06:00, and the player names no one: the night ends as "Not enough"
     POST /give     {"game": "g1", "items": ["T1"]}          (stubs for M4)
     GET  /state?game=g1                                      the night's data, for tools
@@ -490,7 +491,9 @@ class Handler(BaseHTTPRequestHandler):
         if url.path == "/bp/accuse":
             if q.get("accused") not in case.SUSPECTS:
                 return bridge.line("refused", "name one of the three")
-            return bridge.accuse(engine, q["accused"], text)
+            # &attached=C12,E1c: notebook lines laid beside the words (the judge drops any that are not held)
+            attached = [i for i in q.get("attached", "").split(",") if i in case.ITEMS]
+            return bridge.accuse(engine, q["accused"], text, attached)
         if url.path == "/bp/silence":
             return bridge.silence(engine)
         return bridge.observe(engine, q.get("item", ""))
