@@ -7,11 +7,28 @@
    "graph": "wbp_title.dsl",
    "variables": {
     "Request": "object:Object",
-    "bReady": "Boolean"
+    "bReady": "Boolean",
+    "SaveRequest": "object:Object",
+    "bHasSave": "Boolean"
    },
    "events": [
     [
+     "BtnContinue",
+     "OnClicked",
+     "Button"
+    ],
+    [
      "BtnBegin",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnNewNight",
+     "OnClicked",
+     "Button"
+    ],
+    [
+     "BtnKeepNight",
      "OnClicked",
      "Button"
     ],
@@ -113,6 +130,49 @@
         "width": 560
        },
        {
+        "type": "Border",
+        "name": "ContinueRow",
+        "var": true,
+        "slot": {
+         "h": "left"
+        },
+        "color": "clear",
+        "hidden": true,
+        "children": [
+         {
+          "type": "HorizontalBox",
+          "name": "ContinueBox",
+          "children": [
+           {
+            "type": "Button",
+            "name": "BtnContinue",
+            "var": true,
+            "btn": "menu",
+            "children": [
+             {
+              "type": "TextBlock",
+              "name": "BtnContinueLabel",
+              "var": true,
+              "text": "Continue the night",
+              "style": "menu"
+             }
+            ]
+           },
+           {
+            "type": "TextBlock",
+            "name": "SaveLine",
+            "var": true,
+            "slot": {
+             "v": "center"
+            },
+            "text": "",
+            "style": "small"
+           }
+          ]
+         }
+        ]
+       },
+       {
         "type": "Button",
         "name": "BtnBegin",
         "var": true,
@@ -127,6 +187,95 @@
           "var": true,
           "text": "Begin the night",
           "style": "menu"
+         }
+        ]
+       },
+       {
+        "type": "Border",
+        "name": "NewNight",
+        "var": true,
+        "slot": {
+         "h": "left"
+        },
+        "color": "#0E1A3ACC",
+        "pad": [
+         24,
+         18,
+         24,
+         18
+        ],
+        "hidden": true,
+        "line": [
+         "rule",
+         1
+        ],
+        "children": [
+         {
+          "type": "VerticalBox",
+          "name": "NewNightBox",
+          "width": 640,
+          "children": [
+           {
+            "type": "TextBlock",
+            "name": "NewNightText",
+            "slot": {
+             "pad": [
+              0,
+              0,
+              0,
+              14
+             ]
+            },
+            "text": "Begin a new night? The night you left will be written over.",
+            "style": "body",
+            "wrap": true
+           },
+           {
+            "type": "HorizontalBox",
+            "name": "NewNightButtons",
+            "children": [
+             {
+              "type": "Button",
+              "name": "BtnNewNight",
+              "var": true,
+              "btn": "plain",
+              "children": [
+               {
+                "type": "TextBlock",
+                "name": "BtnNewNightLabel",
+                "var": true,
+                "text": "Begin a new night",
+                "style": "btn"
+               }
+              ]
+             },
+             {
+              "type": "Button",
+              "name": "BtnKeepNight",
+              "var": true,
+              "slot": {
+               "pad": [
+                10,
+                0,
+                0,
+                0
+               ],
+               "v": "center"
+              },
+              "btn": "quiet",
+              "children": [
+               {
+                "type": "TextBlock",
+                "name": "BtnKeepNightLabel",
+                "var": true,
+                "text": "Keep the night I left",
+                "style": "btn_quiet"
+               }
+              ]
+             }
+            ]
+           }
+          ]
          }
         ]
        },
@@ -444,6 +593,21 @@
           "style": "menu"
          }
         ]
+       },
+       {
+        "type": "TextBlock",
+        "name": "SaveLine",
+        "var": true,
+        "slot": {
+         "pad": [
+          0,
+          22,
+          0,
+          0
+         ]
+        },
+        "text": "",
+        "style": "small"
        }
       ]
      }
@@ -4830,7 +4994,15 @@
     "PauseScreen": "object:UserWidget",
     "SettingsRequest": "object:Object",
     "LastSetting": "String",
-    "HintRequest": "object:Object"
+    "HintRequest": "object:Object",
+    "SaveRequest": "object:Object",
+    "ContinueRequest": "object:Object"
+   }
+  },
+  "/Game/Nocturne/Blueprints/BP_NocturneGameMode": {
+   "graph": "bp_gamemode_save.dsl",
+   "variables": {
+    "NightMinutes": "Float"
    }
   }
  },

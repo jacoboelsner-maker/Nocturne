@@ -20,7 +20,7 @@ Nocturne\
   Licenses\Fonts\          the licence text of each typeface
 ```
 
-`Helper` is about 65 MB, and 80 MB once its code is compiled ahead for a quicker start. Nothing is installed: no installer runs and nothing is written to the registry. Outside the game's folder the helper leaves only its log, the small settings file and the saved key (below). That copy of Python loads code from `Helper` only. A file named `python314._pth` lists the four folders it may read and switches off every Python setting of the PC it runs on, so a player's own Python (or none at all) makes no difference.
+`Helper` is about 65 MB, and 80 MB once its code is compiled ahead for a quicker start. Nothing is installed: no installer runs and nothing is written to the registry. Outside the game's folder the helper leaves only its log, the small settings file, the saved night (`save.json` and `save.previous.json` beside the settings; `SAVE_GAME.md`) and the saved key (below). That copy of Python loads code from `Helper` only. A file named `python314._pth` lists the four folders it may read and switches off every Python setting of the PC it runs on, so a player's own Python (or none at all) makes no difference.
 
 ## What happens on Play
 
