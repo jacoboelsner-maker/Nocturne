@@ -31,7 +31,7 @@ class SuspectState:
     guard_log: list = field(default_factory=list)  # what the guard stopped, for QA
     deflect_i: int = 0
     # How many times each thing this suspect volunteers has been cued and not said.
-    # After two misses the engine says the written line itself (see Engine.turn).
+    # Pressed after one miss; on the third turn the engine says the written line itself (see Engine.turn).
     nudged: dict = field(default_factory=dict)
 
     @property

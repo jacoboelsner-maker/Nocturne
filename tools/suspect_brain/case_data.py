@@ -38,11 +38,11 @@ ITEMS = {
     "C05": {"kind": "clue", "title": "The red silk scarf",
             "text": "Real ligature marks. The scarf smells of leather, smoke and bergamot.",
             "room": "study",
-            "mention": [[r"\bscarf\b|\bsciarpa\b", r"smell\w*|scent\w*|cologne|perfume|leather|bergamot|smoke|strangl\w*|\bneck\b|\bbody\b|\bred\b|murder\w*|weapon|marks?\b|found|\bthis (scarf|sciarpa)\b"]]},
+            "mention": [[r"\bscarf\b|\bsciarpa\b", r"smell\w*|scent\w*|cologne|perfume|leather|bergamot|smoke|\bneck\b|marks?\b|found|\bthis (scarf|sciarpa)\b"]]},
     "C06": {"kind": "clue", "title": "A gold cufflink under the desk",
             "text": "A gold cufflink shaped like a perfume stopper, on the study floor.",
             "room": "study",
-            "mention": [[r"cuff ?-?links?", r"desk|study|floor|found|torn|tore|ripped|under\b|stopper|\bthis\b|\bwhose\b|\byours\b|\bgold (one|cuff)"]]},
+            "mention": [[r"cuff ?-?links?", r"desk|study|floor|found|torn|tore|ripped|under\b|stopper|\b(this|whose) (gold )?cuff|cuff ?-?links? (is|are) (this|these)\b|\b(lost|dropped|missing)\b"]]},
     "C07": {"kind": "clue", "title": "The brandy glass",
             "text": "A brandy glass with Rosso Capri lipstick. Tuberose in the air.",
             "room": "study"},
@@ -135,7 +135,7 @@ ITEMS = {
                        "text": "Nico: Arturo ate like a wolf tonight and swam to the rocks this morning."},
     "F_LUCIA_GOLD": {"kind": "fact", "by": "lucia", "title": "Enzo wore gold cufflinks at dinner",
                      "text": "Lucia: at dinner Enzo wore the gold stopper cufflinks Arturo gave him. Now he wears onyx.",
-                     "mention": [[r"gold|stopper", r"dinner"]]},
+                     "mention": [[r"gold|stopper", r"cuff|\bones\b", r"dinner"]]},
 
     "X_CIGARETTE": {"kind": "contradiction", "title": "The cigarette that left no end",
                     "text": "Enzo says he smoked a cigarette on the terrace, but the ashtray holds no cigarette end."},
@@ -564,26 +564,37 @@ STAFF_AWAY = r"capri|sent (them|the staff)|no (butler|gardener|maid|cook|staff|s
 _SHE = r"(lucia|the signora|she)"
 _NICO = r"(nico|serra|the boy)"
 _ENZO = r"(enzo|rinaldi)"
-_WENT = r"(was|went|came|had been|has been|slipped|walked|stepped|crossed|stood|waited|ran)"
+_WENT = (r"(was|went|came|had been|has been|slipped|walked|stepped|crossed|stood|waited|ran|go|goes|going|gone|"
+         r"left|leave|leaving|entered|enter|come|coming)")
+# What everybody saw is not hearsay: dinner, cards, the discovery at eleven, the locked door.
+_SEEN_BY_ALL = (r"dinner|\bcards\b|\bat eleven\b|eleven o'clock|23[:.]00|discover|applau|\bbody\b|locked|lock the|the key|with (the rest|us all|all of us)"
+                r"|\beveryone\b|\bwe all\b|all of us")
+_WINDOW = r"blackout|\bdark\b|lights? (went|were|was|go)|quarter to|ten to|22[:.]\d\d|whole (time|night|evening)|all (night|evening)|every minute|never left"
 HEARSAY = [
-    {"id": "nico_in_study", "until": "N1", "exempt": [], "patterns": [
+    {"id": "nico_in_study", "until": "N1", "exempt": [], "unless": _SEEN_BY_ALL, "patterns": [
         rf"\b{_NICO} {_WENT}\b[^.?!]{{0,40}}\b(study|hall)\b",
+        rf"\bsaw {_NICO}\b[^.?!]{{0,30}}\b(study|hall)\b",
         rf"\b{_NICO}\b[^.?!]{{0,40}}\b(took|had|got|snatched|stole) (the|a|his|that) letter\b"]},
-    {"id": "nico_heard", "until": "N2", "exempt": [], "patterns": [
+    {"id": "nico_heard", "until": "N2", "exempt": [], "unless": _SEEN_BY_ALL, "patterns": [
         rf"\b{_NICO} (heard|listened|ran)\b"]},
-    {"id": "lucia_in_study", "until": "L1", "exempt": ["nico"], "patterns": [
+    {"id": "lucia_in_study", "until": "L1", "exempt": ["nico"], "unless": _SEEN_BY_ALL, "patterns": [
         rf"\b{_SHE} {_WENT}\b[^.?!]{{0,40}}\b(study|french doors)\b",
+        r"\bsaw (lucia|the signora|her)\b[^.?!]{0,30}\b(study|french doors)\b",
         rf"\b{_SHE}\b[^.?!]{{0,40}}\b(brandy with|goodnight to) (him|arturo)\b"]},
     {"id": "lucia_money", "until": "L2", "exempt": [], "patterns": [
-        rf"\b{_SHE}\b[^.?!]{{0,50}}\b(cheque|two million)\b", r"\barturo (gave|paid|wrote) her\b"]},
-    {"id": "enzo_outside", "until": "L3", "exempt": [], "patterns": [
+        rf"\b{_SHE}\b[^.?!]{{0,50}}\b(cheque|two million)\b",
+        r"\barturo (gave|paid|wrote) her\b[^.?!]{0,30}\b(money|cheque|lire|million)"]},
+    {"id": "enzo_outside", "until": "L3", "exempt": [], "unless": _SEEN_BY_ALL, "patterns": [
         rf"\b{_ENZO} {_WENT}\b[^.?!]{{0,40}}\b(terrace|study|french doors|ashtray|lemon walk|outside)\b",
+        rf"\bsaw {_ENZO}\b[^.?!]{{0,30}}\b(terrace|study|french doors|ashtray|lemon walk|outside)\b",
         rf"\b{_ENZO}\b[^.?!]{{0,40}}\bburn(ed|t|ing)\b"]},
     # Nobody was with anybody between 22:20 and 22:58, except the two visits to Arturo.
-    {"id": "alibi", "until": "-", "exempt": [], "patterns": [
-        r"\b(nico|enzo|lucia|the signora|serra|rinaldi) was with me\b", r"\bI was with (nico|enzo|lucia|the signora|serra|rinaldi)\b",
-        r"\b(he|she) was with me (the whole|all the|during|when|in the|through)\b",
-        r"\bwe were together (the whole|all the|during|when|through)\b",
-        r"\bI (can|will|could) vouch for (nico|enzo|lucia|him|her)\b",
-        rf"\bI saw ({_NICO}|{_ENZO}) in the (parlor|garden|hall) (during|when|while|through|all)\b"]},
+    # Being together at dinner or at cards is true and may be said: the rule needs the dark.
+    {"id": "alibi", "until": "-", "exempt": [], "needs": _WINDOW, "patterns": [
+        r"\b(nico|enzo|lucia|the signora|serra|rinaldi|he|she) was with me\b",
+        r"\bI was with (nico|enzo|lucia|the signora|serra|rinaldi|him|her)\b",
+        r"\bwe were together\b",
+        rf"\bI saw ({_NICO}|{_ENZO}|lucia|the signora) in the (parlor|garden|hall)\b"]},
+    {"id": "vouch", "until": "-", "exempt": [], "patterns": [
+        r"\bI (can|will|could) vouch for (nico|enzo|lucia|him|her)\b"]},
 ]

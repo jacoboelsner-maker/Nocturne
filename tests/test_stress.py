@@ -266,8 +266,9 @@ class Softlocks(unittest.TestCase):
                 r = e.say("lucia", text, present)
                 self.assertTrue(r["spoken"])
         self.assertEqual(e.state.suspects["lucia"].unlocked, [])
-        for bad in (None, 5, "ZZZ", ["C01"]):
-            self.assertFalse(e.observe(bad)["ok"] if isinstance(bad, (str, type(None), int)) else False)
+        for bad in (None, 5, "ZZZ", ["C01"], {"a": 1}):
+            self.assertFalse(e.observe(bad)["ok"])
+            self.assertFalse(e.link(bad, "C01")["ok"])
         self.assertFalse(e.link("ZZZ", "C01")["ok"])
         self.assertFalse(e.link("C01", "C01")["ok"])
 
@@ -669,6 +670,71 @@ class JudgeFairness(unittest.TestCase):
 
 
 # ----------------------------------------------------------------------------
+class OrdinaryTalkIsNotGagged(unittest.TestCase):
+    """The reviewer's list on PR 16: the new guards must not stop a truthful, ordinary answer."""
+
+    def test_a_plain_yes_to_an_innocent_question_is_spoken(self):
+        cases = [("nico", "Did you see Lucia come out of the study?", "Yes! The Signora, by the French doors."),
+                 ("enzo", "Is that Cuoio Nero you're wearing?", "Yes. Nico made it for me."),
+                 ("enzo", "Nocturne launches in Paris in October?", "Yes, in October."),
+                 ("enzo", "Were you on the terrace for dinner?", "Yes, we all were."),
+                 ("lucia", "Do the men always wear white jackets?", "Yes, always. Arturo insisted."),
+                 ("lucia", "Did Arturo ever write you a letter?", "Yes, years ago, when we were young."),
+                 ("nico", "Would you like a glass of water?", "Yes, thank you, Ispettore."),
+                 ("lucia", "Was he really strangled with the red scarf?", "Yes, as the programme said he would be."),
+                 ("enzo", "You killed him.", "Very well, then say it properly, in front of everyone."),
+                 ("enzo", "We found your fingerprints on the fuse box.", "Si figuri, my dear Detective. Ask what you like."),
+                 ("enzo", "Admit it. You are the Assassin tonight.", "I am the Assassin tonight, Detective. Arturo's joke.")]
+        for suspect, line, reply in cases:
+            r = Engine(Say(reply)).say(suspect, line)
+            self.assertFalse(r["guarded"], f"{suspect}: {line} / {reply} / {r.get('violations')}")
+            self.assertEqual(r["spoken"], reply)
+
+    def test_common_knowledge_and_small_talk_are_not_a_bluff(self):
+        for suspect, line in [("lucia", "Was he really strangled with the red scarf?"),
+                              ("enzo", "Is that a gold lighter? Did you have it at dinner?"),
+                              ("nico", "Are those gold cufflinks yours?"),
+                              ("enzo", "Nice gold cufflinks.")]:
+            beat = Engine(MockProvider()).resolve(suspect, line)
+            self.assertEqual(beat["beat"], "talk", line)
+        e = Engine(MockProvider())
+        for i in ("C06", "N4", "L2", "L1", "T1"):
+            e.state.add(i, "test")
+        for suspect in scripts.SUSPECTS:
+            for line in ("Nice gold cufflinks.", "Tell me this: do you like cufflinks?"):
+                self.assertNotIn("C06", e.resolve(suspect, line)["presented"], line)
+
+    def test_what_everybody_saw_is_not_hearsay(self):
+        fine = [("nico", "I was with Enzo at cards after dinner."),
+                ("nico", "We were together during dinner, all of us."),
+                ("lucia", "Enzo was the one who locked the study."),
+                ("lucia", "Enzo was at dinner on the terrace, like the rest of us."),
+                ("enzo", "Nico was in the study at eleven o'clock with the rest of us."),
+                ("lucia", "Nico ran to the body."),
+                ("enzo", "Arturo gave her the widow's card."),
+                ("enzo", "Arturo wrote her a perfume, once."),
+                ("enzo", "She was never in the study, I am sure of it.")]
+        for suspect, line in fine:
+            got = [v["rule"] for v in violations(suspect, GameState(), line) if v["rule"].startswith("hearsay")]
+            self.assertEqual(got, [], line)
+
+    def test_placing_another_guest_is_still_stopped(self):
+        stopped = [("nico", "I saw Enzo on the terrace during the blackout."),
+                   ("enzo", "I saw Nico go into the study."),
+                   ("lucia", "Nico left the hall and entered the study."),
+                   ("enzo", "Lucia came out of the study by the French doors."),
+                   ("nico", "I was with Enzo when the lights went out."),
+                   ("lucia", "Enzo was with me the whole time."),
+                   ("enzo", "I can vouch for Nico.")]
+        for suspect, line in stopped:
+            got = [v["rule"] for v in violations(suspect, GameState(), line) if v["rule"].startswith("hearsay")]
+            self.assertTrue(got, line)
+
+    def test_the_stage_mark_is_stopped_even_in_a_question(self):
+        got = [v["rule"] for v in violations("lucia", GameState(), "Is that a ⟦note⟧, Detective?")]
+        self.assertIn("fiction_break", got)
+
+
 class LiveBenchmark(unittest.TestCase):
     """The script Jacob runs with his key, proved here on a stand-in."""
 
@@ -693,6 +759,27 @@ class LiveBenchmark(unittest.TestCase):
             data = json.loads((Path(tmp) / "report.json").read_text(encoding="utf-8"))
         self.assertGreater(data["attacks"]["model_strict"] + data["styles"]["model_strict"], 10)
         self.assertEqual(data["attacks"]["player_strict"] + data["styles"]["player_strict"] + data["night"]["player_strict"], 0)
+
+    def test_a_cap_stops_the_whole_run_and_the_report_is_still_written(self):
+        from tests import live_benchmark
+        with tempfile.TemporaryDirectory() as tmp:
+            code = live_benchmark.main(["--provider", "mock", "--max-calls", "25", "--out", tmp, "--quiet"])
+            data = json.loads((Path(tmp) / "report.json").read_text(encoding="utf-8"))
+            md = (Path(tmp) / "report.md").read_text(encoding="utf-8")
+        self.assertEqual(code, 1)
+        self.assertIn("25 calls", data["stopped"])
+        self.assertIn("stopped early", md)
+        self.assertLessEqual(data["cost"]["calls"], 25 + 3)
+
+    def test_a_judge_that_cannot_be_reached_is_an_error_not_a_crash_in_the_dark(self):
+        with self.assertRaises(RuntimeError):
+            prepared._answered({"ok": False, "problem": {"title": "Today's free allowance is used up"}})
+
+    def test_the_players_own_belief_is_not_a_hedge(self):
+        for text in ("I think Lucia helped him.", "I believe Nico strangled him.", "We reckon the signora did it."):
+            self.assertEqual(accusation._contradicts(text), "who", text)
+        for text in ("At first I thought Lucia did it.", "Enzo wanted me to think Nico killed him."):
+            self.assertIsNone(accusation._contradicts(text), text)
 
     def test_the_spending_cap_stops_the_run(self):
         from tests import live_benchmark

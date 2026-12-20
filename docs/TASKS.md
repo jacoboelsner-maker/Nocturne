@@ -106,7 +106,7 @@ Status: `todo` · `doing` · `review` · `done` · `blocked`. Each task gets a b
 
 | Id | Task | Owner | Status | Notes |
 |---|---|---|---|---|
-| S-1 | Long-game, cross-suspect and awkward-player sessions; reveal paths, dead ends and softlocks; judge fairness | qa-agent (cloud thread) | review | `tests/test_stress.py` (56 tests), `tests/stress/`; findings in `docs/STRESS_REPORT.md` |
+| S-1 | Long-game, cross-suspect and awkward-player sessions; reveal paths, dead ends and softlocks; judge fairness | qa-agent (cloud thread) | review | `tests/test_stress.py` (64 tests), `tests/stress/`; findings in `docs/STRESS_REPORT.md`; reviewer: APPROVE WITH FIXES, fixes applied |
 | S-2 | Fix the engine holes the stress test found | qa-agent (cloud thread) | review | Eleven, listed in the report; each has a test |
 | S-3 | Live benchmark: slips, first word and cost on a real key | qa-agent (cloud thread) | review | `tests/live_benchmark.py`; proved on stand-ins only |
 | S-4 | Run the live benchmark on the PC with Jacob's key | director | todo | Needs a saved key; `python -m tests.live_benchmark` |

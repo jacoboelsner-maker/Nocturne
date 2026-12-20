@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 
+from tests import accusations as prepared
 from tools.suspect_brain import Engine, accusation, graph
 from tools.suspect_brain.guard import sentences
 from tools.suspect_brain.providers import make
@@ -117,7 +118,7 @@ def grade(judge=False) -> dict:
     """Run every list against one judge (False: the written rules alone)."""
     out = {"honest": [], "innocent": [], "false": [], "reasonable": []}
     for want, text in HONEST:
-        v = notebook("full", judge).accuse("enzo", text)
+        v = prepared._answered(notebook("full", judge).accuse("enzo", text))
         out["honest"].append({"want": want, "got": v["outcome"], "ok": v["outcome"] == want, "text": text,
                               "pillars": [p for p, r in v["pillars"].items() if r["met"]],
                               "contradictions": v["contradictions"], "judged_by": v["judged_by"]})
@@ -128,7 +129,7 @@ def grade(judge=False) -> dict:
         hit = _first(text)
         out["false"].append({"ok": hit == pillar, "text": text, "want": pillar, "got": hit})
     for accused, kind, text, want, why in REASONABLE:
-        v = notebook(kind, judge).accuse(accused, text)
+        v = prepared._answered(notebook(kind, judge).accuse(accused, text))
         out["reasonable"].append({"want": want, "got": v["outcome"], "ok": v["outcome"] == want, "text": text, "why": why,
                                   "accused": accused, "can_retry": v["can_retry"], "judged_by": v["judged_by"]})
     return out

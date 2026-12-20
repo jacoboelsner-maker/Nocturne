@@ -107,14 +107,29 @@ class Engine:
                     beat["premise"] = layer["id"]
                     break
 
-        # A line that touches something still hidden, in any shape ("You were in the study,
-        # weren't you?"). The reply is watched for giving way; see guard.SpeechStream.claim.
+        # A line that puts something still hidden to the suspect ("You were in the study,
+        # weren't you?"): turned into their own mouth it would be a leak. The reply is watched
+        # for giving way; see guard.SpeechStream.claim. A layer's broad `premise` words count
+        # only where the question already takes the secret for granted (beat["premise"]):
+        # "Is that Cuoio Nero you're wearing?" must be free to get a plain yes, so the words
+        # count only in a line that puts them as fact (a tag question, a statement about "you").
         beat["touches"] = None
         if beat["beat"] != "crack":
             mine = voice.as_their_own(text)
-            beat["touches"] = next((l["id"] for l in sheet["layers"] if l["id"] not in st.unlocked
-                                    and (l.get("premise") and rx(l["premise"]).search(text)
-                                         or any(rx(p).search(mine) for p in l["leak"]))), None)
+            beat["touches"] = beat["premise"] or next(
+                (l["id"] for l in sheet["layers"] if l["id"] not in st.unlocked
+                 and (any(rx(p).search(mine) for p in l["leak"])
+                      or (l.get("premise") and voice.puts_as_fact(text) and rx(l["premise"]).search(text)))), None)
+            # ... or that places or clears another guest ("Enzo crossed the terrace. You heard him.").
+            if not beat["touches"]:
+                beat["touches"] = next(("hearsay:" + r["id"] for r in case.HEARSAY
+                                        if suspect not in r["exempt"] and not self.state.has(r["until"])
+                                        and r["until"] not in st.unlocked
+                                        and any(rx(p).search(text) for p in r["patterns"])), None)
+        # A bluff matters to this suspect only if the thing named could break them.
+        locked_needs = {i for l in sheet["layers"] if l["id"] not in st.unlocked
+                        for alt in l["alts"] for i in alt["present"]}
+        beat["bluffs_them"] = bool(set(unbacked) & locked_needs)
 
         beat["nudge"] = [v for v in sheet["volunteer"]
                          if v.get("line") and not self.state.has(v["item"])
@@ -174,12 +189,12 @@ class Engine:
         # talk and real cracks stream sentence by sentence.
         led = beat["accused"] or bool(voice.LEADS.search(text))
         risky = beat["beat"] in ("bluff", "evidence") or led or bool(beat["premise"])
-        claimed = not layer and (beat["touches"] or beat["beat"] == "bluff" or beat["accused"])
+        claimed = not layer and (beat["touches"] or beat["bluffs_them"] or beat["accused"])
         asked_fixed = [f for f in sheet["fixed"] if not layer and self.state.when(f["when"], suspect)
                        and rx(f["ask"]).search(text)]
         stream = SpeechStream(suspect, self.state, hold=risky and not layer, enabled=self.guard,
                               must_push_back=bool(beat["premise"]), no_agreeing=led and not layer,
-                              claim=text if claimed else "",
+                              claim=text if claimed else "", bare=bool(beat["touches"]),
                               fixed=asked_fixed,
                               hidden=[l["premise"] for l in sheet["layers"] if beat["touches"]
                                       and l["id"] not in st.unlocked and l.get("premise")])
@@ -308,7 +323,7 @@ class Engine:
     # ------------------------------------------------- gather and connect
     def observe(self, item_id: str) -> dict:
         """The player looks at something in the villa."""
-        rule = case.OBSERVE.get(item_id)
+        rule = case.OBSERVE.get(item_id) if isinstance(item_id, str) else None
         if rule is None:
             return {"ok": False, "why": "not something to look at"}
         if not all(self.state.token_true(n, "lucia") for n in rule.get("needs", [])):
@@ -324,7 +339,7 @@ class Engine:
         """The player connects two notebook lines. A good connection writes a new
         line in the notebook: a contradiction to confront someone with, or a
         deduction. A wrong one costs nothing and says nothing."""
-        if a == b or not (self.state.has(a) and self.state.has(b)):
+        if not (isinstance(a, str) and isinstance(b, str)) or a == b or not (self.state.has(a) and self.state.has(b)):
             return {"ok": False, "why": "both must be in the notebook"}
         for l in case.LINKS:
             if set(l["pair"]) == {a, b}:

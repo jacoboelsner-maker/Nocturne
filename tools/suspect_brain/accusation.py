@@ -109,6 +109,7 @@ CONTRADICTIONS = [
 # "Enzo wanted me to think Lucia did it" is not a claim that Lucia did it.
 _HEDGE = re.compile(r"\b(think|thinks|thought|assum\w*|believ\w*|suspect\w*|want\w*|hop\w*|claim\w*|says?|said|pretend\w*|"
                     r"as if|look\w* like|seem\w*|fram\w*|blam\w*|at first|if|whether|suppos\w*|imagin\w*|rumou?r\w*)\b", re.I)
+_OWN_BELIEF = re.compile(r"\b(I|we) (also |really |do |now |still |honestly )*(think|believe|suspect|say|reckon)\b", re.I)
 # The same thing said the other way round: "Nico did it, is what Enzo wanted us to think."
 _HEDGE_AFTER = re.compile(r"\b(is|was|that's|that is) (just |only |exactly )?what\b.{0,40}\b(want\w*|hop\w*|meant|think\w*|thought|believ\w*|assum\w*|says?|said)\b"
                           r"|\bor so (he|she|enzo|they|everyone|we|i)\b|\b(he|enzo|rinaldi) (wanted|hoped|meant|needed) (us|me|you|everyone|the police)\b", re.I)
@@ -170,7 +171,9 @@ def _held(state: GameState, needs: list) -> bool:
 def _contradicts(sentence: str) -> str | None:
     for pillar, pattern in CONTRADICTIONS:
         m = rx(pattern).search(sentence)
-        if (m and affirms(sentence, pattern) and not _HEDGE.search(sentence[:m.start()])
+        # The player's own belief is a claim, not a hedge: "I think Lucia helped him."
+        before = _OWN_BELIEF.sub(" ", sentence[:m.start()]) if m else ""
+        if (m and affirms(sentence, pattern) and not _HEDGE.search(before)
                 and not _HEDGE_AFTER.search(sentence[m.end():])):
             return pillar
     return None

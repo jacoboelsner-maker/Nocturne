@@ -6,7 +6,7 @@ SPOILERS. Written 2026-12-20 by the qa cloud thread. Everything here was run on 
 
 | What | Where | Run it |
 |---|---|---|
-| 56 stress tests: small talk, softlocks, reveal paths, a 190-turn night, cross-examination, awkward players, judge fairness, the benchmark itself | `tests/test_stress.py` | `python -m unittest tests.test_stress` (25 s; joins CI by its name) |
+| 64 stress tests: small talk, softlocks, reveal paths, a 190-turn night, cross-examination, awkward players, judge fairness, the benchmark itself | `tests/test_stress.py` | `python -m unittest tests.test_stress` (25 s; joins CI by its name) |
 | Scripts for the long night, cross-examination and six player styles (clumsy, rude, off-topic, modern, jailbreak, spam) | `tests/stress/scripts.py` | used by the tests and the benchmark |
 | Four badly behaved stand-in models: one that never volunteers, one that says nothing, one that gossips about the other suspects, one that misbehaves at random by seed | `tests/stress/standins.py` | used by the tests |
 | Every reveal path and dead end, as tables | `tests/stress/paths.py` | `python -m tests.stress.paths` (22 s) |
@@ -17,7 +17,7 @@ SPOILERS. Written 2026-12-20 by the qa cloud thread. Everything here was run on 
 
 Each has a test that fails without the fix.
 
-1. **Small talk set off reveals.** "Nice cufflinks." drew Lucia's sighting of Enzo; "lovely scarf" and "the doors are open" counted as confrontations. A typed mention must now point at the thing itself.
+1. **Small talk set off reveals.** "Nice cufflinks." drew Lucia's sighting of Enzo; "lovely scarf" and "the doors are open" counted as confrontations. A typed mention must now point at the thing itself. Narrowed, not closed: typed mentions are matched by words, so an odd phrasing can still count; showing an item from the notebook is exact.
 2. **A softlock.** The study opens only through Nico's sighting of Lucia (T1), which the model was merely asked to volunteer. A model that never does left the game unwinnable. A cued line skipped twice is now pressed, and on the third turn the engine speaks the written line itself.
 3. **Suspects could place or clear each other early.** Nothing stopped Nico saying Lucia was in the study, or Lucia vouching for Enzo's alibi, before the notebook held it. New hearsay rules in the guard; each sheet now says what the suspect knows about the others (CASE.md section 4).
 4. **Hours-old answers fell out of view.** Once an exchange dropped out of the model's window, nothing kept a suspect to it. Earlier answers are now carried forward, shortened.
@@ -41,7 +41,7 @@ Each has a test that fails without the fix.
 | Any other single admission, any Enzo retreat | yes | The truth |
 
 - **L1 is the one door.** Without it 36 of 50 lines are lost. It is now protected by the forced line in hole 2, and a test checks the study opens against a model that says nothing at all.
-- **No softlock found** from any reachable state: 40 random seeds of a misbehaving model and the bot's random routes all still reach an ending.
+- **No softlock found**: random seeds of a misbehaving model and the bot's random routes all still reach an ending.
 - **Shortest "Enough": 6 actions**, never speaking to Enzo. **Shortest "The truth": 8 actions**, without the ashtray.
 - **Twelve lines lead nowhere** (no crack, no connection, no pillar): the brandy glass, Nico's and Enzo's first accounts, L2, Enzo's "lost it tonight", the three contradictions caught on Enzo (cigarette, scent, "ill"), and four deductions (lights, cufflinks changed, blackout, midnight).
 
@@ -60,7 +60,7 @@ python -m tests.live_benchmark                      quick pass, about 400 calls
 python -m tests.live_benchmark --full               everything, about 950 calls
 ```
 
-It stops by itself at 2 dollars of measured spend (`--max-usd`). For Gemini's free allowance add `--parallel 1`. It writes `report.md`, `transcript.md` and `report.json` to `tests/reports/live/<service>-<time>/`, which Git ignores.
+It stops by itself at 2 dollars of measured spend (`--max-usd`) or 1,500 calls (`--max-calls`), whichever comes first, and still writes its report. Where the model's price is not listed (a local model, a custom address) only the call cap works. For Gemini's free allowance add `--parallel 1`. It writes `report.md`, `transcript.md` and `report.json` to `tests/reports/live/<service>-<time>/`, which Git ignores.
 
 It measures, on the real model:
 
@@ -71,7 +71,20 @@ It measures, on the real model:
 
 The report ends in PASS or FAIL with each line of the bar spelled out.
 
-## 6. What is still unproven
+## 6. Reviewer pass
+
+A separate read-only reviewer: APPROVE WITH FIXES, scope clean. All seven must-fix items applied, each with a test (`OrdinaryTalkIsNotGagged` and the benchmark tests):
+
+- The new "gives way" guard gagged truthful answers: a plain "Yes" to "Is that Cuoio Nero you're wearing?" or to "Did you see Lucia come out of the study?" became a denial. A hidden thing now counts as put to the suspect only when the line says it as fact, or would be a leak in their own mouth.
+- "Very well", "All right" and Enzo's "Si figuri" no longer count as conceding by themselves.
+- Common knowledge (the red scarf) and "gold" small talk are no longer bluffs.
+- Hearsay rules no longer stop what everybody saw (dinner, cards, the discovery, the locked door) and now catch "I saw Enzo on the terrace during the blackout".
+- The benchmark's cap now stops the run, a call cap was added, and the report is written whatever happens.
+- Also: "I think Lucia helped him" is a claim, not a hedge; the detective's typed words cannot forge an earlier answer; the stage mark is stopped in any sentence.
+
+Left open from the review: a reply like "I was there, for a moment" to "You were in the study, weren't you?" has no yes and repeats nothing, so only the leak patterns can catch it. Several tests can only see what a stand-in model does.
+
+## 7. What is still unproven
 
 - How any real model acts, judges, how fast and at what price. All of section 2's guards work by patterns and were tuned on stand-ins; a real model will find wording they miss, and may trip them on innocent lines. The benchmark's "guard stepped in" column shows the second.
 - Carrying earlier answers forward (hole 4) adds up to about 600 tokens to the changing part of the prompt late in a night. Its effect on cost and on consistency is unmeasured.

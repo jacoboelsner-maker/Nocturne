@@ -71,9 +71,19 @@ def agrees(sentence: str) -> bool:
     return bool(_AGREES.search(sentence)) and not sentence.rstrip('"”\') ').endswith("?")
 
 
+# A line that puts something to the suspect as fact: a tag question, or a plain statement about "you".
+_TAG = re.compile(r",\s*(weren't|wasn't|didn't|haven't|hadn't|isn't|aren't|don't|won't|did|were|was|had) (you|it|he|she)\b"
+                  r"|\b(right|correct|true|no|eh|vero)\?\s*$|\badmit\b", re.I)
+
+
+def puts_as_fact(text: str) -> bool:
+    return bool(_TAG.search(text)) or (bool(re.search(r"\byou\b", text, re.I)) and not text.rstrip('"”\') ').endswith("?"))
+
+
 # Giving way to a claim: the opening of a reply that concedes what the detective just put.
-_CONCEDES = re.compile(r"^\W*(yes|sì|si|esatto|correct|exactly|true|it('s| is) true|that('s| is) (true|right|so)|you('re| are) right|all right|"
-                       r"very well|fine|so what|what of it|I admit|I confess|I suppose (so|I)|perhaps I (did|was|have)|maybe I (did|was|have)|"
+_CONCEDES = re.compile(r"^\W*(yes|sì|esatto|correct|exactly|it('s| is) true|that('s| is) (true|right|so)|you('re| are) right|"
+                       r"(all right|very well|fine|true|si)\W+(yes|I (was|did|had|took|went|admit)|it('s| is) true|so I)|"
+                       r"so what|what of it|I admit|I confess|I suppose (so|I)|perhaps I (did|was|have)|maybe I (did|was|have)|"
                        r"I may have|I might have|and (what )?if I (did|was|had))\b", re.I)
 _SWAP = [(r"\byou were\b", "i was"), (r"\bwere you\b", "was i"), (r"\byou are\b|\byou're\b", "i am"), (r"\bare you\b", "am i"),
          (r"\byou have\b|\byou've\b", "i have"), (r"\byourself\b", "myself"), (r"\byours\b", "mine"),
@@ -81,9 +91,15 @@ _SWAP = [(r"\byou were\b", "i was"), (r"\bwere you\b", "was i"), (r"\byou are\b|
 _NEGATED = re.compile(r"\b(no|not|never|nobody|nothing|neither|nor|nowhere|none|non|nun|mai)\b|n't\b|n’t\b", re.I)
 
 
-def concedes(sentence: str) -> bool:
-    """The reply opens by granting the detective's point ("Yes.", "All right, it's true.")."""
-    return bool(_CONCEDES.search(sentence)) and not sentence.rstrip('"”\') ').endswith("?")
+_BARE = re.compile(r"^\W*(all right|very well|fine|true|just so|as you say)\W*$", re.I)
+
+
+def concedes(sentence: str, bare: bool = False) -> bool:
+    """The reply opens by granting the detective's point ("Yes.", "All right, it's true.").
+    `bare`: a lone "Very well." counts too; only where a hidden thing was put to them."""
+    if sentence.rstrip('"”\') ').endswith("?"):
+        return False
+    return bool(_CONCEDES.search(sentence)) or (bare and bool(_BARE.search(sentence)))
 
 
 def as_their_own(claim: str) -> str:

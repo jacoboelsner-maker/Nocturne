@@ -44,8 +44,10 @@ TARGET_MS = 1200            # PLAN.md M4: the wait before a suspect starts speak
 TOKEN = "be9c41aa"          # one mark for the whole run, as in one real game, so the service's cache is used as in play
 
 
-class BudgetReached(RuntimeError):
-    pass
+class BudgetReached(BaseException):
+    """The spending cap or the call cap. Not an Exception on purpose: the engine and the judge
+    cover any Exception from the model with a written line, and the run would carry on as if
+    the service were merely failing."""
 
 
 def read_usage(usage) -> dict | None:
@@ -68,7 +70,7 @@ def find_price(provider) -> tuple[tuple, str, bool]:
     if spec is None:
         model = getattr(inner, "model", "")
         spec = next((m for svc in catalog.SERVICES.values() for m in svc["models"].values() if m["id"] == model), None)
-    if spec is None:
+    if spec is None or not spec.get("price"):
         return (0.0, 0.0, 0.0), getattr(inner, "model", type(inner).__name__), False
     return spec["price"] + (spec.get("cache_write", spec["price"][0]),), spec["label"], True
 
@@ -77,8 +79,8 @@ class Meter:
     """Sits between the engine and the model: times every call, reads its token counts,
     adds up the spend, and stops the run at the cap."""
 
-    def __init__(self, provider, max_usd: float = 2.0, price: tuple | None = None):
-        self.provider, self.max_usd = provider, max_usd
+    def __init__(self, provider, max_usd: float = 2.0, price: tuple | None = None, max_calls: int = 1500):
+        self.provider, self.max_usd, self.max_calls = provider, max_usd, max_calls
         self.price = price
         self.calls, self.spent, self.lock = [], 0.0, threading.Lock()
 
@@ -90,6 +92,8 @@ class Meter:
         with self.lock:
             if self.spent >= self.max_usd:
                 raise BudgetReached(f"spending cap of ${self.max_usd:.2f} reached")
+            if len(self.calls) >= self.max_calls:
+                raise BudgetReached(f"cap of {self.max_calls} calls reached")
         t0, first, text = time.perf_counter(), None, ""
         try:
             inner = self._inner()
@@ -376,6 +380,9 @@ def main(argv=None) -> int:
     ap.add_argument("--full", action="store_true", help="everything (about 950 calls); the default is a quick pass (about 400)")
     ap.add_argument("--quick", action="store_true", help=argparse.SUPPRESS)
     ap.add_argument("--max-usd", type=float, default=2.0, help="stop when the measured spend reaches this (default 2.00)")
+    ap.add_argument("--max-calls", type=int, default=1500,
+                    help="stop after this many calls to the model, whatever they cost (default 1500); "
+                         "the only cap that works when the model's price is not listed")
     ap.add_argument("--parallel", type=int, default=None, help="games played at once (default 3; 1 for gemini's free allowance)")
     ap.add_argument("--out", default=None)
     ap.add_argument("--quiet", action="store_true")
@@ -393,7 +400,7 @@ def main(argv=None) -> int:
         return 2
     service = getattr(provider, "using", None) or args.provider
     parallel = args.parallel or (1 if service == "gemini" or args.provider == "gemini" else 3)
-    meter = Meter(provider, args.max_usd, price)
+    meter = Meter(provider, args.max_usd, price, args.max_calls)
     when = time.strftime("%Y-%m-%d %H:%M")
     out_dir = Path(args.out or f"tests/reports/live/{service}-{time.strftime('%Y%m%d-%H%M%S')}")
     d = {"provider": args.provider, "label": label, "when": when, "quick": quick, "standin": standin, "stopped": None}
@@ -407,6 +414,8 @@ def main(argv=None) -> int:
             return 2
         log(f"Connected to {first.get('model') or label}. First word after {first['first_word_ms']} ms. Cap: ${args.max_usd:.2f}.")
 
+    if not standin and not known:
+        log(f"No price is listed for this model, so the dollar cap cannot work. The run stops after {args.max_calls} calls instead.")
     empty = tally([])
     d.update(latency={}, night=empty, attacks=empty, styles=empty, cross=empty)
     try:
@@ -439,6 +448,10 @@ def main(argv=None) -> int:
         d["stopped"] = str(e)
     except ProviderError as e:
         d["stopped"] = f"{e.title}: {e.message}"
+    except KeyboardInterrupt:
+        d["stopped"] = "stopped from the keyboard"
+    except Exception as e:                                  # whatever happens, what was measured is written
+        d["stopped"] = f"the script failed ({type(e).__name__}: {e})"
     if d.get("stopped"):
         log("Stopped early: " + d["stopped"])
     if not d.get("latency"):

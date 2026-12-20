@@ -92,7 +92,10 @@ def earlier_block(suspect: str, state: GameState) -> str:
     for turn in reversed(dropped):
         if turn.get("beat", "talk") != "talk" or turn.get("safe_line") or not turn["reply"]:
             continue
-        q, a = _clip(turn["detective"], 90), _clip(turn["reply"], 200)
+        # The detective's words go in without quote marks or line breaks, so a typed line
+        # cannot close the quote and pass something off as the suspect's own earlier answer.
+        q = _clip(re.sub(r"[\"“”«»\n\r]+", " ", turn["detective"]), 90)
+        a = _clip(turn["reply"], 200)
         key = re.sub(r"\W+", " ", q.lower()).strip()
         if key in seen:
             continue
