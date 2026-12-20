@@ -498,6 +498,16 @@ A dated log of every work session.
 - Unbuilt and unverified: everything in Unreal (the Steam plugin, the two Blueprint nodes, the call after each change). Needs Jacob's Steamworks account and app id, on his list.
 - Reports (D38): a pinned Steam discussion plus one mail address. The address is a placeholder until Jacob makes one; no address is written into the tool. Keeping the last exchanges for a report stays proposal P11.
 
+## 2026-12-20 — First-run setup for the free AI (cloud thread, D36, M4-P15)
+- The open question in D36, how a player who is not Jacob gets Ollama and the model, is answered as a director's call (Jacob can overrule): the game installs nothing, sends a PC without Ollama to Ollama's own page, starts an installed Ollama itself, and downloads the model through Ollama only on the player's button.
+- `providers/ollama.py`: two known models (`gemma4:12b`, 8 GB, for cards from 12 GB; `gemma4:e2b`, 4.6 GB, for 8 GB cards; sizes read from Ollama's library page on 2026-12-19). The best one already downloaded is used; else the best the card has room for; an unknown card is offered the small one; under 8 GB the answer is "use a key". `pull()` downloads with a percentage and loads the model when done; a failed download can be pressed again and Ollama resumes it. `unload()` lets the model go.
+- `local_setup.py`: finds Ollama, starts it with no window, reads the graphics memory (nvidia-smi, else the Windows registry).
+- `PlayerAI.local_status()` and `local_setup()`, served as `GET /ai/local`, `POST /ai/local/setup` and the `/bp/` forms. Choosing or saving a key now unloads the model so the game gets its graphics memory back.
+- The two cards for "not running" and "not downloaded" now point at the Settings button instead of a terminal command.
+- Spec for the Settings panel: `docs/AI_KEY_SETUP.md`, section 2.
+- Tests: `tests/test_ollama.py` is 52 tests, all against a stand-in. **Not proven:** no real download, no real start of Ollama, no read of a real graphics card, and the memory needed per model beside the game is a guess. The panel is not built in Unreal.
+- Reviewer on pull request 42 (read-only, tests not run): APPROVE WITH FIXES, scope clean. Applied, each with a test: (1) Ollama and nvidia-smi are never taken from the game's working folder or a relative PATH entry, only from their install folders or a full PATH entry, so a file planted beside the game is not started; the Ollama the helper starts gets none of the game's keys. (2) The AI on this PC is one object for the whole session, so the button pressed with a key in use downloads the right model once and the progress is not lost. (3) A key chosen while a load or a download is running still gets its graphics memory back when that finishes, and with a key in use the button loads nothing. (4) An unload is always allowed to land before anyone looks at what is loaded, so key-then-back never leaves a question waiting on a model that has gone. (5) The model in use is never swapped mid-night because another one appeared on the PC. (6) A small card with the big model on disk moves down to the small one instead of alternating two cards for ever. (7) Tests for `local_setup.py`; D36's byline now says who decided what, and that gemma4:e2b has not been run. Left as noted: no cancel for a download; a full disk reads as "the download stopped".
+
 ## 2026-12-20 — Cloud thread: the story details of P6 and the two case changes of P8 are built (D40, D41)
 
 - Jacob said to finish the game without waiting for him on these, so both proposals are accepted and recorded: D40 (was P6) and D41 (was P8). CASE.md changed in sections 1, 4, 5, 7.3 and 8.
@@ -531,3 +541,11 @@ A dated log of every work session.
 - Held in reserve, all free: OWUI Settings Menu (only if our own Settings screen fails its first run), UI Navigation 3.0 (only if gamepad focus fails), Async Loading Screen (only if loads are long). Skipped: a 14.99 USD door system and a 14.99 USD photo mode.
 - A rule for adding any Fab system, written after the walking fault: list its input mapping contexts and controllers first, keep ours on top, run the walk tests straight after.
 - Not proven: nothing was installed or opened in Unreal. FAB-2 (the footsteps) is queued for the PC session.
+
+## 2026-12-20 — Cloud thread: "asked Enzo about the card" tightened (D42)
+
+- Director's call after pull request 43: one word to Enzo was enough to make his Assassin's card count for the opportunity pillar. Now the card counts only when it has been put to him: the player presents it, or asks him a question that names the card, the cards or the game. A greeting does not count.
+- How: `ITEMS["C02"]["asked"]` holds the words; the engine remembers the card as put to that suspect (in a saved list of its own, `asked`) without pressure or an evidence beat; `accusation._has("asked:enzo:C02")` reads it.
+- Tests: `test_a_hello_is_not_asking_enzo_about_his_card` in `tests/test_case_loop.py`; whole suite passes; shortest paths unchanged (Enough 6, Truth 8).
+- Not proven: on stand-ins only. "Game" is a common word, so a loose question such as "What do you make of Arturo's game?" counts; the director asked for that.
+- Reviewer (read-only): APPROVE WITH FIXES, applied. The story's own token for "Enzo shows his card" still used the old rule, so it now reads the same one; "role" and "games" count as naming it, since Enzo's own answers key on them; what was only named is kept apart from what was shown, so the notebook tray does not dim the role cards. The play-through bot now asks Enzo about his card even when the cards were seen on the table (one more step on some routes).

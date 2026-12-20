@@ -31,13 +31,31 @@ Ivory card on the dark title background, the UI grotesque, one red accent on the
 
 The game works with nothing typed in. If no key is saved, whether the player pressed "Play without a key" or simply never opened Settings, the suspects are voiced by a free AI on the player's own PC (D36). No prompt blocks New Game, no account is needed and nothing is paid.
 
-What that needs, plainly:
+What that needs, and who does what (D36):
 
-- **Ollama** (a free program that runs AI models on a PC) installed and running, and **the model downloaded once**: `ollama pull gemma4:12b`, about 8 GB. Nocturne does not install either yet; how a player gets them (a button in Settings, or shipped beside the game) is not decided.
-- **A graphics card with room for it beside the game.** The model is about 8 GB in memory, so about 12 GB of video memory is the working guess. Not measured yet.
+- **Ollama**, a free program that runs AI models on a PC. **The game never installs it.** If it is missing, the panel below sends the player to Ollama's own download page. If it is installed and not running, the game's helper starts it.
+- **The suspects' model, downloaded once through Ollama, when the player presses the button.** The game picks it by the PC's graphics memory: `gemma4:12b` (8 GB to download) for cards of 12 GB and up, `gemma4:e2b` (4.6 GB) for 8 GB cards; the small one has not been run yet and must pass the interrogation suite before release. If a small card cannot hold a big model that is already on disk, the game moves down to the small one. The model in use is never changed in the middle of a night. A model the player already has is used whatever the card. Below 8 GB the panel says plainly that this PC cannot run it and points to a key (Gemini's is free). The memory figures are working guesses until measured.
 - **A minute or two the first time.** The model loads when the game's helper starts, not at the first question, and stays loaded for 30 minutes after each answer. A question asked before it is ready is handed back with "The suspects are getting ready" and can be asked again.
+- **When a key is chosen, the model is let go**, so its graphics memory goes back to the game. A load or a download still running is allowed to finish and is then let go as well. With a key in use the panel's button still starts Ollama or the download, but loads nothing.
 
-When any of that is missing the player gets one of four cards in section 4 that says which, and each also offers "add a key in Settings". Settings can show the state at any time: `GET /ai/local` (section 7).
+### The "free AI on this PC" panel
+
+The fifth choice in Settings ("Use the AI on this PC") and what "Play without a key" leads to if anything is missing. One line of state, one button. The game reads `GET /ai/local` (or `/bp/local`) once a second while the panel is open and presses `POST /ai/local/setup` for the button (section 7).
+
+| `state` | The panel says | Button |
+|---|---|---|
+| `not_installed` | "The free AI needs a free program called Ollama. Install it, then come back here." | "Get Ollama" opens `download_page` in the browser |
+| `off` | "Ollama is installed but not running." | "Set up the free AI" (starts it) |
+| `no_model` | "One download and the suspects can speak: about [download_gb] GB, once." If `download_failed` is present (the last field of the `/bp/local` line is 1): "The download stopped. Press again and it carries on from where it was." | "Set up the free AI" (starts the download) |
+| `pulling` | "Downloading the suspects' voices: [percent] %" with a bar | none |
+| `asleep`, `loading` | "Getting ready. This takes a minute or two." | none (`asleep`: "Set up the free AI" loads it now) |
+| `ready` | A tick and "Ready. The suspects answer on this PC, free." | none |
+| `too_small` | "This PC's graphics card is too small for the free AI. Use a key instead: Gemini's is free." | "Choose a service" |
+| `busy` | "Ollama is not answering. Try again in a moment." | "Try again" |
+
+Nothing is downloaded unless the player presses the button. The panel itself is Unreal work and is not built; the calls behind it are built and tested against a stand-in.
+
+When any of this is missing during an interview the player gets one of four cards in section 4, and each also offers a key.
 
 **Not yet proven:** how well this model acts, lies and holds its secrets. The route was built against a stand-in that speaks Ollama's format; the guard, the notebook and the crack rules are the same on every route and are tested, and a locked secret is not in the prompt on any route. The interrogation suite on the real model (`python -m tests.interrogation.run --provider local`) is the PC's job.
 
@@ -83,10 +101,10 @@ Every failure becomes one of sixteen cards. The four that begin "The free AI" or
 | This key cannot be used here | [service] will not let this key use the chosen model. Try the other model, or check the account. | Open Settings | No. The turn is taken back. |
 | That AI model is not available | [service] no longer offers the chosen model to this key. Pick another model in Settings. | Open Settings | No. The turn is taken back. |
 | No connection | Nocturne could not reach [service]. Check the internet connection and try again. | Try again | No. The turn is taken back. |
-| The free AI is not running | The free AI on this PC (Ollama) is not running. Start Ollama and ask again, or add a key in Settings. | Open Settings | No. The turn is taken back. |
-| The free AI is not downloaded yet | The suspects' model is not downloaded yet. In a terminal run: ollama pull gemma4:12b. Or add a key in Settings. | Open Settings | No. The turn is taken back. |
+| The free AI is not running | The free AI on this PC is not running. Choose Set up the free AI in Settings, or add a key there. | Open Settings | No. The turn is taken back. |
+| The free AI is not downloaded yet | The suspects' free AI is not downloaded yet. Choose Set up the free AI in Settings, or add a key there. | Open Settings | No. The turn is taken back. |
 | This PC cannot run the free AI | The free AI needs more graphics memory than this PC has to spare. Add your own key in Settings to play. | Open Settings | No. The turn is taken back. |
-| The suspects are getting ready | The AI on this PC is still loading. The first time takes a minute or two. Ask again shortly. | Try again | No. The turn is taken back. |
+| The suspects are getting ready | The AI on this PC is still downloading or loading. Loading takes a minute or two. Ask again shortly. | Try again | No. The turn is taken back. |
 | One moment | [service] is asking us to slow down. Wait a few seconds and ask again. | Try again | Yes. The suspect stalls with a written line. |
 | The AI service is busy | [service] is having trouble right now. Ask again in a moment. | Try again | Yes. The suspect stalls with a written line. |
 | No answer in time | [service] took too long to answer. Ask again. | Try again | Yes. The suspect stalls with a written line. |
@@ -176,7 +194,8 @@ The Unreal screens call the local helper (`python -m tools.suspect_brain.server`
 | `POST /ai/test` `{service, key, model}` | Try a typed key without saving. Without `key`, tries the saved one. |
 | `POST /ai/save` `{service, key, model}` | Save the key and make the service active. |
 | `POST /ai/select` `{service, model}` | Change service or model. `"local"` is the free AI on this PC. |
-| `GET /ai/local` | The free AI on this PC: `{using, state, model}`. `using` is true when it is what will answer. `state` is `ready`, `loading`, `asleep` (there, not loaded; it loads when needed), `no_model` (Ollama has no model yet), `off` (Ollama is not running), `too_small` or `busy`. For Blueprints, `GET /bp/local` gives the same as one line: `local<t>1<t>ready<t>gemma4:12b`. |
+| `GET /ai/local` | The free AI on this PC: `{using, state, model, percent, download_gb, vram_gb, download_page}`. `using` is true when it is what will answer. The states are in section 2, "The free AI on this PC panel". For Blueprints, `GET /bp/local` gives one line: `local<t>using<t>state<t>model<t>percent<t>download_gb<t>download_page<t>download stopped 0 or 1`. |
+| `POST /ai/local/setup` | The panel's button: starts an installed Ollama, or the model's download, or the load, whichever is next, and answers like `GET /ai/local`. Safe to press again. `POST /bp/local/setup` for Blueprints. |
 | `POST /ai/forget` `{service}` | Remove a saved key. |
 | `POST /turn` | Unchanged. A failure arrives as a `problem` event: `{kind, title, message, action}`. |
 

@@ -20,7 +20,7 @@ Ollama 0.40.25 and gemma4:12b:
   at once with a "getting ready" card instead of hanging.
 
     NOCTURNE_OLLAMA_URL     default http://127.0.0.1:11434
-    NOCTURNE_OLLAMA_MODEL   default gemma4:12b
+    NOCTURNE_OLLAMA_MODEL   default: chosen for this PC (gemma4:12b, or gemma4:e2b on a small card)
     NOCTURNE_OLLAMA_CTX     default 8192
 
 What it does for a small model, beyond the above:
@@ -52,7 +52,15 @@ from .errors import ProviderError
 from .openai_compat import STOP, chat_messages
 
 DEFAULT_URL = "http://127.0.0.1:11434"
-DEFAULT_MODEL = "gemma4:12b"        # 8 GB to download; fits a 12 GB graphics card beside the game
+DEFAULT_MODEL = "gemma4:12b"        # 8 GB to download
+# The models the game knows how to use, best first, with the download size and the graphics
+# memory the card should have for the model and the game together. The memory figures are
+# working guesses until measured on real cards (D36). A model the player already has is
+# used whatever the card; these only decide which one to offer to download.
+MODELS = (
+    {"id": "gemma4:12b", "download_gb": 8.0, "min_vram_gb": 12},
+    {"id": "gemma4:e2b", "download_gb": 4.6, "min_vram_gb": 8},      # the same family, small: for 8 GB cards
+)
 NUM_CTX = 8192
 KEEP_ALIVE_S = 30 * 60              # how long Ollama keeps the model loaded after each question
 CHARS_PER_TOKEN = 3.2               # a cautious count for English with names and Italian in it (4 is usual)
@@ -107,15 +115,52 @@ def _full(name: str) -> str:
     return name if ":" in name else name + ":latest"
 
 
+def choose(pulled, vram_gb: float | None, skip=()) -> dict:
+    """Which model this PC should use: {"model", "have", "fits", "download_gb"}.
+    The best one already downloaded; else the best the graphics card has room for; a card
+    of unknown size is offered the small one. `fits` False: nothing is downloaded and the
+    card is too small for any of them, so the honest advice is a key. `skip`: models this
+    PC has already failed to load for want of memory; they are not chosen again."""
+    pulled = {_full(n) for n in pulled}
+    models = [m for m in MODELS if m["id"] not in skip]
+    small = MODELS[-1]
+    if not models:
+        return {"model": small["id"], "have": _full(small["id"]) in pulled, "fits": False, "download_gb": small["download_gb"]}
+    for m in models:
+        if _full(m["id"]) in pulled:
+            return {"model": m["id"], "have": True, "fits": True, "download_gb": m["download_gb"]}
+    if vram_gb is None:
+        return {"model": small["id"], "have": False, "fits": True, "download_gb": small["download_gb"]}
+    for m in models:
+        if vram_gb >= m["min_vram_gb"] - 0.5:           # cards report a little under their nominal size
+            return {"model": m["id"], "have": False, "fits": True, "download_gb": m["download_gb"]}
+    return {"model": small["id"], "have": False, "fits": False, "download_gb": small["download_gb"]}
+
+
 class OllamaProvider:
     service = SERVICE
 
     def __init__(self, base_url: str | None = None, model: str | None = None, timeout: float = 30.0,
                  temperature: float = 0.7, num_ctx: int | None = None, wait: bool = True,
-                 load_timeout: float = LOAD_TIMEOUT):
+                 load_timeout: float = LOAD_TIMEOUT, vram_gb=None, starter=None):
         env = os.environ.get
         self.base_url = (base_url or env("NOCTURNE_OLLAMA_URL", DEFAULT_URL)).rstrip("/")
-        self.model = model or env("NOCTURNE_OLLAMA_MODEL", DEFAULT_MODEL)
+        # No model named: the provider picks one for this PC (`choose`) when it first looks, and keeps
+        # to it once that model has loaded: a model is never swapped in the middle of a night.
+        named = model or env("NOCTURNE_OLLAMA_MODEL")
+        self.auto, self.model = not named, named or DEFAULT_MODEL
+        # vram_gb: this PC's graphics memory in gigabytes, a function that returns it, or None (unknown).
+        self.vram_gb = vram_gb
+        # starter: a function that starts an installed Ollama and says whether it did (the game's helper
+        # passes one; test runs and the terminal do not start programs).
+        self.starter = starter if self.base_url == DEFAULT_URL else None     # only ever for Ollama's own address on this PC
+        self._pinned = False            # the chosen model has loaded: keep to it
+        self._too_big: set = set()      # models this PC could not hold
+        self._released = False          # a key has taken over: nothing of ours may stay in graphics memory
+        self._unloading: threading.Thread | None = None
+        self.choice = {"model": self.model, "have": True, "fits": True, "download_gb": 0.0}
+        self._pulling: threading.Thread | None = None
+        self._pull = {"percent": 0, "failed": ""}
         self.num_ctx = int(num_ctx or env("NOCTURNE_OLLAMA_CTX", NUM_CTX))
         self.timeout, self.temperature, self.load_timeout = timeout, temperature, load_timeout
         # wait: a question that finds the model not loaded waits for it (test runs, the terminal).
@@ -177,13 +222,45 @@ class OllamaProvider:
         return data if isinstance(data, dict) else {}
 
     # ------------------------------------------------------------ is it there, is it loaded
+    def _vram(self) -> float | None:
+        v = self.vram_gb() if callable(self.vram_gb) else self.vram_gb
+        return float(v) if v else None
+
     def status(self) -> dict:
-        """{"state", "model"}: ready, loading, asleep (there, not loaded), no_model, off, or too_small."""
+        """{"state", "model", ...}. state: ready, loading, asleep (there, not loaded), pulling (the
+        model is downloading: see "percent"), no_model, off, too_small, or busy."""
         out = {"state": "off", "model": self.model}
         warming = (self._warming is not None and self._warming.is_alive()
                    and not self._warming_now and threading.current_thread() is not self._warming)
         try:
+            have = [str(m.get("name") or m.get("model") or "") for m in self._json("/api/tags").get("models", [])]
+            mine = threading.current_thread()
+            working = any(t is not None and t.is_alive() and t is not mine for t in (self._warming, self._pulling))
+            if self.auto and self._pinned:
+                pass                    # in use: what else has appeared on the PC since does not matter tonight
+            elif self.auto and working:
+                pass                    # a load or a download of the chosen model is under way: let it finish
+            elif self.auto:
+                self.choice = choose(have, self._vram(), self._too_big)
+                if self.choice["model"] != self.model:
+                    self.model, self._ready_until = self.choice["model"], 0.0
+            else:
+                self.choice = {"model": self.model, "have": _full(self.model) in {_full(n) for n in have},
+                               "fits": True, "download_gb": next((m["download_gb"] for m in MODELS if m["id"] == self.model), 0.0)}
+            out["model"] = self.model
             want = _full(self.model)
+            if (self._pulling is not None and self._pulling.is_alive()
+                    and threading.current_thread() is not self._pulling):
+                if self._pull["percent"] >= 100:        # downloaded; the same thread is now loading it
+                    out["state"] = "loading"
+                else:
+                    out.update(state="pulling", percent=self._pull["percent"])
+                return out
+            if not self.choice["have"]:
+                out["state"] = "no_model" if self.choice["fits"] else "too_small"
+                if self._pull["failed"]:
+                    out["download_failed"] = self._pull["failed"]
+                return out
             loaded = [m for m in self._json("/api/ps").get("models", [])
                       if _full(str(m.get("name") or m.get("model") or "")) == want]
             if warming:
@@ -191,11 +268,8 @@ class OllamaProvider:
             elif loaded and (time.monotonic() < self._ready_until
                              or loaded[0].get("context_length") in (None, self.num_ctx)):
                 out["state"] = "ready"
-            elif loaded:                # loaded by something else with a smaller memory: ours reloads it
+            else:                       # not loaded, or loaded by something else with a smaller memory
                 out["state"] = "asleep"
-            else:
-                have = [_full(str(m.get("name") or m.get("model") or "")) for m in self._json("/api/tags").get("models", [])]
-                out["state"] = "asleep" if want in have else "no_model"
             if out["state"] == "asleep" and self._warm_error is not None and self._warm_error.kind == "too_small":
                 out["state"] = "too_small"
         except ProviderError as e:
@@ -203,6 +277,90 @@ class OllamaProvider:
         except (AttributeError, TypeError, ValueError):     # a reply that is not the shape Ollama documents
             out["state"] = "busy"
         return out
+
+    # ------------------------------------------------------------ getting the model, letting it go
+    def _download(self) -> None:
+        sizes: dict = {}
+        self._pull = {"percent": 0, "failed": ""}
+        try:
+            # Look first, on this thread: which model this PC should have is decided here, not by
+            # whoever looked last, and a model that is already there is not downloaded again.
+            state = self.status()["state"]
+            if state == "off":
+                raise ProviderError("local_off", SERVICE)
+            if self.choice["have"]:
+                self._pull["percent"] = 100
+                if not self._released:
+                    self._load()
+                return
+            with self._call("/api/pull", {"model": self.model, "stream": True}, self.load_timeout) as resp:
+                for raw in resp:
+                    line = raw.decode("utf-8", "replace").strip()
+                    if not line:
+                        continue
+                    event = json.loads(line)
+                    if not isinstance(event, dict):
+                        continue
+                    if event.get("error"):
+                        raise ProviderError("busy", SERVICE, detail=str(event["error"]))
+                    if event.get("digest") and event.get("total"):
+                        sizes[event["digest"]] = (int(event.get("completed") or 0), int(event["total"]))
+                        done, total = (sum(x) for x in zip(*sizes.values()))
+                        self._pull["percent"] = max(self._pull["percent"], min(99, int(100 * done / max(total, 1))))
+                    if event.get("status") == "success":
+                        self._pull["percent"] = 100
+            if self._pull["percent"] < 100:
+                raise ProviderError("busy", SERVICE, detail="the download stopped before it finished")
+        except ProviderError as e:
+            self._pull["failed"] = e.kind           # Ollama resumes a download where it stopped, so: press again
+            return
+        except Exception as e:
+            self._pull["failed"] = type(e).__name__
+            return
+        self._warm_error = None
+        if not self._released:                      # downloaded: load it straight away, unless a key took over meanwhile
+            self._load()
+
+    def pull(self) -> None:
+        """Start downloading the model this PC should use, through Ollama. Returns at once;
+        `status()` reports "pulling" with a percentage, then loads the model. Only ever
+        called because the player asked for it: it is gigabytes."""
+        with self._lock:
+            t = self._pulling
+            if t is None or not t.is_alive():
+                self._pull = {"percent": 0, "failed": ""}
+                self._pulling = threading.Thread(target=self._download, name="ollama-pull", daemon=True)
+                self._pulling.start()
+
+    def unload(self) -> None:
+        """A key has taken over: let the model go now, so its graphics memory goes back to the
+        game, and keep it gone. A load or a download that is still running is not stopped, but
+        when it finishes the model is let go as well. `warm` (the player came back to the free
+        AI) lifts this. Returns at once and never raises."""
+        self._released = True
+        self._ready_until = 0.0
+        self._pinned = False
+        self._send_unload()
+
+    def _send_unload(self) -> None:
+        model = self.model
+
+        def go():
+            try:
+                with self._call("/api/chat", {"model": model, "messages": [], "keep_alive": 0}, 10) as resp:
+                    resp.read()
+            except Exception:
+                pass
+        with self._lock:
+            t = self._unloading = threading.Thread(target=go, name="ollama-unload", daemon=True)
+            t.start()
+
+    def _settle_unload(self, seconds: float) -> None:
+        """An unload that is still on its way must land before anyone looks at what is loaded,
+        or the look says "ready" about a model that is about to go."""
+        t = self._unloading
+        if t is not None and t.is_alive() and t is not threading.current_thread():
+            t.join(seconds)
 
     def _options(self, request: dict | None = None) -> dict:
         out = {"num_ctx": self.num_ctx}
@@ -216,17 +374,27 @@ class OllamaProvider:
         Does nothing if it is already loaded that way. Runs in the background: it records
         how it went and never raises."""
         try:
+            self._settle_unload(15)
             self._warming_now = True
             try:
                 state = self.status()["state"]
             finally:
                 self._warming_now = False
             if state == "ready":
-                self._warm_error = None
+                self._warm_error, self._pinned = None, True
                 self._ready_until = max(self._ready_until, time.monotonic() + 60)
                 return
-            if state in ("off", "no_model"):
-                raise ProviderError("local_off" if state == "off" else "no_model", SERVICE, detail=self.model)
+            if state == "off" and self.starter is not None and self.starter():
+                for _ in range(30):                 # an installed Ollama was not running: it is starting
+                    time.sleep(1)
+                    state = self.status()["state"]
+                    if state != "off":
+                        break
+            if state in ("ready", "pulling"):
+                return
+            if state in ("off", "no_model") or (state == "too_small" and not self.choice["have"]):
+                kind = {"off": "local_off"}.get(state, state)
+                raise ProviderError(kind, SERVICE, detail=self.model)
             body = {"model": self.model, "stream": False, "keep_alive": KEEP_ALIVE_S,
                     "messages": [{"role": "user", "content": "Say: ready"}],
                     "options": {**self._options(), "num_predict": 1}}
@@ -242,15 +410,28 @@ class OllamaProvider:
                 body.pop("think", None)
                 with self._call("/api/chat", body, self.load_timeout) as resp:
                     resp.read()
-            self._warm_error = None
+            self._warm_error, self._pinned = None, True
             self._ready_until = time.monotonic() + KEEP_ALIVE_S - 60
+            if self._released:          # a key was chosen while this was loading: do not keep it
+                self._ready_until, self._pinned = 0.0, False
+                self._send_unload()
         except ProviderError as e:
             self._warm_error, self._told = e, False
+            if e.kind == "too_small" and self.auto:
+                # A card known to be big enough gets another try later (the game may have been
+                # starting beside it). A small or unknown card moves down to the next model.
+                vram = self._vram()
+                need = next((m["min_vram_gb"] for m in MODELS if m["id"] == self.model), 0)
+                smaller = any(m["id"] != self.model and m["id"] not in self._too_big for m in MODELS)
+                if smaller and (vram is None or vram < need - 0.5):
+                    self._too_big.add(self.model)
+                    self._warm_error, self._told = None, True
         except Exception as e:
             self._warm_error, self._told = ProviderError("busy", SERVICE, detail=f"{type(e).__name__}: {e}"), False
 
     def warm(self, wait: bool = False) -> None:
         """Start loading the model if it is not loaded. Returns at once unless `wait`."""
+        self._released = False
         with self._lock:
             t = self._warming
             if t is None or not t.is_alive():
@@ -260,6 +441,8 @@ class OllamaProvider:
             t.join()
 
     def _make_ready(self) -> None:
+        self._released = False          # a question is being asked of it: it is in use again
+        self._settle_unload(3)
         if time.monotonic() < self._ready_until:
             return
         state = self.status()["state"]
@@ -272,6 +455,10 @@ class OllamaProvider:
             raise ProviderError("no_model", SERVICE, detail=self.model)
         if state == "busy":
             raise ProviderError("busy", SERVICE)
+        if state == "too_small" and not self.choice["have"]:
+            raise ProviderError("too_small", SERVICE)
+        if state == "pulling":
+            raise ProviderError("loading", SERVICE, detail="downloading")
         if state == "loading" and not self.wait:
             raise ProviderError("loading", SERVICE)
         # Not loaded. If the last load failed, say so once (never "getting ready" for ever),
@@ -358,7 +545,7 @@ class OllamaProvider:
             raise ProviderError("busy", SERVICE, detail=f"{type(e).__name__}: {e}") from e
         if not started:                 # it thought, or stopped, and said nothing
             raise ProviderError("busy", SERVICE, detail="empty reply")
-        self._ready_until = time.monotonic() + KEEP_ALIVE_S - 60
+        self._ready_until, self._pinned = time.monotonic() + KEEP_ALIVE_S - 60, True
 
     def stream(self, request: dict):
         self._make_ready()
