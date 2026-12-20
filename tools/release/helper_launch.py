@@ -102,6 +102,7 @@ def start_helper(provider: str, port: int):
         from tools.suspect_brain import server
         from tools.suspect_brain.providers import make
         server.PROVIDER = make(provider)
+        server.warm_up()        # the free AI on this PC takes minutes to load the first time: start now
     except Exception as e:
         return None, f"the conversation logic did not load: {e!r}"
 

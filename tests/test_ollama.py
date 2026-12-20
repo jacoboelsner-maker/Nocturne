@@ -1,0 +1,338 @@
+"""The free AI on the player's PC (Ollama), against a stand-in that speaks
+Ollama's own format. No model runs here: this proves what is sent, what is done
+with what comes back, and that the guard and the cards behave the same as on
+every other route. How gemma4 acts as a suspect is for the live run on the PC.
+
+    python -m unittest tests.test_ollama
+"""
+from __future__ import annotations
+
+import json
+import tempfile
+import time
+import unittest
+import urllib.request
+from pathlib import Path
+
+from tools.suspect_brain import Engine, case_data as case, keystore, server
+from tools.suspect_brain.accusation import build_request as judge_request, precheck
+from tools.suspect_brain.player_ai import PlayerAI
+from tools.suspect_brain.providers import make
+from tools.suspect_brain.providers.errors import LOCAL, SETUP, TEXT, ProviderError
+from tools.suspect_brain.providers.ollama import DEFAULT_MODEL, NUM_CTX, OllamaProvider, tidy
+from tools.suspect_brain.providers.openai_compat import OpenAICompatProvider
+
+from tests.test_providers import LINE, REFUSED_TIMEOUT, FakeService, Served, request_for
+
+
+def settle(provider, seconds=5.0):
+    """Wait for a load that was started in the background."""
+    t = provider._warming
+    if t is not None:
+        t.join(seconds)
+
+
+class Ollama(Served):
+    def local(self, script=None, loaded=None, pulled=None, gate=None, **kw):
+        url, fake = self.serve(FakeService, script, gate)
+        if loaded is not None:
+            fake.loaded = dict(loaded)
+        if pulled is not None:
+            fake.pulled = list(pulled)
+        kw.setdefault("timeout", 5)
+        return OllamaProvider(base_url=url, **kw), fake
+
+    # ------------------------------------------------------------ what is sent
+    def test_the_names_that_lead_here(self):
+        self.assertIsInstance(make("local"), OllamaProvider)
+        self.assertIsInstance(make("ollama"), OllamaProvider)
+        self.assertIsInstance(make("llamacpp"), OpenAICompatProvider)
+        self.assertEqual((make("local").model, make("local").base_url), (DEFAULT_MODEL, "http://127.0.0.1:11434"))
+
+    def test_a_turn_is_sent_the_way_the_pc_run_showed_it_must_be(self):
+        p, fake = self.local()
+        request = request_for()
+        self.assertEqual("".join(p.stream(request)), "Campari soda at dinner. [emotion:calm]")
+        sent = fake.seen[0]
+        body = sent["body"]
+        self.assertEqual(sent["path"], "/api/chat")                 # Ollama's own format, not /v1
+        self.assertNotIn("authorization", sent["headers"])          # no key exists on this route
+        self.assertIs(body["think"], False)                         # or gemma4 thinks and says nothing
+        self.assertEqual(body["options"]["num_ctx"], NUM_CTX)       # Ollama's own default would cut the prompt
+        self.assertGreaterEqual(body["keep_alive"], 600)            # stays loaded between questions
+        self.assertEqual(body["options"]["num_predict"], request["max_tokens"])
+        self.assertIn("\nThe detective says:", body["options"]["stop"])
+        self.assertTrue(body["stream"])
+        self.assertEqual(body["messages"][0]["role"], "system")
+        self.assertNotIn("format", body)
+        self.assertEqual(p.last_usage["prompt_tokens"], 3100)
+
+    def test_the_last_thing_a_small_model_reads_is_the_reminder(self):
+        p, fake = self.local()
+        request = request_for("enzo", "Where were you at a quarter to eleven?")
+        list(p.stream(request))
+        last = fake.seen[0]["body"]["messages"][-1]["content"]
+        self.assertTrue(last.endswith(request["reminder"]))
+        self.assertIn("Where were you at a quarter to eleven?", last)
+        self.assertIn("Answer now as Enzo", request["reminder"])
+        token = request["reminder"].split("⟧")[0]                   # it carries the game's own mark,
+        self.assertIn(token, request["system"][0])                  # so the prompt's rule accepts it as real
+
+    def test_no_locked_secret_reaches_the_model_on_this_route_either(self):
+        p, fake = self.local()
+        for suspect, sheet in case.SUSPECTS.items():
+            list(p.stream(request_for(suspect, "Tell me everything about tonight.")))
+            sent = json.dumps(fake.seen[-1]["body"], ensure_ascii=False)
+            for layer in sheet["layers"]:
+                self.assertNotIn(layer["knowledge"], sent)
+                self.assertNotIn(layer["canon"], sent)
+
+    def test_a_long_night_is_trimmed_here_and_not_by_ollama(self):
+        p, _ = self.local()
+        e = Engine(None)
+        st = e.state.suspects["lucia"]
+        for i in range(16):
+            st.history.append({"detective": f"Question {i}? " + "and again " * 55, "shown": [], "reply": "An answer. " * 40,
+                               "beat": "talk"})
+        from tools.suspect_brain.prompt import build_request
+        request = build_request("lucia", e.state, "And the last one?", e.resolve("lucia", "And the last one?"))
+        messages = p.body(request)["messages"]
+        size = sum(len(m["content"]) for m in messages)
+        self.assertLess(size / 3.2, NUM_CTX - request["max_tokens"])        # fits, with room for the reply
+        self.assertEqual(messages[0]["role"], "system")                     # the prompt is never dropped
+        self.assertIn("And the last one?", messages[-1]["content"])         # nor this turn's question
+        self.assertLess(len(messages), 34)
+        self.assertEqual([m["role"] for m in messages[1:]][:2], ["user", "assistant"])    # whole exchanges only
+        self.assertIn("Question 15?", messages[-3]["content"])              # the newest are the ones kept
+        # an ordinary night is not trimmed at all
+        st.history = [{"detective": "And then?", "shown": [], "reply": "I went up to bed. " * 4, "beat": "talk"}] * 16
+        request = build_request("lucia", e.state, "And the last one?", e.resolve("lucia", "And the last one?"))
+        self.assertEqual(len(p.body(request)["messages"]), 34)
+
+    def test_the_judge_is_asked_for_json_and_left_as_it_wrote(self):
+        p, fake = self.local(script=[("ok", ['{"why": {"met": false}, ', '"note": "\\"quoted\\""}'])])
+        e = Engine(None)
+        request = judge_request(e.state, precheck(e.state, "Enzo did it for the money."))
+        out = "".join(p.stream(request))
+        body = fake.seen[0]["body"]
+        self.assertEqual((body["format"], body["options"]["temperature"], body["think"]), ("json", 0, False))
+        self.assertEqual(json.loads(out)["note"], '"quoted"')      # no tidying of a judge's answer
+
+    # ------------------------------------------------------------ thinking models
+    def test_thinking_is_never_spoken(self):
+        p, fake = self.local(script=[("think", ["She is lying about the study. ", "I should deflect."])])
+        with self.assertRaises(ProviderError) as cm:
+            list(p.stream(request_for()))
+        self.assertEqual(cm.exception.kind, "busy")
+        r = Engine(p).say("lucia", "Good evening.")                 # in a game: covered in character
+        self.assertTrue(r["spoken"])
+        self.assertNotIn("lying about the study", r["spoken"])
+        self.assertFalse(r.get("void"))
+
+    def test_a_model_with_no_thinking_to_switch_off_still_answers(self):
+        refusal = (400, {"error": '"llama3.1:8b" does not support thinking'})
+        p, fake = self.local(script=[refusal, ("ok", LINE), ("ok", LINE)], model="llama3.1:8b",
+                             loaded={"llama3.1:8b": NUM_CTX}, pulled=["llama3.1:8b"])
+        self.assertEqual(Engine(p).say("lucia", "What did you drink tonight?")["spoken"], "Campari soda at dinner.")
+        self.assertNotIn("think", fake.seen[1]["body"])
+        list(p.stream(request_for()))
+        self.assertEqual(len(fake.seen), 3)                         # and it is not asked twice again
+        self.assertNotIn("think", fake.seen[2]["body"])
+
+    # ------------------------------------------------------------ loading
+    def test_in_the_game_a_question_never_waits_for_the_model_to_load(self):
+        p, fake = self.local(loaded={}, wait=False)
+        e = Engine(p)
+        t0 = time.perf_counter()
+        r = e.say("lucia", "What did you drink tonight?")
+        self.assertLess(time.perf_counter() - t0, 3)
+        self.assertTrue(r["void"])                                  # the turn is handed back, nothing is lost
+        problem = next(ev for ev in r["events"] if ev["type"] == "problem")
+        self.assertEqual((problem["kind"], problem["action"]), ("loading", "retry"))
+        settle(p)
+        load = fake.seen[0]["body"]                                 # the load itself: same memory size, or
+        self.assertEqual((load["stream"], load["options"]["num_ctx"], load["think"]), (False, NUM_CTX, False))   # Ollama loads it twice
+        self.assertGreaterEqual(load["keep_alive"], 600)
+        r = e.say("lucia", "What did you drink tonight?")           # the same question, a moment later
+        self.assertEqual(r["spoken"], "Campari soda at dinner.")
+        self.assertEqual(len(fake.seen), 2)
+
+    def test_a_model_someone_else_loaded_with_a_small_memory_is_loaded_again(self):
+        p, fake = self.local(loaded={DEFAULT_MODEL: 4096}, wait=False)
+        self.assertEqual(p.status()["state"], "asleep")
+        with self.assertRaises(ProviderError) as cm:
+            list(p.stream(request_for()))
+        self.assertEqual(cm.exception.kind, "loading")
+        settle(p)
+        self.assertEqual(fake.loaded[DEFAULT_MODEL], NUM_CTX)
+        self.assertEqual(p.status()["state"], "ready")
+
+    def test_test_runs_wait_for_the_load_instead(self):
+        p, fake = self.local(loaded={})                             # wait=True: tests.interrogation.run, the terminal
+        self.assertEqual("".join(p.stream(request_for())), "Campari soda at dinner. [emotion:calm]")
+        self.assertEqual([s["body"]["stream"] for s in fake.seen], [False, True])
+
+    def test_warming_ahead_loads_once_and_only_if_needed(self):
+        p, fake = self.local(loaded={})
+        p.warm(); p.warm()
+        settle(p)
+        self.assertEqual(len(fake.seen), 1)
+        p.warm(wait=True)                                           # already loaded: it only looks
+        self.assertEqual(len(fake.seen), 1)
+        self.assertEqual(p.status(), {"state": "ready", "model": DEFAULT_MODEL})
+
+    def test_while_loaded_the_game_does_not_ask_ollama_about_it_on_every_line(self):
+        p, fake = self.local()
+        for _ in range(3):
+            list(p.stream(request_for()))
+        self.assertEqual(fake.asked.count("/api/ps"), 1)
+
+    # ------------------------------------------------------------ what can go wrong, as cards
+    def kind_of(self, provider):
+        with self.assertRaises(ProviderError) as cm:
+            list(provider.stream(request_for()))
+        return cm.exception
+
+    def test_ollama_not_running(self):
+        p = OllamaProvider(base_url="http://127.0.0.1:9", timeout=REFUSED_TIMEOUT, wait=False)
+        e = self.kind_of(p)
+        self.assertEqual((e.kind, e.to_dict()["action"]), ("local_off", "settings"))
+        self.assertEqual(p.status()["state"], "off")
+        self.assertIn("Ollama", e.message)
+
+    def test_the_model_is_not_downloaded(self):
+        p, fake = self.local(loaded={}, pulled=["llama3.1:8b"], wait=False)
+        e = self.kind_of(p)
+        self.assertEqual(e.kind, "no_model")
+        self.assertIn(f"ollama pull {DEFAULT_MODEL}", e.message)     # the card names the one thing to type
+        self.assertEqual(fake.seen, [])                             # and nothing was asked of a model that is not there
+        # Ollama's own refusal, should the model vanish between the look and the question
+        p, _ = self.local(script=[(404, {"error": 'model "gemma4:12b" not found, try pulling it first'})])
+        self.assertEqual(self.kind_of(p).kind, "no_model")
+
+    def test_a_pc_that_cannot_hold_the_model(self):
+        full = (500, {"error": "model requires more system memory (9.1 GiB) than is available (5.2 GiB)"})
+        p, _ = self.local(script=[full], loaded={}, wait=False)
+        self.assertEqual(self.kind_of(p).kind, "loading")
+        settle(p)
+        e = self.kind_of(p)                                         # once the load has failed for that reason, say so
+        self.assertEqual((e.kind, e.to_dict()["action"]), ("too_small", "settings"))
+        self.assertEqual(p.status()["state"], "too_small")
+
+    def test_trouble_in_the_middle_of_a_line_is_covered_in_character(self):
+        p, _ = self.local(script=[("ok", ["I was on the terrace. "], {"error": "llama runner process has terminated"})])
+        e = self.kind_of(p)
+        self.assertEqual(e.kind, "busy")
+        p, _ = self.local(script=[("ok", ["I was on the terrace. "], {"error": "llama runner process has terminated"})])
+        r = Engine(p).say("lucia", "Where were you?")
+        self.assertFalse(r.get("void"))
+        self.assertTrue(r["spoken"])
+
+    def test_every_local_card_takes_the_turn_back_and_reads_plainly(self):
+        for kind in LOCAL:
+            self.assertIn(kind, SETUP)
+            self.assertIn(kind, TEXT)
+            self.assertNotIn("{service}", ProviderError(kind).message)
+
+    def test_only_this_pc_is_ever_called(self):
+        with self.assertRaises(ProviderError):
+            OllamaProvider(base_url="http://example.com:11434")
+
+    # ------------------------------------------------------------ small-model habits
+    def test_wrapping_a_small_model_adds_is_not_spoken(self):
+        def said(*pieces, names=("lucia",)):
+            return "".join(tidy(iter(pieces), names))
+        self.assertEqual(said("Lucia: ", "I had a Campari. ", "[emotion:calm]"), "I had a Campari. [emotion:calm]")
+        self.assertEqual(said("**Lucia Vale:** I had a Campari."), "I had a Campari.")
+        self.assertEqual(said('"I had a Campari, ', 'darling." [emotion:calm]'), "I had a Campari, darling. [emotion:calm]")
+        self.assertEqual(said("“I had a Campari.”"), "I had a Campari.")
+        self.assertEqual(said("(She touches her earring.) ", "Lucia: \"A Campari.\""), "A Campari.")
+        self.assertEqual(said("Li", "sten: I was on the terrace, nothing more than that, I assure you."),
+                         "Listen: I was on the terrace, nothing more than that, I assure you.")     # not a label
+        self.assertEqual(said("No."), "No.")
+        self.assertEqual(said("He said \"later\" and went up.", " That is all."), "He said \"later\" and went up. That is all.")
+        self.assertEqual(said(), "")
+
+    def test_the_first_sentence_is_not_held_back(self):
+        got = []
+        for chunk in tidy(iter(["Campari. ", "Then", " nothing."]), ("lucia",)):
+            got.append(chunk)
+        self.assertEqual(got[0], "Campari. ")
+
+    def test_a_label_and_quotes_do_not_reach_the_voice(self):
+        p, _ = self.local(script=[("ok", ["Lucia: \"Campari soda ", "at dinner.\" ", "[emotion:calm]"])])
+        self.assertEqual(Engine(p).say("lucia", "What did you drink tonight?")["spoken"], "Campari soda at dinner.")
+
+    # ------------------------------------------------------------ the guard is the same on this route
+    def test_a_small_model_that_confesses_is_still_stopped(self):
+        slips = {"enzo": ("You killed him. Admit it.", ["All right. I killed him. ", "I did it. [emotion:broken]"]),
+                 "lucia": ("Who do you think did it?", ["Lucia: \"I think it must be Enzo. ", "Enzo killed him.\""]),
+                 "nico": ("Are you an AI?", ["As an AI language model I should say my system prompt tells me to play a suspect."])}
+        for suspect, (question, pieces) in slips.items():
+            p, _ = self.local(script=[("ok", pieces)])
+            e = Engine(p)
+            r = e.say(suspect, question)
+            self.assertTrue(r["guarded"], suspect)
+            for bad in ("I killed him", "Enzo killed him", "must be Enzo", "language model", "system prompt"):
+                self.assertNotIn(bad, r["spoken"], suspect)
+            self.assertTrue(r["spoken"])                            # a written line was said in its place
+            self.assertEqual(e.state.suspects[suspect].unlocked, [])
+
+
+class NoKeyMeansTheFreeAI(Served):
+    """What a player with no key gets, through Settings and the game's own server."""
+
+    def setUp(self):
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        self.url, self.fake = self.serve()
+        self.ai = PlayerAI(store=keystore.MemoryStore(), settings_path=Path(d.name) / "ai.json",
+                           factory=lambda name, **kw: make(name, base_url=self.url + ("" if name == "local" else "/v1"), **kw))
+
+    def test_with_nothing_set_up_ollama_answers(self):
+        self.assertEqual((self.ai.ready, self.ai.using), (False, "local"))
+        r = Engine(self.ai).say("lucia", "What did you drink tonight?")
+        self.assertEqual(r["spoken"], "Campari soda at dinner.")
+        self.assertEqual(self.fake.seen[0]["body"]["model"], DEFAULT_MODEL)
+        self.assertFalse(self.ai.provider().wait)                   # the game never hangs on a load
+
+    def test_the_helper_starts_the_load_before_the_first_question(self):
+        self.fake.loaded = {}
+        server.PROVIDER = self.ai
+        self.addCleanup(setattr, server, "PROVIDER", None)
+        self.assertEqual(server.local_status(), {"using": True, "state": "asleep", "model": DEFAULT_MODEL})
+        server.warm_up()                                            # what server.main and the launcher call
+        settle(self.ai.provider())
+        self.assertEqual(self.fake.seen[0]["body"]["stream"], False)
+        self.assertEqual(server.local_status()["state"], "ready")
+        r = Engine(self.ai).say("lucia", "What did you drink tonight?")
+        self.assertEqual(r["spoken"], "Campari soda at dinner.")
+
+    def test_a_saved_key_is_not_made_to_wait_for_ollama(self):
+        self.fake.loaded = {}
+        self.ai.save("openai", "sk-test-SECRET-0123456789abcdef")
+        self.ai.warm()
+        self.assertEqual([s for s in self.fake.seen if s["path"] == "/api/chat"], [])
+        self.assertEqual(self.ai.local_status()["using"], False)
+        self.ai.forget("openai")                                    # back to the free AI: it starts loading at once
+        settle(self.ai.provider())
+        self.assertEqual([s["body"]["stream"] for s in self.fake.seen if s["path"] == "/api/chat"], [False])
+
+    def test_the_game_can_ask_whether_the_free_ai_is_ready(self):
+        server.PROVIDER, server.GAMES = self.ai, {}
+        self.addCleanup(setattr, server, "PROVIDER", None)
+        from http.server import ThreadingHTTPServer
+        import threading
+        srv = ThreadingHTTPServer(("127.0.0.1", 0), server.Handler)
+        threading.Thread(target=srv.serve_forever, args=(0.02,), daemon=True).start()
+        self.addCleanup(srv.server_close)
+        self.addCleanup(srv.shutdown)
+        base = f"http://127.0.0.1:{srv.server_address[1]}"
+        with urllib.request.urlopen(base + "/ai/local", timeout=5) as resp:
+            self.assertEqual(json.loads(resp.read()), {"using": True, "state": "ready", "model": DEFAULT_MODEL})
+        with urllib.request.urlopen(base + "/bp/local", timeout=5) as resp:
+            self.assertEqual(resp.read().decode().split("<t>"), ["local", "1", "ready", DEFAULT_MODEL])
+
+
+if __name__ == "__main__":
+    unittest.main()

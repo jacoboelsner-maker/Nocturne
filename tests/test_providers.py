@@ -58,10 +58,62 @@ class FakeService(BaseHTTPRequestHandler):
     A step is ("ok", [pieces]) or (status, body_dict, headers_dict)."""
     script, seen, gate = [("ok", LINE)], [], None
     protocol_version = "HTTP/1.0"
+    # The same stand-in also answers as Ollama (the free AI on the player's PC): what it has
+    # downloaded, what it has loaded (name -> memory size), and every question about either.
+    pulled, loaded, asked = ["gemma4:12b"], {"gemma4:12b": 8192}, []
+
+    def do_GET(self):
+        cls = type(self)
+        cls.asked.append(self.path)
+        if self.path == "/api/ps":
+            data = {"models": [{"name": n, "model": n, "context_length": c} for n, c in cls.loaded.items()]}
+        elif self.path == "/api/tags":
+            data = {"models": [{"name": n, "model": n} for n in cls.pulled]}
+        else:
+            self.send_response(404)
+            self.end_headers()
+            return
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.end_headers()
+        self.wfile.write(json.dumps(data).encode())
+
+    def ollama(self, body, step):
+        """Ollama's own chat format: one JSON object per line. A step may also be
+        ("think", [pieces]): a model that only thinks, as gemma4 did on the PC."""
+        cls = type(self)
+        if step[0] not in ("ok", "think"):
+            return self.answer(step)
+        self.send_response(200)
+        self.send_header("Content-Type", "application/x-ndjson")
+        self.end_headers()
+        done = {"model": body["model"], "message": {"role": "assistant", "content": ""}, "done": True,
+                "done_reason": "stop", "prompt_eval_count": 3100, "eval_count": 12, "load_duration": 5_000_000}
+        cls.loaded[body["model"]] = body.get("options", {}).get("num_ctx", 4096)      # a call loads the model
+        if body.get("stream") is False:
+            return self.wfile.write(json.dumps({**done, "message": {"role": "assistant", "content": "ready"}}).encode())
+        key = "thinking" if step[0] == "think" or body.get("think") is True else "content"
+        for i, piece in enumerate(step[1]):
+            self.wfile.write((json.dumps({"model": body["model"], "message": {"role": "assistant", key: piece}, "done": False}) + "\n").encode())
+            self.wfile.flush()
+            if i == 0 and cls.gate:
+                cls.gate.wait(5)
+        for extra in step[2:]:
+            self.wfile.write((json.dumps(extra) + "\n").encode())
+            if "error" in extra:
+                return
+        self.wfile.write((json.dumps(done) + "\n").encode())
 
     def do_POST(self):
         cls = type(self)
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        if self.path == "/api/chat":
+            cls.seen.append({"path": self.path, "body": body, "headers": {k.lower(): v for k, v in self.headers.items()}})
+            step = cls.script[min(len(cls.seen) - 1, len(cls.script) - 1)]
+            try:
+                return self.ollama(body, step)
+            except (BrokenPipeError, ConnectionResetError):
+                return
         cls.seen.append({"path": self.path, "body": body, "headers": {k.lower(): v for k, v in self.headers.items()}})
         step = cls.script[min(len(cls.seen) - 1, len(cls.script) - 1)]
         try:
@@ -125,7 +177,8 @@ class FakeClaude(FakeService):
 
 class Served(unittest.TestCase):
     def serve(self, handler=FakeService, script=None, gate=None):
-        cls = type("Scripted", (handler,), {"script": script or [("ok", LINE)], "seen": [], "gate": gate})
+        cls = type("Scripted", (handler,), {"script": script or [("ok", LINE)], "seen": [], "gate": gate, "asked": [],
+                                            "pulled": ["gemma4:12b"], "loaded": {"gemma4:12b": 8192}})
         srv = ThreadingHTTPServer(("127.0.0.1", 0), cls)
         threading.Thread(target=srv.serve_forever, args=(0.02,), daemon=True).start()
         self.addCleanup(srv.server_close)
@@ -301,8 +354,8 @@ class OpenAIAndGrok(Served):
         self.assertEqual(self.kind(p), "no_key")
         self.assertEqual(fake.seen, [])
 
-    def test_the_local_route_reports_the_same_kinds(self):
-        self.assertEqual(self.kind(make("local", base_url="http://127.0.0.1:9/v1", timeout=REFUSED_TIMEOUT)), "offline")
+    def test_the_llama_cpp_route_reports_the_same_kinds(self):
+        self.assertEqual(self.kind(make("llamacpp", base_url="http://127.0.0.1:9/v1", timeout=REFUSED_TIMEOUT)), "offline")
 
 
 def claude_error(type_, message="no", details=None):
@@ -561,17 +614,21 @@ class Settings(Served):
         def factory(name, **kw):
             if name == "claude":
                 return make(name, base_url=url, max_retries=0, **kw)
+            if name == "local":             # Ollama's own address has no /v1
+                return make(name, base_url=url, **kw)
             return make(name, base_url=url + "/v1", **kw) if name != "mock" else make(name)
         return factory
 
     def test_first_launch_with_nothing_set_up(self):
-        ai = self.ai(lambda name, **kw: make(name, base_url="http://127.0.0.1:9/v1", timeout=REFUSED_TIMEOUT, **kw))
+        ai = self.ai(lambda name, **kw: make(name, base_url="http://127.0.0.1:9", timeout=REFUSED_TIMEOUT, **kw))
         self.assertFalse(ai.ready)                              # so the key prompt is shown
         self.assertEqual((ai.options()["service"], ai.options()["using"]), (None, "local"))
         r = Engine(ai).say("lucia", "Good evening.")            # no key and no AI on this PC
         self.assertTrue(r["void"])
-        problem = r["events"][1]
-        self.assertEqual((problem["kind"], problem["action"]), ("no_key", "settings"))
+        problem = r["events"][1]                                # the card names what is missing: Ollama
+        self.assertEqual((problem["kind"], problem["action"]), ("local_off", "settings"))
+        self.assertIn("Ollama", problem["message"])
+        self.assertIn("key in Settings", problem["message"])
 
     def test_with_no_key_the_game_falls_back_to_the_ai_on_this_pc(self):
         url, fake = self.serve()
@@ -579,14 +636,14 @@ class Settings(Served):
         r = Engine(ai).say("lucia", "What did you drink tonight?")
         self.assertEqual(r["spoken"], "Campari soda at dinner.")
         self.assertNotIn("authorization", fake.seen[0]["headers"])      # the on-device route, no key
-        self.assertTrue(fake.seen[0]["body"]["cache_prompt"])
+        self.assertEqual((fake.seen[0]["path"], fake.seen[0]["body"]["model"]), ("/api/chat", "gemma4:12b"))
         ai.save("openai", KEY)                                  # a key, once saved, takes over
         Engine(ai).say("lucia", "What did you drink tonight?")
         self.assertEqual(fake.seen[-1]["body"]["model"], "gpt-6-luna")
         ai.forget("openai")                                     # and removing it falls back again
         self.assertEqual(ai.using, "local")
         Engine(ai).say("lucia", "What did you drink tonight?")
-        self.assertTrue(fake.seen[-1]["body"]["cache_prompt"])
+        self.assertEqual(fake.seen[-1]["path"], "/api/chat")
 
     def test_test_then_save_then_play(self):
         url, fake = self.serve()
@@ -707,7 +764,7 @@ class SettingsOverTheGameServer(Served):
         fake_url, self.fake = self.serve()
 
         def factory(name, **kw):
-            return make(name, base_url=fake_url + "/v1", **kw)
+            return make(name, base_url=fake_url + ("" if name == "local" else "/v1"), **kw)
         server.PROVIDER = PlayerAI(store=self.store, settings_path=Path(d.name) / "s.json", factory=factory)
         server.GAMES = {}
         self.url, _ = self.serve(server.Handler)

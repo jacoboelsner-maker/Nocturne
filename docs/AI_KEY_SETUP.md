@@ -1,6 +1,6 @@
 # AI key setup: the first-launch prompt and the Settings screen
 
-Decision D13 (Jacob, 2026-12-19): the suspects speak through an AI service the player already pays for. The player pastes their own key for Claude, OpenAI, Grok or Gemini, once, before the first game or later in Settings. Nocturne runs no server and pays for nothing. With no key at all the game still starts and uses the AI on the player's own PC, if there is one (section 2, "Playing without a key").
+Decision D13 (Jacob, 2026-12-19): the suspects speak through an AI service the player already pays for. The player pastes their own key for Claude, OpenAI, Grok or Gemini, once, before the first game or later in Settings. Nocturne runs no server and pays for nothing. With no key at all the game still plays, on the free AI on the player's own PC (Ollama, decision D35; section 2, "Playing without a key").
 
 This page is the spec for those two screens, the words on them, where the key is kept, and what a play-through costs the player. The logic behind the screens is built and tested (`tools/suspect_brain/player_ai.py`, `providers/`, `keystore.py`). The screens themselves are Unreal work for M4 and are not built.
 
@@ -29,11 +29,19 @@ Ivory card on the dark title background, the UI grotesque, one red accent on the
 
 ### Playing without a key
 
-The game works with nothing typed in. If no key is saved, whether the player pressed "Play without a key" or simply never opened Settings, the suspects are voiced by the AI on the player's own PC (the on-device route, D16). No prompt blocks New Game.
+The game works with nothing typed in. If no key is saved, whether the player pressed "Play without a key" or simply never opened Settings, the suspects are voiced by a free AI on the player's own PC (D35). No prompt blocks New Game, no account is needed and nothing is paid.
 
-What that needs, plainly: **an on-device AI has to be there, and none ships with the game yet.** Bundling one is M4 work that is not done, and D16 estimated it needs an NVIDIA RTX card with roughly 12 GB. Until it exists, a player with no key gets the "No AI key yet" card the first time they speak to a suspect, with a button to Settings. Once it exists, the same player just plays, and the card only appears on PCs that cannot run it.
+What that needs, plainly:
 
-- A saved key always takes over from the on-device AI. Removing the key goes back to it.
+- **Ollama** (a free program that runs AI models on a PC) installed and running, and **the model downloaded once**: `ollama pull gemma4:12b`, about 8 GB. Nocturne does not install either yet; how a player gets them (a button in Settings, or shipped beside the game) is not decided.
+- **A graphics card with room for it beside the game.** The model is about 8 GB in memory, so about 12 GB of video memory is the working guess. Not measured yet.
+- **A minute or two the first time.** The model loads when the game's helper starts, not at the first question, and stays loaded for 30 minutes after each answer. A question asked before it is ready is handed back with "The suspects are getting ready" and can be asked again.
+
+When any of that is missing the player gets one of four cards in section 4 that says which, and each also offers "add a key in Settings". Settings can show the state at any time: `GET /ai/local` (section 7).
+
+**Not yet proven:** how well this model acts, lies and holds its secrets. The route was built against a stand-in that speaks Ollama's format; the guard, the notebook and the crack rules are the same on every route and are tested, and a locked secret is not in the prompt on any route. The interrogation suite on the real model (`python -m tests.interrogation.run --provider local`) is the PC's job.
+
+- A saved key always takes over from the AI on this PC. Removing the key goes back to it, and the model starts loading again at once.
 - If the Gemini free allowance holds up in testing, "Play without a key" should say underneath: "Or play free with a Gemini key."
 
 ### What "Test connection" shows
@@ -64,7 +72,7 @@ The game asks the service for one word with the typed key, without saving it. It
 
 ## 4. When the service fails
 
-Every failure becomes one of twelve cards. "[service]" is the chosen service's name.
+Every failure becomes one of sixteen cards. The four that begin "The free AI" or "The suspects are getting ready" belong to the AI on this PC. "[service]" is the chosen service's name.
 
 | Title | Sentence | Button | Does the suspect still answer? |
 |---|---|---|---|
@@ -75,6 +83,10 @@ Every failure becomes one of twelve cards. "[service]" is the chosen service's n
 | This key cannot be used here | [service] will not let this key use the chosen model. Try the other model, or check the account. | Open Settings | No. The turn is taken back. |
 | That AI model is not available | [service] no longer offers the chosen model to this key. Pick another model in Settings. | Open Settings | No. The turn is taken back. |
 | No connection | Nocturne could not reach [service]. Check the internet connection and try again. | Try again | No. The turn is taken back. |
+| The free AI is not running | The free AI on this PC (Ollama) is not running. Start Ollama and ask again, or add a key in Settings. | Open Settings | No. The turn is taken back. |
+| The free AI is not downloaded yet | The suspects' model is not downloaded yet. In a terminal run: ollama pull gemma4:12b. Or add a key in Settings. | Open Settings | No. The turn is taken back. |
+| This PC cannot run the free AI | The free AI needs more graphics memory than this PC has to spare. Add your own key in Settings to play. | Open Settings | No. The turn is taken back. |
+| The suspects are getting ready | The AI on this PC is still loading. The first time takes a minute or two. Ask again shortly. | Try again | No. The turn is taken back. |
 | One moment | [service] is asking us to slow down. Wait a few seconds and ask again. | Try again | Yes. The suspect stalls with a written line. |
 | The AI service is busy | [service] is having trouble right now. Ask again in a moment. | Try again | Yes. The suspect stalls with a written line. |
 | No answer in time | [service] took too long to answer. Ask again. | Try again | Yes. The suspect stalls with a written line. |
@@ -163,7 +175,8 @@ The Unreal screens call the local helper (`python -m tools.suspect_brain.server`
 | `GET /ai` | Everything the panel shows: services, models, costs, free allowances, which has a key (last four characters only), `ready` and `using`. `ready: false` means show the first-launch panel once. `using` is what will answer right now: a service, or `local` when there is no key. |
 | `POST /ai/test` `{service, key, model}` | Try a typed key without saving. Without `key`, tries the saved one. |
 | `POST /ai/save` `{service, key, model}` | Save the key and make the service active. |
-| `POST /ai/select` `{service, model}` | Change service or model. `"local"` is the on-device fallback. |
+| `POST /ai/select` `{service, model}` | Change service or model. `"local"` is the free AI on this PC. |
+| `GET /ai/local` | The free AI on this PC: `{using, state, model}`. `using` is true when it is what will answer. `state` is `ready`, `loading`, `asleep` (there, not loaded; it loads when needed), `no_model` (Ollama has no model yet), `off` (Ollama is not running), `too_small` or `busy`. For Blueprints, `GET /bp/local` gives the same as one line: `local<t>1<t>ready<t>gemma4:12b`. |
 | `POST /ai/forget` `{service}` | Remove a saved key. |
 | `POST /turn` | Unchanged. A failure arrives as a `problem` event: `{kind, title, message, action}`. |
 
