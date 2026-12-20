@@ -8,8 +8,7 @@
   ],
   "rules": {
     "close_on": [
-      "evidence",
-      "bluff"
+      "evidence"
     ],
     "crack_push_s": 1.5,
     "creep_max": 0.6,
@@ -28,7 +27,7 @@
       "shot": "Two",
       "then": "OTS"
     },
-    "evidence_min_hold_s": 0.8,
+    "evidence_hold_s": 0.8,
     "evidence_rack_s": 0.6,
     "evidence_shot": "OTS",
     "focus_tracks_eyes": true,

@@ -191,21 +191,34 @@ def test_grammar_rules():
     cmds, _ = _turn({'beat': 'talk', 'register': 'caught', 'pause_ms': 900}, 75)
     assert max(c.get('to', 0) for c in cmds) <= director.RULES['creep_max'] and all(c.get('seconds', 9) >= 4.0 for c in cmds if c['do'] == 'push')
     # an admission: close, the 1.5 s push STYLE.md asks for, a hold, and a slow release after the last word
+    # (in play every admission is won with evidence, so the evidence shot comes first and the rest lands on the first word)
     for layer in ('L1', 'N2', 'E1', 'L3'):
-        cmds, st = _turn({'beat': 'crack', 'layer': layer, 'pause_ms': 900})
-        assert cmds[0]['shot'] == 'Close' and cmds[1] == {'at': 'beat', 'do': 'push', 'to': 1.0, 'seconds': 1.5}
-        assert cmds[2]['do'] == 'hold' and cmds[-1]['at'] == 'done' and cmds[-1]['seconds'] == 3.0
-        assert not any(c.get('shot') == 'Hands' for c in cmds)
+        cmds, st = _turn({'beat': 'crack', 'layer': layer, 'presented': ['C09'], 'pause_ms': 900})
+        assert [c['do'] for c in cmds] == ['rack', 'rack', 'cut', 'push', 'hold', 'push'], cmds
+        assert cmds[0]['focus'] == 'evidence' and cmds[1]['focus'] == 'eyes'
+        assert cmds[2]['shot'] == 'Close' and cmds[2]['at'] == 'speech'
+        assert cmds[3] == {'at': 'speech', 'do': 'push', 'to': 1.0, 'seconds': 1.5}
+        assert cmds[-1] == {'at': 'done', 'after_s': 1.0, 'do': 'push', 'to': director.RULES['creep_max'], 'seconds': 3.0}
+        assert not any(c.get('shot') == 'Hands' for c in cmds) and st['shot'] == 'Close'
     # the three admissions that are an action of the hand: the insert once the words are out, then back
     for layer in ('L2', 'N4', 'E4'):
-        cmds, _ = _turn({'beat': 'crack', 'layer': layer})
+        cmds, _ = _turn({'beat': 'crack', 'layer': layer, 'presented': ['C13']})
         i = [k for k, c in enumerate(cmds) if c.get('shot') == 'Hands']
         assert len(i) == 1 and cmds[i[0]]['at'] == 'done' and cmds[i[0] + 1]['shot'] == 'Close' and cmds[i[0] + 1]['after_s'] == 2.0
+        assert cmds[-1]['after_s'] == 3.0
     # evidence: the thing sharp first, then the focus goes to the eyes
-    cmds, _ = _turn({'beat': 'evidence', 'presented': ['C09'], 'pause_ms': 0}, 20)
-    assert cmds[0]['focus'] == 'evidence' and cmds[0]['item'] == 'C09'
-    assert cmds[1]['do'] == 'rack' and cmds[1]['focus'] == 'eyes' and cmds[1]['after_s'] >= 0.8
+    cmds, st = _turn({'beat': 'evidence', 'presented': ['C09'], 'pause_ms': 0}, 20)
+    assert cmds[0] == {'at': 'beat', 'do': 'rack', 'focus': 'evidence', 'seconds': 0.3, 'item': 'C09'}        # already on OTS: no cut
+    assert cmds[1] == {'at': 'beat', 'after_s': 0.8, 'do': 'rack', 'focus': 'eyes', 'seconds': 0.6}
     assert cmds[2]['shot'] == 'Close' and cmds[2]['at'] == 'speech'
+    # from Close, part-way in: out to the evidence shot and back to the same point of the creep
+    director.turn(st, {'beat': 'talk'}, 55)
+    at = st['creep']
+    cmds = director.turn(st, {'beat': 'evidence', 'presented': ['C12']}, 55)
+    assert cmds[0]['do'] == 'cut' and cmds[0]['shot'] == 'OTS' and cmds[0]['focus'] == 'evidence'
+    assert cmds[2] == {'at': 'speech', 'do': 'cut', 'shot': 'Close', 'focus': 'eyes', 'push_at': at} and at > 0
+    # a bluff gets nothing: the engine calls it a bluff only when the words match a real clue
+    assert _turn({'beat': 'bluff', 'unbacked': ['C06']}, 0)[0] == []
     # leaving and coming back starts clean
     director.end(st)
     assert st['shot'] is None and director.begin(st)[0]['shot'] == 'Two' and st['creep'] == 0.0
@@ -215,7 +228,7 @@ def test_commands_come_in_an_order_that_can_be_played():
     order = {'beat': 0, 'speech': 1, 'done': 2}
     st = director.new_state()
     director.begin(st)
-    script = [({'beat': 'talk'}, 0), ({'beat': 'bluff'}, 10), ({'beat': 'talk'}, 40), ({'beat': 'evidence', 'presented': ['C12']}, 50),
+    script = [({'beat': 'talk'}, 0), ({'beat': 'evidence', 'presented': ['C01']}, 0), ({'beat': 'bluff'}, 10), ({'beat': 'talk'}, 40), ({'beat': 'evidence', 'presented': ['C12']}, 50),
               ({'beat': 'crack', 'layer': 'E4', 'presented': ['C12'], 'pause_ms': 2500}, 60), ({'beat': 'talk'}, 85), ({'beat': 'talk'}, 20),
               ({'beat': 'crack', 'layer': 'L2', 'pause_ms': 1800}, 20), ({'beat': 'talk'}, 0)]
     for beat, pressure in script:
@@ -237,15 +250,18 @@ def test_the_camera_cannot_be_used_as_a_lie_detector():
     """Same pressure, same kind of question: the camera does the same whether or not the question
     touched a standing lie, whatever register and gesture the engine chose."""
     for pressure in (0, 25, 40, 70, 95):
-        for kind in ('talk', 'bluff'):
-            plain = _turn({'beat': kind, 'register': 'calm', 'gesture': 'still', 'tell': False, 'pause_ms': 0}, pressure)[0]
-            for gesture in ('reach_lighter', 'touch_earring', 'rub_fingertips', 'hold_smile'):
-                sore = _turn({'beat': kind, 'register': 'evasive', 'gesture': gesture, 'tell': True, 'pause_ms': 700}, pressure)[0]
+        for kind, shown in (('talk', []), ('bluff', []), ('evidence', ['C09'])):
+            plain = _turn({'beat': kind, 'presented': shown, 'register': 'calm', 'gesture': 'still', 'tell': False, 'pause_ms': 0}, pressure)[0]
+            for gesture, pause in (('reach_lighter', 700), ('touch_earring', 350), ('rub_fingertips', 2500), ('hold_smile', 5000)):
+                sore = _turn({'beat': kind, 'presented': shown, 'register': 'evasive', 'gesture': gesture, 'tell': True, 'pause_ms': pause}, pressure)[0]
                 assert sore == plain, 'the camera reacts to a tell at pressure %d: %s' % (pressure, sore)
+            # and a bluff is not told apart from plain talk
+            assert kind == 'evidence' or plain == _turn({'beat': 'talk'}, pressure)[0]
     src = open(os.path.join(ROOT, 'tools', 'camera', 'director.py'), encoding='utf-8').read()
     body = src[src.index('def turn('):src.index('def write_grammar')]
-    for field in ('"tell"', '"register"', '"gesture"', '"emotion"'):
-        assert field not in body, 'director.turn reads ' + field
+    import re
+    for field in ('tell', 'register', 'gesture', 'emotion', 'pause_ms', 'premise', 'unbacked'):
+        assert not re.search(r'''["']%s["']''' % field, body), 'director.turn reads ' + field
 
 
 def test_with_the_real_engine_a_sore_question_and_a_plain_one_look_the_same():
@@ -256,18 +272,19 @@ def test_with_the_real_engine_a_sore_question_and_a_plain_one_look_the_same():
             'enzo': ('What happened at a quarter to eleven, in the blackout?', 'Tell me about Milan.')}
     seen_tell = 0
     for suspect, (sore, plain) in asks.items():
-        got = []
+        got, after = [], []
         for text in (sore, plain):
             e = Engine(MockProvider())
             events = list(e.turn(suspect, text))
             beat = [ev for ev in events if ev['type'] == 'beat'][0]
             for k in ('beat', 'layer', 'presented', 'pause_ms', 'tell', 'register'):
                 assert k in beat, 'the engine no longer emits ' + k
-            assert 'pressure' in [ev for ev in events if ev['type'] == 'done'][0]
+            after.append([ev for ev in events if ev['type'] == 'done'][0]['pressure'])
             seen_tell += 1 if beat['tell'] else 0
             got.append((beat['tell'], _turn(beat, 0)[0]))
         assert got[0][0] and not got[1][0], '%s: the test questions no longer split into sore and plain' % suspect
         assert got[0][1] == got[1][1] == [], suspect
+        assert after[0] == after[1], '%s: pressure now follows a sore question, so the slow push would too' % suspect
     assert seen_tell == 3
 
 

@@ -76,12 +76,13 @@ his wide.
 
 ### 2.2 The grammar: which shot, when
 
-The suspect engine opens each answer with a "beat" event. The camera reads four things from it:
+The suspect engine opens each answer with a "beat" event. The camera reads three things from it:
 what kind of turn it is (`talk`, `evidence`, `bluff`, or `crack`, an admission), which admission if
-any, what evidence was presented, and the pause before the first word. It also reads the suspect's
-pressure, 0 to 100, from the end of the previous answer.
+any, and what evidence was presented. It also reads the suspect's pressure, 0 to 100, from the end of
+the previous answer. In the engine, pressure moves only with what the player does (an admission won,
+evidence shown, a failed bluff, an accusation), never because a question touched a lie.
 
-**It does not read the register, the gesture or `tell`.** The engine marks a question that touched
+**It does not read the register, the gesture, the pause or `tell`.** The engine marks a question that touched
 a standing lie with `tell` and a shift to the `evasive` register. If the camera reacted to either,
 a cut or a held frame would say "that question mattered", and late in the game the only suspect
 with lies still standing is the killer. So a sore question and a plain one get exactly the same
@@ -90,12 +91,12 @@ camera (two tests check this, one with the real engine). The player catches a te
 | What happened | What the camera does | Why |
 |---|---|---|
 | The player walks up and starts | Cut to `Two`, hold 2.5 s, blend to `OTS` over 1.2 s | Establish, then get to work |
-| Talk, pressure under 30 | Stay on `OTS`. No move | Nothing is pressing |
-| Pressure 30 or more | Cut to `Close` at the start of the answer. As pressure rises to 80, creep toward `Push` over 4 s, never more than 60 per cent of the way | The slow push-in. Slow enough not to read as a move |
-| The player presents evidence | Cut to `OTS` with the item held in the foreground and **the focus on the item**. After at least 0.8 s, rack focus to the eyes over 0.6 s. At the first word, cut to `Close` | The player sees what they showed, then sees it land |
-| The player bluffs (names something they do not hold) | The answer is taken in `Close` | The player made a move; the camera answers the player, not the suspect |
-| An admission (any suspect, any layer) | Cut to `Close` on the beat, push all the way to `Push` in 1.5 s, hold. One second after the answer ends, ease back over 3 s | STYLE.md: caught in a lie, push in slowly over 1.5 s |
-| Lucia hands over the letter (L2), Nico shows his cufflinks (N4), Enzo puts out his cigarette (E4) | As any admission, and when the words are out, cut to `Hands` for 2 s, then back to `Close` | One admission each is an action of the hand |
+| Talk or a bluff, pressure under 30 | `OTS`, no move. If the last answer was taken in `Close`, cut back to `OTS` at the start of this one | Nothing is pressing |
+| Pressure 30 or more | `Close`, cutting to it at the start of the answer if need be. From 30 to 80 the camera creeps toward `Push` over 4 s, never more than 60 per cent of the way, and creeps back out if pressure falls. Changes under 8 per cent of the way are skipped | The slow push-in. Slow enough not to read as a move |
+| The player presents evidence they hold | `OTS` with the item held in the foreground and **the focus on the item** (a cut if the shot was `Close`, a 0.3 s rack if it was already `OTS`). After 0.8 s, rack focus to the eyes over 0.6 s. At the first word, cut to `Close`, at the same point of the creep as before | The player sees what they showed, then sees it land |
+| The player bluffs (names something they do not hold) | Nothing: the same camera as plain talk | The engine only counts it a bluff when the words match a real clue, so any reaction would confirm a guess |
+| An admission (any suspect, any layer) | Every admission is won with evidence, so the evidence shot comes first. Then, at the first word: `Close`, a push all the way to `Push` in 1.5 s, hold. One second after the answer ends, ease back over 3 s to 60 per cent of the way and stay in `Close` | STYLE.md: caught in a lie, push in slowly over 1.5 s |
+| Lucia hands over the letter (L2), Nico shows his cufflinks (N4), Enzo puts out his cigarette (E4) | As any admission, and when the words are out, cut to `Hands` for 2 s, then back to `Close`; the ease back starts a second after that | One admission each is an action of the hand |
 | The player leaves | Cut to `Two` for 0.6 s, blend back to the player's own eyes over 0.6 s | |
 
 Rules that hold throughout:
@@ -113,8 +114,12 @@ Rules that hold throughout:
 
 ### 2.3 Wiring it up (owed, gameplay)
 
-`director.turn(state, beat, pressure)` returns a list of commands (`cut`, `blend`, `push`, `rack`,
-`hold`), each with when it happens (`beat`, `speech`, `done`) and sometimes a delay after that. Two ways to use it:
+`director.begin`, `director.turn(state, beat, pressure)` and `director.end` return lists of commands
+(`cut`, `blend`, `push`, `rack`, `hold`, `blend_to_player`), each with when it happens (`start`, `beat`,
+`speech`, `done`, `leave`) and sometimes a delay after that. Whoever plays them keeps two rules: a
+`speech` command waits until the `beat` commands before it have finished (an answer can start with no
+pause, and the 0.8 s on the evidence must still be held), and a `done` event marked void, where the AI
+service never answered, drops what is pending and restores the state. Two ways to use it:
 
 1. The suspect engine's server calls it and adds a `camera` event to each turn's stream. One line
    in `tools/suspect_brain/server.py`; not done here because that file belongs to the engine's thread.
