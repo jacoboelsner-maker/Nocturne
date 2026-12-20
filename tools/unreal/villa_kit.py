@@ -274,17 +274,20 @@ def lamp(label, x, y, z, cd, radius, kelvin, src, shadows, folder, scale=1.0):
     return l
 
 
-def exposure_volume(label, x0, y0, z0, x1, y1, z1, bias, priority, folder):
-    # a bounded volume that locks exposure inside one room (STYLE.md: no exposure pumping)
+def exposure_volume(label, x0, y0, z0, x1, y1, z1, bias, priority, folder, blend=120.0, grade=None):
+    # A bounded volume that locks exposure inside one room (STYLE.md: no exposure pumping). grade is an
+    # optional dict of post-process settings (e.g. vignette_intensity); each gets its override flag set.
     v = eas.spawn_actor_from_class(unreal.PostProcessVolume, unreal.Vector((x0 + x1) / 2.0, (y0 + y1) / 2.0, (z0 + z1) / 2.0))
     v.set_actor_label(label)
     v.set_folder_path(folder)
     v.set_actor_scale3d(unreal.Vector((x1 - x0) / 200.0, (y1 - y0) / 200.0, (z1 - z0) / 200.0))
-    setp(v, unbound=False, blend_radius=120.0, priority=priority)
+    setp(v, unbound=False, blend_radius=blend, priority=priority)
     s = v.settings
     setp(s, override_auto_exposure_method=True, auto_exposure_method=unreal.AutoExposureMethod.AEM_MANUAL,
          override_auto_exposure_bias=True, auto_exposure_bias=bias,
          override_auto_exposure_apply_physical_camera_exposure=True, auto_exposure_apply_physical_camera_exposure=False)
+    for k, val in (grade or {}).items():
+        setp(s, **{'override_' + k: True, k: val})
     setp(v, settings=s)
     return v
 
