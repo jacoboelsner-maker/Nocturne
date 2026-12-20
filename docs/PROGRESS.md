@@ -749,3 +749,8 @@ Jacob's first hand test: the game should default to a headset and speech. The sp
 - The night's data lists the three new glow lights; no curve changed. `tests/rooms/test_exposure.py` (in the unit run) holds the walls, the faces and their ratio, and fails on the old lamps.
 - **Not proven:** nothing has been seen in Unreal. Lumen's bounce, the spots' edges, and whether the corners now read too dark are for the PC's screenshots (`docs/LIGHTING.md`, "The shaded lamps", with what to turn for each).
 
+## 2026-12-20 — Cloud thread: no flat else/elif chains in the graphs (after the PC's write of the accusation graph)
+- The PC found the editor refuses `graphs/wbp_accusation.dsl`: "Lay it down" (`BtnLay`) was written as a flat `(if .. (elif ..) (elif ..) (else ..))` and the graph language wants each `else`/`elif` to be the last thing in its branch (`[else-not-last]`). Nested here as one two-way choice inside the next; same behaviour. This file is written by hand, not by `layout.py`.
+- `tools/unreal/bp_suspect_live.dsl` had the same flat chain on main; the PC's nested version is taken from its branch unchanged.
+- `tests/test_ui_data.py`: every graph file is read and an `else` or `elif` that is not last in its branch fails the run (it fails on both old files).
+- The PC nested `BtnLay` itself on its branch; if the two versions clash on merge, either is right (keep the PC's, it has compiled).
