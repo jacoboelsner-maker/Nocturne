@@ -90,7 +90,12 @@ GESTURE = {
     "bite_nail":        [("gazePitch", -6, 0.0, 0.15, 0.50, 0.20)],
 }
 # Gestures with nothing for the face to do: hands and props only.
-BODY_ONLY = {"turn_glass", "lower_hand", "hands_on_knees", "turn_lighter", "light_cigarette", "tap_ash", "open_hand"}
+# The camera work (PR 20) has the suspects standing, so three body gestures were renamed in voice.py:
+# turn_glass -> smooth_gown, hands_on_knees -> hands_still, half_rise -> step_forward. The old names stay
+# so nothing that still sends them goes without a face.
+BODY_ONLY = {"turn_glass", "smooth_gown", "lower_hand", "hands_on_knees", "hands_still", "turn_lighter", "light_cigarette",
+             "tap_ash", "open_hand"}
+GESTURE["step_forward"] = GESTURE["half_rise"]
 
 # The jolt of being caught: over in half a second, and the same in every face. How much
 # shows is the suspect's `leak` (casting.py): Nico cannot hide it, Enzo's is the size of a breath.
