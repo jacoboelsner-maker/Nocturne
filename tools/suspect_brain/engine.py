@@ -195,7 +195,9 @@ class Engine:
         nothing else happens. No model, no notebook, no pressure, no minutes of the night, and
         nothing in the transcript. The line is picked in turn, never by what was asked."""
         st = self.state.suspects[suspect]
-        if reason == "silence":
+        if reason == "breath":                  # too short a silence to remark on
+            said = ""
+        elif reason == "silence":
             st.quiet_n += 1
             said = speech.line(suspect, reason, st.quiet_n - 1) if st.quiet_n <= speech.SILENCE_LINES else ""
         else:
@@ -203,7 +205,7 @@ class Engine:
             said = speech.line(suspect, reason, st.again_i - 1)
         register = voice.state_for(st.composure, {})
         v = voice.VOICES[suspect]["states"][register]
-        emotion = v["emotion"] if reason == "silence" else "puzzled"
+        emotion = v["emotion"] if reason in ("silence", "breath") else "puzzled"
         yield {"type": "beat", "beat": "unheard", "layer": None, "register": register, "emotion": emotion,
                "gesture": v["gestures"][0], "pause_ms": 0, "tell": False, "premise": None,
                "presented": [], "unbacked": [], "unheard": reason}
@@ -222,8 +224,7 @@ class Engine:
         heard = speech.read(heard)              # None: the line was typed, and nothing below applies
         if heard:
             if not text and heard["silence_ms"] is not None:
-                if heard["silence_ms"] >= speech.SILENCE_MS:
-                    yield from self._from_the_page(suspect, "silence", t0)
+                yield from self._from_the_page(suspect, "silence" if heard["silence_ms"] >= speech.SILENCE_MS else "breath", t0)
                 return
             text = speech.repair(text)
         beat = self.resolve(suspect, text, present)
@@ -394,8 +395,6 @@ class Engine:
     def say(self, suspect: str, text: str, present=(), heard=None) -> dict:
         """Run a whole turn and collect it. For tests, the CLI and QA."""
         events = list(self.turn(suspect, text, present, heard=heard))
-        if not events:                  # a breath of silence: nothing happened at all
-            return {"type": "done", "beat": "unheard", "spoken": "", "void": True, "events": [], "notebook": [], "reveals": []}
         done = events[-1]
         return {**done, "events": events,
                 "notebook": [e["id"] for e in events if e["type"] == "notebook"],
@@ -443,6 +442,7 @@ class Engine:
     def accuse(self, accused: str, text: str, attached=()) -> dict:
         """The player names the killer and says how, when and why. See accusation.py."""
         before = len(self.state.accusations)
+        self.pending_accusation = None          # whatever was being said aloud is over
         verdict = accusation.accuse(self.state, accused, text, attached, provider=self.judge or None)
         if len(self.state.accusations) != before:       # counted: the retry is spent, or the night is over
             self._changed()
@@ -457,6 +457,7 @@ class Engine:
             why      a name, but not yet the how, when and why
             confirm  the name and the words as heard, read back: "yes" makes it count
             dropped  the detective said "not yet"; nothing was said in front of anyone
+                     (the game sends "Not yet" itself when the player leaves the accusation)
             verdict  it was said: the fields of `accuse` follow
             refused  `accuse` would not take it (too short, the night is over): `why`
 
@@ -479,8 +480,8 @@ class Engine:
             if answer == "no":
                 self.pending_accusation = None
                 return {"step": "dropped", "say": speech.ui("accuse.spoken.dropped")}
-        answer = speech.yes_no(text) if pending else None
-        if answer == "no":
+        answer = speech.yes_no(text)
+        if answer == "no" and pending:
             self.pending_accusation = None
             return {"step": "dropped", "say": speech.ui("accuse.spoken.dropped")}
         pending = pending or {"accused": None, "text": "", "ready": False}
@@ -490,7 +491,8 @@ class Engine:
             pending.update(accused=None, ready=False)
         elif named:
             pending["accused"] = named[0]
-        pending["text"] = (pending["text"] + " " + text).strip()[-accusation.MAX_CHARS:]
+        if not (answer == "yes" and len(text.split()) <= 3):        # a bare "I do" is not part of the reasoning
+            pending["text"] = (pending["text"] + " " + text).strip()[-accusation.MAX_CHARS:]
         self.pending_accusation = pending
         if not pending["accused"]:
             pending["ready"] = False

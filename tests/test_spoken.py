@@ -157,7 +157,8 @@ class Silence(unittest.TestCase):
     def test_a_few_lines_then_the_suspect_waits_too(self):
         e = Engine(MockProvider())
         before = night(e)
-        self.assertEqual(e.say("nico", "", heard=aloud(silence_ms=2000))["events"], [])      # a breath
+        r = e.say("nico", "", heard=aloud(silence_ms=2000))          # a breath
+        self.assertEqual((r["spoken"], r["unheard"], r["void"]), ("", "breath", True))
         said = [e.say("nico", "", heard=aloud(silence_ms=9000))["spoken"] for _ in range(5)]
         self.assertEqual(said, spoken.SILENCE["nico"] + ["", ""])
         self.assertEqual(night(e), before)                       # no minutes of the night, nothing learned
@@ -338,7 +339,8 @@ class Accusation(unittest.TestCase):
         self.assertEqual(e.hear_accusation("yes", aloud())["step"], "who")
         self.assertEqual(e.hear_accusation("I do", aloud())["step"], "who")
         e.hear_accusation("I accuse Lucia", aloud())
-        self.assertEqual(e.hear_accusation("yes", aloud())["step"], "why")          # a name and no reasons: not ready
+        r = e.hear_accusation("yes", aloud())
+        self.assertEqual((r["step"], r["text"]), ("why", "I accuse Lucia."))        # a name and no reasons: not ready
         self.assertEqual(e.state.accusations, [])
 
     def test_the_second_time_says_it_is_the_last(self):
@@ -365,6 +367,23 @@ class Accusation(unittest.TestCase):
             self.assertTrue(strings["accuse.spoken." + key])
         for key in ("why", "confirm", "confirm_last"):
             self.assertIn("{name}", strings["accuse.spoken." + key])
+
+
+class WithTheVoice(unittest.TestCase):
+    def test_a_written_line_is_voiced_and_a_silence_that_says_nothing_still_ends(self):
+        from tools.suspect_voice import tts
+        from tools.suspect_voice.pipeline import VoicePipeline
+        from tools.suspect_brain.providers import make
+        p = VoicePipeline(Engine(make("mock")), tts.make("mock"))
+        events = list(p.turn("enzo", "mumble", heard=aloud(confidence=0.1)))
+        said = [e for e in events if e["type"] == "say"]
+        self.assertEqual(" ".join(e["text"] for e in said), spoken.SAY_AGAIN["enzo"][0])
+        self.assertTrue(all(e.get("audio") for e in said))
+        self.assertEqual(events[-1]["type"], "done")
+        events = list(p.turn("enzo", "", heard=aloud(silence_ms=1000)))
+        self.assertEqual(([e for e in events if e["type"] == "say"], events[-1]["type"]), ([], "done"))
+        events = list(p.turn("enzo", "tell me about Milan", heard=aloud(tone="shouting")))
+        self.assertTrue([e for e in events if e["type"] == "say"])
 
 
 class Doors(unittest.TestCase):
