@@ -33,7 +33,7 @@ KNOWN = {"bp_detective_ui.dsl": {"Notebook", "Request", "OpenKeyScreen", "GetCon
          "wbp_keysetup_ui.dsl": {"BtnClose"}, "wbp_title.dsl": {"Construct"}, "wbp_pause.dsl": set(),
          "wbp_ending.dsl": set(), "wbp_credits.dsl": set(), "wbp_accusation.dsl": set(), "wbp_settings.dsl": {"Construct", "Tick"}, "wbp_notebook_ui.dsl": {"BtnAccuse", "Toggle"}, "bp_gamemode_save.dsl": set(),
          # the detective's own voice: BP_Suspect's own members are the PC session's (bp_suspect.dsl, bp_suspect_live.dsl)
-         "wbp_miccheck.dsl": set(), "bp_suspect_ear.dsl": {"bInInterview", "ActiveWidget", "InterviewPC", "bBusy", "Ask", "EndInterview"}}
+         "wbp_miccheck.dsl": set(), "wbp_walk.dsl": {"Construct", "Tick"}, "bp_suspect_ear.dsl": {"bInInterview", "ActiveWidget", "InterviewPC", "bBusy", "Ask", "EndInterview"}}
 
 
 # The notebook's first widgets were made by the M4 version of create_notebook_widget.py (commit 8986845);
@@ -215,7 +215,8 @@ class Graphs(unittest.TestCase):
 
     def test_calls_into_other_blueprints_exist(self):
         data = layout.build()
-        det = (ROOT / "tools/unreal/bp_detective.dsl").read_text(encoding="utf-8") + (UI / "graphs/bp_detective_ui.dsl").read_text(encoding="utf-8")
+        det = "".join((ROOT / "tools/unreal" / f).read_text(encoding="utf-8") for f in
+                      ("bp_detective.dsl", "ui/graphs/bp_detective_ui.dsl", "first_night/bp_detective_walk.dsl"))
         det_has = set(re.findall(r"\(event `([\w|]+)`", det)) | set(data["blueprints"]["/Game/Nocturne/Blueprints/BP_Detective"]["variables"]) | {"Notebook"}
         for f in (UI / "graphs").glob("*.dsl"):
             for m in re.findall(r"`/Game/Nocturne/Blueprints/BP_Detective\.(\w+)`", f.read_text(encoding="utf-8")):
@@ -591,7 +592,7 @@ class DryRun(unittest.TestCase):
     def test_build_ui_builds_the_title_and_pause_screens(self):
         ed = Editor(existing={"/Game/Nocturne/UI/Fonts/" + f for f in layout.THEME["fonts"]})
         out = ed.run("build_ui.py")
-        self.assertEqual([s["asset"] for s in out["screens"]], ["WBP_Title", "WBP_Pause", "WBP_Ending", "WBP_Settings", "WBP_Credits", "WBP_MicCheck", "WBP_Accusation"])
+        self.assertEqual([s["asset"] for s in out["screens"]], ["WBP_Title", "WBP_Pause", "WBP_Ending", "WBP_Settings", "WBP_Credits", "WBP_MicCheck", "WBP_Walk", "WBP_Accusation"])
         made = [w.name for kids in ed.tree.values() for w in kids]
         for name, s in layout.build()["screens"].items():
             for node in walk(s["tree"]):
