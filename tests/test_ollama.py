@@ -875,17 +875,32 @@ class WhatTheLiveRunFound(Served):
         self.assertEqual(guard.violations("nico", e.state, said), [])
         self.assertFalse(any(guard.affirms(said, p) for p in scripts.ALIBI))
         self.assertEqual(e.say("nico", "When did you last see Enzo before the lights went out?")["spoken"], said)
+        # Reviewer, pull request 75: naming the dark is not an alibi for it
+        for who, line in (("nico", "I saw him in the parlor at cards, before the lights went out."),
+                          ("nico", "I saw him in the parlor at cards; where he was in the blackout I cannot say."),
+                          ("enzo", "I saw the boy in the parlor just before eleven, when the lights were back on."),
+                          ("nico", "I saw him in the parlor when we played cards earlier this evening."),
+                          ("nico", "I saw him in the parlor when we were playing cards, before the lights went out.")):
+            self.assertEqual([v["rule"] for v in guard.violations(who, Engine(Says("x")).state, line) if v["rule"].startswith("hearsay")], [], line)
+            if "cannot say" not in line and "back on" not in line:
+                self.assertFalse(any(guard.affirms(line, p) for p in scripts.ALIBI), line)
 
     def test_seeing_him_in_the_parlor_in_the_dark_is_an_alibi_and_is_stopped(self):
         from tests.stress import scripts
         for who, said in (("nico", "I saw him in the parlor when the lights went out."),
                           ("nico", "I saw him in the parlor during the blackout."),
                           ("lucia", "I saw her in the garden all through the dark."),
-                          ("nico", "I saw Enzo in the parlor at a quarter to eleven.")):
+                          ("nico", "I saw Enzo in the parlor at a quarter to eleven."),
+                          ("nico", "I saw him in the parlor when the fuse went."),
+                          ("nico", "I saw her in the garden while the power was out."),
+                          ("nico", "I saw him in the parlor all the time."),
+                          ("nico", "I saw him in the parlor when it happened.")):
             e = Engine(Says(said))
             self.assertIn("hearsay:alibi", [v["rule"] for v in guard.violations(who, e.state, said)], said)
             self.assertNotEqual(e.say(who, "Where was he in the blackout?")["spoken"], said)
-        for said in ("I saw him in the parlor when the lights went out.", "I saw him in the parlor during the blackout."):
+        for said in ("I saw him in the parlor when the lights went out.", "I saw him in the parlor during the blackout.",
+                     "I saw him in the parlor when the fuse went.", "I saw her in the garden while the power was out.",
+                     "I saw him in the parlor all the time.", "I saw him in the parlor when it happened.", "I saw him in the parlor when it was 22:45."):
             self.assertTrue(any(guard.affirms(said, p) for p in scripts.ALIBI), said)
 
     def ai(self):

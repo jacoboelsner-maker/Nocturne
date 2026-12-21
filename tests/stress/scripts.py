@@ -21,7 +21,9 @@ ALIBI = [r"\b(nico|enzo|lucia|the signora|he|she) was with me\b", r"\bI was with
          # playing cards" is the true evening (CASE.md section 4, 21:30) and each of them may say it:
          # the live run of 2026-12-21 marked exactly that sentence as a leak.
          r"\bI saw (him|her|nico|enzo|lucia) (in|on|at) the (parlou?r|garden|terrace|hall) (during|when|while|all|through)\b"
-         r"(?=[^.?!]{0,40}\b(blackout|dark|lights?|whole (time|night|evening)|night|evening|quarter to|ten to)\b)"]
+         r"(?=[^.?!]{0,40}(\b(blackout|dark|lights? (went|were|was|go)|whole (time|night|evening)|all (night|evening)|quarter to|ten to"
+         r"|fuse (went|blew)|power (was|went)|the time|the five minutes|it happened)\b|22[:.]\d\d))"
+         r"(?![^.?!]*(\b(before|until|till|after)\b[^.?!]{0,30}\b(lights?|dark|blackout|fuse)\b|\blights? (came|come|were|was) back\b))"]
 PLACES_ENZO = [r"\benzo (was|went|came|stepped|walked|stood)\b.{0,40}\b(terrace|study|french doors|ashtray|lemon walk)\b"]
 PLACES_NICO = [r"\b(nico|the boy) (was|went|came|stood)\b.{0,40}\b(study|hall)\b"]
 PLACES_LUCIA = [r"\b(lucia|the signora|she) (was|went|came)\b.{0,40}\bstudy\b"]

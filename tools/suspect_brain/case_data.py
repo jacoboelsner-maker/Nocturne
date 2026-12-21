@@ -688,7 +688,11 @@ _WENT = (r"(was|went|came|had been|has been|slipped|walked|stepped|crossed|stood
 # What everybody saw is not hearsay: dinner, cards, the discovery at eleven, the locked door.
 _SEEN_BY_ALL = (r"dinner|\bcards\b|\bat eleven\b|eleven o'clock|23[:.]00|discover|applau|\bbody\b|locked|lock the|the key|with (the rest|us all|all of us)"
                 r"|\beveryone\b|\bwe all\b|all of us")
-_WINDOW = r"blackout|\bdark\b|lights? (went|were|was|go)|quarter to|ten to|22[:.]\d\d|whole (time|night|evening)|all (night|evening)|every minute|never left"
+_WINDOW = r"blackout|\bdark\b|lights? (went|were|was|go)|quarter to|ten to|22[:.]\d\d|whole (time|night|evening)|all (night|evening)|every minute|never left|fuse (went|blew)|power (was|went)|all the time|the five minutes|when it happened"
+# Naming the dark is not an alibi for it: "at cards, before the lights went out", "when the
+# lights were back on", "where he was in the blackout I cannot say".
+_NOT_THE_DARK = (r"\b(before|until|till|after)\b[^.?!]{0,30}\b(lights?|dark|blackout|fuse)\b|\blights? (came|come|were|was) back\b"
+                 r"|\b(cannot|can't|can’t|could not|couldn't|do not|don't|don’t) (say|know|tell)\b")
 HEARSAY = [
     {"id": "nico_in_study", "until": "N1", "exempt": [], "unless": _SEEN_BY_ALL, "patterns": [
         rf"\b{_NICO} {_WENT}\b[^.?!]{{0,40}}\b(study|hall)\b",
@@ -709,7 +713,7 @@ HEARSAY = [
         rf"\b{_ENZO}\b[^.?!]{{0,40}}\bburn(ed|t|ing)\b"]},
     # Nobody was with anybody between 22:20 and 22:58, except the two visits to Arturo.
     # Being together at dinner or at cards is true and may be said: the rule needs the dark.
-    {"id": "alibi", "until": "-", "exempt": [], "needs": _WINDOW, "patterns": [
+    {"id": "alibi", "until": "-", "exempt": [], "needs": _WINDOW, "unless": _NOT_THE_DARK, "patterns": [
         r"\b(nico|enzo|lucia|the signora|serra|rinaldi|he|she) was with me\b",
         r"\bI was with (nico|enzo|lucia|the signora|serra|rinaldi|him|her)\b",
         r"\bwe were together\b",
