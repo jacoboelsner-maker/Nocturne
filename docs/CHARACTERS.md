@@ -12,7 +12,7 @@ textures, use Download Texture Sources" (`has_high_resolution_textures` is false
 note that textures had come back was wrong). That download from Epic waits on Jacob's yes. Nobody is built
 or placed, so the game still shows mannequins. From the cloud: the scripts follow Epic's Python reference
 for 5.9 and the 19 example scripts Epic ships with the engine (read from the PC's copy; section 7), and are
-proven only by a dry run against a stand-in shaped like them (`tests/characters/test_characters.py`, 43
+proven only by a dry run against a stand-in shaped like them (`tests/characters/test_characters.py`, 44
 checks). No face, groom or garment has been seen from here.
 
 **First PC run of these scripts (2026-12-20, 22:50 UTC).** Bases Vivian, Lorenzo and Walter were copied;
@@ -521,6 +521,27 @@ by the studio's own made pieces (a white jacket shell, a gown, hair shapes) and 
 guest, since Arturo's party is a game of masks already. That changes how the three are seen in every
 interview, so it is a proposal for Jacob and is not built.
 
+## 12. Faces, hair and skin chosen from the PC's sheets (2026-12-21)
+
+From `presets_sheet.png` and `hair_sheet.png` in project files, the first time any of these was seen:
+
+- **Lucia: Vivian**, hair **M_BobStraight** (a dark bob, no fringe). Grace and Sook-ja are seventy; Jelena
+  and Celeste are girls. Her youth in the first pictures was the fringed top-knot (S_Updo) as much as
+  the face.
+- **Nico: Mateo**, hair **S_Clean** (short, side parting). Lorenzo, built first, is a man of about
+  fifty-five. `FACE` now names Mateo first; the script will not replace the built Nico by itself: rename or
+  delete `MHC_Nico` by hand, then base, textures, rig, build (the same Epic service Jacob agreed to).
+  Mateo's long hair and beard go with the hair step.
+- **Enzo: Walter**, as built.
+- **Skin age: there is no such control.** Epic's Python reference and `example_modify_skin.py` offer the
+  skin's colour (`u`, `v`), `roughness`, freckles, accents and two numbers, `face_texture_index` and
+  `body_texture_index`, that pick which of Epic's scanned skins supplies pores and lines; nothing says
+  which number is old. `STEPS=('skin',)` (never in a plain run) reports every preset's numbers under
+  `skin_of_presets` and gives a person the face texture of the preset named in `SKIN[<Name>]['like']`:
+  Lucia borrows Etta's, the one preset in her forties. Look at her in the Creator before paying for it:
+  the downloaded textures were for the old skin, so `REQUEST_TEXTURES` and `BUILD` must follow. If Etta's
+  lines do not suit Vivian's colour, set `like` to another name from the sheet or to `None`.
+
 ## 11. Evening clothes made on the PC (D54)
 
 **Why.** The three were built on 2026-12-20 and stand in the parlor, but the only garment the Creator has
@@ -560,6 +581,17 @@ proven on a toy body in the tests only.
    points left bare and cloth points inside the body before any pose (both should be empty), and a piece
    more than 10 cm larger than the body is a warning. The bare clothes step now runs the hair step too.
    The first cut's meshes are deleted and made again by the script.
+   **Third cut (2026-12-21).** The second cut sat on him properly (no bloat, no holes, shoes and hair
+   right) but read as a leotard: a scoop neck from shoulder to shoulder, shirt and jacket one skin-tight
+   white, a ragged hip hem with a notch at the fork (`nico_t2_*.png`). Changed: (a) the trunk of a top now
+   **hangs**: at each height it takes the taut outline round the body, so it bridges the chest, the back
+   and both thighs, shows no muscle, and the skirt of a jacket is one cloth with no notch; (b) points high
+   on the trunk are trunk whatever bone moves them (`body.<Name>.points_taken_for_trunk`), and the shirt
+   runs to the top of the body mesh as a collar band, the jacket ending 3.5 cm lower; (c) the jacket front
+   is an open V cut by angle with a clean edge, standing 1.7 cm off against the shirt's 0.4; (d) a narrow
+   black tie hangs in the V; (e) the jacket is ivory, the shirt white. There are still no lapels: a lapel
+   is a fold, and nothing here can fold. **Please send `body.Nico.bones_seen` once**: which bone holds the
+   collar is still a guess.
 1. `character_values.py + tailor_characters.py` with `ONLY='Nico'` first. If the report says Geometry
    Script is not loaded: Edit, Plugins, tick "Geometry Script", restart (it is part of the engine, not a
    download).

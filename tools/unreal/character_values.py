@@ -217,9 +217,12 @@ BUILD_PEOPLE = ('Lucia', 'Nico', 'Enzo')
 # PC session confirms each base and blend from its thumbnail before the first run (docs/CHARACTERS.md
 # section 1). `blend` moves the face model toward other presets by the given shares, and `vary` adds a small
 # fixed variation on top, so no preset can be recognised (STYLE.md: no preset as it comes).
+# Chosen from the PC's sheet of all 29 presets (project files presets_sheet.png, 2026-12-21). Lucia: Vivian is the
+# one woman who can be a Roman of 47 (Grace and Sook-ja are seventy, Jelena and Celeste are girls). Nico: Mateo,
+# young, lean and dark; Lorenzo, built first, is a man of fifty-five. Enzo: Walter, grey and sixty.
 FACE = {
     'Lucia': {'sex': 'woman', 'base': ['Vivian', 'Celeste', 'Grace'], 'blend': [('Celeste', 0.25), ('Grace', 0.15)], 'vary': 0.05, 'seed': 1915},
-    'Nico': {'sex': 'man', 'base': ['Lorenzo', 'Mateo', 'Orlando'], 'blend': [('Mateo', 0.25), ('Orlando', 0.15)], 'vary': 0.05, 'seed': 1931},
+    'Nico': {'sex': 'man', 'base': ['Mateo', 'Lorenzo', 'Orlando'], 'blend': [('Lorenzo', 0.25), ('Orlando', 0.15)], 'vary': 0.05, 'seed': 1931},
     'Enzo': {'sex': 'man', 'base': ['Walter', 'Bruce', 'Victor'], 'blend': [('Bruce', 0.25), ('Victor', 0.15)], 'vary': 0.05, 'seed': 1898},
     'Arturo': {'sex': 'man', 'base': ['Bruce', 'Walter'], 'blend': [], 'vary': 0.05, 'seed': 1901},
 }
@@ -235,11 +238,27 @@ BODY = {
     'Arturo': {'height': 176, 'shape': {'chest': 0.7, 'waist': 0.8, 'neck': 0.8}},
 }
 
+# The skin. MetaHuman Creator's Python has NO age control (Epic's reference and example_modify_skin.py,
+# read 2026-12-21). What there is: `face_texture_index` and `body_texture_index` pick which of Epic's scanned
+# skins gives the pores and lines, apart from the skin's colour (`u`, `v`); nothing says which number is
+# old. So the skin step (STEPS=('skin',), never in a plain run) lists every preset's numbers under
+# `skin_of_presets`, and gives a person the face texture of the preset named in `like`, or the numbers given.
+# Lucia takes the lines of Etta, the one preset in her forties; Enzo keeps Walter's own, which are sixty.
+# A person's high-resolution textures are for the old numbers: REQUEST_TEXTURES and BUILD again afterwards.
+SKIN = {
+    'Lucia': {'like': 'Etta', 'face_texture_index': None, 'body_texture_index': None, 'roughness': None},
+    'Nico': {'like': None, 'face_texture_index': None, 'body_texture_index': None, 'roughness': None},
+    'Enzo': {'like': None, 'face_texture_index': None, 'body_texture_index': None, 'roughness': None},
+}
+
 # Words that tell the kinds of wardrobe slot apart, tried against the slot names the Creator reports.
 HAIR_SLOT = ('hair',)
 HAIRISH_SLOTS = ('hair', 'brow', 'lash', 'beard', 'mustache', 'moustache', 'stache', 'fuzz')
 NOT_HEAD_HAIR = ('brow', 'lash', 'beard', 'mustache', 'moustache', 'stache', 'fuzz')
 
+# Seen on the PC's own sheet of the grooms (project files hair_sheet.png, 2026-12-21): S_Updo, S_UpdoBraids and
+# S_UpdoBuns all have a fringe and a top knot and made Lucia a girl; M_BobStraight is a dark bob with no fringe,
+# the nearest to 1962. S_Clean is a short side parting with a quiff: Nico's.
 # Hair. `want`: words in a groom's name, best first; `avoid`: words that rule one out. If nothing is found the
 # preset's own hair stays and the script lists every groom there is. `set` colours whatever hair is worn:
 # each row is (words to find in a parameter's name, value); the first row that fits a parameter is used.
@@ -248,7 +267,7 @@ HAIR = {
     'Lucia': {'want': ['hair_m_bobstraight', 'bobstraight', 'chignon', 'updo', 'bun', 'twist', 'pinned', 'tied', 'slick', 'ponytail', 'pixie', 'short'],
               'avoid': ['afro', 'braid', 'dread', 'mohawk', 'buzz', 'bobbangs', 'fringe', 'bangs', 'coil'],
               'set': [(('melanin',), 0.88), (('redness',), 0.22), (('white', 'grey', 'gray', 'salt'), 0.0), (('roughness',), 0.25), (('dye',), False), (('dye',), 0.0)]},
-    'Nico': {'want': ['hair_s_casual', 'hair_s_messy', 'wavy', 'wave', 'curl', 'quiff', 'messy', 'tousled', 'short', 'side'],
+    'Nico': {'want': ['hair_s_clean', 'hair_s_casual', 'hair_s_messy', 'wavy', 'wave', 'curl', 'quiff', 'messy', 'tousled', 'short', 'side'],
              'avoid': ['goatee', 'beard', 'stubble', 'mustache', 'afro', 'braid', 'dread', 'mohawk', 'buzz', 'fade', 'undercut', 'bun', 'ponytail', 'bald', 'coil'],
              'set': [(('melanin',), 0.98), (('redness',), 0.08), (('white', 'grey', 'gray', 'salt'), 0.0), (('roughness',), 0.3), (('dye',), False), (('dye',), 0.0)]},
     'Enzo': {'want': ['swept', 'slick', 'back', 'side', 'part', 'comb', 'classic', 'short'],
@@ -316,12 +335,16 @@ BUILT_CLOTH_PARAMS = ('diffuse_color_1', 'diffuse_color_2', 'B_diffuse_color_1')
 # The Creator's one garment is a T-shirt and shorts. These pieces are cut from a copy of the body mesh and
 # stood off the skin. Lengths are centimetres on the body as built.
 #   off     how far the cloth stands off the skin
-#   top:    hem (from the hip joint, minus is below), sleeve (share of the arm from shoulder to wrist),
-#           collar (how far up the neck), flare (how far the hem stands out), open (the V of a jacket front:
-#           button height above the hip, half width at the collar)
+#   top:    hem (from the hip joint, minus is below), sleeve (share of the arm from shoulder to wrist; none
+#           for a tie), neck (how far below the top of the body mesh it ends: the shirt's collar stands
+#           higher than the jacket's), flare (how far the hem stands out), open (the V of a jacket front:
+#           button height above the hip, and half the angle of the opening at the collar, in degrees seen
+#           from the middle of the chest), strip (only a band down the front is kept: half its angle, and
+#           where it ends above the hip). The trunk of a top HANGS: it takes the taut outline round the body
+#           at each height, so it bridges the chest, the back and the two thighs and shows no muscle.
 #   legs:   rise (above the hip), ankle (where the hem ends above the ankle), flare (extra width at the hem)
 #   feet:   top (how far up the ankle), toe (extra over the toes, which makes them one toe cap)
-# An outer piece stands further off than what it covers: shirt 0.4, trousers 0.7, jacket 1.3. The ankle is
+# An outer piece stands further off than what it covers: shirt 0.4, trousers 0.7, tie 0.9, jacket 1.7. The ankle is
 # the top of the foot's own points (about 8 to 10 cm up), so a trouser hem a few centimetres below it breaks on the shoe.
 CLOTHES_PATH = CHAR_PATH + '/Clothes'
 # Whoever is named here is BUILT WITH NO GARMENT: the clothes step empties the outfit slot. A build removes
@@ -330,10 +353,11 @@ CLOTHES_PATH = CHAR_PATH + '/Clothes'
 TAILORED = ('Lucia', 'Nico', 'Enzo')
 CLOTH_FOLDER = 'Characters/Clothes'
 MEN_OUTFIT = [
-    {'name': 'Shirt', 'kind': 'top', 'cloth': 'ShirtWhite', 'off': 0.4, 'hem': -8.0, 'sleeve': 0.97, 'collar': 3.5},
+    {'name': 'Shirt', 'kind': 'top', 'cloth': 'ShirtWhite', 'off': 0.4, 'hem': -8.0, 'sleeve': 0.97, 'neck': 0.3},
+    {'name': 'Tie', 'kind': 'top', 'cloth': 'Black', 'off': 0.9, 'hem': -8.0, 'sleeve': None, 'neck': 0.8, 'strip': {'angle': 9.0, 'low': 15.0}},
     {'name': 'Trousers', 'kind': 'legs', 'cloth': 'Black', 'off': 0.7, 'rise': 9.0, 'ankle': -3.0, 'flare': 1.2},
-    {'name': 'Jacket', 'kind': 'top', 'cloth': 'JacketWhite', 'off': 1.3, 'hem': -15.0, 'sleeve': 0.92, 'flare': 0.8,
-     'open': {'button': 14.0, 'width': 7.5}},
+    {'name': 'Jacket', 'kind': 'top', 'cloth': 'JacketWhite', 'off': 1.7, 'hem': -15.0, 'sleeve': 0.92, 'flare': 0.8, 'neck': 3.5,
+     'open': {'button': 13.0, 'angle': 26.0}},
     {'name': 'Shoes', 'kind': 'feet', 'cloth': 'ShoeBlack', 'off': 0.6, 'top': 3.0, 'toe': 0.5},
 ]
 # Lucia: evening pyjamas, the Roman fashion of 1960 to 1962 (a hip-length tunic over wide palazzo trousers).
@@ -343,12 +367,13 @@ OUTFIT = {
     'Enzo': MEN_OUTFIT,
     'Lucia': [
         {'name': 'Trousers', 'kind': 'legs', 'cloth': 'Midnight', 'off': 0.7, 'rise': 8.0, 'ankle': -4.0, 'flare': 6.0},
-        {'name': 'Tunic', 'kind': 'top', 'cloth': 'Midnight', 'off': 1.1, 'hem': -22.0, 'sleeve': 0.42, 'flare': 2.5},
+        {'name': 'Tunic', 'kind': 'top', 'cloth': 'Midnight', 'off': 1.1, 'hem': -22.0, 'sleeve': 0.42, 'flare': 2.5, 'neck': 4.0},
         {'name': 'Slippers', 'kind': 'feet', 'cloth': 'MidnightSatin', 'off': 0.5, 'top': 0.0, 'toe': 0.4},
     ],
 }
 # cloth: (colour, roughness). Red is on Lucia's lips and nowhere else.
-CLOTHS = {'ShirtWhite': ('#F4F1EA', 0.7), 'JacketWhite': ('#F1ECE0', 0.82), 'Black': ('#0C0C0E', 0.75), 'ShoeBlack': ('#08080A', 0.2),
+# The jacket is ivory, a clear step warmer and darker than the shirt: under the lamps two whites were one.
+CLOTHS = {'ShirtWhite': ('#F7F5F0', 0.6), 'JacketWhite': ('#DCCFB4', 0.85), 'Black': ('#0C0C0E', 0.75), 'ShoeBlack': ('#08080A', 0.2),
           'Midnight': (MIDNIGHT_BLUE, 0.45), 'MidnightSatin': (MIDNIGHT_BLUE, 0.25)}
 # Which part of the body a bone belongs to, by words in its name, first match wins (toes before fingers,
 # fingers before hands, toes before feet). A bone that fits nothing is torso.
