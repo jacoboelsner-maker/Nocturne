@@ -30,7 +30,8 @@ REMAKE = globals().get('REMAKE', True)          # False: keep mesh assets that e
 
 eal = unreal.EditorAssetLibrary
 eas = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
-rep = {'made': {}, 'worn': {}, 'hidden': {}, 'components': {}, 'body': {}, 'warnings': [], 'undone': [], 'saved': False}
+rep = {'made': {}, 'worn': {}, 'hidden': {}, 'components': {}, 'body': {}, 'check': {}, 'how': {}, 'warnings': [], 'undone': [], 'saved': False}
+TRIM = 1.5      # cm of body kept past a hem or cuff and drawn back to it, so the edge is a clean line
 
 
 def low(x):
@@ -86,11 +87,17 @@ def measure(pos, part):
     def of(name, side=None):
         return [pos[i] for i in range(len(pos)) if part[i][0] == name and (side is None or part[i][1] == side)]
     m, missing = {}, [n for n in ('thigh', 'shin', 'foot', 'upperarm', 'forearm', 'torso') if not of(n)]
+    trunk = len(of('torso')) + len(of('pelvis'))
+    if of('shin') and of('forearm') and trunk * 10 < len(pos):
+        # Arms and legs but next to no trunk: the build cut away the skin its garment covered.
+        return None, ('the body has %d points and only %d on the trunk: the build removed the skin under the Creator\'s garment. '
+                      'Build this person with no garment (the name in TAILORED, then STEPS=(\'clothes\',), then BUILD, recolour_built.py, place_characters.py) and run again'
+                      % (len(pos), trunk))
     if missing:
         return None, 'no point of the body belongs to %s: the bones are not named as expected (their names are under body.<Name>.bones_seen; put a word of the right ones in PARTS)' % ', '.join(missing)
     z = lambda pts: [p[2] for p in pts]
     m['floor'] = min(z(pos))
-    m['ankle'] = pct(z(of('foot') + of('toe')), 0.85)
+    m['ankle'] = pct(z(of('foot')), 0.9)           # the foot alone: the many points of the toes would drag it to the floor
     m['knee'] = pct(z(of('shin')), 0.9)
     m['hip'] = pct(z(of('thigh')), 0.9)
     m['shoulder'] = pct(z(of('upperarm')), 0.9)
@@ -115,6 +122,11 @@ def measure(pos, part):
     return m, ''
 
 
+def arm_length(side, m):
+    a, axis, s0, s1 = m['arm'][side]
+    return (s1 - s0) or 1.0
+
+
 def arm_share(p, side, m):
     if side not in m['arm']:
         return 0.0
@@ -137,15 +149,23 @@ def cut(piece, pos, nrm, part, m):
         level = level_of(n)
         lat = sum((p[k] - m['mid'][k]) * m['left'][k] for k in range(3))
         front = sum((p[k] - m['mid'][k]) * m['fwd'][k] for k in range(3))
-        push, extra = list(n), [0.0, 0.0, 0.0]
+        push, extra, clamp_z, back = list(n), [0.0, 0.0, 0.0], None, [0.0, 0.0, 0.0]
         # facing the other leg: true on the inside of a thigh or a shin
         inward = sum(level[k] * m['left'][k] for k in range(3)) * (1.0 if lat >= 0 else -1.0) < 0
         if kind == 'top':
             hem = m['hip'] + piece['hem']
             if name in ('torso', 'pelvis', 'thigh'):
-                keep[i] = z >= hem
+                keep[i] = z >= hem - TRIM
+                clamp_z = hem
             elif name in ('upperarm', 'forearm'):
-                keep[i] = arm_share(p, side, m) <= piece['sleeve']
+                if side not in m['arm']:
+                    continue
+                share, length = arm_share(p, side, m), arm_length(side, m)
+                keep[i] = share <= piece['sleeve'] + TRIM / length
+                if keep[i] and share > piece['sleeve']:
+                    # past the cuff: drawn back along the arm to the cuff line, so the cuff is a clean ring
+                    axis = m['arm'][side][1]
+                    back = [-axis[k] * (share - piece['sleeve']) * length for k in range(3)]
             elif name == 'neck':
                 keep[i] = 'collar' in piece and z <= m['neck'] + piece['collar']
             if keep[i] and piece.get('open'):
@@ -163,7 +183,8 @@ def cut(piece, pos, nrm, part, m):
                 push, extra = [c * 0.3 for c in n], [0.0, 0.0, 0.0]
         elif kind == 'legs':
             if name in ('thigh', 'shin'):
-                keep[i] = z >= m['ankle'] + piece['ankle']
+                keep[i] = z >= m['ankle'] + piece['ankle'] - TRIM
+                clamp_z = m['ankle'] + piece['ankle']
             elif name in ('torso', 'pelvis'):
                 keep[i] = z <= m['hip'] + piece['rise']
             if keep[i] and name in ('thigh', 'shin'):
@@ -183,8 +204,36 @@ def cut(piece, pos, nrm, part, m):
             if keep[i] and z < m['floor'] + 0.8:
                 push, extra = [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]           # the sole stays on the floor
         if keep[i]:
-            new[i] = [p[k] + push[k] * off + extra[k] for k in range(3)]
+            new[i] = [p[k] + push[k] * off + extra[k] + back[k] for k in range(3)]
+            if clamp_z is not None and new[i][2] < clamp_z:
+                # below the hem: lifted to the hem line. The edge of the cloth is then level, not the
+                # zigzag of the body's triangles.
+                new[i][2] = clamp_z
     return keep, new
+
+
+def showing(pieces, pos, nrm, part, m):
+    # A check on the cut itself, before anything is made: which points of the body that ought to be under
+    # cloth are under none, and which points of a piece ended up inside the body instead of outside it.
+    # `pieces` is [(piece, keep, new)]. It cannot see what the pose does to the cloth afterwards.
+    bare, inside = {}, {}
+    under = [False] * len(pos)
+    for piece, keep, new in pieces:
+        for i, k in enumerate(keep):
+            if not k:
+                continue
+            under[i] = True
+            out = sum((new[i][j] - pos[i][j]) * nrm[i][j] for j in range(3))
+            moved = math.sqrt(sum((new[i][j] - pos[i][j]) ** 2 for j in range(3)))
+            sole = piece['kind'] == 'feet' and pos[i][2] < m['floor'] + 0.8
+            if out < 0.05 and not sole and moved < 3.0 * piece['off'] + 0.01:
+                inside[piece['name']] = inside.get(piece['name'], 0) + 1
+    for i, p in enumerate(pos):
+        name = part[i][0]
+        ought = name in ('torso', 'pelvis', 'thigh', 'foot', 'toe') or (name == 'shin' and p[2] > m['ankle'] + 4.0)
+        if ought and not under[i]:
+            bare[name] = bare.get(name, 0) + 1
+    return bare, inside
 
 
 def normals(pos, tris, part):
@@ -311,13 +360,43 @@ def write_piece(name, piece, mesh, keep, new):
     ME.delete_vertices_from_mesh(dm, idx)
     if hasattr(unreal, 'GeometryScript_Normals'):
         call('%s %s normals' % (name, piece['name']), lambda: unreal.GeometryScript_Normals.recompute_normals(dm, unreal.GeometryScriptCalculateNormalsOptions()))
-    if eal.does_asset_exist(path):
-        AU.copy_mesh_to_skeletal_mesh(dm, unreal.load_asset(path), unreal.GeometryScriptCopyMeshToAssetOptions(), unreal.GeometryScriptMeshWriteLOD())
+    # The piece is a COPY OF THE BODY'S OWN MESH ASSET with its geometry replaced, so it has the body's own
+    # bones at this person's own proportions. (The first cut made a new mesh on the shared skeleton: its bones
+    # were an average person's, and on Nico the jacket stood 10 to 15 cm off him and the trousers tore.)
+    how = 'a copy of the body mesh'
+    old = unreal.load_asset(path) if eal.does_asset_exist(path) else None
+    if old is not None and str(eal.get_metadata_tag(old, 'NocturneCut') or '') != 'copy':
+        eal.delete_asset(path)                       # one of the first cut's: made the wrong way
+        old = None
+    if old is None:
+        try:
+            eal.duplicate_asset(mesh.get_path_name().split('.')[0], path)
+        except Exception as e:
+            rep['warnings'].append('%s %s: the body mesh could not be copied (%s)' % (name, piece['name'], str(e)[:80]))
+        old = unreal.load_asset(path) if eal.does_asset_exist(path) else None
+        if old is not None:
+            eal.set_metadata_tag(old, 'NocturneCut', 'copy')
+    if old is not None:
+        # every level of detail is the garment: none may fall back to the body it was copied from
+        try:
+            lods = max(1, int(unreal.get_editor_subsystem(unreal.SkeletalMeshEditorSubsystem).get_lod_count(old)))
+        except Exception:
+            lods = 1
+        for i in range(lods):
+            lod = unreal.GeometryScriptMeshWriteLOD()
+            if i:
+                lod.set_editor_property('lod_index', i)
+            AU.copy_mesh_to_skeletal_mesh(dm, old, unreal.GeometryScriptCopyMeshToAssetOptions(), lod)
+        how += ', %d level%s of detail' % (lods, '' if lods == 1 else 's')
     else:
-        unreal.GeometryScript_NewAssetUtils.create_new_skeletal_mesh_asset_from_mesh(
-            dm, mesh.get_editor_property('skeleton'), path, unreal.GeometryScriptCreateNewSkeletalMeshAssetOptions())
+        # Second best: a new mesh, told to take its bones' proportions from the mesh and not from the skeleton.
+        opts = unreal.GeometryScriptCreateNewSkeletalMeshAssetOptions()
+        ok, _ = call('%s %s bone proportions' % (name, piece['name']), lambda: opts.set_editor_property('use_mesh_bone_proportions', True))
+        unreal.GeometryScript_NewAssetUtils.create_new_skeletal_mesh_asset_from_mesh(dm, mesh.get_editor_property('skeleton'), path, opts)
+        how = 'a new mesh on the skeleton%s' % ('' if ok else ' WITH THE SKELETON\'S OWN PROPORTIONS: it will stand off the body')
     if not eal.does_asset_exist(path):
         raise Exception('the engine made no asset at %s' % path)
+    rep['how'][name + ' ' + piece['name']] = how
     eal.save_asset(path, False)
     return path
 
@@ -365,7 +444,7 @@ def creators_garment(name, fig, show):
             words += ' ' + low(c.get_editor_property('skeletal_mesh_asset').get_path_name())
         except Exception:
             pass
-        if n in ('Body', 'Face') or any(w in words for w in KEEP_WORDS) or not any(w in words for w in GARMENT_WORDS):
+        if n in ('Body', 'Face') or any(w in words for w in KEEP_WORDS) or not (n in GARMENT_NAMES or any(w in words for w in GARMENT_WORDS)):
             continue
         c.set_visibility(show, False)
         c.set_hidden_in_game(not show, False)
@@ -377,8 +456,8 @@ def creators_garment(name, fig, show):
     else:
         rep['hidden'][name] = done
     if not show and not done:
-        rep['warnings'].append('%s: no part of the figure was recognised as the Creator\'s garment, so the T-shirt may show through the new clothes. '
-                               'Its parts are listed under components: put a word of the garment\'s name in GARMENT_WORDS' % name)
+        # Expected for a person built bare. Otherwise the T-shirt would show through: the parts are listed.
+        rep['hidden'][name] = 'nothing: the figure has no garment part (see components if a T-shirt shows; GARMENT_WORDS, GARMENT_NAMES)'
 
 
 def wear(name, fig, body, piece, path):
@@ -400,14 +479,13 @@ def wear(name, fig, body, piece, path):
     for i in range(slots):
         comp.set_material(i, mat)
     how = ['%d material slot%s' % (slots, '' if slots == 1 else 's')]
-    # The body's helper bones (twists, correctives) are moved by a post-process animation on its mesh: a
-    # piece that plays the idle by itself needs the same, or it would not turn with the forearm.
+    call('%s %s finest detail' % (name, piece['name']), lambda: comp.set_forced_lod(1))
+    # The piece must be the size of the body it sits on. A piece far bigger was bound to the wrong bones.
     try:
-        post = body.get_editor_property('skeletal_mesh_asset').get_editor_property('post_process_anim_blueprint')
-        if post is not None:
-            mesh.set_editor_property('post_process_anim_blueprint', post)
-            eal.save_asset(path, False)
-            how.append('has the Body\'s post-process animation')
+        mine, bodys = mesh.get_bounds().box_extent, body.get_editor_property('skeletal_mesh_asset').get_bounds().box_extent
+        over = max(mine.x - bodys.x, mine.y - bodys.y, mine.z - bodys.z)
+        if over > 10.0:
+            rep['warnings'].append('%s %s is %d cm larger than the body it was cut from: it is not sitting on the skin' % (name, piece['name'], round(over)))
     except Exception:
         pass
     # Two ways to move with the body, both asked for: following the Body's pose outright, and playing the
@@ -467,8 +545,13 @@ def dress_figure(name, fig):
         nrm, how = normals(pos, tris, part)
         nrm = facing_out(pos, nrm, part)
         rep['body'][name].update({'directions': how, 'cm': {k: round(m[k] - m['floor'], 1) for k in ('ankle', 'knee', 'hip', 'waist', 'shoulder', 'neck')}})
-        for piece in todo:
-            keep, new = cut(piece, pos, nrm, part, m)
+        cuts = [(piece,) + cut(piece, pos, nrm, part, m) for piece in OUTFIT[name]]
+        bare, inside = showing(cuts, pos, nrm, part, m)
+        rep['check'][name] = {'body_points_left_bare': bare, 'cloth_points_inside_the_body': inside}
+        if sum(bare.values()) > len(pos) // 200 or sum(inside.values()) > len(pos) // 100:
+            rep['warnings'].append('%s: the cut leaves skin showing before any pose is applied (see check.%s): bare points %s, cloth inside the body %s'
+                                   % (name, name, bare, inside))
+        for piece, keep, new in [c for c in cuts if c[0] in todo]:
             if sum(keep) < 12:
                 rep['warnings'].append('%s %s: the outline kept only %d points of the body; not made' % (name, piece['name'], sum(keep)))
                 continue

@@ -321,13 +321,18 @@ BUILT_CLOTH_PARAMS = ('diffuse_color_1', 'diffuse_color_2', 'B_diffuse_color_1')
 #           button height above the hip, half width at the collar)
 #   legs:   rise (above the hip), ankle (where the hem ends above the ankle), flare (extra width at the hem)
 #   feet:   top (how far up the ankle), toe (extra over the toes, which makes them one toe cap)
-# An outer piece stands further off than what it covers: shirt 0.5, trousers 0.9, jacket 1.8.
+# An outer piece stands further off than what it covers: shirt 0.4, trousers 0.7, jacket 1.3. The ankle is
+# the top of the foot's own points (about 8 to 10 cm up), so a trouser hem a few centimetres below it breaks on the shoe.
 CLOTHES_PATH = CHAR_PATH + '/Clothes'
+# Whoever is named here is BUILT WITH NO GARMENT: the clothes step empties the outfit slot. A build removes
+# the skin a garment covers (Nico's first built body had no torso, hips or neck at all: 2026-12-21), and the
+# tailor needs the whole body to cut from. Take a name out to give that person the Creator's garment back.
+TAILORED = ('Lucia', 'Nico', 'Enzo')
 CLOTH_FOLDER = 'Characters/Clothes'
 MEN_OUTFIT = [
-    {'name': 'Shirt', 'kind': 'top', 'cloth': 'ShirtWhite', 'off': 0.5, 'hem': -6.0, 'sleeve': 0.97, 'collar': 3.5},
-    {'name': 'Trousers', 'kind': 'legs', 'cloth': 'Black', 'off': 0.9, 'rise': 9.0, 'ankle': -1.0, 'flare': 1.5},
-    {'name': 'Jacket', 'kind': 'top', 'cloth': 'JacketWhite', 'off': 1.8, 'hem': -15.0, 'sleeve': 0.92, 'flare': 1.0,
+    {'name': 'Shirt', 'kind': 'top', 'cloth': 'ShirtWhite', 'off': 0.4, 'hem': -8.0, 'sleeve': 0.97, 'collar': 3.5},
+    {'name': 'Trousers', 'kind': 'legs', 'cloth': 'Black', 'off': 0.7, 'rise': 9.0, 'ankle': -3.0, 'flare': 1.2},
+    {'name': 'Jacket', 'kind': 'top', 'cloth': 'JacketWhite', 'off': 1.3, 'hem': -15.0, 'sleeve': 0.92, 'flare': 0.8,
      'open': {'button': 14.0, 'width': 7.5}},
     {'name': 'Shoes', 'kind': 'feet', 'cloth': 'ShoeBlack', 'off': 0.6, 'top': 3.0, 'toe': 0.5},
 ]
@@ -337,8 +342,8 @@ OUTFIT = {
     'Nico': MEN_OUTFIT,
     'Enzo': MEN_OUTFIT,
     'Lucia': [
-        {'name': 'Trousers', 'kind': 'legs', 'cloth': 'Midnight', 'off': 0.9, 'rise': 8.0, 'ankle': -2.0, 'flare': 7.0},
-        {'name': 'Tunic', 'kind': 'top', 'cloth': 'Midnight', 'off': 1.3, 'hem': -22.0, 'sleeve': 0.42, 'flare': 3.0},
+        {'name': 'Trousers', 'kind': 'legs', 'cloth': 'Midnight', 'off': 0.7, 'rise': 8.0, 'ankle': -4.0, 'flare': 6.0},
+        {'name': 'Tunic', 'kind': 'top', 'cloth': 'Midnight', 'off': 1.1, 'hem': -22.0, 'sleeve': 0.42, 'flare': 2.5},
         {'name': 'Slippers', 'kind': 'feet', 'cloth': 'MidnightSatin', 'off': 0.5, 'top': 0.0, 'toe': 0.4},
     ],
 }
@@ -361,6 +366,7 @@ PARTS = [
 ]
 # Parts of the built figure: which are the Creator's garment (hidden under the made clothes), which never are.
 GARMENT_WORDS = ('outfit', 'garment', 'cloth', 'torso', 'legs', 'feet', 'shirt', 'short', 'top', 'bottom', 'shoe')
+GARMENT_NAMES = ('SkeletalMesh',)      # the part's whole name on the PC's built figures (2026-12-21)
 KEEP_WORDS = ('hair', 'groom', 'brow', 'lash', 'beard', 'fuzz', 'mustache', 'teeth', 'eye')
 RIG_NAMES = {'JOINTS_AND_BLEND_SHAPES': ('JOINTS_AND_BLEND_SHAPES', 'JOINTS_AND_BLENDSHAPES'), 'JOINTS_ONLY': ('JOINTS_ONLY',)}
 

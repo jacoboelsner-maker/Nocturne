@@ -489,6 +489,16 @@ def clothes(name, ch):
     if w is None:
         return
     coll, inst, slots = w
+    if name in TAILORED:
+        # Built bare: the tailor cuts this person's clothes from the body, and a build removes the skin under
+        # a garment. Every slot that is not hair is emptied.
+        for s in [s for s in slots if not fits(s, HAIRISH_SLOTS)]:
+            if call('%s empty %s' % (name, s), lambda: inst.set_single_slot_selection(unreal.Name(s), unreal.MetaHumanPaletteItemKey()))[0]:
+                out.setdefault('emptied', []).append(s)
+        out['bare'] = 'no garment, for tailor_characters.py (TAILORED). BUILD again for it to take effect'
+        if not out.get('emptied'):
+            rep['warnings'].append('%s: no outfit slot could be emptied (slots: %s); the build will keep the garment and the skin under it will be missing' % (name, slots))
+        return
     garments = [p for p in WARDROBE if not fits(p, ('hair', 'groom', 'brow', 'lash', 'beard', 'stache', 'fuzz'))]
     rep['available']['garments'] = [p.split('/')[-1] for p in garments]
     taken = set()
@@ -699,6 +709,10 @@ def person(name):
             hair(name, ch)
         if 'clothes' in STEPS:
             clothes(name, ch)
+            if name in TAILORED and 'hair' not in STEPS:
+                # On the PC a person rebuilt bare came out bald until the hair step ran again: it always
+                # goes with the bare clothes step.
+                hair(name, ch)
         if 'hair' in STEPS or 'clothes' in STEPS or 'colour' in STEPS:
             colour(name, ch, everything='colour' in STEPS)
         if SAVE:

@@ -557,21 +557,21 @@ def test_a_goatee_is_never_head_hair_and_colours_are_set_without_the_engine_s_li
 def test_colours_that_cannot_be_set_yet_are_said_and_tried_again_at_the_build():
     w = fu.World('none')
     u, made, calls = creator(w)
-    run_build(w, u, STEPS=('base',))
+    run_build(w, u, edit='TAILORED = ()', STEPS=('base',))
     enzo = mhc(made, 'Enzo')
     enzo.internal_collection.inst.bare = True                 # no parameters before the textures, as on the PC
-    r = run_build(w, u, ONLY='Enzo', STEPS=('hair', 'clothes'))
+    r = run_build(w, u, edit='TAILORED = ()', ONLY='Enzo', STEPS=('hair', 'clothes'))
     assert r['coloured']['Enzo'] == 0 and any('no hair or cloth colour was set' in x for x in r['warnings'])
     assert enzo.internal_collection.inst.params('Outfits')['PrimaryColorShirt'] == '#444444'
     enzo.internal_collection.inst.bare = False
     # the colour step alone, on what is already worn
-    r = run_build(w, u, ONLY='Enzo', STEPS=('colour',))
+    r = run_build(w, u, edit='TAILORED = ()', ONLY='Enzo', STEPS=('colour',))
     assert r['coloured']['Enzo'] > 3 and enzo.internal_collection.inst.params('Hair')['Whiteness'] == 1.0
     assert r['hair'] == {} and r['clothes'] == {}, 'nothing was put on again'
     # and a build colours first, whatever the steps
     nico = mhc(made, 'Nico')
     assert nico.internal_collection.inst.params('Outfits')['PrimaryColorShirt'] == '#444444'
-    r = run_build(w, u, ONLY='Nico', BUILD=True)
+    r = run_build(w, u, edit='TAILORED = ()', ONLY='Nico', BUILD=True)
     assert 'build' not in calls and r['coloured']['Nico'] > 0
     assert nico.internal_collection.inst.params('Outfits')['PrimaryColorShirt'] != '#444444'
 
@@ -720,7 +720,7 @@ def test_a_groom_the_engine_refuses_is_reported_and_a_missing_beard_slot_is_said
 def test_the_men_are_dressed_alike_in_white_over_black_and_nothing_worn_is_red():
     w = fu.World('none')
     u, made, calls = creator(w)
-    r = run_build(w, u)
+    r = run_build(w, u, edit='TAILORED = ()')         # people who keep the Creator's garment
     inst = {n: mhc(made, n).internal_collection.inst for n in ('Lucia', 'Nico', 'Enzo')}
     col = lambda v: v.a[:3]
     assert {i.worn()['Outfits'] for i in inst.values()} == {'WI_DefaultGarment'}, 'the one garment this PC has'
@@ -1200,6 +1200,9 @@ def tailor(world, u, hair_on_figure=True):
         def get_num_materials(self):
             return 1
 
+        def set_forced_lod(self, n):
+            self.props['forced_lod'] = n
+
         def set_material(self, i, m):
             self.mats[i] = m
 
@@ -1269,7 +1272,13 @@ def test_the_men_get_a_shirt_trousers_an_open_jacket_and_shoes_cut_from_their_ow
     assert chest(jacket, False), 'the back of the jacket is closed'
     # an outer piece stands further off the body than what it covers
     out = lambda dm: max((p[0] ** 2 + p[1] ** 2) ** 0.5 for p in kept(dm, toy, 'spine') if 110 < p[2] < 120)
-    assert out(jacket) > out(shirt) + 1.0 > 16.0 + 1.0
+    assert out(jacket) > out(shirt) + 0.8 > 16.0 + 1.1 and out(jacket) < 16.0 + 2.5, 'close to the body: nothing stands 10 cm off'
+    # a hem is a level line, not the zigzag of the body's triangles: the lowest points all sit on it
+    hem = 84.0 - 15.0
+    edge = [p for p in kept(jacket, toy, 'thigh') if abs(p[2] - hem) < 1e-6]
+    assert len(edge) >= 12 and min(p[2] for p in kept(jacket, toy, 'thigh')) == hem
+    assert r['check']['Enzo'] == {'body_points_left_bare': {}, 'cloth_points_inside_the_body': {}}
+    assert r['how']['Enzo Jacket'].startswith('a copy of the body mesh'), 'the body\'s own bones, not the shared skeleton\'s'
     # the soles stay on the floor
     assert min(p[2] for p in kept(shoes, toy, 'foot')) == 0.0
 
@@ -1413,6 +1422,60 @@ def test_directions_out_of_the_skin_come_from_the_triangles_whichever_way_they_a
         assert all(n[0] * p[0] + n[1] * p[1] > 0 for n, p in zip(nrm, pos)), 'out of the tube, not into it'
     # skin that faces straight up is hardly pushed sideways
     assert g['level_of']([0.0, 0.03, 1.0])[1] < 0.2 and abs(g['level_of']([0.0, 1.0, 0.0])[1] - 1.0) < 1e-9
+
+
+def test_tailored_people_are_built_bare_and_a_body_with_its_trunk_cut_away_is_named():
+    # Nico's first built body had no torso, hips or neck: a build removes the skin under a garment (2026-12-21)
+    w = fu.World('none')
+    u, made, calls = creator(w)
+    r = run_build(w, u)
+    for n in ('Lucia', 'Nico', 'Enzo'):
+        worn = mhc(made, n).internal_collection.inst.worn()
+        assert 'Outfits' not in worn and worn['Hair'].startswith('WI_Hair_'), 'no garment, hair kept'
+        assert r['clothes'][n]['emptied'] == ['Outfits']
+    assert V['TAILORED'] == V['BUILD_PEOPLE']
+    # the tailor, given a body with arms and legs and almost no trunk, says what happened and what to do
+    w2, u2, written, toy = dressed()
+    pos, bone, names = toy
+    trunk = [i for i, b in enumerate(bone) if names[b] in ('pelvis', 'spine_03', 'neck_01')]
+    for i in trunk[5:]:
+        bone[i] = names.index('thigh_l')
+    r = run_tailor(w2, u2, ONLY='Nico')
+    assert not written and any('removed the skin under the Creator' in x and 'TAILORED' in x for x in r['warnings'])
+    # and the garment part of the PC's figures, named plainly SkeletalMesh, is known
+    assert 'SkeletalMesh' in V['GARMENT_NAMES']
+
+
+def test_the_cut_checks_itself_for_skin_showing():
+    from unittest.mock import MagicMock
+    g = dict(V, unreal=MagicMock())
+    exec(compile(read('tools', 'unreal', 'tailor_characters.py').split('# ---------- the engine ----------')[0], 'tailor', 'exec'), g)
+    pos, bone, names = toy_body()
+    part = [g['part_of'](names[b]) for b in bone]
+    m, why = g['measure'](pos, part)
+    nrm, how = g['normals'](pos, [], part)
+    men = V['OUTFIT']['Nico']
+    cuts = [(p,) + g['cut'](p, pos, nrm, part, m) for p in men]
+    assert g['showing'](cuts, pos, nrm, part, m) == ({}, {})
+    # without the trousers the legs and hips are bare, and it says so
+    bare, inside = g['showing']([c for c in cuts if c[0]['name'] != 'Trousers'], pos, nrm, part, m)
+    assert bare.get('shin', 0) > 100 and bare.get('thigh', 0) > 50 and not inside
+    # directions that point into the body put the cloth inside it, and it says so
+    wrong = [[-c for c in n] for n in nrm]
+    cuts = [(p,) + g['cut'](p, pos, wrong, part, m) for p in men]
+    bare, inside = g['showing'](cuts, pos, nrm, part, m)
+    assert inside.get('Shirt', 0) > 200 and inside.get('Trousers', 0) > 200
+    # the ankle is the foot's, not dragged to the floor by the toes' many points
+    assert 6.0 <= m['ankle'] - m['floor'] <= 9.0
+
+
+def test_the_bare_build_keeps_the_hair():
+    w = fu.World('none')
+    u, made, calls = creator(w)
+    run_build(w, u, STEPS=('base',))
+    r = run_build(w, u, ONLY='Nico', STEPS=('clothes',))
+    worn = mhc(made, 'Nico').internal_collection.inst.worn()
+    assert 'Outfits' not in worn and worn['Hair'] == r['hair']['Nico']['worn']['Hair'] and worn['Hair'].startswith('WI_Hair_')
 
 if __name__ == '__main__':
     fails = 0
