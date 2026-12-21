@@ -218,7 +218,7 @@ BUILD_PEOPLE = ('Lucia', 'Nico', 'Enzo')
 # section 1). `blend` moves the face model toward other presets by the given shares, and `vary` adds a small
 # fixed variation on top, so no preset can be recognised (STYLE.md: no preset as it comes).
 FACE = {
-    'Lucia': {'sex': 'woman', 'base': ['Vivian', 'Celeste', 'Grace'], 'blend': [('Celeste', 0.25), ('Grace', 0.15)], 'vary': 0.05, 'seed': 1915},
+    'Lucia': {'sex': 'woman', 'base': ['Jelena', 'Ada', 'Vivian', 'Celeste', 'Grace'], 'blend': [('Celeste', 0.25), ('Grace', 0.15)], 'vary': 0.05, 'seed': 1915},
     'Nico': {'sex': 'man', 'base': ['Lorenzo', 'Mateo', 'Orlando'], 'blend': [('Mateo', 0.25), ('Orlando', 0.15)], 'vary': 0.05, 'seed': 1931},
     'Enzo': {'sex': 'man', 'base': ['Walter', 'Bruce', 'Victor'], 'blend': [('Bruce', 0.25), ('Victor', 0.15)], 'vary': 0.05, 'seed': 1898},
     'Arturo': {'sex': 'man', 'base': ['Bruce', 'Walter'], 'blend': [], 'vary': 0.05, 'seed': 1901},
