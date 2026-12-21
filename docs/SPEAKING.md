@@ -83,6 +83,8 @@ A sixth tab, **Speaking**, in `tools/suspect_brain/settings.py` (the screen and 
 
 Plus a "Check the microphone" button, the line saying where the voice goes, and a new key in Controls: **Hold to speak** (Space). The chosen microphone is followed by name, so plugging something in does not move the choice. "Long" is there for anyone who pauses mid-sentence; tone off is there for anyone whose voice the measures would misread.
 
+**When the recogniser is not on the PC (D58).** The helper looks for it, loading nothing, before the Settings screen is drawn and before the saved settings are sent to the game. If it is not there, the tab's line reads "Speaking is not set up on this PC. You can type your questions.", "Talking to suspects" reads "Type" with neither button live, and the game is told `talk_mode type`. The player's own choice stays in the file and holds again once the recogniser is installed. The same holds for the suspects' voices: until a helper has loaded a voice, Subtitles reads "On" and cannot be switched off. Held by `tests/test_no_voice_packages.py`.
+
 ## 6. Speed and memory
 
 **The graphics card is not used.** Jacob's card has 16.3 GB; the on-device AI takes about 9 GB and the game stuttered at 14.8 GB used (measured on his PC, 2026-12-20). So the speech model runs on the processor: 160 MB on disk, about 0.35 GB of ordinary memory (measured), and at most four processor threads (half the processor, so the game keeps the rest; `NOCTURNE_EAR_THREADS` overrides).

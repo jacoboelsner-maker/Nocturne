@@ -126,7 +126,7 @@ class TheCricketsAtThree(unittest.TestCase):
 
 
 class TheFiveCalls(unittest.TestCase):
-    """DECISIONS.md, D50: each chosen for a player on a first night."""
+    """DECISIONS.md, D56: each chosen for a player on a first night."""
 
     def test_after_a_verdict_the_clock_reads_the_launch_whenever_it_was_given(self):
         engine = Engine(make("mock"), judge=False)

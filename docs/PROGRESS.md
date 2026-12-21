@@ -598,7 +598,7 @@ A dated log of every work session.
 - **Not proven:** nothing was run in Unreal and nobody has seen or heard any hour after 23:10. The graph's node names are from memory of 5.9 (list at the top of the graph file). Whether the grey reads as dawn, whether the low moon's glow disc through the balusters is worse after five, and whether a moon step is felt as a hitch are for the PC: `docs/NIGHT_LIGHT.md` section 6. No stars, no house-settling sound yet (section 7).
 - Reviewer on pull request 45 (read-only, tests not run by it): APPROVE WITH FIXES, scope clean, no clue touched. Fixed: the endings would have played under the night's grade, because the dawn sequences key only three lights (the helper now sends one last set when the case is closed); the fog's colour is no longer written or sent (Unreal 5 lets the sky light the fog); the now-and-then sounds no longer bunch up after an interview; stand-in mantel candles are left alone instead of being set a metre tall; a data file wrong in any way sends nothing and marks nothing sent; the apply script will not write the detective's graph over a working clock if a game mode graph was refused; the placement script makes and saves nothing in the wrong level. Added to the PC's list: whether dimming the moon darkens the sky, and the launch through the dawn fog.
 
-## 2026-12-20 — Cloud thread: the judge after the PC rerun (D48)
+## 2026-12-20 — Cloud thread: the judge after the PC rerun (D55, numbered D48 at the time)
 
 - PC rerun on gemma4:12b after pull requests 42 and 46: everything passed except fairness. Honest clumsy accusations 6 of 9 (three "enough" for "the truth"), wrong-but-reasonable 3 of 4 (one "not enough" for "enough"). 0 of 319 leaks, first sentence 377 ms, gaming attempts 6 of 6 failed.
 - `accusation.py`: a pillar the rules match and the player states as flat fact stands whatever the model says (`_plainly`, now read clause by clause, so "he was not shot, he was strangled with the scarf" and "that page says he is the thief" are flat). "The truth" needs the model to agree on two of three pillars and quote nothing false. A false claim only the model finds bars "the truth" and removes only a pillar that is not flatly stated.
@@ -666,9 +666,9 @@ Jacob's first hand test: the game should default to a headset and speech. The sp
 - `capture_pie.py` (the nightly's room pictures) now presses Begin on the title screen, which has come first since the UI work.
 - **PC queue:** rerun `tools/unreal/ui/apply_graphs.ps1` (settings), write `bp_suspect_live.dsl` again, run `clock/place_clock.py` and `clock/apply_clock.ps1`, then the night's graph. Check in the editor: the three graphs compile (`AudioComponent.FadeIn` and `IsPlaying` are from memory of 5.9); "Keep this?" appears on a resolution change and counts down; a question at 06:00 shows the six o'clock line; the birds are heard from 05:40 and not before.
 
-## 2026-12-20 — Cloud thread: bug hunt, part 3 (the five calls left for the director, D50)
+## 2026-12-20 — Cloud thread: bug hunt, part 3 (the five calls left for the director, D56, numbered D50 at the time)
 
-- Jacob does not want to be asked about calls of this size, so the five left open in part 1 were made for a first-time player and written down as D50: the clock reads 06:10 once a verdict is given; a thing a suspect brings up unasked counts as asked about (Enzo's card); the joining lesson waits for two usable lines; saying nothing is refused before 06:00; "The garden steps" has its words and "The hall" is gone.
+- Jacob does not want to be asked about calls of this size, so the five left open in part 1 were made for a first-time player and written down as D56 (D50 at the time): the clock reads 06:10 once a verdict is given; a thing a suspect brings up unasked counts as asked about (Enzo's card); the joining lesson waits for two usable lines; saying nothing is refused before 06:00; "The garden steps" has its words and "The hall" is gone.
 - Helper and story data only; tables and `docs/STORY_TEXT.md` regenerated. **Not proven:** on stand-in models. PC: nothing to rerun except the story import when it next runs (one UI string changed).
 
 ## 2026-12-20 — Cloud thread: bug hunt, part 4 (lines beside the accusation, D51; tests out of the player's settings)
@@ -735,6 +735,16 @@ Jacob's first hand test: the game should default to a headset and speech. The sp
 - 25 new tests (`tests/test_first_night.py`); they also hold the graphs to the helper's routes and fields, and the two copied look entries to their originals.
 - **Not proven:** nothing was run in Unreal. No voice or body for the line across the room. Menus by gamepad are untried. The opening is still not played in the game, so the toast is not heard yet.
 - **PC queue:** `docs/FIRST_NIGHT.md` section 7 (task M8-P10). Render `arturo-OPEN_060.wav` again (`python -m tools.suspect_voice.audition --toast`).
+## 2026-12-21 — Cloud thread: the release blockers (D57, D58, task REL-8)
+- **Who a sentence is about (D57).** The accusation's rules took "Lucia saw Nico come out of the terrace doors" for the opportunity pillar against Enzo. Each route now has a list of ways its act is plainly given to somebody else (`accusation.SOMEONE_ELSE`); such a sentence is not the route's claim and is never flat. Denials, attributed false stories and "the cologne Nico made for Enzo" pass. Every prepared accusation and every honest one in `tests/stress/fairness.py` is read exactly as before (a test compares routes with the check on and off).
+- Reviewer (separate agent, read-only, ran nothing): APPROVE WITH FIXES. The first version judged a whole sentence and turned away honest ones ("Nico saw Lucia leave the study, and at ten to eleven Lucia saw Enzo come out of the terrace doors"; "Arturo was betrayed by Enzo"), and let some through ("It was Nico who sold the formula", "Lucia was seen coming out of the terrace doors"). Rewritten clause by clause: only the clause that gives the act away is set aside, and what is left must still make the claim. All of the reviewer's sentences are tests. Also taken: `/bp/settings/set` could change a held row unseen; the terminal chat's `/give` is dead in the released folder too.
+- **The free-AI tests no longer read this PC's graphics card.** `tests/test_ollama.py` (NoKeyMeansTheFreeAI) failed on the PC while a model was loaded, because the card looked nearly full and a smaller model was chosen. The card is pinned as not known, as on GitHub.
+- **The frame record.** The line that switched it on for every play ("remove before release") is on the PC's branch only, not on main. Main now refuses it three ways: a test on the launcher's source, a test that a play through the launcher records no frames, and the bundler stops on any shipped file that carries those words (`bundle_helper.not_for_players`). **The PC must delete the three lines under that comment in `tools/release/helper_launch.py` when it next merges main**, or the bundle step fails and says where.
+- **`/give` and `--stub` cannot ship (D58).** The bundle writes `Helper\app\RELEASED`; where the helper finds it, `/give` answers 404 and `--test`/`--stub` do nothing, also when the bundled helper is started by hand. The launcher's refusal stays.
+- **No voice package, no recogniser (D58).** Nothing failed before, but the Settings screen offered what could not work. Now subtitles are held on and "Talking to suspects" reads "Type" while the PC has no voice or no recogniser, each tab says so in one plain line, and the saved choices are kept. The voice server no longer sends the developer's sentence (with the install command) in `/voice`. New: `tests/test_no_voice_packages.py` runs the helper and the voice server with `kokoro_onnx`, `onnxruntime`, `sherpa_onnx` and `sounddevice` made unimportable.
+- **Decision numbers.** D48 and D50 were each used twice and D43 was entered twice. The judge's "flat fact" decision is now D55 and the bug hunt's five calls D56, with every reference in code, tests and docs moved; the shorter D43 entry is removed (the other is the same text with its tuning note). `tests/test_release.py` now fails on a number used twice. Next free: D59.
+- **Not proven:** nothing was run on Windows or in Unreal by this thread. The Settings widget shows the held rows through its existing `set` and `note` lines, so no graph changes; nobody has looked at it on the PC.
+
 ## 2026-12-20 — Cloud thread: the Settings tabs change page (M8-P11, from Jacob's play test of the desktop game)
 - Jacob: Settings opened from the title and the pause menu and Picture's rows worked, but Controls, Sound and AI service left Picture showing.
 - Cause: the generated `ShowTab` wrote its two branches as `(if c show hide)`, which in the graph language shows and then hides; the other branch needs `(else ...)`. Each tab showed and hid its own page and touched no other. One line in `tools/unreal/ui/layout.py`; `graphs/wbp_settings.dsl` written again. No widget changes.
@@ -787,7 +797,6 @@ Jacob's first hand test: the game should default to a headset and speech. The sp
 - Test: the stand-in editor (`tests/ci/fake_unreal_mcp.py`) now answers in the real shape and has `--no-out-file`; three new scenarios in `tests/ci/dry_run.ps1` (results only returned: all read, a failed check named, a test that returns nothing still says so).
 - **Not proven:** the function-wrapping is inferred from what the PC saw, not seen. If pictures are still missing after this, that guess was wrong and only the returned result is being read.
 
-<<<<<<< HEAD
 ## 2026-12-20 — PC session: the three suspects are people
 
 - Jacob said yes (22:55Z) to the MetaHuman texture and rig download. No sign-in was asked. Per person: textures about 15 s, rig about 20 s, build about 3 min.
@@ -798,7 +807,6 @@ Jacob's first hand test: the game should default to a headset and speech. The sp
 - Seen in play: three different human faces with hair; Lucia in midnight blue, the men white over black, Enzo grey. **Not right yet:** the one garment is a T-shirt and shorts and everyone is barefoot; Enzo's shirt still reads full in the chest; Lucia reads younger than 47; no jewellery pinned (offsets are placeholders); faces do not move with speech.
 - Tests with the figures in: play 13/13, notebook 8/8, accusation 12/12, settings 67/67. Connect and three-suspects failed on time in the editor (the model was being pushed out of video memory with the editor open), as they did earlier when cold.
 - Packaged (2,758 MB, 3.1 min). With the desktop game at the title and the model loaded: 14,130 of 16,303 MiB video memory, 105 to 123 fps, the model at 44.7 tokens a second. Rooms in play and an interview on the desktop build were not measured.
-=======
 ## 2026-12-20 — Cloud thread: evening clothes for the built people (M4-P21, D54)
 
 - The PC built and placed Lucia, Nico and Enzo; its pictures show three human faces in a T-shirt, shorts and bare feet, which is all MetaHuman Creator has installed. No download or purchase is allowed, and the PC's own listing holds no other clothing.
@@ -817,7 +825,6 @@ Jacob's first hand test: the game should default to a headset and speech. The sp
 - **Second polish (01:46 UTC):** found why the jacket never showed an open front: triangles across the body's middle line closed the V wherever it was narrower than the trim. The middle line now always goes. Jacket hem at the hip, a straight full-length tie measured in cm. 45 character checks pass.
 - **From the PC's sheets of the 29 presets and the grooms:** Lucia stays Vivian with the M_BobStraight bob (the fringed top-knot made her a girl); Nico should be Mateo with S_Clean (Lorenzo is fifty-five), which needs his asset set aside by hand and the service again; Enzo stays Walter. **There is no skin-age control in the Creator's Python**: a `skin` step, by name only, lists every preset's skin texture numbers and lets a person borrow another preset's face texture (Lucia: Etta's). The PC's `ASSUME_BASE` is taken in. Tests: 44 pass. Nothing ran in Unreal.
 
->>>>>>> origin/claude/project-thread-l1z7ot
 
 ## 2026-12-20 — PC session: doors, the tour, Nico's place, first tailoring
 

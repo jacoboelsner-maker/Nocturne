@@ -102,6 +102,7 @@ def start_helper(provider: str, port: int):
         from tools.suspect_brain import server
         from tools.suspect_brain.providers import make
         server.PROVIDER = make(provider)
+        server.TEST_ROUTES, server.STUBS = False, []       # a released game hands out no clues (see Handler below)
         server.start_saving()                      # the night is kept as the player goes (tools/suspect_brain/saves.py)
         server.warm_up()        # the free AI on this PC takes minutes to load the first time: start now
     except Exception as e:
@@ -109,7 +110,8 @@ def start_helper(provider: str, port: int):
 
     class Handler(server.Handler):
         # /give hands the player any clue. It exists for tests and never answers in a released game,
-        # whatever the helper's own switches say.
+        # whatever the helper's own switches say. The helper refuses it too, wherever the bundle's
+        # RELEASED file is (server.RELEASED); this is the second lock on the same door.
         def do_POST(self):
             if self.path.split("?", 1)[0].rstrip("/") == "/give":
                 return self._json({"error": "not found"}, 404)
@@ -156,9 +158,6 @@ def main(argv=None) -> int:
     # The log opens first: with no window, it is the only place a mistake on the command line can show.
     log = next((argv[i + 1] for i, a in enumerate(argv[:-1]) if a == "--log"), None)
     open_log(log_path(log))
-    # REMOVE BEFORE RELEASE: the frame record (tools/suspect_brain/frames.py) is on by default while the stutter
-    # Jacob saw is being measured, so every play writes %APPDATA%\\Nocturne\\frames.csv. NOCTURNE_FRAME_LOG=0 turns it off.
-    os.environ.setdefault("NOCTURNE_FRAME_LOG", "1")
     say(f"launcher: Python {sys.version.split()[0]} at {sys.executable}")
     say("looks for code in: " + " | ".join(sys.path))
     # No -h: every switch the launcher does not know belongs to the game.

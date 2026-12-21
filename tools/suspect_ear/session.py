@@ -38,6 +38,7 @@ CHECK_SPEAK_MS = 12000
 CHECK_LINE = "Good evening. I have a few questions."
 KEEP_HEARD = 16
 
+NOT_HERE = "the speech recogniser or its model is not in ear_models (run: python -m tools.suspect_ear.install)"   # console only
 TYPED_LINE = "You can type your questions."     # all the player is told when speech is not set up on this PC
 
 VERDICTS = {
@@ -145,21 +146,30 @@ class Ear:
         at = int(value) - 1
         return others[at]["id"] if at < len(others) else None
 
+    def look(self) -> bool:
+        """Can speaking work on this PC? A quick look that loads nothing, for the Settings screen: it must
+        say "not set up" before the player has sat down with anyone. False once the recogniser is known
+        to be missing; True while it is there, loading or not yet tried."""
+        with self.lock:
+            if self.engine == "unknown":
+                if self.recogniser is None:
+                    self.recogniser = stt.make()
+                try:
+                    there = self.recogniser.present()
+                except Exception:
+                    there = True                        # not known: the first interview will find out
+                if not there:
+                    self._missing(NOT_HERE)
+            return self.engine != "missing"
+
     def warm(self) -> None:
         """Load the recogniser now, in the background, so the first question does not wait for it."""
         with self.lock:
             if self.engine != "unknown":
                 return
-            self.engine = "loading"
-            if self.recogniser is None:
-                self.recogniser = stt.make()
-            try:
-                there = self.recogniser.present()       # a quick look, so the game knows at once and shows no headset card
-            except Exception:
-                there = True
-            if not there:
-                self._missing("the speech recogniser or its model is not in ear_models (run: python -m tools.suspect_ear.install)")
+            if not self.look():     # a quick look first, so the game knows at once and shows no headset card
                 return
+            self.engine = "loading"
 
         def load():
             try:
@@ -178,6 +188,9 @@ class Ear:
         """Speaking cannot work on this PC. The player is told plainly and types; the reason, with the
         command that mends it, is for whoever reads the helper's console and never reaches the screen."""
         self.engine, self.problem, self.detail = "missing", TYPED_LINE, detail
+        told = getattr(self.settings, "set_speaking", None)
+        if told:                            # the Speaking tab then says so, and "Type" is what the game is told
+            told(False)
         print(f"[ear] speaking is off: {detail}", flush=True)
 
     def way(self, found: list | None = None) -> str:
