@@ -77,9 +77,11 @@
   (params (Key))
   (:`Pressed` (`self.OpenKeyScreen`)))
 
-(event `Key|Tab`
-  (params (Key))
-  (:`Pressed`
+; The notebook's key is the player's (D59; IA_Notebook in IMC_Nocturne). tools/unreal/ui/graphs/bp_detective_ui.dsl
+; writes this entry again to call OpenNotebook.
+(event `EnhancedInput|/Game/Nocturne/Input/IA_Notebook`
+  (params (ActionValue :type Boolean))
+  (:`Started`
     (`/Game/Nocturne/UI/WBP_Notebook.Toggle` (`self.Notebook`))
     (bind (tpc _tok) (cast `PlayerController` (`self.GetController`) :!pure true))
     (if (`Widget.IsVisible` (`/Game/Nocturne/UI/WBP_Notebook.Panel` (`self.Notebook`)))

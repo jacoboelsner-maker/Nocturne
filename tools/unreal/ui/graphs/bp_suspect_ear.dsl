@@ -95,10 +95,12 @@
     (bind kreq (`HttpRequestProxyObject.CreateHttpRequestProxyObject` (`KismetStringLibrary.Concat_StrStr` (`/Game/Nocturne/Blueprints/BP_NocturneGameMode.BrainUrl` (cast `/Game/Nocturne/Blueprints/BP_NocturneGameMode` (`GameplayStatics.GetGameMode`))) Path) "POST" (make `HttpHeader`) ""))
     (set `self.EarKeyRequest` kreq)))
 
-(event `Key|SpaceBar`
-  (params (Key))
-  (:`Pressed` (`self.EarKey` "/bp/listen/down"))
-  (:`Released` (`self.EarKey` "/bp/listen/up")))
+; The hold-to-speak key is the player's (D59; IA_Talk in IMC_Nocturne, Space Bar until they change it).
+; The Key|SpaceBar entry this replaced is deleted at the end of this file.
+(event `EnhancedInput|/Game/Nocturne/Input/IA_Talk`
+  (params (ActionValue :type Boolean))
+  (:`Started` (`self.EarKey` "/bp/listen/down"))
+  (:`Completed` (`self.EarKey` "/bp/listen/up")))
 
 ; With the keyboard off the text box, Escape no longer reaches it: leave from here.
 (event `Key|Escape`
@@ -106,3 +108,6 @@
   (:`Pressed`
     (if (`self.bEarOn`)
       (`self.EndInterview`))))
+
+; The key event the player's talk key replaced (D59). Deleting one that is already gone only warns.
+(event `Key|SpaceBar` :!delete)

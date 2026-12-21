@@ -408,6 +408,8 @@ def settings_door(path: str, q: dict, text: str) -> str:
         return st.reset(q.get("tab", ""))
     if path == "/bp/settings/bind":
         return st.bind(q.get("action", ""), text.strip())
+    if path == "/bp/settings/listen":
+        return st.listen(q.get("action", ""))
     if path == "/bp/settings/screen":
         return st.screen(int(q.get("w", 0)), int(q.get("h", 0)))
     if path == "/bp/settings/bench":
@@ -503,7 +505,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._text(PROVIDER_NAME)
             if url.path == "/bp/settings" or url.path.startswith("/bp/settings/"):
                 if url.path in ("/bp/settings/step", "/bp/settings/keep", "/bp/settings/reset", "/bp/settings/bind",
-                                "/bp/settings/screen", "/bp/settings/bench", "/bp/settings/set") and self.command != "POST":
+                                "/bp/settings/screen", "/bp/settings/bench", "/bp/settings/set", "/bp/settings/listen") and self.command != "POST":
                     return self._text("use POST", 405)
                 return self._text(settings_door(url.path, q, text))
             if url.path == "/bp/listen" or url.path.startswith("/bp/listen/"):      # the player's microphone (tools/suspect_ear)

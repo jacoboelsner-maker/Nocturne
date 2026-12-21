@@ -938,3 +938,19 @@ Jacob: "enzo has boobies lol also when we look out into the horizon it should be
 - A real gap beside it, closed: the guard's alibi rule knew "I saw Enzo in the parlor" in the dark but not "I saw him in the parlor during the blackout". It now reads "him" and "her" too.
 - Reviewer on pull request 75 (read-only, tests not run): APPROVE WITH FIXES, applied with tests. Naming the dark is not an alibi for it ("at cards, before the lights went out", "where he was in the blackout I cannot say", "when the lights were back on"), in the guard and in the test pattern; more words for the dark in both ("when the fuse went", "while the power was out", "all the time", "when it happened").
 - Tests: two new in `tests/test_ollama.py`. **Not proven:** no real model ran here; the PC rerun will say whether the count is 0 of 319.
+
+## 2026-12-21 — Cloud thread: the player can change the keys (D59, M8-P12)
+
+- Built on the PC's branch (main merged in first), because the Keys list was hidden there (`settings.HIDDEN`) and four of the keys were plain key events. Guide and PC steps: `docs/KEYS.md`.
+- **Helper** (`tools/suspect_brain/settings.py`): the Keys list is shown again. A key taken answers `map <mapping> <action>`; a refusal is an error and a note saying why; Reset this tab and the game's start send `unmap`. Keys go by the engine's shown names ("Space Bar"), and `fold` makes the inner names in older saves the same key. Escape and F2 are fixed and reserved, so the "Leave" row is gone. `/bp/settings/listen` gives the note while the screen waits for a key.
+- **Game**: `IMC_Nocturne` holds every key the player can change, each mapping named `Nocturne_<action>` and registered with Enhanced Input's user settings, which save the keys (`tools/unreal/keys/setup_keys.py`). Tab, P and Space Bar became `IA_Notebook`, `IA_Pause` and `IA_Talk`, and the old key events are deleted by tombstones. Each row's Change button is an `InputKeySelector` (`add_key_pickers.py`, `layout.key_pick`). `BP_Detective.MapKey` and `UnmapKey` call `MapPlayerKey` and `ResetAllPlayerKeysInRow`. One script: `tools\unreal\keys\apply_keys.ps1`.
+- Tests: `tests/test_keys.py` (new, 10) and 5 new in `tests/test_settings.py`; `tests/test_suspect_ear.py` now expects "Hold Space Bar and speak". In-editor test `tests/m8_keys.py` was added to `editor_tests.json`.
+- Reviewer (read-only, tests not run): APPROVE WITH FIXES. All twelve were applied:
+  - Old key events are deleted by tombstones, not by empty writes.
+  - `setup_keys.py` gives the same result on a second run, and stops if a mapping cannot be named.
+  - A `map` line is followed only for the key still held, and an empty key is never sent.
+  - MapKey and UnmapKey live in `bp_detective_ui.dsl`, so a full rebuild compiles; they register `IMC_Nocturne` themselves.
+  - The Speaking note follows the talk key. F2 is reserved, and letters of other keyboards are allowed.
+  - Contexts are found through the asset registry. `setup_input.py` no longer puts E back.
+  - The waiting note quotes the row's label.
+- **Not proven:** nothing has run in Unreal. The Enhanced Input node names come from Epic's 5.x reference. Whether the examine system still picks things up with E moved needs the hand check in KEYS.md section 4.

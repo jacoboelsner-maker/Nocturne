@@ -122,7 +122,7 @@ The rules live in the helper, where they can be tested without the editor: `tool
 | A-2, A-3 | Not built (cost figures wait for M4-P6; the key screen already reports a failed connection) |
 | U-1 four volumes, U-2 mono | Saved and sent as `vol` and `opt` lines. **Queued for the PC:** `BP_Detective.ApplySetting` must set the sound class volumes; samples on change are not built |
 | T-1 to T-5 | Saved and sent as `opt` lines. **Queued for the PC:** the interview, notebook and menus must read them |
-| C-1, C-4 rebinding | The helper stores keys and refuses a shared or reserved key (tested). The screen shows the keys; **queued for the PC:** the press-a-key capture and applying the keys to the input mapping |
+| C-1, C-4 rebinding | Built (D59, `docs/KEYS.md`): a Change button per row catches the key, the helper refuses a shared or reserved key (tested), and Enhanced Input's user settings move and keep it. Escape, Enter, Backspace and the two main mouse buttons stay fixed. **Queued for the PC:** `tools\unreal\keys\apply_keys.ps1` and KEYS.md section 4 |
 | C-2 speeds and invert | Saved and sent as `opt` lines; **queued for the PC** to apply |
 | T-6, T-7, C-3, C-5 | Not touched by this work |
 

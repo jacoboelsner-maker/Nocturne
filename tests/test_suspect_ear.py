@@ -497,7 +497,7 @@ class Listening(unittest.TestCase):
     # ------------------------------------------------------------------ the lines the game reads
     def test_the_lines(self):
         self.assertEqual(door.door(self.ear, "/bp/listen", {}, "GET"),
-                         "ear<t>open<t>open<t>ready<t>Headset (USB)<t>0<t>headset<t>SpaceBar<t><t>1")
+                         "ear<t>open<t>open<t>ready<t>Headset (USB)<t>0<t>headset<t>Space Bar<t><t>1")
         self.assertTrue(door.door(self.ear, "/bp/listen/open", {}, "POST").startswith("ear<t>open"))
         self.assertEqual(door.door(self.ear, "/bp/listen/open", {}, "GET"), "use POST")
         self.rec.lines = ["Whose <t>lighter<br> is this?"]
@@ -516,7 +516,7 @@ class Listening(unittest.TestCase):
         self.assertEqual(door.door(self.ear, "/bp/listen/setup", {"how": "speakers"}, "POST").split("<t>")[1:3], ["hold", "hold"])
         self.assertEqual(self.settings.values["listening_on"], "speakers")
         self.ear.open()
-        self.assertIn("Hold SpaceBar and speak", door.door(self.ear, "/bp/listen/poll", {}, "GET"))
+        self.assertIn("Hold Space Bar and speak", door.door(self.ear, "/bp/listen/poll", {}, "GET"))
         self.assertEqual(door.door(self.ear, "/bp/listen/setup", {"how": "type"}, "POST").split("<t>")[1], "type")
         self.assertEqual(door.door(self.ear, "/bp/listen/setup", {"how": "headset"}, "POST").split("<t>")[1], "open")
         self.assertEqual(door.door(self.ear, "/bp/listen/setup", {"how": "shout"}, "POST"), "error<t>No such way of listening.")
@@ -554,7 +554,7 @@ class Routes(unittest.TestCase):
         self.assertEqual(call("/bp/listen", headers={"Origin": "http://example.com"})[0], 403)
         self.assertEqual(call("/bp/listen")[1].split("<t>")[1], "open")
         self.assertEqual(call("/bp/settings/set?key=talk_mode&value=hold", b"")[1].split("<br>")[0], "set<t>talk_mode<t>Hold a key to speak<t>1<t>1")
-        self.assertIn("Hold SpaceBar and speak", call("/bp/settings")[1])
+        self.assertIn("Hold Space Bar and speak", call("/bp/settings")[1])
         self.assertEqual(call("/bp/settings/set?key=talk_mode&value=sing", b"")[1], "error<t>No such choice.")
         self.assertEqual(call("/bp/settings/set?key=resolution&value=1280x720", b"")[1], "error<t>No such setting.")
         self.assertEqual(call("/bp/settings/set?key=talk_mode&value=open")[0], 405)
