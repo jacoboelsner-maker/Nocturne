@@ -9,6 +9,12 @@
       "timeout_s": 300
     },
     {
+      "id": "doors",
+      "name": "The player fits through every doorway, and walls and shut doors still stop them",
+      "file": "tests/doors_fit.py",
+      "timeout_s": 120
+    },
+    {
       "id": "walk-fps",
       "name": "Walk every part of the floor, and frame rate standing still",
       "file": "tests/m2_walk_fps.py",
@@ -20,7 +26,9 @@
       "file": "tests/m3_evidence.py",
       "shots": true,
       "timeout_s": 300,
-      "known": ["Closing the examine view works"]
+      "known": [
+        "Closing the examine view works"
+      ]
     },
     {
       "id": "live-interview",
@@ -40,6 +48,7 @@
       "id": "connect",
       "name": "Connect two lines, show a line to a suspect, a reveal opens the study",
       "file": "tests/m5_connect.py",
+      "brain": "mock",
       "shots": true,
       "timeout_s": 500
     },
@@ -54,6 +63,7 @@
       "id": "study",
       "name": "The study: every clue can be looked at, examined and is written down",
       "file": "tests/m5_study.py",
+      "brain": "mock",
       "shots": true,
       "timeout_s": 500
     },
@@ -77,6 +87,13 @@
       "file": "tests/m8_settings.py",
       "shots": true,
       "timeout_s": 500
+    },
+    {
+      "id": "keys",
+      "name": "Keys list: a caught key reaches the game's input, a taken key is refused with why, Unmap puts it back",
+      "file": "tests/m8_keys.py",
+      "shots": true,
+      "timeout_s": 300
     },
     {
       "id": "flythrough",

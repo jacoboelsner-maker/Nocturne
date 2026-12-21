@@ -127,7 +127,7 @@ def solid(label, mesh, loc, scale, material, rot=None):
         a.static_mesh_component.set_material(0, m)
     else:
         out['warn'].append('%s not found: %s keeps the engine default material' % (material, label))
-    a.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+    a.static_mesh_component.set_collision_profile_name('NoCollision'); a.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
     return a
 
 

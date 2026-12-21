@@ -86,6 +86,6 @@ for k, (nm, dx, dy, yaw) in enumerate((('Testimone', -3, 13, -38.0), ('Ispettore
     c = eas.spawn_actor_from_object(paper, unreal.Vector(-305.0 + dx, -100.0 + dy, 74.8 + 0.05 * (k + 1)), unreal.Rotator(roll=0, pitch=0, yaw=yaw))
     c.set_actor_scale3d(unreal.Vector(CARD_SCALE, CARD_SCALE, 1.0)); c.set_actor_label('RoleCard_' + nm); c.set_folder_path('Evidence')
     c.static_mesh_component.set_material(0, paper_material('T_C02_' + nm))
-    c.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+    c.static_mesh_component.set_collision_profile_name('NoCollision'); c.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
 les.save_current_level()
 json.dumps(out)

@@ -79,6 +79,8 @@
   ; the key screen never opens by itself: the AI on this PC answers with no key
   ; the walking view: the aim dot, the label under it, the Inspector's card (docs/FIRST_NIGHT.md)
   (`/Game/Nocturne/Blueprints/BP_Detective.BeginWalking` (cast `/Game/Nocturne/Blueprints/BP_Detective` (`GameplayStatics.GetPlayerPawn` :`PlayerIndex` 0)))
+  ; Arturo's toast as captions, on a new night only (tools/unreal/first_night/bp_detective_walk.dsl)
+  (`/Game/Nocturne/Blueprints/BP_Detective.PlayOpening` (cast `/Game/Nocturne/Blueprints/BP_Detective` (`GameplayStatics.GetPlayerPawn` :`PlayerIndex` 0)))
   ; "Put on a headset": once, if the player means to speak and the microphone was never checked (docs/SPEAKING.md)
   (`/Game/Nocturne/Blueprints/BP_Detective.MaybeMicCheck` (cast `/Game/Nocturne/Blueprints/BP_Detective` (`GameplayStatics.GetPlayerPawn` :`PlayerIndex` 0))))
 

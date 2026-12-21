@@ -35,7 +35,7 @@ STAGING = {
     'Mark_Open_Nico_In': (720, -50, 0, 12, ['Staging', 'Opening', 'Nico']),
     'Mark_Open_Enzo_In': (735, 50, 0, -18, ['Staging', 'Opening', 'Enzo']),
     'Mark_Open_Enzo_Key': (0, -365, 0, 90, ['Staging', 'Opening', 'Enzo']),               # back in the parlor, pocketing the key
-    'Mark_Open_Nico_2310': (-420, 330, 0, -90, ['Staging', 'Opening', 'Nico']),            # his interview place, the west arch
+    'Mark_Open_Nico_2310': (-200, 335, 0, -90, ['Staging', 'Opening', 'Nico']),            # his interview place, the wall between the west and middle arches (he blocked the west arch at -420)
     'Mark_Dawn_Steps_Top': (-615, 680, 0, 180, ['Staging', 'Dawn']),                      # the head of the garden steps
     'Mark_Dawn_Steps_Foot': (-1010, 680, -102, 180, ['Staging', 'Dawn']),                 # the landing below
 }
@@ -61,7 +61,7 @@ OPENING_B = [
 OPENING_C = [
     shot('C1_Black_Key', B('OPEN', '310', '320', '330'), 5.0, black=True),
     shot('C2_Enzo_Key', B('OPEN', '340'), 7.0, frm=(125, -185, 152), look=(0, -365, 160), focal=50.0, fade_in=0.6),
-    shot('C3_Nico_Police', B('OPEN', '350', '360'), 8.0, frm=(-372, 138, 166), look=(-420, 330, 143), focal=50.0),               # his interview place, the working shot
+    shot('C3_Nico_Police', B('OPEN', '350', '360'), 8.0, frm=(-152, 143, 166), look=(-200, 335, 143), focal=50.0),               # his interview place, the working shot
     shot('C4_Lucia_Waits', B('OPEN', '370'), 6.0, frm=(522, -12, 121), look=(330, -60, 98), focal=50.0),            # her interview place, the working shot
     shot('C5_Enzo_Dealt', B('OPEN', '380'), 10.0, frm=(-391, -6, 123), look=(-280, -170, 100), focal=50.0),         # his interview place, the working shot
     shot('C6_Parlor_Title', B('OPEN', '390', '400', '410'), 11.0, frm=(72, -220, 172), to=(72, -330, 190), look=(0, 150, 105), focal=28.0, stop=4.0, fade_out=1.5),

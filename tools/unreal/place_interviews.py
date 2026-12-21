@@ -2,7 +2,7 @@
 # yet, so Lucia stands at the south end of the sofa and Enzo beside his chair at the card table.
 # Moves the three placed suspects; safe to run again. Positions are tuned by screenshot (tests/m5_screens.py).
 import json
-PLACES = globals().get('PLACES', {'Suspect_Lucia': ((330, 118), 0), 'Suspect_Enzo': ((-212, -188), 110), 'Suspect_Nico': ((-420, 330), -90)})
+PLACES = globals().get('PLACES', {'Suspect_Lucia': ((330, 118), 0), 'Suspect_Enzo': ((-212, -188), 110), 'Suspect_Nico': ((-200, 335), -90)})
 eas = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 out = {}
 for a in eas.get_all_level_actors():

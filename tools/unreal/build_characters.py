@@ -206,6 +206,10 @@ def character(name):
     path = '%s/MHC_%s' % (folder, name)
     have = eal.does_asset_exist(path)
     based = tag(unreal.load_asset(path), 'NocturneBase') if have else ''
+    # The note does not always stay on the asset on the PC (it read back empty for Lucia on 2026-12-20, twice).
+    # ASSUME_BASE = {'Lucia': 'Jelena'} before the script says by hand what a person is a copy of.
+    if have and not based:
+        based = globals().get('ASSUME_BASE', {}).get(name, '')
     wanted = next((p for p in (preset(n) for n in FACE[name]['base']) if p), None)
     if based:
         rep['found'].append(path)

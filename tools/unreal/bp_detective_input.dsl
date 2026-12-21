@@ -14,14 +14,16 @@
   (:`Triggered`
     (if (not (`/Game/InspectionSystemPro/Blueprints/Player/BP_InspectionCharacterComponent.bInspectionMenuOpen` (`self.InspectionCharacter`)))
       (bind (lx1 ly1) (`KismetMathLibrary.BreakVector2D` ActionValue))
-      (`self.Aim` lx1 (`KismetMathLibrary.Multiply_DoubleDouble` ly1 -1.0)))))
+      (bind ls1 (`KismetMathLibrary.SelectFloat` (`self.LookMouse`) 1.0 (> (`self.LookMouse`) 0.0)))
+      (`self.Aim` (`KismetMathLibrary.Multiply_DoubleDouble` lx1 ls1) (`KismetMathLibrary.Multiply_DoubleDouble` (`KismetMathLibrary.Multiply_DoubleDouble` ly1 ls1) (`KismetMathLibrary.SelectFloat` 1.0 -1.0 (`self.bInvertLook`)))))))
 
 (event `EnhancedInput|/Game/InspectionSystemPro/Blueprints/Input/InspectionCharacter/IA_InspectionLook_Gamepad`
   (params (ActionValue :type "Vector2D Structure"))
   (:`Triggered`
     (if (not (`/Game/InspectionSystemPro/Blueprints/Player/BP_InspectionCharacterComponent.bInspectionMenuOpen` (`self.InspectionCharacter`)))
       (bind (lx2 ly2) (`KismetMathLibrary.BreakVector2D` ActionValue))
-      (`self.Aim` lx2 (`KismetMathLibrary.Multiply_DoubleDouble` ly2 -1.0)))))
+      (bind ls2 (`KismetMathLibrary.SelectFloat` (`self.LookStick`) 1.0 (> (`self.LookStick`) 0.0)))
+      (`self.Aim` (`KismetMathLibrary.Multiply_DoubleDouble` lx2 ls2) (`KismetMathLibrary.Multiply_DoubleDouble` (`KismetMathLibrary.Multiply_DoubleDouble` ly2 ls2) (`KismetMathLibrary.SelectFloat` 1.0 -1.0 (`self.bInvertLook`)))))))
 
 (event `EnhancedInput|/Game/InspectionSystemPro/Blueprints/Input/InspectionCharacter/IA_InspectionInteract`
   (params (ActionValue :type Boolean))

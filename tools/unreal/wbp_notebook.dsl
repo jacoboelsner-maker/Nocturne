@@ -65,6 +65,10 @@
   (`self.Draw`))
 
 (event `self.BtnConnect.OnClicked`
+  (`self.ConnectPicked`))
+
+; A named event, so the scripted night for the packaged game (tools/unreal/perf/bp_detective_case.dsl) presses what the button presses.
+(event `ConnectPicked`
   (bind gm (cast `/Game/Nocturne/Blueprints/BP_NocturneGameMode` (`GameplayStatics.GetGameMode`)))
   (bind req (`HttpRequestProxyObject.CreateHttpRequestProxyObject`
     (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`/Game/Nocturne/Blueprints/BP_NocturneGameMode.BrainUrl` (cast `/Game/Nocturne/Blueprints/BP_NocturneGameMode` (`GameplayStatics.GetGameMode`))) "/bp/link?game=") (`/Game/Nocturne/Blueprints/BP_NocturneGameMode.GameId` gm)) "&a=") (`self.SelA`)) "&b=") (`self.SelB`))
@@ -106,3 +110,10 @@
   (`UserWidget.AddToViewport` aw 20)
   (`WidgetBlueprintLibrary.SetInputMode_UIOnlyEx` apc (`/Game/Nocturne/UI/WBP_Accuse.Reason` aw) "DoNotLock" false)
   (set `PlayerController.bShowMouseCursor` apc true))
+
+; A spoken line shown as a caption on the same line the notes use, without the note's sound, and for longer.
+(event `ShowCaption`
+  (params (Message :type String))
+  (`TextBlock.SetText` (`self.Toast`) (`KismetTextLibrary.Conv_StringToText` Message))
+  (`KismetSystemLibrary.RetriggerableDelay` 9.0)
+  (`TextBlock.SetText` (`self.Toast`) ""))

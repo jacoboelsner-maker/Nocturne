@@ -63,22 +63,23 @@ def pin(person_name, name, mesh, recipe, material, bones, offset, rot):
     if bone != bones[0]:
         warn.append('%s %s: pinned to %s, not %s; the offset will need more correction' % (person_name, name, bone, bones[0]))
     keep, snap = unreal.AttachmentRule.KEEP_WORLD, unreal.AttachmentRule.SNAP_TO_TARGET
-    root = None
+    # The pin: an empty actor at full size on the bone. A shape pinned to the bone itself comes back at a
+    # hundred times its size when the level is loaded again (seen on the PC, 2026-12-20: its own scale is
+    # reset to 1, a metre-wide pearl on Lucia's ear); a shape that rides on another actor keeps its scale.
+    # The pin is the one to nudge and turn by hand (label ending _Pin).
+    root = eas.spawn_actor_from_class(unreal.StaticMeshActor, unreal.Vector(0, 0, 0))
+    _finish(root, '%s_%s_Pin' % (person_name, name), FOLDER, material, False, False)
+    root.static_mesh_component.set_mobility(unreal.ComponentMobility.MOVABLE)
+    root.attach_to_component(comp, unreal.Name(bone), snap, snap, keep, False)
+    root.set_actor_relative_location(unreal.Vector(offset[0], offset[1], offset[2]), False, False)
+    root.set_actor_relative_rotation(unreal.Rotator(roll=rot[0], pitch=rot[1], yaw=rot[2]), False, False)
     for i, (shape, (sx, sy, sz), up) in enumerate(recipe):
         a = eas.spawn_actor_from_object(SPH if shape == 'sphere' else CYL, unreal.Vector(0, 0, 0))
         a.set_actor_scale3d(unreal.Vector(sx / 100.0, sy / 100.0, sz / 100.0))
         _finish(a, '%s_%s_%d' % (person_name, name, i), FOLDER, material, False, False)
         a.static_mesh_component.set_mobility(unreal.ComponentMobility.MOVABLE)
-        if root is None:
-            # The first shape is pinned to the bone and is the one to nudge and turn by hand.
-            root = a
-            a.attach_to_component(comp, unreal.Name(bone), snap, snap, keep, False)
-            a.set_actor_relative_location(unreal.Vector(offset[0], offset[1], offset[2]), False, False)
-            a.set_actor_relative_rotation(unreal.Rotator(roll=rot[0], pitch=rot[1], yaw=rot[2]), False, False)
-        else:
-            # The other shapes ride on the first, stacked along its own up axis.
-            a.attach_to_actor(root, unreal.Name(''), snap, snap, keep, False)
-            a.set_actor_relative_location(unreal.Vector(0.0, 0.0, up / (recipe[0][1][2] / 100.0)), False, False)
+        a.attach_to_actor(root, unreal.Name(''), snap, snap, keep, False)
+        a.set_actor_relative_location(unreal.Vector(0.0, 0.0, up), False, False)
     pinned.append({'person': person_name, 'piece': name, 'bone': bone, 'shapes': len(recipe)})
 
 
