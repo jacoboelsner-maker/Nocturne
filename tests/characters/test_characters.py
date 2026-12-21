@@ -1114,6 +1114,9 @@ def toy_head():
             a = 2 * math.pi * k / 48
             bone = 1.5 if (math.sin(a) > 0.5 and 9 <= r <= 11) else 0.0
             pts.append([r * math.cos(a), r * math.sin(a), 141.0 + 3.0 * (16 - r) / 10.0 + bone])
+    for z in range(144, 156):                          # the throat leans forward and up to the chin: a wall, not ground
+        for x in (-2, -1, 0, 1, 2):
+            pts.append([float(x), 4.0 + (z - 144) * 0.2, float(z)])
     return pts
 
 
@@ -1309,7 +1312,7 @@ def test_the_men_get_a_shirt_tie_trousers_an_open_jacket_and_shoes_cut_from_thei
     w, u, written, toy = dressed()
     r = run_tailor(w, u)
     assert not r['warnings'], r['warnings']
-    assert sorted(r['made']['Nico']) == ['Jacket', 'Lapel', 'Shirt', 'Shoes', 'Tie', 'Trousers'] and sorted(r['made']['Lucia']) == ['Slippers', 'Trousers', 'Tunic']
+    assert sorted(r['made']['Nico']) == ['Jacket', 'Shirt', 'Shoes', 'Tie', 'Trousers'] and sorted(r['made']['Lucia']) == ['Slippers', 'Trousers', 'Tunic']
     base = '/Game/Nocturne/Characters/Clothes/Enzo/SKM_Enzo_'
     jacket, shirt, tie, trousers, shoes = (written[base + n] for n in ('Jacket', 'Shirt', 'Tie', 'Trousers', 'Shoes'))
     far = lambda p: (p[0] ** 2 + p[1] ** 2) ** 0.5
@@ -1334,14 +1337,16 @@ def test_the_men_get_a_shirt_tie_trousers_an_open_jacket_and_shoes_cut_from_thei
     # the cloth is laid over the head's mesh, which holds the neck and collarbones: none of that skin stands
     # above the cloth beside it (a crescent of skin showed at Nico's throat), and the band clears the neck
     near = lambda q, pts: [p for p in pts if abs(p[0] - q[0]) < 1.7 and abs(p[1] - q[1]) < 1.7]
-    chest_skin = [q for q in toy_head() if far(q) > 8.0]
+    chest_skin = [q for q in toy_head() if far(q) > 8.0 and q[2] < 146.0]
     assert r['body']['Enzo']['head_points_near_the_neck'] > 500
     for q in chest_skin:
         cloth = near(q, grown(shirt))
         assert not cloth or max(p[2] for p in cloth) > q[2], q
     assert min(((p[0]) ** 2 + (p[1] + 2.0) ** 2) ** 0.5 for p in ring + band) > 5.5 + 0.4, 'no neck through the collar'
+    assert max(p[2] for p in grown(shirt)) <= 144.0 + 0.4 + 3.0 + 1e-6 and max(p[2] for p in grown(jacket)) <= 144.0 + 1.9 + 1.5 + 1e-6, \
+        'a collar has a level top at the height of the nape: the throat is a wall, and cloth laid to its top stood as a cone over Lucia\'s mouth'
     spread = [((p[0]) ** 2 + (p[1] + 2.0) ** 2) ** 0.5 for p in band]
-    assert max(spread) - min(spread) < 1.5, 'a round band'
+    assert max(spread) - min(spread) < 3.0, 'a round band, a little fuller round the throat'
     a, b, c = next(t for t in shirt.tris if sum(1 for i in t if i in shirt.added) == 1)
     body_way = [t for t in toy[3] if a in t and b in t][0]
     assert (body_way.index(a) + 1) % 3 != body_way.index(b), 'and faces the same side as the body it grew from'
@@ -1349,11 +1354,6 @@ def test_the_men_get_a_shirt_tie_trousers_an_open_jacket_and_shoes_cut_from_thei
     assert 0 < len(grown(jacket)) < len(grown(shirt)) and not [p for p in grown(jacket) if abs(p[0]) < 2.0 and p[1] > 0], 'the jacket\'s stays open in front'
     assert max(p[2] for p in grown(jacket)[5::6]) < max(p[2] for p in grown(shirt)) - 1.0, 'and has no stand: a centimetre of shirt collar shows above it'
     assert grown(tie) and all(p[1] > 0 and abs(p[0]) < 3.5 for p in grown(tie)), 'the tie runs up to the collar'
-    lapel = written[base + 'Lapel']
-    assert kept(lapel, toy, 'spine') and not chest(lapel, True) and not [p for p in kept(lapel, toy, 'spine') if p[1] < 0], 'a band each side of the V, none behind'
-    assert out(lapel) > out(jacket) and min(p[2] for p in kept(lapel, toy, 'spine') + kept(lapel, toy, 'pelvis')) >= 84.0 + 13.0 - 1e-6, 'from the button up'
-    width = lambda lo, hi: max(abs(p[0]) for p in kept(lapel, toy, 'spine') if lo < p[2] < hi) - min(abs(p[0]) for p in kept(lapel, toy, 'spine') if lo < p[2] < hi)
-    assert width(104, 112) < width(128, 140) - 1.5, 'a lapel narrows to the button (a band of one width read as braces)'
     # the jacket stands open in front in a V and the shirt and tie show in it; the back is whole
     assert chest(shirt, True) and chest(tie, True) and not chest(jacket, True)
     assert chest(jacket, False) and not chest(tie, False), 'the back of the jacket is closed, and a tie has no back'
@@ -1382,7 +1382,7 @@ def test_without_the_head_mesh_the_collar_is_laid_by_rule_and_the_report_says_so
     run_place(w, u)
     written, toy = tailor(w, u, head=False)
     r = run_tailor(w, u, ONLY='Nico')
-    assert sorted(r['made']['Nico']) == ['Jacket', 'Lapel', 'Shirt', 'Shoes', 'Tie', 'Trousers']
+    assert sorted(r['made']['Nico']) == ['Jacket', 'Shirt', 'Shoes', 'Tie', 'Trousers']
     assert r['body']['Nico']['head_points_near_the_neck'] == 0 and r['made']['Nico']['Shirt']['shoulder_and_collar_points'] == 40 * 7
     assert [x for x in r['warnings'] if 'head mesh was not read' in x] and [x for x in r['warnings'] if 'read the head mesh' in x]
 
@@ -1410,7 +1410,7 @@ def test_made_clothes_hang_on_the_figure_follow_the_body_and_can_be_taken_off():
     r = run_tailor(w, u)
     fig = next(a for a in w.actors if a.label == 'MH_Nico')
     pieces = [a for a in w.actors if a.folder == 'Characters/Clothes' and a.label.startswith('Nico_Clothes_')]
-    assert sorted(a.label for a in pieces) == ['Nico_Clothes_Jacket', 'Nico_Clothes_Lapel', 'Nico_Clothes_Shirt', 'Nico_Clothes_Shoes', 'Nico_Clothes_Tie', 'Nico_Clothes_Trousers']
+    assert sorted(a.label for a in pieces) == ['Nico_Clothes_Jacket', 'Nico_Clothes_Shirt', 'Nico_Clothes_Shoes', 'Nico_Clothes_Tie', 'Nico_Clothes_Trousers']
     for a in pieces:
         c = a.skeletal_mesh_component
         assert a.parent is fig.components[0] and c.leader is fig.components[0] and c.props['animation_data'] == 'the idle'

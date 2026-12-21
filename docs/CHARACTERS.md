@@ -622,6 +622,16 @@ proven on a toy body in the tests only.
    and the rule is used. (4) the lapels are a point at the button and widen to the collar, their edges
    drawn onto a line from further out, and only a touch deeper than the jacket. (5) the hem of a top
    draws points from 3 cm below onto the hem line (thigh points lie further apart than 1.5 cm).
+   **Sixth cut (2026-12-21).** The fifth read the head mesh on all three (8 to 10 thousand points) and in
+   the room both men read as white dinner jackets (`t5_*.png`). But cloth laid "no lower than the skin
+   under it" climbed the throat, which is a wall and not ground: a funnel to Nico's chin, a spike on Enzo,
+   a cone over Lucia's mouth. Now the skin under a point counts for at most 2 cm above the lowest skin
+   there, no ring stands above the nape (`neck_01` + 0.5 cm, plus the cloth's thickness) and no row more
+   than 1.5 cm above that; the band is 3 cm. Each row is smoothed round the neck (Enzo's shoulders were
+   angular plates) and the shoulders swell less. **The lapel piece is gone**: twice it read as tan braces;
+   old `<Name>_Clothes_Lapel` actors are removed by the run. Lucia's tunic and trousers are a matt crepe
+   (`MidnightCrepe`, a new material: the old one read as black leather), and hung cloth is no longer
+   stepped between directions (her tunic read as quilted, Enzo's jacket lumpy). Run with `REMAKE=True`.
 1. `character_values.py + tailor_characters.py` with `ONLY='Nico'` first. If the report says Geometry
    Script is not loaded: Edit, Plugins, tick "Geometry Script", restart (it is part of the engine, not a
    download).

@@ -362,14 +362,14 @@ CLOTH_FOLDER = 'Characters/Clothes'
 JACKET_V = {'button': 13.0, 'angle': 30.0}
 MEN_OUTFIT = [
     {'name': 'Shirt', 'kind': 'top', 'cloth': 'ShirtWhite', 'off': 0.4, 'hem': -8.0, 'sleeve': 0.97,
-     'collar': {'radius': 6.6, 'height': 3.5, 'drop': 4.0}},
+     'collar': {'radius': 6.6, 'height': 3.0, 'drop': 4.0}},
     {'name': 'Tie', 'kind': 'top', 'cloth': 'Black', 'off': 0.9, 'hem': -8.0, 'sleeve': None, 'strip': {'angle': 9.0, 'low': 15.0},
-     'collar': {'radius': 6.9, 'height': 0.0, 'drop': 4.0, 'swell': 1.9}},
+     'collar': {'radius': 6.9, 'height': 0.0, 'drop': 4.0, 'swell': 1.0}},
     {'name': 'Trousers', 'kind': 'legs', 'cloth': 'Black', 'off': 0.7, 'rise': 9.0, 'ankle': -3.0, 'flare': 1.2},
     {'name': 'Jacket', 'kind': 'top', 'cloth': 'JacketWhite', 'off': 1.9, 'hem': -15.0, 'sleeve': 0.92, 'flare': 0.5, 'drop': 0.12,
-     'open': JACKET_V, 'collar': {'radius': 8.6, 'height': 0.0, 'drop': 4.0, 'swell': 2.6}},
-    {'name': 'Lapel', 'kind': 'top', 'cloth': 'LapelSatin', 'off': 2.3, 'hem': -15.0, 'sleeve': None, 'drop': 0.12,
-     'band': dict(JACKET_V, width=24.0), 'collar': {'radius': 8.4, 'height': 0.0, 'drop': 4.0, 'swell': 3.0}},
+     'open': JACKET_V, 'collar': {'radius': 8.6, 'height': 0.0, 'drop': 4.0, 'swell': 1.2}},
+    # No lapel piece: twice a band along the V read as a pair of tan braces. The V is drawn by the ivory
+    # jacket against the white shirt and the black tie. (`band` still works for a piece that wants one.)
     {'name': 'Shoes', 'kind': 'feet', 'cloth': 'ShoeBlack', 'off': 0.6, 'top': 3.0, 'toe': 0.5},
 ]
 # Lucia: evening pyjamas, the Roman fashion of 1960 to 1962 (a hip-length tunic over wide palazzo trousers).
@@ -378,8 +378,8 @@ OUTFIT = {
     'Nico': MEN_OUTFIT,
     'Enzo': MEN_OUTFIT,
     'Lucia': [
-        {'name': 'Trousers', 'kind': 'legs', 'cloth': 'Midnight', 'off': 0.7, 'rise': 8.0, 'ankle': -4.0, 'flare': 6.0},
-        {'name': 'Tunic', 'kind': 'top', 'cloth': 'Midnight', 'off': 1.1, 'hem': -22.0, 'sleeve': 0.42, 'flare': 2.5, 'drop': 0.25,
+        {'name': 'Trousers', 'kind': 'legs', 'cloth': 'MidnightCrepe', 'off': 0.7, 'rise': 8.0, 'ankle': -4.0, 'flare': 6.0},
+        {'name': 'Tunic', 'kind': 'top', 'cloth': 'MidnightCrepe', 'off': 1.1, 'hem': -22.0, 'sleeve': 0.42, 'flare': 2.5, 'drop': 0.25,
          'collar': {'radius': 8.5, 'height': 0.0, 'drop': 5.0}},
         {'name': 'Slippers', 'kind': 'feet', 'cloth': 'MidnightSatin', 'off': 0.5, 'top': 0.0, 'toe': 0.4},
     ],
@@ -389,7 +389,9 @@ OUTFIT = {
 # The lapel is the same ivory in satin, a touch deeper: it is what draws the V. (A full shade deeper read as
 # tan braces under the lamps.)
 CLOTHS = {'ShirtWhite': ('#FAF9F6', 0.55), 'JacketWhite': ('#D6C6A4', 0.88), 'LapelSatin': ('#CDBB96', 0.35), 'Black': ('#0C0C0E', 0.75), 'ShoeBlack': ('#08080A', 0.2),
-          'Midnight': (MIDNIGHT_BLUE, 0.45), 'MidnightSatin': (MIDNIGHT_BLUE, 0.25)}
+          'Midnight': (MIDNIGHT_BLUE, 0.45), 'MidnightSatin': (MIDNIGHT_BLUE, 0.25),
+          # matt crepe, under a new name so a new material is made: at 0.45 the tunic read as black leather
+          'MidnightCrepe': (MIDNIGHT_BLUE, 0.95)}
 # Which part of the body a bone belongs to, by words in its name, first match wins (toes before fingers,
 # fingers before hands, toes before feet). A bone that fits nothing is torso.
 PARTS = [
