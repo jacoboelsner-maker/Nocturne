@@ -73,6 +73,12 @@ Licences of everything in this folder: the "licenses" folder.
 
 
 MARKER = ".made-by-bundle-helper"
+# Written beside the helper's code. Where the helper finds it, the doors that exist for tests (/give, --test,
+# --stub) do not open (tools/suspect_brain/server.py, RELEASED).
+RELEASED_MARK = "RELEASED"
+# A line of code that must not reach a player carries these words, and the bundle is refused while any file
+# of it does. (Written in two halves so that this file never carries them itself.)
+NOT_FOR_PLAYERS = "REMOVE BEFORE" + " RELEASE"
 
 
 class BundleError(Exception):
@@ -178,7 +184,24 @@ def copy_app(dest: Path) -> int:
         shutil.copyfile(f, target)
     shutil.copyfile(Path(__file__).with_name("helper_launch.py"), dest / "launch.py")
     shutil.copyfile(Path(__file__).with_name("bug_report.py"), dest / "report.py")
+    (dest / RELEASED_MARK).write_text("This is the released game: the helper's test doors stay shut here.\n", encoding="ascii")
+    held_back = not_for_players(dest)
+    if held_back:
+        raise BundleError("Code marked \"" + NOT_FOR_PLAYERS + "\" would ship: " + "; ".join(held_back)
+                          + ". Take those lines out, then build again.")
     return n + len(story) + 2
+
+
+def not_for_players(folder: Path) -> list:
+    """Every line under `folder` that is marked as not for players, as "file:line"."""
+    found = []
+    for f in sorted(folder.rglob("*")):
+        if f.suffix.lower() not in (".py", ".json", ".cmd", ".txt", ".ps1") or not f.is_file():
+            continue
+        for n, text in enumerate(f.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
+            if NOT_FOR_PLAYERS in text.upper():
+                found.append(f"{f.relative_to(folder).as_posix()}:{n}")
+    return found
 
 
 def load_packages() -> dict:

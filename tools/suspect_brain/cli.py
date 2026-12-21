@@ -59,7 +59,11 @@ def main():
                       f"judged by {v['judged_by']}; {'you may try once more' if v['can_retry'] else 'the case is closed'}")
             continue
         if cmd == "/give" and rest:
-            engine.grant(*rest)
+            from . import server
+            if server.RELEASED:             # the terminal chat ships in the helper's folder too: no clues handed out there
+                print("  not in the released game")
+            else:
+                engine.grant(*rest)
             continue
         if cmd == "/show" and rest:
             present, line = [rest[0]], " ".join(rest[1:]) or "Explain this."

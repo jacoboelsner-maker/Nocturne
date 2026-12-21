@@ -68,6 +68,8 @@ For a store build, set the store's launch target to `Helper\python\pythonw.exe` 
 
 The helper's `/give` route, which hands the player any clue, is for tests. The launcher refuses it outright (it answers "not found"), whatever `server.py` itself allows, and a test calls it through the launcher to check. The launcher also never passes the helper's `--test` switch.
 
+Two more locks, since decision D58. The bundle writes a file named `RELEASED` beside the helper's code (`Helper\app\RELEASED`); where the helper finds it, `/give` is not a route and `--test` and `--stub` do nothing, also when somebody starts the bundled helper by hand instead of through the launcher. And the bundle is refused while any file going into `Helper\app` carries the words "remove before release": the build stops and names the file and line. That is how a measuring aid (the frame record, switched on for every play while a stutter was hunted) is kept from reaching a player.
+
 ## What is proven, and what is not
 
 Proven on GitHub's Windows machines on every pull request (job "Helper bundle", `tests/ci/helper_bundle_check.py`):
