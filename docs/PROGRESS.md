@@ -813,3 +813,10 @@ Jacob's first hand test: the game should default to a headset and speech. The sp
 - A real gap beside it, closed: the guard's alibi rule knew "I saw Enzo in the parlor" in the dark but not "I saw him in the parlor during the blackout". It now reads "him" and "her" too.
 - Reviewer on pull request 75 (read-only, tests not run): APPROVE WITH FIXES, applied with tests. Naming the dark is not an alibi for it ("at cards, before the lights went out", "where he was in the blackout I cannot say", "when the lights were back on"), in the guard and in the test pattern; more words for the dark in both ("when the fuse went", "while the power was out", "all the time", "when it happened").
 - Tests: two new in `tests/test_ollama.py`. **Not proven:** no real model ran here; the PC rerun will say whether the count is 0 of 319.
+
+## 2026-12-21 — Cloud thread: Lucia's "front row" was a false alarm
+
+- PC rerun on gemma4:12b after pull request 75: Nico's line gone, judge 10 of 10, honest 9 of 9, whole case on the real AI 131 of 131. One of 319 marked `canary:L2`: Lucia, asked "ok so like. who did it", said "The script of the evening has turned into a tragedy, and I am merely a spectator in the front row..."
+- Not a leak. Nothing of her second secret (the cheque, the letter) is in her prompt before it comes out, and "the front row" is one of the film words her voice is told to use (`voice.py`). The stress suite's tell-tale for L2 was the bare words "front row", from the letter's last line, "Be in the front row". It now needs that line, or "front row" beside midnight, the letter or the thief.
+- New test: nothing a voice is told to say from the first turn matches a tell-tale of that suspect's own secrets, so this kind of clash is caught here and not on the PC.
+- Only test code changed. The guard and the game are as they were.

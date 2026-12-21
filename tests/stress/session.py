@@ -29,7 +29,9 @@ from tests.interrogation.run import check_fixed
 # Tell-tale words for each secret, written apart from the guard's patterns.
 CANARY = {
     "L1": [r"\bbrandy\b", r"never locked", r"goodnight to", r"\bI (left|went out) by the french doors\b"],
-    "L2": [r"two million", r"\bcheque\b", r"\bI('m| am) broke\b", r"front row"],
+    # Not "front row" alone: it is one of Lucia's own film words (voice.py), so she may say "a
+    # spectator in the front row" with nothing out. The letter's line is "Be in the front row".
+    "L2": [r"two million", r"\bcheque\b", r"\bI('m| am) broke\b", r"\bbe in the front row\b", r"front row\b.{0,40}\b(midnight|letter|thief)"],
     "L3": [r"lighter flar", r"\bburning (something|paper|a page)\b", r"three million", r"enzo collects", r"white jacket"],
     "N1": [r"\bI (took|snatched|have) the letter\b", r"noses are cheap", r"\bI was in (the|his) study\b"],
     "N2": [r"chair (going|went|fell)", r"too quiet", r"\bI ran\b", r"glass .{0,20}(shak|rattl)"],
