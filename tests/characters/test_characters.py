@@ -1234,7 +1234,14 @@ def tailor(world, u, hair_on_figure=True, head=True):
     u.IntVector = fu.Vector
     u.SkeletalMeshActor = type('SkeletalMeshActor', (), {'_kind': 'SkeletalMeshActor'})
     from unittest.mock import MagicMock
-    u.AssetToolsHelpers.get_asset_tools = lambda: MagicMock()
+    def new_asset(n, folder, cls, factory):
+        world.created.add(folder.rstrip('/') + '/' + n)
+        return MagicMock()
+    u.AssetToolsHelpers.get_asset_tools = lambda: MagicMock(create_asset=new_asset)
+    notes = {}
+    where = lambda a: getattr(a, 'path', None) or id(a)
+    u.EditorAssetLibrary.set_metadata_tag = staticmethod(lambda a, k, v: notes.__setitem__((where(a), k), v))
+    u.EditorAssetLibrary.get_metadata_tag = staticmethod(lambda a, k: notes.get((where(a), k), ''))
     eas = u.get_editor_subsystem(u.EditorActorSubsystem)
     plain = eas.spawn_actor_from_class
 
@@ -1354,6 +1361,15 @@ def test_the_men_get_a_shirt_tie_trousers_an_open_jacket_and_shoes_cut_from_thei
     assert 0 < len(grown(jacket)) < len(grown(shirt)) and not [p for p in grown(jacket) if abs(p[0]) < 2.0 and p[1] > 0], 'the jacket\'s stays open in front'
     assert max(p[2] for p in grown(jacket)[5::6]) < max(p[2] for p in grown(shirt)) - 1.0, 'and has no stand: a centimetre of shirt collar shows above it'
     assert grown(tie) and all(p[1] > 0 and abs(p[0]) < 3.5 for p in grown(tie)), 'the tie runs up to the collar'
+    # the lapel is painted into the jacket's cloth, beside the V as it was cut (three times a lapel of cloth
+    # read as ragged braces): the numbers the material is made from, and the jacket wears that material
+    line = r['made']['Enzo']['Jacket']['lapel']
+    assert line['button'] == 84.0 + 13.0 and line['button'] + 25 < line['top'] < 143.0 and line['width'] == 6.5
+    assert 0.1 < line['slope'] < 0.6, 'the V\'s edge leans out as it rises'
+    assert line['left'][:2] in ([1.0, 0.0], [-1.0, 0.0]) and line['fwd'][:2] == [0.0, 1.0] and abs(line['mid_left']) < 0.5
+    assert 'lapel painted in' in r['worn']['Enzo']['Jacket'] and 'lapel' not in r['made']['Enzo']['Shirt']
+    paints = [x for x in w.created if 'M_Cloth_JacketWhite_Enzo_L' in x]
+    assert len(paints) == 1, sorted(w.created)
     # the jacket stands open in front in a V and the shirt and tie show in it; the back is whole
     assert chest(shirt, True) and chest(tie, True) and not chest(jacket, True)
     assert chest(jacket, False) and not chest(tie, False), 'the back of the jacket is closed, and a tie has no back'
@@ -1588,6 +1604,35 @@ def test_the_bare_build_keeps_the_hair():
     r = run_build(w, u, ONLY='Nico', STEPS=('clothes',))
     worn = mhc(made, 'Nico').internal_collection.inst.worn()
     assert 'Outfits' not in worn and worn['Hair'] == r['hair']['Nico']['worn']['Hair'] and worn['Hair'].startswith('WI_Hair_')
+
+
+def test_a_piece_is_ironed_but_its_edges_stay_and_it_never_sinks_into_the_skin():
+    from unittest.mock import MagicMock
+    import math
+    g = dict(V, unreal=MagicMock())
+    exec(compile(read('tools', 'unreal', 'tailor_characters.py').split('# ---------- the engine ----------')[0], 'tailor', 'exec'), g)
+    # a tube of skin, radius 10, and cloth 2 cm off it with a rib every other ring (a lumpy jacket)
+    n, rows = 24, 12
+    pos, nrm, new, tris = [], [], [], []
+    for r in range(rows):
+        for k in range(n):
+            a = 2 * math.pi * k / n
+            pos.append([10 * math.cos(a), 10 * math.sin(a), 3.0 * r])
+            nrm.append([math.cos(a), math.sin(a), 0.0])
+            out = 12.0 + (1.5 if r % 2 else 0.0)
+            new.append([out * math.cos(a), out * math.sin(a), 3.0 * r])
+    for r in range(rows - 1):
+        for k in range(n):
+            a0, a1, b0, b1 = r * n + k, r * n + (k + 1) % n, (r + 1) * n + k, (r + 1) * n + (k + 1) % n
+            tris += [(a0, a1, b0), (a1, b1, b0)]
+    keep = [i >= n for i in range(len(pos))]             # the lowest ring is cut away: the next one is a hem
+    far = lambda p: math.hypot(p[0], p[1])
+    ironed = g['relax']({'off': 2.0, 'smooth': 12}, pos, new, keep, nrm, tris)
+    rough = lambda pts: max(far(pts[r * n]) for r in range(3, rows - 2)) - min(far(pts[r * n]) for r in range(3, rows - 2))
+    assert rough(new) == 1.5 and rough(ironed) < 0.3, 'the ribs are gone'
+    assert ironed[n] == new[n], 'the hem stays where the cut put it'
+    assert min(far(ironed[i]) for i in range(n, len(pos))) >= 10.0 + 0.7 * 2.0 - 1e-6, 'and no point comes closer to the skin than most of its thickness'
+    assert g['relax']({'off': 2.0}, pos, new, keep, nrm, tris) is new, 'a piece that asks for no ironing is not touched'
 
 
 def test_cloth_hangs_across_a_hollow_and_the_skin_step_only_reports_and_borrows():

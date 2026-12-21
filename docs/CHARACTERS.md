@@ -653,6 +653,36 @@ proven on a toy body in the tests only.
    waistband. Enzo's two dark stripes beside the tie are not explained; the straight tie and the open
    front change everything there, so look again. `dress_characters.py` needs `villa_kit.py` prepended
    as well (it calls `open_level`): `villa_kit.py + character_values.py + dress_characters.py`.
+   **Third polish, at interview distance (2026-12-21).** Seen in the interviews
+   (`t11_interviews_grid.png`, `t11_iv_enzo.png`, `t11_iv_lucia_talking.png`): the men's jackets lumpy,
+   jacket and shirt one white so the V did not read, the shirt's collar band notched like a battlement,
+   Lucia a dark mass. Changed: (a) pieces with `smooth` are **ironed** (`relax`): each point moves toward
+   the middle of its neighbours 10 to 12 times, edges of the piece held, never closer to the skin than
+   70% of the cloth's thickness; jacket, lapel and tunic ask for it. (b) The V is 40 degrees a side and
+   the **lapel is back** as a darker satin band (`LapelTrim`, 13 degrees wide at the collar, a point at
+   the button): with the front truly open it is what parts jacket from shirt. If it reads as braces
+   again, take the `Lapel` line out of `MEN_OUTFIT` and say so. (c) The top of a collar band is a level
+   line. (d) Lucia: lighter blue with the sheen of heavy silk (`TunicSatin`, #3655AE, roughness 0.5),
+   and the tunic comes in more at the waist (`drop` 0.45). PC steps: `character_values.py +
+   tailor_characters.py` with `REMAKE=True` for all three, then `villa_kit.py + character_values.py +
+   dress_characters.py`; look at each in the interview shot.
+   **Last try at a dinner jacket (2026-12-21).** Seen (`t13_men_with_lapel.png`, `t14_men_no_lapel.png`):
+   no sinking or pinching, Lucia reads as a blue tunic; the lapel band was ragged tan braces a third time,
+   and without it the men wear a plain white top with a tie and a lumpy ring of cloth round the neck.
+   A band of cloth can only be as clean as the body's mesh, so **the lapel piece is gone for good and the
+   lapel is painted into the jacket's material**: `painted()` makes one material per man
+   (`M_Cloth_JacketWhite_<Name>_L<number>`) that darkens a satin band beside the V, a point at the button
+   widening to 6.5 cm at the shoulder, drawn by where each point of the jacket was cut (the engine's
+   "pre-skinned position", carried through a vertex interpolator), so its edge is a straight clean line
+   and it moves with the cloth. The numbers are measured on the jacket as cut (`made.<Name>.Jacket.lapel`)
+   and the jacket's mesh is noted with the material (`worn.<Name>.Jacket` says "lapel painted in").
+   The cloth round the neck is smoothed three times over, round the neck and from shoulder to neck.
+   PC steps: delete the hidden `*_Clothes_Lapel` actors (the run does it); `character_values.py +
+   tailor_characters.py` with `REMAKE=True` for Nico and Enzo; then `villa_kit.py + character_values.py +
+   dress_characters.py`. Open the new material once: **if it shows a compile error** (a grey chequered
+   jacket), send the error text; to go back to the plain jacket remove the `paint` entry from the Jacket
+   line in `MEN_OUTFIT` and run again. **If this does not read as a jacket either, stop here**: the men
+   are clothed, and a real dinner jacket needs a made garment (the paid ones in section 4, Jacob's call).
 1. `character_values.py + tailor_characters.py` with `ONLY='Nico'` first. If the report says Geometry
    Script is not loaded: Edit, Plugins, tick "Geometry Script", restart (it is part of the engine, not a
    download).

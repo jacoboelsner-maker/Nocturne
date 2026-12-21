@@ -21,6 +21,7 @@
 # Rerun after every place_characters.py (which removes the pieces with the figure they hang on).
 # The script reports what it found and made and does not stop on what the engine refuses.
 import json
+import zlib
 import math
 
 UNDO = globals().get('UNDO', False)
@@ -335,6 +336,15 @@ def yoke(piece, pos, new, keep, edges, m, bones, skin=None):
             for f in (1, 3):
                 ring[i][f] = sum(x[f] for x in near) / len(near)
             ring[i][2] = max(was[i][2], sum(x[2] for x in near) / len(near))
+    # the top of a collar band is a level line that only tilts from nape to throat: the ring's height
+    # smoothed three times over (Enzo's band stood notched like a battlement)
+    level = {i: ring[i][2] for i in order}
+    for _ in range(3 if len(order) >= 5 else 0):
+        was = dict(level)
+        for k, i in enumerate(order):
+            near = [order[(k + j) % len(order)] for j in (-3, -2, -1, 0, 1, 2, 3)]
+            near = [was[j] for j in near if abs(math.atan2(math.sin(ring[j][4] - ring[i][4]), math.cos(ring[j][4] - ring[i][4]))) < 0.7]
+            level[i] = sum(near) / len(near)
     rows = spec.get('rows', 6)
     pts, tri, made = [], [], {}
 
@@ -358,16 +368,22 @@ def yoke(piece, pos, new, keep, edges, m, bones, skin=None):
                     q[2] = min(max(q[2], under + off + 0.3), back + off + 1.5)
             column.append(add(q, i))
         if height:
-            column.append(add([nx + d[0] * top_r, ny + d[1] * top_r, z + height], i))
+            column.append(add([nx + d[0] * top_r, ny + d[1] * top_r, max(level[i] + height, z + 1.5)], i))
         made[i] = column
     # each row is a smooth line round the neck, as the ring is (Enzo's shoulders were angular plates)
-    if len(order) >= 5:
+    # and each column a smooth line from the shoulder in to the neck (without the lapel the men wore a lumpy
+    # ring of cloth round the neck). Three times over; the ring itself and the band stay.
+    for _ in range(3 if len(order) >= 5 else 0):
         for row in range(1, rows):
             was = {i: pts[made[i][row][1]][0][2] for i in order}
             for k, i in enumerate(order):
-                near = [order[(k + j) % len(order)] for j in (-2, -1, 0, 1, 2)]
-                near = [was[j] for j in near if abs(math.atan2(math.sin(ring[j][4] - ring[i][4]), math.cos(ring[j][4] - ring[i][4]))) < 0.5]
+                near = [order[(k + j) % len(order)] for j in (-3, -2, -1, 0, 1, 2, 3)]
+                near = [was[j] for j in near if abs(math.atan2(math.sin(ring[j][4] - ring[i][4]), math.cos(ring[j][4] - ring[i][4]))) < 0.7]
                 pts[made[i][row][1]][0][2] = sum(near) / len(near)
+        for i in order:
+            col = [new[i][2]] + [pts[made[i][row][1]][0][2] for row in range(1, rows + 1)]
+            for row in range(1, rows):
+                pts[made[i][row][1]][0][2] = 0.5 * col[row] + 0.25 * (col[row - 1] + col[row + 1])
     for u, v in edges:
         cu, cv = made[u], made[v]
         for r in range(len(cu) - 1):
@@ -375,6 +391,90 @@ def yoke(piece, pos, new, keep, edges, m, bones, skin=None):
             tri.append((cv[r], cu[r], cu[r + 1]))
             tri.append((cv[r], cu[r + 1], cv[r + 1]))
     return pts, tri
+
+
+def relax(piece, pos, new, keep, nrm, tris, hold=()):
+    # Irons a piece: each point of the cloth moves toward the middle of its neighbours, `smooth` times
+    # over, so the lumps of the body under it (ribs, chest, belly) and the steps of the cut are gone. Points
+    # on an edge of the piece (hem, cuff, the V, the neck) stay where they are, and no point comes closer to
+    # the skin than 70% of the piece's thickness. Points that share a place move as one.
+    turns = int(piece.get('smooth') or 0)
+    if not turns or not tris:
+        return new
+    key = lambda i: (round(pos[i][0], 2), round(pos[i][1], 2), round(pos[i][2], 2))
+    group, members = {}, {}
+    for i in range(len(pos)):
+        if keep[i]:
+            g = group.setdefault(key(i), len(group))
+            members.setdefault(g, []).append(i)
+    of = lambda i: group[key(i)]
+    near, fixed = {g: set() for g in members}, set(of(i) for i in hold if keep[i])
+    for a, b, c in tris:
+        ks = [keep[a], keep[b], keep[c]]
+        if not all(ks):
+            for i, k in zip((a, b, c), ks):
+                if k:
+                    fixed.add(of(i))                 # beside something cut away: an edge of the piece
+            continue
+        ga, gb, gc = of(a), of(b), of(c)
+        for u, v in ((ga, gb), (gb, gc), (gc, ga)):
+            if u != v:
+                near[u].add(v)
+                near[v].add(u)
+    at = {g: list(new[ms[0]]) for g, ms in members.items()}
+    least = 0.7 * piece['off']
+    for g, ms in members.items():
+        i = ms[0]
+        if sum((new[i][k] - pos[i][k]) * nrm[i][k] for k in range(3)) < least:
+            fixed.add(g)        # hung cloth that does not stand out along its own skin (between the thighs): left alone
+    for _ in range(turns):
+        was = at
+        at = {}
+        for g, ms in members.items():
+            if g in fixed or len(near[g]) < 3:
+                at[g] = was[g]
+                continue
+            mean = [sum(was[n][k] for n in near[g]) / len(near[g]) for k in range(3)]
+            q = [was[g][k] + 0.5 * (mean[k] - was[g][k]) for k in range(3)]
+            i = ms[0]
+            out = sum((q[k] - pos[i][k]) * nrm[i][k] for k in range(3))
+            if out < least:
+                q = [q[k] + nrm[i][k] * (least - out) for k in range(3)]
+            at[g] = q
+    out = [list(p) for p in new]
+    for g, ms in members.items():
+        for i in ms:
+            out[i] = list(at[g])
+    return out
+
+
+def lapel_line(piece, new, keep, part, m):
+    # Where a lapel is to be painted on a jacket, measured on the jacket as cut: the edge of its V as a
+    # straight line from the button (`slope` cm sideways per cm up), from the innermost cloth at each height.
+    # Returns the numbers the material needs, or None if the jacket has no V to paint beside.
+    spec, opening = piece.get('paint'), piece.get('open')
+    if not spec or not opening:
+        return None
+    fwd, left, mid = m['fwd'], m['left'], m['mid']
+    zb, zt = m['hip'] + opening['button'], m['shoulder'] - spec.get('below_shoulder', 1.0)
+    inner = {}
+    for i, k in enumerate(keep):
+        p = new[i]
+        if not k or part[i][0] not in ('torso', 'pelvis') or not zb + 2.0 < p[2] < zt:
+            continue
+        if (p[0] - mid[0]) * fwd[0] + (p[1] - mid[1]) * fwd[1] <= 0:
+            continue
+        lat = abs((p[0] - mid[0]) * left[0] + (p[1] - mid[1]) * left[1])
+        b = int((p[2] - zb) // 2.0)
+        if b not in inner or lat < inner[b][0]:
+            inner[b] = (lat, p[2] - zb)
+    if len(inner) < 4:
+        return None
+    slope = sum(lat * h for lat, h in inner.values()) / sum(h * h for lat, h in inner.values())
+    return {'button': round(zb, 2), 'top': round(zt, 2), 'slope': round(slope, 4), 'width': spec['width'],
+            'left': [round(left[0], 4), round(left[1], 4), 0.0], 'fwd': [round(fwd[0], 4), round(fwd[1], 4), 0.0],
+            'mid_left': round(mid[0] * left[0] + mid[1] * left[1], 3), 'mid_fwd': round(mid[0] * fwd[0] + mid[1] * fwd[1], 3),
+            'colour': spec['colour'], 'rough': spec['rough']}
 
 
 def tidy(pos, part, m):
@@ -824,6 +924,69 @@ def cloth(key):
     return mat
 
 
+def painted(name, key, line):
+    # A jacket's cloth with its lapel painted in: a satin band along the edge of the V, a point at the button
+    # and widening to the shoulder, drawn by where each point of the jacket was cut (its place before the
+    # body moves it), so its edge is a clean line whatever the mesh is. Three times a lapel made of cloth
+    # read as ragged braces. One material per person and per set of numbers; None if the engine refuses.
+    colour, rough = CLOTHS[key]
+    tag = '%s_%s_L%04d' % (key, name, zlib.crc32(json.dumps(line, sort_keys=True).encode('utf-8')) % 10000)
+    path = '%s/Materials/M_Cloth_%s' % (CLOTHES_PATH, tag)
+    if eal.does_asset_exist(path):
+        return path
+    mel = unreal.MaterialEditingLibrary
+    mat = unreal.AssetToolsHelpers.get_asset_tools().create_asset('M_Cloth_' + tag, CLOTHES_PATH + '/Materials', unreal.Material, unreal.MaterialFactoryNew())
+    lin = lambda c: c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+    rgb = lambda h: unreal.LinearColor(lin(int(h[1:3], 16) / 255.0), lin(int(h[3:5], 16) / 255.0), lin(int(h[5:7], 16) / 255.0), 1.0)
+    spot = [0]
+
+    def node(cls, **props):
+        spot[0] += 1
+        e = mel.create_material_expression(mat, getattr(unreal, 'MaterialExpression' + cls), -1400 + 160 * (spot[0] % 8), 140 * (spot[0] // 8))
+        for k, v in props.items():
+            e.set_editor_property(k, v)
+        return e
+
+    def wire(a, b, pin):
+        if not mel.connect_material_expressions(a, '', b, pin):
+            raise Exception('could not join %s to %s.%s' % (type(a).__name__, type(b).__name__, pin))
+        return b
+
+    def two(cls, a, b=None, **props):
+        e = node(cls, **props)
+        wire(a, e, 'A')
+        if b is not None:
+            wire(b, e, 'B')
+        return e
+    one = lambda cls, a: wire(a, node(cls), '')
+    # where this point of the jacket was cut, carried from the corners of each triangle to every pixel
+    place = wire(node('PreSkinnedPosition'), node('VertexInterpolator'), '')
+    side = one('Abs', two('Subtract', two('DotProduct', place, node('Constant3Vector', constant=unreal.LinearColor(line['left'][0], line['left'][1], 0.0, 1.0))),
+                          const_b=line['mid_left']))
+    ahead = two('Subtract', two('DotProduct', place, node('Constant3Vector', constant=unreal.LinearColor(line['fwd'][0], line['fwd'][1], 0.0, 1.0))),
+                const_b=line['mid_fwd'])
+    up = two('Subtract', wire(place, node('ComponentMask', r=False, g=False, b=True, a=False), ''), const_b=line['button'])
+    span = max(1.0, line['top'] - line['button'])
+    # the band's outer edge: the V's own edge plus a width that grows from nothing at the button
+    outer = two('Multiply', up, const_b=line['slope'] + line['width'] / span)
+    mask = one('Saturate', two('Multiply', two('Subtract', outer, side), const_b=4.0))
+    for gate in (one('Saturate', two('Multiply', up, const_b=2.0)),
+                 one('Saturate', two('Multiply', two('Subtract', node('Constant', r=span), up), const_b=2.0)),
+                 one('Saturate', ahead)):
+        mask = two('Multiply', mask, gate)
+    for a, b, prop in ((node('Constant3Vector', constant=rgb(colour)), node('Constant3Vector', constant=rgb(line['colour'])), unreal.MaterialProperty.MP_BASE_COLOR),
+                       (node('Constant', r=rough), node('Constant', r=line['rough']), unreal.MaterialProperty.MP_ROUGHNESS)):
+        mix = two('LinearInterpolate', a, b)
+        wire(mask, mix, 'Alpha')
+        if not mel.connect_material_property(mix, '', prop):
+            raise Exception('could not join the mix to the material')
+    for prop, val in (('two_sided', True), ('used_with_skeletal_mesh', True)):
+        call('cloth %s %s' % (tag, prop), lambda: mat.set_editor_property(prop, val))
+    mel.recompile_material(mat)
+    eal.save_asset(path, False)
+    return path
+
+
 def pieces_in_level(name):
     return [a for a in eas.get_all_level_actors()
             if str(a.get_folder_path()).startswith(CLOTH_FOLDER) and a.get_actor_label().startswith(name + '_Clothes_')]
@@ -871,7 +1034,9 @@ def wear(name, fig, body, piece, path):
     snap, keep = unreal.AttachmentRule.SNAP_TO_TARGET, unreal.AttachmentRule.KEEP_WORLD
     a.attach_to_component(body, unreal.Name(''), snap, snap, keep, False)
     a.set_actor_enable_collision(False)
-    mat = cloth(piece['cloth'])
+    mat, lapel = cloth(piece['cloth']), str(eal.get_metadata_tag(mesh, 'NocturnePaint') or '')
+    if piece.get('paint') and lapel and eal.does_asset_exist(lapel):
+        mat = unreal.load_asset(lapel)
     try:
         slots = max(1, int(comp.get_num_materials()))
     except Exception:
@@ -879,6 +1044,8 @@ def wear(name, fig, body, piece, path):
     for i in range(slots):
         comp.set_material(i, mat)
     how = ['%d material slot%s' % (slots, '' if slots == 1 else 's')]
+    if piece.get('paint'):
+        how.append('lapel painted in' if lapel and eal.does_asset_exist(lapel) else 'plain cloth, no lapel painted')
     call('%s %s finest detail' % (name, piece['name']), lambda: comp.set_forced_lod(1))
     # The piece must be the size of the body it sits on. A piece far bigger was bound to the wrong bones.
     try:
@@ -952,6 +1119,8 @@ def dress_figure(name, fig):
         cuts = [(piece,) + cut(piece, pos, nrm, part, m) for piece in OUTFIT[name]]
         edges = neck_loop(pos, tris, part, m)
         rep['body'][name]['neck_opening_edges'] = len(edges)
+        hold = set(i for e in edges for i in e)
+        cuts = [(piece, keep, relax(piece, pos, new, keep, nrm, tris, hold)) for piece, keep, new in cuts]
         skin = skin_near(read_skin(name, fig), m) if edges else None
         rep['body'][name]['head_points_near_the_neck'] = sum(len(v) for v in skin.values()) if skin else 0
         if skin:
@@ -975,6 +1144,17 @@ def dress_figure(name, fig):
             ok, path = call('%s %s' % (name, piece['name']), lambda: write_piece(name, piece, mesh, keep, new, extra))
             if ok:
                 made[piece['name']] = {'mesh': path, 'points': sum(keep), 'shoulder_and_collar_points': len(extra[0])}
+                line = lapel_line(piece, new, keep, part, m)
+                if line:
+                    made[piece['name']]['lapel'] = line
+                    ok, paint = call('%s %s painted lapel' % (name, piece['name']), lambda: painted(name, piece['cloth'], line))
+                    if ok and paint:
+                        eal.set_metadata_tag(unreal.load_asset(path), 'NocturnePaint', paint)
+                        eal.save_asset(path, False)
+                    else:
+                        rep['warnings'].append('%s %s: the lapel could not be painted into the cloth (see the line before); the jacket is plain' % (name, piece['name']))
+                elif piece.get('paint'):
+                    rep['warnings'].append('%s %s: no V was found on the jacket to paint a lapel beside; the jacket is plain' % (name, piece['name']))
     worn = rep['worn'].setdefault(name, {})
     for piece in OUTFIT[name]:
         if not eal.does_asset_exist(paths[piece['name']]):
