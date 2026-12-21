@@ -16,7 +16,7 @@ class AudioManifest(unittest.TestCase):
 
     def test_check_catches_a_bad_licence_and_class(self):
         m = json.loads(json.dumps(self.m))
-        m['sounds'][0]['sources'][0]['licence'] = 'CC BY-NC 4.0'
+        next(x for x in m['sounds'] if x.get('sources'))['sources'][0]['licence'] = 'CC BY-NC 4.0'
         m['sounds'][1]['class'] = 'SC_Nope'
         bad = ia.check(m)
         self.assertTrue(any('licence not allowed' in b for b in bad))
@@ -29,9 +29,11 @@ class AudioManifest(unittest.TestCase):
 
     def test_original_music_is_in_the_repo(self):
         local = [s for s in self.m['sounds'] if s.get('local')]
-        self.assertEqual(len(local), 21)
+        # 21 from render_music.py; the night's sounds from render_nature.py are checked in test_nature_sounds.py
+        self.assertEqual(len([s for s in local if not s.get('made')]), 21)
         for s in local:
-            self.assertGreater(os.path.getsize(os.path.join(REPO, s['local'])), 15000, s['name'])
+            # a single footstep is under a second, so a little smaller
+            self.assertGreater(os.path.getsize(os.path.join(REPO, s['local'])), 4000 if s['name'].startswith('FS_') else 15000, s['name'])
 
     def test_notes_do_not_duck_the_score_and_stingers_duck_under_speech(self):
         cls = {s['name']: s['class'] for s in self.m['sounds']}

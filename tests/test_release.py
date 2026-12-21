@@ -56,7 +56,7 @@ class Credits(unittest.TestCase):
         screen = credits.screen_text(self.secs)
         # with no record of the import committed, sounds() is every source the importer may take; with one, the sources used
         owing = [r for r in credits.sounds()[0] if r["licence"].startswith("CC BY")]
-        self.assertGreater(len(owing), 5)
+        self.assertGreater(len(owing), 0)      # fewer since the night's sounds are made in code (render_nature.py)
         for r in owing:
             self.assertIn('"%s" by %s' % (r["asset"], r["author"]), screen)
             self.assertIn("%s, edited. %s" % (r["licence"], r["link"]), screen)
