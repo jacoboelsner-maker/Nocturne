@@ -121,6 +121,17 @@ class NothingInstalled(unittest.TestCase):
         self.assertEqual(find(pressed, "opt", "subtitles")[2], "on")
         self.assertEqual(Settings(st.path).values["subtitles"], "off")     # the choice itself was not thrown away
         again.set_voices(True)
+        again.step("subtitles", 1)                      # the player chooses On...
+        again.set_voices(False)
+        again.choose("subtitles", "off")                # ...and the other door (/bp/settings/set) cannot undo it unseen
+        self.assertEqual(Settings(st.path).values["subtitles"], "on")
+        again.step("subtitles", -1)
+        self.assertEqual(Settings(st.path).values["subtitles"], "on")
+        again.set_voices(True)
+        again.step("subtitles", -1)
+        self.assertEqual(Settings(st.path).values["subtitles"], "off")
+        again.set_voices(False)
+        again.set_voices(True)
         self.assertEqual(find(again.apply_all(), "opt", "subtitles")[2], "off")
         self.assertEqual(find(again.show(), "set", "subtitles")[2:], ["Off", "0", "1"])
 

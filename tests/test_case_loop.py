@@ -681,17 +681,25 @@ class WhoASentenceIsAbout(unittest.TestCase):
         "why": ["The burnt page names Lucia as the thief who sold Nocturne to Paris.",
                 "Nico sold the formula to Duvall, the burnt page proves it.",
                 "The burnt page shows the thief was Nico, selling to Paris.",
-                "Arturo's letter and the note show she sold the formula to Duvall."],
+                "Arturo's letter and the note show she sold the formula to Duvall.",
+                "The burnt page names her the thief who sold Nocturne to Paris.",
+                "It was Nico who sold the formula to Duvall, the burnt page proves it.",
+                "The burnt page proves the formula was sold to Paris by Nico."],
         "when": ["Lucia saw Nico come out of the terrace doors at ten to eleven.",
                  "Nico came out of the terrace doors and Lucia saw it.",
                  "Nico cut the lights and crossed the terrace in the dark to the French doors.",
-                 "She pulled the fuse and went through the French doors in the blackout, by the terrace."],
+                 "She pulled the fuse and went through the French doors in the blackout, by the terrace.",
+                 "Nico cut the lights and he crossed the terrace in the dark to the French doors.",
+                 "Lucia was seen coming out of the terrace doors at ten to eleven.",
+                 "Lucia said she saw Nico come out of the terrace doors."],
         "how": ["The scarf smells of Nico's cologne.",
                 "Her perfume is on the scarf.",
                 "The scent on the scarf is Lucia's.",
                 "The cufflink under the desk is Nico's.",
                 "Arturo tore off Nico's cufflink in the struggle at the desk.",
-                "Lucia strangled him with the scarf and the cologne on it proves it."],
+                "Nico lost a cufflink in the struggle at the desk.",
+                "The cologne on the scarf is the one Lucia wears.",
+                "Lucia strangled him with the scarf, and went out with her perfume on it."],
     }
 
     def yes(self, text):
@@ -708,6 +716,12 @@ class WhoASentenceIsAbout(unittest.TestCase):
                     v = full(judge).accuse("enzo", text)
                     self.assertFalse(v["pillars"][pillar]["met"], text)
 
+    def test_another_killer_named_in_passing_is_still_a_false_claim(self):
+        # the older rule, unchanged: it costs a step whatever else the sentence earns
+        v = full(False).accuse("enzo", "Lucia strangled him with the scarf and the cologne on it proves it.")
+        self.assertIn("who", [c["pillar"] for c in v["contradictions"]])
+        self.assertEqual(v["outcome"], "not_enough")
+
     def test_a_whole_case_built_on_the_wrong_people_is_not_enough(self):
         text = " ".join(lines[0] for lines in self.PINNED.values())
         for judge in (False, self.yes(text)):
@@ -716,16 +730,27 @@ class WhoASentenceIsAbout(unittest.TestCase):
     def test_the_same_words_said_of_enzo_still_count(self):
         said = {"why": ["The burnt page names Enzo as the thief who sold Nocturne to Paris.",
                         "He wanted us to think Nico sold the formula, but the burnt page names him as the thief.",
+                        "Arturo was betrayed by Enzo, who sold the formula to Duvall; the burnt page proves it.",
+                        "The burnt page shows the thief was Arturo's oldest partner, selling to Paris.",
+                        "Arturo's letter told Lucia the thief would be named at midnight, and the note shows Enzo was that thief.",
+                        "Enzo says Nico sold the formula, but the burnt page says the thief who sold it was him.",
                         prepared.WHY],
                 "when": ["Lucia saw him come out of the terrace doors at ten to eleven.",
                          "Lucia was on the lemon walk and saw Enzo at the terrace doors.",
                          "Nobody saw Nico near the terrace, but Lucia saw Enzo at the doors.",
-                         "The killer cut the lights and crossed the terrace in the dark to the French doors."],
+                         "The killer cut the lights and crossed the terrace in the dark to the French doors.",
+                         "Nico saw Lucia leave the study at twenty to eleven, and at ten to eleven Lucia saw Enzo come out of the terrace doors.",
+                         "Our witness Lucia saw Enzo come out of the terrace doors.",
+                         "Enzo cut the lights and crossed the terrace in the dark, and Nico ran from the study door when he heard the struggle."],
                 "how": ["The scarf smells of Cuoio Nero, the cologne only Enzo wears.",
                         "Nico says the scent on the scarf is Enzo's cologne.",
                         "The scarf carries Nico's cologne, the Cuoio Nero he made for Enzo alone.",
                         "It was not Lucia's perfume on the scarf, it was his cologne.",
                         "The cufflink is not Nico's, he has both of his pair, so it was torn from Enzo.",
+                        "The scarf smells of his leather cologne, while her perfume is all jasmine.",
+                        "Lucia's perfume is not what the scarf smells of; it is his cologne.",
+                        "The man strangled at the desk was Arturo, and the cufflink torn off there is Enzo's.",
+                        "Nico's cufflinks are both there, so the torn one under the desk is Enzo's.",
                         prepared.HOW2]}
         for pillar, lines in said.items():
             for text in lines:
@@ -745,10 +770,19 @@ class WhoASentenceIsAbout(unittest.TestCase):
         for kind, text in texts:
             state = prepared.engine_for(kind, False).state
             now = accusation.precheck(state, text)["pillars"]
-            with mock.patch.object(accusation, "SOMEONE_ELSE", {}):
+            with mock.patch.dict(accusation.SOMEONE_ELSE, clear=True):
                 before = accusation.precheck(state, text)["pillars"]
             self.assertEqual({p: (v["route"], v["plain"]) for p, v in now.items()},
                              {p: (v["route"], v["plain"]) for p, v in before.items()}, text[:60])
+
+    def test_only_the_clause_about_somebody_else_is_set_aside(self):
+        route = {r["id"]: r for p in accusation.PILLARS.values() for r in p["routes"]}
+        left = accusation._said_of_enzo("The scarf smells of his leather cologne, while her perfume is all jasmine.", route["scent_on_scarf"])
+        self.assertIn("his leather cologne", left)
+        self.assertNotIn("her perfume", left)
+        # a clause with no subject of its own goes with the one before it; one that names Enzo never does
+        self.assertEqual(accusation._said_of_enzo("Nico cut the lights and crossed the terrace in the dark.", route["lights_and_terrace"]).strip(), "")
+        self.assertIn("Enzo crossed", accusation._said_of_enzo("Nico cut the lights and Enzo crossed the terrace in the dark.", route["lights_and_terrace"]))
 
     def test_every_route_has_its_check(self):
         routes = {r["id"] for p in accusation.PILLARS.values() for r in p["routes"]}

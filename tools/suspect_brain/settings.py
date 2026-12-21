@@ -452,6 +452,8 @@ class Settings:
                 return line("error", "No such setting.")
             if value not in self._choices(key):
                 return line("error", "No such choice.")
+            if self._held(key):             # as in step(): nothing to choose on this PC, and the kept choice stays
+                return self._answer([key])
             self.values[key] = value
             if key == "mic":
                 self.kept["mic_name"] = "" if value == "default" else self.mics[int(value) - 1]

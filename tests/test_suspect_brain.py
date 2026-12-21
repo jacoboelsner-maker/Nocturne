@@ -442,7 +442,15 @@ class LocalRoute(unittest.TestCase):
             with urllib.request.urlopen(req, timeout=5) as resp:
                 return [json.loads(line) for line in resp.read().decode().splitlines() if line]
 
-        post("/give", {"game": "g", "items": ["T1"]})
+        if server.RELEASED:
+            # GitHub runs this file on the bundled copy too, and there the test door is shut for good,
+            # even with TEST_ROUTES on. That is the point of it: check it, then hand the line over directly.
+            with self.assertRaises(urllib.error.HTTPError) as refused:
+                post("/give", {"game": "g", "items": ["T1"]})
+            self.assertEqual(refused.exception.code, 404)
+            server.game("g").grant("T1")
+        else:
+            post("/give", {"game": "g", "items": ["T1"]})
         events = post("/turn", {"game": "g", "suspect": "lucia", "text": "Explain.", "present": ["T1"]})
         self.assertEqual([ev["type"] for ev in events][0], "beat")
         self.assertIn("reveal", [ev["type"] for ev in events])
