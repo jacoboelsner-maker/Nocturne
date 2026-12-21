@@ -68,10 +68,14 @@ download, no AI service, nothing to credit. 44 files in `art/audio/original/`, l
      `data/story/ui_text.json`.
 6. **Listen**, in this order, and fix by the knobs in `render_nature.py`, not in Unreal, so the next render keeps it:
    the quarter chime and the strike (the player's timekeeper); shell against stone with eyes shut; the sea from the
-   terrace and through the parlor doors; the crickets bed; dawn birds and the launch at 06:00. AUDIO_MAP.md section 8
+   terrace and through the parlor doors; the crickets bed; dawn birds, and the launch when the clock runs out at 06:10 (34 s, so it can start a little before the caption). AUDIO_MAP.md section 8
    lists what could mislead a player.
 7. **Report** in `docs/PROGRESS.md`: what was heard, what was changed. If a sound is synthetic beyond saving, say which,
    and it goes back on the list for a recording when Jacob allows one.
 
-A preview reel of everything, about two and a half minutes, is in the project files as `audio/night/NIGHT_REEL.ogg`,
-beside all 44 files.
+A preview reel of everything, about two and a half minutes, is in the Claude project's shared files (not in Git) as
+`audio/night/NIGHT_REEL.ogg`, beside copies of all 44 files.
+
+The boots on the jetty steps after the launch (CASE.md, caption `launch_arrives`) have no sound of their own: play
+`FS_Stone_01..08` slower (one every 0.7 s) at pitch 0.88 with the `Att_Sea` falloff, from the jetty, after the
+launch's engine is cut.
