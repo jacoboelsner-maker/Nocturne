@@ -311,7 +311,8 @@ def yoke(piece, pos, new, keep, edges, m, bones, skin=None):
     for i in loop:
         d = flat([new[i][0] - nx, new[i][1] - ny, 0.0])
         ahead = d[0] * fwd[0] + d[1] * fwd[1]                    # 1 in front of the neck, -1 behind it
-        z = back - spec.get('drop', 4.0) * (ahead + 1.0) / 2.0 + off      # lower at the throat than at the nape
+        lift = min(off, 1.5)                                     # a thick jacket still lets the shirt collar show
+        z = back - spec.get('drop', 4.0) * (ahead + 1.0) / 2.0 + lift     # lower at the throat than at the nape
         r = top_r = spec['radius']
         if skin:
             got = neck_radius(skin, (nx, ny), d, back + 1.0, back + 4.0)
@@ -322,7 +323,7 @@ def yoke(piece, pos, new, keep, edges, m, bones, skin=None):
                              keep=lambda p, r=r: math.hypot(p[0] - nx, p[1] - ny) >= r - 0.3)
             if under is not None:
                 # never above the nape's own height: a collar is a level-topped ring, not a funnel
-                z = min(max(z, under + off + 0.3), back + off)
+                z = min(max(z, under + lift + 0.3), back + lift)
         ring[i] = [d, r, z, top_r, math.atan2(d[1], d[0])]
     # a ring is a smooth line: each point takes the mean of itself and its two neighbours on each side
     order = sorted(loop, key=lambda i: ring[i][4])
@@ -429,7 +430,10 @@ def cut_top(piece, pos, nrm, part, m):
             # The jacket stands open in a V from the button to the collar: the shirt and tie show in it.
             up = ramp((z - (m['hip'] + opening['button'])) / ((top - m['hip'] - opening['button']) or 1.0))
             wide = math.radians(opening['angle']) * up
-            if abs(ang) < wide - EDGE_TRIM / r:
+            # The body has a line of points down its middle, and triangles that cross it. Where the V is
+            # narrower than the trim every point near the middle was kept and drawn to an edge, and those
+            # triangles closed the front: the jacket read as a smock. The middle line always goes.
+            if abs(ang) < wide - EDGE_TRIM / r or abs(ang) * r < 0.3:
                 continue
             if abs(ang) < wide:
                 edge = math.copysign(wide, ang)
@@ -441,12 +445,13 @@ def cut_top(piece, pos, nrm, part, m):
                     continue
                 if abs(ang) > outer:
                     edge = math.copysign(outer, ang)
+        lat = None
         if strip:
-            wide = math.radians(strip['angle'])
-            if abs(ang) > wide + EDGE_TRIM / r:
+            # a tie is a straight strip of one width, measured in cm from the middle of the body (by angle
+            # it grew and shrank with the chest and its edges waved)
+            lat = (p[0] - m['mid'][0]) * left[0] + (p[1] - m['mid'][1]) * left[1]
+            if abs(ang) > 1.2 or abs(lat) > strip['half'] + EDGE_TRIM:
                 continue
-            if abs(ang) > wide:
-                edge = math.copysign(wide, ang)
         if edge is not None:
             # a point just past an edge is drawn onto it, so the edge is a clean line
             d = [fwd[0] * math.cos(edge) + left[0] * math.sin(edge), fwd[1] * math.cos(edge) + left[1] * math.sin(edge)]
@@ -472,6 +477,12 @@ def cut_top(piece, pos, nrm, part, m):
             out += piece['flare'] * ramp((m['waist'] - z) / ((m['waist'] - hem) or 1.0))
         keep[i] = True
         new[i] = [c[0] + d[0] * out, c[1] + d[1] * out, max(z, low)]
+        if lat is not None:
+            now = (new[i][0] - m['mid'][0]) * left[0] + (new[i][1] - m['mid'][1]) * left[1]
+            if abs(now) > strip['half']:
+                back = now - math.copysign(strip['half'], now)
+                new[i][0] -= left[0] * back
+                new[i][1] -= left[1] * back
     if piece.get('sleeve'):
         for i, p in enumerate(pos):
             name, side = part[i]

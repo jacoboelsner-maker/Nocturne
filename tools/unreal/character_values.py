@@ -15,6 +15,8 @@ CHAR_PATH = '/Game/Nocturne/Characters'
 WHITE_JACKET = '#F1ECE0'    # one white for all three men: from a distance, in moonlight, they must look alike (CASE.md)
 SHIRT_WHITE = '#F7F5F0'
 BLACK_CLOTH = '#0C0C0E'
+# Lucia's tailored crepe: the same blue lifted, because under the warm lamps #16224F on matt cloth read black
+TUNIC_BLUE = '#2B4396'
 MIDNIGHT_BLUE = '#16224F'   # Lucia's gown: darker and glossier than the ultramarine sofa she sits on
 ROSSO_CAPRI = '#B0182C'     # Lucia's lipstick. The print on the study glass (C07) must use this same value
 PEARL = '#EFE7DA'
@@ -359,15 +361,15 @@ CLOTH_FOLDER = 'Characters/Clothes'
 # drop: the trunk also falls from the chest and shoulder blades instead of coming in at the waist, coming
 # in by that many cm per cm of fall (a jacket: boxy; a shirt has none).
 # band: the piece is only a band along the edge of the jacket's V (a shawl lapel, faced in satin).
-JACKET_V = {'button': 13.0, 'angle': 30.0}
+JACKET_V = {'button': 13.0, 'angle': 34.0}
 MEN_OUTFIT = [
-    {'name': 'Shirt', 'kind': 'top', 'cloth': 'ShirtWhite', 'off': 0.4, 'hem': -8.0, 'sleeve': 0.97,
+    {'name': 'Shirt', 'kind': 'top', 'cloth': 'ShirtWhite', 'off': 0.4, 'hem': -4.0, 'sleeve': 0.97,
      'collar': {'radius': 6.6, 'height': 3.0, 'drop': 4.0}},
-    {'name': 'Tie', 'kind': 'top', 'cloth': 'Black', 'off': 0.9, 'hem': -8.0, 'sleeve': None, 'strip': {'angle': 9.0, 'low': 15.0},
+    {'name': 'Tie', 'kind': 'top', 'cloth': 'Black', 'off': 1.3, 'hem': -4.0, 'sleeve': None, 'strip': {'half': 2.4, 'low': 5.0},
      'collar': {'radius': 6.9, 'height': 0.0, 'drop': 4.0, 'swell': 1.0}},
-    {'name': 'Trousers', 'kind': 'legs', 'cloth': 'Black', 'off': 0.7, 'rise': 9.0, 'ankle': -3.0, 'flare': 1.2},
-    {'name': 'Jacket', 'kind': 'top', 'cloth': 'JacketWhite', 'off': 1.9, 'hem': -15.0, 'sleeve': 0.92, 'flare': 0.5, 'drop': 0.12,
-     'open': JACKET_V, 'collar': {'radius': 8.6, 'height': 0.0, 'drop': 4.0, 'swell': 1.2}},
+    {'name': 'Trousers', 'kind': 'legs', 'cloth': 'Black', 'off': 1.2, 'rise': 9.0, 'ankle': -3.0, 'flare': 1.2},
+    {'name': 'Jacket', 'kind': 'top', 'cloth': 'JacketWhite', 'off': 2.6, 'hem': -7.0, 'sleeve': 0.92, 'flare': 0.5, 'drop': 0.12,
+     'open': JACKET_V, 'collar': {'radius': 7.4, 'height': 0.0, 'drop': 4.0, 'swell': 1.2}},
     # No lapel piece: twice a band along the V read as a pair of tan braces. The V is drawn by the ivory
     # jacket against the white shirt and the black tie. (`band` still works for a piece that wants one.)
     {'name': 'Shoes', 'kind': 'feet', 'cloth': 'ShoeBlack', 'off': 0.6, 'top': 3.0, 'toe': 0.5},
@@ -378,8 +380,8 @@ OUTFIT = {
     'Nico': MEN_OUTFIT,
     'Enzo': MEN_OUTFIT,
     'Lucia': [
-        {'name': 'Trousers', 'kind': 'legs', 'cloth': 'MidnightCrepe', 'off': 0.7, 'rise': 8.0, 'ankle': -4.0, 'flare': 6.0},
-        {'name': 'Tunic', 'kind': 'top', 'cloth': 'MidnightCrepe', 'off': 1.1, 'hem': -22.0, 'sleeve': 0.42, 'flare': 2.5, 'drop': 0.25,
+        {'name': 'Trousers', 'kind': 'legs', 'cloth': 'TunicBlue', 'off': 1.2, 'rise': 8.0, 'ankle': -4.0, 'flare': 6.0},
+        {'name': 'Tunic', 'kind': 'top', 'cloth': 'TunicBlue', 'off': 1.7, 'hem': -22.0, 'sleeve': 0.42, 'flare': 2.5, 'drop': 0.25,
          'collar': {'radius': 8.5, 'height': 0.0, 'drop': 5.0}},
         {'name': 'Slippers', 'kind': 'feet', 'cloth': 'MidnightSatin', 'off': 0.5, 'top': 0.0, 'toe': 0.4},
     ],
@@ -391,7 +393,9 @@ OUTFIT = {
 CLOTHS = {'ShirtWhite': ('#FAF9F6', 0.55), 'JacketWhite': ('#D6C6A4', 0.88), 'LapelSatin': ('#CDBB96', 0.35), 'Black': ('#0C0C0E', 0.75), 'ShoeBlack': ('#08080A', 0.2),
           'Midnight': (MIDNIGHT_BLUE, 0.45), 'MidnightSatin': (MIDNIGHT_BLUE, 0.25),
           # matt crepe, under a new name so a new material is made: at 0.45 the tunic read as black leather
-          'MidnightCrepe': (MIDNIGHT_BLUE, 0.95)}
+          'MidnightCrepe': (MIDNIGHT_BLUE, 0.95),
+          # a new name again, so a new material is made (an existing cloth material is never changed)
+          'TunicBlue': (TUNIC_BLUE, 0.9)}
 # Which part of the body a bone belongs to, by words in its name, first match wins (toes before fingers,
 # fingers before hands, toes before feet). A bone that fits nothing is torso.
 PARTS = [
