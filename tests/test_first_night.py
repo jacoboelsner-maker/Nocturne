@@ -275,7 +275,9 @@ class ForTheEditor(unittest.TestCase):
         det, script = code(WALK), (UNREAL / "first_night" / "apply_first_night.ps1").read_text(encoding="utf-8")
         made = set(re.findall(r"@\(\$DET,'(\w+)'", script))
         earlier = code(UNREAL / "bp_detective.dsl") + code(UNREAL / "ui" / "graphs" / "bp_detective_ui.dsl")
-        known = set(re.findall(r"\(event `([\w|]+)`", det + earlier)) | {"GetController", "GetActorEyesViewPoint", "InspectionCharacter", "HintRequest", "Aim"}
+        known = set(re.findall(r"\(event `([\w|]+)`", det + earlier)) | {"GetController", "GetActorEyesViewPoint", "InspectionCharacter", "HintRequest", "Aim",
+                                                                              # made by apply_graphs.ps1 and apply_extras.ps1
+                                                                              "Notebook", "ContinueRequest", "LookMouse", "LookStick", "bInvertLook"}
         used = set(re.findall(r"`self\.(\w+)`", det))
         self.assertEqual(used - known, made)
         self.assertLess(script.index("wbp_walk"), script.index("@('bp_detective_walk'"))   # the view first: the detective calls it

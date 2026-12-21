@@ -61,6 +61,7 @@
       "id": "study",
       "name": "The study: every clue can be looked at, examined and is written down",
       "file": "tests/m5_study.py",
+      "brain": "mock",
       "shots": true,
       "timeout_s": 500
     },

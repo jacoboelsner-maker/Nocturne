@@ -53,11 +53,34 @@
 ; Where the game acts on a setting that is not a console command. Kind is "vol" (Key: everything, voices, music,
 ; room; Value: 0..1) or "opt" (Key: subtitles, subtitle_size, subtitle_back, text_size, plain_notebook, mono,
 ; mouse_speed, stick_speed, invert_look, key_<action>; Value as in settings.py).
-; TO BE FILLED IN THE EDITOR (queued for the PC session, docs/UI_SPEC.md section 10): it remembers the last
-; setting and does nothing else yet, so the Settings screen works and saves while these have no effect.
+; Acted on here (PC, 2026-12-21): the four volumes, through one sound mix that holds an override for each group
+; (Mix_Settings, made by tools/unreal/make_settings_mix.py), and mouse speed, stick speed and invert look, which the look
+; handlers in bp_detective_input.dsl read. Not acted on yet: mono, text size, plain notebook, the subtitle rows (the
+; suspects have no spoken voices, so their words are always shown) and the key rows.
+; Variables: LookMouse, LookStick (Float; 0 means not set, read as 1), bInvertLook (Boolean).
 (event `ApplySetting`
   (params (Kind :type String) (Key :type String) (Value :type String))
-  (set `self.LastSetting` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` Key "=") Value)))
+  (set `self.LastSetting` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` Key "=") Value))
+  (bind av (`KismetStringLibrary.Conv_StringToDouble` Value))
+  (if (`KismetStringLibrary.EqualEqual_StrStr` Kind "vol")
+    (if (`KismetStringLibrary.EqualEqual_StrStr` Key "everything")
+      (`GameplayStatics.SetSoundMixClassOverride` :`InSoundMixModifier` "/Game/Nocturne/Audio/Mixes/Mix_Settings.Mix_Settings" :`InSoundClass` "/Game/Nocturne/Audio/Classes/SC_Master.SC_Master" :`Volume` av :`Pitch` 1.0 :`FadeInTime` 0.2 :`bApplyToChildren` true))
+    (if (`KismetStringLibrary.EqualEqual_StrStr` Key "voices")
+      (`GameplayStatics.SetSoundMixClassOverride` :`InSoundMixModifier` "/Game/Nocturne/Audio/Mixes/Mix_Settings.Mix_Settings" :`InSoundClass` "/Game/Nocturne/Audio/Classes/SC_Voice.SC_Voice" :`Volume` av :`Pitch` 1.0 :`FadeInTime` 0.2 :`bApplyToChildren` true))
+    (if (`KismetStringLibrary.EqualEqual_StrStr` Key "music")
+      (`GameplayStatics.SetSoundMixClassOverride` :`InSoundMixModifier` "/Game/Nocturne/Audio/Mixes/Mix_Settings.Mix_Settings" :`InSoundClass` "/Game/Nocturne/Audio/Classes/SC_Music.SC_Music" :`Volume` av :`Pitch` 1.0 :`FadeInTime` 0.2 :`bApplyToChildren` true))
+    (if (`KismetStringLibrary.EqualEqual_StrStr` Key "room")
+      (`GameplayStatics.SetSoundMixClassOverride` :`InSoundMixModifier` "/Game/Nocturne/Audio/Mixes/Mix_Settings.Mix_Settings" :`InSoundClass` "/Game/Nocturne/Audio/Classes/SC_Ambience.SC_Ambience" :`Volume` av :`Pitch` 1.0 :`FadeInTime` 0.2 :`bApplyToChildren` true))
+    (if (`KismetStringLibrary.EqualEqual_StrStr` Key "room")
+      (`GameplayStatics.SetSoundMixClassOverride` :`InSoundMixModifier` "/Game/Nocturne/Audio/Mixes/Mix_Settings.Mix_Settings" :`InSoundClass` "/Game/Nocturne/Audio/Classes/SC_SFX.SC_SFX" :`Volume` av :`Pitch` 1.0 :`FadeInTime` 0.2 :`bApplyToChildren` true))
+    (`GameplayStatics.PushSoundMixModifier` :`InSoundMixModifier` "/Game/Nocturne/Audio/Mixes/Mix_Settings.Mix_Settings"))
+  (if (`KismetStringLibrary.EqualEqual_StrStr` Kind "opt")
+    (if (`KismetStringLibrary.EqualEqual_StrStr` Key "mouse_speed")
+      (set `self.LookMouse` av))
+    (if (`KismetStringLibrary.EqualEqual_StrStr` Key "stick_speed")
+      (set `self.LookStick` av))
+    (if (`KismetStringLibrary.EqualEqual_StrStr` Key "invert_look")
+      (set `self.bInvertLook` (`KismetStringLibrary.EqualEqual_StrStr` Value "on")))))
 
 (event `ShowTitle`
   (bind title_pc (`GameplayStatics.GetPlayerController` :`PlayerIndex` 0))

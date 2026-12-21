@@ -190,7 +190,30 @@
         (`TextBlock.SetText` (`self.WhyNote`) "Three lines at most. Take one back first."))))))))
     (`self.ShowPick`)))
 
+; Back. At six o'clock there is nothing to go back to: the helper ends the night with nobody named (POST /bp/silence,
+; D40) and answers with the ending card. Before six it refuses, and Back is just Back.
 (event `self.BtnBack.OnClicked`
+  (bind bgm (cast `/Game/Nocturne/Blueprints/BP_NocturneGameMode` (`GameplayStatics.GetGameMode`)))
+  (bind breq (`HttpRequestProxyObject.CreateHttpRequestProxyObject`
+    (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`/Game/Nocturne/Blueprints/BP_NocturneGameMode.BrainUrl` bgm) "/bp/silence?game=") (`/Game/Nocturne/Blueprints/BP_NocturneGameMode.GameId` bgm))
+    "POST" (make `HttpHeader`) ""))
+  (set `self.Request` breq)
+  (add `HttpRequestProxyObject.OnRequestComplete` breq (delegate `OnSilence`)))
+
+(event `OnSilence`
+  (params (Response :type String) (bSuccessful :type Boolean) (OutHeader :type "HttpHeader Structure"))
+  (bind sf2 (`KismetStringLibrary.ParseIntoArray` Response "<t>" false))
+  (if (and bSuccessful (and (`KismetStringLibrary.EqualEqual_StrStr` (`KismetArrayLibrary.Array_Get` sf2 0) "verdict") (> (`KismetArrayLibrary.Array_Length` sf2) 4)))
+    (bind spc2 (`UserWidget.GetOwningPlayer` self))
+    (bind scard (`|CreateWidget` :`Class` "/Game/Nocturne/UI/WBP_Ending.WBP_Ending_C" :`OwningPlayer` spc2))
+    (`/Game/Nocturne/UI/WBP_Ending.Show` scard (`KismetArrayLibrary.Array_Get` sf2 2) (`KismetArrayLibrary.Array_Get` sf2 3) false)
+    (`UserWidget.AddToViewport` scard 30)
+    (`WidgetBlueprintLibrary.SetInputMode_UIOnlyEx` spc2 scard "DoNotLock" false)
+    (`Widget.RemoveFromParent` self)
+    (else
+      (`self.GoBack`))))
+
+(event `GoBack`
   (`WidgetBlueprintLibrary.SetInputMode_GameOnly` (`UserWidget.GetOwningPlayer` self) false)   ; the notebook was put away, so nothing is open
   (set `PlayerController.bShowMouseCursor` (`UserWidget.GetOwningPlayer` self) false)
   (`Widget.RemoveFromParent` self))

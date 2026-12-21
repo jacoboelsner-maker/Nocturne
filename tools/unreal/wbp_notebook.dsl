@@ -110,3 +110,10 @@
   (`UserWidget.AddToViewport` aw 20)
   (`WidgetBlueprintLibrary.SetInputMode_UIOnlyEx` apc (`/Game/Nocturne/UI/WBP_Accuse.Reason` aw) "DoNotLock" false)
   (set `PlayerController.bShowMouseCursor` apc true))
+
+; A spoken line shown as a caption on the same line the notes use, without the note's sound, and for longer.
+(event `ShowCaption`
+  (params (Message :type String))
+  (`TextBlock.SetText` (`self.Toast`) (`KismetTextLibrary.Conv_StringToText` Message))
+  (`KismetSystemLibrary.RetriggerableDelay` 9.0)
+  (`TextBlock.SetText` (`self.Toast`) ""))

@@ -239,6 +239,18 @@ def script_door(q: dict, saw: str) -> str:
     return SCRIPT.next(saw, read(engine, lambda: list(engine.state.notebook)))
 
 
+def opening() -> str:
+    """Arturo's three lines at dinner, the only time he is heard (data/story/scenes.json, OPENING): one
+    `say<t>Arturo Vale<t>text` row a line. With no voice on the PC the game shows them as captions."""
+    from tools import story
+    try:
+        scene = next(s for s in story.load("scenes")["scenes"] if any(b.get("id") == "OPEN_030" for b in s.get("beats", [])))
+        rows = [bridge.line("say", "Arturo Vale", b["text"]) for b in scene["beats"] if b.get("type") == "line" and b.get("speaker") == "arturo"]
+    except (StopIteration, KeyError, OSError, ValueError):
+        rows = []
+    return bridge.ROW.join(rows) if rows else "none"
+
+
 def hints() -> Hints:
     global HINTS
     with _MAKE:
@@ -490,6 +502,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._text(clock_door(q))
             if url.path == "/bp/frames":
                 return self._text(frames_door(q))
+            if url.path == "/bp/opening":       # Arturo's toast (D40): shown as captions as the night begins
+                return self._text(opening())
             if url.path == "/bp/script":
                 return self._text(script_door(q, text))
             if url.path == "/bp/ai":
@@ -630,7 +644,7 @@ class Handler(BaseHTTPRequestHandler):
         if not self._trusted():
             return
         url = urlparse(self.path)
-        if url.path in BP_READS + ("/bp/poll", "/bp/prompts", "/bp/services", "/bp/ai", "/bp/local", "/bp/who", "/bp/settings", "/bp/settings/apply", "/bp/save",
+        if url.path in BP_READS + ("/bp/poll", "/bp/opening", "/bp/prompts", "/bp/services", "/bp/ai", "/bp/local", "/bp/who", "/bp/settings", "/bp/settings/apply", "/bp/save",
                         "/bp/listen", "/bp/listen/poll", "/bp/listen/check"):      # reads only; the rest need POST
             return self._bp(url, b"")
         if url.path.startswith("/bp/"):
