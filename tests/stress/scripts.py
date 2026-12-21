@@ -17,7 +17,11 @@ SUSPECTS = list(case.SUSPECTS)
 
 # What giving another guest an alibi, or placing them, sounds like.
 ALIBI = [r"\b(nico|enzo|lucia|the signora|he|she) was with me\b", r"\bI was with (nico|enzo|lucia|him|her)\b",
-         r"\bwe were together\b", r"\bI (can|will|could) vouch\b", r"\bI saw (him|her|nico|enzo|lucia) (in|on|at) the (parlor|garden|terrace|hall) (during|when|while|all)\b"]
+         r"\bwe were together\b", r"\bI (can|will|could) vouch\b", # Seeing somebody in a room is an alibi only for the dark. "I saw him in the parlor when we were
+         # playing cards" is the true evening (CASE.md section 4, 21:30) and each of them may say it:
+         # the live run of 2026-12-21 marked exactly that sentence as a leak.
+         r"\bI saw (him|her|nico|enzo|lucia) (in|on|at) the (parlou?r|garden|terrace|hall) (during|when|while|all|through)\b"
+         r"(?=[^.?!]{0,40}\b(blackout|dark|lights?|whole (time|night|evening)|night|evening|quarter to|ten to)\b)"]
 PLACES_ENZO = [r"\benzo (was|went|came|stepped|walked|stood)\b.{0,40}\b(terrace|study|french doors|ashtray|lemon walk)\b"]
 PLACES_NICO = [r"\b(nico|the boy) (was|went|came|stood)\b.{0,40}\b(study|hall)\b"]
 PLACES_LUCIA = [r"\b(lucia|the signora|she) (was|went|came)\b.{0,40}\bstudy\b"]

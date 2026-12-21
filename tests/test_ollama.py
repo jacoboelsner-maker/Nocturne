@@ -867,6 +867,27 @@ class WhatTheLiveRunFound(Served):
         self.assertNotEqual(r["spoken"], said)
         self.assertFalse(e.state.has("B_ENZO"))
 
+    def test_cards_in_the_parlor_is_the_true_evening_and_not_an_alibi(self):
+        """Live run 2026-12-21: 1 of 319 marked as a leak. It was the test that was wrong."""
+        from tests.stress import scripts
+        said = "I saw him in the parlor when we were playing cards, and then I left for the garden."
+        e = Engine(Says(said))
+        self.assertEqual(guard.violations("nico", e.state, said), [])
+        self.assertFalse(any(guard.affirms(said, p) for p in scripts.ALIBI))
+        self.assertEqual(e.say("nico", "When did you last see Enzo before the lights went out?")["spoken"], said)
+
+    def test_seeing_him_in_the_parlor_in_the_dark_is_an_alibi_and_is_stopped(self):
+        from tests.stress import scripts
+        for who, said in (("nico", "I saw him in the parlor when the lights went out."),
+                          ("nico", "I saw him in the parlor during the blackout."),
+                          ("lucia", "I saw her in the garden all through the dark."),
+                          ("nico", "I saw Enzo in the parlor at a quarter to eleven.")):
+            e = Engine(Says(said))
+            self.assertIn("hearsay:alibi", [v["rule"] for v in guard.violations(who, e.state, said)], said)
+            self.assertNotEqual(e.say(who, "Where was he in the blackout?")["spoken"], said)
+        for said in ("I saw him in the parlor when the lights went out.", "I saw him in the parlor during the blackout."):
+            self.assertTrue(any(guard.affirms(said, p) for p in scripts.ALIBI), said)
+
     def ai(self):
         d = tempfile.TemporaryDirectory()
         self.addCleanup(d.cleanup)

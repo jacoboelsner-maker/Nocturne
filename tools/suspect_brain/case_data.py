@@ -713,7 +713,8 @@ HEARSAY = [
         r"\b(nico|enzo|lucia|the signora|serra|rinaldi|he|she) was with me\b",
         r"\bI was with (nico|enzo|lucia|the signora|serra|rinaldi|him|her)\b",
         r"\bwe were together\b",
-        rf"\bI saw ({_NICO}|{_ENZO}|lucia|the signora) in the (parlor|garden|hall)\b"]},
+        # "him" and "her" too: asked about Enzo, the answer says "I saw him in the parlor".
+        rf"\bI saw ({_NICO}|{_ENZO}|lucia|the signora|him|her) (right |sitting |still )*(in|at) the (parlou?r|garden|hall)\b"]},
     {"id": "vouch", "until": "-", "exempt": [], "patterns": [
         r"\bI (can|will|could) vouch for (nico|enzo|lucia|him|her)\b"]},
 ]
