@@ -787,6 +787,7 @@ Jacob's first hand test: the game should default to a headset and speech. The sp
 - Test: the stand-in editor (`tests/ci/fake_unreal_mcp.py`) now answers in the real shape and has `--no-out-file`; three new scenarios in `tests/ci/dry_run.ps1` (results only returned: all read, a failed check named, a test that returns nothing still says so).
 - **Not proven:** the function-wrapping is inferred from what the PC saw, not seen. If pictures are still missing after this, that guess was wrong and only the returned result is being read.
 
+<<<<<<< HEAD
 ## 2026-12-20 — PC session: the three suspects are people
 
 - Jacob said yes (22:55Z) to the MetaHuman texture and rig download. No sign-in was asked. Per person: textures about 15 s, rig about 20 s, build about 3 min.
@@ -797,3 +798,14 @@ Jacob's first hand test: the game should default to a headset and speech. The sp
 - Seen in play: three different human faces with hair; Lucia in midnight blue, the men white over black, Enzo grey. **Not right yet:** the one garment is a T-shirt and shorts and everyone is barefoot; Enzo's shirt still reads full in the chest; Lucia reads younger than 47; no jewellery pinned (offsets are placeholders); faces do not move with speech.
 - Tests with the figures in: play 13/13, notebook 8/8, accusation 12/12, settings 67/67. Connect and three-suspects failed on time in the editor (the model was being pushed out of video memory with the editor open), as they did earlier when cold.
 - Packaged (2,758 MB, 3.1 min). With the desktop game at the title and the model loaded: 14,130 of 16,303 MiB video memory, 105 to 123 fps, the model at 44.7 tokens a second. Rooms in play and an interview on the desktop build were not measured.
+=======
+## 2026-12-20 — Cloud thread: evening clothes for the built people (M4-P21, D54)
+
+- The PC built and placed Lucia, Nico and Enzo; its pictures show three human faces in a T-shirt, shorts and bare feet, which is all MetaHuman Creator has installed. No download or purchase is allowed, and the PC's own listing holds no other clothing.
+- **Route chosen (D54):** `tools/unreal/tailor_characters.py` cuts garments from each person's own body mesh with Geometry Script and stands them off the skin: shirt, black trousers, open white dinner jacket and black shoes for the men; a tunic, palazzo trousers and slippers in midnight blue for Lucia. Pieces hang on the figure as their own actors, follow the Body's pose and play its idle; the Creator's garment is hidden, not removed. `UNDO` takes it all back. Outlines are data (`OUTFIT`).
+- **From the PC's findings:** `recolour_built.py` is in Git, reads its values from `character_values.py` and no longer touches `MelaninVariation` or `WhiteMelinin`; the person's asset is saved dirty or not, after the note and after every step (Nico and Enzo had lost the note, Nico his hair); a person with textures who has lost the note is kept and the note rewritten, never set aside and copied afresh; `BODY` takes the PC's lighter numbers.
+- Tests: `tests/characters/test_characters.py` 40 pass (the cutting on a toy body of rings: what each piece covers, the V of the jacket, cuffs, hems, the palazzo flare, soles on the floor, wearing, undo, missing plug-in, unexpected bone names).
+- **Not proven:** nothing ran in Unreal. Unknown: whether the copied mesh keeps its skin weights through `create_new_skeletal_mesh_asset_from_mesh`; whether following the Body's pose outlives a saved level (the idle is the second rope); whether the Creator's garment parts are recognised by name; how any of it looks. The Geometry Script call names are from Epic's Python reference pages, read 2026-12-20.
+- For the PC: `docs/CHARACTERS.md` section 11, six steps and an acceptance table, Nico first.
+
+>>>>>>> origin/claude/project-thread-l1z7ot

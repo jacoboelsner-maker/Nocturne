@@ -456,7 +456,7 @@ def make(world):
             return d
 
         @staticmethod
-        def save_asset(p):
+        def save_asset(p, only_if_is_dirty=True):
             if p.startswith('/Game/Nocturne/Props/'):          # create_prop_meshes.py: the mesh it made now exists
                 world.created.add(p)
 

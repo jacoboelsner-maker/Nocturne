@@ -12,7 +12,7 @@ textures, use Download Texture Sources" (`has_high_resolution_textures` is false
 note that textures had come back was wrong). That download from Epic waits on Jacob's yes. Nobody is built
 or placed, so the game still shows mannequins. From the cloud: the scripts follow Epic's Python reference
 for 5.9 and the 19 example scripts Epic ships with the engine (read from the PC's copy; section 7), and are
-proven only by a dry run against a stand-in shaped like them (`tests/characters/test_characters.py`, 33
+proven only by a dry run against a stand-in shaped like them (`tests/characters/test_characters.py`, 40
 checks). No face, groom or garment has been seen from here.
 
 **First PC run of these scripts (2026-12-20, 22:50 UTC).** Bases Vivian, Lorenzo and Walter were copied;
@@ -23,6 +23,15 @@ out of the default run and each person keeps the face of their base preset; (2) 
 the instance listed no parameters, so each worn item is now asked directly, as Epic's examples do, and
 again before a build; (3) Nico was first given a goatee for hair, so head hair now comes only from the
 `Hair` folder. The no-download trial (section 10) found **no way to a finished face without the download**.
+
+**Built and placed (2026-12-20, 23:30 UTC).** Jacob said yes to the download; all three are built and
+stand in the parlor with human faces and hair. Found then and changed here: the colours cannot be set in
+the Creator at all on this PC, so `recolour_built.py` sets them on the built materials after each build;
+a person saved before its note was written lost it, and a hair change was not saved (saves are now forced,
+and a textured person is never copied afresh); bodies were too heavy (`BODY`). **Still not right:** the
+only garment is a T-shirt and shorts and all are barefoot: section 11 makes evening clothes. Lucia's base,
+Vivian, reads younger than 47 with a fringe: choosing another base by eye (step 3) means textures, rig
+and build again for her.
 
 **What the PC has** (its own listing, project files `characters-pc.zip`): 29 presets (Ada, Aera, Aoi, Asha,
 Bo, Bruce, Cameron, Celeste, Dominic, Etta, Grace, Isaiah, Jelena, Jorge, Kelvin, Lani, Lorenzo, Mateo,
@@ -89,7 +98,9 @@ report; read it before the next step. After any editor restart, confirm the MCP 
    `ONLY='Lucia'; BUILD=True`. Each blocks the editor until it is done. If the editor asks to sign in
    again, stop and put it on Jacob's list; do not retry (each try freezes the editor for ten minutes).
    The report's `built` names the Blueprint under `/Game/Nocturne/Characters/Built/Lucia/`. The script
-   saves the build; do File, Save All as well.
+   saves the build; do File, Save All as well. **After every build** run `character_values.py +
+   recolour_built.py` (`ONLY='<Name>'`): the Creator offers no colours on this PC, so the hair and garment
+   colours are set on the built figure's own materials, and a build writes those afresh.
 7. **Lucia into the level, and measured, before the other two.** `character_values.py +
    place_characters.py` with `ONLY='Lucia'`. Take her interview picture. Close the editor and run
    `tests/perf_rooms.py` with the on-device AI loaded, as the game is played: the graphics card was
@@ -101,6 +112,7 @@ report; read it before the next step. After any editor restart, confirm the MCP 
    `built` named no Blueprint, give its path in `FIGURES = {'Lucia': '/Game/...'}`. `UNDO=True` removes
    the figures and their jewellery and shows the mannequins again. `place_suspects.py` respawns the
    suspects: run `place_characters.py` again after it.
+   **Then the evening clothes: section 11** (`tailor_characters.py`), before the jewellery.
 9. **Jewellery.** `villa_kit.py + character_values.py + dress_characters.py`, then nudge the pieces as
    section 5 says. Run it again after every run of `place_characters.py`, which removes the pieces pinned
    to a figure it replaces.
@@ -508,6 +520,77 @@ back to Jacob with that said plainly. The fallback then is not a MetaHuman at al
 by the studio's own made pieces (a white jacket shell, a gown, hair shapes) and a half mask for each
 guest, since Arturo's party is a game of masks already. That changes how the three are seen in every
 interview, so it is a proposal for Jacob and is not built.
+
+## 11. Evening clothes made on the PC (D54)
+
+**Why.** The three were built on 2026-12-20 and stand in the parlor, but the only garment the Creator has
+is a T-shirt and shorts, and they are barefoot. Nothing on the PC or in the engine is evening dress
+(`asset_listing.txt`: no outfit, wardrobe or cloth asset beyond the default garment), and nothing may be
+downloaded or bought. Framing the interviews above the waist would hide it there, but the player walks the
+room and sees all three full length, so the clothes are made.
+
+**How.** `tools/unreal/tailor_characters.py` cuts each piece from a copy of the person's own body mesh and
+stands it off the skin by one or two centimetres, with Geometry Script (ships with the engine; the prop
+scripts already use it). A piece keeps the body's skin weights, so it fits and bends with its wearer. The
+men: dress shirt with a collar band, black trousers, a white dinner jacket open in a V over the shirt,
+black shoes. Lucia: evening pyjamas, the Roman fashion of 1960 to 1962: a hip-length tunic with sleeves
+to above the elbow over wide palazzo trousers, and slippers, all midnight blue. Outlines and distances
+are `OUTFIT` in `character_values.py`; cloth colours are `CLOTHS`.
+
+**What it is not.** It is cloth-shaped skin: no lapels, buttons, pockets, creases or bow tie, and a sleeve
+is as tight as the offset allows. It reads as dress across a lamplit room and in a head-and-shoulders
+interview; it will not survive a close-up of a cuff. **Nothing here has run in Unreal.** The cutting is
+proven on a toy body in the tests only.
+
+**Steps** (parlor open, the three placed by step 8, the editor not in play):
+
+1. `character_values.py + tailor_characters.py` with `ONLY='Nico'` first. If the report says Geometry
+   Script is not loaded: Edit, Plugins, tick "Geometry Script", restart (it is part of the engine, not a
+   download).
+2. Read the report. `body.Nico.parts` must show points in every part (thigh, shin, foot, upperarm,
+   forearm, torso, pelvis, neck); `body.Nico.cm` are the heights it measured (ankle near 8, knee near
+   48, hip near 90, shoulder near 140 for a man of 174 cm): if they are far off, the bones were not
+   told apart and `PARTS` needs a word from `body.Nico.bones_seen`. Torso and pelvis should hold
+   thousands of points: a few hundred means the build removed the skin under the T-shirt, and the shirt
+   and trousers will have holes (say so; the clothes must then be cut from the Creator's exported body,
+   `Characters/Trial/Geometry`). `made` lists a mesh per piece, `worn` says
+   how each follows the body, `hidden` names the Creator's garment parts it hid, `components` lists every
+   part of the figure (put a word of the T-shirt's part in `GARMENT_WORDS` if it was not hidden).
+3. Look at him from the front, the side and behind, and in his interview. Likely corrections, all in
+   `OUTFIT`, then run again (it replaces): skin or T-shirt showing through a piece: raise its `off` by
+   0.3; jacket front open too wide or too low: `open.width`, `open.button`; hem or cuff in the wrong
+   place: `hem`, `sleeve`, `ankle`; pieces inside out or pushed into the body: say so, the direction test
+   failed. If a piece looks faceted or torn at a seam, that is the body's seam: note where.
+4. Press play and watch for ten seconds: the clothes must move with the body's idle and not lag or
+   stand still. Then **save, restart the editor, reopen the parlor and play again**: whether the clothes
+   still follow after a reload is the one thing the script cannot promise (it asks for it two ways). If
+   they stand still or drift after the restart, report that; the fix is one node in the figure's
+   Blueprint and is not written yet.
+5. `ONLY='Enzo'`, then `ONLY='Lucia'`. For Lucia check that the trouser legs do not run into each other
+   at the hem (`flare`), and that the tunic clears the hip. For all three look between the legs from the
+   front: the skirt of a jacket or tunic must not pass through itself there.
+   A run that cannot finish a person takes their made pieces off and shows the Creator's garment again.
+6. Then jewellery (step 9): the cufflinks now have a cuff to sit on.
+
+`UNDO=True` takes the made clothes off and shows the Creator's garment again. `REMAKE=False` dresses the
+figures from the meshes already made without cutting them again. After any `place_characters.py`, run the
+tailor again, then the jewellery.
+
+**Acceptance, added to section 1's table:**
+
+| Check | How |
+|---|---|
+| No T-shirt, shorts, bare leg or bare foot on any of the three, from any side | by eye, walking round each |
+| Each man reads as white jacket over black trousers, shirt showing at the chest; Lucia as one midnight-blue figure | by eye from the doorway |
+| Clothes move with the body in play, before and after an editor restart | by eye |
+| No red anywhere on the clothes; hands, neck and head uncovered | by eye |
+| A picture of each in the interview and one full length, in play | `tests/m5_screens.py` or `capture_pie.py` |
+| Frame time and video memory still inside `docs/PERF_BUDGET.md` with all three dressed (eleven more skinned meshes) | `tests/perf_rooms.py` |
+
+**If it does not hold up on the PC** (the meshes come without skin weights, or the result looks wrong in a
+way `OUTFIT` cannot mend): the fallback, not built, is to keep the Creator's garment recoloured and stage
+round it: the men seated at the card table, Lucia on her bench, cameras above the waist. That needs the
+seated pose of `docs/ANIMATION.md`, which is also unproven.
 
 ## Sources
 

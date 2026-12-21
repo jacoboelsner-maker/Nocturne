@@ -298,6 +298,70 @@ CLOTH_SET = {
 # The build. Where the finished figures go, and the two spellings of the rig enum seen so far (Epic's page
 # and example write JOINTS_AND_BLENDSHAPES; the PC's 5.9 run on 2026-12-20 accepted JOINTS_AND_BLEND_SHAPES).
 BUILT_PATH = CHAR_PATH + '/Built'
+
+# ---------- colours on the built figures (recolour_built.py) ----------
+# The Creator offered no colour parameters on this PC, before or after a build (2026-12-20), so the colours
+# are set on the material instances the build writes, and again after every build. A hair number is found
+# by how its name ends, or by its whole name, never by a word inside it: "MelaninVariation" and "WhiteMelinin" are other
+# things and are left alone. Values are (melanin, redness, white).
+BUILT_HAIR = {'Lucia': (0.88, 0.22, 0.0), 'Nico': (0.98, 0.08, 0.0), 'Enzo': (0.12, 0.0, 1.0)}
+BUILT_HAIR_ENDS = {'melanin': 0, 'redness': 1}                 # the name ends with the word
+BUILT_HAIR_WHITE = ('whiteamount', 'white', 'saltandpepper')   # the whole name, lower case
+BUILT_HAIR_NOT = ('variation', 'whitemel', 'eyelash')
+BUILT_CLOTH = {'Lucia': {'Shirt': MIDNIGHT_BLUE, 'Short': MIDNIGHT_BLUE}, 'Nico': {'Shirt': '#F1ECE0', 'Short': '#0C0C0E'},
+               'Enzo': {'Shirt': '#F1ECE0', 'Short': '#0C0C0E'}}
+BUILT_CLOTH_PARAMS = ('diffuse_color_1', 'diffuse_color_2', 'B_diffuse_color_1')
+
+# ---------- evening clothes made from each person's own body (tailor_characters.py, D54) ----------
+# The Creator's one garment is a T-shirt and shorts. These pieces are cut from a copy of the body mesh and
+# stood off the skin. Lengths are centimetres on the body as built.
+#   off     how far the cloth stands off the skin
+#   top:    hem (from the hip joint, minus is below), sleeve (share of the arm from shoulder to wrist),
+#           collar (how far up the neck), flare (how far the hem stands out), open (the V of a jacket front:
+#           button height above the hip, half width at the collar)
+#   legs:   rise (above the hip), ankle (where the hem ends above the ankle), flare (extra width at the hem)
+#   feet:   top (how far up the ankle), toe (extra over the toes, which makes them one toe cap)
+# An outer piece stands further off than what it covers: shirt 0.5, trousers 0.9, jacket 1.8.
+CLOTHES_PATH = CHAR_PATH + '/Clothes'
+CLOTH_FOLDER = 'Characters/Clothes'
+MEN_OUTFIT = [
+    {'name': 'Shirt', 'kind': 'top', 'cloth': 'ShirtWhite', 'off': 0.5, 'hem': -6.0, 'sleeve': 0.97, 'collar': 3.5},
+    {'name': 'Trousers', 'kind': 'legs', 'cloth': 'Black', 'off': 0.9, 'rise': 9.0, 'ankle': -1.0, 'flare': 1.5},
+    {'name': 'Jacket', 'kind': 'top', 'cloth': 'JacketWhite', 'off': 1.8, 'hem': -15.0, 'sleeve': 0.92, 'flare': 1.0,
+     'open': {'button': 14.0, 'width': 7.5}},
+    {'name': 'Shoes', 'kind': 'feet', 'cloth': 'ShoeBlack', 'off': 0.6, 'top': 3.0, 'toe': 0.5},
+]
+# Lucia: evening pyjamas, the Roman fashion of 1960 to 1962 (a hip-length tunic over wide palazzo trousers).
+# It is the "Capri trouser suit" of D53 and can be cut from a body, which a gown with a skirt cannot.
+OUTFIT = {
+    'Nico': MEN_OUTFIT,
+    'Enzo': MEN_OUTFIT,
+    'Lucia': [
+        {'name': 'Trousers', 'kind': 'legs', 'cloth': 'Midnight', 'off': 0.9, 'rise': 8.0, 'ankle': -2.0, 'flare': 7.0},
+        {'name': 'Tunic', 'kind': 'top', 'cloth': 'Midnight', 'off': 1.3, 'hem': -22.0, 'sleeve': 0.42, 'flare': 3.0},
+        {'name': 'Slippers', 'kind': 'feet', 'cloth': 'MidnightSatin', 'off': 0.5, 'top': 0.0, 'toe': 0.4},
+    ],
+}
+# cloth: (colour, roughness). Red is on Lucia's lips and nowhere else.
+CLOTHS = {'ShirtWhite': ('#F4F1EA', 0.7), 'JacketWhite': ('#F1ECE0', 0.82), 'Black': ('#0C0C0E', 0.75), 'ShoeBlack': ('#08080A', 0.2),
+          'Midnight': (MIDNIGHT_BLUE, 0.45), 'MidnightSatin': (MIDNIGHT_BLUE, 0.25)}
+# Which part of the body a bone belongs to, by words in its name, first match wins (toes before fingers,
+# fingers before hands, toes before feet). A bone that fits nothing is torso.
+PARTS = [
+    ('toe', ('ball', 'toe')),                 # before hand: a MetaHuman foot has bones named indextoe, ringtoe
+    ('hand', ('hand', 'thumb', 'index', 'middle', 'ring', 'pinky', 'metacarpal', 'wrist')),
+    ('foot', ('foot', 'ankle')),
+    ('shin', ('calf', 'knee', 'shin')),
+    ('thigh', ('thigh',)),
+    ('forearm', ('lowerarm', 'forearm', 'elbow')),
+    ('upperarm', ('upperarm', 'bicep', 'tricep')),
+    ('head', ('head', 'facial', 'jaw')),
+    ('neck', ('neck',)),
+    ('pelvis', ('pelvis', 'butt', 'glute')),
+]
+# Parts of the built figure: which are the Creator's garment (hidden under the made clothes), which never are.
+GARMENT_WORDS = ('outfit', 'garment', 'cloth', 'torso', 'legs', 'feet', 'shirt', 'short', 'top', 'bottom', 'shoe')
+KEEP_WORDS = ('hair', 'groom', 'brow', 'lash', 'beard', 'fuzz', 'mustache', 'teeth', 'eye')
 RIG_NAMES = {'JOINTS_AND_BLEND_SHAPES': ('JOINTS_AND_BLEND_SHAPES', 'JOINTS_AND_BLENDSHAPES'), 'JOINTS_ONLY': ('JOINTS_ONLY',)}
 
 # ---------- switches for build_characters.py ----------

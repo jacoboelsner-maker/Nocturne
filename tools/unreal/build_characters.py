@@ -212,6 +212,22 @@ def character(name):
             rep['warnings'].append('%s is a copy of %s; FACE now names %s first. To start again from %s, rename or delete MHC_%s by hand and run the base step'
                                    % (name, based, wanted.split('/')[-1], wanted.split('/')[-1], name))
         return unreal.load_asset(path)
+    if have and not based:
+        # A person already through Epic's service is never set aside and copied afresh because a note went
+        # missing (it did, for Nico and Enzo, on 2026-12-20): the note is written again and the person kept.
+        try:
+            done = bool(unreal.load_asset(path).get_editor_property('has_high_resolution_textures'))
+        except Exception:
+            done = False
+        if done:
+            adopted = wanted.split('/')[-1] if wanted else FACE[name]['base'][0]
+            tag(unreal.load_asset(path), 'NocturneBase', adopted)
+            if SAVE:
+                eal.save_asset(path, False)
+            rep['found'].append(path)
+            rep['based'][name] = adopted
+            rep['warnings'].append('%s has textures but had lost its note of which preset it came from; taken to be %s and kept' % (name, adopted))
+            return unreal.load_asset(path)
     if 'base' not in STEPS:
         if have:
             rep['found'].append(path)
@@ -238,6 +254,9 @@ def character(name):
         rep['choose'].append('%s: the preset %s could not be copied to %s. Nothing else was done to %s' % (name, wanted, path, name))
         return None
     tag(a, 'NocturneBase', wanted.split('/')[-1])
+    if SAVE:
+        # The copy was saved by the engine before the note was written: save again, dirty or not.
+        eal.save_asset(path, False)
     rep['made'].append(path)
     rep['based'][name] = wanted.split('/')[-1]
     return a
@@ -578,8 +597,8 @@ def colour(name, ch, everything=False):
             seen.setdefault('%s: %s' % (slot, shown), {})[pname] = row
     rep.setdefault('coloured', {})[name] = count
     if not count:
-        rep['warnings'].append('%s: no hair or cloth colour was set: the Creator offered no parameters (they may exist only once textures are in, or once built). '
-                               'The person wears the preset\'s colours. Run STEPS=(\'colour\',) again after the textures, and BUILD after that' % name)
+        rep['warnings'].append('%s: no hair or cloth colour was set: the Creator offered no parameters (on the PC it never has, before or after a build). '
+                               'Run recolour_built.py after the build: it sets the colours on the built figure\'s own materials' % name)
     return count
 
 
@@ -615,7 +634,7 @@ def cloud_and_build(name, who, ch):
         # runs on the PC found no parameters to set on a person without textures.
         before = colour(name, ch, everything=True)
         if SAVE:
-            eal.save_asset('%s/%s/MHC_%s' % (CHAR_PATH, name, name))
+            eal.save_asset('%s/%s/MHC_%s' % (CHAR_PATH, name, name), False)
         if textured is False or (ready[0] and ready[1] is False):
             rep['built'][name] = 'not built: %s' % ('it has no texture sources yet (REQUEST_TEXTURES, which needs Jacob\'s yes to the download)' if textured is False
                                                     else 'the Creator says it is not ready (textures and rig first; the reason is in the Output Log)')
@@ -679,13 +698,16 @@ def person(name):
         if 'hair' in STEPS or 'clothes' in STEPS or 'colour' in STEPS:
             colour(name, ch, everything='colour' in STEPS)
         if SAVE:
-            eal.save_asset(path)
+            # Dirty or not: a change of hair did not mark the asset on the PC, and was lost at the restart.
+            eal.save_asset(path, False)
         if SLOW:
             cloud_and_build(name, who, ch)
             if SAVE:
-                eal.save_asset(path)
+                eal.save_asset(path, False)
     finally:
         done_editing(ch, name)
+        if SAVE:
+            call(name + ' save', lambda: eal.save_asset(path, False))
     try:
         rep.setdefault('state', {})[name] = {'textures': bool(ch.get_editor_property('has_high_resolution_textures'))}
     except Exception:
