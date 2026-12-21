@@ -427,6 +427,9 @@ def make(world):
             return FakeMesh(path, (2, 2, 5))
         b = SHAPES['bounds'](path.split('/')[-1]) if path.startswith('/Game/Nocturne/Props/') else None
         b = b or (BEAUTY['beauty_bounds'](path.split('/')[-1]) if path.startswith('/Game/Nocturne/Props/') else None)
+        # The fanlight is a half ring of radius 40 whose centre is 180 above its pivot (create_meshes.py): without
+        # its real shape it counts as a cube around the pivot, which is down in the doorway since the transoms were raised.
+        b = b or ({'SM_ArchFanlight_Ring': ((-40, -2, 180), (40, 2, 220))}.get(path.split('/')[-1]) if path.startswith('/Game/Nocturne/Environment/') else None)
         if b:
             lo, hi = b
             m = FakeMesh(path, tuple((hi[i] - lo[i]) / 2.0 for i in range(3)), tuple((hi[i] + lo[i]) / 2.0 for i in range(3)))
