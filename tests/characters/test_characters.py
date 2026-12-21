@@ -1234,7 +1234,14 @@ def tailor(world, u, hair_on_figure=True, head=True):
     u.IntVector = fu.Vector
     u.SkeletalMeshActor = type('SkeletalMeshActor', (), {'_kind': 'SkeletalMeshActor'})
     from unittest.mock import MagicMock
-    u.AssetToolsHelpers.get_asset_tools = lambda: MagicMock()
+    def new_asset(n, folder, cls, factory):
+        world.created.add(folder.rstrip('/') + '/' + n)
+        return MagicMock()
+    u.AssetToolsHelpers.get_asset_tools = lambda: MagicMock(create_asset=new_asset)
+    notes = {}
+    where = lambda a: getattr(a, 'path', None) or id(a)
+    u.EditorAssetLibrary.set_metadata_tag = staticmethod(lambda a, k, v: notes.__setitem__((where(a), k), v))
+    u.EditorAssetLibrary.get_metadata_tag = staticmethod(lambda a, k: notes.get((where(a), k), ''))
     eas = u.get_editor_subsystem(u.EditorActorSubsystem)
     plain = eas.spawn_actor_from_class
 
@@ -1312,7 +1319,7 @@ def test_the_men_get_a_shirt_tie_trousers_an_open_jacket_and_shoes_cut_from_thei
     w, u, written, toy = dressed()
     r = run_tailor(w, u)
     assert not r['warnings'], r['warnings']
-    assert sorted(r['made']['Nico']) == ['Jacket', 'Lapel', 'Shirt', 'Shoes', 'Tie', 'Trousers'] and sorted(r['made']['Lucia']) == ['Slippers', 'Trousers', 'Tunic']
+    assert sorted(r['made']['Nico']) == ['Jacket', 'Shirt', 'Shoes', 'Tie', 'Trousers'] and sorted(r['made']['Lucia']) == ['Slippers', 'Trousers', 'Tunic']
     base = '/Game/Nocturne/Characters/Clothes/Enzo/SKM_Enzo_'
     jacket, shirt, tie, trousers, shoes = (written[base + n] for n in ('Jacket', 'Shirt', 'Tie', 'Trousers', 'Shoes'))
     far = lambda p: (p[0] ** 2 + p[1] ** 2) ** 0.5
@@ -1354,12 +1361,15 @@ def test_the_men_get_a_shirt_tie_trousers_an_open_jacket_and_shoes_cut_from_thei
     assert 0 < len(grown(jacket)) < len(grown(shirt)) and not [p for p in grown(jacket) if abs(p[0]) < 2.0 and p[1] > 0], 'the jacket\'s stays open in front'
     assert max(p[2] for p in grown(jacket)[5::6]) < max(p[2] for p in grown(shirt)) - 1.0, 'and has no stand: a centimetre of shirt collar shows above it'
     assert grown(tie) and all(p[1] > 0 and abs(p[0]) < 3.5 for p in grown(tie)), 'the tie runs up to the collar'
-    lapel = written[base + 'Lapel']
-    band = kept(lapel, toy, 'spine')
-    assert band and not chest(lapel, True) and not [p for p in band if p[1] < 0], 'a satin band each side of the V, none behind'
-    width = lambda lo, hi: max(abs(p[0]) for p in band if lo < p[2] < hi) - min(abs(p[0]) for p in band if lo < p[2] < hi)
-    assert width(104, 112) < width(128, 140) - 1.0, 'it is a point at the button and widens to the collar (a band of one width read as braces)'
-    assert out(lapel) > out(jacket) and not grown(lapel), 'it lies on the jacket and ends at the shoulder'
+    # the lapel is painted into the jacket's cloth, beside the V as it was cut (three times a lapel of cloth
+    # read as ragged braces): the numbers the material is made from, and the jacket wears that material
+    line = r['made']['Enzo']['Jacket']['lapel']
+    assert line['button'] == 84.0 + 13.0 and line['button'] + 25 < line['top'] < 143.0 and line['width'] == 6.5
+    assert 0.1 < line['slope'] < 0.6, 'the V\'s edge leans out as it rises'
+    assert line['left'][:2] in ([1.0, 0.0], [-1.0, 0.0]) and line['fwd'][:2] == [0.0, 1.0] and abs(line['mid_left']) < 0.5
+    assert 'lapel painted in' in r['worn']['Enzo']['Jacket'] and 'lapel' not in r['made']['Enzo']['Shirt']
+    paints = [x for x in w.created if 'M_Cloth_JacketWhite_Enzo_L' in x]
+    assert len(paints) == 1, sorted(w.created)
     # the jacket stands open in front in a V and the shirt and tie show in it; the back is whole
     assert chest(shirt, True) and chest(tie, True) and not chest(jacket, True)
     assert chest(jacket, False) and not chest(tie, False), 'the back of the jacket is closed, and a tie has no back'
@@ -1393,7 +1403,7 @@ def test_without_the_head_mesh_the_collar_is_laid_by_rule_and_the_report_says_so
     run_place(w, u)
     written, toy = tailor(w, u, head=False)
     r = run_tailor(w, u, ONLY='Nico')
-    assert sorted(r['made']['Nico']) == ['Jacket', 'Lapel', 'Shirt', 'Shoes', 'Tie', 'Trousers']
+    assert sorted(r['made']['Nico']) == ['Jacket', 'Shirt', 'Shoes', 'Tie', 'Trousers']
     assert r['body']['Nico']['head_points_near_the_neck'] == 0 and r['made']['Nico']['Shirt']['shoulder_and_collar_points'] == 40 * 7
     assert [x for x in r['warnings'] if 'head mesh was not read' in x] and [x for x in r['warnings'] if 'read the head mesh' in x]
 
@@ -1424,7 +1434,7 @@ def test_made_clothes_hang_on_the_figure_follow_the_body_and_can_be_taken_off():
     r = run_tailor(w, u)
     fig = next(a for a in w.actors if a.label == 'MH_Nico')
     pieces = [a for a in w.actors if a.folder == 'Characters/Clothes' and a.label.startswith('Nico_Clothes_')]
-    assert sorted(a.label for a in pieces) == ['Nico_Clothes_Jacket', 'Nico_Clothes_Lapel', 'Nico_Clothes_Shirt', 'Nico_Clothes_Shoes', 'Nico_Clothes_Tie', 'Nico_Clothes_Trousers']
+    assert sorted(a.label for a in pieces) == ['Nico_Clothes_Jacket', 'Nico_Clothes_Shirt', 'Nico_Clothes_Shoes', 'Nico_Clothes_Tie', 'Nico_Clothes_Trousers']
     for a in pieces:
         c = a.skeletal_mesh_component
         assert a.parent is fig.components[0] and c.leader is fig.components[0] and c.props['animation_data'] == 'the idle'
