@@ -135,14 +135,19 @@ def mesh_actor(label, asset, x, y, z, m, folder=A):
     a.static_mesh_component.set_collision_profile_name('NoCollision'); a.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
     made[0] += 1
     return a
+TRANSOM_Z = 215.0
 def arch(label, cx, lintel, wall_mat):
     if lintel in actors:
         actors[lintel].static_mesh_component.set_editor_property('visible', False)
         actors[lintel].static_mesh_component.set_editor_property('cast_shadow', False)
     mesh_actor(label + '_Wall', 'SM_ArchWall_160', cx, 400, 0, wall_mat)
     mesh_actor(label + '_Frame', 'SM_ArchFrame_160', cx, 398, 0, 'MI_Shutter_Green')
-    mesh_actor(label + '_Fanlight', 'SM_ArchFanlight_Ring', cx, 413, 0, 'MI_Shutter_Green')
-    box(label + '_Transom', cx - 74, 411, 177, cx + 74, 419, 183, 'MI_Shutter_Green')
+    # The crossbar and the fanlight sit at 215, clear of a walker's eyes (it was at 177 to 183: Jacob's play
+    # test, 2026-12-20, "the doors are too short"). The ring's own centre is at 180, so it is raised by 35 and
+    # made three quarters size to stay inside the arch.
+    fan = mesh_actor(label + '_Fanlight', 'SM_ArchFanlight_Ring', cx, 413, TRANSOM_Z - 180 * 0.75, 'MI_Shutter_Green')
+    fan.set_actor_scale3d(unreal.Vector(0.75, 1.0, 0.75))
+    box(label + '_Transom', cx - 65, 411, TRANSOM_Z - 3, cx + 65, 419, TRANSOM_Z + 3, 'MI_Shutter_Green')
 arch('Arch_Study', 1010, 'Study_Wall_OverDoor', 'MI_Stucco_White')
 # South doors: limestone thresholds and surrounds, shutters folded back outside, linen curtains inside
 for j, (a0, a1) in enumerate(openings):
