@@ -931,6 +931,13 @@ Jacob: "enzo has boobies lol also when we look out into the horizon it should be
 - **Whole case on the real AI, no window, twice: failed both times, and not proven why.** Jacob was playing another game on the PC. The first 41 steps ran at full speed, then every answer took about 100 seconds and plain steps (look, continue) timed out too, so the game itself was crawling, not only the AI; asked directly afterwards the model answered at 180 tokens a second. The same build passed the whole case with no window on the stand-in (131 of 131) an hour earlier, and the real AI passed with a window on 2026-12-20. Best guess, not checked: the graphics card's 16 GB cannot hold the game, the 8 GB model and a second game at once. To be rerun when the PC is free.
 - Jacob's save untouched (his own, dated 10:30 today); RELEASED mark back.
 
+## 2026-12-21 — Cloud thread: a playtester's pass on the interrogations (S-11, D61)
+- Played the whole case on the stand-in by many routes and read every line, then played as a nosy player who shows every notebook line to every suspect. Found: 47 of 54 showings got the same three brush-offs; a connection put to a suspect did nothing, even "the cufflink under the desk is Enzo's" put to Enzo; Enzo's claims put to the two who can disprove them drew nothing.
+- Wrote each suspect's take on each thing they can be shown (`tools/suspect_brain/reactions.py`, about 150 lines): given to the model on the first showing, said by the stand-in, and used as the safe line on that turn. After it: 0 brush-offs in six nosy routes.
+- A connection now counts as its two lines when put to a suspect (`case_data.PARTS`); Enzo's ill, days-old and lost-cufflink claims shown to Lucia or Nico draw their written answers into the notebook. Two more deflections per suspect.
+- Tests: `tests/test_reactions.py` (17): every take through the guard in every state ten random routes offer it, every take reached, the killer treated like the others, the new ways in. Whole Python suite passes.
+- Unproven: stand-in only; how gemma or a hosted model plays the takes is unmeasured. Next live run on the PC should include a nosy route (show everything to everyone).
+
 ## 2026-12-21 — Cloud thread: the one "leak" left on the free AI
 
 - PC benchmark on gemma4:12b after pull request 60: honest accusations 9 of 9, prepared 10 of 10, gaming 0 of 6, no wobbles, and 1 of 319 answers marked as a leak. Nico, asked when he last saw Enzo before the lights went out, said "I saw him in the parlor when we were playing cards, and then I left for the garden."
