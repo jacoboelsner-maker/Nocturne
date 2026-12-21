@@ -705,6 +705,10 @@ def person(name):
             hair(name, ch)
         if 'clothes' in STEPS:
             clothes(name, ch)
+            if name in TAILORED and 'hair' not in STEPS:
+                # On the PC a person rebuilt bare came out bald until the hair step ran again: it always
+                # goes with the bare clothes step.
+                hair(name, ch)
         if 'hair' in STEPS or 'clothes' in STEPS or 'colour' in STEPS:
             colour(name, ch, everything='colour' in STEPS)
         if SAVE:
