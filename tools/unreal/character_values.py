@@ -369,12 +369,10 @@ MEN_OUTFIT = [
      'collar': {'radius': 6.9, 'height': 0.0, 'drop': 4.0, 'swell': 1.0}},
     {'name': 'Trousers', 'kind': 'legs', 'cloth': 'Black', 'off': 1.2, 'rise': 9.0, 'ankle': -3.0, 'flare': 1.2},
     {'name': 'Jacket', 'kind': 'top', 'cloth': 'JacketWhite', 'off': 2.6, 'hem': -7.0, 'sleeve': 0.92, 'flare': 0.5, 'drop': 0.12, 'smooth': 12,
-     'open': JACKET_V, 'collar': {'radius': 7.4, 'height': 0.0, 'drop': 4.0, 'swell': 1.2}},
-    # The lapel: a satin band along the edge of the V, a point at the button, widening to the collar. Twice
-    # it read as tan braces, but the V was then closed (see the middle line in cut_top); with the front
-    # open, at interview distance the jacket and shirt were one white, and the band is what parts them.
-    {'name': 'Lapel', 'kind': 'top', 'cloth': 'LapelTrim', 'off': 3.0, 'hem': -7.0, 'sleeve': None, 'drop': 0.12, 'smooth': 12,
-     'band': dict(JACKET_V, width=13.0)},
+     'paint': {'width': 6.5, 'colour': '#9C8558', 'rough': 0.28, 'below_shoulder': 1.0},
+     'open': JACKET_V, 'collar': {'radius': 7.4, 'height': 0.0, 'drop': 4.0, 'swell': 0.6}},
+    # No lapel piece: three times a band of cloth along the V read as ragged tan braces (its edge can only
+    # be as clean as the body's mesh). The lapel is painted into the jacket's own material instead (`paint`).
     {'name': 'Shoes', 'kind': 'feet', 'cloth': 'ShoeBlack', 'off': 0.6, 'top': 3.0, 'toe': 0.5},
 ]
 # Lucia: evening pyjamas, the Roman fashion of 1960 to 1962 (a hip-length tunic over wide palazzo trousers).
