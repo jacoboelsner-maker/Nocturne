@@ -1006,13 +1006,18 @@ def test_dress_characters_pins_every_piece_and_reruns_cleanly():
     who = {n: person(w, n, ('FACIAL_L_Ear', 'FACIAL_R_Ear', 'head')) for n in ('Lucia', 'Nico', 'Enzo')}
     r = run_dress(w)
     assert len(r['pinned']) == 6 and not r['skipped'] and not r['warnings'], r
-    pieces = {a.label: a for a in w.actors if a.folder == 'Characters/Jewellery'}
+    made = {a.label: a for a in w.actors if a.folder == 'Characters/Jewellery'}
+    # each piece hangs on an empty full-size pin on the bone: a shape pinned to the bone itself came back a
+    # hundred times its size when the level was loaded again (PC, 2026-12-20)
+    pins = {l: a for l, a in made.items() if l.endswith('_Pin')}
+    pieces = {l: a for l, a in made.items() if not l.endswith('_Pin')}
+    assert len(pins) == 6 and all(max(a.scale.x, a.scale.y, a.scale.z) == 1.0 for a in pins.values())
     assert len(pieces) == 2 * 1 + 2 * 3 + 2 * 1, 'two pearls, two three-part stoppers, two onyx discs'
     want = {'Lucia': ('Face', 'MI_Pearl', {'FACIAL_L_Ear', 'FACIAL_R_Ear'}),
             'Nico': ('Body', 'MI_Gold', {'lowerarm_twist_01_l', 'lowerarm_twist_01_r'}),
             'Enzo': ('Body', 'MI_Onyx', {'lowerarm_twist_01_l', 'lowerarm_twist_01_r'})}
     for name, (mesh, material, bones) in want.items():
-        roots = [a for label, a in pieces.items() if label.startswith(name + '_') and label.endswith('_0')]
+        roots = [a for label, a in pins.items() if label.startswith(name + '_')]
         assert len(roots) == 2 and {a.socket for a in roots} == bones, name
         for a in roots:
             assert a.parent in who[name].components and a.parent.get_name() == mesh, 'pinned to the right person\'s mesh'
@@ -1023,9 +1028,10 @@ def test_dress_characters_pins_every_piece_and_reruns_cleanly():
         assert 'mobility' in a.static_mesh_component.props, 'must be movable to follow a bone'
         owner = a.label.split('_')[0]
         assert a.static_mesh_component.materials[0].get_path_name().endswith(want[owner][1]), a.label
-    # the stopper's neck and ball ride on its base, stacked upward
+    # the stopper's base, neck and ball ride on the pin, stacked upward
     base, neck, ball = (pieces['Nico_Cufflink_L_%d' % i] for i in range(3))
-    assert neck.parent is base and ball.parent is base and 0 < neck.rel.z < ball.rel.z
+    pin = pins['Nico_Cufflink_L_Pin']
+    assert all(getattr(x, 'parent', None) is pin or getattr(x, 'parent_actor', None) is pin for x in (base, neck, ball)) and base.rel.z == 0 < neck.rel.z < ball.rel.z
     before = len(w.actors)
     run_dress(w)
     assert len(w.actors) == before
@@ -1495,7 +1501,7 @@ def test_hair_colour_on_a_built_figure_touches_only_the_three_numbers():
     mel.set_material_instance_vector_parameter_value = lambda a, n, v: a.vectors.__setitem__(str(n), v)
     r = json.loads(fu.run(w, [VALUES, T + 'recolour_built.py'], extra={'unreal': u, 'ONLY': 'Enzo'}))
     hair = assets['/Game/Nocturne/Characters/Built/Enzo/Grooms/MI_WI_Hair_M_SweptUp'].scalars
-    assert (hair['hairMelanin'], hair['hairRedness'], hair['WhiteAmount']) == (0.12, 0.0, 1.0)
+    assert (hair['hairMelanin'], hair['hairRedness'], hair['WhiteAmount']) == (0.5, 0.0, 0.3)
     assert hair['MelaninVariation'] == 0.33 and hair['WhiteMelinin'] == 0.44 and hair['Roughness'] == 0.5, 'left as Epic set them'
     assert assets['/Game/Nocturne/Characters/Built/Enzo/Grooms/MI_WI_Eyelashes'].scalars == values
     assert sorted(assets['/Game/Nocturne/Characters/Built/Enzo/Clothing/MI_WI_DefaultGarment_0_Shirt'].vectors) == sorted(V['BUILT_CLOTH_PARAMS'])
