@@ -989,3 +989,10 @@ Jacob: "enzo has boobies lol also when we look out into the horizon it should be
 - **Not done: spoken voices.** `pip install kokoro-onnx` was refused twice by this PC's permission system; nothing was worked around. The recogniser, the small Ollama models and Fab packs were not tried.
 - Checks: editor play 13/13, doors 22/22, evidence 8/9 (known), notebook 8/8, connect 13/13, study 17/17, accuse 12/12, screens 6/6, settings 67/67. Shipping build 2,677 MB; scripted night on the stand-in 131 of 131, "The truth". Jacob's save untouched.
 
+
+## 2026-12-21 — PC session, paused by Jacob at 14:38 local
+
+- Jacob wrote "pause all work". Stopped here: Unreal closed, the game not running, the model unloaded, his save untouched (10:30 today), RELEASED mark in place.
+- **The build on disk** (`builds\Windows-Shipping`, 2,677 MB) holds everything up to the jackets' V, the night sounds, the footsteps and the helper of PR 79. Its last two whole-case runs on the real AI: one stalled at the spoken accusation (the helper's answer came after the game had hung up; not explained), the repeat passed 131 of 131 with "The truth". On the stand-in: 131 of 131.
+- **Key remapping (PR 77) is in the Unreal project but in no build.** `apply_keys.ps1` ran clean (user settings turned on in DefaultInput.ini, four walking keys copied from IMC_InspectionCharacter, eight pickers added, all four graphs compiled). After an editor restart: play 13/13, doors 22/22, evidence 8/9 (known), notebook 8/8, connect 13/13, study 17/17, accuse 12/12, screens 6/6, settings 67/67. **The keys test itself did not run:** `tests/m8_keys.py` calls `unreal.SubsystemBlueprintLibrary`, which this engine's Python does not have; `unreal.get_local_player_subsystem` exists and is the likely replacement. Walking by real key presses was not tried by hand.
+- **On resume:** fix the keys test and run it, package, run the whole case, then the hand check of walking in the packaged game matters most, because the walking keys now live in a new input context.
