@@ -44,6 +44,7 @@ else:
     REPO = os.environ.get('NOCTURNE_REPO') or r'C:\Users\jacob\nocturne'
 PLACE = bool(globals().get('NOCTURNE_AUDIO_PLACE', False))
 FORCE = bool(globals().get('NOCTURNE_AUDIO_FORCE', False))
+OFFLINE = bool(globals().get('NOCTURNE_AUDIO_OFFLINE', False))     # True: nothing is fetched, only files already here
 SRC = os.path.join(REPO, 'audio_src')
 EXTS = ('.wav', '.flac', '.aif', '.aiff', '.ogg', '.mp3')       # what the UE 5 importer accepts
 REPORT = {'fetched': [], 'reused': [], 'manual': [], 'imported': [], 'kept': [], 'problems': [], 'classes': [], 'packs': {}, 'placed': []}
@@ -405,7 +406,7 @@ def run():
         except Exception as e:
             REPORT['problems'].append('%s stopped: %s' % (name, e))
             return default
-    stage('download', lambda: fetch(manifest))
+    stage('download', lambda: fetch(manifest, opener=(lambda u: (_ for _ in ()).throw(OSError('offline'))) if OFFLINE else None))
     if unreal is not None:
         root = manifest['content_root']
         classes = stage('sound classes', lambda: build_classes(manifest, root), {})

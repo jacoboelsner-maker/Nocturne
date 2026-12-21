@@ -56,7 +56,8 @@
     (`UserWidget.AddToViewport` wv 0)
     (set `self.WalkView` wv)
     (`self.AskPrompts`)
-    (`KismetSystemLibrary.K2_SetTimer` self "LookAhead" 0.2 true)))
+    (`KismetSystemLibrary.K2_SetTimer` self "LookAhead" 0.2 true)
+    (`KismetSystemLibrary.K2_SetTimer` self "StepWatch" 0.05 true)))   ; footsteps (steps/bp_detective_steps.dsl)
 
 ; Every label the walking view can show, with the key or button in front, asked when the night begins and when the
 ; player changes between keys and gamepad:   prompt<t>target<t>key<t>words   a row each
