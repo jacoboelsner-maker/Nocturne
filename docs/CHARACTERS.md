@@ -12,7 +12,7 @@ textures, use Download Texture Sources" (`has_high_resolution_textures` is false
 note that textures had come back was wrong). That download from Epic waits on Jacob's yes. Nobody is built
 or placed, so the game still shows mannequins. From the cloud: the scripts follow Epic's Python reference
 for 5.9 and the 19 example scripts Epic ships with the engine (read from the PC's copy; section 7), and are
-proven only by a dry run against a stand-in shaped like them (`tests/characters/test_characters.py`, 40
+proven only by a dry run against a stand-in shaped like them (`tests/characters/test_characters.py`, 41
 checks). No face, groom or garment has been seen from here.
 
 **First PC run of these scripts (2026-12-20, 22:50 UTC).** Bases Vivian, Lorenzo and Walter were copied;
@@ -544,6 +544,13 @@ proven on a toy body in the tests only.
 
 **Steps** (parlor open, the three placed by step 8, the editor not in play):
 
+0. **Build the person bare first.** The first try (2026-12-21) made nothing: Nico's built body had 23,780
+   points and none on the torso, hips or neck, because a build removes the skin its garment covers. So
+   everyone named in `TAILORED` (all three) is built with no garment: `character_values.py +
+   build_characters.py` with `ONLY='Nico'; STEPS=('clothes',)` (the report's `clothes.Nico.emptied` must
+   name the outfit slot), then `ONLY='Nico'; BUILD=True`, then `recolour_built.py`, then
+   `place_characters.py`. The textures and rig are kept; nothing is downloaded again. If the bare build
+   still has holes, or is refused without a garment, say so: the tailor's own message names a holed body.
 1. `character_values.py + tailor_characters.py` with `ONLY='Nico'` first. If the report says Geometry
    Script is not loaded: Edit, Plugins, tick "Geometry Script", restart (it is part of the engine, not a
    download).

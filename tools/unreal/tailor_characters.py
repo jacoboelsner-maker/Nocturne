@@ -86,6 +86,12 @@ def measure(pos, part):
     def of(name, side=None):
         return [pos[i] for i in range(len(pos)) if part[i][0] == name and (side is None or part[i][1] == side)]
     m, missing = {}, [n for n in ('thigh', 'shin', 'foot', 'upperarm', 'forearm', 'torso') if not of(n)]
+    trunk = len(of('torso')) + len(of('pelvis'))
+    if of('shin') and of('forearm') and trunk * 10 < len(pos):
+        # Arms and legs but next to no trunk: the build cut away the skin its garment covered.
+        return None, ('the body has %d points and only %d on the trunk: the build removed the skin under the Creator\'s garment. '
+                      'Build this person with no garment (the name in TAILORED, then STEPS=(\'clothes\',), then BUILD, recolour_built.py, place_characters.py) and run again'
+                      % (len(pos), trunk))
     if missing:
         return None, 'no point of the body belongs to %s: the bones are not named as expected (their names are under body.<Name>.bones_seen; put a word of the right ones in PARTS)' % ', '.join(missing)
     z = lambda pts: [p[2] for p in pts]
@@ -365,7 +371,7 @@ def creators_garment(name, fig, show):
             words += ' ' + low(c.get_editor_property('skeletal_mesh_asset').get_path_name())
         except Exception:
             pass
-        if n in ('Body', 'Face') or any(w in words for w in KEEP_WORDS) or not any(w in words for w in GARMENT_WORDS):
+        if n in ('Body', 'Face') or any(w in words for w in KEEP_WORDS) or not (n in GARMENT_NAMES or any(w in words for w in GARMENT_WORDS)):
             continue
         c.set_visibility(show, False)
         c.set_hidden_in_game(not show, False)
@@ -377,8 +383,8 @@ def creators_garment(name, fig, show):
     else:
         rep['hidden'][name] = done
     if not show and not done:
-        rep['warnings'].append('%s: no part of the figure was recognised as the Creator\'s garment, so the T-shirt may show through the new clothes. '
-                               'Its parts are listed under components: put a word of the garment\'s name in GARMENT_WORDS' % name)
+        # Expected for a person built bare. Otherwise the T-shirt would show through: the parts are listed.
+        rep['hidden'][name] = 'nothing: the figure has no garment part (see components if a T-shirt shows; GARMENT_WORDS, GARMENT_NAMES)'
 
 
 def wear(name, fig, body, piece, path):

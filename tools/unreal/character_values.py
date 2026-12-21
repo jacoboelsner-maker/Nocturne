@@ -323,6 +323,10 @@ BUILT_CLOTH_PARAMS = ('diffuse_color_1', 'diffuse_color_2', 'B_diffuse_color_1')
 #   feet:   top (how far up the ankle), toe (extra over the toes, which makes them one toe cap)
 # An outer piece stands further off than what it covers: shirt 0.5, trousers 0.9, jacket 1.8.
 CLOTHES_PATH = CHAR_PATH + '/Clothes'
+# Whoever is named here is BUILT WITH NO GARMENT: the clothes step empties the outfit slot. A build removes
+# the skin a garment covers (Nico's first built body had no torso, hips or neck at all: 2026-12-21), and the
+# tailor needs the whole body to cut from. Take a name out to give that person the Creator's garment back.
+TAILORED = ('Lucia', 'Nico', 'Enzo')
 CLOTH_FOLDER = 'Characters/Clothes'
 MEN_OUTFIT = [
     {'name': 'Shirt', 'kind': 'top', 'cloth': 'ShirtWhite', 'off': 0.5, 'hem': -6.0, 'sleeve': 0.97, 'collar': 3.5},
@@ -361,6 +365,7 @@ PARTS = [
 ]
 # Parts of the built figure: which are the Creator's garment (hidden under the made clothes), which never are.
 GARMENT_WORDS = ('outfit', 'garment', 'cloth', 'torso', 'legs', 'feet', 'shirt', 'short', 'top', 'bottom', 'shoe')
+GARMENT_NAMES = ('SkeletalMesh',)      # the part's whole name on the PC's built figures (2026-12-21)
 KEEP_WORDS = ('hair', 'groom', 'brow', 'lash', 'beard', 'fuzz', 'mustache', 'teeth', 'eye')
 RIG_NAMES = {'JOINTS_AND_BLEND_SHAPES': ('JOINTS_AND_BLEND_SHAPES', 'JOINTS_AND_BLENDSHAPES'), 'JOINTS_ONLY': ('JOINTS_ONLY',)}
 
