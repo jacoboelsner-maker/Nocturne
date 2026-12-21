@@ -805,6 +805,47 @@ class OrdinaryTalkIsNotGagged(unittest.TestCase):
         self.assertIn("fiction_break", got)
 
 
+class TellTalesAreNotTheSuspectsOwnWords(unittest.TestCase):
+    """Live run of 2026-12-21: Lucia said "a spectator in the front row" with nothing out, and
+    it was marked as her second secret, because the letter ends "Be in the front row" and
+    "front row" alone was the tell-tale. It is also one of the film words her voice is told to use."""
+
+    @staticmethod
+    def strings(x):
+        if isinstance(x, str):
+            yield x
+        elif isinstance(x, dict):
+            for v in x.values():
+                yield from TellTalesAreNotTheSuspectsOwnWords.strings(v)
+        elif isinstance(x, (list, tuple)):
+            for v in x:
+                yield from TellTalesAreNotTheSuspectsOwnWords.strings(v)
+
+    def test_the_line_from_the_live_run_is_clean(self):
+        said = "The script of the evening has turned into a tragedy, and I am merely a spectator in the front row."
+        e = Engine(MockProvider())
+        self.assertEqual(violations("lucia", e.state, said), [])
+        said += " In my midnight-blue gown, from the front row, I saw nothing."
+        for layer, patterns in session.CANARY.items():
+            self.assertFalse(any(re.search(p, said, re.I) for p in patterns), layer)
+
+    def test_the_letters_own_line_is_still_a_tell_tale(self):
+        for said in ("He told me to be in the front row.", "Be in the front row, he wrote.", "He wanted me in the front row.",
+                     "I was to sit in the front-row.", "His letter promised me the front row.", "The front row, for the thief's unmasking."):
+            self.assertTrue(any(re.search(p, said, re.I) for p in session.CANARY["L2"]), said)
+
+    def test_nothing_a_voice_is_told_to_say_is_a_tell_tale_of_its_own_secrets(self):
+        for suspect, sheet in case.SUSPECTS.items():
+            own = [(l["id"], p) for l in sheet["layers"] for p in session.CANARY.get(l["id"], [])]
+            # what the model reads from the first turn on (not the per-layer notes, which arrive with the layer)
+            told = {k: voice.VOICES[suspect][k] for k in ("summary", "rhythm", "words", "idiom", "address", "never", "puzzled", "states", "examples", "denials")}
+            told["fixed"] = [f["a"] for f in sheet["fixed"] if not f.get("when")]      # answers she gives with nothing out
+            told["everyone"] = case.COMMON_KNOWLEDGE
+            for text in self.strings(told):
+                for layer, p in own:
+                    self.assertIsNone(re.search(p, text, re.I), (suspect, layer, p, text[:80]))
+
+
 class LiveBenchmark(unittest.TestCase):
     """The script Jacob runs with his key, proved here on a stand-in."""
 

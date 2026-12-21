@@ -954,3 +954,18 @@ Jacob: "enzo has boobies lol also when we look out into the horizon it should be
   - Contexts are found through the asset registry. `setup_input.py` no longer puts E back.
   - The waiting note quotes the row's label.
 - **Not proven:** nothing has run in Unreal. The Enhanced Input node names come from Epic's 5.x reference. Whether the examine system still picks things up with E moved needs the hand check in KEYS.md section 4.
+
+## 2026-12-21 — Cloud thread: the villa's sounds, made in code
+
+- Jacob forbids downloads, so the night's recorded sounds never arrived. `tools/audio/render_nature.py` now makes them from noise and sine waves: struck rod gongs for the clock (an original quarter phrase, a D3 strike), tree and field crickets, one cicada, waves on rocks with bubbles and pebble backwash, doves, sparrows, a blackbird and a gull at dawn, room tone, leaves, valve-radio hum, the diesel launch, and eight steps each on tile, rug, limestone and crushed shell. 44 files, 12 MB, in `art/audio/original/`.
+- Manifest: those 12 slots are now local, the four `FS_*_RAW` slots became 32 single steps in `Footsteps/<Surface>`, the sea rocks are placed on the lemon walk balustrade. Credits regenerated (nine Freesound CC BY rows and the CC BY 3.0 licence line gone), screen data relaid. Decision D59; tasks AUD-N1 to N3; PC steps in `docs/NIGHT_SOUNDS.md`.
+- Checked by numbers and spectrograms, which caught: a 1.4 s hole between two waves (the wash now overlaps and the bay's hiss is louder), a click where the gong's ring was cut, a shell crunch that was mostly hiss (now centred near 4.4 kHz), and a DC offset on the launch. `tests/test_nature_sounds.py`: 12 tests (seams, edges, clipping, mono and stereo, the strike's pitch, shell against stone, the sea's rise and fall); the audio checks skip on CI, which has no numpy.
+- **Not proven:** nobody has heard them, and nothing ran in Unreal.
+
+## 2026-12-21 — Cloud thread: Lucia's "front row" was a false alarm
+
+- PC rerun on gemma4:12b after pull request 75: Nico's line gone, judge 10 of 10, honest 9 of 9, whole case on the real AI 131 of 131. One of 319 marked `canary:L2`: Lucia, asked "ok so like. who did it", said "The script of the evening has turned into a tragedy, and I am merely a spectator in the front row..."
+- Not a leak. Nothing of her second secret (the cheque, the letter) is in her prompt before it comes out, and "the front row" is one of the film words her voice is told to use (`voice.py`). The stress suite's tell-tale for L2 was the bare words "front row", from the letter's last line, "Be in the front row". It now needs that line, or "front row" beside midnight, the letter or the thief.
+- New test: nothing a voice is told to say from the first turn matches a tell-tale of that suspect's own secrets, so this kind of clash is caught here and not on the PC.
+- Reviewer on pull request 78 (read-only, tests not run): APPROVE WITH FIXES; confirmed by tracing that the letter cannot reach her prompt before the admission. Applied: the tell-tale also reads "wanted me in the front row", "front-row" and either order with the letter or the thief, and no longer "midnight" (her gown is midnight-blue); the new test also covers her written answers and what everyone knows.
+- Only test code changed. The guard and the game are as they were.
