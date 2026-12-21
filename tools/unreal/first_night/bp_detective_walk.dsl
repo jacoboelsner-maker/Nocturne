@@ -21,7 +21,7 @@
 
 ; Arturo's toast (D40): his three lines at dinner, shown as captions on the walking view's one line as a new night
 ; begins (not on Continue). There is no voice for him on this PC; when there is, it is played from here.
-; GET /bp/opening -> say<t>Arturo Vale<t>text, one row a line. Variable: OpeningRequest (Object). Called by the title's Begin.
+; GET /bp/opening -> say<t>Arturo Vale<t>text, one row a line. Variables: OpeningRequest (Object), OpeningLines (String), OpeningAt (Integer). Called by the title's Begin.
 (event `PlayOpening`
   (if (not (`KismetSystemLibrary.IsValid` (`self.ContinueRequest`)))
     (bind ogm2 (cast `/Game/Nocturne/Blueprints/BP_NocturneGameMode` (`GameplayStatics.GetGameMode`)))
@@ -33,12 +33,22 @@
 
 (event `OnOpening`
   (params (Response :type String) (bSuccessful :type Boolean) (OutHeader :type "HttpHeader Structure"))
-  (if bSuccessful
-    (for orow (`KismetStringLibrary.ParseIntoArray` Response "<br>" true)
-      (bind orf (`KismetStringLibrary.ParseIntoArray` orow "<t>" false))
-      (if (and (`KismetStringLibrary.EqualEqual_StrStr` (`KismetArrayLibrary.Array_Get` orf 0) "say") (> (`KismetArrayLibrary.Array_Length` orf) 2))
-        (`/Game/Nocturne/UI/WBP_Notebook.ShowCaption` (`self.Notebook`) (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`KismetArrayLibrary.Array_Get` orf 1) ":  ") (`KismetArrayLibrary.Array_Get` orf 2)))
-        (`KismetSystemLibrary.Delay` 9.0)))))
+  (if (and bSuccessful (`KismetStringLibrary.StartsWith` Response "say<t>"))
+    (set `self.OpeningLines` Response)
+    (set `self.OpeningAt` 0)
+    (`KismetSystemLibrary.K2_SetTimer` self "OpeningNext" 9.0 true)
+    (`self.OpeningNext`)))
+
+; One line each nine seconds (a wait inside a loop does not hold the loop, so a timer steps through them).
+(event `OpeningNext`
+  (bind orows (`KismetStringLibrary.ParseIntoArray` (`self.OpeningLines`) "<br>" true))
+  (if (< (`self.OpeningAt`) (`KismetArrayLibrary.Array_Length` orows))
+    (bind orf (`KismetStringLibrary.ParseIntoArray` (`KismetArrayLibrary.Array_Get` orows (`self.OpeningAt`)) "<t>" false))
+    (if (> (`KismetArrayLibrary.Array_Length` orf) 2)
+      (`/Game/Nocturne/UI/WBP_Notebook.ShowCaption` (`self.Notebook`) (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`KismetArrayLibrary.Array_Get` orf 1) ":  ") (`KismetArrayLibrary.Array_Get` orf 2))))
+    (set `self.OpeningAt` (+ (`self.OpeningAt`) 1))
+    (else
+      (`KismetSystemLibrary.K2_ClearTimer` self "OpeningNext"))))
 
 (event `BeginWalking`
   (if (not (`KismetSystemLibrary.IsValid` (`self.WalkView`)))

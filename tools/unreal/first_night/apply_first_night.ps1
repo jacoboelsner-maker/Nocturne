@@ -28,7 +28,9 @@ $vars = @(
   @($DET,'NudgeTicks','Integer'),                       # looks spent walking since anyone last spoke up
   @($DET,'LookDot','Float'),                            # Float (double-precision)
   @($DET,'LookEvidence','Actor Object Reference'),
-  @($DET,'OpeningRequest','Object Object Reference'))   # Arturo's toast as captions (PlayOpening)
+  @($DET,'OpeningRequest','Object Object Reference'),
+  @($DET,'OpeningLines','String'),
+  @($DET,'OpeningAt','Integer'))   # Arturo's toast as captions (PlayOpening)
 if(-not $GraphsOnly){
   foreach($v in $vars){ $name = $v[0].Split('/')[-1]; $ref = @{ refPath = ($v[0] + '.' + $name) }
     Tool $B 'RemoveVariable' @{ blueprint=$ref; variableName=$v[1] } | Out-Null
