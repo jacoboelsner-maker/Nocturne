@@ -76,7 +76,7 @@ from .frames import FrameLog
 from .settings import Settings
 from .achievements import Achievements
 from .hints import Hints
-from . import first_night
+from . import first_night, keystore, script
 from .saves import NOTHING as NOTHING_KEPT, Saves, place_from
 from .player_ai import PlayerAI
 from .providers import make
@@ -107,6 +107,7 @@ NUDGES = first_night.Nudges()         # who has already invited the detective ov
 HINTS = None                        # which teaching lines this player has seen (hints.py); made on first use
 SETTINGS = None                     # the player's settings (settings.py); made on first use
 FRAMES = None                       # the frame record (frames.py); made on first use, off unless asked for
+SCRIPT = False                      # a scripted night for testing the packaged game (script.py); False: not looked for yet
 SAVES = None                        # the saved night (saves.py). None: nothing is kept; see start_saving
 MAX_ATTACHED = 3                    # notebook lines laid beside an accusation through the game's door (the screen has three places)
 MAX_BODY = 64 * 1024
@@ -219,6 +220,21 @@ def frames_door(q: dict) -> str:
         log.add(q.get("n"), q.get("s"), q.get("worst"), q.get("slow"), answering,
                 getattr(p, "model", "") if p is not None else getattr(PROVIDER, "using", "") or PROVIDER_NAME)
     return bridge.line("frames", "on" if log.on else "off")
+
+
+def script_door(q: dict, saw: str) -> str:
+    """The next thing a scripted night does (script.py). Tests only: a released game is told "off"."""
+    global SCRIPT
+    off = bridge.line("script", "off", "", "", "")
+    if RELEASED:
+        return off
+    with _MAKE:
+        if SCRIPT is False:
+            SCRIPT = script.from_surroundings(keystore.settings_dir() / "case_run.tsv")
+    if SCRIPT is None:
+        return off
+    engine = game(q.get("game", "default"), make=False)
+    return SCRIPT.next(saw, read(engine, lambda: list(engine.state.notebook)))
 
 
 def hints() -> Hints:
@@ -472,6 +488,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._text(clock_door(q))
             if url.path == "/bp/frames":
                 return self._text(frames_door(q))
+            if url.path == "/bp/script":
+                return self._text(script_door(q, text))
             if url.path == "/bp/ai":
                 if not isinstance(PROVIDER, PlayerAI):
                     return self._text(bridge.line("ready", 1, "fixed", "fixed"))

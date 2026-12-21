@@ -38,6 +38,10 @@
           (`Widget.SetVisibility` (`self.StepSay`) "Visible"))))))
 
 (event `self.BtnNext.OnClicked`
+  (`self.GoNext`))
+
+; A named event, so the scripted night for the packaged game (tools/unreal/perf/bp_detective_case.dsl) presses what the button presses.
+(event `GoNext`
   (if (> (`KismetStringLibrary.Len` (`self.Accused`)) 0)
     (`TextBlock.SetText` (`self.WhyHead`) (`KismetTextLibrary.Conv_StringToText` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` "You name " (`self.AccusedName`)) ".")))
     (`TextBlock.SetText` (`self.WhyNote`) "")
@@ -50,6 +54,9 @@
   (`self.ShowStep` 1))
 
 (event `self.BtnRead.OnClicked`
+  (`self.ReadBack`))
+
+(event `ReadBack`
   (bind said (`KismetStringLibrary.TrimTrailing` (`KismetStringLibrary.Trim` (`KismetTextLibrary.Conv_TextToString` (`MultiLineEditableTextBox.GetText` (`self.Reason`))))))
   (if (> (`KismetStringLibrary.Len` said) 0)
     (`TextBlock.SetText` (`self.SayHead`) (`KismetTextLibrary.Conv_StringToText` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` "You name " (`self.AccusedName`)) ".")))
@@ -66,6 +73,9 @@
   (`self.ShowStep` 2))
 
 (event `self.BtnSay.OnClicked`
+  (`self.SayIt`))
+
+(event `SayIt`
   (bind gm (cast `/Game/Nocturne/Blueprints/BP_NocturneGameMode` (`GameplayStatics.GetGameMode`)))
   (`Widget.SetIsEnabled` (`self.BtnSay`) false)
   (`Widget.SetIsEnabled` (`self.BtnEdit`) false)

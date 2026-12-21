@@ -65,6 +65,10 @@
   (`self.Draw`))
 
 (event `self.BtnConnect.OnClicked`
+  (`self.ConnectPicked`))
+
+; A named event, so the scripted night for the packaged game (tools/unreal/perf/bp_detective_case.dsl) presses what the button presses.
+(event `ConnectPicked`
   (bind gm (cast `/Game/Nocturne/Blueprints/BP_NocturneGameMode` (`GameplayStatics.GetGameMode`)))
   (bind req (`HttpRequestProxyObject.CreateHttpRequestProxyObject`
     (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`/Game/Nocturne/Blueprints/BP_NocturneGameMode.BrainUrl` (cast `/Game/Nocturne/Blueprints/BP_NocturneGameMode` (`GameplayStatics.GetGameMode`))) "/bp/link?game=") (`/Game/Nocturne/Blueprints/BP_NocturneGameMode.GameId` gm)) "&a=") (`self.SelA`)) "&b=") (`self.SelB`))

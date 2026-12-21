@@ -4,6 +4,10 @@
 ; WBP_Accuse is not touched or removed.
 
 (event `self.BtnAccuse.OnClicked`
+  (`self.OpenAccusation`))
+
+; A named event, so the scripted night for the packaged game (tools/unreal/perf/bp_detective_case.dsl) presses what the button presses.
+(event `OpenAccusation`
   (bind apc (`UserWidget.GetOwningPlayer` self))
   (bind aw (`|CreateWidget` :`Class` "/Game/Nocturne/UI/WBP_Accusation.WBP_Accusation_C" :`OwningPlayer` apc))
   (`UserWidget.AddToViewport` aw 20)

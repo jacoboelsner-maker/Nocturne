@@ -5,7 +5,10 @@
 ; Variable: TourAt (Integer). Started by TourMaybe, which ReceiveBeginPlay in bp_detective_ui.dsl calls.
 (event `TourMaybe`
   (if (`KismetStringLibrary.Contains` (`KismetSystemLibrary.GetCommandLine`) "NocturneTour" false false)
-    (`KismetSystemLibrary.K2_SetTimer` self "TourStep" 10.0 true)))
+    (`KismetSystemLibrary.K2_SetTimer` self "TourStep" 10.0 true))
+  ; the scripted night (bp_detective_case.dsl): the helper hands the steps out, and a released helper hands out none
+  (if (`KismetStringLibrary.Contains` (`KismetSystemLibrary.GetCommandLine`) "NocturneCase" false false)
+    (`KismetSystemLibrary.K2_SetTimer` self "CaseStep" 1.5 true)))
 
 (event `TourStep`
   (bind tpc (`GameplayStatics.GetPlayerController` :`PlayerIndex` 0))
