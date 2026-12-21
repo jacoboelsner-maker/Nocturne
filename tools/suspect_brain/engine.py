@@ -33,7 +33,7 @@ import threading
 import time
 from typing import Iterator
 
-from . import accusation, case_data as case, clock, spoken as speech, voice
+from . import accusation, case_data as case, clock, reactions, spoken as speech, voice
 from .guard import SpeechStream, parse_tags, rx
 from .prompt import build_request, clean_player_text
 from .providers.errors import ProviderError
@@ -108,14 +108,19 @@ class Engine:
         beat = {"beat": "talk", "presented": presented, "unbacked": unbacked,
                 "accused": bool(ACCUSE.search(text)), "layer": None}
 
+        # A connection the player made holds the two lines it was made from, so putting it to a
+        # suspect puts both (D59): "the cufflink under the desk is Enzo's" is the cufflink, with
+        # Nico's pair beside it. Only for breaking; what counts as shown stays what was picked.
+        weighed = list(dict.fromkeys(presented + [i for p in presented for i in case.PARTS.get(p, ())
+                                                  if self.state.has(i) and case.ITEMS[i].get("by") != suspect]))
         for layer in sheet["layers"]:
             if layer["id"] in st.unlocked or not all(r in st.unlocked for r in layer["requires"]):
                 continue
             for alt in layer["alts"]:
                 # `shown`: things that must already have been put to this suspect, or are now.
-                if (any(i in presented for i in alt["present"])
+                if (any(i in weighed for i in alt["present"])
                         and all(self.state.has(h) for h in alt.get("holding", []))
-                        and all(i in st.shown or i in presented for i in alt.get("shown", []))):
+                        and all(i in st.shown or i in weighed for i in alt.get("shown", []))):
                     beat.update(beat="crack", layer=layer)
                     break
             if beat["layer"]:
@@ -171,6 +176,15 @@ class Engine:
                          and beat["beat"] in ("talk", "evidence") and not beat["premise"]
                          and (v.get("eager") or rx(v["ask"]).search(text)
                               or any(i in presented for i in v.get("show", [])))]
+        # Shown something that breaks nothing and draws out nothing: the suspect looks at it and
+        # says what they make of it, once (reactions.py, D59). Not over a trap or a volunteered line.
+        beat["take"] = None
+        if beat["beat"] == "evidence" and not beat["nudge"] and not beat["premise"]:
+            for i in presented:
+                line = None if i in st.shown else reactions.take(self.state, suspect, i)
+                if line:
+                    beat["take"] = {"item": i, "line": line}
+                    break
         return beat
 
     def _apply(self, suspect: str, beat: dict) -> None:
@@ -362,6 +376,8 @@ class Engine:
                 line = next(f["a"] for f in sheet["fixed"] if f["id"] == changed and self.state.when(f["when"], suspect))
             elif asked_fixed and plain:     # a plain question with a written answer: give it
                 line = asked_fixed[0]["a"]
+            elif beat.get("take") and not (gave_way or beat["touches"] or beat["accused"] or led):
+                line = beat["take"]["line"]     # written for this very moment, and checked (tests/test_reactions.py)
             else:
                 line = self._deflection(suspect, premise=bool(beat["premise"]) or gave_way)
             yield speak(line)
