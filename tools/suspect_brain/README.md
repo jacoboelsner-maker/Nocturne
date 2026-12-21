@@ -98,6 +98,10 @@ The detective can speak instead of type (DECISIONS.md D48). The recogniser is `t
 
 A line that was not caught, and a silence (`text` empty, `silence_ms` in the note), get a written line and change nothing: beat `unheard`, `void` true in `done`. With no note a turn is exactly as before.
 
+## Shown something that breaks nothing
+
+The suspect looks at it (D61). `reactions.py` holds each suspect's take on each thing that can be put to them: what they see in it, in their own voice, often with the name of whoever in the house could say more. The first time, the model is told to stay close to it; the stand-in says it; if the guard stops the model's line on that turn, the take is the safe line. Every take is checked by the guard in every state a random route offers it (`tests/test_reactions.py`), and none adds a fact.
+
 ## Connect and reveal
 
 `engine.link(a, b)` connects two notebook lines. A good connection writes a new line in the notebook, of one of two kinds:
@@ -105,7 +109,7 @@ A line that was not caught, and a silence (`text` empty, `silence_ms` in the not
 - a **contradiction**: a suspect's own words against something else (Enzo's cigarette against the ashtray with no cigarette end; Lucia's "I didn't see Arturo after dinner" against what Nico saw). Lucia can be confronted with hers, and it opens her up exactly as Nico's testimony does.
 - a **deduction**: what two clues say together (the programme and Enzo's card: he cut the lights; the cufflink under the desk and Nico's full pair: it is Enzo's).
 
-There are 16 pairs, all in `case_data.LINKS`, and every one is something CASE.md already states (the "Points to" column, the truth sheets, the accusation rubric). A wrong pair costs nothing and says nothing. Reveals themselves (an admission, the study opening, the ashtray) still come only from confronting a suspect with something really in the notebook, as CASE.md section 6 lays out. Enzo retreats when confronted but a contradiction never makes him confess: that belongs to the accusation.
+There are 16 pairs, all in `case_data.LINKS`, and every one is something CASE.md already states (the "Points to" column, the truth sheets, the accusation rubric). A wrong pair costs nothing and says nothing. Reveals themselves (an admission, the study opening, the ashtray) still come only from confronting a suspect with something really in the notebook, as CASE.md section 6 lays out. Enzo retreats when confronted but a contradiction never makes him confess: that belongs to the accusation. A connection put to a suspect counts as both lines it was made from (`case_data.PARTS`, D61): the cufflink that is Enzo's breaks him as the cufflink with Nico's pair does.
 
 `graph.py` reads the same rules to list what is open to the player at any moment, and its bot plays the case with them. The tests use it to prove no route is a dead end, and hundreds of random games check that nothing comes out before CASE.md's condition for it.
 

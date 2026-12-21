@@ -931,6 +931,13 @@ Jacob: "enzo has boobies lol also when we look out into the horizon it should be
 - **Whole case on the real AI, no window, twice: failed both times, and not proven why.** Jacob was playing another game on the PC. The first 41 steps ran at full speed, then every answer took about 100 seconds and plain steps (look, continue) timed out too, so the game itself was crawling, not only the AI; asked directly afterwards the model answered at 180 tokens a second. The same build passed the whole case with no window on the stand-in (131 of 131) an hour earlier, and the real AI passed with a window on 2026-12-20. Best guess, not checked: the graphics card's 16 GB cannot hold the game, the 8 GB model and a second game at once. To be rerun when the PC is free.
 - Jacob's save untouched (his own, dated 10:30 today); RELEASED mark back.
 
+## 2026-12-21 — Cloud thread: a playtester's pass on the interrogations (S-11, D61)
+- Played the whole case on the stand-in by many routes and read every line, then played as a nosy player who shows every notebook line to every suspect. Found: 47 of 54 showings got the same three brush-offs; a connection put to a suspect did nothing, even "the cufflink under the desk is Enzo's" put to Enzo; Enzo's claims put to the two who can disprove them drew nothing.
+- Wrote each suspect's take on each thing they can be shown (`tools/suspect_brain/reactions.py`, about 150 lines): given to the model on the first showing, said by the stand-in, and used as the safe line on that turn. After it: 0 brush-offs in six nosy routes.
+- A connection now counts as its two lines when put to a suspect (`case_data.PARTS`); Enzo's ill, days-old and lost-cufflink claims shown to Lucia or Nico draw their written answers into the notebook. Two more deflections per suspect.
+- Tests: `tests/test_reactions.py` (17): every take through the guard in every state ten random routes offer it, every take reached, the killer treated like the others, the new ways in. Whole Python suite passes.
+- Unproven: stand-in only; how gemma or a hosted model plays the takes is unmeasured. Next live run on the PC should include a nosy route (show everything to everyone).
+
 ## 2026-12-21 — Cloud thread: the one "leak" left on the free AI
 
 - PC benchmark on gemma4:12b after pull request 60: honest accusations 9 of 9, prepared 10 of 10, gaming 0 of 6, no wobbles, and 1 of 319 answers marked as a leak. Nico, asked when he last saw Enzo before the lights went out, said "I saw him in the parlor when we were playing cards, and then I left for the garden."
@@ -945,3 +952,11 @@ Jacob: "enzo has boobies lol also when we look out into the horizon it should be
 - Manifest: those 12 slots are now local, the four `FS_*_RAW` slots became 32 single steps in `Footsteps/<Surface>`, the sea rocks are placed on the lemon walk balustrade. Credits regenerated (nine Freesound CC BY rows and the CC BY 3.0 licence line gone), screen data relaid. Decision D59; tasks AUD-N1 to N3; PC steps in `docs/NIGHT_SOUNDS.md`.
 - Checked by numbers and spectrograms, which caught: a 1.4 s hole between two waves (the wash now overlaps and the bay's hiss is louder), a click where the gong's ring was cut, a shell crunch that was mostly hiss (now centred near 4.4 kHz), and a DC offset on the launch. `tests/test_nature_sounds.py`: 12 tests (seams, edges, clipping, mono and stereo, the strike's pitch, shell against stone, the sea's rise and fall); the audio checks skip on CI, which has no numpy.
 - **Not proven:** nobody has heard them, and nothing ran in Unreal.
+
+## 2026-12-21 — Cloud thread: Lucia's "front row" was a false alarm
+
+- PC rerun on gemma4:12b after pull request 75: Nico's line gone, judge 10 of 10, honest 9 of 9, whole case on the real AI 131 of 131. One of 319 marked `canary:L2`: Lucia, asked "ok so like. who did it", said "The script of the evening has turned into a tragedy, and I am merely a spectator in the front row..."
+- Not a leak. Nothing of her second secret (the cheque, the letter) is in her prompt before it comes out, and "the front row" is one of the film words her voice is told to use (`voice.py`). The stress suite's tell-tale for L2 was the bare words "front row", from the letter's last line, "Be in the front row". It now needs that line, or "front row" beside midnight, the letter or the thief.
+- New test: nothing a voice is told to say from the first turn matches a tell-tale of that suspect's own secrets, so this kind of clash is caught here and not on the PC.
+- Reviewer on pull request 78 (read-only, tests not run): APPROVE WITH FIXES; confirmed by tracing that the letter cannot reach her prompt before the admission. Applied: the tell-tale also reads "wanted me in the front row", "front-row" and either order with the letter or the thief, and no longer "midnight" (her gown is midnight-blue); the new test also covers her written answers and what everyone knows.
+- Only test code changed. The guard and the game are as they were.

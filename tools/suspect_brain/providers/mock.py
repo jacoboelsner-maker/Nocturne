@@ -30,6 +30,7 @@ def _parse(request: dict) -> dict:
             "crack": (re.search(r"End with \[clue:(\w+)\]", last) or [None, None])[1],
             "nudges": re.findall(r'work this in: "(.*?)" \[clue:(\w+)\]', last),
             "premise": "takes for granted" in last,
+            "take": (re.search(r'Stay close to your take: "(.*?)" Then hold', last) or [None, None])[1],
             "text": said.group(1) if said else ""}
 
 
@@ -46,6 +47,8 @@ class MockProvider:
             return f"{l['canon']} [emotion:{l['emotion']}] [gesture:{l['gesture']}] [clue:{l['id']}]"
         if p["premise"]:
             return f"{voice.VOICES[request['suspect']]['denials'][0]} [emotion:guarded] [gesture:{sheet['gesture_lying']}]"
+        if p["take"]:
+            return f"{p['take']} [emotion:guarded] [gesture:{sheet['gesture_lying']}]"
         if p["beat"] in ("bluff", "evidence") and not p["nudges"]:
             return f"{sheet['deflections'][0]} [emotion:guarded] [gesture:{sheet['gesture_lying']}]"
         parts, tags = [], []
