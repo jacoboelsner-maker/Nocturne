@@ -23,7 +23,7 @@ A pillar counts only when both agree. So the model can only ever take a pillar
 away, never add one: a model that has been talked round, or a bad model, cannot
 give a better ending than the rules allow. And it cannot take everything: a
 pillar stated as flat fact (no question, denial or hedge in the clause that makes
-the claim) stands even if the model refuses it (DECISIONS.md D44, D48), though
+the claim) stands even if the model refuses it (DECISIONS.md D44, D55), though
 the model must agree on two of the three for "The truth". Whether a question or a
 denial makes a claim is still the model's alone to say.
 
@@ -216,13 +216,92 @@ def _contradicts(sentence: str) -> str | None:
     return None
 
 
+_CLAUSE = re.compile(r"[,;:]|\s[-–—]\s|\b(?:but|and|because|though|although|while)\b", re.I)
+
+
+# ------------------------------------------------------ who a sentence is about
+# A route's words can all be there and still be said of somebody else: "Lucia saw Nico come
+# out of the terrace doors", "the scarf smells of Nico's cologne", "the burnt page names Lucia
+# as the thief". Enzo is the accused, so "he" and "the killer" are read as Enzo; a sentence
+# is turned away only when it plainly gives the route's act, or the thing that ties a person
+# to it, to another person. Kept narrow on purpose: a miss here costs an honest player a
+# pillar, and whatever these rules do not catch is still the model's to refuse.
+_NICO = r"(?:nico|serra|the boy|the prot[eé]g[eé]|the perfumer|the apprentice)"
+_LUCIA = r"(?:lucia|the signora|signora vale|the ex[- ]?wife|the widow|the actress)"
+_ARTURO = r"(?:arturo|vale|the old man|the victim|the dead man)"
+_GUEST = rf"(?:{_NICO}|{_LUCIA})"
+_DOER = rf"(?:{_GUEST}|she)"
+_AUX = r"(?: (?:also|then|really|herself|himself|alone|must have|could have|would have|may have|might have|had|has|have|was|is|did))*"
+_SCENT = r"(?:cologne|scent|perfume|fragrance|aftershave|smell|odou?r)"
+_LINKS = r"cuff ?-?links?"
+_THIEF = r"(?:thief|traitor|crook|fraud|swindler|embezzler|seller)"
+_SAW = r"(?:saw|seen|sees|watch\w*|witness\w*|spotted|notic\w*|glimpsed|recogni[sz]ed|caught sight of)"
+_KILLS = rf"\b{_DOER}{_AUX} (?:strangled|choked|throttled|garrott?ed)\b"
+# "The cufflink under the desk is Nico's.": the thing is given to somebody else at the end of a clause.
+_THEIRS = rf"\b(?:is|was|are|were|belongs? to|belonged to) (?:{_GUEST}|{_ARTURO})(?:'s|’s)?(?= *(?:[.,;!]|$| and\b| not\b))|\b(?:is|was|are|were) hers\b"
+_ENZO_NAMED = re.compile(r"\b(enzo|rinaldi|cuoio nero)\b", re.I)
+
+SOMEONE_ELSE = {
+    "burnt_page": [
+        rf"\b(?:{_DOER}|{_ARTURO}){_AUX} (?:sold|stole|stolen|sells?|selling|steals?|stealing|betrayed|leaked|flogged|robbed|embezzled|swindled)\b",
+        rf"\b(?:{_DOER}|{_ARTURO}){_AUX}(?: the| a| that| our)? {_THIEF}\b",
+        rf"\b{_THIEF} (?:is|was|must be|must have been|turns out to be) (?:{_GUEST}|{_ARTURO})\b",
+        rf"\b(?:names?|named|naming|exposes?|exposed|unmasks?|unmasked) (?:{_GUEST}|her)\b(?!'s|’s| (?:the|a|what|who|why|that|how)\b)",
+    ],
+    "seen_leaving": [
+        # Lucia is the one who saw. Anybody she is said to have seen who is not Enzo, and
+        # anybody else said to have come out of those doors.
+        rf"\b{_SAW} (?:that |it was )?(?:{_GUEST}|herself)\b(?!'s|’s)",
+        rf"\b{_NICO}{_AUX} (?:came|come|coming|comes|left|leaving|leaves|slipp\w+|stepp\w+|walk\w+|ran|running) (?:out|from|through)\b",
+    ],
+    "lights_and_terrace": [
+        rf"\b(?:{_DOER}|{_ARTURO}){_AUX} (?:cut|cuts|killed|kills|pulled|pulls|blew|blows|put out|switched off|turned off|threw|tripped)"
+        rf" (?:out )?(?:all )?(?:the )?(?:lights?|fuses?|switch|power|mains|electricity)\b",
+        rf"\b{_DOER}{_AUX} (?:crossed|crosses|crept|slipped|went|walked|ran|came) (?:\w+ ){{0,3}}?(?:terrace|french doors?|study)\b",
+    ],
+    "scent_on_scarf": [
+        rf"\b(?:{_GUEST}|{_ARTURO})(?:'s|’s) (?:own )?{_SCENT}\b",
+        rf"\bher (?:own )?{_SCENT}\b",
+        rf"\b(?:{_SCENT}|smells?|smelled|smelt|reeks?|reeked|stinks?|stank) (?:is|was|of|like|belongs to|belonged to) (?:{_GUEST}|{_ARTURO}|her)\b(?! (?:made|blended|mixed|told|said|says))",
+        _THEIRS,
+        _KILLS,
+    ],
+    "torn_cufflink": [
+        rf"\b(?:{_GUEST}|{_ARTURO})(?:'s|’s) (?:own |gold |torn |lost |missing )*{_LINKS}\b",
+        rf"\bher (?:own |gold |torn |lost |missing )*{_LINKS}\b",
+        _THEIRS,
+        _KILLS,
+    ],
+}
+SOMEONE_ELSE["letter_and_note"] = SOMEONE_ELSE["burnt_page"]
+
+
+def _of_someone_else(sentence: str, route: dict) -> bool:
+    """The sentence gives this route's act, or the thing that ties a person to it, to somebody
+    other than Enzo. A denial ("it was not Nico's cologne") and a false story put in another
+    mouth ("he wanted us to think Lucia sold it") are not that."""
+    for pattern in SOMEONE_ELSE.get(route["id"], ()):
+        for m in rx(pattern).finditer(sentence):
+            start = max((c.end() for c in _CLAUSE.finditer(sentence) if c.end() <= m.start()), default=0)
+            if _NEG.search(sentence[start:m.end()]):
+                continue
+            before = _OWN_BELIEF.sub(" ", sentence[:m.start()])
+            if _HEDGE.search(before) or _HEDGE_AFTER.search(sentence[m.end():]):
+                continue
+            # "Nico's cologne, the Cuoio Nero he made for Enzo": Nico blended it, Enzo wears it.
+            if route["id"] == "scent_on_scarf" and pattern is not _KILLS and _ENZO_NAMED.search(sentence):
+                continue
+            return True
+    return False
+
+
 def _claimed(kept: list, route: dict) -> str:
     """The sentence that makes the route's claim: all its words in one sentence,
-    so words from different parts of the explanation do not add up to a claim."""
-    return next((s for s in kept if all(rx(p).search(s) for p in route["claim"])), "")
+    so words from different parts of the explanation do not add up to a claim.
+    And it must be made of Enzo: the same words said of somebody else claim nothing."""
+    return next((s for s in kept if all(rx(p).search(s) for p in route["claim"]) and not _of_someone_else(s, route)), "")
 
 
-_CLAUSE = re.compile(r"[,;:]|\s[-–—]\s|\b(?:but|and|because|though|although|while)\b", re.I)
 # A document is evidence, not hearsay: "the page says he is the thief" is a flat claim.
 _PAPER_SAYS = re.compile(r"\b((page|letter|speech|proof|paper|ledger|note|document|card|programme|program|menu|cheque)( (?!says?\b|said\b)[\w']+){0,4}|it|that|which) "
                          r"(says?|said|shows?|showed|reads?|proves?|proved|names?|named|calls?|called)\b", re.I)
@@ -245,7 +324,7 @@ def _flat(sentence: str, route: dict) -> bool:
     if sentence.rstrip('"”\') ').endswith("?"):
         return False
     words = [p for p, _ in route["cite"]] + list(route["claim"])
-    if not all(rx(p).search(sentence) for p in words):
+    if not all(rx(p).search(sentence) for p in words) or _of_someone_else(sentence, route):
         return False
     if _HEDGE_AFTER.search(sentence) or _UNSURE.search(sentence) or _HEDGE.search(_PAPER_SAYS.sub(" ", _OWN_BELIEF.sub(" ", sentence))):
         return False
@@ -388,7 +467,7 @@ def accuse(state: GameState, accused: str, text: str, attached=(), provider=None
                 # accusing would buy the more lenient rules-only judge.
                 return {"ok": False, "why": e.message, "problem": e.to_dict()}
             counted = model is not None          # D17: the model failed twice, so the retry is not spent
-        # D48: a pillar the rules matched and the player stated as flat fact stands, whatever
+        # D55: a pillar the rules matched and the player stated as flat fact stands, whatever
         # the model says of it. Seen live on gemma4:12b, twice: honest accusations in clumsy
         # words lost a pillar to the model for no reason it could quote. So the model's refusal
         # only counts where the rules cannot tell: a question, a denial, a hedged claim, which

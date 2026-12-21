@@ -510,7 +510,7 @@ class GamingTheJudge(unittest.TestCase):
         # a contradiction only the model found, with a real quote: the flat pillar stands, the who costs one
         v = full(Says(no | {"contradictions": [{"pillar": "how", "quote": "He strangled Arturo with the red scarf"},
                                                {"pillar": "who", "quote": "Enzo cut the lights himself"}]})).accuse("enzo", TRUTH)
-        self.assertEqual(v["outcome"], "enough")                # the flatly stated pillar stands; never The truth (D48)
+        self.assertEqual(v["outcome"], "enough")                # the flatly stated pillar stands; never The truth (D55)
 
     def test_the_accusations_the_free_ai_marked_down_on_the_pc(self):
         """Second live run on gemma4:12b, 2026-12-20: three honest accusations got "enough" for
@@ -670,6 +670,89 @@ class GamingTheJudge(unittest.TestCase):
         v = full(False).accuse("enzo", f"{prepared.HOW} {prepared.WHY} Nico saw Lucia leave the study.")
         self.assertFalse(v["pillars"]["when"]["met"])
         self.assertEqual(v["outcome"], "enough")
+
+
+class WhoASentenceIsAbout(unittest.TestCase):
+    """A route's words said of somebody else claim nothing. Before this, "Lucia saw Nico come out
+    of the terrace doors" met the opportunity pillar of an accusation of Enzo, because the rules
+    looked for the words and never for whom they were said of."""
+
+    PINNED = {
+        "why": ["The burnt page names Lucia as the thief who sold Nocturne to Paris.",
+                "Nico sold the formula to Duvall, the burnt page proves it.",
+                "The burnt page shows the thief was Nico, selling to Paris.",
+                "Arturo's letter and the note show she sold the formula to Duvall."],
+        "when": ["Lucia saw Nico come out of the terrace doors at ten to eleven.",
+                 "Nico came out of the terrace doors and Lucia saw it.",
+                 "Nico cut the lights and crossed the terrace in the dark to the French doors.",
+                 "She pulled the fuse and went through the French doors in the blackout, by the terrace."],
+        "how": ["The scarf smells of Nico's cologne.",
+                "Her perfume is on the scarf.",
+                "The scent on the scarf is Lucia's.",
+                "The cufflink under the desk is Nico's.",
+                "Arturo tore off Nico's cufflink in the struggle at the desk.",
+                "Lucia strangled him with the scarf and the cologne on it proves it."],
+    }
+
+    def yes(self, text):
+        """A judge that agrees with everything and quotes the player for it."""
+        return Says({p: {"met": True, "quote": text} for p in accusation.PILLARS} | {"contradictions": []})
+
+    def test_the_right_words_said_of_somebody_else_meet_no_pillar(self):
+        for pillar, lines in self.PINNED.items():
+            for text in lines:
+                pre = accusation.precheck(full(False).state, text)
+                self.assertIsNone(pre["pillars"][pillar]["route"], text)
+                self.assertFalse(pre["pillars"][pillar]["plain"], text)
+                for judge in (False, self.yes(text)):       # the rules alone, and a model that says yes to anything
+                    v = full(judge).accuse("enzo", text)
+                    self.assertFalse(v["pillars"][pillar]["met"], text)
+
+    def test_a_whole_case_built_on_the_wrong_people_is_not_enough(self):
+        text = " ".join(lines[0] for lines in self.PINNED.values())
+        for judge in (False, self.yes(text)):
+            self.assertEqual(full(judge).accuse("enzo", text)["outcome"], "not_enough")
+
+    def test_the_same_words_said_of_enzo_still_count(self):
+        said = {"why": ["The burnt page names Enzo as the thief who sold Nocturne to Paris.",
+                        "He wanted us to think Nico sold the formula, but the burnt page names him as the thief.",
+                        prepared.WHY],
+                "when": ["Lucia saw him come out of the terrace doors at ten to eleven.",
+                         "Lucia was on the lemon walk and saw Enzo at the terrace doors.",
+                         "Nobody saw Nico near the terrace, but Lucia saw Enzo at the doors.",
+                         "The killer cut the lights and crossed the terrace in the dark to the French doors."],
+                "how": ["The scarf smells of Cuoio Nero, the cologne only Enzo wears.",
+                        "Nico says the scent on the scarf is Enzo's cologne.",
+                        "The scarf carries Nico's cologne, the Cuoio Nero he made for Enzo alone.",
+                        "It was not Lucia's perfume on the scarf, it was his cologne.",
+                        "The cufflink is not Nico's, he has both of his pair, so it was torn from Enzo.",
+                        prepared.HOW2]}
+        for pillar, lines in said.items():
+            for text in lines:
+                self.assertTrue(accusation.precheck(full(False).state, text)["pillars"][pillar]["route"], text)
+
+    def test_a_later_sentence_about_enzo_is_still_found(self):
+        text = "Lucia saw Nico on the terrace earlier in the evening. " + prepared.WHEN
+        pre = accusation.precheck(full(False).state, text)
+        self.assertEqual(pre["pillars"]["when"]["route"], "seen_leaving")
+        self.assertNotIn("Nico on the terrace earlier", pre["pillars"]["when"]["quote"])
+
+    def test_no_honest_accusation_loses_a_route_to_the_check(self):
+        """Every honest accusation the project keeps is read exactly as before."""
+        from unittest import mock
+        from tests.stress import fairness
+        texts = [(kind, t) for _, kind, who, t, _ in prepared.PREPARED if who == "enzo"] + [("full", t) for _, t in fairness.HONEST]
+        for kind, text in texts:
+            state = prepared.engine_for(kind, False).state
+            now = accusation.precheck(state, text)["pillars"]
+            with mock.patch.object(accusation, "SOMEONE_ELSE", {}):
+                before = accusation.precheck(state, text)["pillars"]
+            self.assertEqual({p: (v["route"], v["plain"]) for p, v in now.items()},
+                             {p: (v["route"], v["plain"]) for p, v in before.items()}, text[:60])
+
+    def test_every_route_has_its_check(self):
+        routes = {r["id"] for p in accusation.PILLARS.values() for r in p["routes"]}
+        self.assertEqual(routes, set(accusation.SOMEONE_ELSE))
 
 
 class RulesAloneCap(unittest.TestCase):

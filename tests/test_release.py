@@ -106,3 +106,18 @@ class Credits(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DecisionNumbers(unittest.TestCase):
+    """docs/DECISIONS.md is quoted by number all over the code. Two decisions once shared D48, two shared
+    D50 and D43 was entered twice, because threads working side by side each took the next free number."""
+
+    def test_no_decision_or_proposal_number_is_used_twice(self):
+        import re
+        from collections import Counter
+        from pathlib import Path
+        text = (Path(__file__).resolve().parents[1] / "docs" / "DECISIONS.md").read_text(encoding="utf-8")
+        heads = re.findall(r"^\*\*([DP]\d+[a-z]?) ", text, re.M)
+        self.assertGreater(len(heads), 50)
+        twice = sorted(n for n, c in Counter(heads).items() if c > 1)
+        self.assertEqual(twice, [], "give one of them the next free number, and move its references")

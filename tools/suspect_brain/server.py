@@ -61,6 +61,7 @@ import json
 import re
 import threading
 import time
+from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
@@ -78,6 +79,22 @@ PROVIDER = None
 PROVIDER_NAME = ""
 TEST_ROUTES = False                 # --test: /give is answered. For the automated tests; a released game never passes it.
 STUBS: list = []                    # M4 only: items every new game starts with (--stub). Must not ship.
+# The folder a player gets carries this file beside `tools` (tools/release/bundle_helper.py writes it into
+# Helper\app). Where it is, nothing that hands out clues answers, whatever switch or variable says otherwise:
+# /give is not a route, and --test and --stub are refused. So the test doors cannot ship by a slip in a
+# start file, in the launcher, or by a player starting the helper by hand.
+RELEASED_MARK = "RELEASED"
+RELEASED = (Path(__file__).resolve().parents[2] / RELEASED_MARK).is_file()
+
+
+def test_doors() -> bool:
+    """Whether /give answers: only for the automated tests, and never in a released folder."""
+    return TEST_ROUTES and not RELEASED
+
+
+def stub_items() -> list:
+    """What --stub hands every new night. Nothing in a released folder."""
+    return [] if RELEASED else [i for i in STUBS if i in case.ITEMS]
 ACHIEVEMENTS = None                 # which Steam achievements the game has been handed (achievements.py)
 HINTS = None                        # which teaching lines this player has seen (hints.py); made on first use
 SETTINGS = None                     # the player's settings (settings.py); made on first use
@@ -289,15 +306,30 @@ NOT_SIX = "It is not six o'clock yet. The night is still yours."
 
 
 def too_early_for_silence(engine) -> bool:
-    """Saying nothing ends the night only at the last call (D50): before 06:00 a stray request, or a key
+    """Saying nothing ends the night only at the last call (D56): before 06:00 a stray request, or a key
     pressed by mistake, must not close a case the player is still working. The engine's own silence() is
     not tied to the hour; the tests and the story's scenes use it directly."""
     return not engine.state.case_closed and not clock.last_call(engine.state)
 
 
+def speaking_known(st) -> None:
+    """Before the Settings screen is drawn, or the saved settings are sent to the game: find out whether the
+    player's spoken questions can be made out on this PC (tools/suspect_ear; a look at what is installed,
+    nothing is loaded). Without the recogniser the Speaking tab says so and questions are typed. Whatever
+    goes wrong here, the screen still opens."""
+    try:
+        from tools import suspect_ear
+        suspect_ear.can_speak(st)
+    except Exception as e:                  # the ear's code is not here at all
+        print(f"[ear] speaking is off: {type(e).__name__}", flush=True)
+        st.set_speaking(False)
+
+
 def settings_door(path: str, q: dict, text: str) -> str:
     """The Settings screen's routes (settings.py says what the lines mean)."""
     st = settings()
+    if path in ("/bp/settings", "/bp/settings/apply"):
+        speaking_known(st)
     if path == "/bp/settings":
         return st.show()
     if path == "/bp/settings/apply":
@@ -337,7 +369,7 @@ def game(name, make: bool = True) -> Engine:
             GAMES[name] = GAMES.pop(name)               # used now: last in line to be dropped
             return GAMES[name]
         engine = Engine(PROVIDER)
-        engine.grant(*[i for i in STUBS if i in case.ITEMS])
+        engine.grant(*stub_items())
         if not make:
             return engine
         engine.on_change = lambda: keep(name, engine)       # the night is kept as the player goes (saves.py)
@@ -454,7 +486,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._text(read(engine, lambda: self._bp_show(url, q, engine)))
             if url.path == "/bp/hint":      # looks at the notebook's length and answers at once, turn or no turn
                 engine = game(q.get("game", "default"), make=False)
-                # only lines that can be joined or put to someone: two dressing notes teach nothing (D50)
+                # only lines that can be joined or put to someone: two dressing notes teach nothing (D56)
                 usable = sum(1 for e in list(engine.state.notebook.values()) if e.kind != "note")
                 return self._text(hints().on(q.get("on", ""), usable, settings().values,
                                              spoken=q.get("spoken") == "1"))
@@ -604,7 +636,7 @@ class Handler(BaseHTTPRequestHandler):
                     if too_early_for_silence(engine):
                         return self._json({"ok": False, "why": NOT_SIX})
                     return self._json(verdict_for_the_game(engine.silence()))
-            if self.path == "/give" and TEST_ROUTES:
+            if self.path == "/give" and test_doors():
                 with engine.busy:
                     engine.grant(*[i for i in body["items"] if i in case.ITEMS])
                 return self._json({"ok": True})
@@ -700,6 +732,9 @@ def main():
                                                    "(with --test and no folder named, a temporary one is made)")
     ap.add_argument("--frame-log", action="store_true", help="record how smoothly the game draws (frames.py); also NOCTURNE_FRAME_LOG=1")
     args = ap.parse_args()
+    if RELEASED and (args.test or args.stub):
+        print("This is the released game: --test and --stub do nothing here.", flush=True)
+        args.test, args.stub = False, ""
     TEST_ROUTES = args.test
     use_test_settings(args.test, args.settings)
     STUBS = [i.strip() for i in args.stub.split(",") if i.strip()]

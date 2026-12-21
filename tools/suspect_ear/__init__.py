@@ -31,3 +31,17 @@ def take(heard_id) -> dict | None:
         return EAR.take(heard_id) if EAR is not None else None
     except Exception:
         return None
+
+
+def can_speak(settings=None) -> bool:
+    """Whether spoken questions can work on this PC, by a quick look that loads nothing and never raises.
+    The Settings screen asks before any interview. With `settings` given, they are told the answer."""
+    try:
+        there = ear(settings).look()
+    except Exception as e:                  # the ear itself could not be made: then questions are typed
+        print(f"[ear] speaking is off: {type(e).__name__}", flush=True)
+        there = False
+        told = getattr(settings, "set_speaking", None)
+        if told:
+            told(False)
+    return there
