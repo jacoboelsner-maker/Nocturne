@@ -148,6 +148,8 @@ Enzo is confronted throughout; he retreats one story at a time (section 7.3) but
 ACCUSE at any time.
 ```
 
+A connection the player has made in the notebook (two lines that say more together, or a claim set against the fact that breaks it) holds the two notebook lines it was made from: put to a suspect, it counts as putting both (D61). Shown something that breaks nothing, a suspect says what they make of it, in character and adding no fact.
+
 Minimum path to an *Enough* accusation (Enzo + two pillars): T1 → L1 → study → C05 → N3 (means) → C06 → N4 → L2 → L3 (opportunity). For *The truth*, continue L3 → C12/C16 (motive, with C13 and C04).
 
 ---

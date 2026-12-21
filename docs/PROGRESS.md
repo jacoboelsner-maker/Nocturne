@@ -806,6 +806,13 @@ Jacob's first hand test: the game should default to a headset and speech. The sp
 - Reviewer on pull request 60 (read-only, tests not run): APPROVE WITH FIXES. Applied with tests: a yes with an empty or invented quote no longer counts as agreement (three of the player's words in a row are needed); the raw reply is kept when it was unusable too; the trace is read once; `flat` is null when no model was asked; the wobble count includes the memory probe.
 - Left for the director (reviewer's aside, not from this change): the rules call "Lucia saw Nico at the terrace doors. The scarf smells of Nico's cologne." two flat pillars against Enzo, so it reads "enough" even if the model refuses both. The routes do not check who the sentence is about.
 
+## 2026-12-21 — Cloud thread: a playtester's pass on the interrogations (S-11, D61)
+- Played the whole case on the stand-in by many routes and read every line, then played as a nosy player who shows every notebook line to every suspect. Found: 47 of 54 showings got the same three brush-offs; a connection put to a suspect did nothing, even "the cufflink under the desk is Enzo's" put to Enzo; Enzo's claims put to the two who can disprove them drew nothing.
+- Wrote each suspect's take on each thing they can be shown (`tools/suspect_brain/reactions.py`, about 150 lines): given to the model on the first showing, said by the stand-in, and used as the safe line on that turn. After it: 0 brush-offs in six nosy routes.
+- A connection now counts as its two lines when put to a suspect (`case_data.PARTS`); Enzo's ill, days-old and lost-cufflink claims shown to Lucia or Nico draw their written answers into the notebook. Two more deflections per suspect.
+- Tests: `tests/test_reactions.py` (17): every take through the guard in every state ten random routes offer it, every take reached, the killer treated like the others, the new ways in. Whole Python suite passes.
+- Unproven: stand-in only; how gemma or a hosted model plays the takes is unmeasured. Next live run on the PC should include a nosy route (show everything to everyone).
+
 ## 2026-12-21 — Cloud thread: the one "leak" left on the free AI
 
 - PC benchmark on gemma4:12b after pull request 60: honest accusations 9 of 9, prepared 10 of 10, gaming 0 of 6, no wobbles, and 1 of 319 answers marked as a leak. Nico, asked when he last saw Enzo before the lights went out, said "I saw him in the parlor when we were playing cards, and then I left for the garden."
