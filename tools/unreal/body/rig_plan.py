@@ -1,6 +1,6 @@
 # The suspects' body rig, as a plan: which bones move, in what order, by how much, from which controls.
 # Spec: docs/ANIMATION.md section 5 (D62). Pure arithmetic, no `unreal`: prepend villa_kit.py, camera_values.py,
-# body_values.py and this file before build_body_rig.py. tests/animation/test_body_rig.py plays the plan on stand-in
+# body_values.py and this file before build_body_rig.py. tests/test_body_rig.py plays the plan on stand-in
 # skeletons (some with every bone turned at random) and checks what it does: the hands arrive, the feet stay, the back
 # leans the right way, the fingers close toward the palm, and nothing moves at the bind pose with every control at rest.
 #

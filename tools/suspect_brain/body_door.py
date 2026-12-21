@@ -24,7 +24,8 @@ The game asks four times a second during an interview and about once a second ot
 Rules kept (tests/test_body_door.py):
     * the body is told exactly what the voice server would tell it, and nothing about who is lying;
     * the model's gesture reaches the body only through body.from_tags (no tells, no admissions);
-    * a night that has never been asked for gets no bodies, and a body never stops a turn;
+    * a night whose game has never asked for a body gets none, a held night takes over the loose bodies the game
+      was already playing, and a body never stops or slows a turn;
     * standard library only, and the voice package is loaded only when a body is first asked for.
 """
 from __future__ import annotations
@@ -89,6 +90,11 @@ class Bodies:
         wall, reached = self.shown.get(suspect, (now, body.t))
         reached = min(body.t, reached + max(0.0, now - wall))
         body.rewind(reached)
+        # rewind lands on a snapshot (one each tenth of a second), up to three frames short: play those frames
+        # again and throw them away, so the next answer starts at the very frame the game had reached
+        short = int(round((reached - body.t) * body.fps))
+        if short > 0:
+            body.chunk(short / body.fps)
         self.shown[suspect] = (now, body.t)
         return body.t
 
@@ -158,9 +164,12 @@ def of(engine) -> Bodies:
 
 
 def feed(engine, suspect: str, event: dict) -> None:
-    """Called by bridge.start_turn for every event of a turn. Never raises, never slows the turn much."""
+    """Called by bridge.start_turn for every event of a turn. Never raises, and never makes the bodies: a night
+    whose game has not asked for a body yet has none to tell (and the turn is not slowed by loading the engine)."""
     try:
-        of(engine).feed(suspect, event)
+        got = getattr(engine, "bodies", None)
+        if isinstance(got, Bodies):
+            got.feed(suspect, event)
     except Exception:
         pass
 
@@ -179,7 +188,17 @@ def door(engine, q: dict) -> str:
                 _LOOSE[name] = Bodies()
             holder = _LOOSE[name]
     else:
-        holder = of(engine)
+        with _LOCK:
+            holder = getattr(engine, "bodies", None)
+            if not isinstance(holder, Bodies):
+                # the night is held now: it takes over the bodies the game has been playing since the title screen,
+                # so nothing snaps back to rest when the first answer begins
+                name = str(q.get("game", "default"))[:64]
+                holder = _LOOSE.pop(name, None) or Bodies()
+                try:
+                    engine.bodies = holder
+                except Exception:
+                    pass
     attend = {"1": True, "0": False}.get(q.get("attend", ""))
     try:
         ms = float(q.get("ms", CHUNK_S * 1000))

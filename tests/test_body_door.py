@@ -65,6 +65,32 @@ class Door(unittest.TestCase):
         for a, z in zip(first[15], again[0]):
             self.assertLess(abs(a - z), 0.03, 'the new answer begins at the frame the game had reached')
 
+    def test_an_answer_off_the_tenth_of_a_second_does_not_step_back(self):
+        clock = Clock()
+        b = body_door.Bodies(clock=clock)
+        first = frames(b.line('nico', 2000))
+        clock.t += 0.25                                  # not a whole number of the body's snapshots
+        b.line('nico', 2000)
+        self.assertAlmostEqual(b.bodies['nico'].t - 2.0, 0.25, delta=1.0 / 30 + 1e-6)
+        clock.t += 0.25
+        again = frames(b.line('nico', 2000))
+        for a, z in zip(first[15], again[0]):
+            self.assertLess(abs(a - z), 0.03)
+
+    def test_a_held_night_takes_over_the_loose_bodies(self):
+        q = {'game': 'adopt1', 'suspect': 'lucia'}
+        body_door.door(None, q)
+        loose = body_door._LOOSE['adopt1']
+        engine = Engine(make('mock'))
+        body_door.door(engine, q)
+        self.assertIs(engine.bodies, loose)
+        self.assertNotIn('adopt1', body_door._LOOSE)
+
+    def test_a_turn_makes_no_bodies(self):
+        engine = Engine(make('mock'))
+        body_door.feed(engine, 'lucia', {'type': 'beat', 'register': 'caught'})
+        self.assertFalse(isinstance(getattr(engine, 'bodies', None), body_door.Bodies))
+
     def test_a_beat_reaches_the_very_next_answer(self):
         clock = Clock()
         b = body_door.Bodies(clock=clock)
@@ -123,6 +149,7 @@ class Turns(unittest.TestCase):
     def test_a_turn_tells_the_body(self):
         engine = Engine(make('mock'))
         engine.grant('T1')
+        body_door.door(engine, {'game': 'turns1', 'suspect': 'lucia'})       # the game has asked for a body
         turn = bridge.start_turn(engine, 'lucia', 'Explain this.', ['T1'])
         for _ in range(300):
             if bridge.poll(turn, 0).split(bridge.ROW)[0].split(bridge.FIELD)[2] == '1':

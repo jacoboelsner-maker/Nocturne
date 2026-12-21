@@ -154,6 +154,9 @@ def unpack_python(archive: Path, dest: Path) -> dict:
     return {"files": kept, "left_out": skipped, "pth": pth.name}
 
 
+BODY_FILES = ("__init__.py", "body.py", "casting.py", "face.py", "visemes.py")
+
+
 def copy_app(dest: Path) -> int:
     src = REPO / "tools" / "suspect_brain"
     n = 0
@@ -174,12 +177,10 @@ def copy_app(dest: Path) -> int:
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(f, target)
         n += 1
-    # The suspects' bodies (tools/suspect_brain/body_door.py) are made by tools/suspect_voice/body.py, which loads
-    # through that package. Standard library only at import: its voice packages are loaded only to speak.
+    # The suspects' bodies (tools/suspect_brain/body_door.py) are made by tools/suspect_voice/body.py: it and the
+    # three files it reads, and nothing of the voice itself (no server, no text to speech).
     voice = REPO / "tools" / "suspect_voice"
-    for f in sorted(voice.rglob("*.py")):
-        if "__pycache__" in f.parts:
-            continue
+    for f in [voice / n for n in BODY_FILES]:
         target = dest / "tools" / "suspect_voice" / f.relative_to(voice)
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(f, target)

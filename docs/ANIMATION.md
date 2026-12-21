@@ -162,7 +162,7 @@ If the rig route fails outright on the PC, the old one is still the fallback: se
 7. Prove it (CLOSEUPS.md section 7): a screenshot of each tell in the working shot (Lucia's hand at her earring, Enzo's
    hand closing on the lighter, Nico's fingertips), each suspect at rest, and a capture of one whole interview at 60 fps.
    The three bodies cost one rig evaluation each a frame: check `stat unit` before and after. Run `qa-agent`.
-8. To take it all back: `run_body.ps1 -Undo` (the figures play their idle again, Lucia and Enzo stand where they stood).
+8. To take it all back: `run_body.ps1 -Undo` (the figures play their idle again, Lucia and Enzo stand where they stood). `place_interviews.py` seats them again if it is run afterwards: give it the old spots by hand to keep them standing.
 
 ## 7. What the probe decides
 
