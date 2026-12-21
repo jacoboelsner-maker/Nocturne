@@ -609,6 +609,19 @@ proven on a toy body in the tests only.
    too tight on the neck: `collar.radius` (shirt 6.6, jacket 8.6 cm); band too high: `collar.height`;
    throat too high or low: `collar.drop`; new cloth dark or see-through from one side: say so (it faces
    the wrong way).
+   **Fifth cut (2026-12-21).** The fourth closed the neck and read right from across the room
+   (`nico_t4_*.png`; 92 edges round the opening, neck bone at 146.4). Its five faults and what changed:
+   (1) the added shoulders were pale and flat: added triangles carry no normals, so every point of a
+   piece with added cloth now gets one normal before they are worked out; and the jacket's shoulders are
+   laid above the shirt's by their own thickness, so the shirt cannot show through. (2) and (3) skin at
+   the throat and a notch behind the collar: the added cloth was laid by rule, blind to the skin. The
+   script now **reads the head's mesh** (the `Face` part holds the neck, collarbones and upper chest;
+   `body.<Name>.head_points_near_the_neck`, some thousands, and `head_lowest_cm`, which should be near
+   the shoulder height) and lays six rows of cloth over it: no row lies lower than the skin under it,
+   and the ring and band are as wide as the neck plus ease. If the head is not read a warning says so
+   and the rule is used. (4) the lapels are a point at the button and widen to the collar, their edges
+   drawn onto a line from further out, and only a touch deeper than the jacket. (5) the hem of a top
+   draws points from 3 cm below onto the hem line (thigh points lie further apart than 1.5 cm).
 1. `character_values.py + tailor_characters.py` with `ONLY='Nico'` first. If the report says Geometry
    Script is not loaded: Edit, Plugins, tick "Geometry Script", restart (it is part of the engine, not a
    download).

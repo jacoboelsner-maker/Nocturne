@@ -369,7 +369,7 @@ MEN_OUTFIT = [
     {'name': 'Jacket', 'kind': 'top', 'cloth': 'JacketWhite', 'off': 1.9, 'hem': -15.0, 'sleeve': 0.92, 'flare': 0.5, 'drop': 0.12,
      'open': JACKET_V, 'collar': {'radius': 8.6, 'height': 0.0, 'drop': 4.0, 'swell': 2.6}},
     {'name': 'Lapel', 'kind': 'top', 'cloth': 'LapelSatin', 'off': 2.3, 'hem': -15.0, 'sleeve': None, 'drop': 0.12,
-     'band': dict(JACKET_V, width=22.0), 'collar': {'radius': 8.4, 'height': 0.0, 'drop': 4.0, 'swell': 3.0}},
+     'band': dict(JACKET_V, width=24.0), 'collar': {'radius': 8.4, 'height': 0.0, 'drop': 4.0, 'swell': 3.0}},
     {'name': 'Shoes', 'kind': 'feet', 'cloth': 'ShoeBlack', 'off': 0.6, 'top': 3.0, 'toe': 0.5},
 ]
 # Lucia: evening pyjamas, the Roman fashion of 1960 to 1962 (a hip-length tunic over wide palazzo trousers).
@@ -386,8 +386,9 @@ OUTFIT = {
 }
 # cloth: (colour, roughness). Red is on Lucia's lips and nowhere else.
 # The jacket is ivory, a clear step warmer and darker than the shirt: under the lamps two whites were one.
-# The lapel is the same ivory in satin, a shade deeper: it is what draws the V.
-CLOTHS = {'ShirtWhite': ('#FAF9F6', 0.55), 'JacketWhite': ('#D6C6A4', 0.88), 'LapelSatin': ('#B9A47C', 0.35), 'Black': ('#0C0C0E', 0.75), 'ShoeBlack': ('#08080A', 0.2),
+# The lapel is the same ivory in satin, a touch deeper: it is what draws the V. (A full shade deeper read as
+# tan braces under the lamps.)
+CLOTHS = {'ShirtWhite': ('#FAF9F6', 0.55), 'JacketWhite': ('#D6C6A4', 0.88), 'LapelSatin': ('#CDBB96', 0.35), 'Black': ('#0C0C0E', 0.75), 'ShoeBlack': ('#08080A', 0.2),
           'Midnight': (MIDNIGHT_BLUE, 0.45), 'MidnightSatin': (MIDNIGHT_BLUE, 0.25)}
 # Which part of the body a bone belongs to, by words in its name, first match wins (toes before fingers,
 # fingers before hands, toes before feet). A bone that fits nothing is torso.
