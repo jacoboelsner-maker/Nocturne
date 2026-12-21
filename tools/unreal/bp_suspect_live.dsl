@@ -60,7 +60,8 @@
         (set `self.bTurnDone` (`KismetStringLibrary.EqualEqual_StrStr` (`KismetArrayLibrary.Array_Get` f 2) "1")))
       (if (`KismetStringLibrary.EqualEqual_StrStr` kind "say")
         (set `self.Spoken` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`self.Spoken`) " ") (`KismetArrayLibrary.Array_Get` f 1)))
-        (`TextBlock.SetText` (`/Game/Nocturne/UI/WBP_Interview.SuspectLine` (`self.ActiveWidget`)) (`KismetTextLibrary.Conv_StringToText` (`self.Spoken`))))
+        (`TextBlock.SetText` (`/Game/Nocturne/UI/WBP_Interview.SuspectLine` (`self.ActiveWidget`)) (`KismetTextLibrary.Conv_StringToText` (`self.Spoken`)))
+        (`self.TalkStart`))
       (if (`KismetStringLibrary.EqualEqual_StrStr` kind "note")
         (`TextBlock.SetText` (`/Game/Nocturne/UI/WBP_Interview.Notes` (`self.ActiveWidget`))
           (`KismetTextLibrary.Conv_StringToText` (`KismetStringLibrary.Concat_StrStr` "Notebook:  " (`KismetArrayLibrary.Array_Get` f 2)))))
@@ -76,6 +77,7 @@
         (set `self.bTurnDone` true))))
   (if (`self.bTurnDone`)   ; keep asking until the answer is whole, also when the player has walked off: the reveal comes last
     (set `self.bBusy` false)
+    (`self.TalkEnd`)
     (else
       (`KismetSystemLibrary.Delay` 0.12)
       (`self.Poll`))))

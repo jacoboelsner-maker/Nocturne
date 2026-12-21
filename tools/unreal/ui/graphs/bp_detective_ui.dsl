@@ -7,6 +7,8 @@
 ;   OnAiStatus        no longer opens the key screen while the title is up; the title's Begin does that
 ;   Key|Tab           now calls OpenNotebook, so the pause menu can open the notebook the same way
 ; New: ShowTitle, OpenNotebook, OpenPause, Key|P, Key|Escape, ApplySavedSettings, OnSavedSettings, ApplySetting.
+; D60 (docs/KEYS.md): Key|Tab and Key|P became the IA_Notebook and IA_Pause events, so the player can move them;
+; this file deletes the old Key|Tab and Key|P entries. OnSavedSettings passes unmap lines on to UnmapKey, below it.
 ; Variables for those (added by build_ui.py): SettingsRequest (HttpRequestProxyObject), LastSetting (String).
 ; New at the end: Hint, OnHint (the three teaching lines). Variable: HintRequest (HttpRequestProxyObject).
 ; In the editor's Play mode Escape also stops play, so P is the key to test with.
@@ -29,7 +31,9 @@
   ; the frame record: once a second the helper is told how the last second drew (SendFrames,
   ; tools/unreal/perf/bp_detective_frames.dsl, written after this file); it stops itself if the record is off
   (`KismetSystemLibrary.K2_SetTimer` self "SendFrames" 1.0 true)
-  (`self.ShowTitle`))
+  (`self.ShowTitle`)
+  ; the scripted tour for measuring the packaged game: only with -NocturneTour (tools/unreal/perf/bp_detective_tour.dsl)
+  (`self.TourMaybe`))
 
 ; The player's saved settings take hold when the game starts (tools/suspect_brain/settings.py):
 ; picture settings come back as console commands, the rest as vol and opt lines for ApplySetting.
@@ -46,16 +50,80 @@
       (if (and (`KismetStringLibrary.EqualEqual_StrStr` (`KismetArrayLibrary.Array_Get` sf 0) "cmd") (> (`KismetArrayLibrary.Array_Length` sf) 1))
         (`KismetSystemLibrary.ExecuteConsoleCommand` (`KismetArrayLibrary.Array_Get` sf 1)))
       (if (and (or (`KismetStringLibrary.EqualEqual_StrStr` (`KismetArrayLibrary.Array_Get` sf 0) "vol") (`KismetStringLibrary.EqualEqual_StrStr` (`KismetArrayLibrary.Array_Get` sf 0) "opt")) (> (`KismetArrayLibrary.Array_Length` sf) 2))
-        (`self.ApplySetting` (`KismetArrayLibrary.Array_Get` sf 0) (`KismetArrayLibrary.Array_Get` sf 1) (`KismetArrayLibrary.Array_Get` sf 2))))))
+        (`self.ApplySetting` (`KismetArrayLibrary.Array_Get` sf 0) (`KismetArrayLibrary.Array_Get` sf 1) (`KismetArrayLibrary.Array_Get` sf 2)))
+      (if (and (`KismetStringLibrary.EqualEqual_StrStr` (`KismetArrayLibrary.Array_Get` sf 0) "unmap") (> (`KismetArrayLibrary.Array_Length` sf) 1))
+        (`self.UnmapKey` (`KismetArrayLibrary.Array_Get` sf 1))))))
+
+; The game's side of the Keys list (D60, docs/KEYS.md). The keys themselves live in Enhanced Input's user settings,
+; which save them in the player's own save slot and load them when the game starts. The helper
+; (tools/suspect_brain/settings.py) decides whether a key may be used; these two only carry its decision into the
+; game's input. IMC_Nocturne is registered here too, because a start-up unmap line can come before the controller has.
+
+; Give a mapping of IMC_Nocturne the key the Settings screen has just caught, and keep it.
+(event `MapKey`
+  (params (Mapping :type String) (NewKey :type "Key Structure"))
+  (bind map_us (`EnhancedInputLocalPlayerSubsystem.GetUserSettings` (pcsubsystem `EnhancedInputLocalPlayerSubsystem` (`GameplayStatics.GetPlayerController` :`PlayerIndex` 0))))
+  (if (`KismetSystemLibrary.IsValid` map_us)
+    (if (not (`EnhancedInputUserSettings.IsMappingContextRegistered` map_us "/Game/Nocturne/Input/IMC_Nocturne.IMC_Nocturne"))
+      (`EnhancedInputUserSettings.RegisterInputMappingContext` map_us "/Game/Nocturne/Input/IMC_Nocturne.IMC_Nocturne"))
+    (bind _map_why (`EnhancedInputUserSettings.MapPlayerKey` map_us (make `MapPlayerKeyArgs` :`MappingName` (`KismetStringLibrary.Conv_StringToName` Mapping) :`Slot` (enumliteral `EPlayerMappableKeySlot` "First") :`NewKey` NewKey) :!pure false))
+    (`EnhancedInputUserSettings.ApplySettings` map_us)
+    (`EnhancedInputUserSettings.SaveSettings` map_us)))
+
+; Put a mapping back on the key the game ships with (Reset this tab, and at the start for every key the helper
+; holds at its default, so the two never tell the player different things).
+(event `UnmapKey`
+  (params (Mapping :type String))
+  (bind unmap_us (`EnhancedInputLocalPlayerSubsystem.GetUserSettings` (pcsubsystem `EnhancedInputLocalPlayerSubsystem` (`GameplayStatics.GetPlayerController` :`PlayerIndex` 0))))
+  (if (`KismetSystemLibrary.IsValid` unmap_us)
+    (if (not (`EnhancedInputUserSettings.IsMappingContextRegistered` unmap_us "/Game/Nocturne/Input/IMC_Nocturne.IMC_Nocturne"))
+      (`EnhancedInputUserSettings.RegisterInputMappingContext` unmap_us "/Game/Nocturne/Input/IMC_Nocturne.IMC_Nocturne"))
+    (bind _unmap_why (`EnhancedInputUserSettings.ResetAllPlayerKeysInRow` unmap_us (make `MapPlayerKeyArgs` :`MappingName` (`KismetStringLibrary.Conv_StringToName` Mapping) :`Slot` (enumliteral `EPlayerMappableKeySlot` "First")) :!pure false))
+    (`EnhancedInputUserSettings.ApplySettings` unmap_us)
+    (`EnhancedInputUserSettings.SaveSettings` unmap_us)))
+
+; The key events the player's keys replaced (D60). Deleting one that is already gone only warns.
+(event `Key|Tab` :!delete)
+(event `Key|P` :!delete)
+
 
 ; Where the game acts on a setting that is not a console command. Kind is "vol" (Key: everything, voices, music,
 ; room; Value: 0..1) or "opt" (Key: subtitles, subtitle_size, subtitle_back, text_size, plain_notebook, mono,
 ; mouse_speed, stick_speed, invert_look, key_<action>; Value as in settings.py).
-; TO BE FILLED IN THE EDITOR (queued for the PC session, docs/UI_SPEC.md section 10): it remembers the last
-; setting and does nothing else yet, so the Settings screen works and saves while these have no effect.
+; Acted on here (PC, 2026-12-21): the four volumes, through one sound mix that holds an override for each group
+; (Mix_Settings, made by tools/unreal/make_settings_mix.py), and mouse speed, stick speed and invert look, which the look
+; handlers in bp_detective_input.dsl read, and subtitle size and background, which BP_Suspect.BeginInterview hands to
+; WBP_Interview.SetLook. Mono, text size and plain notebook are not acted on, and the Settings screen does not show them
+; (settings.HIDDEN). The key_<action> lines need nothing here: the keys themselves are moved by MapKey and UnmapKey
+; (tools/unreal/keys/bp_detective_keys.dsl, D60); the lines only tell the walking view which key to name.
+; Variables: LookMouse, LookStick (Float; 0 means not set, read as 1), bInvertLook (Boolean), SubSize, SubBack (String).
 (event `ApplySetting`
   (params (Kind :type String) (Key :type String) (Value :type String))
-  (set `self.LastSetting` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` Key "=") Value)))
+  (set `self.LastSetting` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` Key "=") Value))
+  (bind av (`KismetStringLibrary.Conv_StringToDouble` Value))
+  (if (`KismetStringLibrary.EqualEqual_StrStr` Kind "vol")
+    (if (`KismetStringLibrary.EqualEqual_StrStr` Key "everything")
+      (`GameplayStatics.SetSoundMixClassOverride` :`InSoundMixModifier` "/Game/Nocturne/Audio/Mixes/Mix_Settings.Mix_Settings" :`InSoundClass` "/Game/Nocturne/Audio/Classes/SC_Master.SC_Master" :`Volume` av :`Pitch` 1.0 :`FadeInTime` 0.2 :`bApplyToChildren` true))
+    (if (`KismetStringLibrary.EqualEqual_StrStr` Key "voices")
+      (`GameplayStatics.SetSoundMixClassOverride` :`InSoundMixModifier` "/Game/Nocturne/Audio/Mixes/Mix_Settings.Mix_Settings" :`InSoundClass` "/Game/Nocturne/Audio/Classes/SC_Voice.SC_Voice" :`Volume` av :`Pitch` 1.0 :`FadeInTime` 0.2 :`bApplyToChildren` true))
+    (if (`KismetStringLibrary.EqualEqual_StrStr` Key "music")
+      (`GameplayStatics.SetSoundMixClassOverride` :`InSoundMixModifier` "/Game/Nocturne/Audio/Mixes/Mix_Settings.Mix_Settings" :`InSoundClass` "/Game/Nocturne/Audio/Classes/SC_Music.SC_Music" :`Volume` av :`Pitch` 1.0 :`FadeInTime` 0.2 :`bApplyToChildren` true))
+    (if (`KismetStringLibrary.EqualEqual_StrStr` Key "room")
+      (`GameplayStatics.SetSoundMixClassOverride` :`InSoundMixModifier` "/Game/Nocturne/Audio/Mixes/Mix_Settings.Mix_Settings" :`InSoundClass` "/Game/Nocturne/Audio/Classes/SC_Ambience.SC_Ambience" :`Volume` av :`Pitch` 1.0 :`FadeInTime` 0.2 :`bApplyToChildren` true))
+    (if (`KismetStringLibrary.EqualEqual_StrStr` Key "room")
+      (`GameplayStatics.SetSoundMixClassOverride` :`InSoundMixModifier` "/Game/Nocturne/Audio/Mixes/Mix_Settings.Mix_Settings" :`InSoundClass` "/Game/Nocturne/Audio/Classes/SC_SFX.SC_SFX" :`Volume` av :`Pitch` 1.0 :`FadeInTime` 0.2 :`bApplyToChildren` true))
+    (`GameplayStatics.PushSoundMixModifier` :`InSoundMixModifier` "/Game/Nocturne/Audio/Mixes/Mix_Settings.Mix_Settings"))
+  (if (`KismetStringLibrary.EqualEqual_StrStr` Kind "opt")
+    (if (`KismetStringLibrary.EqualEqual_StrStr` Key "mouse_speed")
+      (set `self.LookMouse` av))
+    (if (`KismetStringLibrary.EqualEqual_StrStr` Key "stick_speed")
+      (set `self.LookStick` av))
+    (if (`KismetStringLibrary.EqualEqual_StrStr` Key "subtitle_size")
+      (set `self.SubSize` Value))
+    (if (`KismetStringLibrary.EqualEqual_StrStr` Key "subtitle_back")
+      (set `self.SubBack` Value))
+    (if (`KismetStringLibrary.EqualEqual_StrStr` Key "invert_look")
+      (set `self.bInvertLook` (`KismetStringLibrary.EqualEqual_StrStr` Value "on")))))
 
 (event `ShowTitle`
   (bind title_pc (`GameplayStatics.GetPlayerController` :`PlayerIndex` 0))
@@ -81,9 +149,10 @@
       (`WidgetBlueprintLibrary.SetInputMode_GameOnly` tpc false)
       (set `PlayerController.bShowMouseCursor` tpc false))))
 
-(event `Key|Tab`
-  (params (Key))
-  (:`Pressed` (`self.OpenNotebook`)))
+; The notebook's key is the player's (D60, IA_Notebook in IMC_Nocturne; Tab until they change it).
+(event `EnhancedInput|/Game/Nocturne/Input/IA_Notebook`
+  (params (ActionValue :type Boolean))
+  (:`Started` (`self.OpenNotebook`)))
 
 (event `OpenPause`
   (bind (ppc _pok) (cast `PlayerController` (`self.GetController`) :!pure true))
@@ -98,9 +167,10 @@
   (`self.SaveNow`))
 
 ; While a clue is held up to look at, Escape belongs to the examine view (it closes it), not to the pause menu.
-(event `Key|P`
-  (params (Key))
-  (:`Pressed`
+; P is the player's pause key (D60, IA_Pause in IMC_Nocturne); Escape, below, always pauses too.
+(event `EnhancedInput|/Game/Nocturne/Input/IA_Pause`
+  (params (ActionValue :type Boolean))
+  (:`Started`
     (if (not (`/Game/InspectionSystemPro/Blueprints/Player/BP_InspectionCharacterComponent.bInspectionMenuOpen` (`self.InspectionCharacter`)))
       (`self.OpenPause`))))
 

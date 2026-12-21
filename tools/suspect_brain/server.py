@@ -76,7 +76,7 @@ from .frames import FrameLog
 from .settings import Settings
 from .achievements import Achievements
 from .hints import Hints
-from . import first_night
+from . import first_night, keystore, script
 from .saves import NOTHING as NOTHING_KEPT, Saves, place_from
 from .player_ai import PlayerAI
 from .providers import make
@@ -107,6 +107,7 @@ NUDGES = first_night.Nudges()         # who has already invited the detective ov
 HINTS = None                        # which teaching lines this player has seen (hints.py); made on first use
 SETTINGS = None                     # the player's settings (settings.py); made on first use
 FRAMES = None                       # the frame record (frames.py); made on first use, off unless asked for
+SCRIPT = False                      # a scripted night for testing the packaged game (script.py); False: not looked for yet
 SAVES = None                        # the saved night (saves.py). None: nothing is kept; see start_saving
 MAX_ATTACHED = 3                    # notebook lines laid beside an accusation through the game's door (the screen has three places)
 MAX_BODY = 64 * 1024
@@ -219,6 +220,49 @@ def frames_door(q: dict) -> str:
         log.add(q.get("n"), q.get("s"), q.get("worst"), q.get("slow"), answering,
                 getattr(p, "model", "") if p is not None else getattr(PROVIDER, "using", "") or PROVIDER_NAME)
     return bridge.line("frames", "on" if log.on else "off")
+
+
+def script_door(q: dict, saw: str) -> str:
+    """The next thing a scripted night does (script.py). Tests only: a released game is told "off"."""
+    global SCRIPT
+    off = bridge.line("script", "off", "", "", "")
+    if RELEASED:
+        return off
+    if q.get("ask") == "may":           # the game's -NocturneTour and -NocturneCase switches ask before doing anything
+        return bridge.line("script", "may", "", "", "")
+    with _MAKE:
+        if SCRIPT is False:
+            SCRIPT = script.from_surroundings(keystore.settings_dir() / "case_run.tsv")
+    if SCRIPT is None:
+        return off
+    engine = game(q.get("game", "default"), make=False)
+    return SCRIPT.next(saw, read(engine, lambda: list(engine.state.notebook)))
+
+
+def caption_parts(text: str, most: int = 110) -> list:
+    """A long spoken line as captions of whole sentences, none much over two lines on screen."""
+    import re
+    parts, now = [], ""
+    for sentence in re.split(r"(?<=[.!?])\s+", text.strip()):
+        if now and len(now) + 1 + len(sentence) > most:
+            parts.append(now)
+            now = sentence
+        else:
+            now = (now + " " + sentence).strip()
+    return parts + ([now] if now else [])
+
+
+def opening() -> str:
+    """Arturo's three lines at dinner, the only time he is heard (data/story/scenes.json, OPENING): one
+    `say<t>Arturo Vale<t>text` row a line. With no voice on the PC the game shows them as captions."""
+    from tools import story
+    try:
+        scene = next(s for s in story.load("scenes")["scenes"] if any(b.get("id") == "OPEN_030" for b in s.get("beats", [])))
+        rows = [bridge.line("say", "Arturo Vale", part) for b in scene["beats"]
+                if b.get("type") == "line" and b.get("speaker") == "arturo" for part in caption_parts(b["text"])]
+    except (StopIteration, KeyError, OSError, ValueError):
+        rows = []
+    return bridge.ROW.join(rows) if rows else "none"
 
 
 def hints() -> Hints:
@@ -364,6 +408,8 @@ def settings_door(path: str, q: dict, text: str) -> str:
         return st.reset(q.get("tab", ""))
     if path == "/bp/settings/bind":
         return st.bind(q.get("action", ""), text.strip())
+    if path == "/bp/settings/listen":
+        return st.listen(q.get("action", ""))
     if path == "/bp/settings/screen":
         return st.screen(int(q.get("w", 0)), int(q.get("h", 0)))
     if path == "/bp/settings/bench":
@@ -459,7 +505,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._text(PROVIDER_NAME)
             if url.path == "/bp/settings" or url.path.startswith("/bp/settings/"):
                 if url.path in ("/bp/settings/step", "/bp/settings/keep", "/bp/settings/reset", "/bp/settings/bind",
-                                "/bp/settings/screen", "/bp/settings/bench", "/bp/settings/set") and self.command != "POST":
+                                "/bp/settings/screen", "/bp/settings/bench", "/bp/settings/set", "/bp/settings/listen") and self.command != "POST":
                     return self._text("use POST", 405)
                 return self._text(settings_door(url.path, q, text))
             if url.path == "/bp/listen" or url.path.startswith("/bp/listen/"):      # the player's microphone (tools/suspect_ear)
@@ -472,6 +518,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self._text(clock_door(q))
             if url.path == "/bp/frames":
                 return self._text(frames_door(q))
+            if url.path == "/bp/opening":       # Arturo's toast (D40): shown as captions as the night begins
+                return self._text(opening())
+            if url.path == "/bp/script":
+                return self._text(script_door(q, text))
             if url.path == "/bp/ai":
                 if not isinstance(PROVIDER, PlayerAI):
                     return self._text(bridge.line("ready", 1, "fixed", "fixed"))
@@ -613,7 +663,7 @@ class Handler(BaseHTTPRequestHandler):
         if not self._trusted():
             return
         url = urlparse(self.path)
-        if url.path in BP_READS + ("/bp/poll", "/bp/body", "/bp/prompts", "/bp/services", "/bp/ai", "/bp/local", "/bp/who", "/bp/settings", "/bp/settings/apply", "/bp/save",
+        if url.path in BP_READS + ("/bp/poll", "/bp/body", "/bp/opening", "/bp/prompts", "/bp/services", "/bp/ai", "/bp/local", "/bp/who", "/bp/settings", "/bp/settings/apply", "/bp/save",
                         "/bp/listen", "/bp/listen/poll", "/bp/listen/check"):      # reads only; the rest need POST
             return self._bp(url, b"")
         if url.path.startswith("/bp/"):
@@ -674,7 +724,10 @@ class Handler(BaseHTTPRequestHandler):
                     return self._json(verdict_for_the_game(engine.silence()))
             if self.path == "/give" and test_doors():
                 with engine.busy:
-                    engine.grant(*[i for i in body["items"] if i in case.ITEMS])
+                    engine.grant(*[i for i in body.get("items", []) if i in case.ITEMS])
+                    if body.get("clock"):           # tests and pictures only: the night moved to an hour, "03:00"
+                        engine.state.clock = clock.minutes_at(str(body["clock"]))
+                        clock.caught_up(engine.state)
                 return self._json({"ok": True})
             if self.path != "/turn":
                 return self._json({"error": "not found"}, 404)

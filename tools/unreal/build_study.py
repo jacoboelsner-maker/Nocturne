@@ -79,7 +79,7 @@ def box(label, x0, y0, z0, x1, y1, z1, m, folder='Study/Shell', collide=True, sh
         c.set_material(0, m if not isinstance(m, str) else mat(m))
     c.set_editor_property('cast_shadow', shadow and not hidden)
     if not collide:
-        c.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+        c.set_collision_profile_name('NoCollision'); c.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
     if hidden:
         a.set_actor_hidden_in_game(True); c.set_editor_property('visible', False)
     return a
@@ -89,7 +89,7 @@ def cyl(label, x, y, z0, z1, dia, m, folder='Study/Furniture'):
     a.set_actor_scale3d(unreal.Vector(dia / 100.0, dia / 100.0, (z1 - z0) / 100.0))
     a.set_actor_label(label); a.set_folder_path(folder)
     a.static_mesh_component.set_material(0, m if not isinstance(m, str) else mat(m))
-    a.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+    a.static_mesh_component.set_collision_profile_name('NoCollision'); a.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
     return a
 
 def fab(label, asset, x, y, height, yaw, z0=0.0, folder='Study/Furniture'):
@@ -102,7 +102,7 @@ def fab(label, asset, x, y, height, yaw, z0=0.0, folder='Study/Furniture'):
     o, e = a.get_actor_bounds(False)
     a.set_actor_location(unreal.Vector(2 * x - o.x, 2 * y - o.y, 2 * z0 - (o.z - e.z)), False, False)
     a.set_actor_label(label); a.set_folder_path(folder)
-    a.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+    a.static_mesh_component.set_collision_profile_name('NoCollision'); a.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
     out['fab_used'].append(label)
     return a
 
@@ -180,7 +180,7 @@ for ci, bx in enumerate((905, 989, 1073, 1157, 1241, 1325)):
             bo, be = ba.get_actor_bounds(False)
             ba.set_actor_location(unreal.Vector(x + be.x + (x - (bo.x - be.x)) - be.x, -172 + (-172 - bo.y), sz + (sz - (bo.z - be.z))), False, False)
             ba.set_actor_label('Study_Book_%d_%d_%d' % (ci, int(sz), n)); ba.set_folder_path('Study/Books')
-            ba.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+            ba.static_mesh_component.set_collision_profile_name('NoCollision'); ba.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
             ba.static_mesh_component.set_editor_property('cast_shadow', False)
             x += be.x * 2 + 0.3; n += 1
 box('Study_Bookcase_Collider', 860, -200, 0, 1370, -150, 215, None, F, hidden=True)
@@ -517,7 +517,7 @@ for sm_, m_ in ((sheet, SHEET), (scarf, SILK), (link, GOLD), (shell, mat('MI_She
 if sheet:
     a = eas.spawn_actor_from_object(sheet, unreal.Vector(DX, DY, 0), unreal.Rotator(roll=0, pitch=0, yaw=0))
     a.set_actor_label('Study_Sheet'); a.set_folder_path('Study/Body')
-    a.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+    a.static_mesh_component.set_collision_profile_name('NoCollision'); a.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
 box('Study_Body_Collider', DX - 40, DY - 110, 0, DX + 40, DY - 31, 100, None, 'Study/Body', hidden=True)
 
 # ---------- 5. the evidence ----------
@@ -623,7 +623,7 @@ def item(cid, name, title, text, mesh, loc, rot=(0, 0, 0), zoom=None, turn=(0.0,
     for comp in a.get_components_by_class(unreal.StaticMeshComponent):
         if comp.get_name() == 'LevelStaticMesh':
             comp.set_static_mesh(mesh)
-            comp.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+            comp.set_collision_profile_name('NoCollision'); comp.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
     for comp in a.get_components_by_class(unreal.PointLightComponent):      # the example's coloured studio lights stay off in the room
         comp.set_editor_property('visible', False)
     a.tags = [cid, 'Evidence']; reach(a, 14.0)

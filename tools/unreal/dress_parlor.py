@@ -86,7 +86,7 @@ def box(label, x0, y0, z0, x1, y1, z1, m, folder='Dressing/Architecture', collid
     c.set_material(0, mat(m))
     c.set_editor_property('cast_shadow', shadow)
     if not collide:
-        c.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+        c.set_collision_profile_name('NoCollision'); c.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
     made[0] += 1
     return a
 
@@ -97,7 +97,7 @@ def cyl(label, x, y, z0, z1, dia, m, folder='Dressing/Architecture', shadow=True
     c = a.static_mesh_component
     c.set_material(0, mat(m))
     c.set_editor_property('cast_shadow', shadow)
-    c.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+    c.set_collision_profile_name('NoCollision'); c.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
     made[0] += 1
     return a
 
@@ -132,17 +132,22 @@ def mesh_actor(label, asset, x, y, z, m, folder=A):
     a = eas.spawn_actor_from_object(unreal.load_asset(ENVP + asset), unreal.Vector(x, y, z))
     a.set_actor_label(label); a.set_folder_path(folder)
     a.static_mesh_component.set_material(0, mat(m))
-    a.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+    a.static_mesh_component.set_collision_profile_name('NoCollision'); a.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
     made[0] += 1
     return a
+TRANSOM_Z = 215.0
 def arch(label, cx, lintel, wall_mat):
     if lintel in actors:
         actors[lintel].static_mesh_component.set_editor_property('visible', False)
         actors[lintel].static_mesh_component.set_editor_property('cast_shadow', False)
     mesh_actor(label + '_Wall', 'SM_ArchWall_160', cx, 400, 0, wall_mat)
     mesh_actor(label + '_Frame', 'SM_ArchFrame_160', cx, 398, 0, 'MI_Shutter_Green')
-    mesh_actor(label + '_Fanlight', 'SM_ArchFanlight_Ring', cx, 413, 0, 'MI_Shutter_Green')
-    box(label + '_Transom', cx - 74, 411, 177, cx + 74, 419, 183, 'MI_Shutter_Green')
+    # The crossbar and the fanlight sit at 215, clear of a walker's eyes (it was at 177 to 183: Jacob's play
+    # test, 2026-12-20, "the doors are too short"). The ring's own centre is at 180, so it is raised by 35 and
+    # made three quarters size to stay inside the arch.
+    fan = mesh_actor(label + '_Fanlight', 'SM_ArchFanlight_Ring', cx, 413, TRANSOM_Z - 180 * 0.75, 'MI_Shutter_Green')
+    fan.set_actor_scale3d(unreal.Vector(0.75, 1.0, 0.75))
+    box(label + '_Transom', cx - 65, 411, TRANSOM_Z - 3, cx + 65, 419, TRANSOM_Z + 3, 'MI_Shutter_Green')
 arch('Arch_Study', 1010, 'Study_Wall_OverDoor', 'MI_Stucco_White')
 # South doors: limestone thresholds and surrounds, shutters folded back outside, linen curtains inside
 for j, (a0, a1) in enumerate(openings):
@@ -175,7 +180,7 @@ def balu(label, x, y):
     a = eas.spawn_actor_from_object(unreal.load_asset('/Game/Nocturne/Environment/SM_Baluster_65'), unreal.Vector(x, y, 15))
     a.set_actor_label(label); a.set_folder_path(T)
     a.static_mesh_component.set_material(0, mat(LW))
-    a.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+    a.static_mesh_component.set_collision_profile_name('NoCollision'); a.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
     made[0] += 1
 box('Bal_S_Plinth', -630, 900, 0, 1430, 930, 15, LW, T); box('Bal_S_Rail', -630, 900, 80, 1430, 930, 100, LW, T)
 box('Bal_W_Plinth', -660, 430, 0, -630, 930, 15, LW, T); box('Bal_W_Rail', -660, 430, 80, -630, 930, 100, LW, T)
@@ -209,7 +214,7 @@ def prop(label, asset, x, y, z, m, folder, rot=None, scale=(1.0, 1.0, 1.0), shad
     c = a.static_mesh_component
     c.set_material(0, mat(m))
     c.set_editor_property('cast_shadow', shadow)
-    c.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+    c.set_collision_profile_name('NoCollision'); c.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
     made[0] += 1
     return a
 
@@ -277,7 +282,7 @@ def fab(label, asset, x, y, height, yaw, z0=0.0, folder=F, shadow=True):
     o, e = a.get_actor_bounds(False)
     a.set_actor_location(unreal.Vector(2 * x - o.x, 2 * y - o.y, 2 * z0 - (o.z - e.z)), False, False)
     a.set_actor_label(label); a.set_folder_path(folder)
-    a.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+    a.static_mesh_component.set_collision_profile_name('NoCollision'); a.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
     a.static_mesh_component.set_editor_property('cast_shadow', shadow)
     made[0] += 1
     return a
@@ -389,7 +394,7 @@ cases = [fab('Bookcase_Fab_%d' % i, 'Antique_Bookcase/sm_bookcase', bx, -374, 21
 if all(cases):
     BOOKCASE.static_mesh_component.set_editor_property('visible', False); BOOKCASE.static_mesh_component.set_editor_property('cast_shadow', False)
     # Books: find each shelf by tracing down through the case, then stand a row of leather books on it
-    BOOKCASE.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+    BOOKCASE.static_mesh_component.set_collision_profile_name('NoCollision'); BOOKCASE.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
     books = [unreal.load_asset(FAB + 'Leather_Books/SM_Book_%d' % k) for k in range(1, 9)]
     rnd = random.Random(1962)
     ew = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
@@ -405,7 +410,7 @@ if all(cases):
             if hz < 185:
                 shelves.append(hz)
             z = hz - 1.0
-        case.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+        case.static_mesh_component.set_collision_profile_name('NoCollision'); case.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
         warn.append('note: bookcase %d shelves %s' % (ci, [round(v) for v in shelves]))
         if not all(books):
             continue
@@ -420,7 +425,7 @@ if all(cases):
                 a = eas.spawn_actor_from_object(b, unreal.Vector(x + 2.5 * sc, BOOK_Y, sz + 0.1), unreal.Rotator(roll=0, pitch=0, yaw=YAW_BOOK))
                 a.set_actor_scale3d(unreal.Vector(sc, 1.0, sc))
                 a.set_actor_label('Book_%d_%d_%d' % (ci, si, nb)); a.set_folder_path('Dressing/Books')
-                a.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+                a.static_mesh_component.set_collision_profile_name('NoCollision'); a.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
                 a.static_mesh_component.set_editor_property('cast_shadow', False)
                 made[0] += 1; nb += 1
                 x += 5.2 * sc
@@ -438,7 +443,7 @@ def place(label, asset_path, loc, rot, scale=1.0, folder=G, shadow=True):
     a = eas.spawn_actor_from_object(sm, unreal.Vector(*loc), rot)
     a.set_actor_scale3d(unreal.Vector(scale, scale, scale))
     a.set_actor_label(label); a.set_folder_path(folder)
-    a.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+    a.static_mesh_component.set_collision_profile_name('NoCollision'); a.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
     a.static_mesh_component.set_editor_property('cast_shadow', shadow)
     made[0] += 1
     return a
@@ -471,7 +476,7 @@ for k, (px, py) in enumerate(TERRACE_POTS):
         if b:
             a = eas.spawn_actor_from_object(b, unreal.Vector(px, py, 30), unreal.Rotator(roll=0, pitch=0, yaw=k * 110))
             a.set_actor_scale3d(unreal.Vector(1.1, 1.1, 1.3)); a.set_actor_label('Pot_%d_Bush' % k); a.set_folder_path(G)
-            a.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION); made[0] += 1
+            a.static_mesh_component.set_collision_profile_name('NoCollision'); a.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION); made[0] += 1
 # Lemon walk (D15): no free lemon tree exists, so the planter carries free shrubs hung with Megascans lemons
 SHRUB = '/Game/GV_FreeShrubsPack/Meshes/Shrubs/Wind/Shrub_%s/GV_Vol7_Shrub_%s_full_type1'
 for k, y in enumerate(range(480, 900, 100)):
@@ -560,8 +565,8 @@ if RADIO_ON_CABINET:
 else:
     lamp('Radiogram_Dial_Light', -548, 60, 70, 1.5, 150, 2200, 2, False)
 # the lantern lights stand 32 cm off the terrace wall (they were 25 cm off it, and the plaster behind them burned)
-lamp('Lantern_W_Light', -200, LANTERN_LIGHT_Y, 232, 5, 600, 2700, 5, False)
-lamp('Lantern_E_Light', 200, LANTERN_LIGHT_Y, 232, 5, 600, 2700, 5, False)
+lamp('Lantern_W_Light', -200, LANTERN_LIGHT_Y, 232, 2.86, 600, 2700, 5, False)   # 2.0 in the level: at 3.5 the wall beside the lantern was a white patch (PC, 2026-12-21)
+lamp('Lantern_E_Light', 200, LANTERN_LIGHT_Y, 232, 2.86, 600, 2700, 5, False)
 lamp('Candle_Terrace', 250, 670, 92, 6, 400, 1900, 1, True)
 # No light east of x = 630: the lemon walk and study doors are moonlit only (the story needs it).
 

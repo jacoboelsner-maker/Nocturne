@@ -19,6 +19,37 @@
 ; `Actor.bHidden` read on self; `PlayerController.bShowMouseCursor` read as "a screen is in front"; the two
 ; gamepad key names; Array_Get 0 of `Actor.Tags` on an actor placed without tags.
 
+; Arturo's toast (D40): his three lines at dinner, shown as captions on the walking view's one line as a new night
+; begins (not on Continue). There is no voice for him on this PC; when there is, it is played from here.
+; GET /bp/opening -> say<t>Arturo Vale<t>text, one row a line. Variables: OpeningRequest (Object), OpeningLines (String), OpeningAt (Integer). Called by the title's Begin.
+(event `PlayOpening`
+  (if (not (`KismetSystemLibrary.IsValid` (`self.ContinueRequest`)))
+    (bind ogm2 (cast `/Game/Nocturne/Blueprints/BP_NocturneGameMode` (`GameplayStatics.GetGameMode`)))
+    (bind oreq2 (`HttpRequestProxyObject.CreateHttpRequestProxyObject`
+      (`KismetStringLibrary.Concat_StrStr` (`/Game/Nocturne/Blueprints/BP_NocturneGameMode.BrainUrl` ogm2) "/bp/opening")
+      "GET" (make `HttpHeader`) ""))
+    (set `self.OpeningRequest` oreq2)
+    (add `HttpRequestProxyObject.OnRequestComplete` oreq2 (delegate `OnOpening`))))
+
+(event `OnOpening`
+  (params (Response :type String) (bSuccessful :type Boolean) (OutHeader :type "HttpHeader Structure"))
+  (if (and bSuccessful (`KismetStringLibrary.StartsWith` Response "say<t>"))
+    (set `self.OpeningLines` Response)
+    (set `self.OpeningAt` 0)
+    (`KismetSystemLibrary.K2_SetTimer` self "OpeningNext" 9.0 true)
+    (`self.OpeningNext`)))
+
+; One line each nine seconds (a wait inside a loop does not hold the loop, so a timer steps through them).
+(event `OpeningNext`
+  (bind orows (`KismetStringLibrary.ParseIntoArray` (`self.OpeningLines`) "<br>" true))
+  (if (< (`self.OpeningAt`) (`KismetArrayLibrary.Array_Length` orows))
+    (bind orf (`KismetStringLibrary.ParseIntoArray` (`KismetArrayLibrary.Array_Get` orows (`self.OpeningAt`)) "<t>" false))
+    (if (> (`KismetArrayLibrary.Array_Length` orf) 2)
+      (`/Game/Nocturne/UI/WBP_Notebook.ShowCaption` (`self.Notebook`) (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`KismetArrayLibrary.Array_Get` orf 1) ":  ") (`KismetArrayLibrary.Array_Get` orf 2))))
+    (set `self.OpeningAt` (+ (`self.OpeningAt`) 1))
+    (else
+      (`KismetSystemLibrary.K2_ClearTimer` self "OpeningNext"))))
+
 (event `BeginWalking`
   (if (not (`KismetSystemLibrary.IsValid` (`self.WalkView`)))
     (bind wv (`|CreateWidget` :`Class` "/Game/Nocturne/UI/WBP_Walk.WBP_Walk_C" :`OwningPlayer` (`GameplayStatics.GetPlayerController` :`PlayerIndex` 0)))
@@ -186,7 +217,8 @@
     (`self.UsePad` false)
     (if (not (`/Game/InspectionSystemPro/Blueprints/Player/BP_InspectionCharacterComponent.bInspectionMenuOpen` (`self.InspectionCharacter`)))
       (bind (lx1 ly1) (`KismetMathLibrary.BreakVector2D` ActionValue))
-      (`self.Aim` lx1 (`KismetMathLibrary.Multiply_DoubleDouble` ly1 -1.0)))))
+      (bind ls1 (`KismetMathLibrary.SelectFloat` (`self.LookMouse`) 1.0 (> (`self.LookMouse`) 0.0)))
+      (`self.Aim` (`KismetMathLibrary.Multiply_DoubleDouble` lx1 ls1) (`KismetMathLibrary.Multiply_DoubleDouble` (`KismetMathLibrary.Multiply_DoubleDouble` ly1 ls1) (`KismetMathLibrary.SelectFloat` 1.0 -1.0 (`self.bInvertLook`)))))))
 
 (event `EnhancedInput|/Game/InspectionSystemPro/Blueprints/Input/InspectionCharacter/IA_InspectionLook_Gamepad`
   (params (ActionValue :type "Vector2D Structure"))
@@ -194,4 +226,5 @@
     (`self.UsePad` true)
     (if (not (`/Game/InspectionSystemPro/Blueprints/Player/BP_InspectionCharacterComponent.bInspectionMenuOpen` (`self.InspectionCharacter`)))
       (bind (lx2 ly2) (`KismetMathLibrary.BreakVector2D` ActionValue))
-      (`self.Aim` lx2 (`KismetMathLibrary.Multiply_DoubleDouble` ly2 -1.0)))))
+      (bind ls2 (`KismetMathLibrary.SelectFloat` (`self.LookStick`) 1.0 (> (`self.LookStick`) 0.0)))
+      (`self.Aim` (`KismetMathLibrary.Multiply_DoubleDouble` lx2 ls2) (`KismetMathLibrary.Multiply_DoubleDouble` (`KismetMathLibrary.Multiply_DoubleDouble` ly2 ls2) (`KismetMathLibrary.SelectFloat` 1.0 -1.0 (`self.bInvertLook`)))))))

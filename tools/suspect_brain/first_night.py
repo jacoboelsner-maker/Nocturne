@@ -41,11 +41,14 @@ PAD = {
     "notebook": ("Y", "Gamepad_FaceButton_Top"),
     "pause": ("Menu", "Gamepad_Special_Right"),
 }
-# Unreal's key names that read badly in front of a line. Anything else is shown as it is ("E", "Tab", "F").
-SHORT = {"SpaceBar": "Space", "Escape": "Esc", "LeftMouseButton": "Mouse", "RightMouseButton": "Right mouse",
-         "LeftShift": "Shift", "RightShift": "Right shift", "LeftControl": "Ctrl", "RightControl": "Right ctrl",
-         "LeftAlt": "Alt", "RightAlt": "Right alt", "BackSpace": "Backspace", "CapsLock": "Caps lock"}
+# Key names that read badly in front of a line, by SET.fold, so the engine's inner name ("SpaceBar") and its
+# shown name ("Space Bar") read the same. Anything else is shown as it is ("E", "Tab", "F").
+SHORT = {SET.fold(k): v for k, v in {
+    "SpaceBar": "Space", "Escape": "Esc", "LeftMouseButton": "Mouse", "RightMouseButton": "Right mouse",
+    "LeftShift": "Shift", "RightShift": "Right shift", "LeftControl": "Ctrl", "RightControl": "Right ctrl",
+    "LeftAlt": "Alt", "RightAlt": "Right alt", "BackSpace": "Backspace", "CapsLock": "Caps lock"}.items()}
 DEFAULT_KEYS = {"key_" + action: key for action, _, key in SET.ACTIONS}
+DEFAULT_KEYS.update({"key_" + action: key for action, key in SET.FIXED.items()})
 
 VERB = {"document": "prompt.read", "worn": "prompt.look", "object": "prompt.examine"}   # by the thing's kind (evidence.json)
 
@@ -61,7 +64,7 @@ def key_words(action: str, values: dict | None = None, pad: bool = False) -> str
     if pad:
         return PAD.get(action, ("", ""))[0]
     key = (values or {}).get("key_" + action) or DEFAULT_KEYS.get("key_" + action, "")
-    return SHORT.get(key, key)
+    return SHORT.get(SET.fold(key), key)
 
 
 def prompts(values: dict | None = None, pad: bool = False) -> list[tuple]:

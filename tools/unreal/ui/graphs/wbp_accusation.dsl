@@ -38,6 +38,10 @@
           (`Widget.SetVisibility` (`self.StepSay`) "Visible"))))))
 
 (event `self.BtnNext.OnClicked`
+  (`self.GoNext`))
+
+; A named event, so the scripted night for the packaged game (tools/unreal/perf/bp_detective_case.dsl) presses what the button presses.
+(event `GoNext`
   (if (> (`KismetStringLibrary.Len` (`self.Accused`)) 0)
     (`TextBlock.SetText` (`self.WhyHead`) (`KismetTextLibrary.Conv_StringToText` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` "You name " (`self.AccusedName`)) ".")))
     (`TextBlock.SetText` (`self.WhyNote`) "")
@@ -50,6 +54,9 @@
   (`self.ShowStep` 1))
 
 (event `self.BtnRead.OnClicked`
+  (`self.ReadBack`))
+
+(event `ReadBack`
   (bind said (`KismetStringLibrary.TrimTrailing` (`KismetStringLibrary.Trim` (`KismetTextLibrary.Conv_TextToString` (`MultiLineEditableTextBox.GetText` (`self.Reason`))))))
   (if (> (`KismetStringLibrary.Len` said) 0)
     (`TextBlock.SetText` (`self.SayHead`) (`KismetTextLibrary.Conv_StringToText` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` "You name " (`self.AccusedName`)) ".")))
@@ -66,6 +73,9 @@
   (`self.ShowStep` 2))
 
 (event `self.BtnSay.OnClicked`
+  (`self.SayIt`))
+
+(event `SayIt`
   (bind gm (cast `/Game/Nocturne/Blueprints/BP_NocturneGameMode` (`GameplayStatics.GetGameMode`)))
   (`Widget.SetIsEnabled` (`self.BtnSay`) false)
   (`Widget.SetIsEnabled` (`self.BtnEdit`) false)
@@ -158,35 +168,52 @@
     (bind lid (`KismetArrayLibrary.Array_Get` lf 1))
     (bind lname (`KismetArrayLibrary.Array_Get` lf 2))
     (`TextBlock.SetText` (`self.WhyNote`) "")
-    ; One two-way choice inside the next: the graph language has no elif, and an else must be the last thing in its if.
     (if (`KismetStringLibrary.EqualEqual_StrStr` lid (`self.Laid1`))
       (set `self.Laid1` "")
       (set `self.LaidName1` "")
+      (elif (`KismetStringLibrary.EqualEqual_StrStr` lid (`self.Laid2`))
+        (set `self.Laid2` "")
+        (set `self.LaidName2` "")
+      (elif (`KismetStringLibrary.EqualEqual_StrStr` lid (`self.Laid3`))
+        (set `self.Laid3` "")
+        (set `self.LaidName3` "")
+      (elif (== (`KismetStringLibrary.Len` (`self.Laid1`)) 0)
+        (set `self.Laid1` lid)
+        (set `self.LaidName1` lname)
+      (elif (== (`KismetStringLibrary.Len` (`self.Laid2`)) 0)
+        (set `self.Laid2` lid)
+        (set `self.LaidName2` lname)
+      (elif (== (`KismetStringLibrary.Len` (`self.Laid3`)) 0)
+        (set `self.Laid3` lid)
+        (set `self.LaidName3` lname)
       (else
-        (if (`KismetStringLibrary.EqualEqual_StrStr` lid (`self.Laid2`))
-          (set `self.Laid2` "")
-          (set `self.LaidName2` "")
-          (else
-            (if (`KismetStringLibrary.EqualEqual_StrStr` lid (`self.Laid3`))
-              (set `self.Laid3` "")
-              (set `self.LaidName3` "")
-              (else
-                (if (== (`KismetStringLibrary.Len` (`self.Laid1`)) 0)
-                  (set `self.Laid1` lid)
-                  (set `self.LaidName1` lname)
-                  (else
-                    (if (== (`KismetStringLibrary.Len` (`self.Laid2`)) 0)
-                      (set `self.Laid2` lid)
-                      (set `self.LaidName2` lname)
-                      (else
-                        (if (== (`KismetStringLibrary.Len` (`self.Laid3`)) 0)
-                          (set `self.Laid3` lid)
-                          (set `self.LaidName3` lname)
-                          (else
-                            (`TextBlock.SetText` (`self.WhyNote`) "Three lines at most. Take one back first.")))))))))))))
+        (`TextBlock.SetText` (`self.WhyNote`) "Three lines at most. Take one back first."))))))))
     (`self.ShowPick`)))
 
+; Back. At six o'clock there is nothing to go back to: the helper ends the night with nobody named (POST /bp/silence,
+; D40) and answers with the ending card. Before six it refuses, and Back is just Back.
 (event `self.BtnBack.OnClicked`
+  (bind bgm (cast `/Game/Nocturne/Blueprints/BP_NocturneGameMode` (`GameplayStatics.GetGameMode`)))
+  (bind breq (`HttpRequestProxyObject.CreateHttpRequestProxyObject`
+    (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`/Game/Nocturne/Blueprints/BP_NocturneGameMode.BrainUrl` bgm) "/bp/silence?game=") (`/Game/Nocturne/Blueprints/BP_NocturneGameMode.GameId` bgm))
+    "POST" (make `HttpHeader`) ""))
+  (set `self.Request` breq)
+  (add `HttpRequestProxyObject.OnRequestComplete` breq (delegate `OnSilence`)))
+
+(event `OnSilence`
+  (params (Response :type String) (bSuccessful :type Boolean) (OutHeader :type "HttpHeader Structure"))
+  (bind sf2 (`KismetStringLibrary.ParseIntoArray` Response "<t>" false))
+  (if (and bSuccessful (and (`KismetStringLibrary.EqualEqual_StrStr` (`KismetArrayLibrary.Array_Get` sf2 0) "verdict") (> (`KismetArrayLibrary.Array_Length` sf2) 4)))
+    (bind spc2 (`UserWidget.GetOwningPlayer` self))
+    (bind scard (`|CreateWidget` :`Class` "/Game/Nocturne/UI/WBP_Ending.WBP_Ending_C" :`OwningPlayer` spc2))
+    (`/Game/Nocturne/UI/WBP_Ending.Show` scard (`KismetArrayLibrary.Array_Get` sf2 2) (`KismetArrayLibrary.Array_Get` sf2 3) false)
+    (`UserWidget.AddToViewport` scard 30)
+    (`WidgetBlueprintLibrary.SetInputMode_UIOnlyEx` spc2 scard "DoNotLock" false)
+    (`Widget.RemoveFromParent` self)
+    (else
+      (`self.GoBack`))))
+
+(event `GoBack`
   (`WidgetBlueprintLibrary.SetInputMode_GameOnly` (`UserWidget.GetOwningPlayer` self) false)   ; the notebook was put away, so nothing is open
   (set `PlayerController.bShowMouseCursor` (`UserWidget.GetOwningPlayer` self) false)
   (`Widget.RemoveFromParent` self))
