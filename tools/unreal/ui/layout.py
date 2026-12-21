@@ -204,8 +204,16 @@ def accusation():
                     text("WhyOver", "The accusation  ·  two of three", "p_caps"),
                     text("WhyHead", "", "p_chosen", var=True, pad=[0, 10, 0, 8]),
                     text("WhyBody", "Say how it was done, when, and why, in your own words. A few sentences will do.", "p_body", wrap=True, pad=[0, 0, 0, 16]),
-                    n("MultiLineEditableTextBox", "Reason", var=True, style="type_big", field="paper", height=300,
+                    n("MultiLineEditableTextBox", "Reason", var=True, style="type_big", field="paper", height=210,
                       hint="How did they do it, when, and why?"),
+                    # The picker (ui_text "accuse.attach"): up to three notebook lines laid beside the words.
+                    # Only these are sent as attached; never the whole notebook, which would make the judge too kind.
+                    text("AttachHead", "Lay notebook entries beside your words", "p_caps", pad=[0, 18, 0, 8]),
+                    hbox("PickRow", button("BtnPickPrev", "Earlier", "paper_quiet", v="center"),
+                         button("BtnPickNext", "Later", "paper_quiet", pad=[8, 0, 16, 0], v="center"),
+                         text("PickTitle", "", "p_body", var=True, v="center", pad=[0, 0, 16, 0]),
+                         button("BtnLay", "Lay it down, or take it back", "paper", v="center")),
+                    text("LaidList", "", "p_italic", var=True, wrap=True, pad=[0, 10, 0, 0]),
                     text("WhyNote", "", "p_body", var=True, wrap=True, pad=[0, 14, 0, 10]),
                     hbox("WhyButtons", button("BtnRead", "Read it back", "paper_primary"),
                          button("BtnChange", "Change the name", "paper_quiet", pad=[8, 0, 0, 0], v="center")),
@@ -214,6 +222,7 @@ def accusation():
                     text("SayOver", "The accusation  ·  three of three", "p_caps"),
                     text("SayHead", "", "p_chosen", var=True, pad=[0, 10, 0, 12]),
                     border("SayPage", text("SayReason", "", "type", var=True, wrap=True), color="paperlit", pad=[20, 16, 20, 16], line=["inkrule", 1]),
+                    text("SayLaid", "", "p_italic", var=True, wrap=True, pad=[0, 12, 0, 0]),
                     text("SayWarn", "Say it in front of everyone. Once said, it cannot be unsaid.", "p_italic", wrap=True, pad=[0, 22, 0, 6]),
                     text("SayNote", "", "p_body", var=True, wrap=True, pad=[0, 0, 0, 12]),
                     hbox("SayButtons", button("BtnSay", "Say it in front of everyone", "paper_danger"),
@@ -432,7 +441,7 @@ def settings_graph():
     for a, _label, _k in SET.ACTIONS:
         rows.append('  (if %s\n    (`TextBlock.SetText` (`self.Val_key_%s`) %s))' % (eq("Key", '"key_%s"' % a), a, T("Words")))
     for t, _ in SETTINGS_TABS:
-        tabs.append('  (if %s\n    (`Widget.SetVisibility` (`self.Tab_%s`) "Visible")\n    (`Widget.SetVisibility` (`self.Tab_%s`) "Collapsed"))' % (eq("Name", '"%s"' % t), t, t))
+        tabs.append('  (if %s\n    (`Widget.SetVisibility` (`self.Tab_%s`) "Visible")\n    (else (`Widget.SetVisibility` (`self.Tab_%s`) "Collapsed")))' % (eq("Name", '"%s"' % t), t, t))
     fill["ROWS"], fill["NOTES"], fill["TABS"] = "\n".join(rows), "\n".join(notes), "\n".join(tabs)
     out = GRAPH_HEAD
     for k, v in fill.items():
@@ -491,7 +500,11 @@ SCREENS = {
     "WBP_MicCheck": {"tree": mic_check(), "zorder": 14, "graph": "wbp_miccheck.dsl",
                      "variables": {"Request": "object:Object", "PollRequest": "object:Object", "bChecking": "Boolean", "bFromGame": "Boolean"}},
     "WBP_Accusation": {"tree": accusation(), "zorder": 20, "graph": "wbp_accusation.dsl",
-                       "variables": {"Accused": "String", "AccusedName": "String", "Request": "object:Object"}},
+                       "variables": {"Accused": "String", "AccusedName": "String", "Request": "object:Object",
+                                     # the picker: the helper's list as it came, where the player is in it, and three places
+                                     "Picks": "String", "PickAt": "Integer", "PickRequest": "object:Object",
+                                     "Laid1": "String", "Laid2": "String", "Laid3": "String",
+                                     "LaidName1": "String", "LaidName2": "String", "LaidName3": "String"}},
 }
 # "Request" holds an HttpRequestProxyObject, which is not a Blueprint type in 5.9: a plain Object variable holds it.
 # 5.9's Python still gives object variables the wrong type, so tools/unreal/ui/apply_graphs.ps1 remakes them.

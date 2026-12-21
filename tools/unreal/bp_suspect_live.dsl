@@ -23,18 +23,19 @@
   (if (and bSuccessful (== (`KismetStringLibrary.Len` Response) 12))
     (set `self.TurnId` Response)
     (`self.Poll`)
+    ; each (elif) is the last form inside the branch before it (the DSL has no flat chain)
     (elif (and bSuccessful (`KismetStringLibrary.EqualEqual_StrStr` Response "lastcall"))
       (set `self.bBusy` false)
-      (`TextBlock.SetText` (`/Game/Nocturne/UI/WBP_Interview.SuspectLine` (`self.ActiveWidget`)) "It is six o'clock. There is only the accusation now."))
-    (elif (and bSuccessful (`KismetStringLibrary.EqualEqual_StrStr` Response "a turn is still running"))
-      (set `self.bBusy` false)
-      (`TextBlock.SetText` (`/Game/Nocturne/UI/WBP_Interview.SuspectLine` (`self.ActiveWidget`)) "(One moment. The last answer is still coming.)"))
-    (elif bSuccessful
-      (set `self.bBusy` false)
-      (`TextBlock.SetText` (`/Game/Nocturne/UI/WBP_Interview.SuspectLine` (`self.ActiveWidget`)) "(That could not be asked. Try again.)"))
-    (else
-      (set `self.bBusy` false)
-      (`TextBlock.SetText` (`/Game/Nocturne/UI/WBP_Interview.SuspectLine` (`self.ActiveWidget`)) "(No answer. The suspects' AI helper is not running on this PC.)"))))
+      (`TextBlock.SetText` (`/Game/Nocturne/UI/WBP_Interview.SuspectLine` (`self.ActiveWidget`)) "It is six o'clock. There is only the accusation now.")
+      (elif (and bSuccessful (`KismetStringLibrary.EqualEqual_StrStr` Response "a turn is still running"))
+        (set `self.bBusy` false)
+        (`TextBlock.SetText` (`/Game/Nocturne/UI/WBP_Interview.SuspectLine` (`self.ActiveWidget`)) "(One moment. The last answer is still coming.)")
+        (elif bSuccessful
+          (set `self.bBusy` false)
+          (`TextBlock.SetText` (`/Game/Nocturne/UI/WBP_Interview.SuspectLine` (`self.ActiveWidget`)) "(That could not be asked. Try again.)")
+          (else
+            (set `self.bBusy` false)
+            (`TextBlock.SetText` (`/Game/Nocturne/UI/WBP_Interview.SuspectLine` (`self.ActiveWidget`)) "(No answer. The suspects' AI helper is not running on this PC.)")))))))
 
 (event `Poll`
   (bind req2 (`HttpRequestProxyObject.CreateHttpRequestProxyObject`

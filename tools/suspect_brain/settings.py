@@ -48,6 +48,13 @@ SPEAKING_LINES = {
     "type": "Click the line under the suspect's words and type. Enter asks.",
 }
 
+# What the player reads when a part of the game's sound is not on this PC. The game plays without either:
+# the suspects' words are always written under them, and a question can always be typed. Nothing here
+# may name a program, a file or a command: these lines are shown on the Settings screen.
+NO_SPEAKING_LINE = "Speaking is not set up on this PC. You can type your questions."
+NO_VOICES_LINE = "The suspects have no spoken voices on this PC. Their words are shown as subtitles."
+SUBTITLES_STAY_LINE = "Subtitles stay on: the suspects have no spoken voices on this PC."
+
 RESOLUTIONS = ["1280x720", "1600x900", "1920x1080", "2560x1440", "3440x1440", "3840x2160"]
 
 # P-3: what each picture preset sets: the same levels tools\\perf.cmd measures (tools/build/perf_rooms.json,
@@ -164,6 +171,13 @@ class Settings:
         # only take the graphics card from the suspects' model.
         self.screen_hz = None
         self.mics = []                      # names of the microphones after Windows' own, told by the ear (tools/suspect_ear)
+        # What this PC can do, told by whoever knows. The suspects' voices: only a helper that has loaded a
+        # voice says yes (tools/suspect_voice); without one the game is read, so subtitles cannot be switched
+        # off. The player's own voice: the ear says no when its recogniser is not here (tools/suspect_ear),
+        # and then questions are typed, whatever was chosen. The chosen values are kept as they are, so
+        # they hold again the day the voice or the recogniser is there.
+        self.voices = False
+        self.speaking = True
         # Small facts kept with the settings that are not rows of the screen: whether the microphone check
         # was done, the chosen microphone's name, the player's usual voice level (for tone, never the sound).
         self.kept = {}
@@ -229,10 +243,34 @@ class Settings:
         w, h = (int(x) for x in res.split("x"))
         return not self.desktop or (w <= self.desktop[0] and h <= self.desktop[1])
 
+    def set_voices(self, there: bool) -> None:
+        """The suspects can be heard on this PC (or cannot)."""
+        with self.lock:
+            self.voices = bool(there)
+
+    def set_speaking(self, there: bool) -> None:
+        """The detective's spoken questions can be made out on this PC (or cannot)."""
+        with self.lock:
+            self.speaking = bool(there)
+
+    def _held(self, key: str) -> str:
+        """The value a row is held at while this PC cannot do otherwise, or "" when the player's choice stands."""
+        if key == "subtitles" and not self.voices:
+            return "on"
+        if key == "talk_mode" and not self.speaking:
+            return "type"
+        return ""
+
+    def in_effect(self, key: str) -> str:
+        """What the game is told for this setting: the player's choice, unless this PC cannot do it."""
+        return self._held(key) or self.values[key]
+
     def _set_line(self, key: str) -> str:
         from .bridge import line
         if key.startswith("key_"):
             return line("set", key, self.values[key], 0, 0)
+        if self._held(key):                 # shown as it is, with neither button: there is nothing to choose
+            return line("set", key, dict(ROWS[key][2])[self._held(key)], 0, 0)
         choices, value = self._choices(key), self.values[key]
         at = choices.index(value) if value in choices else -1
         words = self._words(key)
@@ -249,6 +287,12 @@ class Settings:
         if tab == "controls":
             clash = self._clash()
             return [line("note", "controls", clash or "Every action has its own key.")]
+        if tab == "speaking" and not self.speaking:
+            return [line("note", "speaking", NO_SPEAKING_LINE)]
+        if tab == "sound" and not self.voices:
+            return [line("note", "sound", NO_VOICES_LINE)]
+        if tab == "text" and not self.voices:
+            return [line("note", "text", SUBTITLES_STAY_LINE)]
         if tab == "speaking":
             mode = self.values["talk_mode"]
             words = SPEAKING_LINES.get(mode) or SPEAKING_LINES[(mode, self.values["listening_on"])]
@@ -322,7 +366,7 @@ class Settings:
             out += [line("cmd", c) for c in self._picture_cmds()]
         if keys & {"vol_everything", "vol_voices", "vol_music", "vol_room"}:
             out += [line("vol", g, f"{int(v['vol_' + g]) / 100:.2f}") for g in ("everything", "voices", "music", "room")]
-        out += [line("opt", k, v[k]) for k in OPTS if k in keys]
+        out += [line("opt", k, self.in_effect(k)) for k in OPTS if k in keys]
         out += [line("opt", k, v[k]) for k in sorted(keys) if k.startswith("key_")]
         return out
 
@@ -368,6 +412,9 @@ class Settings:
             changed = self._expire()
             if self.pending and self.pending["key"] != key:
                 changed += self._settle(False)               # one question at a time: the earlier change goes back
+            if self._held(key):                              # nothing to choose on this PC: the choice kept is left alone
+                out = self._answer(changed or [key])
+                return self._closed(out) if was_asking and not self.pending else out
             choices = self._choices(key)
             value = self.values[key]
             at = choices.index(value) if value in choices else (-1 if direction > 0 else len(choices))
@@ -405,6 +452,8 @@ class Settings:
                 return line("error", "No such setting.")
             if value not in self._choices(key):
                 return line("error", "No such choice.")
+            if self._held(key):             # as in step(): nothing to choose on this PC, and the kept choice stays
+                return self._answer([key])
             self.values[key] = value
             if key == "mic":
                 self.kept["mic_name"] = "" if value == "default" else self.mics[int(value) - 1]

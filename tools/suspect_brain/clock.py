@@ -192,9 +192,11 @@ def hour_captions() -> list[dict] | None:
 
 
 def reading(state) -> tuple:
-    """The clock line's fields."""
-    crickets, birds, sky = air(state.clock)
-    return ("clock", f"{clamp(state.clock):.0f}", hhmm(state.clock), phase(state), state.room, crickets, birds, sky)
+    """The clock line's fields. Once the case is closed it is the hour of the launch, 06:10, whenever the
+    accusation was made: the endings are played at dawn, with the crickets gone and the birds up (D56)."""
+    now = NIGHT if state.case_closed else state.clock
+    crickets, birds, sky = air(now)
+    return ("clock", f"{clamp(now):.0f}", hhmm(now), phase(state), state.room, crickets, birds, sky)
 
 
 def due(state, walking: bool = True) -> list[tuple]:

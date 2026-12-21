@@ -137,8 +137,16 @@ def default_store():
     return WindowsCredentialStore() if sys.platform == "win32" else FileStore()
 
 
+SETTINGS_DIR_ENV = "NOCTURNE_SETTINGS_DIR"
+
+
 def settings_dir() -> Path:
-    """Non-secret settings (which service, which model) live here."""
+    """Non-secret settings (which service, which model) live here. NOCTURNE_SETTINGS_DIR names another
+    folder: the automated tests' helper (`server --test`) points it at a temporary one, so a test run
+    can never change the player's own settings, hints, achievements or save."""
+    elsewhere = os.environ.get(SETTINGS_DIR_ENV, "").strip()
+    if elsewhere:
+        return Path(elsewhere)
     if sys.platform == "win32":
         return Path(os.environ.get("APPDATA", Path.home() / "AppData" / "Roaming")) / "Nocturne"
     return Path.home() / ".config" / "nocturne"

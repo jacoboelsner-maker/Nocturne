@@ -160,8 +160,10 @@ for tag_name, thing in named(NIGHT['shown']).items() if RIGHT_LEVEL else []:
         if label.startswith(thing['label_prefix']):
             for a in actors:
                 tag(a, tag_name); n += 1
-    if not n:
-        out['problems'].append('nothing labelled %s* (build_vista.py makes them): %s has nothing to hide' % (thing['label_prefix'], tag_name))
+    if not n and not thing.get('optional'):
+        out['problems'].append('nothing labelled %s* (%s makes them): %s has nothing to hide' % (thing['label_prefix'], thing.get('made_by', 'build_vista.py'), tag_name))
+    elif not n:
+        out.setdefault('notes', []).append('nothing labelled %s* yet (%s makes them)' % (thing['label_prefix'], thing.get('made_by', '?')))
 
 # ---------- sound: the beds that are there, and an emitter for each now-and-then sound ----------
 for tag_name, bed in named(NIGHT['beds']).items() if RIGHT_LEVEL else []:

@@ -10,7 +10,9 @@ from unittest.mock import MagicMock
 
 
 import runpy
-SHAPES = runpy.run_path(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'tools', 'unreal', 'prop_shapes.py'))
+_UNREAL = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'tools', 'unreal')
+SHAPES = runpy.run_path(os.path.join(_UNREAL, 'prop_shapes.py'))
+BEAUTY = runpy.run_path(os.path.join(_UNREAL, 'beauty_shapes.py'))          # the art-direction pass's shapes (beauty_pass.py)
 
 
 class Vector(object):
@@ -414,7 +416,7 @@ def make(world):
     u.get_editor_subsystem = lambda c: subs[c]
     for k in ('PointLight', 'DirectionalLight', 'SkyLight', 'SkyAtmosphere', 'ExponentialHeightFog', 'PostProcessVolume',
               'PlayerStart', 'NavMeshBoundsVolume', 'TargetPoint', 'SpotLight', 'RectLight', 'StaticMeshActor', 'CineCameraActor',
-              'AmbientSound', 'LevelSequence', 'MovieSceneCameraCutTrack', 'MovieScene3DTransformTrack', 'MovieSceneFloatTrack',
+              'AmbientSound', 'DecalActor', 'DecalComponent', 'LevelSequence', 'MovieSceneCameraCutTrack', 'MovieScene3DTransformTrack', 'MovieSceneFloatTrack',
               'MovieSceneFadeTrack', 'MovieSceneVisibilityTrack'):
         setattr(u, k, type(k, (), {'_kind': k}))
 
@@ -424,6 +426,7 @@ def make(world):
         if path.endswith('NS_Candle_Flame_01'):
             return FakeMesh(path, (2, 2, 5))
         b = SHAPES['bounds'](path.split('/')[-1]) if path.startswith('/Game/Nocturne/Props/') else None
+        b = b or (BEAUTY['beauty_bounds'](path.split('/')[-1]) if path.startswith('/Game/Nocturne/Props/') else None)
         if b:
             lo, hi = b
             m = FakeMesh(path, tuple((hi[i] - lo[i]) / 2.0 for i in range(3)), tuple((hi[i] + lo[i]) / 2.0 for i in range(3)))
@@ -453,7 +456,7 @@ def make(world):
             return d
 
         @staticmethod
-        def save_asset(p):
+        def save_asset(p, only_if_is_dirty=True):
             if p.startswith('/Game/Nocturne/Props/'):          # create_prop_meshes.py: the mesh it made now exists
                 world.created.add(p)
 

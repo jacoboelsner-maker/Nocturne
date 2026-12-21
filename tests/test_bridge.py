@@ -102,9 +102,38 @@ class ServerHardening(unittest.TestCase):
         except urllib.error.HTTPError as e:
             return e.code, e.read().decode()
 
+    def test_the_test_doors_never_open_in_a_released_folder(self):
+        """/give hands the player any clue and --stub starts a night holding some. Both are for tests.
+        Where the bundle's RELEASED file is, neither works, whatever switched them on."""
+        import json
+        from unittest import mock
+        server = self.server
+        give = json.dumps({"game": "r1", "items": ["C05", "T1"]}).encode()
+        self.assertEqual(self.call("/give", give)[0], 404)                  # off unless asked for
+        with mock.patch.object(server, "TEST_ROUTES", True), mock.patch.object(server, "STUBS", ["C12"]):
+            self.assertEqual(self.call("/give", give)[0], 200)              # the automated tests' door
+            self.assertTrue(server.game("r1").state.has("C05"))
+            self.assertTrue(server.game("r2").state.has("C12"))
+            with mock.patch.object(server, "RELEASED", True):
+                self.assertFalse(server.test_doors())
+                self.assertEqual(server.stub_items(), [])
+                give = json.dumps({"game": "r3", "items": ["C05", "T1"]}).encode()
+                self.assertEqual(self.call("/give", give)[0], 404)
+                self.assertFalse(server.game("r3").state.has("C05"))
+                self.assertFalse(server.game("r3").state.has("C12"))
+
     def test_silence_at_six_through_both_doors(self):
         """D40: the game's plain-text door wants POST; the answer carries no pillar."""
+        from tools.suspect_brain import clock
         self.assertEqual(self.call("/bp/silence?game=s1")[0], 405)
+        # D56: before six it ends nothing, through either door
+        early = self.call("/bp/silence?game=s1", body=b"")[1].split(bridge.FIELD)
+        self.assertEqual(early, ["refused", self.server.NOT_SIX])
+        early = json.loads(self.call("/silence", body=json.dumps({"game": "s2"}).encode(), headers={"Content-Type": "application/json"})[1])
+        self.assertEqual(early, {"ok": False, "why": self.server.NOT_SIX})
+        for name in ("s1", "s2"):
+            self.assertFalse(self.server.GAMES[name].state.case_closed)
+            self.server.GAMES[name].state.clock = float(clock.LAST_CALL)
         status, text = self.call("/bp/silence?game=s1", body=b"")
         self.assertEqual((status, text.split(bridge.FIELD)[:2]), (200, ["verdict", "silence"]))
         self.assertEqual(self.call("/bp/silence?game=s1", body=b"")[1].split(bridge.FIELD)[0], "refused")

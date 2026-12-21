@@ -49,6 +49,9 @@ def level(installed="all", audio=True):
         for s in air._named(data()["spots"]).values():
             for sound in s["sounds"]:
                 w.created.add("/Game/Nocturne/Audio/%s/%s" % (s["folder"], sound))
+        a = u.get_editor_subsystem(u.EditorActorSubsystem).spawn_actor_from_class(u.StaticMeshActor, fu.Vector(0, 0, -200))
+        a.set_actor_label("Stars")                  # the star dome of tools/unreal/beauty_pass.py
+        a.set_folder_path("Beauty/Sky")
     return w
 
 
@@ -121,7 +124,7 @@ class TheData(unittest.TestCase):
         self.assertEqual((moon.rot.pitch, moon.rot.yaw, moon.light_component.intensity), (b["moon"]["pitch"], b["moon"]["yaw"], b["moon"]["lux"]))
         self.assertEqual(by["HeightFog"].component.props["fog_density"], b["fog_density"])
         listed = {**air._named(data()["steady"]), **air._named(data()["candles"]["lights"])}
-        in_level = {a.label: a for a in w.actors if a.kind == "PointLight"}
+        in_level = {a.label: a for a in w.actors if a.kind in ("PointLight", "SpotLight")}     # a shaded lamp's key is a spot (D52)
         self.assertEqual(set(in_level), set(listed), "a light was added or removed: list it in data/night/atmosphere.json")
         for label, light in listed.items():
             self.assertEqual(bool(in_level[label].point_light_component.props.get("cast_shadows")), light["shadows"], label)
@@ -402,6 +405,7 @@ class TheHours(unittest.TestCase):
                     self.assertEqual(row, launch[key])
             if verdict_at == "04:00":
                 self.assertEqual(got[("show", "NIGHT_SHOW_LAMPARE")][2], 0)     # no fishing lamps in the dawn shots
+                self.assertEqual(got[("show", "NIGHT_SHOW_STARS")][2], 0)       # and no stars in a dawn sky
             self.assertEqual(mem.due(s), [])                            # once, then the dawn has the light
             self.assertEqual(mem.due(s, walking=True), [])
 
@@ -659,6 +663,13 @@ class TheEditorScript(unittest.TestCase):
         for a in have["NIGHT_SHOW_LAMPARE"]:
             self.assertTrue(a.label.startswith("Lampara_"))
         self.assertEqual(len(have["NIGHT_SHOW_LAMPARE"]), 18)
+        self.assertEqual([a.label for a in have["NIGHT_SHOW_STARS"]], ["Stars"])
+
+    def test_the_stars_are_out_all_night_and_gone_before_the_grey_and_a_level_without_them_is_no_problem(self):
+        self.assertTrue(air.at("stars", 0) >= 0.5 and air.at("stars", T("05:15")) >= 0.5)
+        self.assertFalse(air.at("stars", T("05:30")) >= 0.5)
+        report = place(level(audio=False))
+        self.assertFalse([p for p in report["problems"] if "Stars" in p], "the star dome is optional: the pass may not have run")
 
     def test_what_the_hour_moves_is_made_movable_and_nothing_else(self):
         w = level()

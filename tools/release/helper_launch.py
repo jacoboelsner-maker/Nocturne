@@ -102,6 +102,7 @@ def start_helper(provider: str, port: int):
         from tools.suspect_brain import server
         from tools.suspect_brain.providers import make
         server.PROVIDER = make(provider)
+        server.TEST_ROUTES, server.STUBS = False, []       # a released game hands out no clues (see Handler below)
         server.start_saving()                      # the night is kept as the player goes (tools/suspect_brain/saves.py)
         server.warm_up()        # the free AI on this PC takes minutes to load the first time: start now
     except Exception as e:
@@ -109,7 +110,8 @@ def start_helper(provider: str, port: int):
 
     class Handler(server.Handler):
         # /give hands the player any clue. It exists for tests and never answers in a released game,
-        # whatever the helper's own switches say.
+        # whatever the helper's own switches say. The helper refuses it too, wherever the bundle's
+        # RELEASED file is (server.RELEASED); this is the second lock on the same door.
         def do_POST(self):
             if self.path.split("?", 1)[0].rstrip("/") == "/give":
                 return self._json({"error": "not found"}, 404)

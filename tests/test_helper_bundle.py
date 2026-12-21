@@ -172,6 +172,38 @@ class BundleTest(unittest.TestCase):
         self.assertNotIn("--test", launch)
         self.assertNotIn("server.main", launch)         # main() is where the helper reads its own switches
 
+    def test_the_bundle_says_it_is_the_released_game(self):
+        # The helper reads this file and keeps its test doors shut wherever it is (server.RELEASED).
+        self.build()
+        from tools.suspect_brain import server
+        self.assertEqual(bh.RELEASED_MARK, server.RELEASED_MARK)
+        self.assertTrue((self.out / "Helper/app" / bh.RELEASED_MARK).is_file())
+        self.assertFalse((bh.REPO / bh.RELEASED_MARK).exists(), "the repository itself is never the released game")
+        self.assertFalse(server.RELEASED)
+
+    def test_nothing_marked_as_not_for_players_ships(self):
+        # The frame record was on by default in the launcher while a stutter was measured, under a line
+        # that said to take it out before release. Such a line now stops the bundle.
+        self.build()
+        self.assertEqual(bh.not_for_players(self.out / "Helper/app"), [])
+        marked = self.root / "marked"
+        (marked / "tools").mkdir(parents=True)
+        (marked / "launch.py").write_text("import os\n# " + bh.NOT_FOR_PLAYERS.lower() + ": measuring\nos.environ['X'] = '1'\n")
+        (marked / "tools/fine.py").write_text("x = 1\n")
+        self.assertEqual(bh.not_for_players(marked), ["launch.py:2"])
+        from unittest import mock
+        with mock.patch.object(bh, "not_for_players", return_value=["launch.py:2"]):
+            with self.assertRaises(bh.BundleError) as e:
+                self.build()
+        self.assertIn("launch.py:2", str(e.exception))
+
+    def test_the_launcher_does_not_switch_the_frame_record_on(self):
+        # frames.py stays a tool somebody asks for (NOCTURNE_FRAME_LOG=1); the launcher never sets it for a player.
+        launch = Path(bh.__file__).with_name("helper_launch.py").read_text(encoding="utf-8")
+        self.assertNotIn("NOCTURNE_FRAME_LOG", launch)
+        self.assertNotIn("frame_log", launch.lower())
+        self.assertNotIn(bh.NOT_FOR_PLAYERS, launch.upper())
+
     def test_the_launcher_copy_is_the_tested_one(self):
         self.build()
         self.assertEqual((self.out / "Helper/app/launch.py").read_bytes(),
@@ -363,6 +395,62 @@ class LauncherTest(unittest.TestCase):
         self.assertIn("closing the helper", log)
         self.assertNotIn("MARKER", log)
         self.assertNotIn("MARKER", r.stdout + r.stderr)
+
+    def test_an_ordinary_play_records_no_frames(self):
+        probe = self.root / "probe_frames.py"
+        probe.write_text(textwrap.dedent('''
+            import http.client, json, os, sys
+            port = next(a.split("=", 1)[1] for a in sys.argv if a.startswith("-NocturneHelperPort="))
+            c = http.client.HTTPConnection("127.0.0.1", int(port), timeout=20)
+            c.request("POST", "/bp/frames?n=60&s=1&worst=20&slow=0")
+            r = c.getresponse()
+            json.dump({"args": [], "port": port, "env": os.environ.get("NOCTURNE_FRAME_LOG"), "frames": r.read().decode()}, open(sys.argv[1], "w"))
+        '''))
+        game, type(self).game = self.game, probe
+        try:
+            r, res, log = self.run_launcher("--provider", "mock", "--port", "0")
+        finally:
+            type(self).game = game
+        self.assertIsNone(res["env"], "the launcher must not switch the frame record on")
+        self.assertEqual(res["frames"], "frames<t>off")
+        self.assertFalse(list((self.root / "appdata").rglob("frames*.csv")), "an ordinary play must write no frame record")
+
+    def test_the_released_helper_started_by_hand_keeps_its_test_doors_shut(self):
+        """Not through the launcher: the bundled helper's own program, with the switches that open the
+        test doors. In the released folder they do nothing."""
+        app = self.launch.parent
+        with socket.socket() as s:
+            s.bind(("127.0.0.1", 0))
+            port = s.getsockname()[1]
+        env = {k: v for k, v in os.environ.items() if not k.startswith("PYTHON")}
+        env["APPDATA"] = env["LOCALAPPDATA"] = str(self.root / "appdata")
+        env["HOME"] = env["USERPROFILE"] = str(self.root / "home")
+        p = subprocess.Popen([sys.executable, "-m", "tools.suspect_brain.server", "--provider", "mock", "--port", str(port),
+                              "--test", "--stub", "T1,C05", "--no-save"], cwd=str(app), env=env,
+                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        try:
+            def call(method, path, body=None):
+                c = http.client.HTTPConnection("127.0.0.1", port, timeout=20)
+                c.request(method, path, json.dumps(body).encode() if body is not None else None)
+                r = c.getresponse()
+                return r.status, r.read().decode("utf-8")
+            for _ in range(150):
+                try:
+                    socket.create_connection(("127.0.0.1", port), timeout=1).close()
+                    break
+                except OSError:
+                    self.assertIsNone(p.poll(), "the helper stopped")
+                    import time
+                    time.sleep(0.2)
+            self.assertEqual(call("POST", "/give", {"game": "g", "items": ["C05", "T1"]})[0], 404)
+            status, text = call("GET", "/state?game=g")
+            self.assertEqual(status, 200)
+            held = json.loads(text).get("notebook") or {}
+            self.assertFalse({"T1", "C05"} & set(held if isinstance(held, dict) else [e.get("id") for e in held]), text[:300])
+        finally:
+            p.terminate()
+            out = p.communicate(timeout=20)[0]
+        self.assertIn("--test and --stub do nothing here", out)
 
     def test_a_mistyped_switch_is_written_down_not_swallowed(self):
         r, res, log = self.run_launcher("--port", "not-a-number")
