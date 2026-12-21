@@ -366,12 +366,12 @@ BODY_TRIM = {'Enzo': {'side': 0.08, 'line': [(4.0, 10.5), (24.0, 14.0)]}}
 # drop: the trunk also falls from the chest and shoulder blades instead of coming in at the waist, coming
 # in by that many cm per cm of fall (a jacket: boxy; a shirt has none).
 # band: the piece is only a band along the edge of the jacket's V (a shawl lapel, faced in satin).
-JACKET_V = {'button': 13.0, 'angle': 40.0}
+JACKET_V = {'button': 13.0, 'angle': 40.0, 'under': 0.6, 'edge': 0.6}   # under, edge: see cut_top and painted
 MEN_OUTFIT = [
     {'name': 'Shirt', 'kind': 'top', 'cloth': 'ShirtWhite', 'off': 0.4, 'hem': -4.0, 'sleeve': 0.97,
      'collar': {'radius': 6.6, 'height': 3.0, 'drop': 4.0}},
     {'name': 'Tie', 'kind': 'top', 'cloth': 'Black', 'off': 1.3, 'hem': -4.0, 'sleeve': None, 'strip': {'half': 2.4, 'low': 5.0},
-     'collar': {'radius': 6.9, 'height': 0.0, 'drop': 4.0, 'swell': 1.0}},
+     'collar': {'radius': 6.9, 'height': 0.0, 'drop': 4.0, 'swell': 1.9}},
     {'name': 'Trousers', 'kind': 'legs', 'cloth': 'Black', 'off': 1.2, 'rise': 9.0, 'ankle': -3.0, 'flare': 1.2},
     {'name': 'Jacket', 'kind': 'top', 'cloth': 'JacketWhite', 'off': 2.6, 'hem': -7.0, 'sleeve': 0.92, 'flare': 0.5, 'drop': 0.12, 'smooth': 12,
      'board': {'below': 14.0, 'strip': 3.0, 'slope': 0.9, 'from': 4.0},   # the front falls flat from the chest line (a canvas front)
