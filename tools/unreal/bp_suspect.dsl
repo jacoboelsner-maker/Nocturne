@@ -8,6 +8,10 @@
   (if (not (`self.bInInterview`))
     (set `self.bInInterview` true)
     (set `self.InterviewPC` PC)
+    (`self.FaceDetective`)
+    ; A close-up of someone standing still does not need more than 60 pictures a second, and the suspects' AI on this
+    ; PC shares the graphics card: what the game leaves free, the answer gets. EndInterview puts the player's own limit back.
+    (`KismetSystemLibrary.ExecuteConsoleCommand` "t.MaxFPS 60")
     (`PlayerController.SetViewTargetWithBlend` PC self 0.4 "VTBlend_Cubic" 2.0 false)
     (`Actor.DisableInput` (`Controller.K2_GetPawn` PC) PC)
     (`Actor.SetActorHiddenInGame` (`Controller.K2_GetPawn` PC) true)   ; the detective's own body must not stand in the close-up
@@ -33,6 +37,8 @@
   (if (`self.bInInterview`)
     (`self.StopListening`)
     (set `self.bInInterview` false)
+    (`self.FaceAway`)
+    (`/Game/Nocturne/Blueprints/BP_Detective.ApplySavedSettings` (cast `/Game/Nocturne/Blueprints/BP_Detective` (`Controller.K2_GetPawn` (`self.InterviewPC`))))
     (`PlayerController.SetViewTargetWithBlend` (`self.InterviewPC`) (`Controller.K2_GetPawn` (`self.InterviewPC`)) 0.4 "VTBlend_Cubic" 2.0 false)
     (`Widget.RemoveFromParent` (`self.ActiveWidget`))
     (`WidgetBlueprintLibrary.SetInputMode_GameOnly` (`self.InterviewPC`) false)

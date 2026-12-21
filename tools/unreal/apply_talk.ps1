@@ -13,7 +13,7 @@ $ref = @{ refPath = ($SUS + '.BP_Suspect') }
 if(-not $GraphsOnly){
   Tool $B 'RemoveVariable' @{ blueprint=$ref; variableName='bTalking' } | Out-Null
   ('BP_Suspect.bTalking: ' + (Tool $B 'AddVariable' @{ blueprint=$ref; variableName='bTalking'; typeName='Boolean' })) }
-foreach($o in @('bp_suspect_talk','bp_suspect_live')){
+foreach($o in @('bp_suspect_talk','bp_suspect','bp_suspect_live')){
   $dsl = [IO.File]::ReadAllText((Join-Path $PSScriptRoot ($o + '.dsl'))) -replace "`r",""
   $r = Tool 'BlueprintToolsets.BlueprintDslToolset' 'Write' @{ assetPath=$SUS; scope=''; dsl=$dsl }
   $c = Tool $B 'CompileBlueprint' @{ blueprint=$ref }

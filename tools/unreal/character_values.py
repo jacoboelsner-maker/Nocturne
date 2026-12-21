@@ -325,7 +325,7 @@ BUILT_PATH = CHAR_PATH + '/Built'
 # are set on the material instances the build writes, and again after every build. A hair number is found
 # by how its name ends, or by its whole name, never by a word inside it: "MelaninVariation" and "WhiteMelinin" are other
 # things and are left alone. Values are (melanin, redness, white).
-BUILT_HAIR = {'Lucia': (0.88, 0.22, 0.0), 'Nico': (0.98, 0.08, 0.0), 'Enzo': (0.12, 0.0, 1.0)}
+BUILT_HAIR = {'Lucia': (0.88, 0.22, 0.0), 'Nico': (0.98, 0.08, 0.0), 'Enzo': (0.5, 0.0, 0.3)}   # Enzo: steel grey; pure white (0.12, 0, 1) burned out under the sconce
 BUILT_HAIR_ENDS = {'melanin': 0, 'redness': 1}                 # the name ends with the word
 BUILT_HAIR_WHITE = ('whiteamount', 'white', 'saltandpepper')   # the whole name, lower case
 BUILT_HAIR_NOT = ('variation', 'whitemel', 'eyelash')

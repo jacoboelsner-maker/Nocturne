@@ -5,6 +5,7 @@
 #   AS_Talk       12 s loop of speech-like movement: syllables in phrases, lips meeting between words,
 #                 rounder and wider shapes mixed in, short breaths between phrases. It is timed to the
 #                 answer being shown, not to its sounds: docs/VOICE_PIPELINE.md step 10 replaces it.
+#   AS_Listen     11 s loop for a suspect who is being interviewed and not speaking: blinks, a little brow.
 #   AS_TalkTest   jaw held open, to prove in a picture that the curve names reach the face.
 # BP_Suspect plays AS_Talk on the Face of the figure tagged with the suspect's name (bp_suspect_talk.dsl).
 SKEL = '/Game/Nocturne/Characters/Built/Common/Face/Face_Archetype_Skeleton'
@@ -17,6 +18,7 @@ WIDE = [P + 'mouthStretchL', P + 'mouthStretchR']
 SHUT = [P + 'mouthLipsTogetherUL', P + 'mouthLipsTogetherUR', P + 'mouthLipsTogetherDL', P + 'mouthLipsTogetherDR']
 LIFT = [P + 'mouthUpperLipRaiseL', P + 'mouthUpperLipRaiseR']
 BROW = [P + 'browRaiseInL', P + 'browRaiseInR']
+BLINK = [P + 'eyeBlinkL', P + 'eyeBlinkR']
 lib = unreal.AnimationLibrary
 tools = unreal.AssetToolsHelpers.get_asset_tools()
 skel = unreal.load_asset(SKEL)
@@ -87,8 +89,26 @@ def make(name, seconds, tracks):
     return {'asset': path, 'seconds': round(seq.get_play_length(), 2), 'curves': len(made)}
 
 
+def blink_track(seconds, at):
+    # a blink is quick down and a little slower up: about a fifth of a second in all
+    n = int(seconds * FPS)
+    v = [0.0] * (n + 1)
+    for t in at:
+        f = int(t * FPS)
+        for k, x in enumerate((0.5, 1.0, 1.0, 0.7, 0.35, 0.1)):
+            if f + k <= n:
+                v[f + k] = x
+    return v
+
+
+def listen_brow(seconds):
+    n = int(seconds * FPS)
+    return [0.06 + 0.05 * math.sin(2 * math.pi * f / n) for f in range(n + 1)]
+
+
 tr = talk_tracks(12.0)
-out = {'talk': make('AS_Talk', 12.0, [(JAW, tr['jaw']), (ROUND, tr['round']), (WIDE, tr['wide']), (SHUT, tr['shut']), (LIFT, tr['lift']), (BROW, tr['brow'])]),
+out = {'talk': make('AS_Talk', 12.0, [(JAW, tr['jaw']), (ROUND, tr['round']), (WIDE, tr['wide']), (SHUT, tr['shut']), (LIFT, tr['lift']), (BROW, tr['brow']), (BLINK, blink_track(12.0, (0.9, 4.1, 7.6, 7.95, 10.8)))]),
+       'listen': make('AS_Listen', 11.0, [(BLINK, blink_track(11.0, (1.4, 4.9, 5.25, 8.7))), (BROW, listen_brow(11.0))]),
        'test': make('AS_TalkTest', 1.0, [(JAW, [0.9] * 31)]),
        'peak_jaw': round(max(tr['jaw']), 2)}
 str(out)

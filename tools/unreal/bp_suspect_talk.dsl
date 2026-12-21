@@ -17,9 +17,39 @@
   (if (not (`self.bBusy`))
     (`self.TalkStop`)))
 
+; When the answer is over the face goes back to listening (in an interview) or to its own blueprint (the player has left).
 (event `TalkStop`
   (set `self.bTalking` false)
   (for fig2 (`GameplayStatics.GetAllActorsWithTag` :`Tag` (`KismetStringLibrary.Conv_StringToName` (`self.SuspectId`)))
     (for comp2 (`Actor.K2_GetComponentsByClass` :`self` fig2 :`ComponentClass` "/Script/Engine.SkeletalMeshComponent")
       (if (`KismetStringLibrary.EqualEqual_StrStr` (`KismetSystemLibrary.GetObjectName` comp2) "Face")
-        (`SkeletalMeshComponent.SetAnimationMode` :`self` (cast `/Script/Engine.SkeletalMeshComponent` comp2) :`InAnimationMode` "AnimationBlueprint")))))
+        (if (`self.bInInterview`)
+          (`SkeletalMeshComponent.PlayAnimation` :`self` (cast `/Script/Engine.SkeletalMeshComponent` comp2) :`NewAnimToPlay` "/Game/Nocturne/Characters/Talk/AS_Listen.AS_Listen" :`bLooping` true)
+          (else
+            (`SkeletalMeshComponent.SetAnimationMode` :`self` (cast `/Script/Engine.SkeletalMeshComponent` comp2) :`InAnimationMode` "AnimationBlueprint")))))))
+
+; In an interview the suspect looks at the detective: the standing idle turns the head well away for seconds
+; at a time, so the body is held at the idle's first pose (head forward) and the face blinks and listens.
+; Called by BeginInterview (bp_suspect.dsl), after bInInterview is set.
+(event `FaceDetective`
+  (for fig3 (`GameplayStatics.GetAllActorsWithTag` :`Tag` (`KismetStringLibrary.Conv_StringToName` (`self.SuspectId`)))
+    (for comp3 (`Actor.K2_GetComponentsByClass` :`self` fig3 :`ComponentClass` "/Script/Engine.SkeletalMeshComponent")
+      (if (`KismetStringLibrary.EqualEqual_StrStr` (`KismetSystemLibrary.GetObjectName` comp3) "Face")
+        (`SkeletalMeshComponent.PlayAnimation` :`self` (cast `/Script/Engine.SkeletalMeshComponent` comp3) :`NewAnimToPlay` "/Game/Nocturne/Characters/Talk/AS_Listen.AS_Listen" :`bLooping` true)
+        (else
+          ; the Body, and each piece of clothing: the clothes carry the name too and play the same idle on their own
+          ; (tailor_characters.py), so all are held at the same pose or the skin shows through the cloth
+          (`SkeletalMeshComponent.SetPosition` :`self` (cast `/Script/Engine.SkeletalMeshComponent` comp3) :`InPos` 0.0 :`bFireNotifies` false)
+          (`SkeletalMeshComponent.SetPlayRate` :`self` (cast `/Script/Engine.SkeletalMeshComponent` comp3) :`Rate` 0.0))))))
+
+; Called by EndInterview, after bInInterview is cleared: body and clothes go back to the idle together, the face
+; to its blueprint unless an answer is still being shown (TalkStop then sends it back).
+(event `FaceAway`
+  (for fig4 (`GameplayStatics.GetAllActorsWithTag` :`Tag` (`KismetStringLibrary.Conv_StringToName` (`self.SuspectId`)))
+    (for comp4 (`Actor.K2_GetComponentsByClass` :`self` fig4 :`ComponentClass` "/Script/Engine.SkeletalMeshComponent")
+      (if (`KismetStringLibrary.EqualEqual_StrStr` (`KismetSystemLibrary.GetObjectName` comp4) "Face")
+        (if (not (`self.bTalking`))
+          (`SkeletalMeshComponent.SetAnimationMode` :`self` (cast `/Script/Engine.SkeletalMeshComponent` comp4) :`InAnimationMode` "AnimationBlueprint"))
+        (else
+          (`SkeletalMeshComponent.SetPosition` :`self` (cast `/Script/Engine.SkeletalMeshComponent` comp4) :`InPos` 0.0 :`bFireNotifies` false)
+          (`SkeletalMeshComponent.SetPlayRate` :`self` (cast `/Script/Engine.SkeletalMeshComponent` comp4) :`Rate` 1.0))))))
