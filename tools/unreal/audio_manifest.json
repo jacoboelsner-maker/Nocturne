@@ -182,25 +182,11 @@
    "loop": true,
    "attenuation": "Att_Sea",
    "use": "Sea below the cliff; layer under the procedural sea already on the terrace",
-   "sources": [
-    {
-     "site": "Freesound",
-     "title": "Sea medium - a few waves on rocks",
-     "author": "lazymonk",
-     "licence": "CC0 1.0",
-     "page": "https://freesound.org/people/lazymonk/sounds/214317/",
-     "download": "https://cdn.freesound.org/previews/214/214317_1175748-lq.mp3",
-     "note": "Mediterranean, southern France. 11 min; wind noise near the end. Livelier than calm: low-pass and keep it low."
-    },
-    {
-     "site": "Freesound",
-     "title": "120803_Brela_AT_Wharf_1_F_4824.wav",
-     "author": "blaukreuz",
-     "licence": "CC0 1.0",
-     "page": "https://freesound.org/people/blaukreuz/sounds/162696/",
-     "download": "https://cdn.freesound.org/previews/162/162696_623488-lq.mp3",
-     "note": "Adriatic, surf lapping on rocks, 53 s, close."
-    }
+   "local": "art/audio/original/AMB_Sea_Rocks.flac",
+   "made": "tools/audio/render_nature.py",
+   "place": [
+    "bal_walk_s",
+    "bal"
    ]
   },
   {
@@ -212,35 +198,8 @@
    "loop": true,
    "attenuation": null,
    "use": "Night crickets, 2D bed inside the terrace volume",
-   "sources": [
-    {
-     "site": "Freesound",
-     "title": "Crickets At Night - Clean sound",
-     "author": "Defelozedd94",
-     "licence": "CC0 1.0",
-     "page": "https://freesound.org/people/Defelozedd94/sounds/522298/",
-     "download": "https://cdn.freesound.org/previews/522/522298_9084007-lq.mp3",
-     "note": "Summer garden, noise-reduced: listen for artefacts."
-    },
-    {
-     "site": "Freesound",
-     "title": "Crickets",
-     "author": "nsmusic",
-     "licence": "CC BY 4.0",
-     "page": "https://freesound.org/people/nsmusic/sounds/397363/",
-     "download": "https://cdn.freesound.org/previews/397/397363_252156-lq.mp3",
-     "note": "Dune at night, Olhao, Portugal. 60 s."
-    },
-    {
-     "site": "Freesound",
-     "title": "AMBIENCE NIGHT FIELD CRICKET 01.wav",
-     "author": "sengjinn",
-     "licence": "CC0 1.0",
-     "page": "https://freesound.org/people/sengjinn/sounds/175020/",
-     "download": "https://cdn.freesound.org/previews/175/175020_2979997-lq.mp3",
-     "note": "May sound tropical."
-    }
-   ]
+   "local": "art/audio/original/AMB_Crickets_Bed.flac",
+   "made": "tools/audio/render_nature.py"
   },
   {
    "name": "AMB_Cricket_Solo",
@@ -251,21 +210,12 @@
    "loop": true,
    "attenuation": "Att_Planting",
    "use": "One near cricket in the terrace planting, two emitters",
-   "sources": [
-    {
-     "site": "Freesound",
-     "title": "Cricket sound",
-     "author": "bolkmar",
-     "licence": "CC0 1.0",
-     "page": "https://freesound.org/people/bolkmar/sounds/401952/",
-     "download": "https://cdn.freesound.org/previews/401/401952_2927958-lq.mp3",
-     "note": "A single cricket at night, 91 s."
-    }
-   ],
    "place": [
     "pot",
     "planter"
-   ]
+   ],
+   "local": "art/audio/original/AMB_Cricket_Solo.flac",
+   "made": "tools/audio/render_nature.py"
   },
   {
    "name": "AMB_Cicada_Lamp",
@@ -276,26 +226,8 @@
    "loop": false,
    "attenuation": "Att_Spot_Small",
    "use": "One rasp now and then near the terrace lamp, random every 3 to 8 minutes",
-   "sources": [
-    {
-     "site": "Freesound",
-     "title": "cicades_134_BPM.wav",
-     "author": "jult",
-     "licence": "CC BY 4.0",
-     "page": "https://freesound.org/people/jult/sounds/39841/",
-     "download": "https://cdn.freesound.org/previews/39/39841_410168-lq.mp3",
-     "note": "Gard, southern France, July 1990. A 4 s loop: use single rasps."
-    },
-    {
-     "site": "Freesound",
-     "title": "Cicada_2",
-     "author": "Adrian_Gomar",
-     "licence": "CC BY 3.0",
-     "page": "https://freesound.org/people/Adrian_Gomar/sounds/197291/",
-     "download": "https://cdn.freesound.org/previews/197/197291_970024-lq.mp3",
-     "note": "Isolated, but a Japanese species."
-    }
-   ]
+   "local": "art/audio/original/AMB_Cicada_Lamp.flac",
+   "made": "tools/audio/render_nature.py"
   },
   {
    "name": "AMB_Leaves_Breeze",
@@ -306,17 +238,8 @@
    "loop": true,
    "attenuation": "Att_Trees",
    "use": "Optional layer under the procedural wind already in the lemon trees",
-   "sources": [
-    {
-     "site": "Freesound",
-     "title": "Wind Rustling Trees.mp3",
-     "author": "FunWithSound",
-     "licence": "CC BY 4.0",
-     "page": "https://freesound.org/people/FunWithSound/sounds/381381/",
-     "download": "https://cdn.freesound.org/previews/381/381381_6456158-lq.mp3",
-     "note": "Pines, medium breeze, some mic blowing. Weak fit: use only if the procedural wind is not enough."
-    }
-   ]
+   "local": "art/audio/original/AMB_Leaves_Breeze.flac",
+   "made": "tools/audio/render_nature.py"
   },
   {
    "name": "AMB_Parlor_RoomTone",
@@ -327,17 +250,8 @@
    "loop": true,
    "attenuation": null,
    "use": "Parlor room tone, 2D inside the parlor volume; also under voices",
-   "sources": [
-    {
-     "site": "Freesound",
-     "title": "room-tone empty church in village Bokhoven 357 PM 241220_0967",
-     "author": "klankbeeld",
-     "licence": "CC BY 4.0",
-     "page": "https://freesound.org/people/klankbeeld/sounds/788451/",
-     "download": "https://cdn.freesound.org/previews/788/788451_1648170-lq.mp3",
-     "note": "Very calm large room; tagged hum: check."
-    }
-   ]
+   "local": "art/audio/original/AMB_Parlor_RoomTone.flac",
+   "made": "tools/audio/render_nature.py"
   },
   {
    "name": "AMB_Dawn_Birds",
@@ -348,26 +262,8 @@
    "loop": true,
    "attenuation": null,
    "use": "First birds at dawn, fades in with the last half hour of the game clock",
-   "sources": [
-    {
-     "site": "Freesound",
-     "title": "Morning chirping of birds.wav",
-     "author": "dibko",
-     "licence": "CC BY 4.0",
-     "page": "https://freesound.org/people/dibko/sounds/624126/",
-     "download": "https://cdn.freesound.org/previews/624/624126_10152894-lq.mp3",
-     "note": "Slovenia, birds only."
-    },
-    {
-     "site": "Freesound",
-     "title": "blackbirds at dawn.wav",
-     "author": "squashy555",
-     "licence": "CC0 1.0",
-     "page": "https://freesound.org/people/squashy555/sounds/341675/",
-     "download": "https://cdn.freesound.org/previews/341/341675_1149179-lq.mp3",
-     "note": "UK blackbirds: wrong species for Capri, but CC0."
-    }
-   ]
+   "local": "art/audio/original/AMB_Dawn_Birds.flac",
+   "made": "tools/audio/render_nature.py"
   },
   {
    "name": "SFX_Launch_Arriving",
@@ -378,17 +274,8 @@
    "loop": false,
    "attenuation": "Att_Sea",
    "use": "The police launch at dawn. Never before dawn: a boat earlier would mislead the player",
-   "sources": [
-    {
-     "site": "Freesound",
-     "title": "D107 Small Boat Arriving.wav",
-     "author": "billcutbill",
-     "licence": "CC BY 4.0",
-     "page": "https://freesound.org/people/billcutbill/sounds/669353/",
-     "download": "https://cdn.freesound.org/previews/669/669353_53551-lq.mp3",
-     "note": "Small river boat arriving at a dock, 20 s."
-    }
-   ]
+   "local": "art/audio/original/SFX_Launch_Arriving.flac",
+   "made": "tools/audio/render_nature.py"
   },
   {
    "name": "SFX_Lamp_Moths",
@@ -425,21 +312,11 @@
    "loop": true,
    "attenuation": "Att_Clock",
    "use": "Longcase clock tick",
-   "sources": [
-    {
-     "site": "Freesound",
-     "title": "Antique Clock Ticking then Strikes Once",
-     "author": "iainmccurdy",
-     "licence": "CC BY 4.0",
-     "page": "https://freesound.org/people/iainmccurdy/sounds/646411/",
-     "download": "https://cdn.freesound.org/previews/646/646411_3655844-lq.mp3",
-     "note": "Antique pendulum wall clock. About 17 s of ticking, then one strike. Do not place before the cut: the raw file strikes once, and the clock is the player's timekeeper."
-    }
-   ],
-   "cut": "Keep only the ticking before the strike (about 0 to 16 s), cut on a tick so it loops.",
    "place": [
     "clock"
-   ]
+   ],
+   "local": "art/audio/original/SFX_Clock_Tick.flac",
+   "made": "tools/audio/render_nature.py"
   },
   {
    "name": "SFX_Clock_Chime_Quarter",
@@ -450,18 +327,8 @@
    "loop": false,
    "attenuation": "Att_Chime",
    "use": "Quarter-hour chime, the player's timekeeper",
-   "sources": [
-    {
-     "site": "Freesound",
-     "title": "Grandfather Clock Chime.wav",
-     "author": "lonemonk",
-     "licence": "CC BY 4.0",
-     "page": "https://freesound.org/people/lonemonk/sounds/62579/",
-     "download": "https://cdn.freesound.org/previews/62/62579_230160-lq.mp3",
-     "note": "Real grandfather clock, full Westminster chime at five o'clock, 58 s. Licence re-read on 2026-12-20: Attribution 4.0 (an older stored copy of the page showed 3.0)."
-    }
-   ],
-   "cut": "Cut the first four-note phrase as the quarter chime. Code plays it 1 to 4 times."
+   "local": "art/audio/original/SFX_Clock_Chime_Quarter.flac",
+   "made": "tools/audio/render_nature.py"
   },
   {
    "name": "SFX_Clock_Strike",
@@ -472,27 +339,8 @@
    "loop": false,
    "attenuation": "Att_Chime",
    "use": "One hour stroke; code repeats it for the hour, 1.6 s apart",
-   "sources": [
-    {
-     "site": "Freesound",
-     "title": "Old clock - 4 o'clock",
-     "author": "Snowback",
-     "licence": "CC0 1.0",
-     "page": "https://freesound.org/people/Snowback/sounds/718923/",
-     "download": "https://cdn.freesound.org/previews/718/718923_14615612-lq.mp3",
-     "note": "Old pendulum wall clock, four strikes."
-    },
-    {
-     "site": "Freesound",
-     "title": "Antique Clock Ticking then Strikes Once",
-     "author": "iainmccurdy",
-     "licence": "CC BY 4.0",
-     "page": "https://freesound.org/people/iainmccurdy/sounds/646411/",
-     "download": "https://cdn.freesound.org/previews/646/646411_3655844-lq.mp3",
-     "note": "The single strike after 17 s, with full decay."
-    }
-   ],
-   "cut": "Cut one strike with its full ring."
+   "local": "art/audio/original/SFX_Clock_Strike.flac",
+   "made": "tools/audio/render_nature.py"
   },
   {
    "name": "SFX_Radio_Hum",
@@ -503,20 +351,11 @@
    "loop": true,
    "attenuation": "Att_Spot_Small",
    "use": "Valve radio left switched on",
-   "sources": [
-    {
-     "site": "Freesound",
-     "title": "old-radio-noise-defective-medium-wave-2.wav",
-     "author": "DrNI",
-     "licence": "CC0 1.0",
-     "page": "https://freesound.org/people/DrNI/sounds/27510/",
-     "download": "https://cdn.freesound.org/previews/27/27510_154509-lq.mp3",
-     "note": "A 1958 Siemens valve radio: 50 Hz hum with clicks and crackles. Low-pass to tame the crackle. AUDIO_M3 wants hum without crackle or any trace of a broadcast: check."
-    }
-   ],
    "place": [
     "radio"
-   ]
+   ],
+   "local": "art/audio/original/SFX_Radio_Hum.flac",
+   "made": "tools/audio/render_nature.py"
   },
   {
    "name": "SFX_Ice_Settle",
@@ -658,110 +497,388 @@
    ]
   },
   {
-   "name": "FS_Tile_RAW",
-   "folder": "Footsteps",
+   "name": "FS_Tile_01",
+   "folder": "Footsteps/Tile",
    "class": "SC_SFX_Footsteps",
    "plan": "F1",
    "level_db": -20,
    "loop": false,
    "attenuation": null,
-   "use": "Leather shoes on tile, to slice into single steps",
-   "sources": [
-    {
-     "site": "Freesound",
-     "title": "R10-22-Shoes on Tile Floor.wav",
-     "author": "craigsmith",
-     "licence": "CC0 1.0",
-     "page": "https://freesound.org/people/craigsmith/sounds/480606/",
-     "download": "https://cdn.freesound.org/previews/480/480606_2524442-lq.mp3",
-     "note": "Slow steady steps, leather creak. 1930s film stock: hiss, narrow band. It suits 1962."
-    },
-    {
-     "site": "Freesound",
-     "title": "Shoes 02 | rubber sole.wav",
-     "author": "Aerny",
-     "licence": "CC0 1.0",
-     "page": "https://freesound.org/people/Aerny/sounds/578706/",
-     "download": "https://cdn.freesound.org/previews/578/578706_1071564-lq.mp3",
-     "note": "Clean, but a rubber sole."
-    }
-   ],
-   "cut": "Slice eight single steps."
+   "use": "Leather dress shoe on the parlor's cement tiles: heel tick, sole tap, a short hard ring",
+   "local": "art/audio/original/FS_Tile_01.flac",
+   "made": "tools/audio/render_nature.py"
   },
   {
-   "name": "FS_Rug_RAW",
-   "folder": "Footsteps",
+   "name": "FS_Tile_02",
+   "folder": "Footsteps/Tile",
+   "class": "SC_SFX_Footsteps",
+   "plan": "F1",
+   "level_db": -20,
+   "loop": false,
+   "attenuation": null,
+   "use": "Leather dress shoe on the parlor's cement tiles: heel tick, sole tap, a short hard ring (variation 2 of 8)",
+   "local": "art/audio/original/FS_Tile_02.flac",
+   "made": "tools/audio/render_nature.py"
+  },
+  {
+   "name": "FS_Tile_03",
+   "folder": "Footsteps/Tile",
+   "class": "SC_SFX_Footsteps",
+   "plan": "F1",
+   "level_db": -20,
+   "loop": false,
+   "attenuation": null,
+   "use": "Leather dress shoe on the parlor's cement tiles: heel tick, sole tap, a short hard ring (variation 3 of 8)",
+   "local": "art/audio/original/FS_Tile_03.flac",
+   "made": "tools/audio/render_nature.py"
+  },
+  {
+   "name": "FS_Tile_04",
+   "folder": "Footsteps/Tile",
+   "class": "SC_SFX_Footsteps",
+   "plan": "F1",
+   "level_db": -20,
+   "loop": false,
+   "attenuation": null,
+   "use": "Leather dress shoe on the parlor's cement tiles: heel tick, sole tap, a short hard ring (variation 4 of 8)",
+   "local": "art/audio/original/FS_Tile_04.flac",
+   "made": "tools/audio/render_nature.py"
+  },
+  {
+   "name": "FS_Tile_05",
+   "folder": "Footsteps/Tile",
+   "class": "SC_SFX_Footsteps",
+   "plan": "F1",
+   "level_db": -20,
+   "loop": false,
+   "attenuation": null,
+   "use": "Leather dress shoe on the parlor's cement tiles: heel tick, sole tap, a short hard ring (variation 5 of 8)",
+   "local": "art/audio/original/FS_Tile_05.flac",
+   "made": "tools/audio/render_nature.py"
+  },
+  {
+   "name": "FS_Tile_06",
+   "folder": "Footsteps/Tile",
+   "class": "SC_SFX_Footsteps",
+   "plan": "F1",
+   "level_db": -20,
+   "loop": false,
+   "attenuation": null,
+   "use": "Leather dress shoe on the parlor's cement tiles: heel tick, sole tap, a short hard ring (variation 6 of 8)",
+   "local": "art/audio/original/FS_Tile_06.flac",
+   "made": "tools/audio/render_nature.py"
+  },
+  {
+   "name": "FS_Tile_07",
+   "folder": "Footsteps/Tile",
+   "class": "SC_SFX_Footsteps",
+   "plan": "F1",
+   "level_db": -20,
+   "loop": false,
+   "attenuation": null,
+   "use": "Leather dress shoe on the parlor's cement tiles: heel tick, sole tap, a short hard ring (variation 7 of 8)",
+   "local": "art/audio/original/FS_Tile_07.flac",
+   "made": "tools/audio/render_nature.py"
+  },
+  {
+   "name": "FS_Tile_08",
+   "folder": "Footsteps/Tile",
+   "class": "SC_SFX_Footsteps",
+   "plan": "F1",
+   "level_db": -20,
+   "loop": false,
+   "attenuation": null,
+   "use": "Leather dress shoe on the parlor's cement tiles: heel tick, sole tap, a short hard ring (variation 8 of 8)",
+   "local": "art/audio/original/FS_Tile_08.flac",
+   "made": "tools/audio/render_nature.py"
+  },
+  {
+   "name": "FS_Rug_01",
+   "folder": "Footsteps/Rug",
    "class": "SC_SFX_Footsteps",
    "plan": "F2",
    "level_db": -28,
    "loop": false,
    "attenuation": null,
-   "use": "Steps on carpet",
-   "sources": [
-    {
-     "site": "Freesound",
-     "title": "FOLEY_Footsteps_Carpet_001.wav",
-     "author": "conleec",
-     "licence": "CC0 1.0",
-     "page": "https://freesound.org/people/conleec/sounds/148466/",
-     "download": "https://cdn.freesound.org/previews/148/148466_221578-lq.mp3",
-     "note": "Office carpet; floor squeaks and some traffic. Pick clean steps."
-    }
-   ],
-   "cut": "Slice eight single steps."
+   "use": "Steps on the rugs: a soft thud and the hush of the pile, no ring",
+   "local": "art/audio/original/FS_Rug_01.flac",
+   "made": "tools/audio/render_nature.py"
   },
   {
-   "name": "FS_Stone_RAW",
-   "folder": "Footsteps",
+   "name": "FS_Rug_02",
+   "folder": "Footsteps/Rug",
+   "class": "SC_SFX_Footsteps",
+   "plan": "F2",
+   "level_db": -28,
+   "loop": false,
+   "attenuation": null,
+   "use": "Steps on the rugs: a soft thud and the hush of the pile, no ring (variation 2 of 8)",
+   "local": "art/audio/original/FS_Rug_02.flac",
+   "made": "tools/audio/render_nature.py"
+  },
+  {
+   "name": "FS_Rug_03",
+   "folder": "Footsteps/Rug",
+   "class": "SC_SFX_Footsteps",
+   "plan": "F2",
+   "level_db": -28,
+   "loop": false,
+   "attenuation": null,
+   "use": "Steps on the rugs: a soft thud and the hush of the pile, no ring (variation 3 of 8)",
+   "local": "art/audio/original/FS_Rug_03.flac",
+   "made": "tools/audio/render_nature.py"
+  },
+  {
+   "name": "FS_Rug_04",
+   "folder": "Footsteps/Rug",
+   "class": "SC_SFX_Footsteps",
+   "plan": "F2",
+   "level_db": -28,
+   "loop": false,
+   "attenuation": null,
+   "use": "Steps on the rugs: a soft thud and the hush of the pile, no ring (variation 4 of 8)",
+   "local": "art/audio/original/FS_Rug_04.flac",
+   "made": "tools/audio/render_nature.py"
+  },
+  {
+   "name": "FS_Rug_05",
+   "folder": "Footsteps/Rug",
+   "class": "SC_SFX_Footsteps",
+   "plan": "F2",
+   "level_db": -28,
+   "loop": false,
+   "attenuation": null,
+   "use": "Steps on the rugs: a soft thud and the hush of the pile, no ring (variation 5 of 8)",
+   "local": "art/audio/original/FS_Rug_05.flac",
+   "made": "tools/audio/render_nature.py"
+  },
+  {
+   "name": "FS_Rug_06",
+   "folder": "Footsteps/Rug",
+   "class": "SC_SFX_Footsteps",
+   "plan": "F2",
+   "level_db": -28,
+   "loop": false,
+   "attenuation": null,
+   "use": "Steps on the rugs: a soft thud and the hush of the pile, no ring (variation 6 of 8)",
+   "local": "art/audio/original/FS_Rug_06.flac",
+   "made": "tools/audio/render_nature.py"
+  },
+  {
+   "name": "FS_Rug_07",
+   "folder": "Footsteps/Rug",
+   "class": "SC_SFX_Footsteps",
+   "plan": "F2",
+   "level_db": -28,
+   "loop": false,
+   "attenuation": null,
+   "use": "Steps on the rugs: a soft thud and the hush of the pile, no ring (variation 7 of 8)",
+   "local": "art/audio/original/FS_Rug_07.flac",
+   "made": "tools/audio/render_nature.py"
+  },
+  {
+   "name": "FS_Rug_08",
+   "folder": "Footsteps/Rug",
+   "class": "SC_SFX_Footsteps",
+   "plan": "F2",
+   "level_db": -28,
+   "loop": false,
+   "attenuation": null,
+   "use": "Steps on the rugs: a soft thud and the hush of the pile, no ring (variation 8 of 8)",
+   "local": "art/audio/original/FS_Rug_08.flac",
+   "made": "tools/audio/render_nature.py"
+  },
+  {
+   "name": "FS_Stone_01",
+   "folder": "Footsteps/Stone",
    "class": "SC_SFX_Footsteps",
    "plan": "F3",
    "level_db": -21,
    "loop": false,
    "attenuation": null,
-   "use": "Steps on gritty stone",
-   "sources": [
-    {
-     "site": "Freesound",
-     "title": "CrunchyFootsteps3.aif",
-     "author": "Halleck",
-     "licence": "CC BY 4.0",
-     "page": "https://freesound.org/people/Halleck/sounds/44714/",
-     "download": "https://cdn.freesound.org/previews/44/44714_6281-lq.mp3",
-     "note": "Foley stage: gritty tile first, then clean tile."
-    }
-   ],
-   "cut": "Slice eight gritty steps."
+   "use": "Steps on the terrace limestone: a dull hard knock with a few grains of sea grit",
+   "local": "art/audio/original/FS_Stone_01.flac",
+   "made": "tools/audio/render_nature.py"
   },
   {
-   "name": "FS_Shell_RAW",
-   "folder": "Footsteps",
+   "name": "FS_Stone_02",
+   "folder": "Footsteps/Stone",
+   "class": "SC_SFX_Footsteps",
+   "plan": "F3",
+   "level_db": -21,
+   "loop": false,
+   "attenuation": null,
+   "use": "Steps on the terrace limestone: a dull hard knock with a few grains of sea grit (variation 2 of 8)",
+   "local": "art/audio/original/FS_Stone_02.flac",
+   "made": "tools/audio/render_nature.py"
+  },
+  {
+   "name": "FS_Stone_03",
+   "folder": "Footsteps/Stone",
+   "class": "SC_SFX_Footsteps",
+   "plan": "F3",
+   "level_db": -21,
+   "loop": false,
+   "attenuation": null,
+   "use": "Steps on the terrace limestone: a dull hard knock with a few grains of sea grit (variation 3 of 8)",
+   "local": "art/audio/original/FS_Stone_03.flac",
+   "made": "tools/audio/render_nature.py"
+  },
+  {
+   "name": "FS_Stone_04",
+   "folder": "Footsteps/Stone",
+   "class": "SC_SFX_Footsteps",
+   "plan": "F3",
+   "level_db": -21,
+   "loop": false,
+   "attenuation": null,
+   "use": "Steps on the terrace limestone: a dull hard knock with a few grains of sea grit (variation 4 of 8)",
+   "local": "art/audio/original/FS_Stone_04.flac",
+   "made": "tools/audio/render_nature.py"
+  },
+  {
+   "name": "FS_Stone_05",
+   "folder": "Footsteps/Stone",
+   "class": "SC_SFX_Footsteps",
+   "plan": "F3",
+   "level_db": -21,
+   "loop": false,
+   "attenuation": null,
+   "use": "Steps on the terrace limestone: a dull hard knock with a few grains of sea grit (variation 5 of 8)",
+   "local": "art/audio/original/FS_Stone_05.flac",
+   "made": "tools/audio/render_nature.py"
+  },
+  {
+   "name": "FS_Stone_06",
+   "folder": "Footsteps/Stone",
+   "class": "SC_SFX_Footsteps",
+   "plan": "F3",
+   "level_db": -21,
+   "loop": false,
+   "attenuation": null,
+   "use": "Steps on the terrace limestone: a dull hard knock with a few grains of sea grit (variation 6 of 8)",
+   "local": "art/audio/original/FS_Stone_06.flac",
+   "made": "tools/audio/render_nature.py"
+  },
+  {
+   "name": "FS_Stone_07",
+   "folder": "Footsteps/Stone",
+   "class": "SC_SFX_Footsteps",
+   "plan": "F3",
+   "level_db": -21,
+   "loop": false,
+   "attenuation": null,
+   "use": "Steps on the terrace limestone: a dull hard knock with a few grains of sea grit (variation 7 of 8)",
+   "local": "art/audio/original/FS_Stone_07.flac",
+   "made": "tools/audio/render_nature.py"
+  },
+  {
+   "name": "FS_Stone_08",
+   "folder": "Footsteps/Stone",
+   "class": "SC_SFX_Footsteps",
+   "plan": "F3",
+   "level_db": -21,
+   "loop": false,
+   "attenuation": null,
+   "use": "Steps on the terrace limestone: a dull hard knock with a few grains of sea grit (variation 8 of 8)",
+   "local": "art/audio/original/FS_Stone_08.flac",
+   "made": "tools/audio/render_nature.py"
+  },
+  {
+   "name": "FS_Shell_01",
+   "folder": "Footsteps/Shell",
    "class": "SC_SFX_Footsteps",
    "plan": "F4",
    "level_db": -19,
    "loop": false,
    "attenuation": null,
-   "use": "Steps on the crushed-shell path (matters for clue C11)",
-   "sources": [
-    {
-     "site": "Freesound",
-     "title": "FOLEY_Gravel Pebble Beach Walk Run Sit_fthrll.wav",
-     "author": "fthrll",
-     "licence": "CC0 1.0",
-     "page": "https://freesound.org/people/fthrll/sounds/583318/",
-     "download": "https://cdn.freesound.org/previews/583/583318_3717585-lq.mp3",
-     "note": "Gravel and small pebbles: the closest to shell."
-    },
-    {
-     "site": "Freesound",
-     "title": "Footsteps Dirt Gravel",
-     "author": "PotatokingXII",
-     "licence": "CC0 1.0",
-     "page": "https://freesound.org/people/PotatokingXII/sounds/352870/",
-     "download": "https://cdn.freesound.org/previews/352/352870_4187409-lq.mp3",
-     "note": "Duller dirt and gravel."
-    }
-   ],
-   "cut": "Slice eight walking steps; pitch up 5% for a brighter, more brittle crunch."
+   "use": "Steps on the crushed-shell path (clue C11): a long bright crunch, nothing like the stone",
+   "local": "art/audio/original/FS_Shell_01.flac",
+   "made": "tools/audio/render_nature.py"
+  },
+  {
+   "name": "FS_Shell_02",
+   "folder": "Footsteps/Shell",
+   "class": "SC_SFX_Footsteps",
+   "plan": "F4",
+   "level_db": -19,
+   "loop": false,
+   "attenuation": null,
+   "use": "Steps on the crushed-shell path (clue C11): a long bright crunch, nothing like the stone (variation 2 of 8)",
+   "local": "art/audio/original/FS_Shell_02.flac",
+   "made": "tools/audio/render_nature.py"
+  },
+  {
+   "name": "FS_Shell_03",
+   "folder": "Footsteps/Shell",
+   "class": "SC_SFX_Footsteps",
+   "plan": "F4",
+   "level_db": -19,
+   "loop": false,
+   "attenuation": null,
+   "use": "Steps on the crushed-shell path (clue C11): a long bright crunch, nothing like the stone (variation 3 of 8)",
+   "local": "art/audio/original/FS_Shell_03.flac",
+   "made": "tools/audio/render_nature.py"
+  },
+  {
+   "name": "FS_Shell_04",
+   "folder": "Footsteps/Shell",
+   "class": "SC_SFX_Footsteps",
+   "plan": "F4",
+   "level_db": -19,
+   "loop": false,
+   "attenuation": null,
+   "use": "Steps on the crushed-shell path (clue C11): a long bright crunch, nothing like the stone (variation 4 of 8)",
+   "local": "art/audio/original/FS_Shell_04.flac",
+   "made": "tools/audio/render_nature.py"
+  },
+  {
+   "name": "FS_Shell_05",
+   "folder": "Footsteps/Shell",
+   "class": "SC_SFX_Footsteps",
+   "plan": "F4",
+   "level_db": -19,
+   "loop": false,
+   "attenuation": null,
+   "use": "Steps on the crushed-shell path (clue C11): a long bright crunch, nothing like the stone (variation 5 of 8)",
+   "local": "art/audio/original/FS_Shell_05.flac",
+   "made": "tools/audio/render_nature.py"
+  },
+  {
+   "name": "FS_Shell_06",
+   "folder": "Footsteps/Shell",
+   "class": "SC_SFX_Footsteps",
+   "plan": "F4",
+   "level_db": -19,
+   "loop": false,
+   "attenuation": null,
+   "use": "Steps on the crushed-shell path (clue C11): a long bright crunch, nothing like the stone (variation 6 of 8)",
+   "local": "art/audio/original/FS_Shell_06.flac",
+   "made": "tools/audio/render_nature.py"
+  },
+  {
+   "name": "FS_Shell_07",
+   "folder": "Footsteps/Shell",
+   "class": "SC_SFX_Footsteps",
+   "plan": "F4",
+   "level_db": -19,
+   "loop": false,
+   "attenuation": null,
+   "use": "Steps on the crushed-shell path (clue C11): a long bright crunch, nothing like the stone (variation 7 of 8)",
+   "local": "art/audio/original/FS_Shell_07.flac",
+   "made": "tools/audio/render_nature.py"
+  },
+  {
+   "name": "FS_Shell_08",
+   "folder": "Footsteps/Shell",
+   "class": "SC_SFX_Footsteps",
+   "plan": "F4",
+   "level_db": -19,
+   "loop": false,
+   "attenuation": null,
+   "use": "Steps on the crushed-shell path (clue C11): a long bright crunch, nothing like the stone (variation 8 of 8)",
+   "local": "art/audio/original/FS_Shell_08.flac",
+   "made": "tools/audio/render_nature.py"
   },
   {
    "name": "MU_Salone_2310",

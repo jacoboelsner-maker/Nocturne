@@ -2,13 +2,19 @@
 
 Written 2026-12-20 by a cloud thread (story-audio work). It fills `docs/AUDIO_M3.md`, which planned every sound
 for ElevenLabs and Suno. Neither is connected and there is no budget, so this map uses free recordings (CC0 or
-CC BY) and music the studio renders itself from public-domain samples. The tables are generated from
+CC BY), music the studio renders itself from public-domain samples, and (since 2026-12-21) the night's sounds
+built from nothing in code: clock, sea, crickets, cicada, dawn birds, room tone, leaves, radio hum, the launch and
+every footstep (section 3a). The tables are generated from
 `tools/unreal/audio_manifest.json` by `tools/audio/make_audio_map.py`: edit the manifest, not this file.
 
 ## 1. Where this stands
 
-- **Nobody has listened to any of it.** The cloud thread cannot play audio and could not download the recordings.
-  Every recording was chosen from its page (title, description, licence, length). The first job on Jacob's PC is to listen.
+- **Nobody has listened to any of it.** The cloud threads cannot play audio. Every recording was chosen from its page
+  (title, description, licence, length), and the code-made sounds were checked by numbers and spectrograms, not by ear
+  (section 3a). The first job on Jacob's PC is to listen.
+- **What still needs a download:** only the sounds in section 7 (lamp moths, ice, the glass door, creaks, the bolt,
+  pages, a glass set down). Everything the night needs to be heard (clock, sea, crickets, birds, steps) is in the
+  repository now and imports with no network.
 - **Nothing has been run in Unreal.** `tools/unreal/import_audio.py` is written against the UE Python API from
   memory and Epic's import page. Each stage is guarded: a failure is listed in the report and the later stages still run.
 - **MP3 import is unproven on 5.9.** The downloaded previews are MP3. Epic's import page lists MP3, but nobody has
@@ -27,6 +33,8 @@ CC BY) and music the studio renders itself from public-domain samples. The table
 
 ## 2. Getting it into the game (about five minutes)
 
+The code-made night sounds have their own PC steps, footsteps included: `docs/NIGHT_SOUNDS.md`.
+
 1. With the Nocturne editor open, run in the Output Log's `Cmd` box:
    `py "C:/Users/jacob/nocturne/tools/unreal/import_audio.py"`
    It downloads the free preview files into `audio_src/` (ignored by Git), imports everything to
@@ -34,7 +42,7 @@ CC BY) and music the studio renders itself from public-domain samples. The table
    `audio_src/import_report.json`.
 2. Read the report: `manual` lists files it could not fetch, `problems` lists anything Unreal refused.
 3. Listen, cut the files marked "cut needed" (Unreal's waveform editor can trim), and place emitters. To let the
-   script place the ones that need no cut (radio, glass door, lamp moths, one cricket), set
+   script place the ones that need no cut (clock tick, radio, sea rocks, glass door, lamp moths, one cricket), set
    `NOCTURNE_AUDIO_PLACE = True` before running it. They go in the outliner folder `Audio/Sourced`.
 
 Running it again is safe: anything already in the project is left as it is, so trims and levels survive. Better
@@ -60,8 +68,8 @@ records which source each downloaded file came from, for the credits.
 | `SFX_GlassDoor_Creak` | Open glass door leaf, random every 60 to 150 s | one-shot | -22 dB (asset volume 0.32) | Att_Spot_Room |
 | `SFX_Door_Creaks_RAW` | Ceiling and hall doorway once cut: the house settling, one every 2 to 5 min, never during an answer | one-shot | -26 dB (asset volume 0.20) | Att_Spot_Room |
 | `AMB_Sea_Rocks` | Heard through the open doors: low-passed at 1.2 kHz and 12 dB down indoors | loop | -22 dB (asset volume 0.32) | Att_Sea |
-| `FS_Tile_RAW` | Player steps on the cement tiles | one-shot | -20 dB (asset volume 0.40) | 2D |
-| `FS_Rug_RAW` | Player steps on the rugs | one-shot | -28 dB (asset volume 0.16) | 2D |
+| `FS_Tile_01` | Player steps on the cement tiles: `FS_Tile_01` to `08` at random | one-shot | -20 dB (asset volume 0.40) | 2D |
+| `FS_Rug_01` | Player steps on the rugs: `FS_Rug_01` to `08` | one-shot | -28 dB (asset volume 0.16) | 2D |
 
 Not in the parlor: any party murmur, staff, boats, a lit fire, or a record playing (AUDIO_M3 section 2).
 A record's run-out groove was planned (AUDIO_M3 S4b) but D15 turned the radiogram into a radio, so it is only a lead (section 6).
@@ -77,8 +85,8 @@ A record's run-out groove was planned (AUDIO_M3 S4b) but D15 turned the radiogra
 | `AMB_Leaves_Breeze` | Lemon trees, only if the procedural wind needs a leaf layer | loop | -28 dB (asset volume 0.16) | Att_Trees |
 | `SFX_Lamp_Moths` | Terrace wall lamp | loop | -36 dB (asset volume 0.06) | Att_Tiny |
 | `SFX_Shutter_Knock_01` | Upper-floor shutter above the terrace: `SFX_Shutter_Knock_01`, `SFX_Shutter_Knock_02`, `SFX_Shutter_Knock_03`, `SFX_Shutter_Knock_04` at random, every 90 to 240 s | one-shot | -24 dB (asset volume 0.25) | Att_Chime |
-| `FS_Stone_RAW` | Player steps on the limestone | one-shot | -21 dB (asset volume 0.35) | 2D |
-| `FS_Shell_RAW` | Player steps on the crushed-shell path | one-shot | -19 dB (asset volume 0.45) | 2D |
+| `FS_Stone_01` | Player steps on the limestone: `FS_Stone_01` to `08` | one-shot | -21 dB (asset volume 0.35) | 2D |
+| `FS_Shell_01` | Player steps on the crushed-shell path: `FS_Shell_01` to `08` | one-shot | -19 dB (asset volume 0.45) | 2D |
 
 No music on the terrace: the sea is its score.
 
@@ -95,6 +103,39 @@ No music on the terrace: the sea is its score.
 | `AMB_Dawn_Birds` | Fades in over the last half hour of the game clock as the crickets fade out | loop | -24 dB (asset volume 0.25) | 2D |
 | `SFX_Launch_Arriving` | Once, when the clock runs out. Never earlier | one-shot | -20 dB (asset volume 0.40) | Att_Sea |
 | `MU_Dawn` | After the verdict | one-shot | -22 dB (asset volume 0.32) | 2D |
+
+## 3a. Made in code (no recordings)
+
+| Sound | Plays | Channels | What it is |
+|---|---|---|---|
+| `AMB_Sea_Rocks` | loop | mono | Sea below the cliff; layer under the procedural sea already on the terrace |
+| `AMB_Crickets_Bed` | loop | stereo | Night crickets, 2D bed inside the terrace volume |
+| `AMB_Cricket_Solo` | loop | mono | One near cricket in the terrace planting, two emitters |
+| `AMB_Cicada_Lamp` | one-shot | mono | One rasp now and then near the terrace lamp, random every 3 to 8 minutes |
+| `AMB_Leaves_Breeze` | loop | mono | Optional layer under the procedural wind already in the lemon trees |
+| `AMB_Parlor_RoomTone` | loop | stereo | Parlor room tone, 2D inside the parlor volume; also under voices |
+| `AMB_Dawn_Birds` | loop | stereo | First birds at dawn, fades in with the last half hour of the game clock |
+| `SFX_Launch_Arriving` | one-shot | mono | The police launch at dawn. Never before dawn: a boat earlier would mislead the player |
+| `SFX_Clock_Tick` | loop | mono | Longcase clock tick |
+| `SFX_Clock_Chime_Quarter` | one-shot | mono | Quarter-hour chime, the player's timekeeper |
+| `SFX_Clock_Strike` | one-shot | mono | One hour stroke; code repeats it for the hour, 1.6 s apart |
+| `SFX_Radio_Hum` | loop | mono | Valve radio left switched on |
+| `FS_Tile_01`, `FS_Tile_02`, `FS_Tile_03`, `FS_Tile_04`, `FS_Tile_05`, `FS_Tile_06`, `FS_Tile_07`, `FS_Tile_08` | one-shot | mono | Leather dress shoe on the parlor's cement tiles: heel tick, sole tap, a short hard ring |
+| `FS_Rug_01`, `FS_Rug_02`, `FS_Rug_03`, `FS_Rug_04`, `FS_Rug_05`, `FS_Rug_06`, `FS_Rug_07`, `FS_Rug_08` | one-shot | mono | Steps on the rugs: a soft thud and the hush of the pile, no ring |
+| `FS_Stone_01`, `FS_Stone_02`, `FS_Stone_03`, `FS_Stone_04`, `FS_Stone_05`, `FS_Stone_06`, `FS_Stone_07`, `FS_Stone_08` | one-shot | mono | Steps on the terrace limestone: a dull hard knock with a few grains of sea grit |
+| `FS_Shell_01`, `FS_Shell_02`, `FS_Shell_03`, `FS_Shell_04`, `FS_Shell_05`, `FS_Shell_06`, `FS_Shell_07`, `FS_Shell_08` | one-shot | mono | Steps on the crushed-shell path (clue C11): a long bright crunch, nothing like the stone |
+
+How: `tools/audio/render_nature.py` builds each one from noise and sine waves with small physical models (struck rod
+gongs for the clock, tymbal clicks for the cicada, bubbles and pebble knocks for the backwash, heel and sole contacts
+ringing the floor's modes for steps). Run `python tools/audio/render_nature.py` (needs numpy, scipy, soundfile,
+pyloudnorm) to make them again; the same seed gives the same file. Loops are built on a circle, so they have no seam.
+Beds are normalised to -24 LUFS, spot sounds to -20 LUFS, and steps on their loudest 50 ms (-17 dBFS), so the levels
+in the tables above stay the only knob. Spot sounds and steps are mono, so Unreal can place them; the 2D beds are stereo.
+`tests/test_nature_sounds.py` checks each file is there, loops cleanly, is not clipped and sits at its level.
+
+Checked by numbers, not by ear: seams, peaks, loudness, the clock's pitches, the sea's rise and fall (13 dB between
+waves), the launch's engine note (75 Hz firing, throttling back at 22 s). Whether they sound natural is for the
+first listen on the PC. The knobs for each sound are at the top of its function in `render_nature.py`.
 
 ## 4. Map by loop moment
 
@@ -209,37 +250,13 @@ Every row was opened on its own page and the licence read there. "Preview file" 
 
 | Sound | Plan id | Source | Author | Licence | Notes | Cut needed |
 |---|---|---|---|---|---|---|
-| `AMB_Sea_Rocks` | A1 | [Sea medium - a few waves on rocks](https://freesound.org/people/lazymonk/sounds/214317/) ([preview file](https://cdn.freesound.org/previews/214/214317_1175748-lq.mp3)) | lazymonk | CC0 1.0 | Mediterranean, southern France. 11 min; wind noise near the end. Livelier than calm: low-pass and keep it low. |  |
-| alternative |  | [120803_Brela_AT_Wharf_1_F_4824.wav](https://freesound.org/people/blaukreuz/sounds/162696/) ([preview file](https://cdn.freesound.org/previews/162/162696_623488-lq.mp3)) | blaukreuz | CC0 1.0 | Adriatic, surf lapping on rocks, 53 s, close. |  |
-| `AMB_Crickets_Bed` | A3 | [Crickets At Night - Clean sound](https://freesound.org/people/Defelozedd94/sounds/522298/) ([preview file](https://cdn.freesound.org/previews/522/522298_9084007-lq.mp3)) | Defelozedd94 | CC0 1.0 | Summer garden, noise-reduced: listen for artefacts. |  |
-| alternative |  | [Crickets](https://freesound.org/people/nsmusic/sounds/397363/) ([preview file](https://cdn.freesound.org/previews/397/397363_252156-lq.mp3)) | nsmusic | CC BY 4.0 | Dune at night, Olhao, Portugal. 60 s. |  |
-| alternative |  | [AMBIENCE NIGHT FIELD CRICKET 01.wav](https://freesound.org/people/sengjinn/sounds/175020/) ([preview file](https://cdn.freesound.org/previews/175/175020_2979997-lq.mp3)) | sengjinn | CC0 1.0 | May sound tropical. |  |
-| `AMB_Cricket_Solo` | A3 | [Cricket sound](https://freesound.org/people/bolkmar/sounds/401952/) ([preview file](https://cdn.freesound.org/previews/401/401952_2927958-lq.mp3)) | bolkmar | CC0 1.0 | A single cricket at night, 91 s. |  |
-| `AMB_Cicada_Lamp` | A3 (the one late cicada) | [cicades_134_BPM.wav](https://freesound.org/people/jult/sounds/39841/) ([preview file](https://cdn.freesound.org/previews/39/39841_410168-lq.mp3)) | jult | CC BY 4.0 | Gard, southern France, July 1990. A 4 s loop: use single rasps. |  |
-| alternative |  | [Cicada_2](https://freesound.org/people/Adrian_Gomar/sounds/197291/) ([preview file](https://cdn.freesound.org/previews/197/197291_970024-lq.mp3)) | Adrian_Gomar | CC BY 3.0 | Isolated, but a Japanese species. |  |
-| `AMB_Leaves_Breeze` | A2 | [Wind Rustling Trees.mp3](https://freesound.org/people/FunWithSound/sounds/381381/) ([preview file](https://cdn.freesound.org/previews/381/381381_6456158-lq.mp3)) | FunWithSound | CC BY 4.0 | Pines, medium breeze, some mic blowing. Weak fit: use only if the procedural wind is not enough. |  |
-| `AMB_Parlor_RoomTone` | A4 | [room-tone empty church in village Bokhoven 357 PM 241220_0967](https://freesound.org/people/klankbeeld/sounds/788451/) ([preview file](https://cdn.freesound.org/previews/788/788451_1648170-lq.mp3)) | klankbeeld | CC BY 4.0 | Very calm large room; tagged hum: check. |  |
-| `AMB_Dawn_Birds` | ending | [Morning chirping of birds.wav](https://freesound.org/people/dibko/sounds/624126/) ([preview file](https://cdn.freesound.org/previews/624/624126_10152894-lq.mp3)) | dibko | CC BY 4.0 | Slovenia, birds only. |  |
-| alternative |  | [blackbirds at dawn.wav](https://freesound.org/people/squashy555/sounds/341675/) ([preview file](https://cdn.freesound.org/previews/341/341675_1149179-lq.mp3)) | squashy555 | CC0 1.0 | UK blackbirds: wrong species for Capri, but CC0. |  |
-| `SFX_Launch_Arriving` | ending | [D107 Small Boat Arriving.wav](https://freesound.org/people/billcutbill/sounds/669353/) ([preview file](https://cdn.freesound.org/previews/669/669353_53551-lq.mp3)) | billcutbill | CC BY 4.0 | Small river boat arriving at a dock, 20 s. |  |
 | `SFX_Lamp_Moths` | S10 | [Wing Flap Flutter](https://freesound.org/people/clgood/sounds/498180/) ([preview file](https://cdn.freesound.org/previews/498/498180_4632327-lq.mp3)) | clgood | CC0 1.0 | Foley flutter, no taps on glass. Pitch up a little. |  |
-| `SFX_Clock_Tick` | S1 | [Antique Clock Ticking then Strikes Once](https://freesound.org/people/iainmccurdy/sounds/646411/) ([preview file](https://cdn.freesound.org/previews/646/646411_3655844-lq.mp3)) | iainmccurdy | CC BY 4.0 | Antique pendulum wall clock. About 17 s of ticking, then one strike. Do not place before the cut: the raw file strikes once, and the clock is the player's timekeeper. | Keep only the ticking before the strike (about 0 to 16 s), cut on a tick so it loops. |
-| `SFX_Clock_Chime_Quarter` | S2 | [Grandfather Clock Chime.wav](https://freesound.org/people/lonemonk/sounds/62579/) ([preview file](https://cdn.freesound.org/previews/62/62579_230160-lq.mp3)) | lonemonk | CC BY 4.0 | Real grandfather clock, full Westminster chime at five o'clock, 58 s. Licence re-read on 2026-12-20: Attribution 4.0 (an older stored copy of the page showed 3.0). | Cut the first four-note phrase as the quarter chime. Code plays it 1 to 4 times. |
-| `SFX_Clock_Strike` | S3 | [Old clock - 4 o'clock](https://freesound.org/people/Snowback/sounds/718923/) ([preview file](https://cdn.freesound.org/previews/718/718923_14615612-lq.mp3)) | Snowback | CC0 1.0 | Old pendulum wall clock, four strikes. | Cut one strike with its full ring. |
-| alternative |  | [Antique Clock Ticking then Strikes Once](https://freesound.org/people/iainmccurdy/sounds/646411/) ([preview file](https://cdn.freesound.org/previews/646/646411_3655844-lq.mp3)) | iainmccurdy | CC BY 4.0 | The single strike after 17 s, with full decay. |  |
-| `SFX_Radio_Hum` | S4 | [old-radio-noise-defective-medium-wave-2.wav](https://freesound.org/people/DrNI/sounds/27510/) ([preview file](https://cdn.freesound.org/previews/27/27510_154509-lq.mp3)) | DrNI | CC0 1.0 | A 1958 Siemens valve radio: 50 Hz hum with clicks and crackles. Low-pass to tame the crackle. AUDIO_M3 wants hum without crackle or any trace of a broadcast: check. |  |
 | `SFX_Ice_Settle` | S6 | [IceJangle44.wav](https://freesound.org/people/ahill86/sounds/206161/) ([preview file](https://cdn.freesound.org/previews/206/206161_2568776-lq.mp3)) | ahill86 | CC0 1.0 | Ice jangling in a glass, 5.7 s. A hand is moving it: cut the smallest clinks. | Cut two or three single clinks. |
 | `SFX_GlassDoor_Creak` | S7 | [Door Squeak, Normal, A.wav](https://freesound.org/people/InspectorJ/sounds/342241/) ([preview file](https://cdn.freesound.org/previews/342/342241_5121236-lq.mp3)) | InspectorJ | CC BY 4.0 | Wooden door squeak, 1.8 s. Credit required by the author. |  |
 | `SFX_Door_Creaks_RAW` | S7, S9 | [R29-47-Giant Door Creaks and Rattles.wav](https://freesound.org/people/craigsmith/sounds/483357/) ([preview file](https://cdn.freesound.org/previews/483/483357_2524442-lq.mp3)) | craigsmith | CC0 1.0 | Old film effects reel, 80 s of creaks and rattles. | Cut four or five short single creaks as SFX_House_Settle_01..05. |
 | `SFX_Door_Bolt_RAW` | reveal: a room opens | [door_open_close_bolt_lock.wav](https://freesound.org/people/Mystikuum/sounds/376461/) ([preview file](https://cdn.freesound.org/previews/376/376461_1643758-lq.mp3)) | Mystikuum | CC0 1.0 | Old wooden door and bolt locks, 46 s. | Cut SFX_Door_Open, SFX_Door_Close and SFX_Door_Unlock. |
 | `FOL_Pages_RAW` | I1, I2, examine | [Pages- Turning and Riffling.flac](https://freesound.org/people/Hephaestus/sounds/232167/) ([preview file](https://cdn.freesound.org/previews/232/232167_3258707-lq.mp3)) | Hephaestus | CC0 1.0 | Close pages turned and riffled, 80 s. | Cut FOL_Notebook_Open, FOL_Notebook_Close, FOL_Page_Turn_01..03, FOL_Paper_Pick_01..02. |
 | `FOL_Glass_Down` | examine | [glass being put down.wav](https://freesound.org/people/ToddBradley/sounds/32912/) (no direct file: download from the page) | ToddBradley | CC0 1.0 | Thick glass on a hard counter. The page copy read had no preview link: download by hand. |  |
-| `FS_Tile_RAW` | F1 | [R10-22-Shoes on Tile Floor.wav](https://freesound.org/people/craigsmith/sounds/480606/) ([preview file](https://cdn.freesound.org/previews/480/480606_2524442-lq.mp3)) | craigsmith | CC0 1.0 | Slow steady steps, leather creak. 1930s film stock: hiss, narrow band. It suits 1962. | Slice eight single steps. |
-| alternative |  | [Shoes 02 / rubber sole.wav](https://freesound.org/people/Aerny/sounds/578706/) ([preview file](https://cdn.freesound.org/previews/578/578706_1071564-lq.mp3)) | Aerny | CC0 1.0 | Clean, but a rubber sole. |  |
-| `FS_Rug_RAW` | F2 | [FOLEY_Footsteps_Carpet_001.wav](https://freesound.org/people/conleec/sounds/148466/) ([preview file](https://cdn.freesound.org/previews/148/148466_221578-lq.mp3)) | conleec | CC0 1.0 | Office carpet; floor squeaks and some traffic. Pick clean steps. | Slice eight single steps. |
-| `FS_Stone_RAW` | F3 | [CrunchyFootsteps3.aif](https://freesound.org/people/Halleck/sounds/44714/) ([preview file](https://cdn.freesound.org/previews/44/44714_6281-lq.mp3)) | Halleck | CC BY 4.0 | Foley stage: gritty tile first, then clean tile. | Slice eight gritty steps. |
-| `FS_Shell_RAW` | F4 | [FOLEY_Gravel Pebble Beach Walk Run Sit_fthrll.wav](https://freesound.org/people/fthrll/sounds/583318/) ([preview file](https://cdn.freesound.org/previews/583/583318_3717585-lq.mp3)) | fthrll | CC0 1.0 | Gravel and small pebbles: the closest to shell. | Slice eight walking steps; pitch up 5% for a brighter, more brittle crunch. |
-| alternative |  | [Footsteps Dirt Gravel](https://freesound.org/people/PotatokingXII/sounds/352870/) ([preview file](https://cdn.freesound.org/previews/352/352870_4187409-lq.mp3)) | PotatokingXII | CC0 1.0 | Duller dirt and gravel. |  |
 
 Free Fab packs from `docs/FAB_SHORTLIST.md`, first choice where they cover a need because they arrive as Unreal assets.
 The script sets their sound class if they are in the project:
@@ -255,12 +272,14 @@ The script sets their sound class if they are in the project:
 
 Some of these sounds could mislead a player about the case if they read wrongly:
 
-- **Shell against stone (clue C11).** The player must learn the shell path by ear. `FS_Stone_RAW` is gritty and
-  `FS_Shell_RAW` is gravel: if both crunch, use a clean hard step for limestone. The Fab footsteps pack may have no shell or gravel surface.
+- **Shell against stone (clue C11).** The player must learn the shell path by ear. `FS_Stone_*` is a dull knock
+  with a few grains; `FS_Shell_*` is a long bright crunch with no knock at all. If they still sound alike, turn the
+  stone's grains down in `render_nature.py` (`step`, surface `Stone`) and render again.
 - **The house settling.** `SFX_Door_Creaks_RAW` is a door. Each cut must read as timber, never as someone opening a door.
 - **The glass door.** `SFX_GlassDoor_Creak` is a hand-opened squeak. It must read as breeze (CASE.md N2 turns on that door's glass).
 - **The radio.** Hum only. No crackle that sounds like tuning, and no trace of a broadcast.
-- **The clock.** The raw tick file strikes once at about 17 s. Cut it before it goes near the level: the clock is the player's timekeeper.
+- **The clock.** The tick is an 8 s loop of tick and tock, a seconds pendulum. The quarter phrase is the studio's own
+  four notes (A, F sharp, G, D), not Westminster: it must not sound like any chime the player knows.
 - **The launch.** Dawn only.
 
 ## 9. Gaps
@@ -273,24 +292,10 @@ Some of these sounds could mislead a player about the case if they read wrongly:
 
 - **A free Freesound account**, for the full-quality originals of the sounds below. The previews work without one, but
   these either loop (an MP3 loop clicks at its seam) or need cutting (better done once, from the original):
-  - `AMB_Sea_Rocks`: [Sea medium - a few waves on rocks](https://freesound.org/people/lazymonk/sounds/214317/) (loops)
-  - `AMB_Crickets_Bed`: [Crickets At Night - Clean sound](https://freesound.org/people/Defelozedd94/sounds/522298/) (loops)
-  - `AMB_Cricket_Solo`: [Cricket sound](https://freesound.org/people/bolkmar/sounds/401952/) (loops)
-  - `AMB_Leaves_Breeze`: [Wind Rustling Trees.mp3](https://freesound.org/people/FunWithSound/sounds/381381/) (loops)
-  - `AMB_Parlor_RoomTone`: [room-tone empty church in village Bokhoven 357 PM 241220_0967](https://freesound.org/people/klankbeeld/sounds/788451/) (loops)
-  - `AMB_Dawn_Birds`: [Morning chirping of birds.wav](https://freesound.org/people/dibko/sounds/624126/) (loops)
   - `SFX_Lamp_Moths`: [Wing Flap Flutter](https://freesound.org/people/clgood/sounds/498180/) (loops)
-  - `SFX_Clock_Tick`: [Antique Clock Ticking then Strikes Once](https://freesound.org/people/iainmccurdy/sounds/646411/) (loops)
-  - `SFX_Clock_Chime_Quarter`: [Grandfather Clock Chime.wav](https://freesound.org/people/lonemonk/sounds/62579/) (needs cutting)
-  - `SFX_Clock_Strike`: [Old clock - 4 o'clock](https://freesound.org/people/Snowback/sounds/718923/) (needs cutting)
-  - `SFX_Radio_Hum`: [old-radio-noise-defective-medium-wave-2.wav](https://freesound.org/people/DrNI/sounds/27510/) (loops)
   - `SFX_Ice_Settle`: [IceJangle44.wav](https://freesound.org/people/ahill86/sounds/206161/) (needs cutting)
   - `SFX_Door_Creaks_RAW`: [R29-47-Giant Door Creaks and Rattles.wav](https://freesound.org/people/craigsmith/sounds/483357/) (needs cutting)
   - `SFX_Door_Bolt_RAW`: [door_open_close_bolt_lock.wav](https://freesound.org/people/Mystikuum/sounds/376461/) (needs cutting)
   - `FOL_Pages_RAW`: [Pages- Turning and Riffling.flac](https://freesound.org/people/Hephaestus/sounds/232167/) (needs cutting)
-  - `FS_Tile_RAW`: [R10-22-Shoes on Tile Floor.wav](https://freesound.org/people/craigsmith/sounds/480606/) (needs cutting)
-  - `FS_Rug_RAW`: [FOLEY_Footsteps_Carpet_001.wav](https://freesound.org/people/conleec/sounds/148466/) (needs cutting)
-  - `FS_Stone_RAW`: [CrunchyFootsteps3.aif](https://freesound.org/people/Halleck/sounds/44714/) (needs cutting)
-  - `FS_Shell_RAW`: [FOLEY_Gravel Pebble Beach Walk Run Sit_fthrll.wav](https://freesound.org/people/fthrll/sounds/583318/) (needs cutting)
-- **Add the four free Fab packs above to the project** from Fab (already signed in). Essential Footsteps is the one that matters.
+- **Add the four free Fab packs above to the project** from Fab (already signed in). Optional now: the footsteps are made in code.
 - Nothing was bought, signed up for or installed.
