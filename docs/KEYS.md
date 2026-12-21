@@ -1,4 +1,4 @@
-# Changing the keys (D59)
+# Changing the keys (D60)
 
 The Settings screen's Controls tab lists the game's keys. Each row has a **Change** button: press it, then press
 the new key. The helper says whether the key may be used. If it can, the game's input moves to it at once and keeps

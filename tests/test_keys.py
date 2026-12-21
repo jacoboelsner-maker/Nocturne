@@ -1,4 +1,4 @@
-"""Key remapping (D59, docs/KEYS.md): the helper's Keys list, the editor script that makes the game's input, the
+"""Key remapping (D60, docs/KEYS.md): the helper's Keys list, the editor script that makes the game's input, the
 Settings screen's graph and the Blueprint entries must all name the same actions, mappings and keys. The rules
 themselves are in tests/test_settings.py; the engine side needs the editor (tests/m8_keys.py).
 

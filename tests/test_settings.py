@@ -193,7 +193,7 @@ class Rules(unittest.TestCase):
         self.assertEqual(got(self.s.show(), "note", "controls")[0][2], settings.KEYS_LINE)
 
     def test_a_taken_key_is_handed_to_the_games_input(self):
-        """D59: the screen holds the key it caught; the helper says which mapping takes it, or why none does."""
+        """D60: the screen holds the key it caught; the helper says which mapping takes it, or why none does."""
         a = self.s.bind("forward", "Up")
         self.assertEqual(got(a, "map"), [["map", "Nocturne_forward", "forward"]])
         self.assertEqual(got(a, "set", "key_forward")[0][2], "Up")

@@ -2,7 +2,7 @@
 # wrong type), then writes the graphs in the order docs/UI_SPEC.md section 9 gives.
 # Run from the repo root with the Nocturne editor open:  .\tools\unreal\ui\apply_graphs.ps1
 # -GraphsOnly skips the variable fix (removing a variable that graphs already use breaks them).
-# Since D59 (docs/KEYS.md) bp_detective_ui and bp_suspect_ear listen to IA_Notebook, IA_Pause and IA_Talk: run
+# Since D60 (docs/KEYS.md) bp_detective_ui and bp_suspect_ear listen to IA_Notebook, IA_Pause and IA_Talk: run
 # tools/unreal/keys/setup_keys.py once before this script, or those two graphs are refused.
 param([switch]$GraphsOnly, [string[]]$Only)
 $repo = Split-Path (Split-Path (Split-Path $PSScriptRoot))

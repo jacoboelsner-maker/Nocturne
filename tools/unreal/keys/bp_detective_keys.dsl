@@ -1,4 +1,4 @@
-; BP_Detective: the game's side of the Keys list (D59, docs/KEYS.md), written alone by tools/unreal/keys/apply_keys.ps1.
+; BP_Detective: the game's side of the Keys list (D60, docs/KEYS.md), written alone by tools/unreal/keys/apply_keys.ps1.
 ; These are the same entries as tools/unreal/ui/graphs/bp_detective_ui.dsl (a test keeps them alike). They are
 ; written here on their own so this step does not write that whole file again, which would undo the first night's
 ; and the clock's entries written over it. A full rebuild by apply_graphs.ps1 writes them from bp_detective_ui.dsl,

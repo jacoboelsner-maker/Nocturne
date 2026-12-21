@@ -7,7 +7,7 @@
 ;   OnAiStatus        no longer opens the key screen while the title is up; the title's Begin does that
 ;   Key|Tab           now calls OpenNotebook, so the pause menu can open the notebook the same way
 ; New: ShowTitle, OpenNotebook, OpenPause, Key|P, Key|Escape, ApplySavedSettings, OnSavedSettings, ApplySetting.
-; D59 (docs/KEYS.md): Key|Tab and Key|P became the IA_Notebook and IA_Pause events, so the player can move them;
+; D60 (docs/KEYS.md): Key|Tab and Key|P became the IA_Notebook and IA_Pause events, so the player can move them;
 ; this file deletes the old Key|Tab and Key|P entries. OnSavedSettings passes unmap lines on to UnmapKey, below it.
 ; Variables for those (added by build_ui.py): SettingsRequest (HttpRequestProxyObject), LastSetting (String).
 ; New at the end: Hint, OnHint (the three teaching lines). Variable: HintRequest (HttpRequestProxyObject).
@@ -54,7 +54,7 @@
       (if (and (`KismetStringLibrary.EqualEqual_StrStr` (`KismetArrayLibrary.Array_Get` sf 0) "unmap") (> (`KismetArrayLibrary.Array_Length` sf) 1))
         (`self.UnmapKey` (`KismetArrayLibrary.Array_Get` sf 1))))))
 
-; The game's side of the Keys list (D59, docs/KEYS.md). The keys themselves live in Enhanced Input's user settings,
+; The game's side of the Keys list (D60, docs/KEYS.md). The keys themselves live in Enhanced Input's user settings,
 ; which save them in the player's own save slot and load them when the game starts. The helper
 ; (tools/suspect_brain/settings.py) decides whether a key may be used; these two only carry its decision into the
 ; game's input. IMC_Nocturne is registered here too, because a start-up unmap line can come before the controller has.
@@ -82,7 +82,7 @@
     (`EnhancedInputUserSettings.ApplySettings` unmap_us)
     (`EnhancedInputUserSettings.SaveSettings` unmap_us)))
 
-; The key events the player's keys replaced (D59). Deleting one that is already gone only warns.
+; The key events the player's keys replaced (D60). Deleting one that is already gone only warns.
 (event `Key|Tab` :!delete)
 (event `Key|P` :!delete)
 
@@ -95,7 +95,7 @@
 ; handlers in bp_detective_input.dsl read, and subtitle size and background, which BP_Suspect.BeginInterview hands to
 ; WBP_Interview.SetLook. Mono, text size and plain notebook are not acted on, and the Settings screen does not show them
 ; (settings.HIDDEN). The key_<action> lines need nothing here: the keys themselves are moved by MapKey and UnmapKey
-; (tools/unreal/keys/bp_detective_keys.dsl, D59); the lines only tell the walking view which key to name.
+; (tools/unreal/keys/bp_detective_keys.dsl, D60); the lines only tell the walking view which key to name.
 ; Variables: LookMouse, LookStick (Float; 0 means not set, read as 1), bInvertLook (Boolean), SubSize, SubBack (String).
 (event `ApplySetting`
   (params (Kind :type String) (Key :type String) (Value :type String))
@@ -149,7 +149,7 @@
       (`WidgetBlueprintLibrary.SetInputMode_GameOnly` tpc false)
       (set `PlayerController.bShowMouseCursor` tpc false))))
 
-; The notebook's key is the player's (D59, IA_Notebook in IMC_Nocturne; Tab until they change it).
+; The notebook's key is the player's (D60, IA_Notebook in IMC_Nocturne; Tab until they change it).
 (event `EnhancedInput|/Game/Nocturne/Input/IA_Notebook`
   (params (ActionValue :type Boolean))
   (:`Started` (`self.OpenNotebook`)))
@@ -167,7 +167,7 @@
   (`self.SaveNow`))
 
 ; While a clue is held up to look at, Escape belongs to the examine view (it closes it), not to the pause menu.
-; P is the player's pause key (D59, IA_Pause in IMC_Nocturne); Escape, below, always pauses too.
+; P is the player's pause key (D60, IA_Pause in IMC_Nocturne); Escape, below, always pauses too.
 (event `EnhancedInput|/Game/Nocturne/Input/IA_Pause`
   (params (ActionValue :type Boolean))
   (:`Started`

@@ -1,4 +1,4 @@
-# Key remapping, editor step 1 of 3 (docs/KEYS.md section 3, decision D59). Run through unreal-mcp execute_python.
+# Key remapping, editor step 1 of 3 (docs/KEYS.md section 3, decision D60). Run through unreal-mcp execute_python.
 # Idempotent: running it again gives the same assets.
 #
 # 1. Turns on Enhanced Input's user settings (DefaultInput.ini), which keep each player's keys in their own save.

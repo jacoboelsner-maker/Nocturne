@@ -126,7 +126,7 @@ TABS = [
 ACTIONS = [("forward", "Walk forward", "W"), ("back", "Walk back", "S"), ("left", "Walk left", "A"), ("right", "Walk right", "D"),
            ("interact", "Look closer, talk", "E"), ("notebook", "Notebook", "Tab"), ("pause", "Pause", "P"),
            ("talk", "Hold to speak", "Space Bar")]
-# The name each action's key goes by in the game's input (Enhanced Input's player-mappable key settings, D59):
+# The name each action's key goes by in the game's input (Enhanced Input's player-mappable key settings, D60):
 # tools/unreal/keys/setup_keys.py gives every mapping in IMC_Nocturne one of these names, and the Settings screen
 # hands a pressed key to the mapping of that name. A test keeps the two files alike.
 MAPPINGS = {a: "Nocturne_" + a for a, _l, _k in ACTIONS}
@@ -144,7 +144,7 @@ LISTEN_LINE = "Press the new key for \u201c{label}\u201d. Escape keeps the one i
 #   mono            the engine has no switch for it that a packaged game can throw
 #   text_size       one size for every screen needs the engine's own scale, which only the editor can set
 #   plain_notebook  the notebook's rows are made with their type in them
-# The Keys list was here until D59 gave it player-mappable keys.
+# The Keys list was here until D60 gave it player-mappable keys.
 HIDDEN = ("mono", "text_size", "plain_notebook")
 
 ROWS = {key: (tab, label, choices, default) for tab, _, rows in TABS for key, label, choices, default in rows}
@@ -567,7 +567,7 @@ class Settings:
         """Give an action the key the player has just pressed. A key another action has, or one the menus need,
         is refused (C-4): the answer is an error and a note saying why, and the game's input is left alone.
         Taken, the answer ends with `map <mapping> <action>`: the screen gives the key it is holding to that
-        mapping of the game's input (D59). The key itself never comes back here, so it cannot be misspelt."""
+        mapping of the game's input (D60). The key itself never comes back here, so it cannot be misspelt."""
         from .bridge import ROW, line
         with self.lock:
             key_name = " ".join(str(key_name).split())

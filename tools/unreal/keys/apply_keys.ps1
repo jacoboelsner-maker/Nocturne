@@ -1,4 +1,4 @@
-# Key remapping in the editor (D59, docs/KEYS.md section 3). NOT yet run on the PC.
+# Key remapping in the editor (D60, docs/KEYS.md section 3). NOT yet run on the PC.
 # Run from the repo root with only the Nocturne editor open, after `python tools\unreal\ui\layout.py`:
 #     .\tools\unreal\keys\apply_keys.ps1
 # Steps, each reported on its own line; a step that is refused does not stop the ones after it unless they need it.

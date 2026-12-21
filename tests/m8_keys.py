@@ -1,4 +1,4 @@
-# M8 (D59): the Keys list changes the game's real input. In Play mode, from the title's Settings: every key row is
+# M8 (D60): the Keys list changes the game's real input. In Play mode, from the title's Settings: every key row is
 # shown with its Change button; a key caught for the notebook is taken, shown, and given to the game's input
 # (Enhanced Input reports it on IA_Notebook and Tab no longer is); a key another action has is refused, shown with
 # why, and the input is left alone; UnmapKey puts a mapping back on the key it ships with. Every key is put back

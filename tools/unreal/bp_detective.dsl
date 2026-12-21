@@ -77,7 +77,7 @@
   (params (Key))
   (:`Pressed` (`self.OpenKeyScreen`)))
 
-; The notebook's key is the player's (D59; IA_Notebook in IMC_Nocturne). tools/unreal/ui/graphs/bp_detective_ui.dsl
+; The notebook's key is the player's (D60; IA_Notebook in IMC_Nocturne). tools/unreal/ui/graphs/bp_detective_ui.dsl
 ; writes this entry again to call OpenNotebook.
 (event `EnhancedInput|/Game/Nocturne/Input/IA_Notebook`
   (params (ActionValue :type Boolean))
