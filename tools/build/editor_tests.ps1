@@ -99,8 +99,22 @@ $out.ran = $true
 # ---- 3. The tests
 $testList = Read-JsonFile (Join-Path $script:NocturneRepo ($Manifest -replace '/', '\'))
 if (-not $testList -or -not $testList.tests) { $out.errors += "No tests found in $Manifest." }
+# A test may name the AI it needs ("brain" in editor_tests.json): its checks expect the stand-in's fixed answers, and the
+# editor's own helper answers with the real model. The helper on port 8765 is swapped for that test and put back after.
+$script:BrainWas = $null
+function Get-Brain { try { return (Invoke-WebRequest -UseBasicParsing -TimeoutSec 5 -Uri 'http://127.0.0.1:8765/bp/who').Content } catch { return '' } }
+function Set-Brain([string]$Want) {
+    $now = Get-Brain
+    if ($now -eq $Want) { return }
+    if ($null -eq $script:BrainWas) { $script:BrainWas = $now }
+    Get-NetTCPConnection -LocalPort 8765 -State Listen -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force -ErrorAction SilentlyContinue }
+    Start-Sleep 1
+    & (Join-Path $script:NocturneRepo 'tools\start_brain.ps1') -Provider $Want -Test | Out-Null
+    for ($i = 0; $i -lt 40 -and (Get-Brain) -ne $Want; $i++) { Start-Sleep -Milliseconds 500 }
+}
 foreach ($t in $testList.tests) {
     if ($Only.Count -gt 0 -and $Only -notcontains $t.id) { continue }
+    if ($t.brain) { Set-Brain $t.brain } elseif ($script:BrainWas) { Set-Brain $script:BrainWas; $script:BrainWas = $null }
     $file = Join-Path $script:NocturneRepo ($t.file -replace '/', '\')
     $resultFile = Join-Path $OutDir ("test-" + $t.id + ".json")
     Remove-Item $resultFile -ErrorAction SilentlyContinue

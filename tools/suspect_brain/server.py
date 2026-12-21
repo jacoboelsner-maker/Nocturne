@@ -228,6 +228,8 @@ def script_door(q: dict, saw: str) -> str:
     off = bridge.line("script", "off", "", "", "")
     if RELEASED:
         return off
+    if q.get("ask") == "may":           # the game's -NocturneTour and -NocturneCase switches ask before doing anything
+        return bridge.line("script", "may", "", "", "")
     with _MAKE:
         if SCRIPT is False:
             SCRIPT = script.from_surroundings(keystore.settings_dir() / "case_run.tsv")

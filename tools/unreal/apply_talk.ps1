@@ -12,7 +12,8 @@ $SUS = '/Game/Nocturne/Blueprints/BP_Suspect'
 $ref = @{ refPath = ($SUS + '.BP_Suspect') }
 if(-not $GraphsOnly){
   Tool $B 'RemoveVariable' @{ blueprint=$ref; variableName='bTalking' } | Out-Null
-  ('BP_Suspect.bTalking: ' + (Tool $B 'AddVariable' @{ blueprint=$ref; variableName='bTalking'; typeName='Boolean' })) }
+  ('BP_Suspect.bTalking: ' + (Tool $B 'AddVariable' @{ blueprint=$ref; variableName='bTalking'; typeName='Boolean' }))
+  ('BP_Suspect.BodyAt: ' + (Tool $B 'AddVariable' @{ blueprint=$ref; variableName='BodyAt'; typeName='Float' })) }
 foreach($o in @('bp_suspect_talk','bp_suspect','bp_suspect_live')){
   $dsl = [IO.File]::ReadAllText((Join-Path $PSScriptRoot ($o + '.dsl'))) -replace "`r",""
   $r = Tool 'BlueprintToolsets.BlueprintDslToolset' 'Write' @{ assetPath=$SUS; scope=''; dsl=$dsl }

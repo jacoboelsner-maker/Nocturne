@@ -46,6 +46,7 @@
       "id": "connect",
       "name": "Connect two lines, show a line to a suspect, a reveal opens the study",
       "file": "tests/m5_connect.py",
+      "brain": "mock",
       "shots": true,
       "timeout_s": 500
     },

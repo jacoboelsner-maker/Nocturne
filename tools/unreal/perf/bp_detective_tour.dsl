@@ -3,7 +3,24 @@
 ; Every 10 seconds one step: begin the night, three heavy views, then an interview with Lucia and one typed
 ; question, then quit. The frame record (bp_detective_frames.dsl) writes the frames to frames.csv meanwhile.
 ; Variable: TourAt (Integer). Started by TourMaybe, which ReceiveBeginPlay in bp_detective_ui.dsl calls.
+; Neither switch does anything in the released game: the helper is asked first (POST /bp/script with "may I"), and a
+; released helper answers "off" (tools/suspect_brain/server.py, RELEASED). tools\build\case_run.ps1 and tour_run.ps1 set the
+; bundle's mark aside for a test and put it back.
 (event `TourMaybe`
+  (if (`KismetStringLibrary.Contains` (`KismetSystemLibrary.GetCommandLine`) "-Nocturne" false false)
+    (bind tgm (cast `/Game/Nocturne/Blueprints/BP_NocturneGameMode` (`GameplayStatics.GetGameMode`)))
+    (bind treq (`HttpRequestProxyObject.CreateHttpRequestProxyObject`
+      (`KismetStringLibrary.Concat_StrStr` (`/Game/Nocturne/Blueprints/BP_NocturneGameMode.BrainUrl` tgm) "/bp/script?ask=may")
+      "POST" (make `HttpHeader`) ""))
+    (set `self.CaseRequest` treq)
+    (add `HttpRequestProxyObject.OnRequestComplete` treq (delegate `OnTourMay`))))
+
+(event `OnTourMay`
+  (params (Response :type String) (bSuccessful :type Boolean) (OutHeader :type "HttpHeader Structure"))
+  (if (and bSuccessful (`KismetStringLibrary.StartsWith` Response "script<t>may"))
+    (`self.TourStart`)))
+
+(event `TourStart`
   (if (`KismetStringLibrary.Contains` (`KismetSystemLibrary.GetCommandLine`) "NocturneTour" false false)
     (`KismetSystemLibrary.K2_SetTimer` self "TourStep" 10.0 true))
   ; the scripted night (bp_detective_case.dsl): the helper hands the steps out, and a released helper hands out none

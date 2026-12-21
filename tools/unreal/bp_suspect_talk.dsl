@@ -53,3 +53,21 @@
         (else
           (`SkeletalMeshComponent.SetPosition` :`self` (cast `/Script/Engine.SkeletalMeshComponent` comp4) :`InPos` 0.0 :`bFireNotifies` false)
           (`SkeletalMeshComponent.SetPlayRate` :`self` (cast `/Script/Engine.SkeletalMeshComponent` comp4) :`Rate` 1.0))))))
+
+; Outside an interview the body and each piece of clothing play the same idle on their own (a leader pose does not
+; outlive a saved level), and a piece that is off screen for a moment stops being ticked, so they slip apart and skin
+; shows through. Once a second every piece is put where the body is. Started by BP_Suspect's BeginPlay.
+(event `ClothesInStep`
+  (if (not (`self.bInInterview`))
+    (for ca (`GameplayStatics.GetAllActorsWithTag` :`Tag` (`KismetStringLibrary.Conv_StringToName` (`self.SuspectId`)))
+      (for cb (`Actor.K2_GetComponentsByClass` :`self` ca :`ComponentClass` "/Script/Engine.SkeletalMeshComponent")
+        (if (`KismetStringLibrary.EqualEqual_StrStr` (`KismetSystemLibrary.GetObjectName` cb) "Body")
+          (set `self.BodyAt` (`SkeletalMeshComponent.GetPosition` :`self` (cast `/Script/Engine.SkeletalMeshComponent` cb))))))
+    (for ca2 (`GameplayStatics.GetAllActorsWithTag` :`Tag` (`KismetStringLibrary.Conv_StringToName` (`self.SuspectId`)))
+      (for cb2 (`Actor.K2_GetComponentsByClass` :`self` ca2 :`ComponentClass` "/Script/Engine.SkeletalMeshComponent")
+        (if (and (not (`KismetStringLibrary.EqualEqual_StrStr` (`KismetSystemLibrary.GetObjectName` cb2) "Body")) (not (`KismetStringLibrary.EqualEqual_StrStr` (`KismetSystemLibrary.GetObjectName` cb2) "Face")))
+          (if (> (`KismetMathLibrary.Abs` (- (`SkeletalMeshComponent.GetPosition` :`self` (cast `/Script/Engine.SkeletalMeshComponent` cb2)) (`self.BodyAt`))) 0.02)
+            (`SkeletalMeshComponent.SetPosition` :`self` (cast `/Script/Engine.SkeletalMeshComponent` cb2) :`InPos` (`self.BodyAt`) :`bFireNotifies` false)))))))
+
+(event `self.ReceiveBeginPlay`
+  (`KismetSystemLibrary.K2_SetTimer` self "ClothesInStep" 1.0 true))

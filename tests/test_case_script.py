@@ -82,6 +82,11 @@ class TestDoor(unittest.TestCase):
             self.assertEqual(server.script_door({"game": "g1"}, ""), "script<t>off<t><t><t>")
         self.assertFalse((self.dir / "case_run.tsv").exists())
 
+    def test_the_test_switches_may_run_only_outside_a_released_game(self):
+        self.assertEqual(server.script_door({"ask": "may"}, ""), "script<t>may<t><t><t>")
+        with mock.patch.object(server, "RELEASED", True):
+            self.assertEqual(server.script_door({"ask": "may"}, ""), "script<t>off<t><t><t>")
+
     def test_with_no_script_the_door_says_off(self):
         with mock.patch.dict(os.environ, {script.ENV: ""}):
             self.assertEqual(server.script_door({"game": "g1"}, ""), "script<t>off<t><t><t>")
