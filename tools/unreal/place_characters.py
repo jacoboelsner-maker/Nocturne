@@ -14,8 +14,8 @@
 # A suspect whose figure is not built yet keeps its mannequin and is reported; a figure already standing is
 # kept if its Blueprint cannot be found again. To undo: UNDO = True removes the figures, the earrings and
 # cufflinks pinned on them, and shows the mannequins again. Rerunning replaces a figure and removes the
-# jewellery pinned to the old one, so run dress_characters.py after every run of this script: it looks for
-# the labels MH_<Name>. place_suspects.py destroys and respawns the suspects: run this script again after it.
+# jewellery and the made clothes pinned to the old one, so run tailor_characters.py and then
+# dress_characters.py after every run of this script: they look for the labels MH_<Name>. place_suspects.py destroys and respawns the suspects: run this script again after it.
 import json
 
 UNDO = globals().get('UNDO', False)
@@ -131,7 +131,8 @@ def remove_figure(name):
     # The figure, and the earrings or cufflinks pinned to it: left behind they would hang in the air.
     for a in list(eas.get_all_level_actors()):
         folder, label = str(a.get_folder_path()), a.get_actor_label()
-        if (folder.startswith(FOLDER) and label == 'MH_' + name) or (folder.startswith(JEWELLERY_FOLDER) and label.startswith(name + '_')):
+        if (folder.startswith(FOLDER) and label == 'MH_' + name) or (folder.startswith(JEWELLERY_FOLDER) and label.startswith(name + '_')) \
+                or (folder.startswith(CLOTH_FOLDER) and label.startswith(name + '_Clothes_')):
             eas.destroy_actor(a)
 
 

@@ -676,7 +676,7 @@ def test_the_body_is_set_by_measurements_that_mean_what_the_recipe_means():
     assert body['Height'].target_measurement == 166.0 and body['Height'].is_active
     assert not body['Shoulder Height'].is_active, 'only the measurement called Height is the height'
     assert body['Waist'].is_active and not body['Front Waist Length'].is_active, 'one measurement per word: the shortest name'
-    assert abs(body['Waist'].target_measurement - (55.0 + 0.32 * 65.0)) < 1e-6, 'a share of the measurement\'s own range'
+    assert abs(body['Waist'].target_measurement - (55.0 + 0.2 * 65.0)) < 1e-6, 'a share of the measurement\'s own range'
     assert r['body']['Lucia']['set']['Height'] == 166.0 and 'Shoulder Width' in r['body']['Lucia']['measurements']
     for n in ('Lucia', 'Nico', 'Enzo'):
         assert V['BODY'][n]['height'] == PEOPLE[n]['height_cm'], n
@@ -1047,6 +1047,372 @@ def test_the_probe_runs_and_changes_nothing():
     assert set(r) >= {'metahuman_classes', 'has_subsystem', 'assets', 'notes'}
     assert not w.actors and not w.created and not w.saved
 
+
+
+# ---------- made clothes (tailor_characters.py) and colours on the built figures ----------
+def toy_body():
+    """A body of rings: two legs, hips, a trunk, a neck and a head, two arms held out a little (A pose).
+    Returns (positions, bone index of each point, bone names). Z is up, +Y is the front, +X is the left."""
+    import math
+    pos, bone, names = [], [], ['root', 'pelvis', 'spine_03', 'neck_01', 'head', 'thigh_l', 'calf_l', 'foot_l', 'ball_l',
+                                'thigh_r', 'calf_r', 'foot_r', 'indextoe_01_r', 'upperarm_l', 'lowerarm_twist_01_l', 'hand_l',
+                                'upperarm_r', 'lowerarm_twist_01_r', 'hand_r']
+    b = names.index
+
+    def ring(cx, cy, z, r, which, n=12):
+        for k in range(n):
+            a = 2 * math.pi * k / n
+            pos.append([cx + r * math.cos(a), cy + r * math.sin(a), z])
+            bone.append(b(which))
+    for side, sx in (('l', 9.0), ('r', -9.0)):
+        for z in range(0, 9, 2):
+            ring(sx, 4.0, z, 4.5, 'foot_' + side)
+            ring(sx, 13.0, min(z, 4), 3.5, 'ball_l' if side == 'l' else 'indextoe_01_r')     # a toe bone with a finger's word in it
+        for z in range(10, 48, 3):
+            ring(sx, 0.0, z, 5.0, 'calf_' + side)
+        for z in range(48, 90, 3):
+            ring(sx, 0.0, z, 7.5, 'thigh_' + side)
+        for i in range(0, 60, 3):                      # the arm, down and out from the shoulder at x = 20
+            x, z = sx / 9.0 * (20.0 + 0.4 * i), 140.0 - 0.9 * i
+            which = ('upperarm_' if i < 28 else 'lowerarm_twist_01_' if i < 54 else 'hand_') + side
+            for k in range(8):
+                a = 2 * math.pi * k / 8
+                pos.append([x, 3.5 * math.cos(a), z + 3.5 * math.sin(a)])
+                bone.append(b(which))
+    for z in range(90, 104, 3):
+        ring(0.0, 0.0, z, 17.0, 'pelvis', 20)
+    for z in range(104, 146, 3):
+        ring(0.0, 0.0, z, 16.0, 'spine_03', 20)
+    for z in range(146, 156, 2):
+        ring(0.0, 0.0, z, 6.0, 'neck_01')
+    for z in range(156, 176, 4):
+        ring(0.0, 0.0, z, 9.0, 'head')
+    return pos, bone, names
+
+
+def tailor(world, u, hair_on_figure=True):
+    """Adds to the stand-in what tailor_characters.py asks of Geometry Script, on the toy body."""
+    pos0, bone0, names = toy_body()
+    written = {}
+
+    class DM(object):
+        def __init__(self):
+            self.pos, self.bone, self.alive = [], [], []
+    u.DynamicMesh = DM
+
+    class AU(object):
+        @staticmethod
+        def copy_mesh_from_skeletal_mesh(mesh, dm, opts, lod):
+            dm.pos, dm.bone, dm.alive = [list(p) for p in pos0], list(bone0), [True] * len(pos0)
+            return dm, 'ok'
+
+        @staticmethod
+        def copy_mesh_to_skeletal_mesh(dm, mesh, opts, lod):
+            written[mesh.path] = dm
+            return dm, 'ok'
+    u.GeometryScript_AssetUtils = AU
+
+    class NA(object):
+        @staticmethod
+        def create_new_skeletal_mesh_asset_from_mesh(dm, skeleton, path, opts):
+            written[path] = dm
+            world.created.add(path)
+            return fu.FakeMesh(path), 'ok'
+    u.GeometryScript_NewAssetUtils = NA
+
+    class MQ(object):
+        @staticmethod
+        def get_all_vertex_positions(dm, skip):
+            return dm, [fu.Vector(*p) for p in dm.pos], False
+
+        @staticmethod
+        def get_all_triangle_indices(dm, skip):
+            return dm, [], False                      # the toy body has points only
+    u.GeometryScript_MeshQueries = MQ
+
+    class LI(object):
+        convert_vector_list_to_array = staticmethod(lambda l: l)
+        convert_array_to_vector_list = staticmethod(lambda a: list(a))
+        convert_array_to_index_list = staticmethod(lambda a, kind=None: list(a))
+        convert_triangle_list_to_array = staticmethod(lambda l: l)
+    u.GeometryScript_List = LI
+
+    class Info(object):
+        def __init__(self, i, n):
+            self.d = {'index': i, 'name': n}
+
+        def get_editor_property(self, k):
+            return self.d[k]
+
+    class BW(object):
+        @staticmethod
+        def get_all_bones_info(dm):
+            return dm, [Info(i, n) for i, n in enumerate(names)]
+
+        @staticmethod
+        def get_largest_vertex_bone_weight(dm, i):
+            w = Info(0, '')
+            w.d = {'bone_index': dm.bone[i], 'weight': 1.0}
+            return dm, w, True
+    u.GeometryScript_BoneWeights = BW
+
+    class ME(object):
+        @staticmethod
+        def set_all_mesh_vertex_positions(dm, vlist):
+            assert len(vlist) == len(dm.pos), 'one position per point, before anything is deleted'
+            dm.pos = [[v.x, v.y, v.z] for v in vlist]
+
+        @staticmethod
+        def delete_vertices_from_mesh(dm, idx):
+            for i in idx:
+                dm.alive[i] = False
+            return dm, len(idx)
+    u.GeometryScript_MeshEdits = ME
+    u.GeometryScript_Normals = None
+    del u.GeometryScript_Normals
+    u.SkeletalMeshActor = type('SkeletalMeshActor', (), {'_kind': 'SkeletalMeshActor'})
+    from unittest.mock import MagicMock
+    u.AssetToolsHelpers.get_asset_tools = lambda: MagicMock()
+    eas = u.get_editor_subsystem(u.EditorActorSubsystem)
+    plain = eas.spawn_actor_from_class
+
+    class Part(object):
+        def __init__(self, n):
+            self.n, self.visible, self.props, self.mats, self.leader = n, True, {}, {}, None
+
+        def get_name(self):
+            return self.n
+
+        def set_visibility(self, v, children):
+            self.visible = v
+
+        def set_hidden_in_game(self, v, children):
+            pass
+
+        def get_editor_property(self, k):
+            if k == 'skeletal_mesh_asset' and k not in self.props:
+                return fu.FakeMesh('/Game/x/SKM_%s' % self.n)
+            return self.props.get(k)
+
+        def set_editor_property(self, k, v):
+            self.props[k] = v
+
+        def get_num_materials(self):
+            return 1
+
+        def set_material(self, i, m):
+            self.mats[i] = m
+
+        def set_leader_pose_component(self, c):
+            self.leader = c
+
+        def set_animation_mode(self, m):
+            self.props['mode'] = m
+
+    def spawn(cls, loc, rot=None):
+        a = plain(cls, loc, rot)
+        a.skeletal_mesh_component = Part('SkeletalMeshComponent0')
+        a.set_actor_enable_collision = lambda v: a.props.__setitem__('collision', v)
+        a.attach_to_component = lambda comp, *k: setattr(a, 'parent', comp)
+        return a
+    eas.spawn_actor_from_class = spawn
+    for a in world.actors:
+        if a.label.startswith('MH_'):
+            body = Part('Body')
+            body.props['animation_data'] = 'the idle'
+            a.components = [body, Part('Face'), Part('Outfits_DefaultGarment'), Part('Hair')]
+            a.get_components_by_class = lambda cls, a=a: list(a.components)
+    return written, (pos0, bone0, names)
+
+
+def run_tailor(world, u, **switches):
+    return json.loads(fu.run(world, [VALUES, T + 'tailor_characters.py'], extra=dict(switches, unreal=u)))
+
+
+def dressed():
+    w = fu.World('none')
+    u, made, calls = creator(w)
+    parlor(w, u)
+    run_place(w, u)
+    written, toy = tailor(w, u)
+    return w, u, written, toy
+
+
+def kept(dm, toy, bone_word):
+    names = toy[2]
+    return [dm.pos[i] for i in range(len(dm.pos)) if dm.alive[i] and bone_word in names[dm.bone[i]]]
+
+
+def test_the_men_get_a_shirt_trousers_an_open_jacket_and_shoes_cut_from_their_own_body():
+    w, u, written, toy = dressed()
+    r = run_tailor(w, u)
+    assert not r['warnings'], r['warnings']
+    assert sorted(r['made']['Nico']) == ['Jacket', 'Shirt', 'Shoes', 'Trousers'] and sorted(r['made']['Lucia']) == ['Slippers', 'Trousers', 'Tunic']
+    base = '/Game/Nocturne/Characters/Clothes/Enzo/SKM_Enzo_'
+    jacket, shirt, trousers, shoes = (written[base + n] for n in ('Jacket', 'Shirt', 'Trousers', 'Shoes'))
+    # nothing made covers a hand or the head, and trousers leave the feet to the shoes
+    for dm in (jacket, shirt, trousers, shoes):
+        assert not kept(dm, toy, 'hand') and not kept(dm, toy, 'head')
+    assert not kept(trousers, toy, 'foot') and not kept(trousers, toy, 'spine') and kept(trousers, toy, 'calf') and kept(trousers, toy, 'pelvis')
+    assert kept(shoes, toy, 'ball') and kept(shoes, toy, 'indextoe') and not kept(shoes, toy, 'thigh'), 'no bare toe: indextoe is a toe, not a finger'
+    # the skirt of the jacket does not pass through itself between the legs
+    inner = [p for p in kept(jacket, toy, 'thigh_l') if p[0] < 3.0]
+    assert inner and min(p[0] for p in inner) > 0.5
+    # the shirt cuff shows below the jacket sleeve, and the shirt has a collar where the jacket has none
+    low = lambda dm: min(p[2] for p in kept(dm, toy, 'lowerarm'))
+    assert low(shirt) < low(jacket)
+    assert kept(shirt, toy, 'neck') and not kept(jacket, toy, 'neck')
+    # the jacket is longer than the shirt, and stands open in front only: the back is whole
+    assert min(p[2] for p in kept(jacket, toy, 'thigh')) < min(p[2] for p in kept(shirt, toy, 'thigh') + kept(shirt, toy, 'pelvis'))
+    chest = lambda dm, front: [p for p in kept(dm, toy, 'spine') if 128 < p[2] < 140 and abs(p[0]) < 3.5 and (p[1] > 0) == front]
+    assert chest(shirt, True) and not chest(jacket, True), 'the shirt shows in the V of the jacket'
+    assert chest(jacket, False), 'the back of the jacket is closed'
+    # an outer piece stands further off the body than what it covers
+    out = lambda dm: max((p[0] ** 2 + p[1] ** 2) ** 0.5 for p in kept(dm, toy, 'spine') if 110 < p[2] < 120)
+    assert out(jacket) > out(shirt) + 1.0 > 16.0 + 1.0
+    # the soles stay on the floor
+    assert min(p[2] for p in kept(shoes, toy, 'foot')) == 0.0
+
+
+def test_lucia_wears_evening_pyjamas_wide_at_the_hem_and_the_legs_do_not_meet():
+    w, u, written, toy = dressed()
+    run_tailor(w, u, ONLY='Lucia')
+    base = '/Game/Nocturne/Characters/Clothes/Lucia/SKM_Lucia_'
+    trousers, tunic = written[base + 'Trousers'], written[base + 'Tunic']
+    hem = [p for p in kept(trousers, toy, 'calf') if p[2] < 14]
+    knee = [p for p in kept(trousers, toy, 'calf') if p[2] > 44]
+    wide = lambda pts: max(abs(p[0]) for p in pts) - min(abs(p[0]) for p in pts)
+    assert wide(hem) > wide(knee) + 6.0, 'palazzo: the leg widens from the knee down'
+    assert min(abs(p[0]) for p in hem) > 0.5, 'the two legs never cross the middle'
+    # the sleeve stops above the elbow, the tunic ends at the hip and is not open in front
+    assert not kept(tunic, toy, 'lowerarm') and kept(tunic, toy, 'upperarm')
+    assert 60 < min(p[2] for p in kept(tunic, toy, 'thigh')) < 75
+    assert [p for p in kept(tunic, toy, 'spine') if abs(p[0]) < 3.5 and p[1] > 0 and p[2] > 128]
+    assert set(c[0] for c in (V['CLOTHS'][p['cloth']] for p in V['OUTFIT']['Lucia'])) == {V['MIDNIGHT_BLUE']}
+    assert not [c for c in colours(V['CLOTHS']) if is_red(c)]
+
+
+def test_made_clothes_hang_on_the_figure_follow_the_body_and_can_be_taken_off():
+    w, u, written, toy = dressed()
+    r = run_tailor(w, u)
+    fig = next(a for a in w.actors if a.label == 'MH_Nico')
+    pieces = [a for a in w.actors if a.folder == 'Characters/Clothes' and a.label.startswith('Nico_Clothes_')]
+    assert sorted(a.label for a in pieces) == ['Nico_Clothes_Jacket', 'Nico_Clothes_Shirt', 'Nico_Clothes_Shoes', 'Nico_Clothes_Trousers']
+    for a in pieces:
+        c = a.skeletal_mesh_component
+        assert a.parent is fig.components[0] and c.leader is fig.components[0] and c.props['animation_data'] == 'the idle'
+        assert a.props['collision'] is False and c.mats, 'no cloth stops the detective\'s aim, and every piece has its cloth'
+    assert r['worn']['Nico']['Jacket'][-2:] == ['follows the Body', 'plays the Body\'s idle']
+    # the Creator's T-shirt is hidden, the hair is not
+    parts = {c.n: c.visible for c in fig.components}
+    assert parts == {'Body': True, 'Face': True, 'Outfits_DefaultGarment': False, 'Hair': True} and r['hidden']['Nico'] == ['Outfits_DefaultGarment']
+    # a second run replaces; the meshes are written again in place
+    before = len(w.actors)
+    run_tailor(w, u)
+    assert len(w.actors) == before
+    # placing a person again takes their clothes with the old figure, and leaves the others'
+    run_place(w, u, ONLY='Nico')
+    left = sorted(set(a.label.split('_')[0] for a in w.actors if a.folder == 'Characters/Clothes'))
+    assert left == ['Enzo', 'Lucia']
+    tailor(w, u)
+    r = run_tailor(w, u, UNDO=True)
+    assert not [a for a in w.actors if a.folder == 'Characters/Clothes']
+    assert next(a for a in w.actors if a.label == 'MH_Enzo').components[2].visible is True
+
+
+def test_the_tailor_says_what_is_missing_and_makes_nothing_by_halves():
+    w, u, written, toy = dressed()
+    del u.GeometryScript_MeshEdits                    # the plug-in is not switched on
+    r = run_tailor(w, u)
+    assert not written and any('Geometry Script is not loaded' in x for x in r['warnings'])
+    assert not [a for a in w.actors if a.folder == 'Characters/Clothes']
+    w2 = fu.World('none')
+    u2, made2, calls2 = creator(w2)
+    parlor(w2, u2)
+    r = run_tailor(w2, u2)
+    assert any('place_characters.py first' in x for x in r['warnings']), 'no figure, no clothes'
+    # bones named in a way nobody expected: said, with nothing made and the T-shirt left on
+    w3, u3, written3, toy3 = dressed()
+    toy3[2][:] = ['b%d' % i for i in range(len(toy3[2]))]
+    r = run_tailor(w3, u3)
+    assert not written3 and any('bones are not named as expected' in x for x in r['warnings'])
+    assert r['body']['Enzo']['bones_seen'][:2] == ['b0', 'b1'], 'the names are in the report, to mend PARTS from'
+    # a run that fails after a good one does not leave the person in nothing: the old pieces go, the T-shirt returns
+    w4, u4, written4, toy4 = dressed()
+    run_tailor(w4, u4, ONLY='Enzo')
+    enzo = next(a for a in w4.actors if a.label == 'MH_Enzo')
+    assert enzo.components[2].visible is False
+    toy4[2][:] = ['b%d' % i for i in range(len(toy4[2]))]
+    r = run_tailor(w4, u4, ONLY='Enzo')
+    assert enzo.components[2].visible is True and not [a for a in w4.actors if a.label.startswith('Enzo_Clothes_')]
+    assert any('left in the Creator' in x for x in r['warnings'])
+    assert next(a for a in w3.actors if a.label == 'MH_Enzo').components[2].visible is True
+
+
+def test_hair_colour_on_a_built_figure_touches_only_the_three_numbers():
+    w = fu.World('none')
+    u, made, calls = creator(w)
+    values = {'hairMelanin': 0.4, 'hairRedness': 0.4, 'WhiteAmount': 0.2, 'MelaninVariation': 0.33, 'WhiteMelinin': 0.44, 'Roughness': 0.5}
+
+    class MI(object):
+        def __init__(self, name):
+            self.name, self.scalars, self.vectors = name, dict(values), {}
+
+        def get_name(self):
+            return self.name
+    u.MaterialInstanceConstant = MI
+    assets = {'/Game/Nocturne/Characters/Built/Enzo/Grooms/MI_WI_Hair_M_SweptUp': MI('MI_WI_Hair_M_SweptUp'),
+              '/Game/Nocturne/Characters/Built/Enzo/Grooms/MI_WI_Eyelashes': MI('MI_WI_Eyelashes'),
+              '/Game/Nocturne/Characters/Built/Enzo/Clothing/MI_WI_DefaultGarment_0_Shirt': MI('MI_WI_DefaultGarment_0_Shirt')}
+    u.EditorAssetLibrary.list_assets = staticmethod(lambda folder, rec, dirs: [p + '.' + p.split('/')[-1] for p in assets if p.startswith(folder + '/')])
+    u.EditorAssetLibrary.save_loaded_asset = staticmethod(lambda a, only_if_is_dirty=True: True)
+    u.load_asset = lambda p: assets.get(p)
+    mel = u.MaterialEditingLibrary
+    mel.get_scalar_parameter_names = lambda a: list(a.scalars)
+    mel.get_material_instance_scalar_parameter_value = lambda a, n: a.scalars[str(n)]
+    mel.set_material_instance_scalar_parameter_value = lambda a, n, v: a.scalars.__setitem__(str(n), v)
+    mel.set_material_instance_vector_parameter_value = lambda a, n, v: a.vectors.__setitem__(str(n), v)
+    r = json.loads(fu.run(w, [VALUES, T + 'recolour_built.py'], extra={'unreal': u, 'ONLY': 'Enzo'}))
+    hair = assets['/Game/Nocturne/Characters/Built/Enzo/Grooms/MI_WI_Hair_M_SweptUp'].scalars
+    assert (hair['hairMelanin'], hair['hairRedness'], hair['WhiteAmount']) == (0.12, 0.0, 1.0)
+    assert hair['MelaninVariation'] == 0.33 and hair['WhiteMelinin'] == 0.44 and hair['Roughness'] == 0.5, 'left as Epic set them'
+    assert assets['/Game/Nocturne/Characters/Built/Enzo/Grooms/MI_WI_Eyelashes'].scalars == values
+    assert sorted(assets['/Game/Nocturne/Characters/Built/Enzo/Clothing/MI_WI_DefaultGarment_0_Shirt'].vectors) == sorted(V['BUILT_CLOTH_PARAMS'])
+    assert r['left_alone']['Enzo/MI_WI_Hair_M_SweptUp'] == ['MelaninVariation', 'WhiteMelinin'] and r['cloth'] == {'Enzo': ['MI_WI_DefaultGarment_0_Shirt']}
+
+
+def test_a_built_person_who_lost_the_note_is_kept_not_copied_afresh():
+    w = fu.World('none')
+    u, made, calls = creator(w)
+    run_build(w, u)
+    nico = mhc(made, 'Nico')
+    nico.fields['has_high_resolution_textures'] = True
+    nico.rigged = True
+    u.EditorAssetLibrary.set_metadata_tag(nico, 'NocturneBase', '')            # the note went missing on the PC
+    r = run_build(w, u)
+    assert mhc(made, 'Nico') is nico and '/Game/Nocturne/Characters/Nico/MHC_Nico_Blank' not in made
+    assert r['based']['Nico'] == 'Lorenzo' and any('lost its note' in x for x in r['warnings'])
+
+
+def test_directions_out_of_the_skin_come_from_the_triangles_whichever_way_they_are_wound():
+    from unittest.mock import MagicMock
+    g = dict(V, unreal=MagicMock())
+    exec(compile(read('tools', 'unreal', 'tailor_characters.py').split('# ---------- the engine ----------')[0], 'tailor', 'exec'), g)
+    # a square tube round the Z axis, two triangles a side
+    ring = [(5.0, 5.0), (-5.0, 5.0), (-5.0, -5.0), (5.0, -5.0)]
+    pos = [[x, y, z] for z in (0.0, 10.0) for x, y in ring]
+    part = [('shin', 'l')] * len(pos)
+    tris = []
+    for k in range(4):
+        a, b = k, (k + 1) % 4
+        tris += [(a, b, a + 4), (b, b + 4, a + 4)]
+    for winding in (tris, [(c, b, a) for a, b, c in tris]):
+        nrm, how = g['normals'](pos, winding, part)
+        nrm = g['facing_out'](pos, nrm, part)
+        assert how == 'from the triangles'
+        assert all(n[0] * p[0] + n[1] * p[1] > 0 for n, p in zip(nrm, pos)), 'out of the tube, not into it'
+    # skin that faces straight up is hardly pushed sideways
+    assert g['level_of']([0.0, 0.03, 1.0])[1] < 0.2 and abs(g['level_of']([0.0, 1.0, 0.0])[1] - 1.0) < 1e-9
 
 if __name__ == '__main__':
     fails = 0
