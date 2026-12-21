@@ -902,3 +902,9 @@ Jacob's first hand test: the game should default to a headset and speech. The sp
 - **Lamp pictures** at 01:00, 03:00 and 05:45 in `reports/shots-1221` (`lamps_grid.png`): no blown-out walls in the parlor at any hour; candles out and the sky lifting at 05:45. The terrace wall lantern is bright on its own patch of wall. The helper's test door (`/give`) can now move the night to an hour for pictures.
 - **Frame dip.** One trial of a 4,096 context for the local AI: the tour read 60 while answering both with and without it, so nothing was kept. The dip did not show in the last three tours.
 - **Checks on the final build.** Editor: play 13/13, doors 22/22, evidence 8/9 (known), notebook 8/8, connect 13/13, study 17/17, accuse 12/12, screens 6/6, settings 67/67. Python 1117 OK. Scripted night 131 of 131, 0 FAIL, "The truth", on the stand-in and on the real AI (3 min 48 s). Jacob's save untouched.
+
+## 2026-12-21 — PC session: two touch-ups
+
+- The two terrace wall lantern lights are 2.0 (were 3.5): the wall beside them no longer burns white (`dress_parlor.py` matches; picture in `reports/shots-1221/lantern_dim`).
+- Arturo's long third toast line is shown as four captions of whole sentences (`server.caption_parts`); the story text is unchanged.
+- Final build: scripted night on the stand-in 131 of 131, 0 FAIL, "The truth"; Python 1117 OK; Jacob's save untouched.

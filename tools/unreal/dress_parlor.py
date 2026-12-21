@@ -565,8 +565,8 @@ if RADIO_ON_CABINET:
 else:
     lamp('Radiogram_Dial_Light', -548, 60, 70, 1.5, 150, 2200, 2, False)
 # the lantern lights stand 32 cm off the terrace wall (they were 25 cm off it, and the plaster behind them burned)
-lamp('Lantern_W_Light', -200, LANTERN_LIGHT_Y, 232, 5, 600, 2700, 5, False)
-lamp('Lantern_E_Light', 200, LANTERN_LIGHT_Y, 232, 5, 600, 2700, 5, False)
+lamp('Lantern_W_Light', -200, LANTERN_LIGHT_Y, 232, 2.86, 600, 2700, 5, False)   # 2.0 in the level: at 3.5 the wall beside the lantern was a white patch (PC, 2026-12-21)
+lamp('Lantern_E_Light', 200, LANTERN_LIGHT_Y, 232, 2.86, 600, 2700, 5, False)
 lamp('Candle_Terrace', 250, 670, 92, 6, 400, 1900, 1, True)
 # No light east of x = 630: the lemon walk and study doors are moonlit only (the story needs it).
 

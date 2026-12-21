@@ -239,13 +239,27 @@ def script_door(q: dict, saw: str) -> str:
     return SCRIPT.next(saw, read(engine, lambda: list(engine.state.notebook)))
 
 
+def caption_parts(text: str, most: int = 110) -> list:
+    """A long spoken line as captions of whole sentences, none much over two lines on screen."""
+    import re
+    parts, now = [], ""
+    for sentence in re.split(r"(?<=[.!?])\s+", text.strip()):
+        if now and len(now) + 1 + len(sentence) > most:
+            parts.append(now)
+            now = sentence
+        else:
+            now = (now + " " + sentence).strip()
+    return parts + ([now] if now else [])
+
+
 def opening() -> str:
     """Arturo's three lines at dinner, the only time he is heard (data/story/scenes.json, OPENING): one
     `say<t>Arturo Vale<t>text` row a line. With no voice on the PC the game shows them as captions."""
     from tools import story
     try:
         scene = next(s for s in story.load("scenes")["scenes"] if any(b.get("id") == "OPEN_030" for b in s.get("beats", [])))
-        rows = [bridge.line("say", "Arturo Vale", b["text"]) for b in scene["beats"] if b.get("type") == "line" and b.get("speaker") == "arturo"]
+        rows = [bridge.line("say", "Arturo Vale", part) for b in scene["beats"]
+                if b.get("type") == "line" and b.get("speaker") == "arturo" for part in caption_parts(b["text"])]
     except (StopIteration, KeyError, OSError, ValueError):
         rows = []
     return bridge.ROW.join(rows) if rows else "none"
