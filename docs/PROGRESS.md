@@ -733,7 +733,7 @@ Jacob's first hand test: the game should default to a headset and speech. The sp
 - **The frame record.** The line that switched it on for every play ("remove before release") is on the PC's branch only, not on main. Main now refuses it three ways: a test on the launcher's source, a test that a play through the launcher records no frames, and the bundler stops on any shipped file that carries those words (`bundle_helper.not_for_players`). **The PC must delete the three lines under that comment in `tools/release/helper_launch.py` when it next merges main**, or the bundle step fails and says where.
 - **`/give` and `--stub` cannot ship (D58).** The bundle writes `Helper\app\RELEASED`; where the helper finds it, `/give` answers 404 and `--test`/`--stub` do nothing, also when the bundled helper is started by hand. The launcher's refusal stays.
 - **No voice package, no recogniser (D58).** Nothing failed before, but the Settings screen offered what could not work. Now subtitles are held on and "Talking to suspects" reads "Type" while the PC has no voice or no recogniser, each tab says so in one plain line, and the saved choices are kept. The voice server no longer sends the developer's sentence (with the install command) in `/voice`. New: `tests/test_no_voice_packages.py` runs the helper and the voice server with `kokoro_onnx`, `onnxruntime`, `sherpa_onnx` and `sounddevice` made unimportable.
-- **Decision numbers.** D48 and D50 were each used twice and D43 was entered twice. The judge's "flat fact" decision is now D55 and the bug hunt's five calls D56, with every reference in code, tests and docs moved; the shorter D43 entry is removed (the other is the same text with its tuning note). `tests/test_release.py` now fails on a number used twice. Next free: D59.
+- **Decision numbers.** D48 and D50 were each used twice and D43 was entered twice. The judge's "flat fact" decision is now D55 and the bug hunt's five calls D56, with every reference in code, tests and docs moved; the shorter D43 entry is removed (the other is the same text with its tuning note). `tests/test_release.py` now fails on a number used twice. Next free: D60.
 - **Not proven:** nothing was run on Windows or in Unreal by this thread. The Settings widget shows the held rows through its existing `set` and `note` lines, so no graph changes; nobody has looked at it on the PC.
 
 ## 2026-12-20 — Cloud thread: the Settings tabs change page (M8-P11, from Jacob's play test of the desktop game)
@@ -946,6 +946,22 @@ Jacob: "enzo has boobies lol also when we look out into the horizon it should be
 - Reviewer on pull request 75 (read-only, tests not run): APPROVE WITH FIXES, applied with tests. Naming the dark is not an alibi for it ("at cards, before the lights went out", "where he was in the blackout I cannot say", "when the lights were back on"), in the guard and in the test pattern; more words for the dark in both ("when the fuse went", "while the power was out", "all the time", "when it happened").
 - Tests: two new in `tests/test_ollama.py`. **Not proven:** no real model ran here; the PC rerun will say whether the count is 0 of 319.
 
+## 2026-12-21 — Cloud thread: the player can change the keys (D60, M8-P12)
+
+- Built on the PC's branch (main merged in first), because the Keys list was hidden there (`settings.HIDDEN`) and four of the keys were plain key events. Guide and PC steps: `docs/KEYS.md`.
+- **Helper** (`tools/suspect_brain/settings.py`): the Keys list is shown again. A key taken answers `map <mapping> <action>`; a refusal is an error and a note saying why; Reset this tab and the game's start send `unmap`. Keys go by the engine's shown names ("Space Bar"), and `fold` makes the inner names in older saves the same key. Escape and F2 are fixed and reserved, so the "Leave" row is gone. `/bp/settings/listen` gives the note while the screen waits for a key.
+- **Game**: `IMC_Nocturne` holds every key the player can change, each mapping named `Nocturne_<action>` and registered with Enhanced Input's user settings, which save the keys (`tools/unreal/keys/setup_keys.py`). Tab, P and Space Bar became `IA_Notebook`, `IA_Pause` and `IA_Talk`, and the old key events are deleted by tombstones. Each row's Change button is an `InputKeySelector` (`add_key_pickers.py`, `layout.key_pick`). `BP_Detective.MapKey` and `UnmapKey` call `MapPlayerKey` and `ResetAllPlayerKeysInRow`. One script: `tools\unreal\keys\apply_keys.ps1`.
+- Tests: `tests/test_keys.py` (new, 10) and 5 new in `tests/test_settings.py`; `tests/test_suspect_ear.py` now expects "Hold Space Bar and speak". In-editor test `tests/m8_keys.py` was added to `editor_tests.json`.
+- Reviewer (read-only, tests not run): APPROVE WITH FIXES. All twelve were applied:
+  - Old key events are deleted by tombstones, not by empty writes.
+  - `setup_keys.py` gives the same result on a second run, and stops if a mapping cannot be named.
+  - A `map` line is followed only for the key still held, and an empty key is never sent.
+  - MapKey and UnmapKey live in `bp_detective_ui.dsl`, so a full rebuild compiles; they register `IMC_Nocturne` themselves.
+  - The Speaking note follows the talk key. F2 is reserved, and letters of other keyboards are allowed.
+  - Contexts are found through the asset registry. `setup_input.py` no longer puts E back.
+  - The waiting note quotes the row's label.
+- **Not proven:** nothing has run in Unreal. The Enhanced Input node names come from Epic's 5.x reference. Whether the examine system still picks things up with E moved needs the hand check in KEYS.md section 4.
+
 ## 2026-12-21 — Cloud thread: the villa's sounds, made in code
 
 - Jacob forbids downloads, so the night's recorded sounds never arrived. `tools/audio/render_nature.py` now makes them from noise and sine waves: struck rod gongs for the clock (an original quarter phrase, a D3 strike), tree and field crickets, one cicada, waves on rocks with bubbles and pebble backwash, doves, sparrows, a blackbird and a gull at dawn, room tone, leaves, valve-radio hum, the diesel launch, and eight steps each on tile, rug, limestone and crushed shell. 44 files, 12 MB, in `art/audio/original/`.
@@ -972,3 +988,4 @@ Jacob: "enzo has boobies lol also when we look out into the horizon it should be
 - **Jackets.** The V is cut in the jacket's material as a straight line (opacity mask from the same numbers as the painted lapel; the cloth itself is cut 0.6 as wide, `JACKET_V under, edge`), so its edge no longer follows the body's triangles. The tie's shoulder piece now swells above the shirt's (1.9 against 1.5): Nico's tie reaches his collar. Lucia's tunic was looked at from the front and left.
 - **Not done: spoken voices.** `pip install kokoro-onnx` was refused twice by this PC's permission system; nothing was worked around. The recogniser, the small Ollama models and Fab packs were not tried.
 - Checks: editor play 13/13, doors 22/22, evidence 8/9 (known), notebook 8/8, connect 13/13, study 17/17, accuse 12/12, screens 6/6, settings 67/67. Shipping build 2,677 MB; scripted night on the stand-in 131 of 131, "The truth". Jacob's save untouched.
+

@@ -11,6 +11,8 @@ plain-text door (bridge.py, /bp/settings...), and does what the answer says. The
     vol     <everything|voices|music|room> <0..1>        a volume for that group of sounds
     opt     <key> <value>                                 a setting the game's own screens read
     confirm <seconds> <question>                          show "Keep this?"; no answer in time means no
+    map     <mapping> <action>                            give the key the screen has just caught to this input mapping
+    unmap   <mapping>                                     put this input mapping back on the key the game ships with
 
 Saved in the same folder as the AI choice (docs/AI_KEY_SETUP.md section 3), in settings.json, apart
 from any game save, so a new game never resets it (S-5). Picture settings are saved here too and sent
@@ -117,20 +119,33 @@ TABS = [
         ("invert_look", "Invert vertical look", ON_OFF, "off"),
     ]),
 ]
-# C-1: every action can be given another key. D9's few actions and the keys the game ships with.
+# C-1: every action can be given another key. D9's few actions and the keys the game ships with, named as the
+# engine's Key Get Display Name (long) names them, because that is the name the Settings screen can send when a key
+# is pressed (a Blueprint cannot read a key's inner name). Older saves wrote the inner names ("SpaceBar"): `fold`
+# makes the two spellings one key.
 ACTIONS = [("forward", "Walk forward", "W"), ("back", "Walk back", "S"), ("left", "Walk left", "A"), ("right", "Walk right", "D"),
-           ("interact", "Look closer, talk", "E"), ("notebook", "Notebook", "Tab"), ("leave", "Leave", "Escape"), ("pause", "Pause", "P"),
-           ("talk", "Hold to speak", "SpaceBar")]
+           ("interact", "Look closer, talk", "E"), ("notebook", "Notebook", "Tab"), ("pause", "Pause", "P"),
+           ("talk", "Hold to speak", "Space Bar")]
+# The name each action's key goes by in the game's input (Enhanced Input's player-mappable key settings, D60):
+# tools/unreal/keys/setup_keys.py gives every mapping in IMC_Nocturne one of these names, and the Settings screen
+# hands a pressed key to the mapping of that name. A test keeps the two files alike.
+MAPPINGS = {a: "Nocturne_" + a for a, _l, _k in ACTIONS}
+# Keys that do one thing everywhere and cannot be moved: Escape leaves a conversation, closes a clue held up and
+# opens the pause menu, as the screens and the examine view expect.
+FIXED = {"leave": "Escape"}
 # Keys the typed-question box and the menus need for themselves.
-RESERVED = {"Enter", "LeftMouseButton", "RightMouseButton", "BackSpace"}
+# F2 opens the AI key screen from anywhere (bp_detective.dsl), so it is kept off the list too.
+RESERVED = {"Enter", "Left Mouse Button", "Right Mouse Button", "Backspace", "Escape", "F2"}
+KEYS_LINE = "Every action has its own key. Escape always leaves and closes menus."
+LISTEN_LINE = "Press the new key for \u201c{label}\u201d. Escape keeps the one it has."
 
 # Rows the game cannot act on yet, so the Settings screen does not show them (PC, 2026-12-21): a row that changes
-# nothing is worse than no row. "keys" is the whole Keys list. The values are still kept, saved and sent.
+# nothing is worse than no row. The values are still kept, saved and sent.
 #   mono            the engine has no switch for it that a packaged game can throw
 #   text_size       one size for every screen needs the engine's own scale, which only the editor can set
 #   plain_notebook  the notebook's rows are made with their type in them
-#   keys            the walking keys belong to the examine system's own mapping
-HIDDEN = ("mono", "text_size", "plain_notebook", "keys")
+# The Keys list was here until D60 gave it player-mappable keys.
+HIDDEN = ("mono", "text_size", "plain_notebook")
 
 ROWS = {key: (tab, label, choices, default) for tab, _, rows in TABS for key, label, choices, default in rows}
 NEEDS_KEEPING = ("resolution", "window")
@@ -142,13 +157,27 @@ OPTS = ("subtitles", "subtitle_size", "subtitle_back", "text_size", "plain_noteb
 KEPT = {"mic_checked": bool, "mic_name": str, "voice_db": float, "floor_db": float}
 
 
+def fold(name: str) -> str:
+    """One spelling for one key: "Space Bar", "SpaceBar" and "spacebar" are the same key."""
+    return "".join(str(name).split()).casefold()
+
+
 def _well_formed(name) -> bool:
-    return isinstance(name, str) and 0 < len(name) <= 40 and name.replace("_", "").isalnum() and name.isascii()
+    """A key's name as the engine shows it: letters (any keyboard's: "Ä", "Ø"), digits, spaces and the marks on a
+    keyboard (";", "[", "/"). Never the screen's own separators, and never the engine's word for no key."""
+    return (isinstance(name, str) and 0 < len(name) <= 40 and name.isprintable()
+            and name == " ".join(name.split()) and not ({"<", ">"} & set(name)) and fold(name) not in ("none", "invalid"))
 
 
 def _usable_key(name) -> bool:
     """A key name an action may have: well formed, and not one the menus and the question box need."""
-    return _well_formed(name) and name.casefold() not in {r.casefold() for r in RESERVED}
+    return _well_formed(name) and fold(name) not in {fold(r) for r in RESERVED}
+
+
+def _as_default(action: str, name: str) -> str:
+    """A saved key written the old way ("SpaceBar") is kept as the default's spelling when it is the same key."""
+    default = dict((a, k) for a, _l, k in ACTIONS)[action]
+    return default if fold(name) == fold(default) else name
 
 
 def defaults() -> dict:
@@ -189,6 +218,7 @@ class Settings:
         # Small facts kept with the settings that are not rows of the screen: whether the microphone check
         # was done, the chosen microphone's name, the player's usual voice level (for tone, never the sound).
         self.kept = {}
+        self.refused = ""                   # why the last key pressed on the Keys list was not taken, until the next one
         self._load()
 
     # ------------------------------------------------------------------ the file
@@ -203,7 +233,7 @@ class Settings:
             if key in ROWS and value in [v for v, _ in ROWS[key][2]]:
                 self.values[key] = value
             elif key.startswith("key_") and key in self.values and _usable_key(value):
-                self.values[key] = value
+                self.values[key] = _as_default(key[4:], value)
         for name in ("auto_preset", "base"):
             if isinstance(saved.get(name), str) and saved[name] in PRESETS:
                 setattr(self, name, saved[name])
@@ -294,7 +324,7 @@ class Settings:
             return [line("note", "picture", PRESET_LINES[self.values["preset"]])]
         if tab == "controls":
             clash = self._clash()
-            return [line("note", "controls", clash or ("" if "keys" in HIDDEN else "Every action has its own key."))]
+            return [line("note", "controls", clash or KEYS_LINE)]
         if tab == "speaking" and not self.speaking:
             return [line("note", "speaking", NO_SPEAKING_LINE)]
         if tab == "sound" and not self.voices:
@@ -382,13 +412,15 @@ class Settings:
         """Sent when the game starts: everything, so the saved settings take hold."""
         from .bridge import ROW
         with self.lock:
-            return ROW.join(self._effects(self.values))
+            return ROW.join(self._effects(self.values) + self._unmaps(True))
 
     # ------------------------------------------------------------------ changes
     def _answer(self, changed, tabs=()) -> str:
         from .bridge import ROW
         out = [self._set_line(k) for k in changed]
-        for tab in dict.fromkeys(list(tabs) + [ROWS[k][0] if k in ROWS else "controls" for k in changed]):
+        # A key's tab is Controls; the talk key is also named in the Speaking tab's note ("Hold ... and speak").
+        for tab in dict.fromkeys(list(tabs) + [ROWS[k][0] if k in ROWS else "controls" for k in changed]
+                                 + ["speaking" for k in changed if k == "key_talk"]):
             out += self._notes(tab)
         return ROW.join(out + self._effects(changed))
 
@@ -499,7 +531,7 @@ class Settings:
 
     def reset(self, tab: str) -> str:
         """S-4: "Reset this tab". Never touches the AI key or service: that tab is not kept here."""
-        from .bridge import line
+        from .bridge import ROW, line
         with self.lock:
             fresh = defaults()
             if tab == "controls":
@@ -517,6 +549,8 @@ class Settings:
                 self.kept["mic_name"] = ""
             self._save()
             out = self._answer(changed, tabs=[tab])
+            if tab == "controls":
+                out = ROW.join([out] + self._unmaps(False))
             return self._closed(out) if was_asking else out
 
     # ------------------------------------------------------------------ keys (C-1, C-4)
@@ -524,29 +558,57 @@ class Settings:
         seen = {}
         for a, label, _ in ACTIONS:
             k = self.values["key_" + a]
-            if k.casefold() in seen:
-                return f"{k} is given to both {seen[k.casefold()]} and {label}."
-            seen[k.casefold()] = label
+            if fold(k) in seen:
+                return f"{k} is given to both {seen[fold(k)]} and {label}."
+            seen[fold(k)] = label
         return ""
 
     def bind(self, action: str, key_name: str) -> str:
-        """Give an action another key. A key another action has, or one the menus need, is refused (C-4)."""
-        from .bridge import line
+        """Give an action the key the player has just pressed. A key another action has, or one the menus need,
+        is refused (C-4): the answer is an error and a note saying why, and the game's input is left alone.
+        Taken, the answer ends with `map <mapping> <action>`: the screen gives the key it is holding to that
+        mapping of the game's input (D60). The key itself never comes back here, so it cannot be misspelt."""
+        from .bridge import ROW, line
         with self.lock:
             key_name = " ".join(str(key_name).split())
             labels = {a: label for a, label, _ in ACTIONS}
             if action not in labels:
                 return line("error", "No such action.")
+            why = ""
             if not _well_formed(key_name):
-                return line("error", "That key cannot be used.")
-            if not _usable_key(key_name):
-                return line("error", f"{key_name} is needed by the menus and the question box.")
-            for other, label in labels.items():
-                if other != action and self.values["key_" + other].casefold() == key_name.casefold():
-                    return line("error", f"{key_name} is already {label}. Change that one first.")
-            self.values["key_" + action] = key_name
+                why = "That key cannot be used."
+            elif not _usable_key(key_name):
+                why = f"{key_name} is needed by the menus and the question box."
+            else:
+                for other, label in labels.items():
+                    if other != action and fold(self.values["key_" + other]) == fold(key_name):
+                        why = f"{key_name} is already {label}. Change that one first."
+            self.refused = why
+            if why:
+                return ROW.join([line("error", why), line("note", "controls", why)])
+            self.values["key_" + action] = _as_default(action, key_name)
             self._save()
-            return self._answer(["key_" + action])
+            return self._answer(["key_" + action]) + ROW + line("map", MAPPINGS[action], action)
+
+    def listen(self, action: str) -> str:
+        """The screen is waiting for a key for this action (or, with no action, has stopped waiting). When it stops,
+        the screen cannot tell whether a key was caught (the engine says "stopped" and "caught" in either order),
+        so a refusal stays up until the next key is asked for: the player must see why their key was not taken."""
+        from .bridge import line
+        with self.lock:
+            labels = {a: label for a, label, _ in ACTIONS}
+            if action in labels:
+                self.refused = ""
+                return line("note", "controls", LISTEN_LINE.format(label=labels[action]))
+            return line("note", "controls", self.refused) if self.refused else self._notes("controls")[0]
+
+    def _unmaps(self, only_default: bool) -> list:
+        """`unmap <mapping>`: the game puts that mapping back on the key it ships with. Sent for the whole list when
+        the Controls tab is reset, and at the start for every action still on its own key, so a game whose
+        settings.json was lost does not keep keys the screen no longer shows."""
+        from .bridge import line
+        return [line("unmap", MAPPINGS[a]) for a, _l, k in ACTIONS
+                if not only_default or fold(self.values["key_" + a]) == fold(k)]
 
     # ------------------------------------------------------------------ what the game tells us
     def screen(self, width: int, height: int) -> str:

@@ -190,7 +190,58 @@ class Rules(unittest.TestCase):
         self.assertEqual(self.s.bind("fly", "F").split("<t>")[0], "error")
         self.assertEqual(self.s.bind("notebook", "<t>x<br>").split("<t>")[0], "error")
         self.assertEqual(self.s.values["key_notebook"], "Tab")
-        self.assertEqual(got(self.s.show(), "note", "controls")[0][2], "" if "keys" in settings.HIDDEN else "Every action has its own key.")
+        self.assertEqual(got(self.s.show(), "note", "controls")[0][2], settings.KEYS_LINE)
+
+    def test_a_taken_key_is_handed_to_the_games_input(self):
+        """D60: the screen holds the key it caught; the helper says which mapping takes it, or why none does."""
+        a = self.s.bind("forward", "Up")
+        self.assertEqual(got(a, "map"), [["map", "Nocturne_forward", "forward"]])
+        self.assertEqual(got(a, "set", "key_forward")[0][2], "Up")
+        for refused in (self.s.bind("back", "Up"), self.s.bind("back", "Escape"), self.s.bind("back", "Left Mouse Button"),
+                        self.s.bind("back", "None"), self.s.bind("back", "")):
+            self.assertEqual(got(refused, "map"), [], refused)                                 # nothing reaches the game's input
+            self.assertEqual(rows(refused)[0][0], "error")
+            self.assertEqual(got(refused, "note", "controls")[0][2], rows(refused)[0][1])     # and the screen says why
+        self.assertEqual(self.s.values["key_back"], "S")
+
+    def test_the_engines_two_spellings_are_one_key(self):
+        """The screen sends the shown name ("Space Bar"); older saves hold the inner one ("SpaceBar")."""
+        self.assertIn("already", self.s.bind("notebook", "SpaceBar"))
+        self.assertIn("menus", self.s.bind("notebook", "BackSpace"))
+        self.assertIn("menus", self.s.bind("notebook", "LeftMouseButton"))
+        self.assertEqual(got(self.s.bind("notebook", ";"), "map")[0][1], "Nocturne_notebook")     # a mark on the keyboard is a key
+        self.path.write_text('{"values": {"key_talk": "SpaceBar", "key_pause": "Left Shift", "key_leave": "Q"}}', encoding="utf-8")
+        old = Settings(self.path)
+        self.assertEqual((old.values["key_talk"], old.values["key_pause"]), ("Space Bar", "Left Shift"))
+        self.assertNotIn("key_leave", old.values)                                              # Escape is fixed now
+
+    def test_reset_and_start_put_the_games_input_back(self):
+        self.s.bind("interact", "F")
+        start = rows(self.s.apply_all())
+        unmapped = [r[1] for r in start if r[0] == "unmap"]
+        self.assertNotIn("Nocturne_interact", unmapped)                                       # the engine keeps F
+        self.assertEqual(len(unmapped), len(settings.ACTIONS) - 1)                            # every other row is its own key
+        a = self.s.reset("controls")
+        self.assertEqual(sorted(r[1] for r in got(a, "unmap")), sorted(settings.MAPPINGS.values()))
+        self.assertEqual(got(a, "set", "key_interact")[0][2], "E")
+        self.assertEqual(got(self.s.reset("sound"), "unmap"), [])
+
+    def test_the_screen_says_what_it_waits_for(self):
+        self.assertEqual(got(self.s.listen("talk"), "note", "controls")[0][2], "Press the new key for \u201cHold to speak\u201d. Escape keeps the one it has.")
+        self.assertEqual(got(self.s.listen(""), "note", "controls")[0][2], settings.KEYS_LINE)    # Escape: nothing caught
+        self.s.listen("back"); self.s.bind("back", "Tab")
+        self.assertIn("already Notebook", got(self.s.listen(""), "note", "controls")[0][2])   # "stopped" after the refusal
+        self.s.listen("back"); self.s.listen(""); self.assertIn("already", self.s.bind("back", "Tab"))   # or before it
+        self.s.listen("back"); self.s.bind("back", "Down")
+        self.assertEqual(got(self.s.listen(""), "note", "controls")[0][2], settings.KEYS_LINE)
+        self.assertEqual(settings.HIDDEN.count("keys"), 0)
+        self.assertIn("menus", self.s.bind("talk", "F2"))                                      # the AI key screen's key
+        self.assertEqual(got(self.s.bind("talk", "Ä"), "map")[0][1], "Nocturne_talk")          # a key of another keyboard
+        self.assertEqual(self.s.values["talk_mode"], "open")
+        self.s.step("talk_mode", 1)                                                           # hold a key to speak
+        self.assertIn("Hold Right Shift and speak", got(self.s.bind("talk", "Right Shift"), "note", "speaking")[0][2])
+        self.assertIn("Hold Space Bar and speak", got(self.s.reset("controls"), "note", "speaking")[0][2])                                     # the Keys list is shown again
+        self.assertEqual(set(settings.MAPPINGS), {a for a, _l, _k in settings.ACTIONS})
 
     def test_a_folder_that_cannot_be_written_does_not_stop_the_game(self):
         blocked = Path(self.dir.name) / "file"
@@ -221,7 +272,8 @@ class Door(unittest.TestCase):
                 return e.code, e.read().decode()
 
         self.assertEqual(len(got(call("/bp/settings")[1], "set")), len(settings.defaults()))
-        changing = ("step?key=vol_room&dir=-1", "keep?yes=1", "reset?tab=sound", "bind?action=pause", "screen?w=1920&h=1080", "bench?score=180")
+        changing = ("step?key=vol_room&dir=-1", "keep?yes=1", "reset?tab=sound", "bind?action=pause", "screen?w=1920&h=1080", "bench?score=180",
+                    "listen?action=pause")
         for route in changing:
             self.assertEqual(call("/bp/settings/" + route)[0], 405, route)                     # a change needs POST
             self.assertEqual(call("/bp/settings/" + route, b"O", {"Origin": "http://example.com"})[0], 403, route)   # and never from a web page
@@ -233,6 +285,8 @@ class Door(unittest.TestCase):
         self.assertIn("confirm<t>15", call("/bp/settings/step?key=window&dir=1", b"")[1])
         self.assertIn("Borderless", call("/bp/settings/keep?yes=0", b"")[1])
         self.assertIn("set<t>key_pause<t>O", call("/bp/settings/bind?action=pause", b"O")[1])
+        self.assertIn("map<t>Nocturne_talk<t>talk", call("/bp/settings/bind?action=talk", b"Right Shift")[1])
+        self.assertIn("Press the new key for \u201cNotebook\u201d", call("/bp/settings/listen?action=notebook", b"")[1])
         self.assertIn("r.SetRes", call("/bp/settings/screen?w=1920&h=1080", b"")[1])
         self.assertEqual(call("/bp/settings/screen?w=wide&h=1080", b"")[0], 400)
         self.assertIn("Auto (Quality)", call("/bp/settings/bench?score=180", b"")[1])

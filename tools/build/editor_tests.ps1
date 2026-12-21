@@ -109,7 +109,10 @@ function Set-Brain([string]$Want) {
     if ($null -eq $script:BrainWas) { $script:BrainWas = $now }
     Get-NetTCPConnection -LocalPort 8765 -State Listen -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force -ErrorAction SilentlyContinue }
     Start-Sleep 1
-    & (Join-Path $script:NocturneRepo 'tools\start_brain.ps1') -Provider $Want -Test | Out-Null
+    # A helper that cannot be started (no Python inside the engine folder, as in CI's stand-in engine) is reported,
+    # and the tests still run against whatever answers: they say for themselves whether the answers were the stand-in's.
+    try { & (Join-Path $script:NocturneRepo 'tools\start_brain.ps1') -Provider $Want -Test | Out-Null }
+    catch { $out.errors += "Could not start the '$Want' helper for a test: $($_.Exception.Message)"; return }
     for ($i = 0; $i -lt 40 -and (Get-Brain) -ne $Want; $i++) { Start-Sleep -Milliseconds 500 }
 }
 foreach ($t in $testList.tests) {

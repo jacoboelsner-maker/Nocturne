@@ -115,6 +115,36 @@ class Ui:
         self.safe('button colour', lambda: w.set_background_color(unreal.LinearColor(1, 1, 1, 1)))
         return k['text']
 
+    def key_pick(self, w, spec):
+        """A key row's Change button (layout.KEY_PICK): the engine's key catcher, dressed as a paper button."""
+        k = self.theme['buttons'][spec.get('pick', 'paper')]
+        style = self.theme['text'][k['text']]
+        def styled():
+            s = w.get_editor_property('widget_style')
+            for state, fill in (('normal', k['fill']), ('hovered', k['hover']), ('pressed', k['hover']), ('disabled', k['fill'])):
+                s.set_editor_property(state, self.brush(s.get_editor_property(state), fill, k['line'], k['w']))
+            w.set_editor_property('widget_style', s)
+        self.safe('key catcher style', styled)
+        def words():
+            ts = w.get_editor_property('text_style')
+            ts.set_editor_property('font', self.font(ts.get_editor_property('font'), style))
+            ts.set_editor_property('color_and_opacity', unreal.SlateColor(self.color(style['color'])))
+            w.set_editor_property('text_style', ts)
+        self.safe('key catcher text', words)
+        self.safe('key catcher margin', lambda: w.set_editor_property('margin', unreal.Margin(*k['pad'])))
+        self.safe('key catcher idle', lambda: w.set_no_key_specified_text(unreal.Text(spec['idle'])))
+        self.safe('key catcher listening', lambda: w.set_key_selection_text(unreal.Text(spec['listening'])))
+        self.safe('key catcher gamepad', lambda: w.set_allow_gamepad_keys(bool(spec['gamepad'])))
+        self.safe('key catcher modifiers', lambda: w.set_allow_modifier_keys(bool(spec['modifiers'])))
+        def escape():
+            keys = []
+            for name in spec['escape']:
+                key = unreal.Key()
+                key.set_editor_property('key_name', name)
+                keys.append(key)
+            w.set_escape_keys(keys)
+        self.safe('key catcher escape', escape)
+
     def field(self, w, kind, style_name):
         """A text box: "line" is words on the dark with no box, "paper" is ink on ivory."""
         style = self.theme['text'][style_name]
@@ -227,7 +257,7 @@ class Ui:
 
     # ------------------------------------------------------------------ build what does not exist
     CLASSES = ('CanvasPanel', 'Border', 'VerticalBox', 'HorizontalBox', 'TextBlock', 'Button', 'BackgroundBlur',
-               'SizeBox', 'Spacer', 'ScrollBox', 'WidgetSwitcher', 'EditableTextBox', 'MultiLineEditableTextBox')
+               'SizeBox', 'Spacer', 'ScrollBox', 'WidgetSwitcher', 'EditableTextBox', 'MultiLineEditableTextBox', 'InputKeySelector')
 
     async def add(self, wbp, kind, name, parent):
         if kind not in self.CLASSES:
@@ -256,6 +286,8 @@ class Ui:
             self.safe('spacer', lambda: w.set_size(unreal.Vector2D(float(spec['size'][0]), float(spec['size'][1]))))
         if spec['type'] == 'Button':
             self.button(w, spec['btn'])
+        elif spec['type'] == 'InputKeySelector':
+            self.key_pick(w, spec)
         else:
             self.apply(w, {k: v for k, v in look.items() if k in ('style', 'text', 'color', 'wrap', 'just', 'pad', 'line', 'blur', 'hidden', 'field', 'hint')})
         if spec.get('var'):
@@ -274,6 +306,8 @@ class Ui:
                     target = kind[7:]
                     cls = unreal.load_asset(target).generated_class() if target.startswith('/') else getattr(unreal, target)
                     pin = lib.get_object_reference_type(cls)
+                elif kind.startswith('struct:'):
+                    pin = lib.get_struct_type(getattr(unreal, kind[7:]).static_struct())
                 elif kind.startswith('Array of '):
                     pin = lib.get_array_type(lib.get_basic_type_by_name(kind[9:].lower()))
                 else:

@@ -800,7 +800,10 @@
    "graph": "wbp_settings.dsl",
    "variables": {
     "Request": "object:Object",
-    "KeepLeft": "Float"
+    "KeepLeft": "Float",
+    "KeyRequest": "object:Object",
+    "PendingKey": "struct:Key",
+    "PendingAction": "String"
    },
    "events": [
     [
@@ -1137,6 +1140,86 @@
      "BtnDone",
      "OnClicked",
      "Button"
+    ],
+    [
+     "KeyPick_forward",
+     "OnKeySelected",
+     "InputKeySelector"
+    ],
+    [
+     "KeyPick_forward",
+     "OnIsSelectingKeyChanged",
+     "InputKeySelector"
+    ],
+    [
+     "KeyPick_back",
+     "OnKeySelected",
+     "InputKeySelector"
+    ],
+    [
+     "KeyPick_back",
+     "OnIsSelectingKeyChanged",
+     "InputKeySelector"
+    ],
+    [
+     "KeyPick_left",
+     "OnKeySelected",
+     "InputKeySelector"
+    ],
+    [
+     "KeyPick_left",
+     "OnIsSelectingKeyChanged",
+     "InputKeySelector"
+    ],
+    [
+     "KeyPick_right",
+     "OnKeySelected",
+     "InputKeySelector"
+    ],
+    [
+     "KeyPick_right",
+     "OnIsSelectingKeyChanged",
+     "InputKeySelector"
+    ],
+    [
+     "KeyPick_interact",
+     "OnKeySelected",
+     "InputKeySelector"
+    ],
+    [
+     "KeyPick_interact",
+     "OnIsSelectingKeyChanged",
+     "InputKeySelector"
+    ],
+    [
+     "KeyPick_notebook",
+     "OnKeySelected",
+     "InputKeySelector"
+    ],
+    [
+     "KeyPick_notebook",
+     "OnIsSelectingKeyChanged",
+     "InputKeySelector"
+    ],
+    [
+     "KeyPick_pause",
+     "OnKeySelected",
+     "InputKeySelector"
+    ],
+    [
+     "KeyPick_pause",
+     "OnIsSelectingKeyChanged",
+     "InputKeySelector"
+    ],
+    [
+     "KeyPick_talk",
+     "OnKeySelected",
+     "InputKeySelector"
+    ],
+    [
+     "KeyPick_talk",
+     "OnIsSelectingKeyChanged",
+     "InputKeySelector"
     ]
    ],
    "tree": {
@@ -3753,6 +3836,29 @@
                   "just": "center"
                  }
                 ]
+               },
+               {
+                "type": "InputKeySelector",
+                "name": "KeyPick_forward",
+                "var": true,
+                "slot": {
+                 "pad": [
+                  12,
+                  0,
+                  0,
+                  0
+                 ],
+                 "v": "center"
+                },
+                "pick": "paper",
+                "width": 170,
+                "idle": "Change",
+                "listening": "Press a key",
+                "escape": [
+                 "Escape"
+                ],
+                "gamepad": false,
+                "modifiers": false
                }
               ]
              },
@@ -3792,6 +3898,29 @@
                   "just": "center"
                  }
                 ]
+               },
+               {
+                "type": "InputKeySelector",
+                "name": "KeyPick_back",
+                "var": true,
+                "slot": {
+                 "pad": [
+                  12,
+                  0,
+                  0,
+                  0
+                 ],
+                 "v": "center"
+                },
+                "pick": "paper",
+                "width": 170,
+                "idle": "Change",
+                "listening": "Press a key",
+                "escape": [
+                 "Escape"
+                ],
+                "gamepad": false,
+                "modifiers": false
                }
               ]
              },
@@ -3831,6 +3960,29 @@
                   "just": "center"
                  }
                 ]
+               },
+               {
+                "type": "InputKeySelector",
+                "name": "KeyPick_left",
+                "var": true,
+                "slot": {
+                 "pad": [
+                  12,
+                  0,
+                  0,
+                  0
+                 ],
+                 "v": "center"
+                },
+                "pick": "paper",
+                "width": 170,
+                "idle": "Change",
+                "listening": "Press a key",
+                "escape": [
+                 "Escape"
+                ],
+                "gamepad": false,
+                "modifiers": false
                }
               ]
              },
@@ -3870,6 +4022,29 @@
                   "just": "center"
                  }
                 ]
+               },
+               {
+                "type": "InputKeySelector",
+                "name": "KeyPick_right",
+                "var": true,
+                "slot": {
+                 "pad": [
+                  12,
+                  0,
+                  0,
+                  0
+                 ],
+                 "v": "center"
+                },
+                "pick": "paper",
+                "width": 170,
+                "idle": "Change",
+                "listening": "Press a key",
+                "escape": [
+                 "Escape"
+                ],
+                "gamepad": false,
+                "modifiers": false
                }
               ]
              },
@@ -3909,6 +4084,29 @@
                   "just": "center"
                  }
                 ]
+               },
+               {
+                "type": "InputKeySelector",
+                "name": "KeyPick_interact",
+                "var": true,
+                "slot": {
+                 "pad": [
+                  12,
+                  0,
+                  0,
+                  0
+                 ],
+                 "v": "center"
+                },
+                "pick": "paper",
+                "width": 170,
+                "idle": "Change",
+                "listening": "Press a key",
+                "escape": [
+                 "Escape"
+                ],
+                "gamepad": false,
+                "modifiers": false
                }
               ]
              },
@@ -3948,45 +4146,29 @@
                   "just": "center"
                  }
                 ]
-               }
-              ]
-             },
-             {
-              "type": "HorizontalBox",
-              "name": "Row_key_leave",
-              "slot": {
-               "pad": [
-                0,
-                0,
-                0,
-                6
-               ]
-              },
-              "children": [
-               {
-                "type": "TextBlock",
-                "name": "Lbl_key_leave",
-                "slot": {
-                 "fill": 1
-                },
-                "text": "Leave",
-                "style": "p_body"
                },
                {
-                "type": "Border",
-                "name": "ValBox_key_leave",
-                "color": "clear",
-                "width": 330,
-                "children": [
-                 {
-                  "type": "TextBlock",
-                  "name": "Val_key_leave",
-                  "var": true,
-                  "text": "",
-                  "style": "type_big",
-                  "just": "center"
-                 }
-                ]
+                "type": "InputKeySelector",
+                "name": "KeyPick_notebook",
+                "var": true,
+                "slot": {
+                 "pad": [
+                  12,
+                  0,
+                  0,
+                  0
+                 ],
+                 "v": "center"
+                },
+                "pick": "paper",
+                "width": 170,
+                "idle": "Change",
+                "listening": "Press a key",
+                "escape": [
+                 "Escape"
+                ],
+                "gamepad": false,
+                "modifiers": false
                }
               ]
              },
@@ -4026,6 +4208,29 @@
                   "just": "center"
                  }
                 ]
+               },
+               {
+                "type": "InputKeySelector",
+                "name": "KeyPick_pause",
+                "var": true,
+                "slot": {
+                 "pad": [
+                  12,
+                  0,
+                  0,
+                  0
+                 ],
+                 "v": "center"
+                },
+                "pick": "paper",
+                "width": 170,
+                "idle": "Change",
+                "listening": "Press a key",
+                "escape": [
+                 "Escape"
+                ],
+                "gamepad": false,
+                "modifiers": false
                }
               ]
              },
@@ -4065,6 +4270,29 @@
                   "just": "center"
                  }
                 ]
+               },
+               {
+                "type": "InputKeySelector",
+                "name": "KeyPick_talk",
+                "var": true,
+                "slot": {
+                 "pad": [
+                  12,
+                  0,
+                  0,
+                  0
+                 ],
+                 "v": "center"
+                },
+                "pick": "paper",
+                "width": 170,
+                "idle": "Change",
+                "listening": "Press a key",
+                "escape": [
+                 "Escape"
+                ],
+                "gamepad": false,
+                "modifiers": false
                }
               ]
              },

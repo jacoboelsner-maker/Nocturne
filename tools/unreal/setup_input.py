@@ -1,5 +1,5 @@
 # M2: Nocturne input. Removes jumping (not part of the loop) and adds IA_Interact
-# on E, Enter-free keyboard, left mouse and gamepad A. Idempotent.
+# on left mouse and gamepad A (E moved to IMC_Nocturne, D60). Idempotent.
 at = unreal.AssetToolsHelpers.get_asset_tools()
 IA_PATH = '/Game/Nocturne/Input/IA_Interact'
 if unreal.EditorAssetLibrary.does_asset_exist(IA_PATH):
@@ -12,7 +12,9 @@ imc = unreal.load_asset('/Game/Input/IMC_Default')
 jump = unreal.load_asset('/Game/Input/Actions/IA_Jump')
 imc.unmap_all_keys_from_action(jump)
 imc.unmap_all_keys_from_action(ia)
-for k in ('E', 'Gamepad_FaceButton_Bottom', 'LeftMouseButton'):
+# E is not here since D60: it is the player's key now, in IMC_Nocturne (tools/unreal/keys/setup_keys.py). Putting it
+# back here would make E interact even after the player moved Interact to another key.
+for k in ('Gamepad_FaceButton_Bottom', 'LeftMouseButton'):
     key = unreal.Key()
     key.set_editor_property('key_name', k)
     imc.map_key(ia, key)
