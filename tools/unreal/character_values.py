@@ -354,6 +354,11 @@ CLOTHES_PATH = CHAR_PATH + '/Clothes'
 # tailor needs the whole body to cut from. Take a name out to give that person the Creator's garment back.
 TAILORED = ('Lucia', 'Nico', 'Enzo')
 CLOTH_FOLDER = 'Characters/Clothes'
+# The trunk under the clothes, taken in before anything is cut (tailor_characters.trim_body): `front` is the share
+# of the stomach's depth that goes, `side` of its width. Enzo was built stout (BODY chest 0.15, waist 0.3) and his
+# dinner jacket showed a chest over a stomach. The body as the Creator made it is kept as <body mesh>_Before.
+# `line` is the front he is given instead: (cm below the shoulder, cm forward of the middle of the trunk), then straight down.
+BODY_TRIM = {'Enzo': {'side': 0.08, 'line': [(4.0, 10.5), (24.0, 14.0)]}}
 # collar: a MetaHuman body is open at the top in a scoop from shoulder to shoulder (the neck and upper chest
 # are the head's mesh). A top with `collar` is closed over the shoulders, in to a ring round the neck of
 # that radius; `height` stands a collar band on the ring (the shirt); `drop` is how much lower the ring is
@@ -369,6 +374,7 @@ MEN_OUTFIT = [
      'collar': {'radius': 6.9, 'height': 0.0, 'drop': 4.0, 'swell': 1.0}},
     {'name': 'Trousers', 'kind': 'legs', 'cloth': 'Black', 'off': 1.2, 'rise': 9.0, 'ankle': -3.0, 'flare': 1.2},
     {'name': 'Jacket', 'kind': 'top', 'cloth': 'JacketWhite', 'off': 2.6, 'hem': -7.0, 'sleeve': 0.92, 'flare': 0.5, 'drop': 0.12, 'smooth': 12,
+     'board': {'below': 14.0, 'strip': 3.0, 'slope': 0.9, 'from': 4.0},   # the front falls flat from the chest line (a canvas front)
      'paint': {'width': 6.5, 'colour': '#9C8558', 'rough': 0.28, 'below_shoulder': 1.0},
      'open': JACKET_V, 'collar': {'radius': 7.4, 'height': 0.0, 'drop': 4.0, 'swell': 0.6}},
     # No lapel piece: three times a band of cloth along the V read as ragged tan braces (its edge can only

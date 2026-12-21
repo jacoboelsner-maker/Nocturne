@@ -583,6 +583,39 @@ def cut_top(piece, pos, nrm, part, m):
                 back = now - math.copysign(strip['half'], now)
                 new[i][0] -= left[0] * back
                 new[i][1] -= left[1] * back
+    board = piece.get('board')
+    if board:
+        # A dinner jacket has a canvas front: from the chest down it is one flat fall of cloth, and does not
+        # follow the chest in over the stomach and out again. Cut from the body alone, a stout man's jacket
+        # showed a chest above a belly and read as a woman's jumper (Enzo, 2026-12-21). So the front is made
+        # a board: in each strip of the front, from the chest line down to the hem, every point stands as far
+        # forward as the foremost point of that strip. Above the chest line the cloth slopes back to the collar.
+        zc = m['shoulder'] - board['below']
+        mid = m['mid']
+        f_of = lambda q: (q[0] - mid[0]) * fwd[0] + (q[1] - mid[1]) * fwd[1]
+        l_of = lambda q: (q[0] - mid[0]) * left[0] + (q[1] - mid[1]) * left[1]
+        front = [i for i in trunk if keep[i] and f_of(new[i]) > board.get('from', 4.0)]
+        w = board.get('strip', 3.0)
+        most = {}
+        for i in front:
+            if new[i][2] <= zc + 2.0:
+                k = int(math.floor(l_of(new[i]) / w))
+                most[k] = max(most.get(k, 0.0), f_of(new[i]))
+        # each strip also takes a share of its neighbours, so the board is not stepped from strip to strip
+        even = {k: max(v, 0.5 * (v + max(most.get(k - 1, v), most.get(k + 1, v)))) for k, v in most.items()}
+        for i in front:
+            x = l_of(new[i]) / w - 0.5
+            k0 = int(math.floor(x))
+            if k0 not in even and k0 + 1 not in even:
+                continue
+            a0, a1 = even.get(k0, even.get(k0 + 1)), even.get(k0 + 1, even.get(k0))
+            want = a0 + (a1 - a0) * (x - k0)
+            if new[i][2] > zc:
+                want -= board.get('slope', 0.9) * (new[i][2] - zc)
+            push = want - f_of(new[i])
+            if push > 0.0:
+                new[i][0] += fwd[0] * push
+                new[i][1] += fwd[1] * push
     if piece.get('sleeve'):
         for i, p in enumerate(pos):
             name, side = part[i]
@@ -901,6 +934,100 @@ def write_piece(name, piece, mesh, keep, new, extra=([], [])):
     return path
 
 
+def trim_body(name, mesh, pos, part, m, trim):
+    # A figure the Creator made stout carries its weight in front, chest over stomach, and clothes cut from it
+    # carry the same line (Enzo read as a woman in a jumper, 2026-12-21). Everything of the trunk is under
+    # cloth, so the trunk itself is taken in: the stomach most, the chest a little, nothing at the hips or the
+    # neck, and never the back. `pos` is changed in place, and the body's own mesh is written with it, so the
+    # body and the clothes cut from it agree.
+    fwd, left, mid = m['fwd'], m['left'], m['mid']
+    hip, sh, waist = m['hip'], m['shoulder'], m['waist']
+    marks = [(hip - 6.0, 0.0), (hip + 4.0, 0.7), (waist, 1.0), (sh - 16.0, 0.45), (sh - 6.0, 0.0)]
+
+    def share(z):
+        if z <= marks[0][0] or z >= marks[-1][0]:
+            return 0.0
+        for (z0, w0), (z1, w1) in zip(marks, marks[1:]):
+            if z <= z1:
+                return w0 + (w1 - w0) * (z - z0) / ((z1 - z0) or 1.0)
+        return 0.0
+    most_before = max([(p[0] - mid[0]) * fwd[0] + (p[1] - mid[1]) * fwd[1] for i, p in enumerate(pos) if part[i][0] in ('torso', 'pelvis')] or [0.0])
+    # `line`: the front the trunk is given, as (cm below the shoulder, cm forward of the trunk's middle), read
+    # down to the hips: a man's front, sloping gently out from the collar to the chest and falling straight
+    # from there. At each height everything in front is drawn in by the share that brings the foremost point
+    # onto the line; a height already behind the line is left alone.
+    line = [(sh - a, b) for a, b in trim.get('line', [])]
+    f_of = lambda q: (q[0] - mid[0]) * fwd[0] + (q[1] - mid[1]) * fwd[1]
+    by, STEP = {}, 2.0
+    if line:
+        top, low = line[0][0], hip - 8.0
+        line = line + [(hip, line[-1][1])]
+
+        def cap(z):
+            for (z0, c0), (z1, c1) in zip(line, line[1:]):
+                if z >= z1:
+                    return c0 + (c1 - c0) * (z0 - z) / ((z0 - z1) or 1.0)
+            return line[-1][1]
+        for i, q in enumerate(pos):
+            if part[i][0] in ('torso', 'pelvis') and low <= q[2] <= top:
+                k = int(q[2] // STEP)
+                by[k] = max(by.get(k, 0.0), f_of(q))
+
+        def keep_share(z):
+            if z > top or z < low:
+                return 1.0
+            x = z / STEP - 0.5
+            k0 = int(math.floor(x))
+            a0, a1 = by.get(k0, by.get(k0 + 1)), by.get(k0 + 1, by.get(k0))
+            if not a0 or not a1:
+                return 1.0
+            fore = a0 + (a1 - a0) * (x - k0)
+            k = min(1.0, cap(z) / fore) if fore > 0.0 else 1.0
+            edge = min(1.0, (top - z) / 4.0, (z - low) / 8.0)      # eased in at the collar and below the hips
+            return 1.0 - (1.0 - k) * max(0.0, edge)
+    n = 0
+    for i, p in enumerate(pos):
+        if part[i][0] not in ('torso', 'pelvis', 'thigh'):
+            continue
+        w = share(p[2])
+        if w <= 0.0 and not line:
+            continue
+        f = (p[0] - mid[0]) * fwd[0] + (p[1] - mid[1]) * fwd[1]
+        l = (p[0] - mid[0]) * left[0] + (p[1] - mid[1]) * left[1]
+        df = -f * trim.get('front', 0.0) * w if f > 0.0 else 0.0
+        if line and f > 0.0:
+            df = -f * (1.0 - keep_share(p[2]))
+        dl = -l * trim.get('side', 0.0) * w
+        p[0] += fwd[0] * df + left[0] * dl
+        p[1] += fwd[1] * df + left[1] * dl
+        n += 1
+    most_after = max([(p[0] - mid[0]) * fwd[0] + (p[1] - mid[1]) * fwd[1] for i, p in enumerate(pos) if part[i][0] in ('torso', 'pelvis')] or [0.0])
+    out = {'points': n, 'foremost_cm_before': round(most_before, 1), 'foremost_cm_after': round(most_after, 1), 'written': False}
+
+    def write():
+        AU, ME, LI = unreal.GeometryScript_AssetUtils, unreal.GeometryScript_MeshEdits, unreal.GeometryScript_List
+        dm = unreal.DynamicMesh()
+        AU.copy_mesh_from_skeletal_mesh(mesh, dm, unreal.GeometryScriptCopyMeshFromAssetOptions(), unreal.GeometryScriptMeshReadLOD())
+        ME.set_all_mesh_vertex_positions(dm, LI.convert_array_to_vector_list([unreal.Vector(q[0], q[1], q[2]) for q in pos]))
+        if hasattr(unreal, 'GeometryScript_Normals'):
+            unreal.GeometryScript_Normals.recompute_normals(dm, unreal.GeometryScriptCalculateNormalsOptions())
+        try:
+            lods = max(1, int(unreal.get_editor_subsystem(unreal.SkeletalMeshEditorSubsystem).get_lod_count(mesh)))
+        except Exception:
+            lods = 1
+        for k in range(lods):
+            lod = unreal.GeometryScriptMeshWriteLOD()
+            if k:
+                lod.set_editor_property('lod_index', k)
+            AU.copy_mesh_to_skeletal_mesh(dm, mesh, unreal.GeometryScriptCopyMeshToAssetOptions(), lod)
+        eal.save_asset(mesh.get_path_name().split('.')[0], False)
+        return lods
+    ok, lods = call(name + ' write the trimmed body', write)
+    out['written'] = bool(ok)
+    out['levels_of_detail'] = lods
+    return out
+
+
 def cloth(key):
     # One plain material per cloth: a colour and a roughness, seen from both sides (a shell has an inside).
     colour, rough = CLOTHS[key]
@@ -1101,7 +1228,20 @@ def dress_figure(name, fig):
     todo = [p for p in OUTFIT[name] if REMAKE or not eal.does_asset_exist(paths[p['name']])]
     made = rep['made'].setdefault(name, {})
     if todo:
-        got = read_body(name, mesh)
+        trim = globals().get('BODY_TRIM', {}).get(name)
+        before = None
+        if trim:
+            # The figure as the Creator made it is kept beside the body mesh, and is what is read: a second
+            # run trims the same figure again and not the trimmed one.
+            keep_at = mesh.get_path_name().split('.')[0] + '_Before'
+            if not eal.does_asset_exist(keep_at):
+                call(name + ' keep the body as it was', lambda: eal.duplicate_asset(mesh.get_path_name().split('.')[0], keep_at))
+                call(name + ' save the kept body', lambda: eal.save_asset(keep_at, False))
+            before = unreal.load_asset(keep_at) if eal.does_asset_exist(keep_at) else None
+            if before is None:
+                rep['warnings'].append('%s: the body could not be kept aside, so it was not trimmed' % name)
+                trim = None
+        got = read_body(name, before if trim else mesh)
         if got is None:
             return False
         pos, tris, part, bones = got
@@ -1109,6 +1249,9 @@ def dress_figure(name, fig):
         if m is None:
             rep['warnings'].append('%s: %s. No clothes were made' % (name, why))
             return False
+        if trim:
+            rep['body'][name]['trim'] = trim_body(name, mesh, pos, part, m, trim)
+            m, why = measure(pos, part)
         moved = tidy(pos, part, m)
         if moved:
             m, why = measure(pos, part)
