@@ -1343,7 +1343,7 @@ def test_the_men_get_a_shirt_tie_trousers_an_open_jacket_and_shoes_cut_from_thei
         cloth = near(q, grown(shirt))
         assert not cloth or max(p[2] for p in cloth) > q[2], q
     assert min(((p[0]) ** 2 + (p[1] + 2.0) ** 2) ** 0.5 for p in ring + band) > 5.5 + 0.4, 'no neck through the collar'
-    assert max(p[2] for p in grown(shirt)) <= 144.0 + 0.4 + 3.0 + 1e-6 and max(p[2] for p in grown(jacket)) <= 144.0 + 1.9 + 1.5 + 1e-6, \
+    assert max(p[2] for p in grown(shirt)) <= 144.0 + 0.4 + 3.0 + 1e-6 and max(p[2] for p in grown(jacket)) <= 144.0 + 2.6 + 1.5 + 1e-6 and max(p[2] for p in grown(jacket)[5::6]) <= 144.0 + 1.5 + 1e-6, \
         'a collar has a level top at the height of the nape: the throat is a wall, and cloth laid to its top stood as a cone over Lucia\'s mouth'
     spread = [((p[0]) ** 2 + (p[1] + 2.0) ** 2) ** 0.5 for p in band]
     assert max(spread) - min(spread) < 3.0, 'a round band, a little fuller round the throat'
@@ -1362,7 +1362,7 @@ def test_the_men_get_a_shirt_tie_trousers_an_open_jacket_and_shoes_cut_from_thei
     low_v = [p for p in kept(jacket, toy, 'pelvis') if 97 < p[2] < 101 and abs(p[0]) < 3.5 and p[1] > 0]
     assert low_v, 'at the button the jacket is closed nearly to the middle'
     # each layer stands off the one under it, and none stands far off the body
-    assert out(jacket) > out(tie) + 0.5 > out(shirt) + 0.9 > 16.0 + 1.2 and out(jacket) < 16.0 + 2.6
+    assert out(jacket) > out(tie) + 0.5 > out(shirt) + 0.9 > 16.0 + 1.2 and out(jacket) < 16.0 + 3.3
     # a hem is a level line, and the skirt of the jacket hangs round both thighs as one cloth
     hem = 84.0 - 15.0
     skirt = kept(jacket, toy, 'thigh')
@@ -1401,7 +1401,10 @@ def test_lucia_wears_evening_pyjamas_wide_at_the_hem_and_the_legs_do_not_meet():
     assert not kept(tunic, toy, 'lowerarm') and kept(tunic, toy, 'upperarm')
     assert 60 < min(p[2] for p in kept(tunic, toy, 'thigh')) < 75
     assert [p for p in kept(tunic, toy, 'spine') if abs(p[0]) < 3.5 and p[1] > 0 and p[2] > 128]
-    assert set(c[0] for c in (V['CLOTHS'][p['cloth']] for p in V['OUTFIT']['Lucia'])) == {V['MIDNIGHT_BLUE']}
+    worn = set(c[0] for c in (V['CLOTHS'][p['cloth']] for p in V['OUTFIT']['Lucia']))
+    assert worn == {V['MIDNIGHT_BLUE'], V['TUNIC_BLUE']}, 'one blue, lifted on the matt cloth (it read black under the lamps)'
+    rgb = lambda h: [int(h[i:i + 2], 16) for i in (1, 3, 5)]
+    assert all(rgb(c)[2] > 1.8 * rgb(c)[0] and rgb(c)[2] > rgb(c)[1] for c in worn) and sum(rgb(V['TUNIC_BLUE'])) > 1.5 * sum(rgb(V['MIDNIGHT_BLUE']))
     assert not [c for c in colours(V['CLOTHS']) if is_red(c)]
 
 

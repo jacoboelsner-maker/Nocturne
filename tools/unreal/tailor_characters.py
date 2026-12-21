@@ -311,7 +311,8 @@ def yoke(piece, pos, new, keep, edges, m, bones, skin=None):
     for i in loop:
         d = flat([new[i][0] - nx, new[i][1] - ny, 0.0])
         ahead = d[0] * fwd[0] + d[1] * fwd[1]                    # 1 in front of the neck, -1 behind it
-        z = back - spec.get('drop', 4.0) * (ahead + 1.0) / 2.0 + off      # lower at the throat than at the nape
+        lift = min(off, 1.5)                                     # a thick jacket still lets the shirt collar show
+        z = back - spec.get('drop', 4.0) * (ahead + 1.0) / 2.0 + lift     # lower at the throat than at the nape
         r = top_r = spec['radius']
         if skin:
             got = neck_radius(skin, (nx, ny), d, back + 1.0, back + 4.0)
@@ -322,7 +323,7 @@ def yoke(piece, pos, new, keep, edges, m, bones, skin=None):
                              keep=lambda p, r=r: math.hypot(p[0] - nx, p[1] - ny) >= r - 0.3)
             if under is not None:
                 # never above the nape's own height: a collar is a level-topped ring, not a funnel
-                z = min(max(z, under + off + 0.3), back + off)
+                z = min(max(z, under + lift + 0.3), back + lift)
         ring[i] = [d, r, z, top_r, math.atan2(d[1], d[0])]
     # a ring is a smooth line: each point takes the mean of itself and its two neighbours on each side
     order = sorted(loop, key=lambda i: ring[i][4])

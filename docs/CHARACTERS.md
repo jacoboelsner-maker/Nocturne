@@ -632,6 +632,17 @@ proven on a toy body in the tests only.
    old `<Name>_Clothes_Lapel` actors are removed by the run. Lucia's tunic and trousers are a matt crepe
    (`MidnightCrepe`, a new material: the old one read as black leather), and hung cloth is no longer
    stepped between directions (her tunic read as quilted, Enzo's jacket lumpy). Run with `REMAKE=True`.
+   **Polish after the sixth cut (2026-12-21).** The sixth was accepted and packaged (`t6_*.png`: no skin
+   gaps, no cone). Changed in `character_values.py` only, plus one line of the collar: Lucia's tunic and
+   trousers are a lifted blue (`TUNIC_BLUE` #2B4396, cloth `TunicBlue`, a new material; #16224F on matt
+   cloth read black under the lamps); cloth stands further off the body (jacket 2.6, trousers 1.2, tunic
+   1.7 cm) because everything read skin-tight; the jacket's neck ring is closer to the shirt collar (7.4)
+   and never stands more than 1.5 cm above the nape, for the two dark dashes at Nico's shoulder points
+   (a guess: they look like a shadowed gap between jacket and collar). **Not done:** buttons (an ivory
+   button on an ivory jacket would not be seen from where the player stands, and a misplaced one would);
+   the faint panel edge on Nico's left chest (hung cloth is flat between the chest and the shoulder).
+   PC steps: `character_values.py + tailor_characters.py` with `REMAKE=True` for each of the three, then
+   `dress_characters.py`; look at Lucia under the floor lamp and at Nico's collar from the front.
 1. `character_values.py + tailor_characters.py` with `ONLY='Nico'` first. If the report says Geometry
    Script is not loaded: Edit, Plugins, tick "Geometry Script", restart (it is part of the engine, not a
    download).
