@@ -29,7 +29,9 @@
   ; the frame record: once a second the helper is told how the last second drew (SendFrames,
   ; tools/unreal/perf/bp_detective_frames.dsl, written after this file); it stops itself if the record is off
   (`KismetSystemLibrary.K2_SetTimer` self "SendFrames" 1.0 true)
-  (`self.ShowTitle`))
+  (`self.ShowTitle`)
+  ; the scripted tour for measuring the packaged game: only with -NocturneTour (tools/unreal/perf/bp_detective_tour.dsl)
+  (`self.TourMaybe`))
 
 ; The player's saved settings take hold when the game starts (tools/suspect_brain/settings.py):
 ; picture settings come back as console commands, the rest as vol and opt lines for ApplySetting.

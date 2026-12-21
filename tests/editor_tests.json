@@ -9,6 +9,12 @@
       "timeout_s": 300
     },
     {
+      "id": "doors",
+      "name": "The player fits through every doorway, and walls and shut doors still stop them",
+      "file": "tests/doors_fit.py",
+      "timeout_s": 120
+    },
+    {
       "id": "walk-fps",
       "name": "Walk every part of the floor, and frame rate standing still",
       "file": "tests/m2_walk_fps.py",

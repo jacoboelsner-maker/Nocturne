@@ -43,7 +43,7 @@ def place(label, asset_path, x, y, z, rot, scale, folder, shadow=True):
     a.set_actor_scale3d(unreal.Vector(scale, scale, scale))
     a.set_actor_label(label)
     a.set_folder_path(folder)
-    a.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+    a.static_mesh_component.set_collision_profile_name('NoCollision'); a.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
     a.static_mesh_component.set_editor_property('cast_shadow', shadow)
     made[0] += 1
     return a

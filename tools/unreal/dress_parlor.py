@@ -86,7 +86,7 @@ def box(label, x0, y0, z0, x1, y1, z1, m, folder='Dressing/Architecture', collid
     c.set_material(0, mat(m))
     c.set_editor_property('cast_shadow', shadow)
     if not collide:
-        c.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+        c.set_collision_profile_name('NoCollision'); c.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
     made[0] += 1
     return a
 
@@ -97,7 +97,7 @@ def cyl(label, x, y, z0, z1, dia, m, folder='Dressing/Architecture', shadow=True
     c = a.static_mesh_component
     c.set_material(0, mat(m))
     c.set_editor_property('cast_shadow', shadow)
-    c.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+    c.set_collision_profile_name('NoCollision'); c.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
     made[0] += 1
     return a
 
@@ -132,7 +132,7 @@ def mesh_actor(label, asset, x, y, z, m, folder=A):
     a = eas.spawn_actor_from_object(unreal.load_asset(ENVP + asset), unreal.Vector(x, y, z))
     a.set_actor_label(label); a.set_folder_path(folder)
     a.static_mesh_component.set_material(0, mat(m))
-    a.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+    a.static_mesh_component.set_collision_profile_name('NoCollision'); a.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
     made[0] += 1
     return a
 def arch(label, cx, lintel, wall_mat):
@@ -175,7 +175,7 @@ def balu(label, x, y):
     a = eas.spawn_actor_from_object(unreal.load_asset('/Game/Nocturne/Environment/SM_Baluster_65'), unreal.Vector(x, y, 15))
     a.set_actor_label(label); a.set_folder_path(T)
     a.static_mesh_component.set_material(0, mat(LW))
-    a.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+    a.static_mesh_component.set_collision_profile_name('NoCollision'); a.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
     made[0] += 1
 box('Bal_S_Plinth', -630, 900, 0, 1430, 930, 15, LW, T); box('Bal_S_Rail', -630, 900, 80, 1430, 930, 100, LW, T)
 box('Bal_W_Plinth', -660, 430, 0, -630, 930, 15, LW, T); box('Bal_W_Rail', -660, 430, 80, -630, 930, 100, LW, T)
@@ -209,7 +209,7 @@ def prop(label, asset, x, y, z, m, folder, rot=None, scale=(1.0, 1.0, 1.0), shad
     c = a.static_mesh_component
     c.set_material(0, mat(m))
     c.set_editor_property('cast_shadow', shadow)
-    c.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+    c.set_collision_profile_name('NoCollision'); c.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
     made[0] += 1
     return a
 
@@ -277,7 +277,7 @@ def fab(label, asset, x, y, height, yaw, z0=0.0, folder=F, shadow=True):
     o, e = a.get_actor_bounds(False)
     a.set_actor_location(unreal.Vector(2 * x - o.x, 2 * y - o.y, 2 * z0 - (o.z - e.z)), False, False)
     a.set_actor_label(label); a.set_folder_path(folder)
-    a.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+    a.static_mesh_component.set_collision_profile_name('NoCollision'); a.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
     a.static_mesh_component.set_editor_property('cast_shadow', shadow)
     made[0] += 1
     return a
@@ -389,7 +389,7 @@ cases = [fab('Bookcase_Fab_%d' % i, 'Antique_Bookcase/sm_bookcase', bx, -374, 21
 if all(cases):
     BOOKCASE.static_mesh_component.set_editor_property('visible', False); BOOKCASE.static_mesh_component.set_editor_property('cast_shadow', False)
     # Books: find each shelf by tracing down through the case, then stand a row of leather books on it
-    BOOKCASE.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+    BOOKCASE.static_mesh_component.set_collision_profile_name('NoCollision'); BOOKCASE.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
     books = [unreal.load_asset(FAB + 'Leather_Books/SM_Book_%d' % k) for k in range(1, 9)]
     rnd = random.Random(1962)
     ew = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
@@ -405,7 +405,7 @@ if all(cases):
             if hz < 185:
                 shelves.append(hz)
             z = hz - 1.0
-        case.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+        case.static_mesh_component.set_collision_profile_name('NoCollision'); case.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
         warn.append('note: bookcase %d shelves %s' % (ci, [round(v) for v in shelves]))
         if not all(books):
             continue
@@ -420,7 +420,7 @@ if all(cases):
                 a = eas.spawn_actor_from_object(b, unreal.Vector(x + 2.5 * sc, BOOK_Y, sz + 0.1), unreal.Rotator(roll=0, pitch=0, yaw=YAW_BOOK))
                 a.set_actor_scale3d(unreal.Vector(sc, 1.0, sc))
                 a.set_actor_label('Book_%d_%d_%d' % (ci, si, nb)); a.set_folder_path('Dressing/Books')
-                a.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+                a.static_mesh_component.set_collision_profile_name('NoCollision'); a.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
                 a.static_mesh_component.set_editor_property('cast_shadow', False)
                 made[0] += 1; nb += 1
                 x += 5.2 * sc
@@ -438,7 +438,7 @@ def place(label, asset_path, loc, rot, scale=1.0, folder=G, shadow=True):
     a = eas.spawn_actor_from_object(sm, unreal.Vector(*loc), rot)
     a.set_actor_scale3d(unreal.Vector(scale, scale, scale))
     a.set_actor_label(label); a.set_folder_path(folder)
-    a.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+    a.static_mesh_component.set_collision_profile_name('NoCollision'); a.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
     a.static_mesh_component.set_editor_property('cast_shadow', shadow)
     made[0] += 1
     return a
@@ -471,7 +471,7 @@ for k, (px, py) in enumerate(TERRACE_POTS):
         if b:
             a = eas.spawn_actor_from_object(b, unreal.Vector(px, py, 30), unreal.Rotator(roll=0, pitch=0, yaw=k * 110))
             a.set_actor_scale3d(unreal.Vector(1.1, 1.1, 1.3)); a.set_actor_label('Pot_%d_Bush' % k); a.set_folder_path(G)
-            a.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION); made[0] += 1
+            a.static_mesh_component.set_collision_profile_name('NoCollision'); a.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION); made[0] += 1
 # Lemon walk (D15): no free lemon tree exists, so the planter carries free shrubs hung with Megascans lemons
 SHRUB = '/Game/GV_FreeShrubsPack/Meshes/Shrubs/Wind/Shrub_%s/GV_Vol7_Shrub_%s_full_type1'
 for k, y in enumerate(range(480, 900, 100)):

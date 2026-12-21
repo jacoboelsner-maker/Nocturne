@@ -107,7 +107,7 @@ def item(cid, name, title, text, mesh, loc, rot=(0, 0, 0), zoom=None, turn=(0.0,
     for comp in a.get_components_by_class(unreal.StaticMeshComponent):
         if comp.get_name() == 'LevelStaticMesh':
             comp.set_static_mesh(mesh)
-            comp.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+            comp.set_collision_profile_name('NoCollision'); comp.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
     for comp in a.get_components_by_class(unreal.PointLightComponent):      # the example's coloured studio lights stay off in the room
         comp.set_editor_property('visible', False)
     a.tags = [cid, 'Evidence']; reach(a, 14.0)

@@ -113,7 +113,7 @@ def retire(labels, delete=False, prefixes=()):
                 if c:
                     setp(c, visible=False, cast_shadow=False)
                     c.set_collision_profile_name('NoCollision')   # the profile is what a saved level reloads: without it the piece comes back solid
-                    c.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+                    c.set_collision_profile_name('NoCollision'); c.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
             n += 1
     return n
 
@@ -127,7 +127,7 @@ def _finish(a, label, folder, m, collide, shadow, visible=True):
     c.set_editor_property('cast_shadow', shadow)
     if not collide:
         c.set_collision_profile_name('NoCollision')   # the profile is what a saved level reloads: without it the piece comes back solid
-        c.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+        c.set_collision_profile_name('NoCollision'); c.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
     if not visible:
         a.set_actor_hidden_in_game(True)
         setp(c, visible=False, cast_shadow=False)
@@ -253,7 +253,7 @@ def fab(label, specs, x, y, height, yaw, z0=0.0, folder='', collide=False, shado
     c = a.static_mesh_component
     if not collide:
         c.set_collision_profile_name('NoCollision')   # the profile is what a saved level reloads: without it the piece comes back solid
-        c.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+        c.set_collision_profile_name('NoCollision'); c.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
     c.set_editor_property('cast_shadow', shadow)
     used[label] = sm.get_path_name().split('.')[0]
     made[0] += 1
