@@ -569,6 +569,14 @@ A dated log of every work session.
 - **Not proven:** no real model ran here. Whether gemma now scores 9 in 10 on honest accusations as "the truth" depends on the reworded prompt and needs the PC rerun; the floor only guarantees "enough".
 
 
+## 2026-12-20 — Cloud thread: do Fab gameplay systems help? (FAB-1)
+
+- Jacob asked whether ready-made game mechanics on Fab could fix problems and make the game play better. Searched Fab from his PC's browser: 25 searches, free and up to 20 USD, 693 listings, 92 with a 5.9 build. Written up in `docs/FAB_GAMEPLAY_SYSTEMS.md`.
+- Finding: footsteps are the one real gap (nothing plays when the player walks). Adopted the free Essential Footsteps SFX sounds with our own nodes in `BP_Detective`; the two free footstep plugins need an animated body, which the detective does not have. The pack has no tile, rug or shell, so concrete and gravel stand in and the rug keeps its Freesound pick.
+- Held in reserve, all free: OWUI Settings Menu (only if our own Settings screen fails its first run), UI Navigation 3.0 (only if gamepad focus fails), Async Loading Screen (only if loads are long). Skipped: a 14.99 USD door system and a 14.99 USD photo mode.
+- A rule for adding any Fab system, written after the walking fault: list its input mapping contexts and controllers first, keep ours on top, run the walk tests straight after.
+- Not proven: nothing was installed or opened in Unreal. FAB-2 (the footsteps) is queued for the PC session.
+
 ## 2026-12-20 — Cloud thread: "asked Enzo about the card" tightened (D42)
 
 - Director's call after pull request 43: one word to Enzo was enough to make his Assassin's card count for the opportunity pillar. Now the card counts only when it has been put to him: the player presents it, or asks him a question that names the card, the cards or the game. A greeting does not count.
