@@ -255,16 +255,19 @@ def skin_near(skin, m):
     return grid or None
 
 
-def skin_top(grid, q, reach_cm, ceiling, keep=None):
-    # The highest skin within reach_cm of q across the floor, below the ceiling. None if there is none.
-    best = None
+def skin_top(grid, q, reach_cm, ceiling, keep=None, steep=2.0):
+    # The height of the skin under q: the highest within reach_cm of q across the floor and below the
+    # ceiling, but no more than `steep` cm above the lowest there. A shoulder or a chest slopes; the neck and
+    # the throat are a wall, and cloth laid to the top of a wall stood as a cone over Lucia's mouth.
+    best = lowest = None
     cx, cy, n = int(math.floor(q[0] / 2.0)), int(math.floor(q[1] / 2.0)), int(reach_cm // 2.0) + 1
     for ix in range(cx - n, cx + n + 1):
         for iy in range(cy - n, cy + n + 1):
             for p in grid.get((ix, iy), ()):
-                if p[2] <= ceiling and (best is None or p[2] > best) and math.hypot(p[0] - q[0], p[1] - q[1]) <= reach_cm and (keep is None or keep(p)):
-                    best = p[2]
-    return best
+                if p[2] <= ceiling and math.hypot(p[0] - q[0], p[1] - q[1]) <= reach_cm and (keep is None or keep(p)):
+                    best = p[2] if best is None else max(best, p[2])
+                    lowest = p[2] if lowest is None else min(lowest, p[2])
+    return None if best is None else min(best, lowest + steep)
 
 
 def neck_radius(grid, centre, d, lo, hi):
@@ -297,7 +300,7 @@ def yoke(piece, pos, new, keep, edges, m, bones, skin=None):
     fwd, off = m['fwd'], piece['off']
     loop = sorted(set(i for e in edges for i in e))
     if 'neck_01' in bones:
-        nx, ny, back = bones['neck_01'][0], bones['neck_01'][1], bones['neck_01'][2] + 1.5
+        nx, ny, back = bones['neck_01'][0], bones['neck_01'][1], bones['neck_01'][2] + 0.5
     else:
         # no bone was read: the neck stands a little behind the middle of the opening, at its highest edge
         cx, cy = sum(pos[i][0] for i in whole) / len(whole), sum(pos[i][1] for i in whole) / len(whole)
@@ -315,10 +318,11 @@ def yoke(piece, pos, new, keep, edges, m, bones, skin=None):
             if got is not None:
                 r = top_r = min(max(spec['radius'] - 1.5, got + ease + off), spec['radius'] + 3.0)
             # the chest and the shoulder just outside the ring must be under it
-            under = skin_top(skin, [nx + d[0] * r, ny + d[1] * r], 1.6, back + 4.0,
+            under = skin_top(skin, [nx + d[0] * r, ny + d[1] * r], 1.6, back + 1.0,
                              keep=lambda p, r=r: math.hypot(p[0] - nx, p[1] - ny) >= r - 0.3)
             if under is not None:
-                z = max(z, under + off + 0.3)
+                # never above the nape's own height: a collar is a level-topped ring, not a funnel
+                z = min(max(z, under + off + 0.3), back + off)
         ring[i] = [d, r, z, top_r, math.atan2(d[1], d[0])]
     # a ring is a smooth line: each point takes the mean of itself and its two neighbours on each side
     order = sorted(loop, key=lambda i: ring[i][4])
@@ -348,13 +352,21 @@ def yoke(piece, pos, new, keep, edges, m, bones, skin=None):
             q = [q[0] + d[0] * swell * 0.5, q[1] + d[1] * swell * 0.5, q[2] + swell]
             if skin and row < rows:
                 # skin outside the ring only (inside it is the neck itself), and not the chin above
-                under = skin_top(skin, q, 1.6, back + 4.0, keep=lambda s, r=r: math.hypot(s[0] - nx, s[1] - ny) >= r - 0.3)
+                under = skin_top(skin, q, 1.6, back + 1.0, keep=lambda s, r=r: math.hypot(s[0] - nx, s[1] - ny) >= r - 0.3)
                 if under is not None:
-                    q[2] = max(q[2], under + off + 0.3)
+                    q[2] = min(max(q[2], under + off + 0.3), back + off + 1.5)
             column.append(add(q, i))
         if height:
             column.append(add([nx + d[0] * top_r, ny + d[1] * top_r, z + height], i))
         made[i] = column
+    # each row is a smooth line round the neck, as the ring is (Enzo's shoulders were angular plates)
+    if len(order) >= 5:
+        for row in range(1, rows):
+            was = {i: pts[made[i][row][1]][0][2] for i in order}
+            for k, i in enumerate(order):
+                near = [order[(k + j) % len(order)] for j in (-2, -1, 0, 1, 2)]
+                near = [was[j] for j in near if abs(math.atan2(math.sin(ring[j][4] - ring[i][4]), math.cos(ring[j][4] - ring[i][4]))) < 0.5]
+                pts[made[i][row][1]][0][2] = sum(near) / len(near)
     for u, v in edges:
         cu, cv = made[u], made[v]
         for r in range(len(cu) - 1):
@@ -448,8 +460,12 @@ def cut_top(piece, pos, nrm, part, m):
             taut = min(taut, r + SLACK)             # cloth bridges a hollow, it does not leave the body
         if fa is not None or fb is not None:
             # falling from what stands out above: the chest, the shoulder blades
-            t = int(round(math.atan2(d[1], d[0]) / (2 * math.pi) * SECTORS)) % SECTORS
-            ga, gb = (fa if fa is not None else fb)[t], (fb if fb is not None else fa)[t]
+            # between two neighbouring directions of the table, so the cloth is not stepped (a tunic read as quilted)
+            t = math.atan2(d[1], d[0]) / (2 * math.pi) * SECTORS
+            t0, tf = int(math.floor(t)) % SECTORS, t - math.floor(t)
+            t1 = (t0 + 1) % SECTORS
+            la, lb = (fa if fa is not None else fb), (fb if fb is not None else fa)
+            ga, gb = la[t0] + (la[t1] - la[t0]) * tf, lb[t0] + (lb[t1] - lb[t0]) * tf
             taut = max(taut, min(ga + (gb - ga) * f, r + 2.0 * SLACK))
         out = max(taut, r) + off
         if piece.get('flare'):
