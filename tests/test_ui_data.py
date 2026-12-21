@@ -30,7 +30,7 @@ MADE_BY = {
 }
 # Members my graphs use that the PC session's graphs or the engine define.
 KNOWN = {"bp_detective_ui.dsl": {"TourMaybe", "Notebook", "Request", "OpenKeyScreen", "GetController", "ReceiveBeginPlay", "WatchEvidence", "InspectionCharacter",
-                                 "LookMouse", "LookStick", "bInvertLook"},     # made by tools/unreal/apply_extras.ps1
+                                 "LookMouse", "LookStick", "bInvertLook", "SubSize", "SubBack"},     # made by tools/unreal/apply_extras.ps1
          "wbp_keysetup_ui.dsl": {"BtnClose"}, "wbp_title.dsl": {"Construct"}, "wbp_pause.dsl": set(),
          "wbp_ending.dsl": set(), "wbp_credits.dsl": set(), "wbp_accusation.dsl": set(), "wbp_settings.dsl": {"Construct", "Tick"}, "wbp_notebook_ui.dsl": {"BtnAccuse", "Toggle"}, "bp_gamemode_save.dsl": set(),
          # the detective's own voice: BP_Suspect's own members are the PC session's (bp_suspect.dsl, bp_suspect_live.dsl)
