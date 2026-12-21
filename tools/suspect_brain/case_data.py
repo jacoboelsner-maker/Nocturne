@@ -219,7 +219,7 @@ LINKS = [
     {"pair": ("C10", "C04"), "grants": "D_MIDNIGHT"},
 ]
 
-# What each connection was made from. Put to a suspect, a connection puts both of its lines (D60).
+# What each connection was made from. Put to a suspect, a connection puts both of its lines (D61).
 # Where two pairs grant the same line (X_ILL, D_SPEECH), it holds whichever parts are in the notebook.
 PARTS = {}
 for _l in LINKS:
@@ -324,14 +324,14 @@ SUSPECTS = {
             {"item": "C04", "ask": r"at dinner|during dinner|\benzo\b|odd|strange|unusual|anything else",
              "line": "At dinner Arturo passed Enzo a folded note. Enzo read it and smiled like a man reading his own obituary.",
              "detect": [r"\bnote\b", r"\benzo\b"]},
-            {"item": "F_LUCIA_NOT_ILL", "ask": r"\b(ill|sick|unwell)\b", "show": ["E4"],     # Enzo's word that he was ill, put to her (D60)
+            {"item": "F_LUCIA_NOT_ILL", "ask": r"\b(ill|sick|unwell)\b", "show": ["E4"],     # Enzo's word that he was ill, put to her (D61)
              "line": "Ill? Arturo? He swam out to the rocks this morning and called me a coward for not following.",
              "detect": [r"swam", r"rocks"]},
             {"item": "F_LUCIA_GOLD", "also": ["C03"], "when": {"any": ["L2", "shown:C06"]},
              # Showing her either pair is asking; so is the notebook's own lead ("what did Enzo wear at dinner?").
              "ask": (r"cuff ?links?|onyx|\bgold (ones|pair|stoppers?)\b"
                      r"|\b(enzo|rinaldi|he)\b[^.?!]*\b(wear|wore|wearing)\b|\b(wear|wore|wearing)\b[^.?!]*\b(enzo|rinaldi|dinner)\b"),
-             "show": ["C06", "C03", "E2", "E2b"],      # and Enzo's story that he lost it (D60)
+             "show": ["C06", "C03", "E2", "E2b"],      # and Enzo's story that he lost it (D61)
              "line": "At dinner Enzo wore the gold stoppers Arturo gave him. Look at his wrists now: onyx.",
              "detect": [r"gold|stopper", r"onyx|dinner"]},
         ],
@@ -421,7 +421,7 @@ SUSPECTS = {
              "line": "Ill? He ate like a wolf tonight and swam to the rocks this morning. Who says ill?",
              "detect": [r"wolf|swam", r"\bill\b|rocks"]},
             {"item": "F_NICO_SCENT", "when": {"any": ["flag:STUDY_OPEN"]}, "ask": r"how long|last on silk|days old|all week",
-             "show": ["E3"],        # Enzo's "a leather note lasts days", put to the man who made it (D60)
+             "show": ["E3"],        # Enzo's "a leather note lasts days", put to the man who made it (D61)
              "line": "Birch tar lasts days. Bergamot is gone in hours. If I can smell bergamot on this, it was put there tonight.",
              "detect": [r"bergamot", r"hours|tonight"]},
         ],
