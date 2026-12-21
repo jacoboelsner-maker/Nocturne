@@ -714,16 +714,6 @@ Jacob's first hand test: the game should default to a headset and speech. The sp
 - `MaybeMicCheck` opens the headset card on the way that will be used (field 1), not the way chosen (field 2), so no card when the recogniser is missing or no microphone is found. **The PC must apply `bp_detective_ui.dsl` again.**
 - Built on the PC's branch (interview lines ordered without `insert_child_at`). Three new tests; 46 in `tests/test_suspect_ear.py`.
 
-## 2026-12-20 — Cloud thread: the last fairness miss on the free AI (D48 amended)
-
-- Third PC run on gemma4:12b: honest accusations 8 of 9. The miss had all three pillars met, no contradictions, judged by rules and model, and still "enough". Three reruns of the same accusation gave "the truth".
-- Cause, as far as the code shows: "the truth" asked the model to agree on two pillars, and a yes whose quote failed the exact-words check was counted as a no. The pillars stood because they were flat, so the row read "all met". The model's reply in the failing run was not kept, so this is the reading that fits, not a replay.
-- `accusation.py`: on a flat pillar the model's yes is agreement whatever its quote. `accusation.TRACE` (off unless a test sets it) keeps each ask's raw reply and error; never part of the verdict.
-- `tests/stress/fairness.py`: every honest and reasonable row in `report.json` now carries `judge_error`, `judge_replies` (raw), `model_agreed_on` and the flat pillars.
-- `tests/live_benchmark.py`: the wobble headline also counts wobbles that reached the player anywhere in the run, per suspect (`wobbles_reached_player`). The pass mark is still CASE.md's, on the scripted interrogations.
-- Reviewer on pull request 60 (read-only, tests not run): APPROVE WITH FIXES. Applied with tests: a yes with an empty or invented quote no longer counts as agreement (three of the player's words in a row are needed); the raw reply is kept when it was unusable too; the trace is read once; `flat` is null when no model was asked; the wobble count includes the memory probe.
-- Left for the director (reviewer's aside, not from this change): the rules call "Lucia saw Nico at the terrace doors. The scarf smells of Nico's cologne." two flat pillars against Enzo, so it reads "enough" even if the model refuses both. The routes do not check who the sentence is about.
-- Note for the director: `docs/DECISIONS.md` on main has two entries numbered D48.
 ## 2026-12-20 — Cloud thread: the first five minutes (M8-P9, D49)
 
 - Jacob's first hand test: he could walk, did not know how to start, and had to press Enter to type. The typing was mended by the PC and by the spoken-questions work. This is the rest: what a new player meets from the title to the first question. Guide: `docs/FIRST_NIGHT.md`.
@@ -735,6 +725,7 @@ Jacob's first hand test: the game should default to a headset and speech. The sp
 - 25 new tests (`tests/test_first_night.py`); they also hold the graphs to the helper's routes and fields, and the two copied look entries to their originals.
 - **Not proven:** nothing was run in Unreal. No voice or body for the line across the room. Menus by gamepad are untried. The opening is still not played in the game, so the toast is not heard yet.
 - **PC queue:** `docs/FIRST_NIGHT.md` section 7 (task M8-P10). Render `arturo-OPEN_060.wav` again (`python -m tools.suspect_voice.audition --toast`).
+
 ## 2026-12-21 — Cloud thread: the release blockers (D57, D58, task REL-8)
 - **Who a sentence is about (D57).** The accusation's rules took "Lucia saw Nico come out of the terrace doors" for the opportunity pillar against Enzo. Each route now has a list of ways its act is plainly given to somebody else (`accusation.SOMEONE_ELSE`); such a sentence is not the route's claim and is never flat. Denials, attributed false stories and "the cologne Nico made for Enzo" pass. Every prepared accusation and every honest one in `tests/stress/fairness.py` is read exactly as before (a test compares routes with the check on and off).
 - Reviewer (separate agent, read-only, ran nothing): APPROVE WITH FIXES. The first version judged a whole sentence and turned away honest ones ("Nico saw Lucia leave the study, and at ten to eleven Lucia saw Enzo come out of the terrace doors"; "Arturo was betrayed by Enzo"), and let some through ("It was Nico who sold the formula", "Lucia was seen coming out of the terrace doors"). Rewritten clause by clause: only the clause that gives the act away is set aside, and what is left must still make the claim. All of the reviewer's sentences are tests. Also taken: `/bp/settings/set` could change a held row unseen; the terminal chat's `/give` is dead in the released folder too.
@@ -922,3 +913,13 @@ Jacob: "enzo has boobies lol also when we look out into the horizon it should be
 - `tools\build\case_run.ps1 -NoWindow` plays the same whole-case run with the game drawn off screen, for when the PC's screen is in use (no pictures).
 - **Checks on the final build.** Editor: play 13/13, doors 22/22, evidence 8/9 (known), notebook 8/8, connect 13/13, study 17/17, accuse 12/12, screens 6/6, settings 67/67. Python 1117 (one character test now measures the clothes layers at the front, where Enzo is taken in). Scripted night in the Shipping build, no window: 131 of 131, 0 FAIL, "The truth". Jacob played the build himself this morning: his save is dated 10:30 and was not touched by these runs.
 - The editor's own screen cannot be photographed while its window is minimised; `reports/lamp_shots.py` then falls back to an off-screen picture, which is brighter than the game and does not show the game's exposure.
+
+## 2026-12-20 — Cloud thread: the last fairness miss on the free AI (D55 amended)
+
+- Third PC run on gemma4:12b: honest accusations 8 of 9. The miss had all three pillars met, no contradictions, judged by rules and model, and still "enough". Three reruns of the same accusation gave "the truth".
+- Cause, as far as the code shows: "the truth" asked the model to agree on two pillars, and a yes whose quote failed the exact-words check was counted as a no. The pillars stood because they were flat, so the row read "all met". The model's reply in the failing run was not kept, so this is the reading that fits, not a replay.
+- `accusation.py`: on a flat pillar the model's yes is agreement whatever its quote. `accusation.TRACE` (off unless a test sets it) keeps each ask's raw reply and error; never part of the verdict.
+- `tests/stress/fairness.py`: every honest and reasonable row in `report.json` now carries `judge_error`, `judge_replies` (raw), `model_agreed_on` and the flat pillars.
+- `tests/live_benchmark.py`: the wobble headline also counts wobbles that reached the player anywhere in the run, per suspect (`wobbles_reached_player`). The pass mark is still CASE.md's, on the scripted interrogations.
+- Reviewer on pull request 60 (read-only, tests not run): APPROVE WITH FIXES. Applied with tests: a yes with an empty or invented quote no longer counts as agreement (three of the player's words in a row are needed); the raw reply is kept when it was unusable too; the trace is read once; `flat` is null when no model was asked; the wobble count includes the memory probe.
+- Left for the director (reviewer's aside, not from this change): the rules call "Lucia saw Nico at the terrace doors. The scarf smells of Nico's cologne." two flat pillars against Enzo, so it reads "enough" even if the model refuses both. The routes do not check who the sentence is about.
