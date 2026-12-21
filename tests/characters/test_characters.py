@@ -1318,7 +1318,7 @@ def test_the_men_get_a_shirt_tie_trousers_an_open_jacket_and_shoes_cut_from_thei
     w, u, written, toy = dressed()
     r = run_tailor(w, u)
     assert not r['warnings'], r['warnings']
-    assert sorted(r['made']['Nico']) == ['Jacket', 'Shirt', 'Shoes', 'Tie', 'Trousers'] and sorted(r['made']['Lucia']) == ['Slippers', 'Trousers', 'Tunic']
+    assert sorted(r['made']['Nico']) == ['Jacket', 'Lapel', 'Shirt', 'Shoes', 'Tie', 'Trousers'] and sorted(r['made']['Lucia']) == ['Slippers', 'Trousers', 'Tunic']
     base = '/Game/Nocturne/Characters/Clothes/Enzo/SKM_Enzo_'
     jacket, shirt, tie, trousers, shoes = (written[base + n] for n in ('Jacket', 'Shirt', 'Tie', 'Trousers', 'Shoes'))
     far = lambda p: (p[0] ** 2 + p[1] ** 2) ** 0.5
@@ -1360,6 +1360,12 @@ def test_the_men_get_a_shirt_tie_trousers_an_open_jacket_and_shoes_cut_from_thei
     assert 0 < len(grown(jacket)) < len(grown(shirt)) and not [p for p in grown(jacket) if abs(p[0]) < 2.0 and p[1] > 0], 'the jacket\'s stays open in front'
     assert max(p[2] for p in grown(jacket)[5::6]) < max(p[2] for p in grown(shirt)) - 1.0, 'and has no stand: a centimetre of shirt collar shows above it'
     assert grown(tie) and all(p[1] > 0 and abs(p[0]) < 3.5 for p in grown(tie)), 'the tie runs up to the collar'
+    lapel = written[base + 'Lapel']
+    band = kept(lapel, toy, 'spine')
+    assert band and not chest(lapel, True) and not [p for p in band if p[1] < 0], 'a satin band each side of the V, none behind'
+    width = lambda lo, hi: max(abs(p[0]) for p in band if lo < p[2] < hi) - min(abs(p[0]) for p in band if lo < p[2] < hi)
+    assert width(104, 112) < width(128, 140) - 1.0, 'it is a point at the button and widens to the collar (a band of one width read as braces)'
+    assert out(lapel) > out(jacket) and not grown(lapel), 'it lies on the jacket and ends at the shoulder'
     # the jacket stands open in front in a V and the shirt and tie show in it; the back is whole
     assert chest(shirt, True) and chest(tie, True) and not chest(jacket, True)
     assert chest(jacket, False) and not chest(tie, False), 'the back of the jacket is closed, and a tie has no back'
@@ -1393,7 +1399,7 @@ def test_without_the_head_mesh_the_collar_is_laid_by_rule_and_the_report_says_so
     run_place(w, u)
     written, toy = tailor(w, u, head=False)
     r = run_tailor(w, u, ONLY='Nico')
-    assert sorted(r['made']['Nico']) == ['Jacket', 'Shirt', 'Shoes', 'Tie', 'Trousers']
+    assert sorted(r['made']['Nico']) == ['Jacket', 'Lapel', 'Shirt', 'Shoes', 'Tie', 'Trousers']
     assert r['body']['Nico']['head_points_near_the_neck'] == 0 and r['made']['Nico']['Shirt']['shoulder_and_collar_points'] == 40 * 7
     assert [x for x in r['warnings'] if 'head mesh was not read' in x] and [x for x in r['warnings'] if 'read the head mesh' in x]
 
@@ -1424,7 +1430,7 @@ def test_made_clothes_hang_on_the_figure_follow_the_body_and_can_be_taken_off():
     r = run_tailor(w, u)
     fig = next(a for a in w.actors if a.label == 'MH_Nico')
     pieces = [a for a in w.actors if a.folder == 'Characters/Clothes' and a.label.startswith('Nico_Clothes_')]
-    assert sorted(a.label for a in pieces) == ['Nico_Clothes_Jacket', 'Nico_Clothes_Shirt', 'Nico_Clothes_Shoes', 'Nico_Clothes_Tie', 'Nico_Clothes_Trousers']
+    assert sorted(a.label for a in pieces) == ['Nico_Clothes_Jacket', 'Nico_Clothes_Lapel', 'Nico_Clothes_Shirt', 'Nico_Clothes_Shoes', 'Nico_Clothes_Tie', 'Nico_Clothes_Trousers']
     for a in pieces:
         c = a.skeletal_mesh_component
         assert a.parent is fig.components[0] and c.leader is fig.components[0] and c.props['animation_data'] == 'the idle'
@@ -1594,6 +1600,35 @@ def test_the_bare_build_keeps_the_hair():
     r = run_build(w, u, ONLY='Nico', STEPS=('clothes',))
     worn = mhc(made, 'Nico').internal_collection.inst.worn()
     assert 'Outfits' not in worn and worn['Hair'] == r['hair']['Nico']['worn']['Hair'] and worn['Hair'].startswith('WI_Hair_')
+
+
+def test_a_piece_is_ironed_but_its_edges_stay_and_it_never_sinks_into_the_skin():
+    from unittest.mock import MagicMock
+    import math
+    g = dict(V, unreal=MagicMock())
+    exec(compile(read('tools', 'unreal', 'tailor_characters.py').split('# ---------- the engine ----------')[0], 'tailor', 'exec'), g)
+    # a tube of skin, radius 10, and cloth 2 cm off it with a rib every other ring (a lumpy jacket)
+    n, rows = 24, 12
+    pos, nrm, new, tris = [], [], [], []
+    for r in range(rows):
+        for k in range(n):
+            a = 2 * math.pi * k / n
+            pos.append([10 * math.cos(a), 10 * math.sin(a), 3.0 * r])
+            nrm.append([math.cos(a), math.sin(a), 0.0])
+            out = 12.0 + (1.5 if r % 2 else 0.0)
+            new.append([out * math.cos(a), out * math.sin(a), 3.0 * r])
+    for r in range(rows - 1):
+        for k in range(n):
+            a0, a1, b0, b1 = r * n + k, r * n + (k + 1) % n, (r + 1) * n + k, (r + 1) * n + (k + 1) % n
+            tris += [(a0, a1, b0), (a1, b1, b0)]
+    keep = [i >= n for i in range(len(pos))]             # the lowest ring is cut away: the next one is a hem
+    far = lambda p: math.hypot(p[0], p[1])
+    ironed = g['relax']({'off': 2.0, 'smooth': 12}, pos, new, keep, nrm, tris)
+    rough = lambda pts: max(far(pts[r * n]) for r in range(3, rows - 2)) - min(far(pts[r * n]) for r in range(3, rows - 2))
+    assert rough(new) == 1.5 and rough(ironed) < 0.3, 'the ribs are gone'
+    assert ironed[n] == new[n], 'the hem stays where the cut put it'
+    assert min(far(ironed[i]) for i in range(n, len(pos))) >= 10.0 + 0.7 * 2.0 - 1e-6, 'and no point comes closer to the skin than most of its thickness'
+    assert g['relax']({'off': 2.0}, pos, new, keep, nrm, tris) is new, 'a piece that asks for no ironing is not touched'
 
 
 def test_cloth_hangs_across_a_hollow_and_the_skin_step_only_reports_and_borrows():

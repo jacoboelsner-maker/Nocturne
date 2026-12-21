@@ -335,6 +335,15 @@ def yoke(piece, pos, new, keep, edges, m, bones, skin=None):
             for f in (1, 3):
                 ring[i][f] = sum(x[f] for x in near) / len(near)
             ring[i][2] = max(was[i][2], sum(x[2] for x in near) / len(near))
+    # the top of a collar band is a level line that only tilts from nape to throat: the ring's height
+    # smoothed three times over (Enzo's band stood notched like a battlement)
+    level = {i: ring[i][2] for i in order}
+    for _ in range(3 if len(order) >= 5 else 0):
+        was = dict(level)
+        for k, i in enumerate(order):
+            near = [order[(k + j) % len(order)] for j in (-3, -2, -1, 0, 1, 2, 3)]
+            near = [was[j] for j in near if abs(math.atan2(math.sin(ring[j][4] - ring[i][4]), math.cos(ring[j][4] - ring[i][4]))) < 0.7]
+            level[i] = sum(near) / len(near)
     rows = spec.get('rows', 6)
     pts, tri, made = [], [], {}
 
@@ -358,7 +367,7 @@ def yoke(piece, pos, new, keep, edges, m, bones, skin=None):
                     q[2] = min(max(q[2], under + off + 0.3), back + off + 1.5)
             column.append(add(q, i))
         if height:
-            column.append(add([nx + d[0] * top_r, ny + d[1] * top_r, z + height], i))
+            column.append(add([nx + d[0] * top_r, ny + d[1] * top_r, max(level[i] + height, z + 1.5)], i))
         made[i] = column
     # each row is a smooth line round the neck, as the ring is (Enzo's shoulders were angular plates)
     if len(order) >= 5:
@@ -375,6 +384,61 @@ def yoke(piece, pos, new, keep, edges, m, bones, skin=None):
             tri.append((cv[r], cu[r], cu[r + 1]))
             tri.append((cv[r], cu[r + 1], cv[r + 1]))
     return pts, tri
+
+
+def relax(piece, pos, new, keep, nrm, tris, hold=()):
+    # Irons a piece: each point of the cloth moves toward the middle of its neighbours, `smooth` times
+    # over, so the lumps of the body under it (ribs, chest, belly) and the steps of the cut are gone. Points
+    # on an edge of the piece (hem, cuff, the V, the neck) stay where they are, and no point comes closer to
+    # the skin than 70% of the piece's thickness. Points that share a place move as one.
+    turns = int(piece.get('smooth') or 0)
+    if not turns or not tris:
+        return new
+    key = lambda i: (round(pos[i][0], 2), round(pos[i][1], 2), round(pos[i][2], 2))
+    group, members = {}, {}
+    for i in range(len(pos)):
+        if keep[i]:
+            g = group.setdefault(key(i), len(group))
+            members.setdefault(g, []).append(i)
+    of = lambda i: group[key(i)]
+    near, fixed = {g: set() for g in members}, set(of(i) for i in hold if keep[i])
+    for a, b, c in tris:
+        ks = [keep[a], keep[b], keep[c]]
+        if not all(ks):
+            for i, k in zip((a, b, c), ks):
+                if k:
+                    fixed.add(of(i))                 # beside something cut away: an edge of the piece
+            continue
+        ga, gb, gc = of(a), of(b), of(c)
+        for u, v in ((ga, gb), (gb, gc), (gc, ga)):
+            if u != v:
+                near[u].add(v)
+                near[v].add(u)
+    at = {g: list(new[ms[0]]) for g, ms in members.items()}
+    least = 0.7 * piece['off']
+    for g, ms in members.items():
+        i = ms[0]
+        if sum((new[i][k] - pos[i][k]) * nrm[i][k] for k in range(3)) < least:
+            fixed.add(g)        # hung cloth that does not stand out along its own skin (between the thighs): left alone
+    for _ in range(turns):
+        was = at
+        at = {}
+        for g, ms in members.items():
+            if g in fixed or len(near[g]) < 3:
+                at[g] = was[g]
+                continue
+            mean = [sum(was[n][k] for n in near[g]) / len(near[g]) for k in range(3)]
+            q = [was[g][k] + 0.5 * (mean[k] - was[g][k]) for k in range(3)]
+            i = ms[0]
+            out = sum((q[k] - pos[i][k]) * nrm[i][k] for k in range(3))
+            if out < least:
+                q = [q[k] + nrm[i][k] * (least - out) for k in range(3)]
+            at[g] = q
+    out = [list(p) for p in new]
+    for g, ms in members.items():
+        for i in ms:
+            out[i] = list(at[g])
+    return out
 
 
 def tidy(pos, part, m):
@@ -952,6 +1016,8 @@ def dress_figure(name, fig):
         cuts = [(piece,) + cut(piece, pos, nrm, part, m) for piece in OUTFIT[name]]
         edges = neck_loop(pos, tris, part, m)
         rep['body'][name]['neck_opening_edges'] = len(edges)
+        hold = set(i for e in edges for i in e)
+        cuts = [(piece, keep, relax(piece, pos, new, keep, nrm, tris, hold)) for piece, keep, new in cuts]
         skin = skin_near(read_skin(name, fig), m) if edges else None
         rep['body'][name]['head_points_near_the_neck'] = sum(len(v) for v in skin.values()) if skin else 0
         if skin:
