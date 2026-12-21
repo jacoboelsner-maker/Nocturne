@@ -170,7 +170,7 @@ def directive(suspect: str, state: GameState, beat: dict) -> str:
         tail = "Add nothing new except the line below." if beat.get("nudge") else "Add no new facts."
         take = beat.get("take")
         if take:
-            # The first time they see it they look at it (reactions.py, D59). Still no new fact.
+            # The first time they see it they look at it (reactions.py, D60). Still no new fact.
             body.append(f"The detective shows you: {'; '.join(shown)}. It does not break you. Look at it and say what you make of it, "
                         f"in your own voice, adding no fact. Stay close to your take: \"{take['line']}\" Then hold your account.")
         else:

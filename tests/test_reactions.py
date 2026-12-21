@@ -1,4 +1,4 @@
-"""Suspects' takes on evidence, and connections put to a suspect (DECISIONS.md D59).
+"""Suspects' takes on evidence, and connections put to a suspect (DECISIONS.md D60).
 
     python -m unittest tests.test_reactions
 
@@ -140,7 +140,7 @@ class Gates(unittest.TestCase):
 
 
 class Connections(unittest.TestCase):
-    """A connection put to a suspect puts both of its lines (D59)."""
+    """A connection put to a suspect puts both of its lines (D60)."""
 
     def cracks(self, suspect, item, held, unlocked=()):
         e = Engine(make("mock"))

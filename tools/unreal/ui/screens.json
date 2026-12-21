@@ -4692,7 +4692,7 @@
            {
             "type": "TextBlock",
             "name": "Line036",
-            "text": "\"Cicada_2\" by Adrian_Gomar",
+            "text": "\"Door Squeak, Normal, A.wav\" by InspectorJ",
             "style": "p_body",
             "wrap": true
            },
@@ -4707,64 +4707,43 @@
               4
              ]
             },
-            "text": "CC BY 3.0, edited. https://freesound.org/people/Adrian_Gomar/sounds/197291/",
+            "text": "CC BY 4.0, edited. https://freesound.org/people/InspectorJ/sounds/342241/",
             "style": "p_small",
             "wrap": true
            },
            {
-            "type": "TextBlock",
-            "name": "Line038",
-            "text": "\"D107 Small Boat Arriving.wav\" by billcutbill",
-            "style": "p_body",
-            "wrap": true
+            "type": "Spacer",
+            "name": "Gap038",
+            "size": [
+             0,
+             14
+            ]
            },
            {
             "type": "TextBlock",
             "name": "Line039",
-            "slot": {
-             "pad": [
-              28,
-              0,
-              0,
-              4
-             ]
-            },
-            "text": "CC BY 4.0, edited. https://freesound.org/people/billcutbill/sounds/669353/",
-            "style": "p_small",
-            "wrap": true
-           },
-           {
-            "type": "TextBlock",
-            "name": "Line040",
-            "text": "\"Morning chirping of birds.wav\" by dibko",
+            "text": "CC BY 4.0 licence: https://creativecommons.org/licenses/by/4.0/",
             "style": "p_body",
             "wrap": true
            },
            {
+            "type": "Spacer",
+            "name": "Gap040",
+            "size": [
+             0,
+             14
+            ]
+           },
+           {
             "type": "TextBlock",
             "name": "Line041",
-            "slot": {
-             "pad": [
-              28,
-              0,
-              0,
-              4
-             ]
-            },
-            "text": "CC BY 4.0, edited. https://freesound.org/people/dibko/sounds/624126/",
-            "style": "p_small",
+            "text": "With sounds from Freesound by",
+            "style": "p_body",
             "wrap": true
            },
            {
             "type": "TextBlock",
             "name": "Line042",
-            "text": "\"Wind Rustling Trees.mp3\" by FunWithSound",
-            "style": "p_body",
-            "wrap": true
-           },
-           {
-            "type": "TextBlock",
-            "name": "Line043",
             "slot": {
              "pad": [
               28,
@@ -4773,14 +4752,22 @@
               4
              ]
             },
-            "text": "CC BY 4.0, edited. https://freesound.org/people/FunWithSound/sounds/381381/",
+            "text": "ahill86, clgood, craigsmith, Hephaestus, Mystikuum, ToddBradley",
             "style": "p_small",
             "wrap": true
            },
            {
+            "type": "Spacer",
+            "name": "Gap043",
+            "size": [
+             0,
+             14
+            ]
+           },
+           {
             "type": "TextBlock",
             "name": "Line044",
-            "text": "\"CrunchyFootsteps3.aif\" by Halleck",
+            "text": "Music and stingers written for Nocturne, played on",
             "style": "p_body",
             "wrap": true
            },
@@ -4795,227 +4782,13 @@
               4
              ]
             },
-            "text": "CC BY 4.0, edited. https://freesound.org/people/Halleck/sounds/44714/",
-            "style": "p_small",
-            "wrap": true
-           },
-           {
-            "type": "TextBlock",
-            "name": "Line046",
-            "text": "\"Antique Clock Ticking then Strikes Once\" by iainmccurdy",
-            "style": "p_body",
-            "wrap": true
-           },
-           {
-            "type": "TextBlock",
-            "name": "Line047",
-            "slot": {
-             "pad": [
-              28,
-              0,
-              0,
-              4
-             ]
-            },
-            "text": "CC BY 4.0, edited. https://freesound.org/people/iainmccurdy/sounds/646411/",
-            "style": "p_small",
-            "wrap": true
-           },
-           {
-            "type": "TextBlock",
-            "name": "Line048",
-            "text": "\"Door Squeak, Normal, A.wav\" by InspectorJ",
-            "style": "p_body",
-            "wrap": true
-           },
-           {
-            "type": "TextBlock",
-            "name": "Line049",
-            "slot": {
-             "pad": [
-              28,
-              0,
-              0,
-              4
-             ]
-            },
-            "text": "CC BY 4.0, edited. https://freesound.org/people/InspectorJ/sounds/342241/",
-            "style": "p_small",
-            "wrap": true
-           },
-           {
-            "type": "TextBlock",
-            "name": "Line050",
-            "text": "\"cicades_134_BPM.wav\" by jult",
-            "style": "p_body",
-            "wrap": true
-           },
-           {
-            "type": "TextBlock",
-            "name": "Line051",
-            "slot": {
-             "pad": [
-              28,
-              0,
-              0,
-              4
-             ]
-            },
-            "text": "CC BY 4.0, edited. https://freesound.org/people/jult/sounds/39841/",
-            "style": "p_small",
-            "wrap": true
-           },
-           {
-            "type": "TextBlock",
-            "name": "Line052",
-            "text": "\"room-tone empty church in village Bokhoven 357 PM 241220_0967\" by klankbeeld",
-            "style": "p_body",
-            "wrap": true
-           },
-           {
-            "type": "TextBlock",
-            "name": "Line053",
-            "slot": {
-             "pad": [
-              28,
-              0,
-              0,
-              4
-             ]
-            },
-            "text": "CC BY 4.0, edited. https://freesound.org/people/klankbeeld/sounds/788451/",
-            "style": "p_small",
-            "wrap": true
-           },
-           {
-            "type": "TextBlock",
-            "name": "Line054",
-            "text": "\"Grandfather Clock Chime.wav\" by lonemonk",
-            "style": "p_body",
-            "wrap": true
-           },
-           {
-            "type": "TextBlock",
-            "name": "Line055",
-            "slot": {
-             "pad": [
-              28,
-              0,
-              0,
-              4
-             ]
-            },
-            "text": "CC BY 4.0, edited. https://freesound.org/people/lonemonk/sounds/62579/",
-            "style": "p_small",
-            "wrap": true
-           },
-           {
-            "type": "TextBlock",
-            "name": "Line056",
-            "text": "\"Crickets\" by nsmusic",
-            "style": "p_body",
-            "wrap": true
-           },
-           {
-            "type": "TextBlock",
-            "name": "Line057",
-            "slot": {
-             "pad": [
-              28,
-              0,
-              0,
-              4
-             ]
-            },
-            "text": "CC BY 4.0, edited. https://freesound.org/people/nsmusic/sounds/397363/",
-            "style": "p_small",
-            "wrap": true
-           },
-           {
-            "type": "Spacer",
-            "name": "Gap058",
-            "size": [
-             0,
-             14
-            ]
-           },
-           {
-            "type": "TextBlock",
-            "name": "Line059",
-            "text": "CC BY 4.0 licence: https://creativecommons.org/licenses/by/4.0/",
-            "style": "p_body",
-            "wrap": true
-           },
-           {
-            "type": "TextBlock",
-            "name": "Line060",
-            "text": "CC BY 3.0 licence: https://creativecommons.org/licenses/by/3.0/",
-            "style": "p_body",
-            "wrap": true
-           },
-           {
-            "type": "Spacer",
-            "name": "Gap061",
-            "size": [
-             0,
-             14
-            ]
-           },
-           {
-            "type": "TextBlock",
-            "name": "Line062",
-            "text": "With sounds from Freesound by",
-            "style": "p_body",
-            "wrap": true
-           },
-           {
-            "type": "TextBlock",
-            "name": "Line063",
-            "slot": {
-             "pad": [
-              28,
-              0,
-              0,
-              4
-             ]
-            },
-            "text": "Aerny, ahill86, blaukreuz, bolkmar, clgood, conleec, craigsmith, Defelozedd94, DrNI, fthrll, Hephaestus, lazymonk, Mystikuum, PotatokingXII, sengjinn, Snowback, squashy555, ToddBradley",
-            "style": "p_small",
-            "wrap": true
-           },
-           {
-            "type": "Spacer",
-            "name": "Gap064",
-            "size": [
-             0,
-             14
-            ]
-           },
-           {
-            "type": "TextBlock",
-            "name": "Line065",
-            "text": "Music and stingers written for Nocturne, played on",
-            "style": "p_body",
-            "wrap": true
-           },
-           {
-            "type": "TextBlock",
-            "name": "Line066",
-            "slot": {
-             "pad": [
-              28,
-              0,
-              0,
-              4
-             ]
-            },
             "text": "Versilian Studios Chamber Orchestra 2: Community Edition",
             "style": "p_small",
             "wrap": true
            },
            {
             "type": "Spacer",
-            "name": "Gap067",
+            "name": "Gap046",
             "size": [
              0,
              14
@@ -5023,7 +4796,7 @@
            },
            {
             "type": "TextBlock",
-            "name": "Line068",
+            "name": "Line047",
             "slot": {
              "pad": [
               0,
@@ -5037,7 +4810,7 @@
            },
            {
             "type": "Spacer",
-            "name": "Gap069",
+            "name": "Gap048",
             "size": [
              0,
              14
@@ -5045,35 +4818,35 @@
            },
            {
             "type": "TextBlock",
-            "name": "Line070",
+            "name": "Line049",
             "text": "Jost by The Jost Project Authors (indestructible type*)",
             "style": "p_body",
             "wrap": true
            },
            {
             "type": "TextBlock",
-            "name": "Line071",
+            "name": "Line050",
             "text": "Bodoni Moda by The Bodoni Moda Project Authors (indestructible type*)",
             "style": "p_body",
             "wrap": true
            },
            {
             "type": "TextBlock",
-            "name": "Line072",
+            "name": "Line051",
             "text": "Special Elite by Astigmatic",
             "style": "p_body",
             "wrap": true
            },
            {
             "type": "TextBlock",
-            "name": "Line073",
+            "name": "Line052",
             "text": "Homemade Apple by Font Diner",
             "style": "p_body",
             "wrap": true
            },
            {
             "type": "Spacer",
-            "name": "Gap074",
+            "name": "Gap053",
             "size": [
              0,
              14
@@ -5081,7 +4854,7 @@
            },
            {
             "type": "TextBlock",
-            "name": "Line075",
+            "name": "Line054",
             "text": "Nocturne uses Unreal Engine. Unreal is a trademark or registered trademark of Epic Games, Inc. in the United States of America and elsewhere. Unreal Engine, Copyright 1998-2026, Epic Games, Inc. All rights reserved.",
             "style": "p_body",
             "wrap": true

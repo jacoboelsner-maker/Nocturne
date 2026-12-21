@@ -109,7 +109,7 @@ class Engine:
                 "accused": bool(ACCUSE.search(text)), "layer": None}
 
         # A connection the player made holds the two lines it was made from, so putting it to a
-        # suspect puts both (D59): "the cufflink under the desk is Enzo's" is the cufflink, with
+        # suspect puts both (D60): "the cufflink under the desk is Enzo's" is the cufflink, with
         # Nico's pair beside it. Only for breaking; what counts as shown stays what was picked.
         weighed = list(dict.fromkeys(presented + [i for p in presented for i in case.PARTS.get(p, ())
                                                   if self.state.has(i) and case.ITEMS[i].get("by") != suspect]))
@@ -177,7 +177,7 @@ class Engine:
                          and (v.get("eager") or rx(v["ask"]).search(text)
                               or any(i in presented for i in v.get("show", [])))]
         # Shown something that breaks nothing and draws out nothing: the suspect looks at it and
-        # says what they make of it, once (reactions.py, D59). Not over a trap or a volunteered line.
+        # says what they make of it, once (reactions.py, D60). Not over a trap or a volunteered line.
         beat["take"] = None
         if beat["beat"] == "evidence" and not beat["nudge"] and not beat["premise"]:
             for i in presented:
