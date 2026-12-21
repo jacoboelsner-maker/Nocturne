@@ -876,3 +876,13 @@ Jacob's first hand test: the game should default to a headset and speech. The sp
 - Honest limits: clues are noted through the detective's Observe, not by opening each examine view (m5_study covers that in the editor); the player is not walked between places (the tour covers walking).
 - Editor tests after the button changes: play 13/13, notebook 8/8, accusation 12/12, screens 6/6, settings 67/67. `connect` fails 6 of 8 run this way because its starting clues are not handed out outside the nightly script; the packaged run makes all the route's connections.
 - Seen in the pictures, not fixed: the men's dinner jackets read as lumpy white shapes at interview distance, and Enzo's hair is still bright under the sconce.
+
+## 2026-12-21 — PC session: tidy-up after the full run, and the last jacket cut
+
+- Both test switches (-NocturneTour, -NocturneCase) now ask the helper first (`POST /bp/script?ask=may`) and do nothing in a released bundle. `tools\build\tour_run.ps1` runs the tour with the mark set aside and the frame record on.
+- `tests/editor_tests.json` may name the AI a test needs (`"brain": "mock"`); the runner swaps the helper on port 8765 for that test and puts it back. `connect` uses it and passes 13/13 (it had failed only because the editor's helper answers with the real model).
+- Sconce by the trolley 16.8 to 11 cd (`SCONCE_KEY_CD` 24 to 15.7): Enzo's hair shows strands instead of burning out.
+- `BP_Suspect.ClothesInStep`, once a second outside an interview, puts each piece of clothing where the body is in the idle (a piece off screen stops being ticked and slips).
+- PR 74 clothes cut run twice. With a separate lapel piece it read as ragged tan braces again; with the lapel painted into the jacket's material (4a44795) it is a clean V with a notch. Kept the painted one. Checks: warnings [], nothing bare, only the shirt's 16 and 15 points inside the body. The men still read as a soft white jacket rather than a tailored one; clothes stop here.
+- Editor tests: play 13/13, doors 22/22, evidence, notebook 8/8, connect 13/13, study 17/17, accusation 12/12, screens 6/6, settings 67/67. Python scene and script tests 122 pass.
+- Final Shipping build: scripted night 131 of 131 steps, 0 failed, "The truth". Tour on the build before the last jacket change: 110 to 166 fps, 49 to 58 for six seconds while the answer is written, then 60; walk to x 3061. Jacob's save untouched.
