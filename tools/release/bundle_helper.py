@@ -174,6 +174,16 @@ def copy_app(dest: Path) -> int:
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(f, target)
         n += 1
+    # The suspects' bodies (tools/suspect_brain/body_door.py) are made by tools/suspect_voice/body.py, which loads
+    # through that package. Standard library only at import: its voice packages are loaded only to speak.
+    voice = REPO / "tools" / "suspect_voice"
+    for f in sorted(voice.rglob("*.py")):
+        if "__pycache__" in f.parts:
+            continue
+        target = dest / "tools" / "suspect_voice" / f.relative_to(voice)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(f, target)
+        n += 1
     # The helper reads the written story (notebook lines, the three teaching lines): tools/story and its data.
     story = [REPO / "tools" / "story" / "__init__.py"] + sorted((REPO / "data" / "story").glob("*.json"))
     # ... and the light and the air of the night (tools/suspect_brain/atmosphere.py): data/night.
