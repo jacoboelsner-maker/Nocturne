@@ -1358,13 +1358,18 @@ def test_the_men_get_a_shirt_tie_trousers_an_open_jacket_and_shoes_cut_from_thei
     assert chest(shirt, True) and chest(tie, True) and not chest(jacket, True)
     assert chest(jacket, False) and not chest(tie, False), 'the back of the jacket is closed, and a tie has no back'
     assert max(abs(p[0]) for p in kept(tie, toy, 'spine')) < 3.5, 'a narrow tie of 1962'
-    assert min(p[2] for p in kept(tie, toy, 'spine') + kept(tie, toy, 'pelvis')) == 84.0 + 15.0, 'and it ends in a level line'
+    assert 84.0 + 5.0 <= min(p[2] for p in kept(tie, toy, 'spine') + kept(tie, toy, 'pelvis')) < 84.0 + 8.0, 'it runs down to the waistband'
     low_v = [p for p in kept(jacket, toy, 'pelvis') if 97 < p[2] < 101 and abs(p[0]) < 3.5 and p[1] > 0]
     assert low_v, 'at the button the jacket is closed nearly to the middle'
+    front = [p for p in kept(jacket, toy, 'spine') + kept(jacket, toy, 'pelvis') if p[1] > 0 and p[2] > 84.0 + 13.0]
+    assert front and min(abs(p[0]) for p in front) > 0.25, \
+        'no point of the jacket stays on the middle line above the button: the triangles across it closed the front and the jacket read as a smock'
+    edges = sorted(set(round(abs(p[0]), 3) for p in kept(tie, toy, 'spine') if p[1] > 0 and abs(p[0]) > 2.0))
+    assert edges == [2.4], 'the tie is one width all the way down, its edges straight'
     # each layer stands off the one under it, and none stands far off the body
     assert out(jacket) > out(tie) + 0.5 > out(shirt) + 0.9 > 16.0 + 1.2 and out(jacket) < 16.0 + 3.3
     # a hem is a level line, and the skirt of the jacket hangs round both thighs as one cloth
-    hem = 84.0 - 15.0
+    hem = 84.0 - 7.0
     skirt = kept(jacket, toy, 'thigh')
     assert len([p for p in skirt if abs(p[2] - hem) < 1e-6]) >= 12 and min(p[2] for p in skirt) == hem
     assert min(far(p) for p in skirt) > 8.5, 'no cloth between the legs: it hangs from the outside of the thighs'
