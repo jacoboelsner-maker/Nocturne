@@ -21,6 +21,8 @@
     (set `/Game/Nocturne/UI/WBP_Interview.Suspect` w self)
     (`TextBlock.SetText` (`/Game/Nocturne/UI/WBP_Interview.SuspectName` w) (`KismetTextLibrary.Conv_StringToText` (`self.DisplayName`)))
     (`TextBlock.SetText` (`/Game/Nocturne/UI/WBP_Interview.SuspectLine` w) "Good evening, Detective. What would you like to know?")
+    (bind sdet (cast `/Game/Nocturne/Blueprints/BP_Detective` (`Controller.K2_GetPawn` PC)))
+    (`/Game/Nocturne/UI/WBP_Interview.SetLook` w (`/Game/Nocturne/Blueprints/BP_Detective.SubSize` sdet) (`/Game/Nocturne/Blueprints/BP_Detective.SubBack` sdet))   ; Settings: subtitle size and background
     (`UserWidget.AddToViewport` w 0)
     (`WidgetBlueprintLibrary.SetInputMode_UIOnlyEx` PC (`/Game/Nocturne/UI/WBP_Interview.PlayerInput` w) "DoNotLock" false)
     (set `PlayerController.bShowMouseCursor` PC true)

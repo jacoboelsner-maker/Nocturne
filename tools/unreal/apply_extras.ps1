@@ -10,9 +10,10 @@ $B = 'BlueprintToolsets.BlueprintToolset'
 $DET = '/Game/Nocturne/Blueprints/BP_Detective'; $UI = '/Game/Nocturne/UI/'
 if(-not $GraphsOnly){
   "$(Invoke-UnrealPython -Code ([IO.File]::ReadAllText((Join-Path $PSScriptRoot 'make_settings_mix.py'))))"
-  foreach($v in @(@('LookMouse','Float'),@('LookStick','Float'),@('bInvertLook','Boolean'),@('OpeningRequest','Object Object Reference'),@('OpeningLines','String'),@('OpeningAt','Integer'))){
+  foreach($v in @(@('LookMouse','Float'),@('LookStick','Float'),@('bInvertLook','Boolean'),@('OpeningRequest','Object Object Reference'),@('OpeningLines','String'),@('OpeningAt','Integer'),@('SubSize','String'),@('SubBack','String'))){
     ('BP_Detective.' + $v[0] + ': ' + (Tool $B 'AddVariable' @{ blueprint=@{ refPath = ($DET + '.BP_Detective') }; variableName=$v[0]; typeName=$v[1] })) } }
 $order = @(
+  @('ui\graphs\wbp_interview_look.dsl',($UI + 'WBP_Interview')), @('ui\graphs\wbp_settings.dsl',($UI + 'WBP_Settings')),
   @('wbp_notebook.dsl',($UI + 'WBP_Notebook')), @('ui\graphs\wbp_notebook_ui.dsl',($UI + 'WBP_Notebook')),
   @('ui\graphs\wbp_accusation.dsl',($UI + 'WBP_Accusation')),
   @('ui\graphs\bp_detective_ui.dsl',$DET), @('bp_detective_input.dsl',$DET), @('first_night\bp_detective_walk.dsl',$DET),

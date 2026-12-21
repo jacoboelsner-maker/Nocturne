@@ -705,7 +705,10 @@ class Handler(BaseHTTPRequestHandler):
                     return self._json(verdict_for_the_game(engine.silence()))
             if self.path == "/give" and test_doors():
                 with engine.busy:
-                    engine.grant(*[i for i in body["items"] if i in case.ITEMS])
+                    engine.grant(*[i for i in body.get("items", []) if i in case.ITEMS])
+                    if body.get("clock"):           # tests and pictures only: the night moved to an hour, "03:00"
+                        engine.state.clock = clock.minutes_at(str(body["clock"]))
+                        clock.caught_up(engine.state)
                 return self._json({"ok": True})
             if self.path != "/turn":
                 return self._json({"error": "not found"}, 404)

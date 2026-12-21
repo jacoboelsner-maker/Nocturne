@@ -55,9 +55,10 @@
 ; mouse_speed, stick_speed, invert_look, key_<action>; Value as in settings.py).
 ; Acted on here (PC, 2026-12-21): the four volumes, through one sound mix that holds an override for each group
 ; (Mix_Settings, made by tools/unreal/make_settings_mix.py), and mouse speed, stick speed and invert look, which the look
-; handlers in bp_detective_input.dsl read. Not acted on yet: mono, text size, plain notebook, the subtitle rows (the
-; suspects have no spoken voices, so their words are always shown) and the key rows.
-; Variables: LookMouse, LookStick (Float; 0 means not set, read as 1), bInvertLook (Boolean).
+; handlers in bp_detective_input.dsl read, and subtitle size and background, which BP_Suspect.BeginInterview hands to
+; WBP_Interview.SetLook. Mono, text size, plain notebook and the key rows are not acted on, and the Settings screen does
+; not show them (settings.HIDDEN).
+; Variables: LookMouse, LookStick (Float; 0 means not set, read as 1), bInvertLook (Boolean), SubSize, SubBack (String).
 (event `ApplySetting`
   (params (Kind :type String) (Key :type String) (Value :type String))
   (set `self.LastSetting` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` Key "=") Value))
@@ -79,6 +80,10 @@
       (set `self.LookMouse` av))
     (if (`KismetStringLibrary.EqualEqual_StrStr` Key "stick_speed")
       (set `self.LookStick` av))
+    (if (`KismetStringLibrary.EqualEqual_StrStr` Key "subtitle_size")
+      (set `self.SubSize` Value))
+    (if (`KismetStringLibrary.EqualEqual_StrStr` Key "subtitle_back")
+      (set `self.SubBack` Value))
     (if (`KismetStringLibrary.EqualEqual_StrStr` Key "invert_look")
       (set `self.bInvertLook` (`KismetStringLibrary.EqualEqual_StrStr` Value "on")))))
 

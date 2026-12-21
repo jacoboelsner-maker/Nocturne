@@ -190,7 +190,7 @@ class Rules(unittest.TestCase):
         self.assertEqual(self.s.bind("fly", "F").split("<t>")[0], "error")
         self.assertEqual(self.s.bind("notebook", "<t>x<br>").split("<t>")[0], "error")
         self.assertEqual(self.s.values["key_notebook"], "Tab")
-        self.assertEqual(got(self.s.show(), "note", "controls")[0][2], "Every action has its own key.")
+        self.assertEqual(got(self.s.show(), "note", "controls")[0][2], "" if "keys" in settings.HIDDEN else "Every action has its own key.")
 
     def test_a_folder_that_cannot_be_written_does_not_stop_the_game(self):
         blocked = Path(self.dir.name) / "file"

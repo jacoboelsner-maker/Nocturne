@@ -124,6 +124,14 @@ ACTIONS = [("forward", "Walk forward", "W"), ("back", "Walk back", "S"), ("left"
 # Keys the typed-question box and the menus need for themselves.
 RESERVED = {"Enter", "LeftMouseButton", "RightMouseButton", "BackSpace"}
 
+# Rows the game cannot act on yet, so the Settings screen does not show them (PC, 2026-12-21): a row that changes
+# nothing is worse than no row. "keys" is the whole Keys list. The values are still kept, saved and sent.
+#   mono            the engine has no switch for it that a packaged game can throw
+#   text_size       one size for every screen needs the engine's own scale, which only the editor can set
+#   plain_notebook  the notebook's rows are made with their type in them
+#   keys            the walking keys belong to the examine system's own mapping
+HIDDEN = ("mono", "text_size", "plain_notebook", "keys")
+
 ROWS = {key: (tab, label, choices, default) for tab, _, rows in TABS for key, label, choices, default in rows}
 NEEDS_KEEPING = ("resolution", "window")
 CUSTOM_MAKERS = ("resolution", "window", "fps_limit", "vsync", "brightness")     # P-5: touching one makes the preset "Custom"
@@ -286,7 +294,7 @@ class Settings:
             return [line("note", "picture", PRESET_LINES[self.values["preset"]])]
         if tab == "controls":
             clash = self._clash()
-            return [line("note", "controls", clash or "Every action has its own key.")]
+            return [line("note", "controls", clash or ("" if "keys" in HIDDEN else "Every action has its own key."))]
         if tab == "speaking" and not self.speaking:
             return [line("note", "speaking", NO_SPEAKING_LINE)]
         if tab == "sound" and not self.voices:

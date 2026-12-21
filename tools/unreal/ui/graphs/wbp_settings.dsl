@@ -9,6 +9,19 @@
 ; (Tick still runs while the game is paused; a Delay would not).
 
 (event `self.Construct`
+  (`Widget.SetVisibility` (`Widget.GetParent` (`self.BtnLess_mono`)) "Collapsed")
+  (`Widget.SetVisibility` (`Widget.GetParent` (`self.BtnLess_text_size`)) "Collapsed")
+  (`Widget.SetVisibility` (`Widget.GetParent` (`self.BtnLess_plain_notebook`)) "Collapsed")
+  (`Widget.SetVisibility` (`Widget.GetParent` (`Widget.GetParent` (`Widget.GetParent` (`self.Val_key_forward`)))) "Collapsed")
+  (`Widget.SetVisibility` (`Widget.GetParent` (`Widget.GetParent` (`Widget.GetParent` (`self.Val_key_back`)))) "Collapsed")
+  (`Widget.SetVisibility` (`Widget.GetParent` (`Widget.GetParent` (`Widget.GetParent` (`self.Val_key_left`)))) "Collapsed")
+  (`Widget.SetVisibility` (`Widget.GetParent` (`Widget.GetParent` (`Widget.GetParent` (`self.Val_key_right`)))) "Collapsed")
+  (`Widget.SetVisibility` (`Widget.GetParent` (`Widget.GetParent` (`Widget.GetParent` (`self.Val_key_interact`)))) "Collapsed")
+  (`Widget.SetVisibility` (`Widget.GetParent` (`Widget.GetParent` (`Widget.GetParent` (`self.Val_key_notebook`)))) "Collapsed")
+  (`Widget.SetVisibility` (`Widget.GetParent` (`Widget.GetParent` (`Widget.GetParent` (`self.Val_key_leave`)))) "Collapsed")
+  (`Widget.SetVisibility` (`Widget.GetParent` (`Widget.GetParent` (`Widget.GetParent` (`self.Val_key_pause`)))) "Collapsed")
+  (`Widget.SetVisibility` (`Widget.GetParent` (`Widget.GetParent` (`Widget.GetParent` (`self.Val_key_talk`)))) "Collapsed")
+  (`Widget.SetVisibility` (`PanelWidget.GetChildAt` (`Widget.GetParent` (`Widget.GetParent` (`Widget.GetParent` (`Widget.GetParent` (`self.Val_key_forward`))))) 3) "Collapsed")
   (`self.Ask` "/bp/settings" "GET"))
 
 (event `Ask`
