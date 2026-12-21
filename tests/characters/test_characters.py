@@ -437,6 +437,9 @@ def creator(world, presets=PC_PRESETS, with_concealer=True, old_assets=(), ready
             ch.fields['makeup_settings'] = settings
             calls.append('makeup')
 
+        def commit_skin_settings(self, ch, st):
+            calls.append('skin %d' % st.skin.face_texture_index)
+
         def assemble_for_preview(self, ch):
             ch.internal_collection.inst.assembled = True
 
@@ -495,7 +498,7 @@ def test_each_suspect_starts_as_a_copy_of_a_preset_and_the_old_asset_is_kept():
     w = fu.World('none')
     u, made, calls = creator(w, old_assets=('Lucia', 'Nico', 'Enzo', 'Arturo'))
     r = run_build(w, u)
-    assert r['based'] == {'Lucia': 'Vivian', 'Nico': 'Lorenzo', 'Enzo': 'Walter'}, 'presets this PC has'
+    assert r['based'] == {'Lucia': 'Vivian', 'Nico': 'Mateo', 'Enzo': 'Walter'}, 'presets this PC has'
     for n in ('Lucia', 'Nico', 'Enzo'):
         assert '/Game/Nocturne/Characters/%s/MHC_%s_Blank' % (n, n) in made, 'nothing is deleted'
     assert '/Game/Nocturne/Characters/Arturo/MHC_Arturo_Blank' not in made, 'Arturo is under the sheet (D23): not touched'
@@ -529,7 +532,7 @@ def test_a_plain_run_never_touches_the_face_model():
     u, made, calls = creator(w)
     r = run_build(w, u)
     presets = {p.split('/')[-1]: c.coeffs for p, c in made.items() if p.startswith(PRESET_ROOT)}
-    for n, base in (('Lucia', 'Vivian'), ('Nico', 'Lorenzo'), ('Enzo', 'Walter')):
+    for n, base in (('Lucia', 'Vivian'), ('Nico', 'Mateo'), ('Enzo', 'Walter')):
         assert mhc(made, n).coeffs == presets[base], '%s keeps the face of the base preset' % n
     assert r['face'] == {} and 'rig removed' not in calls
     assert 'face' not in read('tools', 'unreal', 'character_values.py').split("else ('base'")[1].split('\n')[0]
@@ -1085,8 +1088,7 @@ def toy_body():
         ring(0.0, 0.0, z, 16.0, 'spine_03', 20)
     for z in range(146, 156, 2):
         ring(0.0, 0.0, z, 6.0, 'neck_01')
-    for z in range(156, 176, 4):
-        ring(0.0, 0.0, z, 9.0, 'head')
+    # no head: a MetaHuman's head is another mesh, and the body ends at the neck
     return pos, bone, names
 
 
@@ -1246,41 +1248,48 @@ def kept(dm, toy, bone_word):
     return [dm.pos[i] for i in range(len(dm.pos)) if dm.alive[i] and bone_word in names[dm.bone[i]]]
 
 
-def test_the_men_get_a_shirt_trousers_an_open_jacket_and_shoes_cut_from_their_own_body():
+def test_the_men_get_a_shirt_tie_trousers_an_open_jacket_and_shoes_cut_from_their_own_body():
     w, u, written, toy = dressed()
     r = run_tailor(w, u)
     assert not r['warnings'], r['warnings']
-    assert sorted(r['made']['Nico']) == ['Jacket', 'Shirt', 'Shoes', 'Trousers'] and sorted(r['made']['Lucia']) == ['Slippers', 'Trousers', 'Tunic']
+    assert sorted(r['made']['Nico']) == ['Jacket', 'Shirt', 'Shoes', 'Tie', 'Trousers'] and sorted(r['made']['Lucia']) == ['Slippers', 'Trousers', 'Tunic']
     base = '/Game/Nocturne/Characters/Clothes/Enzo/SKM_Enzo_'
-    jacket, shirt, trousers, shoes = (written[base + n] for n in ('Jacket', 'Shirt', 'Trousers', 'Shoes'))
-    # nothing made covers a hand or the head, and trousers leave the feet to the shoes
-    for dm in (jacket, shirt, trousers, shoes):
-        assert not kept(dm, toy, 'hand') and not kept(dm, toy, 'head')
+    jacket, shirt, tie, trousers, shoes = (written[base + n] for n in ('Jacket', 'Shirt', 'Tie', 'Trousers', 'Shoes'))
+    far = lambda p: (p[0] ** 2 + p[1] ** 2) ** 0.5
+    # nothing made covers a hand, and trousers leave the feet to the shoes
+    for dm in (jacket, shirt, tie, trousers, shoes):
+        assert not kept(dm, toy, 'hand')
     assert not kept(trousers, toy, 'foot') and not kept(trousers, toy, 'spine') and kept(trousers, toy, 'calf') and kept(trousers, toy, 'pelvis')
     assert kept(shoes, toy, 'ball') and kept(shoes, toy, 'indextoe') and not kept(shoes, toy, 'thigh'), 'no bare toe: indextoe is a toe, not a finger'
-    # the skirt of the jacket does not pass through itself between the legs
-    inner = [p for p in kept(jacket, toy, 'thigh_l') if p[0] < 3.0]
-    assert inner and min(p[0] for p in inner) > 0.5
-    # the shirt cuff shows below the jacket sleeve, and the shirt has a collar where the jacket has none
+    # the shirt cuff shows below the jacket sleeve; the tie has no sleeves
     low = lambda dm: min(p[2] for p in kept(dm, toy, 'lowerarm'))
-    assert low(shirt) < low(jacket)
-    assert kept(shirt, toy, 'neck') and not kept(jacket, toy, 'neck')
-    # the jacket is longer than the shirt, and stands open in front only: the back is whole
-    assert min(p[2] for p in kept(jacket, toy, 'thigh')) < min(p[2] for p in kept(shirt, toy, 'thigh') + kept(shirt, toy, 'pelvis'))
+    assert low(shirt) < low(jacket) and not kept(tie, toy, 'upperarm')
+    # the collar: points at the neck that answer to a bone not named like the trunk are trunk all the same
+    # (Nico's shirt had a scoop from shoulder to shoulder), and the shirt's collar stands above the jacket's
+    assert r['body']['Enzo']['points_taken_for_trunk'] == 60
+    high = lambda dm: max(p[2] for p in kept(dm, toy, 'neck'))
+    assert high(shirt) >= high(tie) > high(jacket) and high(shirt) >= 154.0 - 2.0
+    # the jacket stands open in front in a V and the shirt and tie show in it; the back is whole
     chest = lambda dm, front: [p for p in kept(dm, toy, 'spine') if 128 < p[2] < 140 and abs(p[0]) < 3.5 and (p[1] > 0) == front]
-    assert chest(shirt, True) and not chest(jacket, True), 'the shirt shows in the V of the jacket'
-    assert chest(jacket, False), 'the back of the jacket is closed'
-    # an outer piece stands further off the body than what it covers
-    out = lambda dm: max((p[0] ** 2 + p[1] ** 2) ** 0.5 for p in kept(dm, toy, 'spine') if 110 < p[2] < 120)
-    assert out(jacket) > out(shirt) + 0.8 > 16.0 + 1.1 and out(jacket) < 16.0 + 2.5, 'close to the body: nothing stands 10 cm off'
-    # a hem is a level line, not the zigzag of the body's triangles: the lowest points all sit on it
+    assert chest(shirt, True) and chest(tie, True) and not chest(jacket, True)
+    assert chest(jacket, False) and not chest(tie, False), 'the back of the jacket is closed, and a tie has no back'
+    assert max(abs(p[0]) for p in kept(tie, toy, 'spine')) < 3.5, 'a narrow tie of 1962'
+    assert min(p[2] for p in kept(tie, toy, 'spine') + kept(tie, toy, 'pelvis')) == 84.0 + 15.0, 'and it ends in a level line'
+    low_v = [p for p in kept(jacket, toy, 'spine') if 106 < p[2] < 110 and abs(p[0]) < 2.0 and p[1] > 0]
+    assert low_v, 'below the top of the V the jacket is closed nearly to the middle'
+    # each layer stands off the one under it, and none stands far off the body
+    out = lambda dm: max(far(p) for p in kept(dm, toy, 'spine') if 110 < p[2] < 120)
+    assert out(jacket) > out(tie) + 0.5 > out(shirt) + 0.9 > 16.0 + 1.2 and out(jacket) < 16.0 + 2.6
+    # a hem is a level line, and the skirt of the jacket hangs round both thighs as one cloth
     hem = 84.0 - 15.0
-    edge = [p for p in kept(jacket, toy, 'thigh') if abs(p[2] - hem) < 1e-6]
-    assert len(edge) >= 12 and min(p[2] for p in kept(jacket, toy, 'thigh')) == hem
-    assert r['check']['Enzo'] == {'body_points_left_bare': {}, 'cloth_points_inside_the_body': {}}
-    assert r['how']['Enzo Jacket'].startswith('a copy of the body mesh'), 'the body\'s own bones, not the shared skeleton\'s'
+    skirt = kept(jacket, toy, 'thigh')
+    assert len([p for p in skirt if abs(p[2] - hem) < 1e-6]) >= 12 and min(p[2] for p in skirt) == hem
+    assert min(far(p) for p in skirt) > 8.5, 'no cloth between the legs: it hangs from the outside of the thighs'
     # the soles stay on the floor
     assert min(p[2] for p in kept(shoes, toy, 'foot')) == 0.0
+    assert r['check']['Enzo'] == {'body_points_left_bare': {}, 'cloth_points_inside_the_body': {}}
+    assert r['how']['Enzo Jacket'].startswith('a copy of the body mesh'), 'the body\'s own bones, not the shared skeleton\'s'
+    assert V['CLOTHS']['ShirtWhite'][0] != V['CLOTHS']['JacketWhite'][0], 'two whites were one under the lamps'
 
 
 def test_lucia_wears_evening_pyjamas_wide_at_the_hem_and_the_legs_do_not_meet():
@@ -1306,7 +1315,7 @@ def test_made_clothes_hang_on_the_figure_follow_the_body_and_can_be_taken_off():
     r = run_tailor(w, u)
     fig = next(a for a in w.actors if a.label == 'MH_Nico')
     pieces = [a for a in w.actors if a.folder == 'Characters/Clothes' and a.label.startswith('Nico_Clothes_')]
-    assert sorted(a.label for a in pieces) == ['Nico_Clothes_Jacket', 'Nico_Clothes_Shirt', 'Nico_Clothes_Shoes', 'Nico_Clothes_Trousers']
+    assert sorted(a.label for a in pieces) == ['Nico_Clothes_Jacket', 'Nico_Clothes_Shirt', 'Nico_Clothes_Shoes', 'Nico_Clothes_Tie', 'Nico_Clothes_Trousers']
     for a in pieces:
         c = a.skeletal_mesh_component
         assert a.parent is fig.components[0] and c.leader is fig.components[0] and c.props['animation_data'] == 'the idle'
@@ -1400,7 +1409,7 @@ def test_a_built_person_who_lost_the_note_is_kept_not_copied_afresh():
     u.EditorAssetLibrary.set_metadata_tag(nico, 'NocturneBase', '')            # the note went missing on the PC
     r = run_build(w, u)
     assert mhc(made, 'Nico') is nico and '/Game/Nocturne/Characters/Nico/MHC_Nico_Blank' not in made
-    assert r['based']['Nico'] == 'Lorenzo' and any('lost its note' in x for x in r['warnings'])
+    assert r['based']['Nico'] == 'Mateo' and any('lost its note' in x for x in r['warnings'])
 
 
 def test_directions_out_of_the_skin_come_from_the_triangles_whichever_way_they_are_wound():
@@ -1476,6 +1485,41 @@ def test_the_bare_build_keeps_the_hair():
     r = run_build(w, u, ONLY='Nico', STEPS=('clothes',))
     worn = mhc(made, 'Nico').internal_collection.inst.worn()
     assert 'Outfits' not in worn and worn['Hair'] == r['hair']['Nico']['worn']['Hair'] and worn['Hair'].startswith('WI_Hair_')
+
+
+def test_cloth_hangs_across_a_hollow_and_the_skin_step_only_reports_and_borrows():
+    from unittest.mock import MagicMock
+    g = dict(V, unreal=MagicMock())
+    exec(compile(read('tools', 'unreal', 'tailor_characters.py').split('# ---------- the engine ----------')[0], 'tailor', 'exec'), g)
+    # a chest with a groove down the middle of the front: the taut outline bridges it
+    import math
+    ring = []
+    for k in range(40):
+        a = 2 * math.pi * k / 40
+        r = 15.0 - (6.0 if abs(a - math.pi / 2) < 0.3 else 0.0)          # the groove faces +Y
+        ring.append((r * math.cos(a), r * math.sin(a)))
+    outline = g['hull'](ring)
+    assert abs(g['reach']([0.0, 0.0], [0.0, 1.0], outline) - 15.0) < 0.8, 'bridged (a chord across it), not followed 6 cm in'
+    assert abs(g['reach']([0.0, 0.0], [1.0, 0.0], outline) - 15.0) < 1e-6
+    # the skin step: no age control exists, so it lists the presets' numbers and borrows the one asked for
+    w = fu.World('none')
+    u, made, calls = creator(w)
+    run_build(w, u)
+
+    def skin_of(asset, face):
+        asset.fields['skin_settings'] = Rec(skin=Rec(face_texture_index=face, body_texture_index=1, roughness=0.5, u=0.3, v=0.4))
+    for i, (path, asset) in enumerate(sorted(made.items())):
+        skin_of(asset, i)
+    etta = made[PRESET_ROOT + 'Etta'].fields['skin_settings'].skin.face_texture_index
+    lucia = mhc(made, 'Lucia')
+    was = lucia.fields['skin_settings'].skin.face_texture_index
+    del calls[:]
+    r = run_build(w, u, STEPS=('skin',))
+    assert r['skin_of_presets']['Etta']['face_texture_index'] == etta and len(r['skin_of_presets']) == 29
+    assert r['skin']['Lucia']['was']['face_texture_index'] == was and r['skin']['Lucia']['set'] == {'face_texture_index': etta}
+    assert [c for c in calls if c.startswith('skin')] == ['skin %d' % etta] and 'REQUEST_TEXTURES' in r['skin']['Lucia']['then']
+    assert r['skin']['Enzo']['set'] == 'nothing to change' and r['skin']['Nico']['set'] == 'nothing to change'
+    assert 'skin' not in read('tools', 'unreal', 'character_values.py').split("else ('base'")[1].split('\n')[0], 'never in a plain run'
 
 if __name__ == '__main__':
     fails = 0
