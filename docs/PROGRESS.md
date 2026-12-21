@@ -826,3 +826,13 @@ Jacob's first hand test: the game should default to a headset and speech. The sp
 - Voices: `kokoro-onnx` is not installed (the model files are in `voice_models/`). Asked Jacob; no answer yet. Faces do not move.
 - Tailoring (D54): the built body has no skin under the Creator's garment, so clothes are cut from a bare build. Round 1 was bloated and torn; round 2 (PR 69) fits, but the neckline is a wide scoop and shirt and jacket read as one tight white top. Nico stands in round 2 in the level; Lucia and Enzo still wear the T-shirt and shorts. The desktop build has not been repackaged since the door fix.
 - Lucia rebuilt from the preset Jelena (old one kept as `MHC_Lucia_Vivian`); she still reads young. The `NocturneBase` note would not stay on the asset; `ASSUME_BASE` added to `build_characters.py`.
+
+## 2026-12-20 (late) — PC session: the three dressed, Lucia and Nico re-based
+
+- Evening clothes (D54), sixth cut (PR 71 at e5fbf79), on all three after bare builds (Outfits emptied, then BUILD): men in ivory jacket, collar band shirt, black tie, black trousers and shoes; Lucia in a matt dark tunic, wide trousers and slippers. Reports: no warnings; `body_points_left_bare` empty for all; shirt points inside the body 16 (Nico), 15 (Enzo). Cuts one to five failed in turn on: no skin under the Creator's garment, bloat, a scoop neck, a pale yoke, a collar spike.
+- Lucia: Vivian again (the Jelena copy is kept as `MHC_Lucia_Jelena`), hair `WI_Hair_M_BobStraight`, skin `face_texture_index` 121 and `body_texture_index` 8 set with `commit_skin_settings`, textures fetched again. She reads as a woman in her forties.
+- Nico: from Mateo (the Lorenzo copy kept as `MHC_Nico_Lorenzo`), hair `WI_Hair_S_Clean`.
+- Preset and hair contact sheets made from the pictures stored inside the engine's preset files (`reports/presets_sheet.png`, `reports/hair_sheet.png`; R and B are swapped in the stored JPEGs).
+- Tests with the three dressed: doors 22/22, play 13/13, notebook 8/8, accusation 12/12, settings 67/67.
+- Packaged (2,670 MB). Tour in the packaged game: 112 to 166 fps in every view and on the walk, 70 to 80 fps for the three seconds of the answer, 98 to 100 in the interview; 14.0 of 16.3 GB video memory; the walk ended at x 3061.
+- Still open: faces do not move with speech; `kokoro-onnx` not installed (waiting on Jacob); Lucia's tunic reads black, not blue, in the lamplight; clothes are skin-tight with no buttons.
