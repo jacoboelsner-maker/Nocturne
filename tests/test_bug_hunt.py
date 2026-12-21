@@ -126,7 +126,7 @@ class TheCricketsAtThree(unittest.TestCase):
 
 
 class TheFiveCalls(unittest.TestCase):
-    """DECISIONS.md, D50: each chosen for a player on a first night."""
+    """DECISIONS.md, D56: each chosen for a player on a first night."""
 
     def test_after_a_verdict_the_clock_reads_the_launch_whenever_it_was_given(self):
         engine = Engine(make("mock"), judge=False)
@@ -179,6 +179,73 @@ class TheFiveCalls(unittest.TestCase):
     def test_every_room_the_clock_names_has_its_words_and_no_other(self):
         rooms = {k.split(".", 1)[1] for k in story.load("ui_text")["strings"] if k.startswith("room.")}
         self.assertEqual(rooms, set(clock.ROOM_NAMES))
+
+
+class TestsKeepOutOfThePlayersFolder(unittest.TestCase):
+    def setUp(self):
+        import os
+        from tools.suspect_brain import keystore
+        self.os, self.keystore = os, keystore
+        self.before = os.environ.pop(keystore.SETTINGS_DIR_ENV, None)
+
+    def tearDown(self):
+        self.os.environ.pop(self.keystore.SETTINGS_DIR_ENV, None)
+        if self.before is not None:
+            self.os.environ[self.keystore.SETTINGS_DIR_ENV] = self.before
+
+    def test_a_test_helper_keeps_its_settings_in_a_temporary_folder(self):
+        from tools.suspect_brain import server
+        from tools.suspect_brain.settings import Settings
+        own = self.keystore.settings_dir()
+        self.assertEqual(server.use_test_settings(False), "")
+        self.assertEqual(self.keystore.settings_dir(), own)
+        folder = server.use_test_settings(True)
+        self.assertTrue(folder and Path(folder).is_dir())
+        self.assertNotEqual(Path(folder), own)
+        self.assertEqual(self.keystore.settings_dir(), Path(folder))
+        st = Settings()
+        st.step("vsync", 1) or st.step("vsync", -1)
+        st._save()
+        self.assertEqual(st.path, Path(folder) / "settings.json")
+        self.assertTrue(st.path.exists())
+        self.assertEqual(server.use_test_settings(True), folder)       # a folder already named is kept
+
+    def test_a_named_folder_wins(self):
+        import tempfile
+        from tools.suspect_brain import server
+        named = tempfile.mkdtemp()
+        self.assertEqual(server.use_test_settings(True, named), named)
+        self.assertEqual(self.keystore.settings_dir(), Path(named))
+
+
+class LaidBesideTheWords(unittest.TestCase):
+    """The picker on the accusation's second step (WBP_Accusation)."""
+
+    def test_the_helper_lists_what_can_be_laid_down_and_never_dressing(self):
+        engine = Engine(make("mock"))
+        self.assertEqual(bridge_ui.attachable(engine), "none")
+        notes = [i for i, item in case.ITEMS.items() if item["kind"] == "note"][:1]
+        engine.grant("C01", "C12", *notes)
+        rows = fields(bridge_ui.attachable(engine))
+        self.assertEqual([r[:2] for r in rows], [["pick", "C01"], ["pick", "C12"]])
+        self.assertEqual(rows[0][2], case.ITEMS["C01"]["title"])
+
+    def test_the_screen_sends_only_what_was_laid_down(self):
+        g = graph("ui/graphs/wbp_accusation.dsl")
+        self.assertIn('"/bp/attachable?game="', g)
+        self.assertRegex(g, r'"&attached="\) \(`self\.Laid1`\)\) ","\) \(`self\.Laid2`\)\) ","\) \(`self\.Laid3`\)\)')
+        self.assertNotIn("/bp/items", g)                    # never the whole notebook
+        self.assertIn("Three lines at most. Take one back first.", g)
+
+    def test_the_door_takes_three_lines_at_most(self):
+        from tools.suspect_brain import server
+        self.assertEqual(server.MAX_ATTACHED, 3)
+        self.assertIn("[:MAX_ATTACHED]", Path(server.__file__).read_text(encoding="utf-8"))
+
+    def test_the_label_is_the_story_files_own(self):
+        import json
+        screens = json.loads((UNREAL / "ui" / "screens.json").read_text(encoding="utf-8"))
+        self.assertIn(story.load("ui_text")["strings"]["accuse.attach"], json.dumps(screens))
 
 
 UNREAL = Path(__file__).resolve().parents[1] / "tools" / "unreal"

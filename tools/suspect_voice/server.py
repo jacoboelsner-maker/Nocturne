@@ -233,14 +233,31 @@ class Handler(brain.Handler):
                 return
 
 
+NO_VOICE = "The suspects have no spoken voices on this PC. Their words are shown as subtitles."
+VOICE_DETAIL = ""                   # why the voice is not ready, for whoever reads the console; never sent to the game
+
+
 def voice_status() -> dict:
+    """Which voice runs and whether it can speak. A voice that is not installed, or whose files are missing,
+    is not a fault: the game is told in a plain line, lines arrive without sound, and the settings are told,
+    so subtitles stay on (tools/suspect_brain/settings.py). The reason, which may name a command or a file,
+    goes to the console only."""
+    global VOICE_DETAIL
     out = {"voice": VOICE.name, "ready": True, "problem": None, "fps": visemes.FPS,
            "letters": "A is 0.0, Y is 1.0; signed curves have M (0.5) as the middle",
            "channels": CHANNELS, "audio_dir": AUDIO_DIR}
     try:
         VOICE.warm()
-    except tts.VoiceError as e:
-        out.update(ready=False, problem=str(e))
+    except Exception as e:                  # VoiceError, or a voice package that is half there and fails to load
+        detail = str(e) if isinstance(e, tts.VoiceError) else f"{type(e).__name__}: {e}"
+        if detail != VOICE_DETAIL:
+            VOICE_DETAIL = detail
+            print(f"[voice] no sound: {detail}", flush=True)
+        out.update(ready=False, problem=NO_VOICE)
+    try:
+        brain.settings().set_voices(out["ready"])
+    except Exception:
+        pass                                # the settings file could not be read: the voice's state still stands
     return out
 
 
@@ -261,7 +278,7 @@ def main():
     VOICE, AUDIO_DIR = tts.make(args.voice), args.audio_dir
     status = voice_status()                     # load the voice now, not on the first question
     print(f"Suspects on http://127.0.0.1:{args.port}  voice: {status['voice']}"
-          + ("" if status["ready"] else f"  (NOT READY: {status['problem']}; lines will be shown without sound)"))
+          + ("" if status["ready"] else f"  (NOT READY: {VOICE_DETAIL}; lines will be shown without sound)"))
     ThreadingHTTPServer(("127.0.0.1", args.port), Handler).serve_forever()
 
 

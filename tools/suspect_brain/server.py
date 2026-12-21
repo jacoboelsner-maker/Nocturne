@@ -67,6 +67,7 @@ import json
 import re
 import threading
 import time
+from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
@@ -85,15 +86,32 @@ PROVIDER = None
 PROVIDER_NAME = ""
 TEST_ROUTES = False                 # --test: /give is answered. For the automated tests; a released game never passes it.
 STUBS: list = []                    # M4 only: items every new game starts with (--stub). Must not ship.
+# The folder a player gets carries this file beside `tools` (tools/release/bundle_helper.py writes it into
+# Helper\app). Where it is, nothing that hands out clues answers, whatever switch or variable says otherwise:
+# /give is not a route, and --test and --stub are refused. So the test doors cannot ship by a slip in a
+# start file, in the launcher, or by a player starting the helper by hand.
+RELEASED_MARK = "RELEASED"
+RELEASED = (Path(__file__).resolve().parents[2] / RELEASED_MARK).is_file()
+
+
+def test_doors() -> bool:
+    """Whether /give answers: only for the automated tests, and never in a released folder."""
+    return TEST_ROUTES and not RELEASED
+
+
+def stub_items() -> list:
+    """What --stub hands every new night. Nothing in a released folder."""
+    return [] if RELEASED else [i for i in STUBS if i in case.ITEMS]
 ACHIEVEMENTS = None                 # which Steam achievements the game has been handed (achievements.py)
 NUDGES = first_night.Nudges()         # who has already invited the detective over (first_night.py)
 HINTS = None                        # which teaching lines this player has seen (hints.py); made on first use
 SETTINGS = None                     # the player's settings (settings.py); made on first use
 FRAMES = None                       # the frame record (frames.py); made on first use, off unless asked for
 SAVES = None                        # the saved night (saves.py). None: nothing is kept; see start_saving
+MAX_ATTACHED = 3                    # notebook lines laid beside an accusation through the game's door (the screen has three places)
 MAX_BODY = 64 * 1024
 MAX_GAMES = 8                       # the game plays one night at a time; past this the one used longest ago is dropped
-BP_READS = ("/bp/notebook", "/bp/items", "/bp/entries", "/bp/shown", "/bp/case")       # they show a night, and change nothing
+BP_READS = ("/bp/notebook", "/bp/items", "/bp/entries", "/bp/shown", "/bp/case", "/bp/attachable")       # they show a night, and change nothing
 BP_CHANGES = ("/bp/link", "/bp/accuse", "/bp/accuse/say", "/bp/observe", "/bp/silence")                                 # they wait for the night's lock
 
 
@@ -306,15 +324,30 @@ NOT_SIX = "It is not six o'clock yet. The night is still yours."
 
 
 def too_early_for_silence(engine) -> bool:
-    """Saying nothing ends the night only at the last call (D50): before 06:00 a stray request, or a key
+    """Saying nothing ends the night only at the last call (D56): before 06:00 a stray request, or a key
     pressed by mistake, must not close a case the player is still working. The engine's own silence() is
     not tied to the hour; the tests and the story's scenes use it directly."""
     return not engine.state.case_closed and not clock.last_call(engine.state)
 
 
+def speaking_known(st) -> None:
+    """Before the Settings screen is drawn, or the saved settings are sent to the game: find out whether the
+    player's spoken questions can be made out on this PC (tools/suspect_ear; a look at what is installed,
+    nothing is loaded). Without the recogniser the Speaking tab says so and questions are typed. Whatever
+    goes wrong here, the screen still opens."""
+    try:
+        from tools import suspect_ear
+        suspect_ear.can_speak(st)
+    except Exception as e:                  # the ear's code is not here at all
+        print(f"[ear] speaking is off: {type(e).__name__}", flush=True)
+        st.set_speaking(False)
+
+
 def settings_door(path: str, q: dict, text: str) -> str:
     """The Settings screen's routes (settings.py says what the lines mean)."""
     st = settings()
+    if path in ("/bp/settings", "/bp/settings/apply"):
+        speaking_known(st)
     if path == "/bp/settings":
         return st.show()
     if path == "/bp/settings/apply":
@@ -354,7 +387,7 @@ def game(name, make: bool = True) -> Engine:
             GAMES[name] = GAMES.pop(name)               # used now: last in line to be dropped
             return GAMES[name]
         engine = Engine(PROVIDER)
-        engine.grant(*[i for i in STUBS if i in case.ITEMS])
+        engine.grant(*stub_items())
         if not make:
             return engine
         engine.on_change = lambda: keep(name, engine)       # the night is kept as the player goes (saves.py)
@@ -471,7 +504,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._text(read(engine, lambda: self._bp_show(url, q, engine)))
             if url.path == "/bp/hint":      # looks at the notebook's length and answers at once, turn or no turn
                 engine = game(q.get("game", "default"), make=False)
-                # only lines that can be joined or put to someone: two dressing notes teach nothing (D50)
+                # only lines that can be joined or put to someone: two dressing notes teach nothing (D56)
                 usable = sum(1 for e in list(engine.state.notebook.values()) if e.kind != "note")
                 return self._text(hints().on(q.get("on", ""), usable, settings().values,
                                              spoken=speaks() if "spoken" not in q else q["spoken"] == "1",
@@ -531,6 +564,8 @@ class Handler(BaseHTTPRequestHandler):
             return bridge_ui.shown(engine, q.get("suspect", ""))
         if url.path == "/bp/case":
             return bridge_ui.case_status(engine)
+        if url.path == "/bp/attachable":
+            return bridge_ui.attachable(engine)
         return bridge.items(engine)
 
     def _bp_change(self, url, q: dict, text: str, engine) -> str:
@@ -543,7 +578,7 @@ class Handler(BaseHTTPRequestHandler):
             if q.get("accused") not in case.SUSPECTS:
                 return bridge.line("refused", "name one of the three")
             # &attached=C12,E1c: notebook lines laid beside the words (the judge drops any that are not held)
-            attached = [i for i in q.get("attached", "").split(",") if i in case.ITEMS]
+            attached = [i for i in q.get("attached", "").split(",") if i in case.ITEMS][:MAX_ATTACHED]
             return bridge.accuse(engine, q["accused"], text, attached)
         if url.path == "/bp/silence":
             return bridge.silence(engine)
@@ -634,7 +669,7 @@ class Handler(BaseHTTPRequestHandler):
                     if too_early_for_silence(engine):
                         return self._json({"ok": False, "why": NOT_SIX})
                     return self._json(verdict_for_the_game(engine.silence()))
-            if self.path == "/give" and TEST_ROUTES:
+            if self.path == "/give" and test_doors():
                 with engine.busy:
                     engine.grant(*[i for i in body["items"] if i in case.ITEMS])
                 return self._json({"ok": True})
@@ -688,6 +723,34 @@ def warm_up() -> None:
             pass
 
 
+def use_test_settings(test: bool, folder: str = "") -> str:
+    """Where this helper keeps settings.json and the files beside it. A helper started for the automated
+    tests (--test) must never write the player's own folder (%APPDATA%\\Nocturne): a scripted press on the
+    Settings screen changed Jacob's real settings. `--settings <folder>` names one; with --test and none
+    named (and NOCTURNE_SETTINGS_DIR not already set) a temporary folder is made. Returns the folder in
+    use, or "" for the player's own. Saved AI keys are not files and are not moved by this."""
+    import os
+    import shutil
+    import tempfile
+    from . import keystore
+    if folder:
+        os.environ[keystore.SETTINGS_DIR_ENV] = folder
+    elif test and not os.environ.get(keystore.SETTINGS_DIR_ENV, "").strip():
+        own = keystore.settings_dir()
+        made = tempfile.mkdtemp(prefix="nocturne-test-")
+        # Which AI the player chose comes along as a copy, so a live test still talks to the service they
+        # set up; whatever the test then changes stays in the copy.
+        try:
+            shutil.copyfile(own / "ai_settings.json", os.path.join(made, "ai_settings.json"))
+        except OSError:
+            pass                            # none chosen yet
+        os.environ[keystore.SETTINGS_DIR_ENV] = made
+    chosen = os.environ.get(keystore.SETTINGS_DIR_ENV, "").strip()
+    if chosen:
+        print(f"Settings are kept in {chosen} (not the player's own folder)", flush=True)
+    return chosen
+
+
 def main():
     global PROVIDER, STUBS, PROVIDER_NAME, TEST_ROUTES
     ap = argparse.ArgumentParser(description="Nocturne suspect brain server (this PC only).")
@@ -698,9 +761,15 @@ def main():
     ap.add_argument("--test", action="store_true", help="answer /give, which puts items straight into a notebook (tests only)")
     ap.add_argument("--save", default="", help="keep the night in this file instead of the player's own folder")
     ap.add_argument("--no-save", action="store_true", help="keep nothing on disk")
+    ap.add_argument("--settings", default="", help="keep settings, hints and achievements in this folder instead of the player's own "
+                                                   "(with --test and no folder named, a temporary one is made)")
     ap.add_argument("--frame-log", action="store_true", help="record how smoothly the game draws (frames.py); also NOCTURNE_FRAME_LOG=1")
     args = ap.parse_args()
+    if RELEASED and (args.test or args.stub):
+        print("This is the released game: --test and --stub do nothing here.", flush=True)
+        args.test, args.stub = False, ""
     TEST_ROUTES = args.test
+    use_test_settings(args.test, args.settings)
     STUBS = [i.strip() for i in args.stub.split(",") if i.strip()]
     PROVIDER_NAME = args.provider
     if STUBS:

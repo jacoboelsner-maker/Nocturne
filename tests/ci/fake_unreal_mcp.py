@@ -4,7 +4,8 @@
 
 It answers the three calls tools/mcp.ps1 makes (initialize, the initialized notice, tools/call
 execute_python). For execute_python it does what the real test scripts would leave behind:
-a result file at OUT_FILE with canned checks, and a small PNG per screenshot. It runs no Unreal
+a result file at OUT_FILE with canned checks, a small PNG per screenshot, and the result again as
+the tool's answer in the real editor's shape, {"returnValue": "<the result as text>"}. It runs no Unreal
 code, so it proves the scripts' plumbing and reports, never the game.
 """
 import argparse
@@ -95,8 +96,9 @@ def run_script(script: str) -> str:
     if shot_dir:
         os.makedirs(shot_dir, exist_ok=True)
         open(os.path.join(shot_dir, "01-" + test + ".png"), "wb").write(PNG)
-    open(out_file, "w").write(json.dumps(res, indent=1))
-    return json.dumps(res)
+    if not ARGS.no_out_file:
+        open(out_file, "w").write(json.dumps(res, indent=1))
+    return json.dumps({"returnValue": json.dumps(res, indent=1)})   # the real tool's shape: the last value, as text, inside JSON
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -140,5 +142,7 @@ if __name__ == "__main__":
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("--project", default="Nocturne")
     ap.add_argument("--fail-test", default="", help="play, flythrough, perf-rooms, or hang-<test id>")
+    ap.add_argument("--no-out-file", action="store_true",
+                    help="leave no result file, as the real editor did on the PC: the result is only in what the tool returns")
     ARGS = ap.parse_args()
     HTTPServer(("127.0.0.1", ARGS.port), Handler).serve_forever()

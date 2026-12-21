@@ -541,8 +541,25 @@ class NoKeyMeansTheFreeAI(Served):
         d = tempfile.TemporaryDirectory()
         self.addCleanup(d.cleanup)
         self.url, self.fake = self.serve()
-        self.ai = PlayerAI(store=keystore.MemoryStore(), settings_path=Path(d.name) / "ai.json",
-                           factory=lambda name, **kw: make(name, base_url=self.url + ("" if name == "local" else "/v1"), **kw))
+        # The graphics card is pinned as "not known", which is what GitHub's machines have: PlayerAI hands the
+        # free AI two functions that read the real card, and on a PC whose card is busy (a model loaded, the
+        # editor open) they made these tests pick a smaller model than the one they name.
+        def factory(name, **kw):
+            if name == "local":
+                kw.update(vram_gb=None, vram_used_gb=None)
+            return make(name, base_url=self.url + ("" if name == "local" else "/v1"), **kw)
+        self.ai = PlayerAI(store=keystore.MemoryStore(), settings_path=Path(d.name) / "ai.json", factory=factory)
+
+    def test_these_tests_do_not_read_this_machines_graphics_card(self):
+        from unittest import mock
+        from tools.suspect_brain import local_setup
+        with mock.patch.object(local_setup, "video_memory_gb", return_value=16.3), \
+                mock.patch.object(local_setup, "video_memory_used_gb", return_value=14.9):     # a card that is nearly full
+            p = self.ai.provider()
+            self.assertEqual((p._vram(), p._room()), (None, None))
+            server.PROVIDER = self.ai
+            self.addCleanup(setattr, server, "PROVIDER", None)
+            self.assertEqual(server.local_status()["model"], DEFAULT_MODEL)
 
     def test_with_nothing_set_up_ollama_answers(self):
         self.assertEqual((self.ai.ready, self.ai.using), (False, "local"))
