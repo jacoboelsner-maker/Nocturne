@@ -1055,7 +1055,9 @@ def test_the_probe_runs_and_changes_nothing():
 # ---------- made clothes (tailor_characters.py) and colours on the built figures ----------
 def toy_body():
     """A body of rings: two legs, hips, a trunk, a neck and a head, two arms held out a little (A pose).
-    Returns (positions, bone index of each point, bone names). Z is up, +Y is the front, +X is the left."""
+    Returns (positions, bone index of each point, bone names, triangles). Z is up, +Y is the front, +X is the
+    left. Like a MetaHuman body it has no neck or head: it ends open at the top of the trunk, and only the
+    trunk has triangles (enough to find that opening)."""
     import math
     pos, bone, names = [], [], ['root', 'pelvis', 'spine_03', 'neck_01', 'head', 'thigh_l', 'calf_l', 'foot_l', 'ball_l',
                                 'thigh_r', 'calf_r', 'foot_r', 'indextoe_01_r', 'upperarm_l', 'lowerarm_twist_01_l', 'hand_l',
@@ -1082,29 +1084,61 @@ def toy_body():
                 a = 2 * math.pi * k / 8
                 pos.append([x, 3.5 * math.cos(a), z + 3.5 * math.sin(a)])
                 bone.append(b(which))
+    trunk_rows = []
     for z in range(90, 104, 3):
-        ring(0.0, 0.0, z, 17.0, 'pelvis', 20)
+        trunk_rows.append(len(pos))
+        ring(0.0, 0.0, z, 17.0, 'pelvis', 40)
     for z in range(104, 146, 3):
-        ring(0.0, 0.0, z, 16.0, 'spine_03', 20)
-    for z in range(146, 156, 2):
-        ring(0.0, 0.0, z, 6.0, 'neck_01')
-    # no head: a MetaHuman's head is another mesh, and the body ends at the neck
-    return pos, bone, names
+        trunk_rows.append(len(pos))
+        ring(0.0, 0.0, z, 16.0, 'spine_03', 40)
+    tris = []
+    for row in range(len(trunk_rows) - 1):
+        a0, b0 = trunk_rows[row], trunk_rows[row + 1]
+        for k in range(40):
+            a, a2, b, b2 = a0 + k, a0 + (k + 1) % 40, b0 + k, b0 + (k + 1) % 40
+            tris += [(a, a2, b), (a2, b2, b)]
+    return pos, bone, names, tris
 
 
-def tailor(world, u, hair_on_figure=True):
+def toy_head():
+    """The part of a MetaHuman's head mesh that matters to a tailor: the neck, and the upper chest and
+    shoulders that fill the opening at the top of the body, with a collarbone standing proud in front."""
+    import math
+    pts = []
+    for z in range(140, 161):
+        for k in range(24):
+            a = 2 * math.pi * k / 24
+            pts.append([5.5 * math.cos(a), -2.0 + 5.5 * math.sin(a), float(z)])
+    for r in range(6, 17):
+        for k in range(48):
+            a = 2 * math.pi * k / 48
+            bone = 1.5 if (math.sin(a) > 0.5 and 9 <= r <= 11) else 0.0
+            pts.append([r * math.cos(a), r * math.sin(a), 141.0 + 3.0 * (16 - r) / 10.0 + bone])
+    for z in range(144, 156):                          # the throat leans forward and up to the chin: a wall, not ground
+        for x in (-2, -1, 0, 1, 2):
+            pts.append([float(x), 4.0 + (z - 144) * 0.2, float(z)])
+    return pts
+
+
+def tailor(world, u, hair_on_figure=True, head=True):
     """Adds to the stand-in what tailor_characters.py asks of Geometry Script, on the toy body."""
-    pos0, bone0, names = toy_body()
+    pos0, bone0, names, tris0 = toy_body()
     written = {}
 
     class DM(object):
         def __init__(self):
-            self.pos, self.bone, self.alive = [], [], []
+            self.pos, self.bone, self.alive, self.added, self.tris = [], [], [], [], []
     u.DynamicMesh = DM
 
     class AU(object):
         @staticmethod
         def copy_mesh_from_skeletal_mesh(mesh, dm, opts, lod):
+            if 'Face' in mesh.path:
+                if not head:
+                    raise Exception('no head mesh to read')
+                dm.pos = toy_head()
+                dm.bone, dm.alive = [None] * len(dm.pos), [True] * len(dm.pos)
+                return dm, 'ok'
             dm.pos, dm.bone, dm.alive = [list(p) for p in pos0], list(bone0), [True] * len(pos0)
             return dm, 'ok'
 
@@ -1129,7 +1163,7 @@ def tailor(world, u, hair_on_figure=True):
 
         @staticmethod
         def get_all_triangle_indices(dm, skip):
-            return dm, [], False                      # the toy body has points only
+            return dm, [fu.Vector(*t) for t in tris0], False
     u.GeometryScript_MeshQueries = MQ
 
     class LI(object):
@@ -1137,6 +1171,8 @@ def tailor(world, u, hair_on_figure=True):
         convert_array_to_vector_list = staticmethod(lambda a: list(a))
         convert_array_to_index_list = staticmethod(lambda a, kind=None: list(a))
         convert_triangle_list_to_array = staticmethod(lambda l: l)
+        convert_array_to_triangle_list = staticmethod(lambda a: list(a))
+        convert_index_list_to_array = staticmethod(lambda l: l)
     u.GeometryScript_List = LI
 
     class Info(object):
@@ -1152,6 +1188,15 @@ def tailor(world, u, hair_on_figure=True):
             return dm, [Info(i, n) for i, n in enumerate(names)]
 
         @staticmethod
+        def get_vertex_bone_weights(dm, i):
+            return dm, [dm.bone[i]], True
+
+        @staticmethod
+        def set_vertex_bone_weights(dm, i, w):
+            dm.bone[i] = w[0]
+            return dm, True
+
+        @staticmethod
         def get_largest_vertex_bone_weight(dm, i):
             w = Info(0, '')
             w.d = {'bone_index': dm.bone[i], 'weight': 1.0}
@@ -1165,6 +1210,20 @@ def tailor(world, u, hair_on_figure=True):
             dm.pos = [[v.x, v.y, v.z] for v in vlist]
 
         @staticmethod
+        def add_vertices_to_mesh(dm, vlist):
+            ids = list(range(len(dm.pos), len(dm.pos) + len(vlist)))
+            dm.pos += [[v.x, v.y, v.z] for v in vlist]
+            dm.bone += [None] * len(vlist)
+            dm.alive += [True] * len(vlist)
+            dm.added += ids
+            return dm, ids
+
+        @staticmethod
+        def add_triangles_to_mesh(dm, tl):
+            dm.tris += [(int(t.x), int(t.y), int(t.z)) for t in tl]
+            return dm, []
+
+        @staticmethod
         def delete_vertices_from_mesh(dm, idx):
             for i in idx:
                 dm.alive[i] = False
@@ -1172,6 +1231,7 @@ def tailor(world, u, hair_on_figure=True):
     u.GeometryScript_MeshEdits = ME
     u.GeometryScript_Normals = None
     del u.GeometryScript_Normals
+    u.IntVector = fu.Vector
     u.SkeletalMeshActor = type('SkeletalMeshActor', (), {'_kind': 'SkeletalMeshActor'})
     from unittest.mock import MagicMock
     u.AssetToolsHelpers.get_asset_tools = lambda: MagicMock()
@@ -1227,7 +1287,7 @@ def tailor(world, u, hair_on_figure=True):
             body.props['animation_data'] = 'the idle'
             a.components = [body, Part('Face'), Part('Outfits_DefaultGarment'), Part('Hair')]
             a.get_components_by_class = lambda cls, a=a: list(a.components)
-    return written, (pos0, bone0, names)
+    return written, [pos0, bone0, names, tris0]
 
 
 def run_tailor(world, u, **switches):
@@ -1245,7 +1305,7 @@ def dressed():
 
 def kept(dm, toy, bone_word):
     names = toy[2]
-    return [dm.pos[i] for i in range(len(dm.pos)) if dm.alive[i] and bone_word in names[dm.bone[i]]]
+    return [dm.pos[i] for i in range(len(dm.pos)) if dm.alive[i] and dm.bone[i] is not None and i not in dm.added and bone_word in names[dm.bone[i]]]
 
 
 def test_the_men_get_a_shirt_tie_trousers_an_open_jacket_and_shoes_cut_from_their_own_body():
@@ -1256,6 +1316,8 @@ def test_the_men_get_a_shirt_tie_trousers_an_open_jacket_and_shoes_cut_from_thei
     base = '/Game/Nocturne/Characters/Clothes/Enzo/SKM_Enzo_'
     jacket, shirt, tie, trousers, shoes = (written[base + n] for n in ('Jacket', 'Shirt', 'Tie', 'Trousers', 'Shoes'))
     far = lambda p: (p[0] ** 2 + p[1] ** 2) ** 0.5
+    chest = lambda dm, front: [p for p in kept(dm, toy, 'spine') if 128 < p[2] < 140 and abs(p[0]) < 3.5 and (p[1] > 0) == front]
+    out = lambda dm: max(far(p) for p in kept(dm, toy, 'spine') if 110 < p[2] < 120)
     # nothing made covers a hand, and trousers leave the feet to the shoes
     for dm in (jacket, shirt, tie, trousers, shoes):
         assert not kept(dm, toy, 'hand')
@@ -1264,21 +1326,42 @@ def test_the_men_get_a_shirt_tie_trousers_an_open_jacket_and_shoes_cut_from_thei
     # the shirt cuff shows below the jacket sleeve; the tie has no sleeves
     low = lambda dm: min(p[2] for p in kept(dm, toy, 'lowerarm'))
     assert low(shirt) < low(jacket) and not kept(tie, toy, 'upperarm')
-    # the collar: points at the neck that answer to a bone not named like the trunk are trunk all the same
-    # (Nico's shirt had a scoop from shoulder to shoulder), and the shirt's collar stands above the jacket's
-    assert r['body']['Enzo']['points_taken_for_trunk'] == 60
-    high = lambda dm: max(p[2] for p in kept(dm, toy, 'neck'))
-    assert high(shirt) >= high(tie) > high(jacket) and high(shirt) >= 154.0 - 2.0
+    # the body is open at the top; each top is closed over the shoulders in to the neck, the shirt with a
+    # collar band standing on it (Nico stood with his collarbones bare from shoulder to shoulder)
+    assert r['body']['Enzo']['neck_opening_edges'] == 40
+    grown = lambda dm: [dm.pos[i] for i in dm.added]
+    assert len(grown(shirt)) == 40 * 7 and len(shirt.tris) == 40 * 2 * 7
+    assert max(p[2] for p in grown(shirt)) > 143.0 + 3.5, 'a collar band above the shoulder line'
+    ring, band = grown(shirt)[5::7], grown(shirt)[6::7]
+    assert max((p[0] ** 2 + (p[1] + 2.0) ** 2) ** 0.5 for p in ring + band) < 9.5, 'which closes in round the neck'
+    # the cloth is laid over the head's mesh, which holds the neck and collarbones: none of that skin stands
+    # above the cloth beside it (a crescent of skin showed at Nico's throat), and the band clears the neck
+    near = lambda q, pts: [p for p in pts if abs(p[0] - q[0]) < 1.7 and abs(p[1] - q[1]) < 1.7]
+    chest_skin = [q for q in toy_head() if far(q) > 8.0 and q[2] < 146.0]
+    assert r['body']['Enzo']['head_points_near_the_neck'] > 500
+    for q in chest_skin:
+        cloth = near(q, grown(shirt))
+        assert not cloth or max(p[2] for p in cloth) > q[2], q
+    assert min(((p[0]) ** 2 + (p[1] + 2.0) ** 2) ** 0.5 for p in ring + band) > 5.5 + 0.4, 'no neck through the collar'
+    assert max(p[2] for p in grown(shirt)) <= 144.0 + 0.4 + 3.0 + 1e-6 and max(p[2] for p in grown(jacket)) <= 144.0 + 1.9 + 1.5 + 1e-6, \
+        'a collar has a level top at the height of the nape: the throat is a wall, and cloth laid to its top stood as a cone over Lucia\'s mouth'
+    spread = [((p[0]) ** 2 + (p[1] + 2.0) ** 2) ** 0.5 for p in band]
+    assert max(spread) - min(spread) < 3.0, 'a round band, a little fuller round the throat'
+    a, b, c = next(t for t in shirt.tris if sum(1 for i in t if i in shirt.added) == 1)
+    body_way = [t for t in toy[3] if a in t and b in t][0]
+    assert (body_way.index(a) + 1) % 3 != body_way.index(b), 'and faces the same side as the body it grew from'
+    assert all(shirt.bone[i] == toy[2].index('spine_03') for i in shirt.added), 'and moves with the chest it grew from'
+    assert 0 < len(grown(jacket)) < len(grown(shirt)) and not [p for p in grown(jacket) if abs(p[0]) < 2.0 and p[1] > 0], 'the jacket\'s stays open in front'
+    assert max(p[2] for p in grown(jacket)[5::6]) < max(p[2] for p in grown(shirt)) - 1.0, 'and has no stand: a centimetre of shirt collar shows above it'
+    assert grown(tie) and all(p[1] > 0 and abs(p[0]) < 3.5 for p in grown(tie)), 'the tie runs up to the collar'
     # the jacket stands open in front in a V and the shirt and tie show in it; the back is whole
-    chest = lambda dm, front: [p for p in kept(dm, toy, 'spine') if 128 < p[2] < 140 and abs(p[0]) < 3.5 and (p[1] > 0) == front]
     assert chest(shirt, True) and chest(tie, True) and not chest(jacket, True)
     assert chest(jacket, False) and not chest(tie, False), 'the back of the jacket is closed, and a tie has no back'
     assert max(abs(p[0]) for p in kept(tie, toy, 'spine')) < 3.5, 'a narrow tie of 1962'
     assert min(p[2] for p in kept(tie, toy, 'spine') + kept(tie, toy, 'pelvis')) == 84.0 + 15.0, 'and it ends in a level line'
-    low_v = [p for p in kept(jacket, toy, 'spine') if 106 < p[2] < 110 and abs(p[0]) < 2.0 and p[1] > 0]
-    assert low_v, 'below the top of the V the jacket is closed nearly to the middle'
+    low_v = [p for p in kept(jacket, toy, 'pelvis') if 97 < p[2] < 101 and abs(p[0]) < 3.5 and p[1] > 0]
+    assert low_v, 'at the button the jacket is closed nearly to the middle'
     # each layer stands off the one under it, and none stands far off the body
-    out = lambda dm: max(far(p) for p in kept(dm, toy, 'spine') if 110 < p[2] < 120)
     assert out(jacket) > out(tie) + 0.5 > out(shirt) + 0.9 > 16.0 + 1.2 and out(jacket) < 16.0 + 2.6
     # a hem is a level line, and the skirt of the jacket hangs round both thighs as one cloth
     hem = 84.0 - 15.0
@@ -1290,6 +1373,18 @@ def test_the_men_get_a_shirt_tie_trousers_an_open_jacket_and_shoes_cut_from_thei
     assert r['check']['Enzo'] == {'body_points_left_bare': {}, 'cloth_points_inside_the_body': {}}
     assert r['how']['Enzo Jacket'].startswith('a copy of the body mesh'), 'the body\'s own bones, not the shared skeleton\'s'
     assert V['CLOTHS']['ShirtWhite'][0] != V['CLOTHS']['JacketWhite'][0], 'two whites were one under the lamps'
+
+
+def test_without_the_head_mesh_the_collar_is_laid_by_rule_and_the_report_says_so():
+    w = fu.World('none')
+    u, made, calls = creator(w)
+    parlor(w, u)
+    run_place(w, u)
+    written, toy = tailor(w, u, head=False)
+    r = run_tailor(w, u, ONLY='Nico')
+    assert sorted(r['made']['Nico']) == ['Jacket', 'Shirt', 'Shoes', 'Tie', 'Trousers']
+    assert r['body']['Nico']['head_points_near_the_neck'] == 0 and r['made']['Nico']['Shirt']['shoulder_and_collar_points'] == 40 * 7
+    assert [x for x in r['warnings'] if 'head mesh was not read' in x] and [x for x in r['warnings'] if 'read the head mesh' in x]
 
 
 def test_lucia_wears_evening_pyjamas_wide_at_the_hem_and_the_legs_do_not_meet():
@@ -1445,7 +1540,7 @@ def test_tailored_people_are_built_bare_and_a_body_with_its_trunk_cut_away_is_na
     assert V['TAILORED'] == V['BUILD_PEOPLE']
     # the tailor, given a body with arms and legs and almost no trunk, says what happened and what to do
     w2, u2, written, toy = dressed()
-    pos, bone, names = toy
+    pos, bone, names = toy[:3]
     trunk = [i for i, b in enumerate(bone) if names[b] in ('pelvis', 'spine_03', 'neck_01')]
     for i in trunk[5:]:
         bone[i] = names.index('thigh_l')
@@ -1459,7 +1554,7 @@ def test_the_cut_checks_itself_for_skin_showing():
     from unittest.mock import MagicMock
     g = dict(V, unreal=MagicMock())
     exec(compile(read('tools', 'unreal', 'tailor_characters.py').split('# ---------- the engine ----------')[0], 'tailor', 'exec'), g)
-    pos, bone, names = toy_body()
+    pos, bone, names, tris0 = toy_body()
     part = [g['part_of'](names[b]) for b in bone]
     m, why = g['measure'](pos, part)
     nrm, how = g['normals'](pos, [], part)

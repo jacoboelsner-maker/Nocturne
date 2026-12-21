@@ -592,6 +592,46 @@ proven on a toy body in the tests only.
    black tie hangs in the V; (e) the jacket is ivory, the shirt white. There are still no lapels: a lapel
    is a fold, and nothing here can fold. **Please send `body.Nico.bones_seen` once**: which bone holds the
    collar is still a guess.
+   **Fourth cut (2026-12-21).** The third cut still showed his collarbones bare from shoulder to shoulder
+   (`nico_t3_*.png`), with `points_taken_for_trunk` 0. Cause as read from the pictures and the bone list:
+   **a MetaHuman body mesh has no skin there at all.** It ends open at the top in a wide scoop; the neck
+   and the upper chest belong to the head's mesh, so there was nothing to cut cloth from. Changed: (a) the
+   script finds the edge of that opening (`body.<Name>.neck_opening_edges`, some dozens to a few hundred)
+   and **builds new cloth** from it over the shoulders in to a ring round the neck (the bone `neck_01`,
+   `body.<Name>.neck_bone_at`), each new point moving with the body point it grew from; the shirt's ends in
+   a collar band 3.5 cm high, the jacket's lies lower and wider and stays open in front, the tie's is a
+   strip up to the collar (`shoulder_and_collar_points` per piece); (b) the jacket no longer follows the
+   waist: below the chest it falls from its widest line (`drop`), stands 1.9 cm off, its V is wider (30
+   degrees a side from the button), and a sixth piece, `Lapel`, is a darker satin band along each edge of
+   the V; (c) the jacket is a deeper ivory so it parts from the shirt in lamp light. If the report warns
+   "the shoulders and collar could not be added", the piece is made as before and the line above it in
+   `warnings` is the engine's reason: send it. Likely corrections in `MEN_OUTFIT`: collar too wide or
+   too tight on the neck: `collar.radius` (shirt 6.6, jacket 8.6 cm); band too high: `collar.height`;
+   throat too high or low: `collar.drop`; new cloth dark or see-through from one side: say so (it faces
+   the wrong way).
+   **Fifth cut (2026-12-21).** The fourth closed the neck and read right from across the room
+   (`nico_t4_*.png`; 92 edges round the opening, neck bone at 146.4). Its five faults and what changed:
+   (1) the added shoulders were pale and flat: added triangles carry no normals, so every point of a
+   piece with added cloth now gets one normal before they are worked out; and the jacket's shoulders are
+   laid above the shirt's by their own thickness, so the shirt cannot show through. (2) and (3) skin at
+   the throat and a notch behind the collar: the added cloth was laid by rule, blind to the skin. The
+   script now **reads the head's mesh** (the `Face` part holds the neck, collarbones and upper chest;
+   `body.<Name>.head_points_near_the_neck`, some thousands, and `head_lowest_cm`, which should be near
+   the shoulder height) and lays six rows of cloth over it: no row lies lower than the skin under it,
+   and the ring and band are as wide as the neck plus ease. If the head is not read a warning says so
+   and the rule is used. (4) the lapels are a point at the button and widen to the collar, their edges
+   drawn onto a line from further out, and only a touch deeper than the jacket. (5) the hem of a top
+   draws points from 3 cm below onto the hem line (thigh points lie further apart than 1.5 cm).
+   **Sixth cut (2026-12-21).** The fifth read the head mesh on all three (8 to 10 thousand points) and in
+   the room both men read as white dinner jackets (`t5_*.png`). But cloth laid "no lower than the skin
+   under it" climbed the throat, which is a wall and not ground: a funnel to Nico's chin, a spike on Enzo,
+   a cone over Lucia's mouth. Now the skin under a point counts for at most 2 cm above the lowest skin
+   there, no ring stands above the nape (`neck_01` + 0.5 cm, plus the cloth's thickness) and no row more
+   than 1.5 cm above that; the band is 3 cm. Each row is smoothed round the neck (Enzo's shoulders were
+   angular plates) and the shoulders swell less. **The lapel piece is gone**: twice it read as tan braces;
+   old `<Name>_Clothes_Lapel` actors are removed by the run. Lucia's tunic and trousers are a matt crepe
+   (`MidnightCrepe`, a new material: the old one read as black leather), and hung cloth is no longer
+   stepped between directions (her tunic read as quilted, Enzo's jacket lumpy). Run with `REMAKE=True`.
 1. `character_values.py + tailor_characters.py` with `ONLY='Nico'` first. If the report says Geometry
    Script is not loaded: Edit, Plugins, tick "Geometry Script", restart (it is part of the engine, not a
    download).

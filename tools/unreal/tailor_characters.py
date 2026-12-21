@@ -32,6 +32,8 @@ eal = unreal.EditorAssetLibrary
 eas = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 rep = {'made': {}, 'worn': {}, 'hidden': {}, 'components': {}, 'body': {}, 'check': {}, 'how': {}, 'warnings': [], 'undone': [], 'saved': False}
 TRIM = 1.5      # cm of body kept past a hem or cuff and drawn back to it, so the edge is a clean line
+HEM_TRIM = 3.0  # cm for the hem of a top: the points of a thigh lie further apart than those of a wrist
+EDGE_TRIM = 2.2 # cm for the edges of a V, a lapel and a tie
 SLACK = 5.0     # cm: how far hung cloth may leave the trunk to bridge a hollow (between the shoulder blades, under the chest)
 
 
@@ -174,10 +176,16 @@ def reach(c, d, outline):
     return best
 
 
-def hang(pos, idx, step=1.5):
+SECTORS = 72
+
+
+def hang(pos, idx, step=1.5, drop_from=None, taper=0.0):
     # Cloth does not follow the hollows of a body: it hangs from the points that stand out. For each height,
     # the outline cloth would take round the given points (chest, hips, both thighs together): a taut band.
-    # Returns at(z) -> (centre, outline below, outline above, share of the one above), or None.
+    # With drop_from, cloth below that height also falls from whatever stands out above it (a jacket falls
+    # from the chest and the shoulder blades and does not come in at the waist), coming in by `taper` cm
+    # for each cm it falls.
+    # Returns at(z) -> (centre, outline below, outline above, share of the one above, fall below, fall above).
     if not idx:
         return lambda z: None
     z0 = min(pos[i][2] for i in idx)
@@ -188,8 +196,18 @@ def hang(pos, idx, step=1.5):
     for k, pts in bins.items():
         h = hull(pts)
         if len(h) >= 3:
-            rings[k] = ([sum(q[0] for q in h) / len(h), sum(q[1] for q in h) / len(h)], h)
+            rings[k] = [[sum(q[0] for q in h) / len(h), sum(q[1] for q in h) / len(h)], h, None]
     keys = sorted(rings)
+    if drop_from is not None:
+        above = None
+        for k in reversed(keys):
+            if z0 + (k + 0.5) * step > drop_from:
+                continue
+            c, h = rings[k][0], rings[k][1]
+            own = [reach(c, [math.cos(2 * math.pi * t / SECTORS), math.sin(2 * math.pi * t / SECTORS)], h) or 0.0 for t in range(SECTORS)]
+            fall = own if above is None else [max(own[t], above[1][t] - taper * step * (above[0] - k)) for t in range(SECTORS)]
+            rings[k][2] = fall
+            above = (k, fall)
 
     def at(z):
         if not keys:
@@ -198,9 +216,164 @@ def hang(pos, idx, step=1.5):
         lo = max([k for k in keys if k <= x] or [keys[0]])
         hi = min([k for k in keys if k > x] or [keys[-1]])
         f = ramp((x - lo) / float(hi - lo)) if hi != lo else 0.0
-        (ca, ha), (cb, hb) = rings[lo], rings[hi]
-        return [ca[0] + (cb[0] - ca[0]) * f, ca[1] + (cb[1] - ca[1]) * f], ha, hb, f
+        (ca, ha, fa), (cb, hb, fb) = rings[lo], rings[hi]
+        return [ca[0] + (cb[0] - ca[0]) * f, ca[1] + (cb[1] - ca[1]) * f], ha, hb, f, fa, fb
     return at
+
+
+def neck_loop(pos, tris, part, m):
+    # A MetaHuman body is open at the top in a wide scoop from shoulder to shoulder: the neck and the upper
+    # chest belong to the head's mesh. Returns the edges round that opening, as pairs of point numbers in the
+    # order their one triangle goes round them, each point standing for all that share its place.
+    key = lambda i: (round(pos[i][0], 2), round(pos[i][1], 2), round(pos[i][2], 2))
+    first, count, way = {}, {}, {}
+    for a, b, c in tris:
+        for u, v in ((a, b), (b, c), (c, a)):
+            ku, kv = key(u), key(v)
+            first.setdefault(ku, u)
+            first.setdefault(kv, v)
+            e = (ku, kv) if ku < kv else (kv, ku)
+            count[e] = count.get(e, 0) + 1
+            way[e] = (ku, kv)
+    edges = []
+    for e, n in count.items():
+        if n != 1 or e[0] == e[1]:
+            continue
+        u, v = first[way[e][0]], first[way[e][1]]
+        if all(part[i][0] in ('torso', 'neck', 'upperarm') and pos[i][2] > m['shoulder'] - 14.0 for i in (u, v)):
+            edges.append((u, v))
+    return edges
+
+
+def skin_near(skin, m):
+    # The head's mesh near the neck (it holds the neck, the collarbones and the upper chest), in a grid of
+    # 2 cm squares, so cloth can be laid over it. None when no head was read.
+    grid = {}
+    for p in skin or []:
+        if m['shoulder'] - 18.0 < p[2] < m['top'] + 14.0:
+            grid.setdefault((int(math.floor(p[0] / 2.0)), int(math.floor(p[1] / 2.0))), []).append(p)
+    return grid or None
+
+
+def skin_top(grid, q, reach_cm, ceiling, keep=None, steep=2.0):
+    # The height of the skin under q: the highest within reach_cm of q across the floor and below the
+    # ceiling, but no more than `steep` cm above the lowest there. A shoulder or a chest slopes; the neck and
+    # the throat are a wall, and cloth laid to the top of a wall stood as a cone over Lucia's mouth.
+    best = lowest = None
+    cx, cy, n = int(math.floor(q[0] / 2.0)), int(math.floor(q[1] / 2.0)), int(reach_cm // 2.0) + 1
+    for ix in range(cx - n, cx + n + 1):
+        for iy in range(cy - n, cy + n + 1):
+            for p in grid.get((ix, iy), ()):
+                if p[2] <= ceiling and math.hypot(p[0] - q[0], p[1] - q[1]) <= reach_cm and (keep is None or keep(p)):
+                    best = p[2] if best is None else max(best, p[2])
+                    lowest = p[2] if lowest is None else min(lowest, p[2])
+    return None if best is None else min(best, lowest + steep)
+
+
+def neck_radius(grid, centre, d, lo, hi):
+    # How far the neck stands out from its middle in direction d, between two heights that are above the
+    # shoulders (lower down the chest and the shoulders would be taken for neck). None if no skin is there.
+    best = None
+    for pts in grid.values():
+        for p in pts:
+            if not lo <= p[2] <= hi:
+                continue
+            v = [p[0] - centre[0], p[1] - centre[1]]
+            r = math.hypot(v[0], v[1])
+            if 1.0 < r < 11.0 and (v[0] * d[0] + v[1] * d[1]) / r > 0.94 and (best is None or r > best):
+                best = r
+    return best
+
+
+def yoke(piece, pos, new, keep, edges, m, bones, skin=None):
+    # Closes a top over the shoulders, from the edge of the body's neck opening in to a ring round the neck,
+    # and for a shirt stands a collar band on that ring. Made only where the piece has kept both ends of an
+    # edge, so a jacket's stays open in front and a tie's is a strip. Where the head's mesh was read (`skin`,
+    # from skin_near) the cloth is laid over it: no row lies lower than the skin under it, and the ring is
+    # as wide as the neck there. Returns (points, triangles): a point is (place, the body point whose skin
+    # weights it takes); a triangle names body points by number and new points as ('n', k).
+    spec = piece.get('collar')
+    whole = sorted(set(i for e in edges for i in e))         # the whole opening, whatever this piece keeps of it
+    edges = [(u, v) for u, v in edges if keep[u] and keep[v]]
+    if not spec or not edges:
+        return [], []
+    fwd, off = m['fwd'], piece['off']
+    loop = sorted(set(i for e in edges for i in e))
+    if 'neck_01' in bones:
+        nx, ny, back = bones['neck_01'][0], bones['neck_01'][1], bones['neck_01'][2] + 0.5
+    else:
+        # no bone was read: the neck stands a little behind the middle of the opening, at its highest edge
+        cx, cy = sum(pos[i][0] for i in whole) / len(whole), sum(pos[i][1] for i in whole) / len(whole)
+        nx, ny, back = cx - 2.0 * fwd[0], cy - 2.0 * fwd[1], max(pos[i][2] for i in whole) + 1.0
+    ease, height = spec.get('ease', 0.5), spec.get('height', 0.0)
+    # the ring, point by point: its direction from the neck, its width, its height, the width of the band's top
+    ring = {}
+    for i in loop:
+        d = flat([new[i][0] - nx, new[i][1] - ny, 0.0])
+        ahead = d[0] * fwd[0] + d[1] * fwd[1]                    # 1 in front of the neck, -1 behind it
+        z = back - spec.get('drop', 4.0) * (ahead + 1.0) / 2.0 + off      # lower at the throat than at the nape
+        r = top_r = spec['radius']
+        if skin:
+            got = neck_radius(skin, (nx, ny), d, back + 1.0, back + 4.0)
+            if got is not None:
+                r = top_r = min(max(spec['radius'] - 1.5, got + ease + off), spec['radius'] + 3.0)
+            # the chest and the shoulder just outside the ring must be under it
+            under = skin_top(skin, [nx + d[0] * r, ny + d[1] * r], 1.6, back + 1.0,
+                             keep=lambda p, r=r: math.hypot(p[0] - nx, p[1] - ny) >= r - 0.3)
+            if under is not None:
+                # never above the nape's own height: a collar is a level-topped ring, not a funnel
+                z = min(max(z, under + off + 0.3), back + off)
+        ring[i] = [d, r, z, top_r, math.atan2(d[1], d[0])]
+    # a ring is a smooth line: each point takes the mean of itself and its two neighbours on each side
+    order = sorted(loop, key=lambda i: ring[i][4])
+    if len(order) >= 5:
+        was = {i: list(ring[i]) for i in order}
+        for k, i in enumerate(order):
+            near = [was[order[(k + j) % len(order)]] for j in (-2, -1, 0, 1, 2)]
+            near = [x for x in near if abs(math.atan2(math.sin(x[4] - was[i][4]), math.cos(x[4] - was[i][4]))) < 0.5]
+            for f in (1, 3):
+                ring[i][f] = sum(x[f] for x in near) / len(near)
+            ring[i][2] = max(was[i][2], sum(x[2] for x in near) / len(near))
+    rows = spec.get('rows', 6)
+    pts, tri, made = [], [], {}
+
+    def add(place, src):
+        pts.append((place, src))
+        return ('n', len(pts) - 1)
+    for i in loop:
+        p = new[i]
+        d, r, z, top_r, _ = ring[i]
+        end = [nx + d[0] * r, ny + d[1] * r, z]
+        column = [i]
+        for row in range(1, rows + 1):
+            t = row / float(rows)
+            swell = spec.get('swell', 1.5) * 4.0 * t * (1.0 - t)     # the shoulder is round, not a straight line
+            q = [p[k] + (end[k] - p[k]) * t for k in range(3)]
+            q = [q[0] + d[0] * swell * 0.5, q[1] + d[1] * swell * 0.5, q[2] + swell]
+            if skin and row < rows:
+                # skin outside the ring only (inside it is the neck itself), and not the chin above
+                under = skin_top(skin, q, 1.6, back + 1.0, keep=lambda s, r=r: math.hypot(s[0] - nx, s[1] - ny) >= r - 0.3)
+                if under is not None:
+                    q[2] = min(max(q[2], under + off + 0.3), back + off + 1.5)
+            column.append(add(q, i))
+        if height:
+            column.append(add([nx + d[0] * top_r, ny + d[1] * top_r, z + height], i))
+        made[i] = column
+    # each row is a smooth line round the neck, as the ring is (Enzo's shoulders were angular plates)
+    if len(order) >= 5:
+        for row in range(1, rows):
+            was = {i: pts[made[i][row][1]][0][2] for i in order}
+            for k, i in enumerate(order):
+                near = [order[(k + j) % len(order)] for j in (-2, -1, 0, 1, 2)]
+                near = [was[j] for j in near if abs(math.atan2(math.sin(ring[j][4] - ring[i][4]), math.cos(ring[j][4] - ring[i][4]))) < 0.5]
+                pts[made[i][row][1]][0][2] = sum(near) / len(near)
+    for u, v in edges:
+        cu, cv = made[u], made[v]
+        for r in range(len(cu) - 1):
+            # the other way round the shared edge than the body's own triangle, so both face the same side
+            tri.append((cv[r], cu[r], cu[r + 1]))
+            tri.append((cv[r], cu[r + 1], cv[r + 1]))
+    return pts, tri
 
 
 def tidy(pos, part, m):
@@ -224,22 +397,23 @@ def cut_top(piece, pos, nrm, part, m):
     keep, new = [False] * len(pos), [list(p) for p in pos]
     hem = m['hip'] + piece['hem']
     top = m['top'] - piece.get('neck', 0.0)
-    trunk = [i for i in range(len(pos)) if part[i][0] in ('torso', 'pelvis', 'thigh') and pos[i][2] >= hem - TRIM]
-    at = hang(pos, trunk)
+    trunk = [i for i in range(len(pos)) if part[i][0] in ('torso', 'pelvis', 'thigh') and pos[i][2] >= hem - HEM_TRIM]
+    drop = piece.get('drop')
+    at = hang(pos, trunk, drop_from=(m['shoulder'] - 6.0) if drop is not None else None, taper=drop or 0.0)
     fwd, left = m['fwd'], m['left']
-    opening, strip = piece.get('open'), piece.get('strip')
+    opening, strip, band = piece.get('open') or piece.get('band'), piece.get('strip'), piece.get('band')
     for i in trunk:
         p = pos[i]
         z = p[2]
         if z > top:
             continue
         low = m['hip'] + strip['low'] if strip else hem
-        if z < low - TRIM:
+        if z < low - HEM_TRIM:
             continue
         got = at(z)
         if got is None:
             continue
-        c, ha, hb, f = got
+        c, ha, hb, f, fa, fb = got
         d = [p[0] - c[0], p[1] - c[1]]
         r = math.hypot(d[0], d[1])
         if r < 1e-6:
@@ -247,16 +421,29 @@ def cut_top(piece, pos, nrm, part, m):
         d = [d[0] / r, d[1] / r]
         ang = math.atan2(d[0] * left[0] + d[1] * left[1], d[0] * fwd[0] + d[1] * fwd[1])     # 0 is straight ahead
         edge = None
-        if opening and z > m['hip'] + opening['button']:
+        if band and z <= m['hip'] + band['button'] - HEM_TRIM:
+            continue                                 # a lapel begins at the button
+        if band and z < m['hip'] + band['button']:
+            low = m['hip'] + band['button']
+        if opening and z > m['hip'] + opening['button'] - (HEM_TRIM if band else 0.0):
             # The jacket stands open in a V from the button to the collar: the shirt and tie show in it.
-            wide = math.radians(opening['angle']) * ramp((z - (m['hip'] + opening['button'])) / ((top - m['hip'] - opening['button']) or 1.0))
-            if abs(ang) < wide - TRIM / r:
+            up = ramp((z - (m['hip'] + opening['button'])) / ((top - m['hip'] - opening['button']) or 1.0))
+            wide = math.radians(opening['angle']) * up
+            if abs(ang) < wide - EDGE_TRIM / r:
                 continue
             if abs(ang) < wide:
                 edge = math.copysign(wide, ang)
+            if band:
+                # the lapel: a band along the edge of the V and nothing else of the jacket. It is a point
+                # at the button and widens to the collar (a band of one width read as a pair of braces)
+                outer = wide + math.radians(band['width']) * (0.15 + 0.85 * up)
+                if abs(ang) > outer + EDGE_TRIM / r:
+                    continue
+                if abs(ang) > outer:
+                    edge = math.copysign(outer, ang)
         if strip:
             wide = math.radians(strip['angle'])
-            if abs(ang) > wide + TRIM / r:
+            if abs(ang) > wide + EDGE_TRIM / r:
                 continue
             if abs(ang) > wide:
                 edge = math.copysign(wide, ang)
@@ -271,6 +458,15 @@ def cut_top(piece, pos, nrm, part, m):
             taut = ta + (tb - ta) * f
         if part[i][0] != 'thigh':
             taut = min(taut, r + SLACK)             # cloth bridges a hollow, it does not leave the body
+        if fa is not None or fb is not None:
+            # falling from what stands out above: the chest, the shoulder blades
+            # between two neighbouring directions of the table, so the cloth is not stepped (a tunic read as quilted)
+            t = math.atan2(d[1], d[0]) / (2 * math.pi) * SECTORS
+            t0, tf = int(math.floor(t)) % SECTORS, t - math.floor(t)
+            t1 = (t0 + 1) % SECTORS
+            la, lb = (fa if fa is not None else fb), (fb if fb is not None else fa)
+            ga, gb = la[t0] + (la[t1] - la[t0]) * tf, lb[t0] + (lb[t1] - lb[t0]) * tf
+            taut = max(taut, min(ga + (gb - ga) * f, r + 2.0 * SLACK))
         out = max(taut, r) + off
         if piece.get('flare'):
             out += piece['flare'] * ramp((m['waist'] - z) / ((m['waist'] - hem) or 1.0))
@@ -372,6 +568,10 @@ def showing(pieces, pos, nrm, part, m):
 def normals(pos, tris, part):
     # One direction out of the skin per point. Points that share a place share a direction, so a seam in the
     # body does not open when the cloth is pushed out. Without triangles: straight out from the limb's middle.
+    groups = {}
+    for i, p in enumerate(pos):
+        groups.setdefault(part[i], []).append(p)
+    mids = {g: centre(pts) for g, pts in groups.items()}
     if tris:
         acc = {}
         key = lambda p: (round(p[0], 2), round(p[1], 2), round(p[2], 2))
@@ -383,16 +583,16 @@ def normals(pos, tris, part):
                 s = acc.setdefault(key(p), [0.0, 0.0, 0.0])
                 for k in range(3):
                     s[k] += n[k]
-        out = []
-        for p in pos:
+        out, lone = [], 0
+        for i, p in enumerate(pos):
             n = acc.get(key(p), [0.0, 0.0, 0.0])
             d = math.sqrt(sum(c * c for c in n))
-            out.append([c / d for c in n] if d > 1e-12 else [0.0, 0.0, 0.0])
-        return out, 'from the triangles'
-    groups = {}
-    for i, p in enumerate(pos):
-        groups.setdefault(part[i], []).append(p)
-    mids = {g: centre(pts) for g, pts in groups.items()}
+            if d > 1e-12:
+                out.append([c / d for c in n])
+            else:                                       # a point no triangle uses: straight out from its limb
+                lone += 1
+                out.append(flat([p[k] - mids[part[i]][k] for k in range(3)]))
+        return out, 'from the triangles' + (' (%d points in no triangle: straight out from the limb)' % lone if lone else '')
     return [flat([p[k] - mids[part[i]][k] for k in range(3)]) for i, p in enumerate(pos)], 'straight out from each limb (no triangles were read)'
 
 
@@ -427,6 +627,33 @@ def body_of(fig):
     return None
 
 
+def head_of(fig):
+    try:
+        for c in fig.get_components_by_class(unreal.SkeletalMeshComponent):
+            if str(c.get_name()) == 'Face':
+                return c
+    except Exception:
+        pass
+    return None
+
+
+def read_skin(name, fig):
+    # The points of the head's mesh (which holds the neck, the collarbones and the upper chest), or [].
+    face = head_of(fig)
+    mesh = face.get_editor_property('skeletal_mesh_asset') if face is not None else None
+    if mesh is None:
+        return []
+    AU, MQ, LI = unreal.GeometryScript_AssetUtils, unreal.GeometryScript_MeshQueries, unreal.GeometryScript_List
+    dm = unreal.DynamicMesh()
+    ok, _ = call(name + ' read the head mesh', lambda: AU.copy_mesh_from_skeletal_mesh(mesh, dm, unreal.GeometryScriptCopyMeshFromAssetOptions(), unreal.GeometryScriptMeshReadLOD()))
+    if not ok:
+        return []
+    ok, got = call(name + ' head points', lambda: MQ.get_all_vertex_positions(dm, False))
+    if not ok:
+        return []
+    return [[v.x, v.y, v.z] for v in LI.convert_vector_list_to_array(out_of(got))]
+
+
 def out_of(got):
     # A Geometry Script call hands back the mesh it was given, flags, and the thing asked for, in an order
     # that differs from call to call: the thing asked for is whatever is neither the mesh nor a flag.
@@ -451,13 +678,18 @@ def read_body(name, mesh):
     ok, got = call(name + ' triangles', lambda: MQ.get_all_triangle_indices(dm, False))
     if ok:
         ok, arr = call(name + ' triangle list', lambda: LI.convert_triangle_list_to_array(out_of(got)))
-        tris = [(t.x, t.y, t.z) for t in (arr or []) if max(t.x, t.y, t.z) < len(pos) and min(t.x, t.y, t.z) >= 0]
+        tris = [(int(t.x), int(t.y), int(t.z)) for t in (arr or []) if max(t.x, t.y, t.z) < len(pos) and min(t.x, t.y, t.z) >= 0]
     ok, got = call(name + ' bones', lambda: BW.get_all_bones_info(dm))
     info = out_of(got) if ok else []
-    names = {}
+    names, bones = {}, {}
     for b in (info or []):
         try:
             names[int(b.get_editor_property('index'))] = str(b.get_editor_property('name'))
+        except Exception:
+            continue
+        try:
+            t = b.get_editor_property('world_transform').translation
+            bones[str(b.get_editor_property('name'))] = [t.x, t.y, t.z]
         except Exception:
             pass
     part, unknown = [], 0
@@ -475,16 +707,35 @@ def read_body(name, mesh):
         rep['warnings'].append('%s: the body mesh came without usable skin weights (%d bones, %d of %d points without one). No clothes were made'
                                % (name, len(names), unknown, len(pos)))
         return None
-    return pos, tris, part
+    rep['body'][name]['neck_bone_at'] = [round(c, 1) for c in bones['neck_01']] if 'neck_01' in bones else 'not read'
+    return pos, tris, part, bones
 
 
-def write_piece(name, piece, mesh, keep, new):
+def write_piece(name, piece, mesh, keep, new, extra=([], [])):
     # A fresh copy of the body is moved and cut, so it keeps the body's skin weights, then saved as its own mesh.
     AU, MQ, ME, LI = unreal.GeometryScript_AssetUtils, unreal.GeometryScript_MeshQueries, unreal.GeometryScript_MeshEdits, unreal.GeometryScript_List
     path = '%s/%s/SKM_%s_%s' % (CLOTHES_PATH, name, name, piece['name'])
     dm = unreal.DynamicMesh()
     AU.copy_mesh_from_skeletal_mesh(mesh, dm, unreal.GeometryScriptCopyMeshFromAssetOptions(), unreal.GeometryScriptMeshReadLOD())
     ME.set_all_mesh_vertex_positions(dm, LI.convert_array_to_vector_list([unreal.Vector(p[0], p[1], p[2]) for p in new]))
+    pts, tri = extra
+    if pts:
+        # the shoulders and collar: new points, each moving with the body point it grew from. If the engine
+        # refuses, the piece is still made, open at the neck as before, and the report says so.
+        def grow():
+            BW = unreal.GeometryScript_BoneWeights
+            ids = list(LI.convert_index_list_to_array(out_of(ME.add_vertices_to_mesh(dm, LI.convert_array_to_vector_list([unreal.Vector(p[0][0], p[0][1], p[0][2]) for p in pts])))))
+            num = lambda x: ids[x[1]] if isinstance(x, tuple) else x
+            ME.add_triangles_to_mesh(dm, LI.convert_array_to_triangle_list([unreal.IntVector(num(a), num(b), num(c)) for a, b, c in tri]))
+            weights = {}
+            for k, (place, src) in enumerate(pts):
+                if src not in weights:
+                    weights[src] = out_of(BW.get_vertex_bone_weights(dm, src))
+                BW.set_vertex_bone_weights(dm, ids[k], weights[src])
+            return len(ids)
+        ok, got = call('%s %s shoulders and collar' % (name, piece['name']), grow)
+        if not ok:
+            rep['warnings'].append('%s %s: the shoulders and collar could not be added (see the line before); the piece is open at the neck' % (name, piece['name']))
     gone = [i for i, k in enumerate(keep) if not k]
     try:
         idx = LI.convert_array_to_index_list(gone, unreal.GeometryScriptIndexType.VERTEX)
@@ -492,7 +743,12 @@ def write_piece(name, piece, mesh, keep, new):
         idx = LI.convert_array_to_index_list(gone)
     ME.delete_vertices_from_mesh(dm, idx)
     if hasattr(unreal, 'GeometryScript_Normals'):
-        call('%s %s normals' % (name, piece['name']), lambda: unreal.GeometryScript_Normals.recompute_normals(dm, unreal.GeometryScriptCalculateNormalsOptions()))
+        NO = unreal.GeometryScript_Normals
+        # Added triangles carry no normals of their own (the fourth cut's shoulders came out pale and flat):
+        # give every point of the piece one normal, then work them out.
+        if pts and hasattr(NO, 'set_per_vertex_normals'):
+            call('%s %s one normal per point' % (name, piece['name']), lambda: NO.set_per_vertex_normals(dm))
+        call('%s %s normals' % (name, piece['name']), lambda: NO.recompute_normals(dm, unreal.GeometryScriptCalculateNormalsOptions()))
     # The piece is a COPY OF THE BODY'S OWN MESH ASSET with its geometry replaced, so it has the body's own
     # bones at this person's own proportions. (The first cut made a new mesh on the shared skeleton: its bones
     # were an average person's, and on Nico the jacket stood 10 to 15 cm off him and the trousers tore.)
@@ -670,7 +926,7 @@ def dress_figure(name, fig):
         got = read_body(name, mesh)
         if got is None:
             return False
-        pos, tris, part = got
+        pos, tris, part, bones = got
         m, why = measure(pos, part)
         if m is None:
             rep['warnings'].append('%s: %s. No clothes were made' % (name, why))
@@ -683,6 +939,18 @@ def dress_figure(name, fig):
         nrm = facing_out(pos, nrm, part)
         rep['body'][name].update({'directions': how, 'cm': {k: round(m[k] - m['floor'], 1) for k in ('ankle', 'knee', 'hip', 'waist', 'shoulder', 'top')}})
         cuts = [(piece,) + cut(piece, pos, nrm, part, m) for piece in OUTFIT[name]]
+        edges = neck_loop(pos, tris, part, m)
+        rep['body'][name]['neck_opening_edges'] = len(edges)
+        skin = skin_near(read_skin(name, fig), m) if edges else None
+        rep['body'][name]['head_points_near_the_neck'] = sum(len(v) for v in skin.values()) if skin else 0
+        if skin:
+            rep['body'][name]['head_lowest_cm'] = round(min(p[2] for v in skin.values() for p in v) - m['floor'], 1)
+        if edges and not skin:
+            rep['warnings'].append('%s: the head mesh was not read, so the shoulders and collar are laid by rule and not over the skin: '
+                                   'skin may show at the throat' % name)
+        if not edges and any(p.get('collar') for p in OUTFIT[name]):
+            rep['warnings'].append('%s: the opening of the body at the neck was not found (%d triangles read), so no top is closed over the shoulders: '
+                                   'the collarbones will show' % (name, len(tris)))
         bare, inside = showing(cuts, pos, nrm, part, m)
         rep['check'][name] = {'body_points_left_bare': bare, 'cloth_points_inside_the_body': inside}
         if sum(bare.values()) > len(pos) // 200 or sum(inside.values()) > len(pos) // 100:
@@ -692,9 +960,10 @@ def dress_figure(name, fig):
             if sum(keep) < 12:
                 rep['warnings'].append('%s %s: the outline kept only %d points of the body; not made' % (name, piece['name'], sum(keep)))
                 continue
-            ok, path = call('%s %s' % (name, piece['name']), lambda: write_piece(name, piece, mesh, keep, new))
+            extra = yoke(piece, pos, new, keep, edges, m, bones, skin)
+            ok, path = call('%s %s' % (name, piece['name']), lambda: write_piece(name, piece, mesh, keep, new, extra))
             if ok:
-                made[piece['name']] = {'mesh': path, 'points': sum(keep)}
+                made[piece['name']] = {'mesh': path, 'points': sum(keep), 'shoulder_and_collar_points': len(extra[0])}
     worn = rep['worn'].setdefault(name, {})
     for piece in OUTFIT[name]:
         if not eal.does_asset_exist(paths[piece['name']]):
