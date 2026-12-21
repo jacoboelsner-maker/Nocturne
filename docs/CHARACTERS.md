@@ -592,6 +592,23 @@ proven on a toy body in the tests only.
    black tie hangs in the V; (e) the jacket is ivory, the shirt white. There are still no lapels: a lapel
    is a fold, and nothing here can fold. **Please send `body.Nico.bones_seen` once**: which bone holds the
    collar is still a guess.
+   **Fourth cut (2026-12-21).** The third cut still showed his collarbones bare from shoulder to shoulder
+   (`nico_t3_*.png`), with `points_taken_for_trunk` 0. Cause as read from the pictures and the bone list:
+   **a MetaHuman body mesh has no skin there at all.** It ends open at the top in a wide scoop; the neck
+   and the upper chest belong to the head's mesh, so there was nothing to cut cloth from. Changed: (a) the
+   script finds the edge of that opening (`body.<Name>.neck_opening_edges`, some dozens to a few hundred)
+   and **builds new cloth** from it over the shoulders in to a ring round the neck (the bone `neck_01`,
+   `body.<Name>.neck_bone_at`), each new point moving with the body point it grew from; the shirt's ends in
+   a collar band 3.5 cm high, the jacket's lies lower and wider and stays open in front, the tie's is a
+   strip up to the collar (`shoulder_and_collar_points` per piece); (b) the jacket no longer follows the
+   waist: below the chest it falls from its widest line (`drop`), stands 1.9 cm off, its V is wider (30
+   degrees a side from the button), and a sixth piece, `Lapel`, is a darker satin band along each edge of
+   the V; (c) the jacket is a deeper ivory so it parts from the shirt in lamp light. If the report warns
+   "the shoulders and collar could not be added", the piece is made as before and the line above it in
+   `warnings` is the engine's reason: send it. Likely corrections in `MEN_OUTFIT`: collar too wide or
+   too tight on the neck: `collar.radius` (shirt 6.6, jacket 8.6 cm); band too high: `collar.height`;
+   throat too high or low: `collar.drop`; new cloth dark or see-through from one side: say so (it faces
+   the wrong way).
 1. `character_values.py + tailor_characters.py` with `ONLY='Nico'` first. If the report says Geometry
    Script is not loaded: Edit, Plugins, tick "Geometry Script", restart (it is part of the engine, not a
    download).
