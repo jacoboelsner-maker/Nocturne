@@ -3,7 +3,7 @@
 SAVE = True
 REMAKE = ()                 # names of SM_Beauty_* meshes to write and import again, e.g. ('SM_Beauty_Curtain',)
 BUILD_STARS = True          # the star dome, labelled Stars. place_night.py tags it and the night's data hides it at 05:20
-STARS_BRIGHT = 1.4          # how bright the stars are; the sky is exposed for a moonlit night, so start low
+STARS_BRIGHT = 2.6          # how bright the stars are (tools/unreal/build_horizon.py sets the same figure)
 STARS_FLIP_V = False        # if the stars crowd the horizon instead of the zenith, set True and add 'SM_Beauty_StarDome' to REMAKE
 BUILD_DECALS = True         # damp marks on the paving. False if decals look wrong under Lumen
 DECAL_OPACITY = 0.45

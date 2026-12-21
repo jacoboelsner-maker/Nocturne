@@ -8,7 +8,7 @@
     T_Beauty_Print_Lemon      two framed botanical plates (a perfumer's plants), frame and mount drawn in
     T_Beauty_Print_Lavender
     T_Beauty_Painting_Sea     the painting on the parlor's west wall: the sea stacks off Capri by day
-    T_Beauty_Stars            the night sky's upper half, as a latitude and longitude map
+    T_Beauty_Stars            the night sky's upper half, as a latitude and longitude map (drawn by make_night_sky.py)
     T_Beauty_Damp             a soft damp stain with a see-through edge, for wall feet and under pots
 
 Everything is drawn from nothing with a fixed seed: no photograph, no scan, no other person's picture, so
@@ -328,31 +328,10 @@ def painting_sea() -> Image.Image:
 
 
 def stars() -> Image.Image:
-    W, H = 4096, 1024                                     # the upper half of the sky: longitude across, the zenith at the top, the horizon at the foot
-    a = np.zeros((H, W, 3), dtype="float32")
-    r = np.random.default_rng(1962)
-    n = 3000
-    lat = np.arcsin(r.random(n) * 0.93 + 0.07)            # even over the dome, none in the lowest four degrees
-    lon = r.random(n) * 2 * math.pi
-    mag = r.random(n) ** 7.0                              # nearly all faint, a handful bright
-    tint = r.random(n)
-    band = np.exp(-((np.sin(lon + 0.6) * 0.9 - (lat - 0.7)) / 0.33) ** 2)       # more of the faint ones along one great band
-    keep = r.random(n) < (0.45 + 0.55 * band)
-    for la, lo, m, t in zip(lat[keep], lon[keep], mag[keep], tint[keep]):
-        y = (1.0 - la / (math.pi / 2)) * H
-        x = lo / (2 * math.pi) * W
-        rad = 0.8 + 1.5 * m
-        stretch = min(1.0 / max(math.cos(la), 0.08), 10.0)      # a round star on the dome is a wide one on the map
-        haze = min(1.0, max(0.0, (math.degrees(la) - 4.0) / 14.0))                # the air near the horizon takes them away
-        b = 255.0 * (0.18 + 0.82 * m) * haze
-        col = np.array((1.0, 0.93, 0.80) if t < 0.15 else (0.82, 0.90, 1.0) if t > 0.75 else (1.0, 1.0, 1.0), dtype="float32") * b
-        rx, ry = int(math.ceil(rad * stretch * 2.2)), int(math.ceil(rad * 2.2))
-        ys = np.arange(int(y) - ry, int(y) + ry + 1)
-        xs = np.arange(int(x) - rx, int(x) + rx + 1)
-        ys = ys[(ys >= 0) & (ys < H)]
-        g = np.exp(-(((xs[None, :] - x) / (rad * stretch)) ** 2 + ((ys[:, None] - y) / rad) ** 2))
-        a[np.ix_(ys, xs % W)] = np.maximum(a[np.ix_(ys, xs % W)], g[..., None] * col)
-    return Image.fromarray(np.clip(a, 0, 255).astype("uint8"))
+    # The night sky is drawn by tools/art/make_night_sky.py (three times the stars, and the Milky Way), which needs
+    # numpy only. This tool hands the same picture on, so running it never puts the first, plainer sky back.
+    from tools.art.make_night_sky import sky
+    return Image.fromarray(sky())
 
 
 def damp() -> Image.Image:

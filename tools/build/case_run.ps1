@@ -5,9 +5,10 @@
 # released bundle, so the bundle's RELEASED mark is set aside for the run and put back afterwards.
 #   .\tools\build\case_run.ps1                      the stand-in AI (the same answers every time)
 #   .\tools\build\case_run.ps1 -Provider player     the AI the player would get (on this PC: the local model)
+#   .\tools\build\case_run.ps1 -NoWindow            the same run with the game drawn off screen (no pictures)
 # The player's own save and settings are not touched: the run has its own folder in %TEMP%.
 # Do not run it while the Unreal editor is open (they share the graphics card).
-param([string]$Provider = 'mock', [string]$Out = '', [int]$MinutesEach = 20)
+param([string]$Provider = 'mock', [string]$Out = '', [int]$MinutesEach = 20, [switch]$NoWindow)
 $repo = Split-Path (Split-Path $PSScriptRoot)
 $build = Join-Path $repo 'builds\Windows-Shipping'
 if(-not $Out){ $Out = Join-Path $repo ('reports\case-' + $Provider) }
@@ -21,6 +22,9 @@ New-Item -ItemType Directory -Force (Join-Path $home2 'Nocturne') | Out-Null
 $record = Join-Path $home2 'Nocturne\case_run.tsv'
 $mark = Join-Path $build 'Helper\app\RELEASED'; $aside = Join-Path $build 'Helper\app\RELEASED.aside'
 Add-Type -AssemblyName System.Drawing
+# -NoWindow: the game draws off screen and shows no window, so a run does not come up over whatever the PC's owner
+# is doing. The steps are all still played and checked; there are no pictures, because there is no window to picture.
+$gameArgs = @('-NocturneCase'); if($NoWindow){ $gameArgs += '-RenderOffScreen' }
 # The picture is of the game's own window and nothing else, whatever is in front of it on the screen.
 Add-Type @"
 using System; using System.Runtime.InteropServices;
@@ -47,7 +51,7 @@ try {
   $seen = 0
   foreach($part in 'part1','part2'){
     $env:NOCTURNE_CASE_SCRIPT = Join-Path $Out ($part + '.tsv')
-    Start-Process -FilePath (Join-Path $build 'Helper\python\pythonw.exe') -ArgumentList ('"' + (Join-Path $build 'Helper\app\launch.py') + '"'),'--provider',$Provider,'-NocturneCase' -WorkingDirectory $build
+    Start-Process -FilePath (Join-Path $build 'Helper\python\pythonw.exe') -ArgumentList (@(('"' + (Join-Path $build 'Helper\app\launch.py') + '"'),'--provider',$Provider) + $gameArgs) -WorkingDirectory $build
     $up = $false; $until = (Get-Date).AddMinutes($MinutesEach)
     while((Get-Date) -lt $until){
       $running = [bool](Get-Process Nocturne-Win64-Shipping -ErrorAction SilentlyContinue)

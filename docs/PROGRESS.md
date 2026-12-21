@@ -908,3 +908,17 @@ Jacob's first hand test: the game should default to a headset and speech. The sp
 - The two terrace wall lantern lights are 2.0 (were 3.5): the wall beside them no longer burns white (`dress_parlor.py` matches; picture in `reports/shots-1221/lantern_dim`).
 - Arturo's long third toast line is shown as four captions of whole sentences (`server.caption_parts`); the story text is unchanged.
 - Final build: scripted night on the stand-in 131 of 131, 0 FAIL, "The truth"; Python 1117 OK; Jacob's save untouched.
+
+## 2026-12-21 — PC session: Enzo's chest, and the view from the terrace
+
+Jacob: "enzo has boobies lol also when we look out into the horizon it should be a beautiful view."
+
+- **Enzo.** Up close his jacket followed his chest and stomach like a jumper. Two changes in `tailor_characters.py`: `trim_body` takes his trunk in under the clothes to a man's front line (`BODY_TRIM` in `character_values.py`; the body mesh is rewritten in place, the original kept as `SKM_MHC_Enzo_BodyMesh_Before` and always read from there), and the men's jacket has a flat canvas front (`board` in `cut_top`: below the chest line every strip of the front falls straight from its foremost point). Nico's jacket was recut the same way. Tailor reports no warnings and nothing bare; jewellery re-pinned. Pictures in `reports/shots-1221/enzo_line` and `men`.
+- **The view** (`tools/unreal/build_horizon.py`, run in the editor; everything it adds is labelled `Horizon_*` in `Vista/Horizon`, and nothing was downloaded):
+  - *The sea was not being drawn far out.* `Sea_Far`, one cube pulled out to 14 km, did not draw in pictures taken off screen, and the old view showed only mist below the horizon. The water is now a flat sheet (`Horizon_Sea`, tagged `NIGHT_SEA` so the clock still tints it) just above it.
+  - *The water* (`M_Sea_Moon`) is rippled and moves, and carries the moon's path: a sum in the material of how nearly each ripple throws the moon into the eye, so the path follows the moon through the night with no word from the clock (checked with the moon set to its 01:00, 03:00, 05:00 and 06:00 places, `reports/shots-1221/hours`).
+  - *The sky* is drawn again with three times the stars and the Milky Way in it (`tools/art/make_night_sky.py`, numpy only; `make_beauty_textures.py` hands the same picture on), shown at 2.6. The moon's disc is 2.3 degrees across.
+  - *The land.* The terrace faces south and Capri is behind the house (ROOMS.md section 5), so the land in view is the mainland low in the east: the point of the Sorrento peninsula and the Amalfi coast behind it, as two dark ridge lines and three islets (meshes written as OBJ, `SM_Vista_*`) with 163 small lamps for their towns. Capri is still not built.
+- `tools\build\case_run.ps1 -NoWindow` plays the same whole-case run with the game drawn off screen, for when the PC's screen is in use (no pictures).
+- **Checks on the final build.** Editor: play 13/13, doors 22/22, evidence 8/9 (known), notebook 8/8, connect 13/13, study 17/17, accuse 12/12, screens 6/6, settings 67/67. Python 1117 (one character test now measures the clothes layers at the front, where Enzo is taken in). Scripted night in the Shipping build, no window: 131 of 131, 0 FAIL, "The truth". Jacob played the build himself this morning: his save is dated 10:30 and was not touched by these runs.
+- The editor's own screen cannot be photographed while its window is minimised; `reports/lamp_shots.py` then falls back to an off-screen picture, which is brighter than the game and does not show the game's exposure.

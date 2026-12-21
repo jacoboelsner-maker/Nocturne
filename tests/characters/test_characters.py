@@ -1389,7 +1389,10 @@ def test_the_men_get_a_shirt_tie_trousers_an_open_jacket_and_shoes_cut_from_thei
     edges = sorted(set(round(abs(p[0]), 3) for p in kept(tie, toy, 'spine') if p[1] > 0 and abs(p[0]) > 2.0))
     assert edges == [2.4], 'the tie is one width all the way down, its edges straight'
     # each layer stands off the one under it, and none stands far off the body
-    assert out(jacket) > out(tie) + 0.5 > out(shirt) + 0.9 > 16.0 + 1.2 and out(jacket) < 16.0 + 3.3
+    # (measured at the front, where the tie is: Enzo's trunk is taken in there to a man's line, BODY_TRIM, so the
+    # front of him is no longer the widest of him and a measure taken all the way round would compare front with side)
+    front_of = lambda dm, wide: max(p[1] for p in kept(dm, toy, 'spine') if 110 < p[2] < 120 and abs(p[0]) < wide)
+    assert front_of(jacket, 8.0) > front_of(tie, 3.5) + 0.5 > front_of(shirt, 3.5) + 0.9 > 13.0 + 1.2 and out(jacket) < 16.0 + 3.3
     # a hem is a level line, and the skirt of the jacket hangs round both thighs as one cloth
     hem = 84.0 - 7.0
     skirt = kept(jacket, toy, 'thigh')
