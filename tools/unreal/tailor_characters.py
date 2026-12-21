@@ -32,6 +32,7 @@ eal = unreal.EditorAssetLibrary
 eas = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 rep = {'made': {}, 'worn': {}, 'hidden': {}, 'components': {}, 'body': {}, 'check': {}, 'how': {}, 'warnings': [], 'undone': [], 'saved': False}
 TRIM = 1.5      # cm of body kept past a hem or cuff and drawn back to it, so the edge is a clean line
+SLACK = 5.0     # cm: how far hung cloth may leave the trunk to bridge a hollow (between the shoulder blades, under the chest)
 
 
 def low(x):
@@ -101,7 +102,7 @@ def measure(pos, part):
     m['knee'] = pct(z(of('shin')), 0.9)
     m['hip'] = pct(z(of('thigh')), 0.9)
     m['shoulder'] = pct(z(of('upperarm')), 0.9)
-    m['neck'] = pct(z(of('neck')), 0.1) if of('neck') else max(z(of('torso')))
+    m['top'] = max(z(of('torso')))                 # where the body mesh ends at the neck: the head is another mesh
     m['waist'] = m['hip'] + 0.35 * (m['shoulder'] - m['hip'])
     m['mid'] = centre(of('torso'))
     toes = of('toe') or [p for p in of('foot') if p[2] < m['floor'] + 3.0]
@@ -139,49 +140,175 @@ def ramp(x):
     return max(0.0, min(1.0, x))
 
 
+def hull(pts):
+    # the convex outline of points on the floor plan, anticlockwise
+    pts = sorted(set((round(x, 3), round(y, 3)) for x, y in pts))
+    if len(pts) < 3:
+        return pts
+    turn = lambda o, a, b: (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+    lower, upper = [], []
+    for q in pts:
+        while len(lower) >= 2 and turn(lower[-2], lower[-1], q) <= 0:
+            lower.pop()
+        lower.append(q)
+    for q in reversed(pts):
+        while len(upper) >= 2 and turn(upper[-2], upper[-1], q) <= 0:
+            upper.pop()
+        upper.append(q)
+    return lower[:-1] + upper[:-1]
+
+
+def reach(c, d, outline):
+    # how far from c, going the way d, the outline is. None if it is never met.
+    best = None
+    for k in range(len(outline)):
+        a, b = outline[k], outline[(k + 1) % len(outline)]
+        ex, ey = b[0] - a[0], b[1] - a[1]
+        den = d[0] * ey - d[1] * ex
+        if abs(den) < 1e-12:
+            continue
+        t = ((a[0] - c[0]) * ey - (a[1] - c[1]) * ex) / den
+        u = ((a[0] - c[0]) * d[1] - (a[1] - c[1]) * d[0]) / den
+        if t > 0 and -1e-9 <= u <= 1 + 1e-9 and (best is None or t > best):
+            best = t
+    return best
+
+
+def hang(pos, idx, step=1.5):
+    # Cloth does not follow the hollows of a body: it hangs from the points that stand out. For each height,
+    # the outline cloth would take round the given points (chest, hips, both thighs together): a taut band.
+    # Returns at(z) -> (centre, outline below, outline above, share of the one above), or None.
+    if not idx:
+        return lambda z: None
+    z0 = min(pos[i][2] for i in idx)
+    bins = {}
+    for i in idx:
+        bins.setdefault(int((pos[i][2] - z0) // step), []).append((pos[i][0], pos[i][1]))
+    rings = {}
+    for k, pts in bins.items():
+        h = hull(pts)
+        if len(h) >= 3:
+            rings[k] = ([sum(q[0] for q in h) / len(h), sum(q[1] for q in h) / len(h)], h)
+    keys = sorted(rings)
+
+    def at(z):
+        if not keys:
+            return None
+        x = (z - z0) / step - 0.5
+        lo = max([k for k in keys if k <= x] or [keys[0]])
+        hi = min([k for k in keys if k > x] or [keys[-1]])
+        f = ramp((x - lo) / float(hi - lo)) if hi != lo else 0.0
+        (ca, ha), (cb, hb) = rings[lo], rings[hi]
+        return [ca[0] + (cb[0] - ca[0]) * f, ca[1] + (cb[1] - ca[1]) * f], ha, hb, f
+    return at
+
+
+def tidy(pos, part, m):
+    # A point high on the trunk, inside the shoulders, is trunk whatever bone moves it most. (On Nico the
+    # collar and upper chest answered to some bone that is not named like a trunk bone, and his shirt had a
+    # scoop from shoulder to shoulder.) Returns how many points were put right.
+    lat = lambda p: abs(sum((p[k] - m['mid'][k]) * m['left'][k] for k in range(3)))
+    arms = sorted(lat(pos[i]) for i in range(len(pos)) if part[i][0] == 'upperarm')
+    inside = arms[len(arms) // 10] if arms else 0.0
+    moved = 0
+    for i, p in enumerate(pos):
+        if part[i][0] not in ('torso', 'pelvis', 'upperarm', 'forearm') and p[2] > m['waist'] and lat(p) < inside:
+            part[i] = ('torso', part[i][1])
+            moved += 1
+    return moved
+
+
+def cut_top(piece, pos, nrm, part, m):
+    # A shirt, jacket, tunic or tie. The trunk and skirt hang (see `hang`); the sleeves follow the arm.
+    off = piece['off']
+    keep, new = [False] * len(pos), [list(p) for p in pos]
+    hem = m['hip'] + piece['hem']
+    top = m['top'] - piece.get('neck', 0.0)
+    trunk = [i for i in range(len(pos)) if part[i][0] in ('torso', 'pelvis', 'thigh') and pos[i][2] >= hem - TRIM]
+    at = hang(pos, trunk)
+    fwd, left = m['fwd'], m['left']
+    opening, strip = piece.get('open'), piece.get('strip')
+    for i in trunk:
+        p = pos[i]
+        z = p[2]
+        if z > top:
+            continue
+        low = m['hip'] + strip['low'] if strip else hem
+        if z < low - TRIM:
+            continue
+        got = at(z)
+        if got is None:
+            continue
+        c, ha, hb, f = got
+        d = [p[0] - c[0], p[1] - c[1]]
+        r = math.hypot(d[0], d[1])
+        if r < 1e-6:
+            continue
+        d = [d[0] / r, d[1] / r]
+        ang = math.atan2(d[0] * left[0] + d[1] * left[1], d[0] * fwd[0] + d[1] * fwd[1])     # 0 is straight ahead
+        edge = None
+        if opening and z > m['hip'] + opening['button']:
+            # The jacket stands open in a V from the button to the collar: the shirt and tie show in it.
+            wide = math.radians(opening['angle']) * ramp((z - (m['hip'] + opening['button'])) / ((top - m['hip'] - opening['button']) or 1.0))
+            if abs(ang) < wide - TRIM / r:
+                continue
+            if abs(ang) < wide:
+                edge = math.copysign(wide, ang)
+        if strip:
+            wide = math.radians(strip['angle'])
+            if abs(ang) > wide + TRIM / r:
+                continue
+            if abs(ang) > wide:
+                edge = math.copysign(wide, ang)
+        if edge is not None:
+            # a point just past an edge is drawn onto it, so the edge is a clean line
+            d = [fwd[0] * math.cos(edge) + left[0] * math.sin(edge), fwd[1] * math.cos(edge) + left[1] * math.sin(edge)]
+        ta, tb = reach(c, d, ha), reach(c, d, hb)
+        if ta is None and tb is None:
+            taut = r
+        else:
+            ta, tb = (ta if ta is not None else tb), (tb if tb is not None else ta)
+            taut = ta + (tb - ta) * f
+        if part[i][0] != 'thigh':
+            taut = min(taut, r + SLACK)             # cloth bridges a hollow, it does not leave the body
+        out = max(taut, r) + off
+        if piece.get('flare'):
+            out += piece['flare'] * ramp((m['waist'] - z) / ((m['waist'] - hem) or 1.0))
+        keep[i] = True
+        new[i] = [c[0] + d[0] * out, c[1] + d[1] * out, max(z, low)]
+    if piece.get('sleeve'):
+        for i, p in enumerate(pos):
+            name, side = part[i]
+            if name not in ('upperarm', 'forearm') or side not in m['arm']:
+                continue
+            share, length = arm_share(p, side, m), arm_length(side, m)
+            if share > piece['sleeve'] + TRIM / length:
+                continue
+            keep[i] = True
+            back = 0.0
+            if share > piece['sleeve']:
+                # past the cuff: drawn back along the arm to the cuff line, so the cuff is a clean ring
+                back = (share - piece['sleeve']) * length
+            axis = m['arm'][side][1]
+            new[i] = [p[k] + nrm[i][k] * off - axis[k] * back for k in range(3)]
+    return keep, new
+
+
 def cut(piece, pos, nrm, part, m):
     # For one piece: which points of the body it keeps, and where each kept point goes. Returns (keep, new).
     kind, off = piece['kind'], piece['off']
+    if kind == 'top':
+        return cut_top(piece, pos, nrm, part, m)
     keep, new = [False] * len(pos), [list(p) for p in pos]
     for i, p in enumerate(pos):
         name, side = part[i]
         z, n = p[2], nrm[i]
         level = level_of(n)
         lat = sum((p[k] - m['mid'][k]) * m['left'][k] for k in range(3))
-        front = sum((p[k] - m['mid'][k]) * m['fwd'][k] for k in range(3))
-        push, extra, clamp_z, back = list(n), [0.0, 0.0, 0.0], None, [0.0, 0.0, 0.0]
+        push, extra, clamp_z = list(n), [0.0, 0.0, 0.0], None
         # facing the other leg: true on the inside of a thigh or a shin
         inward = sum(level[k] * m['left'][k] for k in range(3)) * (1.0 if lat >= 0 else -1.0) < 0
-        if kind == 'top':
-            hem = m['hip'] + piece['hem']
-            if name in ('torso', 'pelvis', 'thigh'):
-                keep[i] = z >= hem - TRIM
-                clamp_z = hem
-            elif name in ('upperarm', 'forearm'):
-                if side not in m['arm']:
-                    continue
-                share, length = arm_share(p, side, m), arm_length(side, m)
-                keep[i] = share <= piece['sleeve'] + TRIM / length
-                if keep[i] and share > piece['sleeve']:
-                    # past the cuff: drawn back along the arm to the cuff line, so the cuff is a clean ring
-                    axis = m['arm'][side][1]
-                    back = [-axis[k] * (share - piece['sleeve']) * length for k in range(3)]
-            elif name == 'neck':
-                keep[i] = 'collar' in piece and z <= m['neck'] + piece['collar']
-            if keep[i] and piece.get('open'):
-                # The jacket's front stands open in a V from the button to the collar, and the shirt shows.
-                button, top = m['hip'] + piece['open']['button'], m['neck']
-                if front > 0 and z > button and abs(lat) < piece['open']['width'] * ramp((z - button) / ((top - button) or 1.0)):
-                    keep[i] = False
-            if keep[i] and name in ('torso', 'pelvis', 'thigh') and piece.get('flare'):
-                # a skirted hem stands away from the hip
-                f = piece['flare'] * ramp((m['waist'] - z) / ((m['waist'] - hem) or 1.0))
-                extra = [level[k] * f for k in range(3)]
-            if keep[i] and name == 'thigh' and inward:
-                # A skirt of a jacket hangs between the legs as one cloth: the inside of each thigh is barely
-                # pushed, or the two sides would pass through each other.
-                push, extra = [c * 0.3 for c in n], [0.0, 0.0, 0.0]
-        elif kind == 'legs':
+        if kind == 'legs':
             if name in ('thigh', 'shin'):
                 keep[i] = z >= m['ankle'] + piece['ankle'] - TRIM
                 clamp_z = m['ankle'] + piece['ankle']
@@ -204,7 +331,7 @@ def cut(piece, pos, nrm, part, m):
             if keep[i] and z < m['floor'] + 0.8:
                 push, extra = [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]           # the sole stays on the floor
         if keep[i]:
-            new[i] = [p[k] + push[k] * off + extra[k] + back[k] for k in range(3)]
+            new[i] = [p[k] + push[k] * off + extra[k] for k in range(3)]
             if clamp_z is not None and new[i][2] < clamp_z:
                 # below the hem: lifted to the hem line. The edge of the cloth is then level, not the
                 # zigzag of the body's triangles.
@@ -223,6 +350,12 @@ def showing(pieces, pos, nrm, part, m):
             if not k:
                 continue
             under[i] = True
+            if piece['kind'] == 'top' and part[i][0] in ('torso', 'pelvis', 'thigh'):
+                # hung cloth: it must not be nearer the middle of the body than the skin it covers
+                gone_in = math.hypot(new[i][0] - m['mid'][0], new[i][1] - m['mid'][1]) < math.hypot(pos[i][0] - m['mid'][0], pos[i][1] - m['mid'][1]) - 0.5
+                if gone_in and part[i][0] != 'thigh':
+                    inside[piece['name']] = inside.get(piece['name'], 0) + 1
+                continue
             out = sum((new[i][j] - pos[i][j]) * nrm[i][j] for j in range(3))
             moved = math.sqrt(sum((new[i][j] - pos[i][j]) ** 2 for j in range(3)))
             sole = piece['kind'] == 'feet' and pos[i][2] < m['floor'] + 0.8
@@ -230,7 +363,7 @@ def showing(pieces, pos, nrm, part, m):
                 inside[piece['name']] = inside.get(piece['name'], 0) + 1
     for i, p in enumerate(pos):
         name = part[i][0]
-        ought = name in ('torso', 'pelvis', 'thigh', 'foot', 'toe') or (name == 'shin' and p[2] > m['ankle'] + 4.0)
+        ought = (name in ('torso', 'pelvis', 'thigh', 'foot', 'toe') and p[2] < m['top'] - 6.0) or (name == 'shin' and p[2] > m['ankle'] + 4.0)
         if ought and not under[i]:
             bare[name] = bare.get(name, 0) + 1
     return bare, inside
@@ -542,9 +675,13 @@ def dress_figure(name, fig):
         if m is None:
             rep['warnings'].append('%s: %s. No clothes were made' % (name, why))
             return False
+        moved = tidy(pos, part, m)
+        if moved:
+            m, why = measure(pos, part)
+        rep['body'][name]['points_taken_for_trunk'] = moved
         nrm, how = normals(pos, tris, part)
         nrm = facing_out(pos, nrm, part)
-        rep['body'][name].update({'directions': how, 'cm': {k: round(m[k] - m['floor'], 1) for k in ('ankle', 'knee', 'hip', 'waist', 'shoulder', 'neck')}})
+        rep['body'][name].update({'directions': how, 'cm': {k: round(m[k] - m['floor'], 1) for k in ('ankle', 'knee', 'hip', 'waist', 'shoulder', 'top')}})
         cuts = [(piece,) + cut(piece, pos, nrm, part, m) for piece in OUTFIT[name]]
         bare, inside = showing(cuts, pos, nrm, part, m)
         rep['check'][name] = {'body_points_left_bare': bare, 'cloth_points_inside_the_body': inside}

@@ -10,6 +10,8 @@
 #            small fixed variation. A face rig made for the old face is removed first.
 #   body     height and a few measurements (BODY), once per recipe.
 #   makeup   the `scripted` settings in CHARACTERS (Lucia's make-up, none for the men), committed.
+#   skin     (by name only) lists every preset's skin texture numbers and gives the person those SKIN asks
+#            for. There is no age control; textures must be requested again afterwards.
 #   hair     the groom whose name fits HAIR best is worn, facial hair is cleared, the hair is coloured.
 #   clothes  the garments whose names fit CLOTHES best are worn and coloured (CLOTH_SET).
 #   colour   (by name only) the hair and cloth colours again, on whatever is worn. BUILD does this itself
@@ -228,6 +230,14 @@ def character(name):
             rep['based'][name] = adopted
             rep['warnings'].append('%s has textures but had lost its note of which preset it came from; taken to be %s and kept' % (name, adopted))
             return unreal.load_asset(path)
+    if have and not based:
+        # The note does not always stay on the asset on the PC. ASSUME_BASE = {'Lucia': 'Vivian'} before the
+        # script says by hand what a person is a copy of (the PC session's own addition, 2026-12-21).
+        based = globals().get('ASSUME_BASE', {}).get(name, '')
+        if based:
+            rep['found'].append(path)
+            rep['based'][name] = based
+            return unreal.load_asset(path)
     if 'base' not in STEPS:
         if have:
             rep['found'].append(path)
@@ -397,6 +407,52 @@ def settings(name, ch, table):
                 rep['applied'].extend(inner)
             except Exception as e:
                 rep['missed'].append({'name': '%s.%s' % (name, key), 'error': str(e)[:80], 'lost': inner})
+
+
+# ---------- skin: which of Epic's scanned skins gives the pores and lines ----------
+def skin_numbers(asset):
+    sk = asset.get_editor_property('skin_settings').get_editor_property('skin')
+    return {k: value(sk.get_editor_property(k)) for k in ('face_texture_index', 'body_texture_index', 'roughness', 'u', 'v')}
+
+
+def skin(name, ch):
+    # There is no age control. The step reports every preset's numbers, so a choice can be made by eye
+    # against the sheet of presets, and gives the person the numbers SKIN asks for.
+    table = rep.setdefault('skin_of_presets', {})
+    for ppath in PRESETS:
+        pname = ppath.split('/')[-1]
+        if pname not in table:
+            ok, got = call('skin of ' + pname, lambda: skin_numbers(unreal.load_asset(ppath)))
+            if ok:
+                table[pname] = got
+    out = rep.setdefault('skin', {}).setdefault(name, {})
+    ok, before = call(name + ' skin', lambda: skin_numbers(ch))
+    if not ok:
+        return
+    out['was'] = before
+    want = dict((k, v) for k, v in SKIN.get(name, {}).items() if k != 'like' and v is not None)
+    like = SKIN.get(name, {}).get('like')
+    if like and 'face_texture_index' not in want:
+        if like in table:
+            want['face_texture_index'] = table[like]['face_texture_index']
+            out['like'] = like
+        else:
+            rep['warnings'].append('%s: the preset %s, whose skin was to be borrowed, is not installed; skin left as it was' % (name, like))
+    want = dict((k, v) for k, v in want.items() if before.get(k) != v)
+    if not want:
+        out['set'] = 'nothing to change'
+        return
+
+    def apply():
+        st = ch.get_editor_property('skin_settings')
+        sk = st.get_editor_property('skin')
+        for k, v in want.items():
+            sk.set_editor_property(k, v)
+        st.set_editor_property('skin', sk)
+        sub.commit_skin_settings(ch, st)
+    if call(name + ' commit skin', apply)[0]:
+        out['set'] = want
+        out['then'] = 'REQUEST_TEXTURES again for %s, then BUILD: the downloaded textures were for the old skin' % name
 
 
 # ---------- hair and clothes ----------
@@ -699,6 +755,8 @@ def person(name):
             face(name, ch)
         if 'body' in STEPS:
             body(name, ch)
+        if 'skin' in STEPS:
+            skin(name, ch)
         if 'makeup' in STEPS:
             settings(name, ch, who.get('scripted', {}))
         if 'hair' in STEPS:
