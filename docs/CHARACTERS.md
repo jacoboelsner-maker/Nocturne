@@ -653,6 +653,19 @@ proven on a toy body in the tests only.
    waistband. Enzo's two dark stripes beside the tie are not explained; the straight tie and the open
    front change everything there, so look again. `dress_characters.py` needs `villa_kit.py` prepended
    as well (it calls `open_level`): `villa_kit.py + character_values.py + dress_characters.py`.
+   **Third polish, at interview distance (2026-12-21).** Seen in the interviews
+   (`t11_interviews_grid.png`, `t11_iv_enzo.png`, `t11_iv_lucia_talking.png`): the men's jackets lumpy,
+   jacket and shirt one white so the V did not read, the shirt's collar band notched like a battlement,
+   Lucia a dark mass. Changed: (a) pieces with `smooth` are **ironed** (`relax`): each point moves toward
+   the middle of its neighbours 10 to 12 times, edges of the piece held, never closer to the skin than
+   70% of the cloth's thickness; jacket, lapel and tunic ask for it. (b) The V is 40 degrees a side and
+   the **lapel is back** as a darker satin band (`LapelTrim`, 13 degrees wide at the collar, a point at
+   the button): with the front truly open it is what parts jacket from shirt. If it reads as braces
+   again, take the `Lapel` line out of `MEN_OUTFIT` and say so. (c) The top of a collar band is a level
+   line. (d) Lucia: lighter blue with the sheen of heavy silk (`TunicSatin`, #3655AE, roughness 0.5),
+   and the tunic comes in more at the waist (`drop` 0.45). PC steps: `character_values.py +
+   tailor_characters.py` with `REMAKE=True` for all three, then `villa_kit.py + character_values.py +
+   dress_characters.py`; look at each in the interview shot.
 1. `character_values.py + tailor_characters.py` with `ONLY='Nico'` first. If the report says Geometry
    Script is not loaded: Edit, Plugins, tick "Geometry Script", restart (it is part of the engine, not a
    download).
