@@ -206,7 +206,7 @@ All M4 tasks share the branch `task/M4-01-lucia-live` (one commit per task): the
 | S-8 | Build proposal P6: toast, 06:00 last call and silence ending, radio-telephone, three readable props (D40) | story-audio-agent (cloud thread) | review | `data/story/`, `story.last_call`, `/bp/silence`, `tools/unreal/place_dressing.py`, `tools/art/make_dressing_textures.py` |
 | S-9 | In the editor: import story again, place D01 to D03, wire 06:00 and the toast clips | director (PC) | todo | Queue in PROGRESS.md, 2026-12-20 entry for D40 and D41 |
 | S-4 | Run the live benchmark on the PC with Jacob's key | director | todo | Needs a saved key; `python -m tests.live_benchmark` |
-| S-11 | Playtest pass on the interrogations: each suspect's take on evidence, connections put to suspects, volunteered lines drawn by Enzo's claims (D59) | story-audio-agent, qa-agent (cloud thread) | review | `tools/suspect_brain/reactions.py`, `case_data.PARTS`, `tests/test_reactions.py`. Stand-in only: how a real model plays the takes is unmeasured |
+| S-11 | Playtest pass on the interrogations: each suspect's take on evidence, connections put to suspects, volunteered lines drawn by Enzo's claims (D59) | story-audio-agent, qa-agent (cloud thread) | done (reviewer: approve with fixes, applied) | `tools/suspect_brain/reactions.py`, `case_data.PARTS`, `tests/test_reactions.py`. Stand-in only: how a real model plays the takes is unmeasured |
 
 ## Spoken questions (cloud thread, then the PC; D47, docs/SPEAKING.md)
 

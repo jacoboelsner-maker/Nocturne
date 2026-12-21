@@ -121,6 +121,24 @@ class Engine_(unittest.TestCase):
         self.assertIn("F_LUCIA_GOLD", e.say("lucia", CONFRONT, ["E2"])["notebook"])
 
 
+class Gates(unittest.TestCase):
+    """States random routes may never reach, set up by hand (reviewer, S-11)."""
+
+    def test_enzo_does_not_own_the_cufflink_before_its_time(self):
+        e = Engine(make("mock"))
+        e.grant("C06", "C15", "D_CUFFLINK")
+        beat = e.resolve("enzo", CONFRONT, ["D_CUFFLINK"])
+        self.assertFalse(beat["take"] and "mine" in beat["take"]["line"].lower())
+
+    def test_lucia_says_no_gold_before_she_may(self):
+        e = Engine(make("mock"))
+        e.grant("C06", "E2")
+        e.state.suspects["lucia"].unlocked.append("L1")
+        r = e.say("lucia", CONFRONT, ["E2"])
+        self.assertNotIn("gold", r["spoken"].lower())
+        self.assertNotIn("F_LUCIA_GOLD", r["notebook"])
+
+
 class Connections(unittest.TestCase):
     """A connection put to a suspect puts both of its lines (D59)."""
 
