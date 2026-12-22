@@ -84,13 +84,15 @@
     (bind talking (`/Game/Nocturne/Blueprints/BP_Suspect.bInInterview` (cast `/Game/Nocturne/Blueprints/BP_Suspect` (`self.Suspect`))))
     (if (and (not (`self.bAsking`)) (> (- now (`self.AskedAt`)) (`KismetMathLibrary.SelectFloat` 0.25 1.0 talking)))
       (`self.AskBody`))
-    ; the head on the neck: the Face (attached to the Body) placed so its neck_01 is where the Body's is. Face to Body
-    ; = (the Face's neck_01 in the Face's space) inverted, then the Body's neck_01 in the Body's space.
+    ; the head on the neck: the Face placed in the world so its neck_01 is where the Body's is. Face in the world =
+    ; (the Face's neck_01 in the Face's own space) inverted, then the Body's neck_01 in the world. Done in world space
+    ; so it holds whatever the Face is attached to. The controls set above reach the rig a frame late (this component
+    ; ticks after the animation): harmless for a body.
     (if (`self.bFaceFollows`)
-      (`SceneComponent.K2_SetRelativeTransform` :`self` (`self.FaceMesh`)
+      (`SceneComponent.K2_SetWorldTransform` :`self` (`self.FaceMesh`)
         :`NewTransform` (`KismetMathLibrary.ComposeTransforms`
           :`A` (`KismetMathLibrary.InvertTransform` :`T` (`SceneComponent.GetSocketTransform` :`self` (`self.FaceMesh`) :`InSocketName` "neck_01" :`TransformSpace` "RTS_Component"))
-          :`B` (`SceneComponent.GetSocketTransform` :`self` (`self.BodyMesh`) :`InSocketName` "neck_01" :`TransformSpace` "RTS_Component"))
+          :`B` (`SceneComponent.GetSocketTransform` :`self` (`self.BodyMesh`) :`InSocketName` "neck_01" :`TransformSpace` "RTS_World"))
         :`bSweep` false :`bTeleport` true))))
 
 (event `AskBody`
