@@ -33,11 +33,11 @@ BODY_ANCHORS = {
         'knee': ('place', (36.0, 13.0, 62.0)),                  # and its end
     },
     'Nico': {
-        'waist': ('bone', 'pelvis', (22.0, 5.0, 24.0)),         # fingertips rubbed together in front of him. HIS TELL
+        'waist': ('bone', 'pelvis', (22.0, 5.0, 30.0)),         # fingertips rubbed together in front of him. HIS TELL: must clear the words panel (frame_seated.py)
         'mouth': ('bone', 'head', (13.0, 4.0, -9.0)),
         'nose': ('bone', 'head', (15.0, 3.0, -4.0)),
-        'offer_r': ('bone', 'spine_03', (36.0, 12.0, -8.0)),    # both cuffs held out (N4)
-        'offer_l': ('bone', 'spine_03', (36.0, -12.0, -8.0)),
+        'offer_r': ('bone', 'spine_03', (36.0, 12.0, -2.0)),    # both cuffs held out (N4), high enough to clear the words panel
+        'offer_l': ('bone', 'spine_03', (36.0, -12.0, -2.0)),
         'breast': ('bone', 'spine_03', (12.0, -8.0, 6.0)),      # inside the jacket, left breast: where the letter is
         'throw': ('bone', 'pelvis', (30.0, 12.0, 4.0)),        # the end of the throw
         'talk': ('bone', 'spine_03', (28.0, 15.0, -12.0)),      # where his hand talks

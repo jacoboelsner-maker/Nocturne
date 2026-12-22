@@ -932,6 +932,12 @@ Jacob: "enzo has boobies lol also when we look out into the horizon it should be
 - Reviewer on pull request 60 (read-only, tests not run): APPROVE WITH FIXES. Applied with tests: a yes with an empty or invented quote no longer counts as agreement (three of the player's words in a row are needed); the raw reply is kept when it was unusable too; the trace is read once; `flat` is null when no model was asked; the wobble count includes the memory probe.
 - Left for the director (reviewer's aside, not from this change): the rules call "Lucia saw Nico at the terrace doors. The scarf smells of Nico's cologne." two flat pillars against Enzo, so it reads "enough" even if the model refuses both. The routes do not check who the sentence is about.
 
+## 2026-12-22 — Cloud thread: the tells above the words panel (D62, M4-P22)
+
+- The PC (02:36 UTC): Nico's and Enzo's tells play, but in the interview view most of both sits behind the words panel. The view showed about 30 cm under the eyes (42 degree lens, eyes a quarter down); the panel's top is 60% down the picture with a one-line answer; Enzo's lighter on the baize is about 41 cm under his eyes, Nico's rubbed fingertips about 46.
+- Change: `frame_interviews.py` and `body/frame_seated.py` share `INTERVIEW_FRAME` and set the lens from each camera's distance so 46 cm under the eyes clears the panel (about 59 degrees at the men's 1.67 m), eyes 17% down, at least 16 cm of head room, lens held between 42 and 65 (Lucia's 1.2 m camera stops at 65; her ear tell still shows). Nico's `waist` and `offer_r/l` places 6 cm higher. Faces come out about two thirds of their old size.
+- Tests: `tests/animation/test_animation.py` two new checks (the two scripts agree; every tell place and Enzo's resting lighter clear the panel with the measured distances, every head whole). Nothing seen on the PC: rerun `run_body.ps1` (Nico's places changed), then `frame_seated.py`, and photograph the three tells in the built game's interview view.
+
 ## 2026-12-22 — Cloud thread: the heads and clothes follow the rig (D62, M4-P22)
 
 - The PC's first run of `run_body.ps1` (after its three 5.9 name fixes: `ExecutePin`, `GetRealTimeSeconds` with no input, `KismetMathLibrary.SelectString`, carried here) compiled, but seated Lucia and Enzo showed no heads, Nico's head sank into his collar and the clothes did not sit on the bodies. The PC undid it.
