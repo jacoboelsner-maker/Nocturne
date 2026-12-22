@@ -39,6 +39,7 @@ Everything that is seen, heard or read in Nocturne follows this sheet. Section 1
 ## 5. Camera
 - Exploration: first person, 80 degree field of view, gentle head bob off by default, no camera shake.
 - Interviews: a cinematic two-shot to establish, then over-the-shoulder close-ups at 50 to 85 mm equivalent, shallow depth of field on the suspect's eyes. Cuts on emotional beats (caught in a lie: push in slowly over 1.5 s).
+- The interview view the player questions in (D63, 2026-12-22): a working shot, head to hands, about 38 mm equivalent from 2.05 m, the same for all three, so the tells and Enzo's lighter are seen above the words panel. The 50 to 85 mm close-ups above stay the rule for the cinematic cameras.
 - Cinematics: locked-off and slow dolly moves only, in the manner of 1960s European cinema. No handheld.
 - Aspect: 16:9 in play; 2.39:1 letterbox for cinematics.
 

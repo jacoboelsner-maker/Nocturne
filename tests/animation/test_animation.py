@@ -282,7 +282,7 @@ def _frame_script(rel):
     """INTERVIEW_FRAME and interview_lens from one of the two framing scripts, without the editor."""
     src = open(T + rel, encoding='utf-8').read()
     start = src.index('INTERVIEW_FRAME = ')
-    end = src.index('\n\n\n', src.index('def interview_lens'))
+    end = src.index('\n\n\n', src.index('def place_camera'))
     g = {'math': math}
     exec(compile('import math\n' + src[start:end], rel, 'exec'), g)
     return g
@@ -290,42 +290,43 @@ def _frame_script(rel):
 
 # Each tell's place, and the lighter at rest (C14: on screen in every interview), must be above the words panel.
 SEEN = {'Lucia': ['ear'], 'Nico': ['waist', 'offer_r', 'offer_l'], 'Enzo': ['table_l', 'near', 'set']}
-# The camera's distance from the eyes as the PC measured it in play (PROGRESS.md 2026-12-22: Nico 150 and 132, Enzo
-# 118 and 100, Lucia 113 and 100, at 0.108 x distance under the eyes).
-MEASURED_DIST = {'Nico': 167.0, 'Enzo': 167.0, 'Lucia': 120.0}
 
 
 def test_both_framing_scripts_frame_the_interview_the_same_way():
     a, b = _frame_script('frame_interviews.py'), _frame_script(os.path.join('body', 'frame_seated.py'))
     assert a['INTERVIEW_FRAME'] == b['INTERVIEW_FRAME']
-    for d in (100.0, 167.0, 250.0):
-        assert a['interview_lens'](d) == b['interview_lens'](d)
+    assert a['interview_lens']() == b['interview_lens']()
+    for cam in ((100.0, 0.0), (0.0, 250.0), (-120.0, -90.0)):
+        assert a['place_camera'](10.0, 20.0, *cam) == b['place_camera'](10.0, 20.0, *cam)
+        x, y = b['place_camera'](10.0, 20.0, *cam)
+        assert abs(math.hypot(x - 10.0, y - 20.0) - b['INTERVIEW_FRAME']['dist']) < 1e-6
+
+
+def test_the_interview_lens_stays_a_working_shot_the_same_for_all():
+    # D63: one distance and one lens for all three (no one framed bigger: CAMERA.md 2.1), between 35 and 50 mm equivalent
+    g = _frame_script(os.path.join('body', 'frame_seated.py'))
+    fov, drop = g['interview_lens']()
+    mm = 18.0 / math.tan(math.radians(fov / 2.0))          # 36 mm sensor width
+    assert 35.0 <= mm <= 50.0, mm
 
 
 def test_the_tells_are_above_the_words_panel_and_the_head_is_in_the_picture():
     g = _frame_script(os.path.join('body', 'frame_seated.py'))
-    k, lens = g['INTERVIEW_FRAME'], g['interview_lens']
+    k = g['INTERVIEW_FRAME']
+    fov, drop = g['interview_lens']()
+    half_v = math.tan(math.radians(fov / 2.0)) / k['aspect']
+    tall = 2.0 * k['dist'] * half_v                                     # cm of the person the picture is high, at the eyes
+    eyes_down = 0.5 - drop / tall                                       # where the eyes are in the picture, from the camera's drop
+    above_panel = (k['panel_top'] - eyes_down) * tall
+    assert eyes_down * tall >= k['head_room'] - 0.01, 'the top of the head is cut'
+    assert above_panel >= k['show_below'] - 0.01
     for name, places in SEEN.items():
         p = PLACES[name]
         # a seated person's eyes as the cameras know them (nearer what play measures than the proportions are)
         eye = p['eye'] if p['seated'] else V['nominal_bones'](name, p)['eye'][2]
-        fov, drop = lens(MEASURED_DIST[name])
-        assert k['fov_min'] <= fov <= k['fov_max']
-        half_v = math.tan(math.radians(fov / 2.0)) / k['aspect']
-        tall = 2.0 * MEASURED_DIST[name] * half_v                       # cm of the person the picture is high, at the eyes
-        eyes_down = 0.5 - drop / tall                                   # where the eyes are in the picture, from the camera's drop
-        above_panel = (k['panel_top'] - eyes_down) * tall
-        assert eyes_down * tall >= k['head_room'] - 0.01 and eyes_down >= k['eyes_down'] - 1e-9, \
-            '%s: the top of the head is cut (%.0f cm above the eyes)' % (name, eyes_down * tall)
-        assert (k['panel_top'] - eyes_down) * tall > 20.0, '%s: the mouth and chin must clear the panel' % name
         for place in places:
             below = eye - at(name, place)[2]
-            if fov < k['fov_max']:
-                assert below <= k['show_below'] - 3.0, '%s %s: %.0f cm under the eyes, behind the words panel' % (name, place, below)
-            elif name != 'Lucia':
-                assert below <= above_panel - 3.0, (name, place, below, above_panel)
-            else:
-                assert below <= above_panel - 3.0, 'Lucia %s: her tell must show even at the clamped lens' % place
+            assert below <= above_panel - 3.0, '%s %s: %.0f cm under the eyes, behind the words panel' % (name, place, below)
 
 
 if __name__ == '__main__':
