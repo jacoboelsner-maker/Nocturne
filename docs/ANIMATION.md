@@ -6,7 +6,7 @@ travels to the game by the same road.
 
 ## 1. Where this stands
 
-**Nothing here has been seen on a MetaHuman.** It was written and tested in the cloud. What is proven
+**Nothing here has been seen on a MetaHuman.** It was written and tested in the cloud. Since D62 the body moves through a Control Rig built entirely by script (section 5), with no graph to wire by hand. What is proven
 is what the body track says (which curve moves when, that nothing jumps, that a tell is never seen
 unasked) and that the editor scripts run against a stand-in for Unreal. Whether an arm really reaches,
 whether a spine bends the right way round, and how any of it looks are for the PC session, by screenshot.
@@ -18,6 +18,10 @@ whether a spine bends the right way round, and how any of it looks are for the P
 | Everything Unreal needs, as data | `data/animation/suspect_body.json` (written by `python -m tools.suspect_voice.body_doc`) | a test compares it with the code |
 | Where hands, hips and feet go | `tools/unreal/body_values.py` | `tests/animation/test_animation.py`, 13 dry-run checks, in CI through `tests/test_scene_dry_runs.py` |
 | Editor scripts | `tools/unreal/probe_body_anim.py` (read-only), `build_suspect_anim.py` | the same dry run |
+| The rig, as arithmetic (D62) | `tools/unreal/body/rig_plan.py` | `tests/test_body_rig.py`: the plan played on stand-in skeletons |
+| The rig, built in the editor | `tools/unreal/body/build_body_rig.py`, `run_body.ps1` | the same file, dry (every pin it names is found, every step chained) |
+| The Blueprint that plays the track | `tools/unreal/body/bpc_suspect_body.dsl` | the same file (its variables are the ones `run_body.ps1` adds) |
+| The track through the game's own door | `tools/suspect_brain/body_door.py` (`GET /bp/body`) | `tests/test_body_door.py` |
 
 ## 2. Free animation, and why the body is not a set of clips
 
@@ -92,49 +96,73 @@ Every gesture the voice bible can name has a body, or is the face's alone (`half
   and puts it out, and **it stays out** until he lights another; with no cigarette, `exhale_smoke` is a breath and
   `tap_ash` is fingers on the baize. `set_down_lighter`: it stays on the table, and later gestures go to it there.
 
-## 5. The Unreal side
+## 5. The Unreal side (D62: a Control Rig built by script)
 
-All of this is in `data/animation/suspect_body.json` under `blueprint`, to be read by whoever wires it.
+D46 asked for an animation blueprint, but Python cannot wire an animation graph, so the graph waited for hand work
+and nobody moved. A **Control Rig** graph can be written from Python, and a Control Rig component runs a rig on a
+skeletal mesh with no animation blueprint at all. So:
 
-**One animation blueprint, `ABP_Suspect_Body`, for all three.** Python cannot wire an animation graph, so the script
-makes the asset empty and the nodes are wired by hand or through unreal-mcp, in this order:
+**One rig per suspect, `CR_Suspect_Body_<Name>`** (`/Game/Nocturne/Characters/Animation/Rig`), on the Body's skeleton,
+written by `tools/unreal/body/build_body_rig.py` from the plan in `rig_plan.py`. Its controls are the channels of that
+suspect's body track (section 3), each at the value that means nothing (the middle of a signed curve, the resting
+curl, no weight anywhere), plus `Time` and `Life`. Its Forwards Solve, from the bind pose every frame:
 
-1. Sequence Player: the standing idle.
-2. Transform Bone `pelvis`: sits Lucia and Enzo down; Nico's shift of weight.
-3. Two Bone IK on `foot_l` and `foot_r`: the feet stay on the floor when the hips move.
-4. Transform Bone on `spine_01`, `spine_03`, `spine_05`: the lean, shared between three so the back curves; a breath lifts the chest.
-5. Transform Bone on `clavicle_l`, `clavicle_r`: the shrug.
-6. Two Bone IK on `hand_l` and `hand_r`: the hand goes to the weighted mean of its places; alpha 0 leaves the idle's arm.
-7. Transform Bone on `lowerarm_l`, `lowerarm_r`: the palm turns up.
-8. Transform Bone on `head`: the face track's head (VOICE_PIPELINE.md step 11 put it here).
-9. Optional: Layered blend per bone for the fingers, from the free "60 Finger Poses" pack (FAB_SHORTLIST row 41).
+1. `pelvis` to the seat (Lucia, Enzo) or 1.5 cm down (Nico, knees soft), plus `pelvisFwd`, `pelvisSide`.
+2. Two-bone IK on each leg: feet on their marks (seated) or where they stand, `stepR` carries Nico's right foot 30 cm forward with a lift; knees aimed forward.
+3. `spine_01`, `spine_03`, `spine_05` each a third of `leanFwd`, `leanSide`, `twist`, about the suspect's own axes; the breath tips the chest back.
+4. `clavicle_l/r`: `shrugL/R` (14 degrees at 1) and a little with every breath.
+5. Two-bone IK on each arm: the wrist goes to `rest + sum(weight x (place - rest))` + `lift x 10 cm` up. A place fixed in the room is a constant; one that rides a bone (the ear, the mouth, Nico's waist) is that bone's position now plus an offset, so a hand to the ear finds the ear after the lean. Nico's rest is his hands hanging at his sides, riding his hips. The elbow aims out, down and back.
+6. The wrist straight (the hand keeps its bind-pose turn from the forearm), then the forearm turns about its length by `roll` (the palm up; `ROLL_SIGN` in `body_values.py`).
+7. The fingers: `curl` bends every joint of the four fingers toward the palm (62, 82, 55 degrees at 1), the thumb takes 0.4 of the curl and all of `pinch`.
 
-**`BP_Suspect` each tick** (the `tick` list in the data file): read one frame of the track, ease the values, sum each
-hand's places into a target and an alpha (`body.hand_target()` is the reference), set the blueprint's variables, and
-show or move the props. It asks for more track with the face's own call: `GET /face?...&body=1` returns both, so the
-two never drift. `&attend=1` when an interview opens, `&attend=0` when it closes.
+The rig's own life: a breath every 4 to 5 seconds always, and, scaled by `Life`, the small sway `body.py` makes
+(lean, side lean, turn, and Nico's weight from foot to foot). The driver keeps `Life` at 1 while no track is coming and
+eases it to 0 while one plays (the track has its own sway). So a suspect breathes and shifts with the helper away.
 
-**Replacing the track.** A `body` on a `beat`, a `say` or `tags` replaces what the game holds. The helper makes the
-track up to two seconds ahead, so before it makes a replacement it goes back to the moment the game has reached, by
-the clock (`Body.rewind`, `VoicePipeline._body`): the new track starts where the hands are on screen. For that to hold
-the game must start playing a track when it arrives and ask for more only when under half a second is left.
+All of it is worked out in the Body's component space: the script reads the bind pose from the rig's own hierarchy
+and the suspect's frame (floor point, forward, right, up) from the level, so no axis of the skeleton is assumed.
+The IK's two axes are read off each limb at the bind pose, so at rest it turns nothing about a bone's length.
 
-**The lip sync** is unchanged: the mouth and face curves and the MetaHuman curve each one drives are listed in the
-same data file under `face`, so step 11 of VOICE_PIPELINE.md can be wired from data instead of from a table in prose.
+**On each figure `MH_<Name>`:** a Control Rig component `BodyRig`, attached to the Body (so the rig's space is the
+Body's), set to that suspect's rig; and a `BodyDriver` (`BPC_SuspectBody`, graph in `bpc_suspect_body.dsl`). The driver:
+
+- at BeginPlay maps the rig onto the Body (`AddMappedCompleteSkeletalMesh`, Output). From then on the rig makes the Body's whole pose; the standing idle no longer plays. The clothes follow the Body (leader pose), the face's own blueprint follows the head.
+- each tick sets `Time`, plays the last track (frame = seconds since it arrived x fps; value = `((first - 65) x 25 + (second - 65)) / 624`, one `SetControlFloat` per channel by name), and eases `Life`;
+- asks `GET /bp/body?game=&suspect=&ms=2000&attend=0|1` four times a second while this suspect is being questioned, once a second otherwise, and plays each answer from its first frame the moment it arrives.
+
+**The helper side.** The shipped game talks to the brain helper's `/bp` door and has no voice server, so the brain
+keeps the three bodies itself (`tools/suspect_brain/body_door.py`, one set a night, or a loose set before a night
+exists). Each turn's events reach them as they happen: the beat (register, emotion, gesture, flinch: what the face
+would be told), each line (talking for as long as it takes to read, the longer words marked as the stresses), and the
+model's tags only through `body.from_tags`. Every answer is made from where the game is by the clock (the body is
+rewound first), so a beat that landed a quarter of a second ago is in the next answer and nothing jumps.
+
+`ABP_Suspect_Body` and `build_suspect_anim.py` (PR 48) are kept for the marks they place but no longer needed for motion.
+If the rig route fails outright on the PC, the old one is still the fallback: section 5 of the data file lists its graph.
 
 ## 6. Steps for the session on Jacob's PC
 
-1. Run `tools/unreal/probe_body_anim.py` with the parlor open and paste the answer into `docs/PROGRESS.md`. Section 7 says what it decides.
-2. Get one standing idle onto the MetaHuman body skeleton and save it as `/Game/Nocturne/Characters/Animation/A_Suspect_Idle`
-   (the probe lists what is already in the project and what plays as it is).
-3. Stand the three on their interview marks. Run `villa_kit.py + camera_values.py + body_values.py + build_suspect_anim.py`.
-   It marks every place, the seats and feet, and makes the empty blueprint.
-4. Wire the graph (section 5). Test each input alone with a constant first: `LeanFwd = 20` must lean forward; if it
-   leans sideways the skeleton's axes differ, so swap roll and pitch in the three spine nodes.
-5. Wire the tick in `BP_Suspect`, start `python -m tools.suspect_voice.server --provider mock --voice mock`, and ask a question.
-6. Tune `body_values.py` by screenshot and rerun step 3. **A place is where the wrist goes**, not the fingertips.
-7. Prove it (CLOSEUPS.md section 7): a screenshot of each tell in the working shot: Lucia's hand at her earring, Enzo's hand
-   closing on the lighter, Nico's fingertips. A capture of one whole interview at 60 fps. Run `qa-agent`.
+1. Close any game that is playing. With the parlor open and the figures placed and dressed, run
+   `.\tools\unreal\body\run_body.ps1` from the repo root. It seats Lucia and Enzo, builds the three rigs, hooks them
+   up and writes the driver's graph. Paste the JSON report and the graph line into `docs/PROGRESS.md`.
+2. Read the report. `rigs.<Name>.pin_problems` and `unit_misses` must be empty: a miss names the node and lists the pins
+   it does have, so correct the name in `UNITS` (top of `build_body_rig.py`) and run again. `missing_bones` must be
+   empty (else correct `BODY_BONES` and the finger names). `notes` should be empty (an IK limb whose two bones point or
+   roll differently is named there). `hooked.<Name>.rig_class_by` must not be null.
+3. Open `CR_Suspect_Body_Lucia` in the Control Rig editor: the graph should compile with no red nodes. In its preview,
+   set `leanFwd` to 1: she must lean toward her front. Set `R_ear` to 1: the right hand must go to the right ear. If the
+   lean is sideways or backward, the frame was read wrongly: check `rigs.Lucia.frame` (F must point the way she faces).
+4. Start `python -m tools.suspect_brain.server --provider mock`, press Play, walk to each of them, and look: seated, breathing,
+   hands in the lap or on the table, Nico at ease with his hands at his sides. Open an interview and ask anything.
+5. If a body does not move at all: the driver did not map the rig. Check the log for the driver's BeginPlay; if
+   `AddMappedCompleteSkeletalMesh` is refused at BeginPlay, map in the BodyRig's own `On Pre Initialize` event instead
+   (select the component, Details, Events) and rerun `run_body.ps1 -GraphsOnly`.
+6. Tune by screenshot in `body_values.py` (places, seats, `ELBOW_AIM`, `ROLL_SIGN`, `PALM_BASE`, `FINGER_BEND`) and run
+   step 1 again: it rebuilds the rigs in place. **A place is where the wrist goes**, not the fingertips.
+7. Prove it (CLOSEUPS.md section 7): a screenshot of each tell in the working shot (Lucia's hand at her earring, Enzo's
+   hand closing on the lighter, Nico's fingertips), each suspect at rest, and a capture of one whole interview at 60 fps.
+   The three bodies cost one rig evaluation each a frame: check `stat unit` before and after. Run `qa-agent`.
+8. To take it all back: `run_body.ps1 -Undo` (the figures play their idle again, Lucia and Enzo stand where they stood). `place_interviews.py` seats them again if it is run afterwards: give it the old spots by hand to keep them standing.
 
 ## 7. What the probe decides
 
