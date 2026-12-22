@@ -126,7 +126,8 @@ The IK's two axes are read off each limb at the bind pose, so at rest it turns n
 **On each figure `MH_<Name>`:** a Control Rig component `BodyRig`, attached to the Body (so the rig's space is the
 Body's), set to that suspect's rig; and a `BodyDriver` (`BPC_SuspectBody`, graph in `bpc_suspect_body.dsl`). The driver:
 
-- at BeginPlay maps the rig onto the Body (`AddMappedCompleteSkeletalMesh`, Output). From then on the rig makes the Body's whole pose; the standing idle no longer plays. The clothes follow the Body (leader pose), the face's own blueprint follows the head.
+- at BeginPlay maps the rig onto the Body (`AddMappedCompleteSkeletalMesh`, Output). From then on the rig makes the Body's whole pose; the standing idle no longer plays. Then (`FollowTheBody`) every other mesh on the figure and every piece of clothing (actors tagged with the suspect's name) is set to follow the Body by leader pose, at play, because the leader pose `tailor_characters.py` sets is lost with a saved level and the clothes fell back to playing the idle on their own. The driver ticks after the animation (post update work);
+- each tick it also keeps the head on the neck: the Face plays its own clips (listening, talking), so it cannot follow outright; it is placed in the world as a whole so that its `neck_01` lies on the Body's (the Face's `neck_01` in its own space inverted, then the Body's `neck_01` in the world). Where the face blueprint copies the Body already this works out to no move at all. Found on the PC's first run (2026-12-22): seated, the heads were left at a standing man's height, out of the lowered camera, and the clothes stood up off the sofa;
 - each tick sets `Time`, plays the last track (frame = seconds since it arrived x fps; value = `((first - 65) x 25 + (second - 65)) / 624`, one `SetControlFloat` per channel by name), and eases `Life`;
 - asks `GET /bp/body?game=&suspect=&ms=2000&attend=0|1` four times a second while this suspect is being questioned, once a second otherwise, and plays each answer from its first frame the moment it arrives.
 
@@ -154,6 +155,10 @@ If the rig route fails outright on the PC, the old one is still the fallback: se
    lean is sideways or backward, the frame was read wrongly: check `rigs.Lucia.frame` (F must point the way she faces).
 4. Start `python -m tools.suspect_brain.server --provider mock`, press Play, walk to each of them, and look: seated, breathing,
    hands in the lap or on the table, Nico at ease with his hands at his sides. Open an interview and ask anything.
+   The head must sit on the neck and the clothes on the body, seated and standing, in the interview and outside it.
+   If a head is off, read the log for `GetSocketTransform`/`neck_01` (the Face or Body may name the bone otherwise;
+   `bFaceFollows` stays false then and the head is not moved). If clothes still stand apart, the leader pose was refused:
+   check the log for `SetLeaderPoseComponent`.
 5. If a body does not move at all: the driver did not map the rig. Check the log for the driver's BeginPlay; if
    `AddMappedCompleteSkeletalMesh` is refused at BeginPlay, map in the BodyRig's own `On Pre Initialize` event instead
    (select the component, Details, Events) and rerun `run_body.ps1 -GraphsOnly`.

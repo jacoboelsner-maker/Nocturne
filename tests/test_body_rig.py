@@ -41,7 +41,7 @@ v_add, v_sub, v_mul, v_dot, v_cross, v_len, v_unit = G['v_add'], G['v_sub'], G['
 
 
 # ----------------------------------------------------------------------------------------------- a stand-in skeleton
-def skeleton(height=170.0, turn_bones=False, seed=1, face=(0.0, 1.0, 0.0)):
+def skeleton(height=170.0, turn_bones=False, seed=1, face=(0.0, 1.0, 0.0), forearm_roll=0.0):
     """A MetaHuman-like body in component space: facing `face` (MetaHumans face +Y), left at +X when facing +Y
     (Unreal's axes), the floor at z = 0. Bone frames are the identity, or turned at random (turn_bones)."""
     k = height / 170.0
@@ -115,6 +115,9 @@ def skeleton(height=170.0, turn_bones=False, seed=1, face=(0.0, 1.0, 0.0)):
         if turn_bones:
             ang = rolls.setdefault(chain, rng.uniform(-math.pi, math.pi))
             y = q_rotate(q_axis(d, ang), y)
+        if forearm_roll and b.startswith('lowerarm'):
+            # MetaHuman's own lowerarms are rolled against their upperarms (the PC's first run, 2026-12-22)
+            y = q_rotate(q_axis(d, forearm_roll), y)
         x = d
         if b.endswith('_r'):
             x, y = v_mul(x, -1.0), v_mul(y, -1.0)
@@ -293,7 +296,8 @@ def unit(curve, real):
 
 
 SETUPS = [('plain', dict(turn_bones=False)), ('turned bones', dict(turn_bones=True, seed=7)),
-          ('turned bones, facing +X', dict(turn_bones=True, seed=11, face=(1.0, 0.0, 0.0)))]
+          ('turned bones, facing +X', dict(turn_bones=True, seed=11, face=(1.0, 0.0, 0.0))),
+          ('forearms rolled against the upper arms', dict(turn_bones=True, seed=3, forearm_roll=math.radians(70.0)))]
 
 
 class Plans(unittest.TestCase):
@@ -372,6 +376,34 @@ class Plans(unittest.TestCase):
                         self.assertLess(v_len(v_sub(hand, want)), 1.0, (label, name, S, place))
                     else:
                         self.assertLess(v_len(v_sub(hand, want)), reach - arm + 1.5, (label, name, S, place, 'out of reach'))
+
+    def test_the_ik_leaves_a_rolled_forearm_untwisted(self):
+        # The IK aims one local second axis of both bones at the pole; a forearm rolled against its upper arm at the
+        # bind pose would be twisted by that roll. Right after the IK and its correction, the forearm's turn from
+        # its bind pose (in its own frame) must have no part about its own length.
+        for roll in (70.0, -40.0):
+            skel = skeleton(height=G['HEIGHT_CM']['Nico'], turn_bones=True, seed=3, forearm_roll=math.radians(roll))
+            fr = frame_for(skel, 'Nico', False)
+            plan = G['make_plan']('Nico', skel, fr, False)
+            for side in 'lr':
+                b, c = 'lowerarm_' + side, 'hand_' + side
+                fix = [i for i, st in enumerate(plan['steps']) if st['op'] == 'set_q' and st['bone'] == b and 'own roll' in st['why']]
+                self.assertEqual(len(fix), 1, (roll, side))
+                reach = [ch for ch, _ in plan['controls'] if ch.startswith(side.upper() + '_')][:1]
+                for vals in [{'Life': 0.0}] + [{'Life': 0.0, ch: 1.0} for ch in reach]:
+                    cut = dict(plan, steps=plan['steps'][:fix[0] + 1])
+                    pose = play(cut, skel, vals)
+                    bind_q = pose.bind_local[b][1]
+                    r = q_mul(q_inv(bind_q), pose.local[b][1])
+                    along = G['local_dir'](skel, b, v_sub(skel[c]['t'], skel[b]['t']))
+                    twist = math.degrees(2 * math.atan2(v_dot(r[:3], along), r[3]))
+                    twist = (twist + 180.0) % 360.0 - 180.0
+                    self.assertLess(abs(twist), 2.0, (roll, side, twist))
+                    # and without the correction it would have been twisted
+                    raw = play(dict(plan, steps=plan['steps'][:fix[0]]), skel, vals)
+                    r0 = q_mul(q_inv(bind_q), raw.local[b][1])
+                    t0 = (math.degrees(2 * math.atan2(v_dot(r0[:3], along), r0[3])) + 180.0) % 360.0 - 180.0
+                    self.assertGreater(abs(t0), 20.0, (roll, side, t0))
 
     def test_nicos_hands_hang_at_his_sides_with_no_weight(self):
         for label, name, skel, fr, plan in self.each():
@@ -586,12 +618,12 @@ PINS = {
     'RigVMFunction_MathVectorScale': ['Value', 'Factor', 'Result'], 'RigVMFunction_MathVectorUnit': ['Value', 'Result'],
     'RigVMFunction_MathQuaternionFromAxisAndAngle': ['Axis', 'Angle', 'Result'], 'RigVMFunction_MathQuaternionMul': ['A', 'B', 'Result'],
     'RigUnit_GetTransform': ['Item', 'Space', 'bInitial', XFORM, 'CachedIndex'],
-    'RigUnit_SetTranslation': ['ExecuteContext', 'Item', 'Space', 'bInitial', 'Value', 'Weight', 'bPropagateToChildren'],
-    'RigUnit_SetRotation': ['ExecuteContext', 'Item', 'Space', 'bInitial', 'Value', 'Weight', 'bPropagateToChildren'],
-    'RigUnit_TwoBoneIKSimplePerItem': ['ExecuteContext', 'ItemA', 'ItemB', 'EffectorItem', 'Effector:Translation|Rotation|Scale3D', 'PrimaryAxis',
+    'RigUnit_SetTranslation': ['ExecutePin', 'Item', 'Space', 'bInitial', 'Value', 'Weight', 'bPropagateToChildren'],
+    'RigUnit_SetRotation': ['ExecutePin', 'Item', 'Space', 'bInitial', 'Value', 'Weight', 'bPropagateToChildren'],
+    'RigUnit_TwoBoneIKSimplePerItem': ['ExecutePin', 'ItemA', 'ItemB', 'EffectorItem', 'Effector:Translation|Rotation|Scale3D', 'PrimaryAxis',
                                        'SecondaryAxis', 'SecondaryAxisWeight', 'PoleVector', 'PoleVectorKind', 'PoleVectorSpace', 'bEnableStretch',
                                        'StretchStartRatio', 'StretchMaximumRatio', 'Weight', 'ItemALength', 'ItemBLength', 'bPropagateToChildren'],
-    'RigUnit_BeginExecution': ['ExecuteContext'],
+    'RigUnit_BeginExecution': ['ExecutePin'],
 }
 
 
@@ -626,7 +658,7 @@ class Builder(unittest.TestCase):
                 self.assertIn(b.split('.')[0], made)
             steps = [n for n in ctrl.nodes if n.startswith('step')]
             self.assertEqual(len(steps), len(plan['steps']))
-            chain = [(a, b) for a, b in ctrl.links if a.endswith('ExecuteContext')]
+            chain = [(a, b) for a, b in ctrl.links if a.endswith('ExecutePin')]
             self.assertEqual(len(chain), len(plan['steps']), 'one execution link into every step, in order')
             order = [b.split('.')[0] for a, b in chain]
             self.assertEqual(order, sorted(steps))
@@ -644,7 +676,7 @@ class Builder(unittest.TestCase):
         dsl = open(os.path.join(U, 'body', 'bpc_suspect_body.dsl'), encoding='utf-8').read()
         ps1 = open(os.path.join(U, 'body', 'run_body.ps1'), encoding='utf-8').read()
         import re
-        used = set(re.findall(r'`self\.([A-Za-z]+)`', dsl)) - {'AskBody', 'ReceiveBeginPlay', 'ReceiveTick'}
+        used = set(re.findall(r'`self\.([A-Za-z]+)`', dsl)) - {'AskBody', 'FollowTheBody', 'ReceiveBeginPlay', 'ReceiveTick'}
         declared = set(re.findall(r"@\('([A-Za-z]+)','", ps1))
         self.assertEqual(used - declared, set(), 'every variable the graph uses is added by run_body.ps1')
         self.assertIn('"/bp/body?game="', dsl)

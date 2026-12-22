@@ -38,7 +38,8 @@
         (`SkeletalMeshComponent.PlayAnimation` :`self` (cast `/Script/Engine.SkeletalMeshComponent` comp3) :`NewAnimToPlay` "/Game/Nocturne/Characters/Talk/AS_Listen.AS_Listen" :`bLooping` true)
         (else
           ; the Body, and each piece of clothing: the clothes carry the name too and play the same idle on their own
-          ; (tailor_characters.py), so all are held at the same pose or the skin shows through the cloth
+          ; (tailor_characters.py), so all are held at the same pose or the skin shows through the cloth. Once the body
+          ; rig is mapped (BPC_SuspectBody) the clothes follow the Body by leader pose and this does nothing: a fallback
           (`SkeletalMeshComponent.SetPosition` :`self` (cast `/Script/Engine.SkeletalMeshComponent` comp3) :`InPos` 0.0 :`bFireNotifies` false)
           (`SkeletalMeshComponent.SetPlayRate` :`self` (cast `/Script/Engine.SkeletalMeshComponent` comp3) :`Rate` 0.0))))))
 
