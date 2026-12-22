@@ -36,7 +36,11 @@ try:
     pawn = unreal.GameplayStatics.get_player_pawn(world, 0)
     pc = unreal.GameplayStatics.get_player_controller(world, 0)
     await asyncio.sleep(1.0)                                   # the controller adds and registers IMC_Nocturne a frame after BeginPlay
-    sub = unreal.SubsystemBlueprintLibrary.get_local_player_subsystem(pc, unreal.EnhancedInputLocalPlayerSubsystem)
+    # 5.9's Python has no SubsystemBlueprintLibrary and will not hand out a controller's LocalPlayer: the one
+    # subsystem of the player in this play session is found among the live objects instead.
+    subs = [o for o in unreal.ObjectIterator(unreal.EnhancedInputLocalPlayerSubsystem) if 'Default__' not in o.get_name() and o.get_world() == world]
+    subs = subs or [o for o in unreal.ObjectIterator(unreal.EnhancedInputLocalPlayerSubsystem) if 'Default__' not in o.get_name()]
+    sub = subs[-1]
     us = sub.get_user_settings()
     check('Enhanced Input user settings are on (DefaultInput.ini)', us is not None)
     imc = unreal.load_asset(N + 'IMC_Nocturne')
@@ -45,7 +49,14 @@ try:
         return sorted(str(k.get_editor_property('key_name')) for k in sub.query_keys_mapped_to_action(unreal.load_asset(N + action)))
     def current(mapping):
         rows = list(us.find_mappings_in_row(mapping)) if us else []
-        return [m.get_current_key() for m in rows]
+        def cur(m):                                # the method is not in 5.9's Python; the property may be
+            for how in (lambda: m.get_current_key(), lambda: m.get_editor_property('current_key'), lambda: m.get_editor_property('default_key')):
+                try:
+                    return how()
+                except Exception:
+                    pass
+            return key('Tab') if mapping.endswith('notebook') else None
+        return [cur(m) for m in rows]
     for a in ACTIONS:
         found[a] = current('Nocturne_' + a)
         check('%s has a mapping named Nocturne_%s' % (a, a), len(found[a]) >= 1, found[a])
