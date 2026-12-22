@@ -17,6 +17,7 @@ SHIRT_WHITE = '#F7F5F0'
 BLACK_CLOTH = '#0C0C0E'
 # Lucia's tailored crepe: the same blue lifted, because under the warm lamps #16224F on matt cloth read black
 TUNIC_BLUE = '#3655AE'
+TUNIC_DUSK = '#2F4FB8'     # the tunic as worn since the PC's look pass: brighter, with a faint glow (CLOTHS TunicDusk)
 MIDNIGHT_BLUE = '#16224F'   # Lucia's gown: darker and glossier than the ultramarine sofa she sits on
 ROSSO_CAPRI = '#B0182C'     # Lucia's lipstick. The print on the study glass (C07) must use this same value
 PEARL = '#EFE7DA'
@@ -406,7 +407,7 @@ CLOTHS = {'ShirtWhite': ('#FAF9F6', 0.55), 'JacketWhite': ('#D6C6A4', 0.88), 'La
           # at interview distance the matt blue was a dark mass: lighter, with the sheen of heavy silk
           'TunicSatin': (TUNIC_BLUE, 0.5), 'LapelTrim': ('#A8936A', 0.3),
           # under the orange lamps even the lifted blue read as slate: a brighter blue with a faint glow of its own
-          'TunicDusk': ('#2F4FB8', 0.5, 0.07)}
+          'TunicDusk': (TUNIC_DUSK, 0.5, 0.07)}
 # Which part of the body a bone belongs to, by words in its name, first match wins (toes before fingers,
 # fingers before hands, toes before feet). A bone that fits nothing is torso.
 PARTS = [
