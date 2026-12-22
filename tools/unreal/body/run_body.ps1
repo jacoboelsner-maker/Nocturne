@@ -27,10 +27,11 @@ $DRV = '/Game/Nocturne/Blueprints/BPC_SuspectBody'
 $vars = @(
   @('Rig','ControlRigComponent Object Reference'),
   @('Suspect','Actor Object Reference'),
+  @('BodyMesh','SkeletalMeshComponent Object Reference'), @('FaceMesh','SkeletalMeshComponent Object Reference'),
   @('Names','String'), @('Curves','String'),
   @('Count','Integer'), @('Frames','Integer'), @('Index','Integer'),
   @('Fps','Float'), @('Started','Float'), @('AskedAt','Float'), @('LifeNow','Float'),
-  @('bAsking','Boolean'), @('bMapped','Boolean'),
+  @('bAsking','Boolean'), @('bMapped','Boolean'), @('bFaceFollows','Boolean'),
   @('BodyRequest','Object Object Reference'))       # holds an HttpRequestProxyObject, as the other requests do
 $ref = @{ refPath = ($DRV + '.' + $DRV.Split('/')[-1]) }
 if(-not $GraphsOnly){
