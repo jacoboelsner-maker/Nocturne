@@ -470,6 +470,8 @@ def give_rig(comp, rig_bp):
 
 
 def hook(name, fig, rig_bp, body):
+    # The attach below does not survive into play (the component comes up unattached at the world's origin): the
+    # real attach is made at play, in the driver's BeginPlay (bpc_suspect_body.dsl). This one only keeps the editor tidy.
     rig = instance_component(fig, unreal.ControlRigComponent, 'BodyRig', attach_to=body)
     try:
         rig.attach_to_component(body, unreal.Name(''), unreal.AttachmentRule.SNAP_TO_TARGET, unreal.AttachmentRule.SNAP_TO_TARGET,
