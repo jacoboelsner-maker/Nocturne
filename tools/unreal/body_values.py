@@ -28,7 +28,7 @@ BODY_ANCHORS = {
     'Lucia': {
         'lap_r': ('place', (27.0, 7.0, 62.0)),
         'lap_l': ('place', (25.0, -6.0, 61.0)),
-        'ear': ('bone', 'head', (5.0, 10.0, -6.0)),             # fingertips at the right pearl. HER TELL: must read in the working shot
+        'ear': ('bone', 'head', (0.0, 17.0, -7.0)),             # fingertips at the right pearl. HER TELL: must read in the working shot
         'thigh': ('place', (20.0, 14.0, 62.0)),                 # the start of the stroke down the gown
         'knee': ('place', (36.0, 13.0, 62.0)),                  # and its end
     },
@@ -43,9 +43,9 @@ BODY_ANCHORS = {
         'talk': ('bone', 'spine_03', (28.0, 15.0, -12.0)),      # where his hand talks
     },
     'Enzo': {
-        'table_l': ('place', (46.0, -30.0, 78.0)),              # left wrist on the baize, the lighter in the fingers (C14)
-        'near': ('place', (40.0, -28.0, 78.0)),                 # the lighter drawn in toward himself. HIS TELL
-        'set': ('place', (48.0, -34.0, 78.0)),                  # where the lighter is set down (E4)
+        'table_l': ('place', (40.0, -22.0, 77.0)),              # left wrist on the baize, the lighter in the fingers (C14)
+        'near': ('place', (34.0, -21.0, 77.0)),                 # the lighter drawn in toward himself. HIS TELL
+        'set': ('place', (42.0, -26.0, 77.0)),                  # where the lighter is set down (E4)
         'mouth_l': ('bone', 'head', (17.0, -5.0, -11.0)),       # the lighter at the cigarette's tip
         'knee_r': ('place', (30.0, 13.0, 65.0)),                # right wrist on his knee, the cigarette up between two fingers
         'mouth_r': ('bone', 'head', (13.0, 5.0, -9.0)),
@@ -128,7 +128,7 @@ RIG = {
 RIG_REST_PLACES = {'Nico': {'R': ('bone', 'pelvis', (4.0, 23.0, -9.0)), 'L': ('bone', 'pelvis', (4.0, -23.0, -9.0))}}
 STAND_DROP = 1.5                 # a standing person's hips sit this much lower than the bind pose, so the knees are soft, never locked
 # The elbow's aim, from the shoulder (upperarm bone), in the suspect's frame (f, out, z): 'out' is away from the body on each side.
-ELBOW_AIM = (-12.0, 30.0, -25.0)
+ELBOW_AIM = (-4.0, 22.0, -40.0)
 KNEE_AIM_STANDING = 60.0         # a standing knee bends toward a point this far in front of the hip
 STEP_LIFT = 6.0                  # the right foot rises this much at the middle of Nico's half step
 # Palm turning up (body.py's roll curves) is a turn of the forearm about its own length. Which sign turns the palm up

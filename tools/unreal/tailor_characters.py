@@ -318,7 +318,7 @@ def yoke(piece, pos, new, keep, edges, m, bones, skin=None):
         if skin:
             got = neck_radius(skin, (nx, ny), d, back + 1.0, back + 4.0)
             if got is not None:
-                r = top_r = min(max(spec['radius'] - 1.5, got + ease + off), spec['radius'] + 3.0)
+                r = top_r = min(max(spec['radius'] - 1.5, got + ease + off), spec['radius'] + spec.get('wide', 3.0))
             # the chest and the shoulder just outside the ring must be under it
             under = skin_top(skin, [nx + d[0] * r, ny + d[1] * r], 1.6, back + 1.0,
                              keep=lambda p, r=r: math.hypot(p[0] - nx, p[1] - ny) >= r - 0.3)

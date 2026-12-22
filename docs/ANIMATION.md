@@ -169,6 +169,15 @@ If the rig route fails outright on the PC, the old one is still the fallback: se
    The three bodies cost one rig evaluation each a frame: check `stat unit` before and after. Run `qa-agent`.
 8. To take it all back: `run_body.ps1 -Undo` (the figures play their idle again, Lucia and Enzo stand where they stood). `place_interviews.py` seats them again if it is run afterwards: give it the old spots by hand to keep them standing.
 
+9. **After every `run_body.ps1`, run `tools/unreal/body/frame_seated.py`** (it plays the level and frames each interview
+   camera on the face as it is in play; `frame_interviews.py` measures the standing build pose and aims a head too high
+   at a seated person). **After `run_body.ps1 -Undo`, run `frame_interviews.py`** (prepend `import math, unreal`): Undo
+   leaves the cameras at 152 cm pitched up 3 degrees. Either way, look at the built game's own interview pictures before
+   calling a build good.
+10. The rig is fastened to the Body at play, in the driver's BeginPlay (`bpc_suspect_body.dsl`). The attach
+   `build_body_rig.py` makes in the editor does not survive into play: without the driver's attach every body is drawn at
+   the world's origin.
+
 ## 7. What the probe decides
 
 | Answer | Then |

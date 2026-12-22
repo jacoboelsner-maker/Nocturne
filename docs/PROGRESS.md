@@ -2,6 +2,14 @@
 
 A dated log of every work session.
 
+## 2026-12-21 (night): gestures, collars, the frame rate while answering, and a mistake with the save folder
+
+- **Gestures by picture.** Lucia's earring place moved to `('bone','head',(0,17,-7))`: her hand now arrives at the right ear (it went to her chin, then her temple). Enzo's table places came in about 6 cm and `ELBOW_AIM` is `(-4, 22, -40)`: his left arm rests bent on the baize, and no elbow sticks out sideways. Nico's and Enzo's own tells did not fall inside the 18 pictures of one answer; still to be seen playing.
+- **Collars.** `tailor_characters.py` reads a new `wide` number on a collar (how far the ring may open past its radius; it was a fixed 3 cm, which let the band stand 3 cm off the neck at the sides). Shirt `wide` 1.4 and height 2.6, tie `wide` 0.5. Both men remade.
+- **Frame rate while an answer is written** (tour, packaged, editor closed, gemma4:12b): 36 30 32 31 29 36 47 52, then 60 for the rest of the interview; walking 105 to 165. The graphics card sits at 98 to 99 percent and 13.8 to 14.6 of 16 GB for those seven seconds. Before the bodies the same tour gave 39 30 29 29 28 39 48: the bodies cost nothing that shows. The dip is the card shared with the local model, not the picture. A first run tonight gave 10 to 13, but the editor was still open (the quit had not gone through); that number is void. Check the editor process is gone before any packaged run.
+- **Mistake: a helper started by hand wrote into the save folder.** I started the helper without sending APPDATA elsewhere, and play in the editor saved two test nights. This app keeps its own private copy of `%APPDATA%` (under `AppData\Local\Packages\Claude_...\LocalCache\Roaming`), so the writes went there; from inside the app Jacob's 10:30 save no longer shows, and whether the real file is unharmed could not be checked from here. The test files are set aside in `backups/appdata-mistake-20261221-1936/`; Sunday's night is in `backups/appdata-20261220-1557/`. Rule: never start the helper by hand without `APPDATA` pointed at `%TEMP%\noct-appdata`.
+- **Checks.** Whole case on the rebuilt game (mock): 131 of 131, The truth. Built-game close-ups show Enzo's hand on the table and both faces above the words.
+
 ## 2026-12-19 — First session (M1)
 - Checked the editor connection. First attempt failed: a second Unreal Editor with no project held MCP port 8000, so the Nocturne editor logged "HttpListener unable to bind to 127.0.0.1:8000". Jacob closed the empty editor and ran `ModelContextProtocol.StartServer`. Re-check passed: `list_toolsets` answers from project "Nocturne" with about 128 toolsets.
 - Wrote `.mcp.json` (unreal-mcp at http://127.0.0.1:8000/mcp) in the repo folder.
