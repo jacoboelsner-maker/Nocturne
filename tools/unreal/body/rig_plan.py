@@ -400,13 +400,30 @@ def _same_axes(P, skel, a, b, c):
         P.notes.append('%s and %s point along different axes (%s, %s): the IK may twist %s' % (
             a, b, tuple(round(x, 2) for x in pa), tuple(round(x, 2) for x in pb), b))
         return
-    # the second axis too: the IK turns the middle bone with the root's, so their rolls must agree at the bind pose
+    # the second axis too: the IK points the SAME local second axis of both bones at the pole, so where the middle
+    # bone is rolled about its length against the root at the bind pose (the PC found MetaHuman's lowerarms are), the
+    # IK twists it by that much. Give it back: a constant turn about its own length, in its own frame, right after the IK.
     sec = P.steps[-1]['secondary'] if P.steps and P.steps[-1]['op'] == 'ik' else None
-    if sec is not None:
-        world = q_rotate(skel[a]['q'], sec)
-        mid = q_rotate(skel[b]['q'], sec)
-        if v_dot(v_unit(world), v_unit(mid)) < math.cos(25 * RAD):
-            P.notes.append('%s is rolled about its length against %s at the bind pose: the IK may twist it' % (b, a))
+    if sec is None:
+        return
+    angle = _roll_between(skel, a, b, c, sec)
+    if abs(angle) > 1.0 * RAD:
+        P.set_q(b, P.qmul(P.bone_q(b, 'local'), P.qaxis(P.vec(pb), P.num(angle))), 'local',
+                '%s given back its own roll after the IK (%d degrees)' % (b, round(angle / RAD)))
+
+
+def _roll_between(skel, a, b, c, sec):
+    """The turn about b's length, in b's frame, that takes b's own second axis (the root's second axis as the bind
+    pose has it in the room, seen from b) onto the local second axis the IK aims at the pole."""
+    pb = local_dir(skel, b, v_sub(skel[c]['t'], skel[b]['t']))
+    own = local_dir(skel, b, q_rotate(skel[a]['q'], sec))
+
+    def flat(v):
+        return v_sub(v, v_mul(pb, v_dot(v, pb)))
+    s_own, s_ik = flat(own), flat(sec)
+    if v_len(s_own) < 1e-6 or v_len(s_ik) < 1e-6:
+        return 0.0
+    return math.atan2(v_dot(v_cross(s_own, s_ik), pb), v_dot(s_own, s_ik))
 
 
 def _bone_dir(skel, bone):
