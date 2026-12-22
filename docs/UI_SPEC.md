@@ -134,7 +134,7 @@ The page never shows which parts of the reasoning counted.
 | 2, why | The name in red, a typewriter page for how, when and why | "Read it back" (needs words, else "Say how, when and why first."), or "Change the name" |
 | 3, say it | The name, the player's own words read back on a page, "Say it in front of everyone. Once said, it cannot be unsaid." | The one red button, "Say it in front of everyone", or "Change the words" back to step 2 |
 | Judging | Both buttons go dead; "The room is very quiet." | The ending card |
-| Refused or no answer | Back on step 2 with "Not yet: <why>" or "No answer. The suspects' AI helper is not running on this PC." Not counted as an attempt | |
+| Refused or no answer | Back on step 2 with "Not yet: <why>" or "No answer came back. Give it a moment, then send it again." Not counted as an attempt | |
 
 Left out of the frames on purpose: the photographs (they need a captured still of each face; the cards are names until then), the character count, and clipping notebook lines to the page (the brain accepts them, the game does not send them).
 
