@@ -1,8 +1,8 @@
 # Frames each suspect's interview close-up on the face of the MetaHuman who now stands there.
 # The words panel of WBP_Interview covers the lower part of the picture, and BP_Suspect's camera was set for the
 # mannequin's height, so a shorter person's mouth sat behind the panel. This keeps each camera on its line to the face,
-# levels it, moves it along its line to the eyes to INTERVIEW_FRAME's distance, and sets the lens so the hands'
-# line is above the panel (D63). Run through unreal-mcp execute_python with the parlor open, after place_characters.py
+# moves it along that line to INTERVIEW_FRAME's distance at the eyes' height, and sets the lens and its downward
+# look so the hands' line is above the panel (D63). Run through unreal-mcp execute_python with the parlor open, after place_characters.py
 # (prepend `import math, unreal`). Idempotent. A suspect with no figure is left alone and reported.
 # With the bodies on the rig, body/frame_seated.py does this from the pose in play instead; this is for after -Undo.
 import math
@@ -10,20 +10,28 @@ import math
 # build pose the editor measures: centimetres to take off, read from pictures of the three close-ups.
 POSE_DROP = {'Nico': 7.0, 'Enzo': 7.0}
 # Kept equal to body/frame_seated.py (a test compares them); the reasons are written there (and D63).
-INTERVIEW_FRAME = {'dist': 205.0, 'eyes_down': 0.15, 'panel_top': 0.58, 'show_below': 46.0, 'head_room': 16.0, 'aspect': 16.0 / 9.0}
+INTERVIEW_FRAME = {'dist': 205.0, 'head_room': 15.0, 'show_below': 44.0, 'hands_ahead': 40.0, 'panel_top': 0.58, 'aspect': 16.0 / 9.0}
 
 
 def interview_lens():
-    """The interview view (D63): the lens (horizontal degrees) and how far below the eyes the camera sits, the
-    camera standing INTERVIEW_FRAME['dist'] cm from the eyes in plan. The same for all three suspects."""
+    """The interview view (D63): the lens (horizontal degrees) and how far the camera looks down (degrees), for a
+    camera at the suspect's own eye height, INTERVIEW_FRAME['dist'] cm from the eyes in plan. The same for all three.
+    The narrowest lens that has head_room cm above the eyes at the top of the picture and the hands' line, show_below
+    cm under the eyes and hands_ahead cm nearer the camera than the face, at the words panel's top."""
     k = INTERVIEW_FRAME
-    dist = k['dist']
-    half_v = k['show_below'] / ((k['panel_top'] - k['eyes_down']) * 2.0 * dist)        # tan of half the vertical view
-    eyes_down = max(k['eyes_down'], k['head_room'] / (2.0 * dist * half_v))
-    if eyes_down > k['eyes_down']:                                                     # the head needs more room: widen to keep the hands
-        half_v = k['show_below'] / ((k['panel_top'] - eyes_down) * 2.0 * dist)
-    fov = 2.0 * math.degrees(math.atan(half_v * k['aspect']))
-    return fov, dist * half_v * (1.0 - 2.0 * eyes_down)
+    up = math.atan(k['head_room'] / k['dist'])
+    down = math.atan(k['show_below'] / (k['dist'] - k['hands_ahead']))
+    lo, hi = 0.05, 1.5
+    for _ in range(60):                                    # half the picture's height, as a tangent
+        half_v = (lo + hi) / 2.0
+        tilt = math.atan(half_v) - up                      # the head's top at the picture's top edge
+        if 0.5 + math.tan(down - tilt) / (2.0 * half_v) > k['panel_top']:
+            lo = half_v
+        else:
+            hi = half_v
+    half_v = hi
+    tilt = math.atan(half_v) - up
+    return 2.0 * math.degrees(math.atan(half_v * k['aspect'])), math.degrees(tilt)
 
 
 def place_camera(eye_x, eye_y, cam_x, cam_y):
@@ -55,14 +63,14 @@ for a in eas.get_all_level_actors():
             continue
         eye, w = figs[name], c.get_world_location()
         dist = math.hypot(eye.x - w.x, eye.y - w.y)
-        fov, drop = interview_lens()
+        fov, tilt = interview_lens()
         nx, ny = place_camera(eye.x, eye.y, w.x, w.y)
         c.set_editor_property('field_of_view', fov)
-        z = eye.z - POSE_DROP.get(name, 0.0) - drop - a.get_actor_location().z
+        z = eye.z - POSE_DROP.get(name, 0.0) - a.get_actor_location().z                      # at the eyes' height
         rr = c.get_editor_property('relative_rotation')
         c.set_world_location(unreal.Vector(nx, ny, a.get_actor_location().z + z), False, True)
-        c.set_editor_property('relative_rotation', unreal.Rotator(roll=0, pitch=0, yaw=rr.yaw))
+        c.set_editor_property('relative_rotation', unreal.Rotator(roll=0, pitch=-tilt, yaw=rr.yaw))
         out[name] = {'eyes_cm': round(eye.z), 'camera_cm': round(z), 'distance_was_cm': round(dist),
-                     'distance_cm': INTERVIEW_FRAME['dist'], 'lens_deg': round(fov, 1)}
+                     'distance_cm': INTERVIEW_FRAME['dist'], 'lens_deg': round(fov, 1), 'looks_down_deg': round(tilt, 1)}
 unreal.get_editor_subsystem(unreal.LevelEditorSubsystem).save_current_level()
 str(out)

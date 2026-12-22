@@ -5,27 +5,36 @@
 # frame_interviews.py). Run in the editor; safe to run again.
 import asyncio
 import math
-# The interview view (D63), kept equal in frame_interviews.py (a test compares them). The words panel's top sits about
-# panel_top down the picture with a two-line answer; show_below cm under the eyes, the hands' line (Enzo's lighter on
-# the baize, C14 and his tell; Nico's rubbed fingertips, his tell), must be above it, with head_room cm above the eyes
-# and the eyes eyes_down from the top. Every camera stands dist cm from the eyes (CAMERA.md's Close distance), so the
-# lens comes out the same for all three (about 50 degrees, 38 mm equivalent) and nobody is framed bigger. Until
-# 2026-12-22 the eyes sat a quarter down at a 42 degree lens from 1.2 to 1.7 m: both tells were behind the panel.
-# A 21:9 screen shows less height (the lens holds its width): 16:9 is the game's aspect (STYLE.md 5).
-INTERVIEW_FRAME = {'dist': 205.0, 'eyes_down': 0.15, 'panel_top': 0.58, 'show_below': 46.0, 'head_room': 16.0, 'aspect': 16.0 / 9.0}
+# The interview view (D63), kept equal in frame_interviews.py (a test compares them). Every camera stands dist cm from
+# the eyes in plan (CAMERA.md's Close distance) at the suspect's own eye height (CAMERA.md 2.1: nobody looked up at),
+# and looks down just enough, through one lens for all three, that head_room cm above the eyes is in the picture and
+# the hands' line (show_below cm under the eyes, hands_ahead cm in front of the face: Enzo's lighter on the baize, C14
+# and his tell; Nico's rubbed fingertips, his tell) is above the words panel, whose top sits about panel_top down the
+# picture with a two-line answer. About 55 degrees (34 mm equivalent), looking down 12. Until 2026-12-22 the eyes sat
+# a quarter down at a 42 degree lens from 1.2 to 1.7 m: both tells were behind the panel. A 21:9 screen shows less
+# height (the lens holds its width): 16:9 is the game's aspect (STYLE.md 5).
+INTERVIEW_FRAME = {'dist': 205.0, 'head_room': 15.0, 'show_below': 44.0, 'hands_ahead': 40.0, 'panel_top': 0.58, 'aspect': 16.0 / 9.0}
 
 
 def interview_lens():
-    """The interview view (D63): the lens (horizontal degrees) and how far below the eyes the camera sits, the
-    camera standing INTERVIEW_FRAME['dist'] cm from the eyes in plan. The same for all three suspects."""
+    """The interview view (D63): the lens (horizontal degrees) and how far the camera looks down (degrees), for a
+    camera at the suspect's own eye height, INTERVIEW_FRAME['dist'] cm from the eyes in plan. The same for all three.
+    The narrowest lens that has head_room cm above the eyes at the top of the picture and the hands' line, show_below
+    cm under the eyes and hands_ahead cm nearer the camera than the face, at the words panel's top."""
     k = INTERVIEW_FRAME
-    dist = k['dist']
-    half_v = k['show_below'] / ((k['panel_top'] - k['eyes_down']) * 2.0 * dist)        # tan of half the vertical view
-    eyes_down = max(k['eyes_down'], k['head_room'] / (2.0 * dist * half_v))
-    if eyes_down > k['eyes_down']:                                                     # the head needs more room: widen to keep the hands
-        half_v = k['show_below'] / ((k['panel_top'] - eyes_down) * 2.0 * dist)
-    fov = 2.0 * math.degrees(math.atan(half_v * k['aspect']))
-    return fov, dist * half_v * (1.0 - 2.0 * eyes_down)
+    up = math.atan(k['head_room'] / k['dist'])
+    down = math.atan(k['show_below'] / (k['dist'] - k['hands_ahead']))
+    lo, hi = 0.05, 1.5
+    for _ in range(60):                                    # half the picture's height, as a tangent
+        half_v = (lo + hi) / 2.0
+        tilt = math.atan(half_v) - up                      # the head's top at the picture's top edge
+        if 0.5 + math.tan(down - tilt) / (2.0 * half_v) > k['panel_top']:
+            lo = half_v
+        else:
+            hi = half_v
+    half_v = hi
+    tilt = math.atan(half_v) - up
+    return 2.0 * math.degrees(math.atan(half_v * k['aspect'])), math.degrees(tilt)
 
 
 def place_camera(eye_x, eye_y, cam_x, cam_y):
@@ -66,13 +75,13 @@ for a in eas.get_all_level_actors():
         eyes, dist, ex, ey = seen[name]
         cam = [c for c in a.get_components_by_class(unreal.CameraComponent) if str(c.get_name()) == 'InterviewCam'][0]
         rot = cam.get_editor_property('relative_rotation')
-        fov, drop = interview_lens()
+        fov, tilt = interview_lens()
         here = cam.get_world_location()
         nx, ny = place_camera(ex, ey, here.x, here.y)
         cam.set_editor_property('field_of_view', fov)
-        cam.set_world_location(unreal.Vector(nx, ny, a.get_actor_location().z + eyes - drop), False, True)
-        cam.set_relative_rotation(unreal.Rotator(roll=0, pitch=0, yaw=rot.yaw), False, True)
-        out[name] = {'eyes_cm': round(eyes), 'camera_cm': round(eyes - drop), 'distance_was_cm': round(dist),
-                     'distance_cm': INTERVIEW_FRAME['dist'], 'lens_deg': round(fov, 1)}
+        cam.set_world_location(unreal.Vector(nx, ny, a.get_actor_location().z + eyes), False, True)    # at the eyes' height
+        cam.set_relative_rotation(unreal.Rotator(roll=0, pitch=-tilt, yaw=rot.yaw), False, True)
+        out[name] = {'eyes_cm': round(eyes), 'camera_cm': round(eyes), 'distance_was_cm': round(dist),
+                     'distance_cm': INTERVIEW_FRAME['dist'], 'lens_deg': round(fov, 1), 'looks_down_deg': round(tilt, 1)}
 les.save_current_level()
 str(out)

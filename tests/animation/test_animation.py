@@ -303,30 +303,46 @@ def test_both_framing_scripts_frame_the_interview_the_same_way():
 
 
 def test_the_interview_lens_stays_a_working_shot_the_same_for_all():
-    # D63: one distance and one lens for all three (no one framed bigger: CAMERA.md 2.1), between 35 and 50 mm equivalent
+    # D63: one distance and one lens for all three (no one framed bigger: CAMERA.md 2.1), 32 to 50 mm equivalent,
+    # looking down no more than 15 degrees from the eyes' own height
     g = _frame_script(os.path.join('body', 'frame_seated.py'))
-    fov, drop = g['interview_lens']()
+    fov, tilt = g['interview_lens']()
     mm = 18.0 / math.tan(math.radians(fov / 2.0))          # 36 mm sensor width
-    assert 35.0 <= mm <= 50.0, mm
+    assert 32.0 <= mm <= 50.0, mm
+    assert 0.0 < tilt <= 15.0, tilt
+
+
+def _picture_height(g, bearing, point):
+    """Where a point (f, r, z from the eyes, in the suspect's frame) lands down the picture, 0 top to 1 bottom, for the
+    interview camera at the eyes' height, dist cm away at `bearing` degrees to the suspect's right of straight ahead."""
+    k = g['INTERVIEW_FRAME']
+    fov, tilt = g['interview_lens']()
+    half_v = math.tan(math.radians(fov / 2.0)) / k['aspect']
+    b, t = math.radians(bearing), math.radians(tilt)
+    cam = (k['dist'] * math.cos(b), k['dist'] * math.sin(b), 0.0)
+    flat = (-math.cos(b), -math.sin(b))                    # the camera faces the eyes in plan, then looks down
+    fwd = (flat[0] * math.cos(t), flat[1] * math.cos(t), -math.sin(t))
+    up = (flat[0] * math.sin(t), flat[1] * math.sin(t), math.cos(t))
+    v = tuple(point[i] - cam[i] for i in range(3))
+    depth = sum(v[i] * fwd[i] for i in range(3))
+    return 0.5 - sum(v[i] * up[i] for i in range(3)) / (depth * 2.0 * half_v)
 
 
 def test_the_tells_are_above_the_words_panel_and_the_head_is_in_the_picture():
     g = _frame_script(os.path.join('body', 'frame_seated.py'))
     k = g['INTERVIEW_FRAME']
-    fov, drop = g['interview_lens']()
-    half_v = math.tan(math.radians(fov / 2.0)) / k['aspect']
-    tall = 2.0 * k['dist'] * half_v                                     # cm of the person the picture is high, at the eyes
-    eyes_down = 0.5 - drop / tall                                       # where the eyes are in the picture, from the camera's drop
-    above_panel = (k['panel_top'] - eyes_down) * tall
-    assert eyes_down * tall >= k['head_room'] - 0.01, 'the top of the head is cut'
-    assert above_panel >= k['show_below'] - 0.01
-    for name, places in SEEN.items():
-        p = PLACES[name]
-        # a seated person's eyes as the cameras know them (nearer what play measures than the proportions are)
-        eye = p['eye'] if p['seated'] else V['nominal_bones'](name, p)['eye'][2]
-        for place in places:
-            below = eye - at(name, place)[2]
-            assert below <= above_panel - 3.0, '%s %s: %.0f cm under the eyes, behind the words panel' % (name, place, below)
+    for bearing in (0.0, 8.3, 13.0):                       # the Close camera's bearing, and BP_Suspect's first camera's
+        assert _picture_height(g, bearing, (0.0, 0.0, k['head_room'])) >= -0.005, 'the top of the head is cut'
+        for name, places in SEEN.items():
+            p = PLACES[name]
+            nb = V['nominal_bones'](name, p)
+            # a seated person's eyes as the cameras know them (nearer what play measures than the proportions are)
+            eye_z = p['eye'] if p['seated'] else nb['eye'][2]
+            for place in places:
+                f, r, z = at(name, place)
+                y = _picture_height(g, bearing, (f - nb['eye'][0], r, z - eye_z))
+                assert y <= k['panel_top'] - 0.01, '%s %s at %.3f down the picture, behind the words panel (%.2f)' % (
+                    name, place, y, k['panel_top'])
 
 
 if __name__ == '__main__':

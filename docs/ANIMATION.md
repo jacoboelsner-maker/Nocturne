@@ -174,9 +174,9 @@ If the rig route fails outright on the PC, the old one is still the fallback: se
    at a seated person). **After `run_body.ps1 -Undo`, run `frame_interviews.py`** (prepend `import math, unreal`): Undo
    leaves the cameras at 152 cm pitched up 3 degrees. Either way, look at the built game's own interview pictures before
    calling a build good. Since 2026-12-22 (D63) both scripts also place each camera 2.05 m from the eyes along its own
-   line and set one lens for all three (`INTERVIEW_FRAME`, about 50 degrees): 46 cm under the eyes, the hands' line, is
-   above the words panel, so Enzo's lighter on the baize and Nico's rubbed fingertips show. The report gives
-   `distance_was_cm` and `lens_deg`. Check in the built game: each tell in the interview view above the panel (with a
+   line, at the eyes' height, with one lens for all three (`INTERVIEW_FRAME`, about 55 degrees, looking down about 12):
+   the hands' line is above the words panel, so Enzo's lighter on the baize and Nico's rubbed fingertips show. The report gives
+   `distance_was_cm`, `lens_deg` and `looks_down_deg`. Photograph Enzo with a two-line answer first: his lighter has the least room. If the panel's top sits higher than 58% down with two lines, set `panel_top` to what it is. Check in the built game: each tell in the interview view above the panel (with a
    two-line answer), every head whole, nothing between camera and face, and the face still reading at that size.
 10. The rig is fastened to the Body at play, in the driver's BeginPlay (`bpc_suspect_body.dsl`). The attach
    `build_body_rig.py` makes in the editor does not survive into play: without the driver's attach every body is drawn at
