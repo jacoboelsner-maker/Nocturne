@@ -742,6 +742,9 @@ class Handler(BaseHTTPRequestHandler):
                     if body.get("clock"):           # tests and pictures only: the night moved to an hour, "03:00"
                         engine.state.clock = clock.minutes_at(str(body["clock"]))
                         clock.caught_up(engine.state)
+                if body.get("gesture") and body.get("suspect") in case.SUSPECTS:
+                    # tests and pictures only: a suspect's body plays one written gesture now (their tell, say)
+                    body_door.of(engine).feed(body["suspect"], {"type": "beat", "gesture": str(body["gesture"])})
                 return self._json({"ok": True})
             if self.path != "/turn":
                 return self._json({"error": "not found"}, 404)

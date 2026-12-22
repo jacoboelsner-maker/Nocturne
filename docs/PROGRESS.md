@@ -2,6 +2,14 @@
 
 A dated log of every work session.
 
+## 2026-12-21 (late night): the save folder guarded, tells triggered, candle and jackets, a lighter close-up
+
+- **The player's folder is guarded.** `server.py` `keep_out_of_the_players_folder`: a helper run from the source tree (no RELEASED mark) keeps settings and the saved night in `%TEMP%\nocturne-dev-settings` unless `--players-folder` is passed; it steps aside for `--test`, `--settings`, `NOCTURNE_SETTINGS_DIR` and a redirected APPDATA. `tests/test_players_folder.py` (6 checks).
+- **A gesture can be played on demand** (tests and pictures only): `POST /give {game, suspect, gesture}` on a `--test` helper. All three tells play. Nico's fingertips come up in front of his hip for about two seconds; Enzo's hand draws in along the table. Both sit below the top of the words panel in the interview view (the panel begins about 21 cm below the eyes), so only Lucia's earring is in clear view. For the bodies thread to decide.
+- **Enzo's candle** 5.6 cd at 1900 K is now 4.4 cd at 2250 K (level, `dress_parlor.py`, `atmosphere.json`): his shirt reads white, the jacket warm white instead of yellow. **Jackets** `off` 2.6 to 1.9: the shoulders slope instead of ballooning.
+- **The close-up is drawn at half resolution** (was three quarters; `bp_suspect.dsl`). Tour, packaged, editor closed, gemma4:12b, while an answer is written: 50 46 46 46 46 57 (was 36 30 32 31 29 36 47 52). The built-game close-ups still read sharp. Kept.
+- **Checks.** Whole case on the rebuilt game (mock): 131 of 131, The truth. The editor process is now checked gone before every packaged run.
+
 ## 2026-12-21 (night): gestures, collars, the frame rate while answering, and a mistake with the save folder
 
 - **Gestures by picture.** Lucia's earring place moved to `('bone','head',(0,17,-7))`: her hand now arrives at the right ear (it went to her chin, then her temple). Enzo's table places came in about 6 cm and `ELBOW_AIM` is `(-4, 22, -40)`: his left arm rests bent on the baize, and no elbow sticks out sideways. Nico's and Enzo's own tells did not fall inside the 18 pictures of one answer; still to be seen playing.

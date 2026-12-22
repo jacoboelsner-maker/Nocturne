@@ -12,9 +12,9 @@
     ; A close-up of someone standing still does not need more than 60 pictures a second, and the suspects' AI on this
     ; PC shares the graphics card: what the game leaves free, the answer gets. EndInterview puts the player's own limit back.
     (`KismetSystemLibrary.ExecuteConsoleCommand` "t.MaxFPS 60")
-    ; While an answer is written the model takes most of the card: the close-up is drawn from three quarters of the
+    ; While an answer is written the model takes most of the card: the close-up is drawn from half the
     ; points and sharpened up by the engine, which leaves the model room. EndInterview goes back to full.
-    (`KismetSystemLibrary.ExecuteConsoleCommand` "r.ScreenPercentage 75")
+    (`KismetSystemLibrary.ExecuteConsoleCommand` "r.ScreenPercentage 50")
     (`PlayerController.SetViewTargetWithBlend` PC self 0.4 "VTBlend_Cubic" 2.0 false)
     (`Actor.DisableInput` (`Controller.K2_GetPawn` PC) PC)
     (`Actor.SetActorHiddenInGame` (`Controller.K2_GetPawn` PC) true)   ; the detective's own body must not stand in the close-up

@@ -374,7 +374,7 @@ MEN_OUTFIT = [
     {'name': 'Tie', 'kind': 'top', 'cloth': 'Black', 'off': 1.3, 'hem': -4.0, 'sleeve': None, 'strip': {'half': 2.4, 'low': 5.0},
      'collar': {'radius': 6.9, 'height': 0.0, 'drop': 4.0, 'swell': 1.9, 'wide': 0.5}},
     {'name': 'Trousers', 'kind': 'legs', 'cloth': 'Black', 'off': 1.2, 'rise': 9.0, 'ankle': -3.0, 'flare': 1.2},
-    {'name': 'Jacket', 'kind': 'top', 'cloth': 'JacketWhite', 'off': 2.6, 'hem': -7.0, 'sleeve': 0.92, 'flare': 0.5, 'drop': 0.12, 'smooth': 12,
+    {'name': 'Jacket', 'kind': 'top', 'cloth': 'JacketWhite', 'off': 1.9, 'hem': -7.0, 'sleeve': 0.92, 'flare': 0.5, 'drop': 0.12, 'smooth': 12,
      'board': {'below': 14.0, 'strip': 3.0, 'slope': 0.9, 'from': 4.0},   # the front falls flat from the chest line (a canvas front)
      'paint': {'width': 6.5, 'colour': '#9C8558', 'rough': 0.28, 'below_shoulder': 1.0},
      'open': JACKET_V, 'collar': {'radius': 7.4, 'height': 0.0, 'drop': 4.0, 'swell': 0.6}},

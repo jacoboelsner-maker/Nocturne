@@ -551,7 +551,7 @@ for _name, _x, _y, _z, _radius, _src in (('Lamp_NE', 555, -345, 140, 900, 8), ('
     _cd, _pitch, _yaw = LAMP_KEYS[_name]
     lamp(_name, _x, _y, _z, _cd, _radius, 2700, _src, True, aim=(_pitch, _yaw), cone=LAMP_KEY_CONE)
     lamp(_name + '_Glow', _x, _y, _z, LAMP_GLOW_CD, 300, 2700, _src, False)
-lamp('Candle_CardTable', -280, -80, 97, 8, 350, 1900, 1, True)
+lamp('Candle_CardTable', -280, -80, 97, 8, 350, 2250, 1, True)
 # the banker's lamp has a metal shade: its light goes down onto the desk and leans away from the wall 30 cm behind it
 lamp('Lamp_Desk', 170, -370, 104, DESK_LAMP_CD, 450, 2700, 3, False, aim=DESK_LAMP_AIM, cone=DESK_LAMP_CONE)
 # the sconce: its key leaves the wall for the drinks trolley and Enzo's shoulder; its glow sits just in front of the shade

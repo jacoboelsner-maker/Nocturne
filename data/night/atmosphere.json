@@ -71,7 +71,7 @@
   ],
   "lights": {
    "about": "cd is the candle light's strength in the level at 23:10, in candelas, after the scripts' own lamp scale (dress_parlor.py, build_grounds.py). shadows: whether it casts them (the perf budget counts these).",
-   "Candle_CardTable": {"cd": 5.6, "shadows": true, "room": "parlor"},
+   "Candle_CardTable": {"cd": 4.4, "shadows": true, "room": "parlor"},
    "Candles_Mantel_N": {"cd": 4.2, "shadows": false, "room": "parlor"},
    "Candles_Mantel_S": {"cd": 4.2, "shadows": false, "room": "parlor"},
    "Candle_Dinner_0": {"cd": 3.5, "shadows": true, "room": "terrace"},
