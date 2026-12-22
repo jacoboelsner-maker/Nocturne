@@ -33,7 +33,7 @@
   (params (DeltaSeconds))
   ; nothing to move (no BodyRig, or the figure is not on a suspect): stay quiet rather than log every frame
   (if (and (`self.bMapped`) (`KismetSystemLibrary.IsValid` (`self.Suspect`)))
-    (bind now (`GameplayStatics.GetRealTimeSeconds` self))
+    (bind now (`GameplayStatics.GetRealTimeSeconds`))
     (`ControlRigComponent.SetControlFloat` (`self.Rig`) "Time" now)
     (bind age (- now (`self.Started`)))
     (if (> (`self.Frames`) 0)
@@ -58,13 +58,13 @@
   (bind sus (cast `/Game/Nocturne/Blueprints/BP_Suspect` (`self.Suspect`)))
   (bind gm (cast `/Game/Nocturne/Blueprints/BP_NocturneGameMode` (`GameplayStatics.GetGameMode`)))
   (set `self.bAsking` true)
-  (set `self.AskedAt` (`GameplayStatics.GetRealTimeSeconds` self))
+  (set `self.AskedAt` (`GameplayStatics.GetRealTimeSeconds`))
   (bind breq (`HttpRequestProxyObject.CreateHttpRequestProxyObject`
     (`KismetStringLibrary.Concat_StrStr`
       (`KismetStringLibrary.Concat_StrStr`
         (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Concat_StrStr` (`/Game/Nocturne/Blueprints/BP_NocturneGameMode.BrainUrl` gm) "/bp/body?game=") (`/Game/Nocturne/Blueprints/BP_NocturneGameMode.GameId` gm))
         (`KismetStringLibrary.Concat_StrStr` "&ms=2000&suspect=" (`/Game/Nocturne/Blueprints/BP_Suspect.SuspectId` sus)))
-      (`KismetStringLibrary.Concat_StrStr` "&attend=" (`KismetStringLibrary.SelectString` "1" "0" (`/Game/Nocturne/Blueprints/BP_Suspect.bInInterview` sus))))
+      (`KismetStringLibrary.Concat_StrStr` "&attend=" (`KismetMathLibrary.SelectString` "1" "0" (`/Game/Nocturne/Blueprints/BP_Suspect.bInInterview` sus))))
     "GET" (make `HttpHeader`) ""))
   (set `self.BodyRequest` breq)
   (add `HttpRequestProxyObject.OnRequestComplete` breq (delegate `OnBody`)))
@@ -82,4 +82,4 @@
         (set `self.Names` (`KismetArrayLibrary.Array_Get` bf 3))
         (set `self.Curves` (`KismetArrayLibrary.Array_Get` bf 4))
         (set `self.Frames` (/ (`KismetStringLibrary.Len` (`self.Curves`)) (* 2 bcount)))
-        (set `self.Started` (`GameplayStatics.GetRealTimeSeconds` self))))))
+        (set `self.Started` (`GameplayStatics.GetRealTimeSeconds`))))))

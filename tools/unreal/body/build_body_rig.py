@@ -158,7 +158,7 @@ def build_graph(g, plan):
             g.link(src[0], src[1], node, pin_name)
 
     begin = find_begin(g)
-    prev = (begin, 'ExecuteContext')
+    prev = (begin, 'ExecutePin')
     for i, st in enumerate(plan['steps']):
         n = g.node(st['op'], 'step%03d_%s' % (i, st['op']), 300 * i, -600)
         if st['op'] in ('set_t', 'set_q'):
@@ -183,8 +183,8 @@ def build_graph(g, plan):
             g.default(n, 'ItemBLength', '%.4f' % st['len_b'])
             feed(n, 'Effector.Translation', st['target'])
             feed(n, 'PoleVector', st['pole'])
-        g.link(prev[0], prev[1], n, 'ExecuteContext')
-        prev = (n, 'ExecuteContext')
+        g.link(prev[0], prev[1], n, 'ExecutePin')
+        prev = (n, 'ExecutePin')
 
 
 def find_begin(g):
