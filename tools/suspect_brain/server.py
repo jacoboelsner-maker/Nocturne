@@ -821,6 +821,44 @@ def use_test_settings(test: bool, folder: str = "") -> str:
     return chosen
 
 
+def keep_out_of_the_players_folder(released: bool, allowed: bool = False) -> str:
+    """A helper run from the source tree (no RELEASED mark beside it) is somebody working on the game, not
+    somebody playing it: play in the editor against a helper started by hand once wrote two test nights
+    into the player's own save folder (2026-12-21). Such a helper keeps its settings and its saved night
+    in a folder of its own unless `--players-folder` says otherwise. It steps aside when a folder is
+    already named (NOCTURNE_SETTINGS_DIR, --settings, --test) or when APPDATA has been pointed elsewhere
+    (the packaged test runs do that). Returns the folder now in use, or "" when nothing was changed."""
+    import os
+    import shutil
+    import sys
+    import tempfile
+    from . import keystore
+    if released or allowed or os.environ.get(keystore.SETTINGS_DIR_ENV, "").strip():
+        return ""
+    own = keystore.settings_dir()
+    if sys.platform == "win32":
+        players = Path.home() / "AppData" / "Roaming" / "Nocturne"
+    else:
+        players = Path.home() / ".config" / "nocturne"
+    try:
+        same = own.resolve() == players.resolve()
+    except OSError:
+        same = True
+    if not same:
+        return ""
+    made = Path(tempfile.gettempdir()) / "nocturne-dev-settings"
+    made.mkdir(parents=True, exist_ok=True)
+    try:
+        if not (made / "ai_settings.json").exists():
+            shutil.copyfile(own / "ai_settings.json", made / "ai_settings.json")
+    except OSError:
+        pass                                # none chosen yet
+    os.environ[keystore.SETTINGS_DIR_ENV] = str(made)
+    print(f"This helper runs from the source tree: settings and the saved night are kept in {made}, "
+          "not the player's own folder (--players-folder to use theirs)", flush=True)
+    return str(made)
+
+
 def main():
     global PROVIDER, STUBS, PROVIDER_NAME, TEST_ROUTES
     ap = argparse.ArgumentParser(description="Nocturne suspect brain server (this PC only).")
@@ -833,6 +871,8 @@ def main():
     ap.add_argument("--no-save", action="store_true", help="keep nothing on disk")
     ap.add_argument("--settings", default="", help="keep settings, hints and achievements in this folder instead of the player's own "
                                                    "(with --test and no folder named, a temporary one is made)")
+    ap.add_argument("--players-folder", action="store_true",
+                    help="from the source tree, keep settings and the night in the player's own folder (the default there is a folder of its own)")
     ap.add_argument("--frame-log", action="store_true", help="record how smoothly the game draws (frames.py); also NOCTURNE_FRAME_LOG=1")
     args = ap.parse_args()
     if RELEASED and (args.test or args.stub):
@@ -840,6 +880,7 @@ def main():
         args.test, args.stub = False, ""
     TEST_ROUTES = args.test
     use_test_settings(args.test, args.settings)
+    keep_out_of_the_players_folder(RELEASED, args.players_folder)
     STUBS = [i.strip() for i in args.stub.split(",") if i.strip()]
     PROVIDER_NAME = args.provider
     if STUBS:
