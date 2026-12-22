@@ -1035,7 +1035,7 @@ def trim_body(name, mesh, pos, part, m, trim):
 
 def cloth(key):
     # One plain material per cloth: a colour and a roughness, seen from both sides (a shell has an inside).
-    colour, rough = CLOTHS[key]
+    colour, rough = CLOTHS[key][:2]
     path = '%s/Materials/M_Cloth_%s' % (CLOTHES_PATH, key)
     if eal.does_asset_exist(path):
         return unreal.load_asset(path)
@@ -1049,6 +1049,13 @@ def cloth(key):
     r = mel.create_material_expression(mat, unreal.MaterialExpressionConstant, -300, 200)
     r.set_editor_property('r', rough)
     mel.connect_material_property(r, '', unreal.MaterialProperty.MP_ROUGHNESS)
+    if len(CLOTHS[key]) > 2:
+        # A third number is a faint glow of the cloth's own colour: the lamps are orange and have almost no
+        # blue in them, so a blue cloth lit only by them is black whatever its colour is.
+        g = mel.create_material_expression(mat, unreal.MaterialExpressionConstant3Vector, -300, 400)
+        k = CLOTHS[key][2]
+        g.set_editor_property('constant', unreal.LinearColor(lin(int(h[0:2], 16) / 255.0) * k, lin(int(h[2:4], 16) / 255.0) * k, lin(int(h[4:6], 16) / 255.0) * k, 1.0))
+        mel.connect_material_property(g, '', unreal.MaterialProperty.MP_EMISSIVE_COLOR)
     for prop, val in (('two_sided', True), ('used_with_skeletal_mesh', True)):
         call('cloth %s %s' % (key, prop), lambda: mat.set_editor_property(prop, val))
     mel.recompile_material(mat)
@@ -1061,7 +1068,7 @@ def painted(name, key, line):
     # and widening to the shoulder, drawn by where each point of the jacket was cut (its place before the
     # body moves it), so its edge is a clean line whatever the mesh is. Three times a lapel made of cloth
     # read as ragged braces. One material per person and per set of numbers; None if the engine refuses.
-    colour, rough = CLOTHS[key]
+    colour, rough = CLOTHS[key][:2]
     tag = '%s_%s_L%04d' % (key, name, zlib.crc32(json.dumps(line, sort_keys=True).encode('utf-8')) % 10000)
     path = '%s/Materials/M_Cloth_%s' % (CLOTHES_PATH, tag)
     if eal.does_asset_exist(path):

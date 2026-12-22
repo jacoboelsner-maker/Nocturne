@@ -387,8 +387,8 @@ OUTFIT = {
     'Nico': MEN_OUTFIT,
     'Enzo': MEN_OUTFIT,
     'Lucia': [
-        {'name': 'Trousers', 'kind': 'legs', 'cloth': 'TunicSatin', 'off': 1.2, 'rise': 8.0, 'ankle': -4.0, 'flare': 6.0},
-        {'name': 'Tunic', 'kind': 'top', 'cloth': 'TunicSatin', 'off': 1.7, 'hem': -22.0, 'sleeve': 0.42, 'flare': 2.5, 'drop': 0.45, 'smooth': 10,
+        {'name': 'Trousers', 'kind': 'legs', 'cloth': 'TunicDusk', 'off': 1.2, 'rise': 8.0, 'ankle': -4.0, 'flare': 6.0},
+        {'name': 'Tunic', 'kind': 'top', 'cloth': 'TunicDusk', 'off': 1.7, 'hem': -22.0, 'sleeve': 0.42, 'flare': 2.5, 'drop': 0.45, 'smooth': 10,
          'collar': {'radius': 8.5, 'height': 0.0, 'drop': 5.0}},
         {'name': 'Slippers', 'kind': 'feet', 'cloth': 'MidnightSatin', 'off': 0.5, 'top': 0.0, 'toe': 0.4},
     ],
@@ -404,7 +404,9 @@ CLOTHS = {'ShirtWhite': ('#FAF9F6', 0.55), 'JacketWhite': ('#D6C6A4', 0.88), 'La
           # a new name again, so a new material is made (an existing cloth material is never changed)
           'TunicBlue': ('#2B4396', 0.9),
           # at interview distance the matt blue was a dark mass: lighter, with the sheen of heavy silk
-          'TunicSatin': (TUNIC_BLUE, 0.5), 'LapelTrim': ('#A8936A', 0.3)}
+          'TunicSatin': (TUNIC_BLUE, 0.5), 'LapelTrim': ('#A8936A', 0.3),
+          # under the orange lamps even the lifted blue read as slate: a brighter blue with a faint glow of its own
+          'TunicDusk': ('#2F4FB8', 0.5, 0.07)}
 # Which part of the body a bone belongs to, by words in its name, first match wins (toes before fingers,
 # fingers before hands, toes before feet). A bone that fits nothing is torso.
 PARTS = [
