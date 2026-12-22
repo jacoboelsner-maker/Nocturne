@@ -28,6 +28,9 @@
   (set `self.Frames` 0)
   (for part (`Actor.K2_GetComponentsByClass` owner "/Script/Engine.SkeletalMeshComponent")
     (if (and (`KismetSystemLibrary.IsValid` (`self.Rig`)) (and (not (`self.bMapped`)) (`KismetStringLibrary.EqualEqual_StrStr` (`KismetSystemLibrary.GetObjectName` part) "Body")))
+      ; In play the BodyRig comes up unattached at the world's origin and its bones are mapped in world space,
+      ; so all three bodies were drawn in the middle of the parlor. Fastened to the Body, its space is the Body's.
+      (`SceneComponent.K2_AttachToComponent` (`self.Rig`) part "" "SnapToTarget" "SnapToTarget" "SnapToTarget" false)
       (`ControlRigComponent.AddMappedCompleteSkeletalMesh` (`self.Rig`) (cast `SkeletalMeshComponent` part) "Output")
       (set `self.BodyMesh` (cast `SkeletalMeshComponent` part))
       (set `self.bMapped` true)))

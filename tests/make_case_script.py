@@ -14,7 +14,7 @@ from tests import playthrough as p
 from tools.suspect_brain.providers import make
 
 TABS = ("picture", "ai", "sound", "speaking", "text", "controls")
-STAND = ("350", "-100", "170")          # where the detective is left before the save, to see Continue put them back
+STAND = ("0", "200", "170")             # where the detective is left before the save, to see Continue put them back (350, -100 is where Lucia now sits)
 
 
 def row(verb, a="", b="", c="", expect=(), until="", patience=""):
