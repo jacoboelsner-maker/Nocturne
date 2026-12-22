@@ -1432,9 +1432,9 @@ def test_lucia_wears_evening_pyjamas_wide_at_the_hem_and_the_legs_do_not_meet():
     assert 60 < min(p[2] for p in kept(tunic, toy, 'thigh')) < 75
     assert [p for p in kept(tunic, toy, 'spine') if abs(p[0]) < 3.5 and p[1] > 0 and p[2] > 128]
     worn = set(c[0] for c in (V['CLOTHS'][p['cloth']] for p in V['OUTFIT']['Lucia']))
-    assert worn == {V['MIDNIGHT_BLUE'], V['TUNIC_BLUE']}, 'one blue, lifted on the matt cloth (it read black under the lamps)'
+    assert worn == {V['MIDNIGHT_BLUE'], V['TUNIC_DUSK']}, 'one blue, lifted on the matt cloth (it read black under the lamps)'
     rgb = lambda h: [int(h[i:i + 2], 16) for i in (1, 3, 5)]
-    assert all(rgb(c)[2] > 1.8 * rgb(c)[0] and rgb(c)[2] > rgb(c)[1] for c in worn) and sum(rgb(V['TUNIC_BLUE'])) > 1.5 * sum(rgb(V['MIDNIGHT_BLUE']))
+    assert all(rgb(c)[2] > 1.8 * rgb(c)[0] and rgb(c)[2] > rgb(c)[1] for c in worn) and sum(rgb(V['TUNIC_DUSK'])) > 1.5 * sum(rgb(V['MIDNIGHT_BLUE']))
     assert not [c for c in colours(V['CLOTHS']) if is_red(c)]
 
 
