@@ -471,7 +471,10 @@ def lapel_line(piece, new, keep, part, m):
     if len(inner) < 4:
         return None
     slope = sum(lat * h for lat, h in inner.values()) / sum(h * h for lat, h in inner.values())
+    under = opening.get('under', 1.0)
+    slope = slope / under                 # the V as it is to be seen; the cloth was cut `under` times as wide
     return {'button': round(zb, 2), 'top': round(zt, 2), 'slope': round(slope, 4), 'width': spec['width'],
+            **({'edge': opening.get('edge', 0.6)} if under < 1.0 else {}),
             'left': [round(left[0], 4), round(left[1], 4), 0.0], 'fwd': [round(fwd[0], 4), round(fwd[1], 4), 0.0],
             'mid_left': round(mid[0] * left[0] + mid[1] * left[1], 3), 'mid_fwd': round(mid[0] * fwd[0] + mid[1] * fwd[1], 3),
             'colour': spec['colour'], 'rough': spec['rough']}
@@ -529,7 +532,9 @@ def cut_top(piece, pos, nrm, part, m):
         if opening and z > m['hip'] + opening['button'] - (HEM_TRIM if band else 0.0):
             # The jacket stands open in a V from the button to the collar: the shirt and tie show in it.
             up = ramp((z - (m['hip'] + opening['button'])) / ((top - m['hip'] - opening['button']) or 1.0))
-            wide = math.radians(opening['angle']) * up
+            # `under`: the cloth is cut narrower than the V, and the jacket's material cuts the V itself as a
+            # straight line (painted()). A V cut in the mesh can only be as clean as the body's triangles.
+            wide = math.radians(opening['angle']) * up * (1.0 if band else opening.get('under', 1.0))
             # The body has a line of points down its middle, and triangles that cross it. Where the V is
             # narrower than the trim every point near the middle was kept and drawn to an edge, and those
             # triangles closed the front: the jacket read as a smock. The middle line always goes.
@@ -1030,7 +1035,7 @@ def trim_body(name, mesh, pos, part, m, trim):
 
 def cloth(key):
     # One plain material per cloth: a colour and a roughness, seen from both sides (a shell has an inside).
-    colour, rough = CLOTHS[key]
+    colour, rough = CLOTHS[key][:2]
     path = '%s/Materials/M_Cloth_%s' % (CLOTHES_PATH, key)
     if eal.does_asset_exist(path):
         return unreal.load_asset(path)
@@ -1044,6 +1049,13 @@ def cloth(key):
     r = mel.create_material_expression(mat, unreal.MaterialExpressionConstant, -300, 200)
     r.set_editor_property('r', rough)
     mel.connect_material_property(r, '', unreal.MaterialProperty.MP_ROUGHNESS)
+    if len(CLOTHS[key]) > 2:
+        # A third number is a faint glow of the cloth's own colour: the lamps are orange and have almost no
+        # blue in them, so a blue cloth lit only by them is black whatever its colour is.
+        g = mel.create_material_expression(mat, unreal.MaterialExpressionConstant3Vector, -300, 400)
+        k = CLOTHS[key][2]
+        g.set_editor_property('constant', unreal.LinearColor(lin(int(h[0:2], 16) / 255.0) * k, lin(int(h[2:4], 16) / 255.0) * k, lin(int(h[4:6], 16) / 255.0) * k, 1.0))
+        mel.connect_material_property(g, '', unreal.MaterialProperty.MP_EMISSIVE_COLOR)
     for prop, val in (('two_sided', True), ('used_with_skeletal_mesh', True)):
         call('cloth %s %s' % (key, prop), lambda: mat.set_editor_property(prop, val))
     mel.recompile_material(mat)
@@ -1056,7 +1068,7 @@ def painted(name, key, line):
     # and widening to the shoulder, drawn by where each point of the jacket was cut (its place before the
     # body moves it), so its edge is a clean line whatever the mesh is. Three times a lapel made of cloth
     # read as ragged braces. One material per person and per set of numbers; None if the engine refuses.
-    colour, rough = CLOTHS[key]
+    colour, rough = CLOTHS[key][:2]
     tag = '%s_%s_L%04d' % (key, name, zlib.crc32(json.dumps(line, sort_keys=True).encode('utf-8')) % 10000)
     path = '%s/Materials/M_Cloth_%s' % (CLOTHES_PATH, tag)
     if eal.does_asset_exist(path):
@@ -1096,6 +1108,8 @@ def painted(name, key, line):
     span = max(1.0, line['top'] - line['button'])
     # the band's outer edge: the V's own edge plus a width that grows from nothing at the button
     outer = two('Multiply', up, const_b=line['slope'] + line['width'] / span)
+    if line.get('edge') is not None:
+        outer = two('Add', outer, const_b=line['edge'])
     mask = one('Saturate', two('Multiply', two('Subtract', outer, side), const_b=4.0))
     for gate in (one('Saturate', two('Multiply', up, const_b=2.0)),
                  one('Saturate', two('Multiply', two('Subtract', node('Constant', r=span), up), const_b=2.0)),
@@ -1107,6 +1121,15 @@ def painted(name, key, line):
         wire(mask, mix, 'Alpha')
         if not mel.connect_material_property(mix, '', prop):
             raise Exception('could not join the mix to the material')
+    if line.get('edge') is not None:
+        # the V itself: nothing of the jacket is drawn inside a straight line from the button to the shoulder
+        inside = two('Subtract', two('Add', two('Multiply', two('Min', up, const_b=span), const_b=line['slope']), const_b=line['edge']), side)
+        gone = one('Saturate', two('Multiply', inside, const_b=60.0))
+        for gate in (one('Saturate', two('Multiply', up, const_b=60.0)), one('Saturate', two('Multiply', ahead, const_b=60.0))):
+            gone = two('Multiply', gone, gate)
+        call('cloth %s masked' % tag, lambda: mat.set_editor_property('blend_mode', unreal.BlendMode.BLEND_MASKED))
+        if not mel.connect_material_property(one('OneMinus', gone), '', unreal.MaterialProperty.MP_OPACITY_MASK):
+            raise Exception('could not join the V to the material')
     for prop, val in (('two_sided', True), ('used_with_skeletal_mesh', True)):
         call('cloth %s %s' % (tag, prop), lambda: mat.set_editor_property(prop, val))
     mel.recompile_material(mat)

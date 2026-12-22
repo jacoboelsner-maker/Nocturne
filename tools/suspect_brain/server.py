@@ -601,7 +601,21 @@ class Handler(BaseHTTPRequestHandler):
                         return self._text("none" if url.path == "/bp/observe" else bridge.line("link", 0, SIX))
                     if url.path == "/bp/silence" and too_early_for_silence(engine):
                         return self._text(bridge.line("refused", NOT_SIX))
-                    return self._text(self._bp_change(url, q, text, engine))
+                    # A verdict the game never received (it hung up while the judge was slow) is not lost: the
+                    # accusation was counted, so the next accusation request is answered with that verdict
+                    # instead of being judged again or refused as "the case is closed".
+                    accusing = url.path in ("/bp/accuse", "/bp/accuse/say")
+                    answer = getattr(engine, "unsent_verdict", None) if accusing else None
+                    if answer is None:
+                        answer = self._bp_change(url, q, text, engine)
+                    try:
+                        self._text(answer)
+                        if accusing:
+                            engine.unsent_verdict = None
+                    except OSError:
+                        if accusing and answer.startswith("verdict"):
+                            engine.unsent_verdict = answer
+                    return None
             return self._text("not found", 404)
         except (ValueError, KeyError, TypeError) as e:
             return self._text("bad request: the question could not be read by the suspects' helper", 400)

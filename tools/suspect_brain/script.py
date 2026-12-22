@@ -76,6 +76,12 @@ class CaseScript:
                 patience = int(step[6]) if step[6].isdigit() else 20
                 if not ok and self.waited < patience:
                     self.waited += 1
+                    # A live model may not say a line it was only cued to volunteer; the engine says the written
+                    # line once the cue has gone unsaid three times (engine.VOLUNTEER_AFTER). So a question whose
+                    # note has not come is put again, as a player would put it, at each quarter of its patience.
+                    if step[0] == "ask" and patience >= 40 and self.waited % (patience // 4) == 0 and self.waited < patience:
+                        self._write("AGAIN", self.at, step, saw, notebook)
+                        return bridge.line("script", step[0], step[1], step[2], step[3])
                     return bridge.line("script", "wait", "", "", "")
                 self._write("OK" if ok else "FAIL", self.at, step, saw, notebook)
                 self.pending, self.waited = None, 0

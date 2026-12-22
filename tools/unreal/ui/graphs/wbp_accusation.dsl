@@ -102,7 +102,7 @@
       (if bSuccessful
         (`TextBlock.SetText` (`self.WhyNote`) (`KismetTextLibrary.Conv_StringToText` (`KismetStringLibrary.Concat_StrStr` "Not yet:  " (`KismetArrayLibrary.Array_Get` vf 1))))
         (else
-          (`TextBlock.SetText` (`self.WhyNote`) "No answer. The suspects' AI helper is not running on this PC.")))
+          (`TextBlock.SetText` (`self.WhyNote`) "No answer came back. Give it a moment, then send it again.")))
       (`self.ShowStep` 2))))
 
 ; ---------------------------------------------------------------------------------------------------------------

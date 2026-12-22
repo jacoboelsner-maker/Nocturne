@@ -17,6 +17,7 @@ SHIRT_WHITE = '#F7F5F0'
 BLACK_CLOTH = '#0C0C0E'
 # Lucia's tailored crepe: the same blue lifted, because under the warm lamps #16224F on matt cloth read black
 TUNIC_BLUE = '#3655AE'
+TUNIC_DUSK = '#2F4FB8'     # the tunic as worn since the PC's look pass: brighter, with a faint glow (CLOTHS TunicDusk)
 MIDNIGHT_BLUE = '#16224F'   # Lucia's gown: darker and glossier than the ultramarine sofa she sits on
 ROSSO_CAPRI = '#B0182C'     # Lucia's lipstick. The print on the study glass (C07) must use this same value
 PEARL = '#EFE7DA'
@@ -366,12 +367,12 @@ BODY_TRIM = {'Enzo': {'side': 0.08, 'line': [(4.0, 10.5), (24.0, 14.0)]}}
 # drop: the trunk also falls from the chest and shoulder blades instead of coming in at the waist, coming
 # in by that many cm per cm of fall (a jacket: boxy; a shirt has none).
 # band: the piece is only a band along the edge of the jacket's V (a shawl lapel, faced in satin).
-JACKET_V = {'button': 13.0, 'angle': 40.0}
+JACKET_V = {'button': 13.0, 'angle': 40.0, 'under': 0.6, 'edge': 0.6}   # under, edge: see cut_top and painted
 MEN_OUTFIT = [
     {'name': 'Shirt', 'kind': 'top', 'cloth': 'ShirtWhite', 'off': 0.4, 'hem': -4.0, 'sleeve': 0.97,
      'collar': {'radius': 6.6, 'height': 3.0, 'drop': 4.0}},
     {'name': 'Tie', 'kind': 'top', 'cloth': 'Black', 'off': 1.3, 'hem': -4.0, 'sleeve': None, 'strip': {'half': 2.4, 'low': 5.0},
-     'collar': {'radius': 6.9, 'height': 0.0, 'drop': 4.0, 'swell': 1.0}},
+     'collar': {'radius': 6.9, 'height': 0.0, 'drop': 4.0, 'swell': 1.9}},
     {'name': 'Trousers', 'kind': 'legs', 'cloth': 'Black', 'off': 1.2, 'rise': 9.0, 'ankle': -3.0, 'flare': 1.2},
     {'name': 'Jacket', 'kind': 'top', 'cloth': 'JacketWhite', 'off': 2.6, 'hem': -7.0, 'sleeve': 0.92, 'flare': 0.5, 'drop': 0.12, 'smooth': 12,
      'board': {'below': 14.0, 'strip': 3.0, 'slope': 0.9, 'from': 4.0},   # the front falls flat from the chest line (a canvas front)
@@ -387,8 +388,8 @@ OUTFIT = {
     'Nico': MEN_OUTFIT,
     'Enzo': MEN_OUTFIT,
     'Lucia': [
-        {'name': 'Trousers', 'kind': 'legs', 'cloth': 'TunicSatin', 'off': 1.2, 'rise': 8.0, 'ankle': -4.0, 'flare': 6.0},
-        {'name': 'Tunic', 'kind': 'top', 'cloth': 'TunicSatin', 'off': 1.7, 'hem': -22.0, 'sleeve': 0.42, 'flare': 2.5, 'drop': 0.45, 'smooth': 10,
+        {'name': 'Trousers', 'kind': 'legs', 'cloth': 'TunicDusk', 'off': 1.2, 'rise': 8.0, 'ankle': -4.0, 'flare': 6.0},
+        {'name': 'Tunic', 'kind': 'top', 'cloth': 'TunicDusk', 'off': 1.7, 'hem': -22.0, 'sleeve': 0.42, 'flare': 2.5, 'drop': 0.45, 'smooth': 10,
          'collar': {'radius': 8.5, 'height': 0.0, 'drop': 5.0}},
         {'name': 'Slippers', 'kind': 'feet', 'cloth': 'MidnightSatin', 'off': 0.5, 'top': 0.0, 'toe': 0.4},
     ],
@@ -404,7 +405,9 @@ CLOTHS = {'ShirtWhite': ('#FAF9F6', 0.55), 'JacketWhite': ('#D6C6A4', 0.88), 'La
           # a new name again, so a new material is made (an existing cloth material is never changed)
           'TunicBlue': ('#2B4396', 0.9),
           # at interview distance the matt blue was a dark mass: lighter, with the sheen of heavy silk
-          'TunicSatin': (TUNIC_BLUE, 0.5), 'LapelTrim': ('#A8936A', 0.3)}
+          'TunicSatin': (TUNIC_BLUE, 0.5), 'LapelTrim': ('#A8936A', 0.3),
+          # under the orange lamps even the lifted blue read as slate: a brighter blue with a faint glow of its own
+          'TunicDusk': (TUNIC_DUSK, 0.5, 0.07)}
 # Which part of the body a bone belongs to, by words in its name, first match wins (toes before fingers,
 # fingers before hands, toes before feet). A bone that fits nothing is torso.
 PARTS = [
