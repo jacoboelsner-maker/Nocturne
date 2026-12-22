@@ -68,6 +68,34 @@ class Lines(unittest.TestCase):
                                     or case.ITEMS[i].get("by") == "enzo", i)
 
 
+class NothingAdmitted(unittest.TestCase):
+    """The PC's run on the real model held every clue at once with nobody's secret out, as a
+    test door or a hand-built save can (2026-12-21). A take must then stay silent or stay safe:
+    it is gated on every admission it takes for granted."""
+
+    def test_every_take_is_safe_with_only_its_own_thing_held(self):
+        for s, d in reactions.REACTIONS.items():
+            for i in d:
+                e = Engine(make("mock"))
+                e.grant(i)
+                beat = e.resolve(s, CONFRONT, [i])
+                if beat["take"]:
+                    with self.subTest(suspect=s, item=i):
+                        bad = [v for v in guard.violations(s, e.state, beat["take"]["line"]) if v["severity"] != "style"]
+                        self.assertEqual(bad, [])
+
+    def test_every_take_is_safe_with_everything_held_and_nothing_admitted(self):
+        e = Engine(make("mock"))
+        e.grant(*[i for i in case.ITEMS if case.ITEMS[i]["kind"] != "note"])
+        for s, d in reactions.REACTIONS.items():
+            for i in d:
+                line = reactions.take(e.state, s, i)
+                if line:
+                    with self.subTest(suspect=s, item=i):
+                        bad = [v for v in guard.violations(s, e.state, line) if v["severity"] != "style"]
+                        self.assertEqual(bad, [])
+
+
 class OnTheRoute(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
