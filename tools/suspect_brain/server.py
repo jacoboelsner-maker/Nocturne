@@ -71,7 +71,7 @@ from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from . import Engine, atmosphere, bridge, bridge_ui, case_data as case, clock, spoken, vram
+from . import Engine, atmosphere, body_door, bridge, bridge_ui, case_data as case, clock, spoken, vram
 from .frames import FrameLog
 from .settings import Settings
 from .achievements import Achievements
@@ -549,6 +549,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self._text(bridge_ui.forget(PROVIDER, q.get("service", "")))
             if url.path == "/bp/poll":
                 return self._text(bridge.poll(q.get("turn", ""), int(q.get("from", 0))))
+            if url.path == "/bp/body":      # the next stretch of a suspect's body, from where the game is now (body_door.py)
+                # a read: a night that does not exist yet is not made for it (body_door keeps a loose body set instead)
+                return self._text(body_door.door(GAMES.get(q.get("game", "default")), q))
             if url.path in BP_READS:
                 engine = game(q.get("game", "default"), make=False)
                 return self._text(read(engine, lambda: self._bp_show(url, q, engine)))
@@ -674,7 +677,7 @@ class Handler(BaseHTTPRequestHandler):
         if not self._trusted():
             return
         url = urlparse(self.path)
-        if url.path in BP_READS + ("/bp/poll", "/bp/opening", "/bp/prompts", "/bp/services", "/bp/ai", "/bp/local", "/bp/who", "/bp/settings", "/bp/settings/apply", "/bp/save",
+        if url.path in BP_READS + ("/bp/poll", "/bp/body", "/bp/opening", "/bp/prompts", "/bp/services", "/bp/ai", "/bp/local", "/bp/who", "/bp/settings", "/bp/settings/apply", "/bp/save",
                         "/bp/listen", "/bp/listen/poll", "/bp/listen/check"):      # reads only; the rest need POST
             return self._bp(url, b"")
         if url.path.startswith("/bp/"):

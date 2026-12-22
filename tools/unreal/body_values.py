@@ -99,3 +99,50 @@ def anchor_point(name, anchor, place):
         return spec[1]
     b = nominal_bones(name, place)[spec[1]]
     return (b[0] + spec[2][0], b[1] + spec[2][1], b[2] + spec[2][2])
+
+# ---------------------------------------------------------------------------------------------------------------
+# The Control Rig route (D62, docs/ANIMATION.md section 5): body/rig_plan.py turns these into one rig per suspect,
+# body/build_body_rig.py builds it. Every number is a first guess made without the editor: tune here, by screenshot.
+RIG_DIR = ANIM_DIR + '/Rig'
+RIG_NAME = 'CR_Suspect_Body_%s'                 # one rig per person: their places are written into it
+DRIVER_BP = '/Game/Nocturne/Blueprints/BPC_SuspectBody'
+# Mirrors of tools/suspect_voice/body.py, which this file cannot import inside the editor (a test keeps them equal).
+RIG = {
+    'channels': {
+        'Lucia': ['leanFwd', 'leanSide', 'twist', 'shrugL', 'shrugR', 'breath', 'pelvisFwd', 'pelvisSide', 'stepR', 'R_lap_r', 'R_ear',
+                  'R_thigh', 'R_knee', 'liftR', 'rollR', 'curlR', 'pinchR', 'L_lap_l', 'liftL', 'rollL', 'curlL', 'pinchL'],
+        'Nico': ['leanFwd', 'leanSide', 'twist', 'shrugL', 'shrugR', 'breath', 'pelvisFwd', 'pelvisSide', 'stepR', 'R_waist', 'R_mouth',
+                 'R_nose', 'R_offer_r', 'R_breast', 'R_throw', 'R_talk', 'liftR', 'rollR', 'curlR', 'pinchR', 'L_offer_l', 'liftL', 'rollL',
+                 'curlL', 'pinchL', 'letterHand', 'letterDown'],
+        'Enzo': ['leanFwd', 'leanSide', 'twist', 'shrugL', 'shrugR', 'breath', 'pelvisFwd', 'pelvisSide', 'stepR', 'R_knee_r', 'R_mouth_r',
+                 'R_ashtray', 'R_open', 'liftR', 'rollR', 'curlR', 'pinchR', 'L_table_l', 'L_near', 'L_mouth_l', 'L_set', 'liftL', 'rollL',
+                 'curlL', 'pinchL', 'lighterTurn', 'lighterDown', 'flame', 'ember', 'smoke', 'cigOut'],
+    },
+    'signed': {'leanFwd': 20.0, 'leanSide': 10.0, 'twist': 20.0, 'pelvisFwd': 30.0, 'pelvisSide': 8.0, 'rollR': 90.0, 'rollL': 90.0},
+    'lift_cm': 10.0, 'step_cm': 30.0,
+    'rest': {'Lucia': {'R': 'lap_r', 'L': 'lap_l'}, 'Nico': {'R': None, 'L': None}, 'Enzo': {'R': 'knee_r', 'L': 'table_l'}},
+    'curl': {'Lucia': {'R': 0.20, 'L': 0.20}, 'Nico': {'R': 0.15, 'L': 0.45}, 'Enzo': {'R': 0.35, 'L': 0.50}},
+}
+# Where a hand is when the track puts no weight anywhere. A seated hand's rest is its first place (above);
+# Nico stands, and his hands hang at his sides, riding the hips so a shift of weight carries them.
+RIG_REST_PLACES = {'Nico': {'R': ('bone', 'pelvis', (4.0, 23.0, -9.0)), 'L': ('bone', 'pelvis', (4.0, -23.0, -9.0))}}
+STAND_DROP = 1.5                 # a standing person's hips sit this much lower than the bind pose, so the knees are soft, never locked
+# The elbow's aim, from the shoulder (upperarm bone), in the suspect's frame (f, out, z): 'out' is away from the body on each side.
+ELBOW_AIM = (-12.0, 30.0, -25.0)
+KNEE_AIM_STANDING = 60.0         # a standing knee bends toward a point this far in front of the hip
+STEP_LIFT = 6.0                  # the right foot rises this much at the middle of Nico's half step
+# Palm turning up (body.py's roll curves) is a turn of the forearm about its own length. Which sign turns the palm up
+# depends on the side (UE axes): right -1, left +1 by arithmetic. If a palm turns down instead, flip that side here.
+ROLL_SIGN = {'R': -1.0, 'L': 1.0}
+PALM_BASE = {'R': 0.0, 'L': 0.0}  # degrees added to each forearm's turn at rest, if the hands lie on their edge in the lap
+# How far each finger joint bends at curl 1 (degrees), knuckle first; the thumb takes 0.4 of the curl and all of the pinch.
+FINGER_BEND = (62.0, 82.0, 55.0)
+THUMB_BEND = (12.0, 30.0, 28.0)
+FINGERS = ('index', 'middle', 'ring', 'pinky')
+# The rig's own life, under the track: it never stops breathing, and when no track is coming (the helper is away, or
+# nobody has asked yet) it sways a little by itself. Breath: one every BREATH_S seconds, chest and shoulders.
+BREATH_S = {'Lucia': 4.4, 'Nico': 3.8, 'Enzo': 5.2}
+BREATH_DEG = {'chest': 1.1, 'clavicle': 1.4}
+# Sway with no track: degrees (lean forward, lean side, twist) and Nico's weight from foot to foot (cm), as in body.py's own sway.
+LIFE_SWAY = {'Lucia': (0.6, 0.9, 1.0, 0.0), 'Nico': (0.8, 1.2, 1.5, 2.2), 'Enzo': (0.4, 0.6, 0.7, 0.0)}
+SHRUG_DEG = 14.0                 # shrug 1.0 lifts the collarbone this far
